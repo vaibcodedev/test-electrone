@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import {
   expenseInputSchema,
-  type ExpenseCategory,
   type LivingLimit,
   type LivingRow
 } from '@shared/domain/finance'
@@ -39,7 +38,7 @@ import { Item, ItemActions, ItemContent, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RecordMenu } from '@/features/record-menu/record-menu'
 import { CardState } from './parts'
-import { CategorySelect } from './finance-fields'
+import { Choice } from '@/components/common/choice'
 import { LivingLimitDialog } from './living-limit-dialog'
 import { CATEGORY_LABEL } from './money'
 import { defaultDayIn, monthName } from './month'
@@ -61,6 +60,7 @@ function LimitProgress({ row: r }: { row: LivingRow }): ReactElement {
       total={r.limit}
       tone={r.spent > r.limit ? 'warn' : 'lime'}
       label={`Витрачено ${fmtMoney(r.spent, r.currency)} з ${fmtMoney(r.limit, r.currency)}`}
+      wrapLabel
     />
   )
 }
@@ -169,10 +169,23 @@ function LimitItem({
  */
 function QuickSpend({ month, rows }: { month: string; rows: readonly LivingRow[] }): ReactElement {
   const id = useId()
-  const categories = useMemo(() => [...new Set(rows.map((r) => r.category))], [rows])
-  const [picked, setPicked] = useState<ExpenseCategory | null>(null)
-  const category = picked && categories.includes(picked) ? picked : categories[0]
-  const currency = rows.find((r) => r.category === category)?.currency ?? 'UAH'
+  // One option per limit: a category limited in UAH and in USD offers both («Продукти · USD»).
+  const options = useMemo(() => {
+    const twice = new Set(
+      rows
+        .filter((r, i) => rows.findIndex((x) => x.category === r.category) !== i)
+        .map((r) => r.category)
+    )
+    return rows.map((r) => ({
+      value: r.limitId,
+      label: twice.has(r.category)
+        ? `${CATEGORY_LABEL[r.category]} · ${r.currency}`
+        : CATEGORY_LABEL[r.category]
+    }))
+  }, [rows])
+  const [picked, setPicked] = useState<string | null>(null)
+  const limit = rows.find((r) => r.limitId === picked) ?? rows[0]
+  const { category, currency } = limit
   const [amount, setAmount] = useState<number | null>(null)
   const [title, setTitle] = useState('')
   // A remount of the amount field clears it after a save (NumberField keeps its own text while focused).
@@ -222,11 +235,11 @@ function QuickSpend({ month, rows }: { month: string; rows: readonly LivingRow[]
         />
       </div>
       <Field label="Категорія" htmlFor={`${id}-category`} className="w-44">
-        <CategorySelect
+        <Choice
           id={`${id}-category`}
-          value={category}
-          onChange={setPicked}
-          only={categories}
+          value={limit.limitId}
+          onChange={(v) => v && setPicked(v)}
+          options={options}
         />
       </Field>
       <Field label="На що (необов’язково)" htmlFor={`${id}-title`} className="min-w-40 flex-1">

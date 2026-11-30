@@ -80,6 +80,24 @@ test.describe('фінанси: інші доходи', () => {
     await expect.poll(otherUah).toBe(before)
     await expect(others.getByRole('row').filter({ hasText: salary })).toHaveCount(0)
 
+    // «Скасувати» with the empty title still focused: no «Вкажіть назву» flashes while the dialog fades out.
+    const header = win.locator('[data-slot="page-header"]')
+    await header.getByRole('button', { name: 'Додати дохід' }).click()
+    const cancelled = win.getByRole('dialog', { name: 'Новий дохід' })
+    await expect(cancelled.getByLabel('Назва')).toBeFocused()
+    await win.evaluate(() => {
+      const w = window as unknown as { sawError?: boolean }
+      w.sawError = false
+      new MutationObserver(() => {
+        if (document.body.textContent?.includes('Вкажіть назву')) w.sawError = true
+      }).observe(document.body, { subtree: true, childList: true, characterData: true })
+    })
+    await cancelled.getByRole('button', { name: 'Скасувати' }).click()
+    await expect(cancelled).toBeHidden()
+    expect(await win.evaluate(() => (window as unknown as { sawError?: boolean }).sawError)).toBe(
+      false
+    )
+
     // One-off income from the lime button.
     await win
       .locator('[data-slot="page-header"]')

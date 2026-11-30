@@ -77,6 +77,13 @@ function RegularRow({
   })
   const received = !!r.incomeId
   const toggle = (on: boolean): void => setReceived.mutate({ id: r.id, month, received: on })
+  // The received record may have been edited: its own currency, and its date when moved out of this month.
+  const gotCurrency = r.receivedCurrency ?? r.currency
+  const differs =
+    r.receivedAmount !== null && (r.receivedAmount !== r.amount || gotCurrency !== r.currency)
+  const [from, to] = monthRange(month)
+  const movedTo =
+    r.receivedAt !== null && (r.receivedAt < from || r.receivedAt > to) ? r.receivedAt : null
   return (
     <RecordMenu
       asChild
@@ -121,9 +128,10 @@ function RegularRow({
         </TableCell>
         <TableCell className="text-right whitespace-nowrap tabular-nums">
           {fmtMoney(r.amount, r.currency)}
-          {r.receivedAmount !== null && r.receivedAmount !== r.amount && (
+          {(differs || movedTo !== null) && r.receivedAmount !== null && (
             <div className="text-caption text-muted-foreground">
-              отримано {fmtMoney(r.receivedAmount, r.currency)}
+              отримано {fmtMoney(r.receivedAmount, gotCurrency)}
+              {movedTo !== null && ` · ${fmtDayFull(movedTo)}`}
             </div>
           )}
         </TableCell>
@@ -134,7 +142,7 @@ function RegularRow({
               icon={<HandCoins />}
               fieldLabel={`Скільки надійшло за ${monthName(month)}`}
               submitLabel="Позначити отриманим"
-              currency={r.currency}
+              currency={gotCurrency}
               initial={r.receivedAmount ?? r.amount}
               range={AMOUNT_RANGE}
               onSubmit={(amount) =>
@@ -178,7 +186,7 @@ export function RegularIncomeSection({
   const expected = sumByCurrency(rows, (r) => [r.currency, r.amount])
   const received = sumByCurrency(
     rows?.filter((r) => r.incomeId),
-    (r) => [r.currency, r.receivedAmount ?? r.amount]
+    (r) => [r.receivedCurrency ?? r.currency, r.receivedAmount ?? r.amount]
   )
   // Switched off and not received this month: reachable for editing below the table.
   const inactive = all.filter((s) => !s.active && !rows?.some((r) => r.id === s.id))

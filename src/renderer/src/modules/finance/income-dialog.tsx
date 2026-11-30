@@ -20,7 +20,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { IncomeKindSelect } from './finance-fields'
-import { defaultDayIn } from './month'
+import { defaultDayIn, monthRange } from './month'
 
 const INC_L = limitsOf(incomeInputSchema)
 const INC_R = rangesOf(incomeInputSchema)
@@ -67,7 +67,8 @@ export function IncomeDialog({
     regular?.day ?? new Date(defaultDayIn(month)).getDate()
   )
   const [startedAt, setStartedAt] = useState<number | null>(
-    regular ? regular.startedAt : defaultDayIn(month)
+    // From the start of the shown month, as a new regular payment: a payday earlier this month is still expected.
+    regular ? regular.startedAt : monthRange(month)[0]
   )
   const [active, setActive] = useState(regular?.active ?? true)
   const [note, setNote] = useState(editing?.note ?? '')
@@ -166,7 +167,7 @@ export function IncomeDialog({
           maxLength={INC_L.title}
           aria-invalid={titleMissing || undefined}
           onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => afterPress(() => setTitleTouched(true))}
+          onBlur={(e) => afterPress(() => setTitleTouched(true), e.currentTarget)}
           placeholder={
             mode === 'regular' ? 'Зарплата, аванс, стипендія…' : 'Продаж велосипеда, подарунок…'
           }
@@ -182,7 +183,7 @@ export function IncomeDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            afterPress(() => setAmountTouched(true))
+            afterPress(() => setAmountTouched(true), document.getElementById(`${id}-amount`))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(base.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

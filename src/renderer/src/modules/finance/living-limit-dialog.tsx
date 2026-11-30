@@ -1,8 +1,10 @@
 import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import {
+  isLivingCategory,
+  LIVING_CATEGORIES,
   livingLimitInputSchema,
-  type ExpenseCategory,
+  type LivingCategory,
   type LivingLimit
 } from '@shared/domain/finance'
 import { useApi, useApiMutation } from '@/lib/query'
@@ -19,7 +21,7 @@ const LIM_R = rangesOf(livingLimitInputSchema)
 const LIM_REQ = requiredOf(livingLimitInputSchema)
 
 /** Everyday categories first: what a new limit most likely is for. */
-const FIRST_FREE: ExpenseCategory[] = [
+const FIRST_FREE: LivingCategory[] = [
   'groceries',
   'housing',
   'transport',
@@ -41,7 +43,10 @@ export function LivingLimitDialog({
   const id = useId()
   const fields = useInvalidFields()
   const { data: limits = [] } = useApi('finance', 'livingLimits', undefined, { enabled: open })
-  const [category, setCategory] = useState<ExpenseCategory | null>(limit?.category ?? null)
+  // A limit stored before «Конекти» / «Підписки» were left out starts on a free category instead.
+  const [category, setCategory] = useState<LivingCategory | null>(
+    limit && isLivingCategory(limit.category) ? limit.category : null
+  )
   const [amount, setAmount] = useState<number | null>(limit?.amount ?? null)
   const [amountTouched, setAmountTouched] = useState(false)
   const [currency, setCurrency] = useState<Currency>(limit?.currency ?? 'UAH')
@@ -85,7 +90,12 @@ export function LivingLimitDialog({
             : undefined
         }
       >
-        <CategorySelect id={`${id}-category`} value={shownCategory} onChange={setCategory} />
+        <CategorySelect
+          id={`${id}-category`}
+          value={shownCategory}
+          only={LIVING_CATEGORIES}
+          onChange={(c) => isLivingCategory(c) && setCategory(c)}
+        />
       </Field>
       <div className="grid grid-cols-[1fr_120px] items-start gap-3">
         <NumberField
@@ -98,7 +108,7 @@ export function LivingLimitDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            afterPress(() => setAmountTouched(true))
+            afterPress(() => setAmountTouched(true), document.getElementById(`${id}-amount`))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

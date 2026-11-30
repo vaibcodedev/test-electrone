@@ -17,6 +17,7 @@ export function ProgressLine({
   warn,
   tone = 'lime',
   continuous,
+  wrapLabel,
   className
 }: {
   value: number
@@ -30,6 +31,8 @@ export function ProgressLine({
   tone?: 'lime' | 'ink' | 'warn'
   /** An amount, not a count of steps (hours, money): always one bar, a 10 h budget is not 10 segments. */
   continuous?: boolean
+  /** The caption wraps instead of «…»: sums that must stay readable in a narrow tile («Витрачено X з Y»). */
+  wrapLabel?: boolean
   className?: string
 }): ReactElement {
   const segmented = states?.length
@@ -65,7 +68,8 @@ export function ProgressLine({
       <div className="flex justify-between gap-3 text-caption tabular-nums">
         <span
           className={cn(
-            'min-w-0 truncate',
+            'min-w-0',
+            wrapLabel ? '[overflow-wrap:anywhere]' : 'truncate',
             tone === 'ink' ? 'text-ink-muted' : 'text-muted-foreground'
           )}
         >
