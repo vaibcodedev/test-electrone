@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode, type ReactElement } from 'react'
+import { useMemo, useState, type ReactNode, type ReactElement } from 'react'
 import {
   closestCorners,
   DndContext,
@@ -15,6 +15,7 @@ import { DropZone } from '@/components/common/drop-zone'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Application, ApplicationStatus, JobBoard } from '@shared/domain/jobs'
 import { useApiMutation } from '@/lib/query'
+import { useStatusOverrides } from '@/hooks/use-status-overrides'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -112,37 +113,16 @@ export function ApplicationBoard({
   boards: JobBoard[]
   onOpen: (id: string) => void
 }): ReactElement {
-  const [overrides, setOverrides] = useState<Record<string, ApplicationStatus>>({})
+  const { overrides, set, drop } = useStatusOverrides<ApplicationStatus>(applications)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [closedOpen, setClosedOpen] = useState(false)
   const [now] = useState(() => Date.now())
-  const update = useApiMutation('jobs', 'update', {
-    onError: (_e, vars) =>
-      setOverrides((o) => {
-        const next = { ...o }
-        delete next[vars.id]
-        return next
-      })
-  })
+  const update = useApiMutation('jobs', 'update', { onError: (_e, vars) => drop(vars.id) })
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { keyboardCodes: KEYBOARD_CODES })
   )
   const boardById = useMemo(() => new Map(boards.map((b) => [b.id, b])), [boards])
-
-  // Drop optimistic overrides once the server data caught up.
-  useEffect(() => {
-    setOverrides((o) => {
-      const keys = Object.keys(o)
-      if (!keys.length) return o
-      const next = { ...o }
-      for (const id of keys) {
-        const server = applications.find((a) => a.id === id)?.status
-        if (!server || server === o[id]) delete next[id]
-      }
-      return Object.keys(next).length === keys.length ? o : next
-    })
-  }, [applications])
 
   const byStatus = useMemo(() => {
     const map = new Map<ApplicationStatus, Application[]>()
@@ -166,7 +146,7 @@ export function ApplicationBoard({
     const id = String(e.active.id)
     const current = overrides[id] ?? applications.find((a) => a.id === id)?.status
     if (!current || current === status) return
-    setOverrides((o) => ({ ...o, [id]: status }))
+    set(id, status)
     update.mutate({ id, patch: { status } })
     // Moved to «Співбесіда» / «Тестове» with nothing scheduled → offer to put it in the calendar.
     const app = applications.find((a) => a.id === id)
