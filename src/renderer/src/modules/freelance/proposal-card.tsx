@@ -4,7 +4,7 @@ import { forwardRef, type ComponentProps } from 'react'
 import { Award, BadgeCheck, Coins, Star } from 'lucide-react'
 import type { Proposal } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'
-import { fmtMoney, fmtNumber } from '@/lib/format'
+import { fmtMoney, fmtNumber, mdPreview } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -26,6 +26,8 @@ export const ProposalCard = forwardRef<
   ref
 ) {
   const credits = p.credits + p.boostCredits
+  const description = mdPreview(p.jobDescription)
+
   return (
     <Card
       ref={ref}
@@ -47,6 +49,12 @@ export const ProposalCard = forwardRef<
           <Award className="mt-0.5 size-3.5 shrink-0 text-warn" aria-label="Сильний відгук" />
         )}
       </div>
+      {description && (
+        // No Tooltip: the card is a button, a nested trigger can't take focus. The whole text is in the record.
+        <p className="line-clamp-2 text-caption wrap-anywhere text-muted-foreground">
+          {description}
+        </p>
+      )}
       <div className="flex min-w-0 flex-wrap items-center gap-1">
         {p.niche && (
           <Badge variant="soft" truncate>

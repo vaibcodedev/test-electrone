@@ -100,7 +100,7 @@ export async function seedMonsters(rpc) {
     await rpc('credentials.create', { projectId: project.id, label: WORD.slice(0, 190), url: URL, login: WORD, secret: 'x' })
     await rpc('time.create', { projectId: project.id, startedAt: t - 7_200_000, endedAt: t - 3_600_000, description: WORD })
   }
-  if (plat) put('proposal', await rpc('proposals.create', { platformId: plat.id, jobTitle: LONG, niche: WORD.slice(0, 90), coverLetter: BODY, credits: 16, sentAt: t }))
+  if (plat) put('proposal', await rpc('proposals.create', { platformId: plat.id, jobTitle: LONG, niche: WORD.slice(0, 90), coverLetter: BODY, jobDescription: `${WORD} ${BODY}`.slice(0, 15000), credits: 16, sentAt: t }))
   const company = await rpc('jobs.createCompany', { name: WORD.slice(0, 190), stack: WORD.slice(0, 190) })
   put('company', company)
   put('application', await rpc('jobs.create', { title: LONG, companyId: company?.id, salaryMin: 9_000_000, salaryMax: 9_999_999, description: BODY }))

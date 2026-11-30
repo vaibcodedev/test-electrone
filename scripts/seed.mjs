@@ -128,7 +128,7 @@ export default function Demo() {
     bidAmount: 1200, feePercent: 10, templateId: tpls[0]?.id ?? null, clientName: 'Mark Stone', clientCountry: 'USA',
     clientRating: 4.9, clientSpent: 25000, paymentVerified: true, sentAt: t - 6 * 86400000, checks: ['verified', 'rating']
   })
-  await call('proposals.create', { platformId: upwork.id, jobTitle: 'Shopify theme fixes', niche: 'Shopify', credits: 12, sentAt: t - 5 * 86400000 })
+  await call('proposals.create', { platformId: upwork.id, jobTitle: 'Shopify theme fixes', niche: 'Shopify', jobDescription: '## About the job\n\n- Fix the **product page** layout\n- Speed up the [checkout](https://example.com)\n\n### Requirements\nLiquid, CSS, 2+ years with Shopify themes.', credits: 12, sentAt: t - 5 * 86400000 })
   await call('proposals.create', { platformId: upwork.id, jobTitle: 'Telegram bot for orders', niche: 'Боты', credits: 10, status: 'replied', sentAt: t - 2 * 86400000 })
   await call('proposals.update', { id: p1.id, patch: { status: 'interview' } })
   const hired = await call('proposals.hire', { proposalId: p1.id, title: 'SaaS dashboard (Upwork)', billing: 'fixed', amount: 1200, feePercent: 10 })
