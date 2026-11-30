@@ -3,6 +3,9 @@
  * platform balances, and «На життя» limits that ignore expenses created by regular payments.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'fs'
+import { join, resolve } from 'path'
+import { DbContext } from '@main/db/client'
 import { FinanceModule, monthKey } from '@main/modules/finance'
 import { FreelanceModule } from '@main/modules/freelance'
 import { incomes, platforms } from '@main/db/schema'
@@ -50,6 +53,84 @@ describe('regular income', () => {
 
     await api.setRegularIncomeReceived({ id: salary.id, month: MONTH, received: false })
     expect(await api.incomes({ from: 0, to: Date.now() * 2 })).toEqual([])
+  })
+
+  it('a received income moved to another month belongs to its month: no second record, no deleting the other', async () => {
+    const api = fin.api()
+    const salary = await api.createRegularIncome({ title: 'Зарплата', amount: 30000, day: 28 })
+    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-03', received: true })
+    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-04', received: true })
+    const march = (await api.regularIncomeMonth({ month: '2026-03' }))[0]
+    // Paid late: the March salary arrived on April 2.
+    await api.updateIncome({
+      id: march.incomeId!,
+      patch: { at: new Date(2026, 3, 2, 12).getTime() }
+    })
+
+    // March still has it received (no second record on another mark); the date is shown.
+    const again = (await api.regularIncomeMonth({ month: '2026-03' }))[0]
+    expect(again.incomeId).toBe(march.incomeId)
+    expect(new Date(again.receivedAt!).getMonth()).toBe(3)
+    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-03', received: true })
+    expect(v.db.orm.select().from(incomes).all()).toHaveLength(2)
+    expect((await api.month({ month: '2026-03' })).regularIncomeReceived).toBe(1)
+    // Money goes by the real date: April holds both payments.
+    expect((await api.month({ month: '2026-03' })).otherIncome).toEqual({})
+    expect((await api.month({ month: '2026-04' })).otherIncome).toEqual({ UAH: 60000 })
+
+    // Unmarking April removes April's record only, not the March one dated in April.
+    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-04', received: false })
+    const left = v.db.orm.select().from(incomes).all()
+    expect(left.map((i) => i.id)).toEqual([march.incomeId])
+    expect((await api.regularIncomeMonth({ month: '2026-03' }))[0].incomeId).toBe(march.incomeId)
+  })
+
+  it('«Отримано іншою сумою» on a received income keeps its edited title, note, kind and currency', async () => {
+    const api = fin.api()
+    const r = await api.createRegularIncome({ title: 'Аванс', amount: 10000, day: 15 })
+    await api.setRegularIncomeReceived({ id: r.id, month: MONTH, received: true })
+    const got = (await api.regularIncomeMonth({ month: MONTH }))[0]
+    await api.updateIncome({
+      id: got.incomeId!,
+      patch: {
+        title: 'Аванс (готівкою)',
+        note: 'віддали в конверті',
+        kind: 'side',
+        currency: 'USD'
+      }
+    })
+    await api.setRegularIncomeReceived({ id: r.id, month: MONTH, received: true, amount: 250 })
+    const [row] = v.db.orm.select().from(incomes).all()
+    expect(row).toMatchObject({
+      id: got.incomeId,
+      title: 'Аванс (готівкою)',
+      note: 'віддали в конверті',
+      kind: 'side',
+      currency: 'USD',
+      amount: 250
+    })
+    // The card reads the record's own currency, not the template's.
+    const shown = (await api.regularIncomeMonth({ month: MONTH }))[0]
+    expect(shown).toMatchObject({ receivedAmount: 250, receivedCurrency: 'USD', currency: 'UAH' })
+  })
+
+  it('«Оплачено іншою сумою» on a paid regular payment keeps the edited expense', async () => {
+    const api = fin.api()
+    const sub = await api.createSubscription({ title: 'Хостинг', amount: 10, billingDay: 3 })
+    await api.setSubscriptionPaid({ id: sub.id, month: MONTH, paid: true })
+    const paid = (await api.subscriptionMonth({ month: MONTH }))[0]
+    await api.updateExpense({
+      id: paid.expenseId!,
+      patch: { note: 'рахунок №42', title: 'Хостинг (березень)' }
+    })
+    await api.setSubscriptionPaid({ id: sub.id, month: MONTH, paid: true, amount: 12 })
+    const [e] = await api.expenses({ from: 0, to: Date.now() * 2 })
+    expect(e).toMatchObject({
+      id: paid.expenseId,
+      note: 'рахунок №42',
+      title: 'Хостинг (березень)',
+      amount: 12
+    })
   })
 
   it('removing the template keeps received history', async () => {
@@ -198,6 +279,20 @@ describe('«На життя»', () => {
     ])
   })
 
+  it('no limits on «Конекти» (no expense rows) or «Підписки» (regular payments never count)', async () => {
+    const api = fin.api()
+    await expect(
+      api.createLivingLimit({ category: 'connects' as never, amount: 100 })
+    ).rejects.toThrow()
+    await expect(
+      api.createLivingLimit({ category: 'subscription' as never, amount: 100 })
+    ).rejects.toThrow()
+    const t = await api.createLivingLimit({ category: 'transport', amount: 100 })
+    await expect(
+      api.updateLivingLimit({ id: t.id, patch: { category: 'connects' as never } })
+    ).rejects.toThrow()
+  })
+
   it('editing a limit into an existing category+currency is refused', async () => {
     const api = fin.api()
     await api.createLivingLimit({ category: 'fun', amount: 1000 })
@@ -207,5 +302,36 @@ describe('«На життя»', () => {
     expect(ok).toMatchObject({ category: 'transport', amount: 900 })
     await api.removeLivingLimit(t.id)
     expect(await api.livingLimits()).toHaveLength(1)
+  })
+})
+
+describe('migration 0014: the month of incomes received before it', () => {
+  it('fills regular_month from the local date of old received incomes, leaves one-off ones empty', async () => {
+    v.db.close()
+    const file = join(v.dir, 'vault.db')
+    for (const f of [file, `${file}-wal`, `${file}-shm`]) rmSync(f, { force: true })
+    const old = join(v.dir, 'old-migrations')
+    cpSync(resolve('src/main/db/migrations'), old, { recursive: true })
+    const journalFile = join(old, 'meta', '_journal.json')
+    const journal = JSON.parse(readFileSync(journalFile, 'utf8')) as { entries: { tag: string }[] }
+    journal.entries = journal.entries.filter((e) => e.tag < '0014')
+    writeFileSync(journalFile, JSON.stringify(journal))
+    const before = new DbContext(file, old)
+    before.open()
+    // Mid-month: SQLite's 'localtime' follows the OS zone, while this suite pins TZ=Europe/Kyiv for Node only
+    // (in the app both are the OS zone).
+    const at = new Date(2026, 3, 15, 12).getTime()
+    const ins = before.sqlite.prepare(
+      'INSERT INTO incomes (id, title, amount, at, regular_id, created_at, updated_at) VALUES (?, ?, 1, ?, ?, 1, 1)'
+    )
+    ins.run('r', 'Зарплата', at, 'reg')
+    ins.run('o', 'Подарунок', at, null)
+    before.close()
+    v.db.open()
+    const rows = v.db.orm.select().from(incomes).all()
+    expect(Object.fromEntries(rows.map((r) => [r.id, r.regularMonth]))).toEqual({
+      r: monthKey(at),
+      o: null
+    })
   })
 })

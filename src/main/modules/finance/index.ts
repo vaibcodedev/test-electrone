@@ -478,10 +478,19 @@ export class FinanceModule {
         if (!row && !raw) throw new NotFoundError('Регулярний платіж', id)
         const sub = row ?? this.toSub(raw!)
         const [from, to] = monthRange(month)
-        this.db
-          .delete(expenses)
-          .where(and(eq(expenses.subscriptionId, id), gte(expenses.at, from), lte(expenses.at, to)))
-          .run()
+        const ofMonth = and(
+          eq(expenses.subscriptionId, id),
+          gte(expenses.at, from),
+          lte(expenses.at, to)
+        )
+        const existing = this.db.select().from(expenses).where(ofMonth).get()
+        if (paid && existing) {
+          // Already paid: only the amount changes — the title, note and category the person edited stay.
+          if (amount !== undefined && amount !== existing.amount)
+            this.db.update(expenses).set({ amount }).where(eq(expenses.id, existing.id)).run()
+          return
+        }
+        this.db.delete(expenses).where(ofMonth).run()
         if (paid) {
           this.db
             .insert(expenses)

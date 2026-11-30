@@ -171,6 +171,8 @@ export interface Income {
   at: number
   /** Created by marking this regular income «Отримано» for a month; null — entered by hand. */
   regularId: string | null
+  /** yyyy-mm it was received for — not its date: the date may be moved to another month. */
+  regularMonth: string | null
   note: string
   createdAt: number
   updatedAt: number
@@ -210,9 +212,12 @@ export interface RegularIncome {
 /** A regular income as it appears in a month: expected on `dueAt`, received or not. */
 export interface RegularIncomeMonthRow extends RegularIncome {
   dueAt: number
-  /** The income created by «Отримано» this month. */
+  /** The income created by «Отримано» for this month (its date may lie in another month). */
   incomeId: string | null
   receivedAmount: number | null
+  /** The received record's own currency (it may have been edited) and date. */
+  receivedCurrency: Currency | null
+  receivedAt: number | null
 }
 
 /** Noon of the day a monthly item falls on in `month` (yyyy-mm), clamped to the month's length. */
@@ -242,9 +247,32 @@ export function regularIncomeExpected(
 
 /* ───────────── «На життя» ───────────── */
 
+/**
+ * Categories a living limit can be set for: not «Конекти» (credit purchases are no expense rows, the limit would
+ * always read 0) and not «Підписки» (regular payments never count against a limit).
+ */
+export const LIVING_CATEGORIES = [
+  'housing',
+  'groceries',
+  'transport',
+  'health',
+  'fun',
+  'phone',
+  'internet',
+  'software',
+  'hardware',
+  'education',
+  'taxes',
+  'bank',
+  'other'
+] as const satisfies readonly ExpenseCategory[]
+export type LivingCategory = (typeof LIVING_CATEGORIES)[number]
+export const isLivingCategory = (c: string): c is LivingCategory =>
+  (LIVING_CATEGORIES as readonly string[]).includes(c)
+
 /** A monthly limit for one category in one currency; the same for every month (no history yet). */
 export const livingLimitInputSchema = z.object({
-  category: z.enum(EXPENSE_CATEGORIES),
+  category: z.enum(LIVING_CATEGORIES),
   amount: z.number().min(0).max(10_000_000),
   currency: z.enum(CURRENCIES).default('UAH')
 })

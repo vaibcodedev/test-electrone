@@ -657,6 +657,8 @@ export const incomes = sqliteTable(
     kind: text().notNull().default('other'),
     at: integer().notNull(),
     regularId: text(),
+    /** yyyy-mm the regular income was received for (its date may be moved to another month). */
+    regularMonth: text(),
     note: text().notNull().default(''),
     createdAt: integer().notNull(),
     updatedAt: integer().notNull()

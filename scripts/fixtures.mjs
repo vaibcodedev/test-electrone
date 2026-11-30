@@ -104,7 +104,7 @@ export async function seedMonsters(rpc) {
   await rpc('finance.createIncome', { title: LONG, amount: 99_999_999, kind: 'gift', note: BODY.slice(0, 5000), at: t })
   await rpc('finance.createRegularIncome', { title: LONG, amount: 99_999_999, day: 31, note: BODY.slice(0, 5000) })
   // «На життя» with every category limited (the longest list), one far over its limit, one in a second currency.
-  const cats = ['subscription', 'connects', 'software', 'hardware', 'phone', 'internet', 'education', 'taxes', 'bank', 'housing', 'groceries', 'transport', 'health', 'fun', 'other']
+  const cats = ['software', 'hardware', 'phone', 'internet', 'education', 'taxes', 'bank', 'housing', 'groceries', 'transport', 'health', 'fun', 'other']
   for (const category of cats) await rpc('finance.createLivingLimit', { category, amount: 9_999_999 })
   await rpc('finance.createLivingLimit', { category: 'groceries', amount: 10, currency: 'USD' })
   await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, currency: 'UAH', category: 'groceries', at: t })

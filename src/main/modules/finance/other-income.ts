@@ -24,7 +24,7 @@ import { incomes, regularIncomes } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { newId, now, NotFoundError } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
-import { add, MONTH_RE, monthRange } from './money'
+import { add, MONTH_RE } from './money'
 
 export type OtherIncomeApi = Pick<
   FinanceApi,
@@ -74,14 +74,21 @@ export class OtherIncome {
   }
 
   /** Regular incomes expected in the month (or received there), each with its «Отримано» state. */
-  regularMonth(month: string): RegularIncomeMonthRow[] {
-    const [from, to] = monthRange(month)
-    const received = this.db
+  /** The income received for a regular one in `month` (by the month it was marked for, not by its date). */
+  private receivedFor(regularId: string, month: string): typeof incomes.$inferSelect | undefined {
+    return this.db
       .select()
       .from(incomes)
-      .where(and(gte(incomes.at, from), lte(incomes.at, to)))
-      .all()
-      .filter((i) => i.regularId)
+      .where(and(eq(incomes.regularId, regularId), eq(incomes.regularMonth, month)))
+      .get()
+  }
+
+  /**
+   * Regular incomes expected in the month (or received for it), each with its «Отримано» state. «Received» is the
+   * month the mark was made for: a salary whose date was moved to the next month still counts as this month's.
+   */
+  regularMonth(month: string): RegularIncomeMonthRow[] {
+    const received = this.db.select().from(incomes).where(eq(incomes.regularMonth, month)).all()
     return this.db
       .select()
       .from(regularIncomes)
@@ -96,27 +103,41 @@ export class OtherIncome {
             ...r,
             dueAt: dueInMonth(month, r.day),
             incomeId: got?.id ?? null,
-            receivedAmount: got?.amount ?? null
+            receivedAmount: got?.amount ?? null,
+            receivedCurrency: (got?.currency as Currency | undefined) ?? null,
+            receivedAt: got?.at ?? null
           }
         ]
       })
   }
 
+  /**
+   * «Отримано» for a month: one income per regular income and month, whatever its date. Marking an already received
+   * one only changes the amount (the title, note, kind and date the person edited stay); unmarking removes just
+   * that month's record.
+   */
   private setReceived(id: string, month: string, received: boolean, amount?: number): void {
-    const row = this.regularMonth(month).find((r) => r.id === id)
-    const raw = row
-      ? undefined
-      : this.db.select().from(regularIncomes).where(eq(regularIncomes.id, id)).get()
-    if (!row && !raw) throw new NotFoundError('Регулярний дохід', id)
-    const reg = row ?? this.toRegular(raw!)
-    const [from, to] = monthRange(month)
+    const raw = this.db.select().from(regularIncomes).where(eq(regularIncomes.id, id)).get()
+    const existing = this.receivedFor(id, month)
+    if (!raw && !existing) throw new NotFoundError('Регулярний дохід', id)
     this.m.db.tx(() => {
-      // One income per month: marking again replaces the previous one instead of adding a second.
-      this.db
-        .delete(incomes)
-        .where(and(eq(incomes.regularId, id), gte(incomes.at, from), lte(incomes.at, to)))
-        .run()
-      if (!received) return
+      if (!received) {
+        this.db
+          .delete(incomes)
+          .where(and(eq(incomes.regularId, id), eq(incomes.regularMonth, month)))
+          .run()
+        return
+      }
+      if (existing) {
+        if (amount !== undefined && amount !== existing.amount)
+          this.db
+            .update(incomes)
+            .set({ amount, updatedAt: now() })
+            .where(eq(incomes.id, existing.id))
+            .run()
+        return
+      }
+      const reg = this.toRegular(raw!)
       const ts = now()
       this.db
         .insert(incomes)
@@ -126,8 +147,9 @@ export class OtherIncome {
           amount: amount ?? reg.amount,
           currency: reg.currency,
           kind: reg.kind,
-          at: row?.dueAt ?? dueInMonth(month, reg.day),
+          at: dueInMonth(month, reg.day),
           regularId: id,
+          regularMonth: month,
           note: '',
           createdAt: ts,
           updatedAt: ts
@@ -149,7 +171,14 @@ export class OtherIncome {
         return this.toIncome(
           this.db
             .insert(incomes)
-            .values({ ...data, id: newId(), regularId: null, createdAt: ts, updatedAt: ts })
+            .values({
+              ...data,
+              id: newId(),
+              regularId: null,
+              regularMonth: null,
+              createdAt: ts,
+              updatedAt: ts
+            })
             .returning()
             .get()
         )
