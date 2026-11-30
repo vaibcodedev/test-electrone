@@ -278,6 +278,14 @@ export function HowCounted({
   return (
     <section className="flex flex-col gap-2">
       <SectionLabel>Як пораховано: {monthLabel(b.month)}</SectionLabel>
+      {b.month === ctx.month && (
+        <p className="text-caption leading-relaxed text-muted-foreground">
+          Поточний місяць: враховано лише те, що ще попереду — дохід, що не надійшов (решта прогнозу
+          — за днями, що лишились), неоплачені регулярні платежі, невитрачена частина лімітів,
+          несплачені обов’язкові платежі. Гроші, які вже надійшли й лишилися, — вкажіть у плані в
+          полі «Уже відкладено».
+        </p>
+      )}
       <ul className="flex flex-col">
         <Line
           sign="+"
@@ -427,7 +435,36 @@ export function HowCounted({
             detail="Валюту купуєте за курсом купівлі, а продаєте за курсом продажу: різниця — втрата на обміні."
           />
         )}
-        <Line sign="=" label="Вільно" value={b.free} base={base} total />
+        <Line
+          sign="="
+          label="Вільно"
+          value={b.free}
+          base={base}
+          total
+          detail={
+            b.free < 0
+              ? 'Обов’язкові витрати більші за дохід: нестача переходить на наступні місяці й покривається раніше за будь-який план.'
+              : undefined
+          }
+        />
+        {b.covered > 0 && (
+          <Line
+            sign="−"
+            label="Нестача попередніх місяців"
+            value={b.covered}
+            base={base}
+            detail="Те, чого бракувало раніше, покривається першим — план отримує лише решту."
+          />
+        )}
+        {b.reserve > 0 && (
+          <Line
+            sign="−"
+            label="На нестачу наступних місяців"
+            value={b.reserve}
+            base={base}
+            detail="Попереду місяць, коли обов’язкових витрат більше за дохід: гроші на нього відкладаються заздалегідь."
+          />
+        )}
         {b.higher > 0 && (
           <Line sign="−" label="Планам вище за пріоритетом" value={b.higher} base={base} />
         )}
@@ -512,15 +549,28 @@ export function Rates({
                     value={x.buy}
                     placeholder="Вкажіть курс"
                     hint={
-                      x.buyFrom === 'sell'
-                        ? 'Не вказано — взято курс продажу'
-                        : x.buyFrom === 'set'
-                          ? 'Ваш курс'
-                          : 'Гривні → борг чи платіж у валюті'
+                      x.buy !== null
+                        ? 'Ваш курс'
+                        : x.needsBuy
+                          ? 'Потрібен: є борг, платіж чи ціль у цій валюті'
+                          : 'Знадобиться, якщо купуватимете валюту'
                     }
                     onCommit={(buy) => set(x.currency, { buy })}
                   />
                 </div>
+                {x.needsBuy && x.buy === null && x.sell !== null && (
+                  // One click instead of typing — but said: the buying rate is usually higher.
+                  <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      onClick={() => set(x.currency, { buy: x.sell })}
+                    >
+                      Як курс продажу ({fmtRate(x.sell)})
+                    </Button>
+                    Курс купівлі зазвичай вищий — тоді борги й платежі у валюті обійдуться дорожче.
+                  </div>
+                )}
                 {risk && (
                   <p className="text-caption text-muted-foreground">
                     {risk.net > 0

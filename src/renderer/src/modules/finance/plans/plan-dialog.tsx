@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from 'react'
 import { addMonths, planInputSchema, planProblem, type Plan } from '@shared/domain/plans'
-import { useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/lib/query'
 import { limitsOf, requiredOf } from '@/lib/limits'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'
@@ -46,6 +46,7 @@ export function PlanDialog({
     openInEdit: false,
     onSuccess: onCreated
   })
+  const { data: settings } = useApi('plans', 'assumptions')
   const problem = planProblem(value)
   return (
     <FormDialog
@@ -75,6 +76,7 @@ export function PlanDialog({
       </Field>
       <PlanFields
         live
+        base={settings?.baseCurrency}
         value={value}
         onChange={(p) => setValue((v) => ({ ...v, ...p }))}
         report={fields.report}

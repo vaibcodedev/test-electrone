@@ -20,6 +20,8 @@ import {
   cashBalancePatchSchema,
   DEFAULT_PLAN_SETTINGS,
   HISTORY_MONTHS,
+  latestDeadline,
+  TOO_FAR,
   monthOf,
   planInputSchema,
   planListQuerySchema,
@@ -113,6 +115,14 @@ export class Plans {
         title: r.title,
         subtitle: `${KIND_LABEL[r.kind as PlanKind] ?? 'Фінплан'} · до ${fmtMonth(r.deadline)}`
       }),
+      // Back from the trash it goes last: plans made meanwhile keep the money they were promised.
+      onRestore: (r) => {
+        this.db
+          .update(finPlans)
+          .set({ position: nextPosition(this.m.db, finPlans.position, isNull(finPlans.deletedAt)) })
+          .where(eq(finPlans.id, r.id))
+          .run()
+      },
       // The plan's question in words; the answer is computed in the app and isn't exported.
       exportBody: (r) => {
         const p = toPlan(r as PlanRow)
@@ -122,7 +132,12 @@ export class Plans {
           `- Тип: ${KIND_LABEL[p.kind]}`,
           ...(p.kind !== 'payoff' && p.amount ? [`- Сума: ${p.amount} ${p.currency}`] : []),
           ...(p.cushionMonths ? [`- Місяців обов’язкових витрат: ${p.cushionMonths}`] : []),
-          ...(p.saved ? [`- Уже відкладено: ${p.saved} ${p.currency}`] : []),
+          // A cushion of N months counts in the base currency.
+          ...(p.saved
+            ? [
+                `- Уже відкладено: ${p.saved} ${p.cushionMonths && !p.amount ? this.settings().baseCurrency : p.currency}`
+              ]
+            : []),
           `- З ${fmtMonth(p.startMonth)} до ${fmtMonth(p.deadline)}`,
           ''
         ]
@@ -195,7 +210,8 @@ export class Plans {
   }
 
   context(): PlanContext {
-    const at = now()
+    // Midnight: the same answer all day, so an unchanged context keeps its identity in the renderer's cache.
+    const at = new Date(new Date(now()).setHours(0, 0, 0, 0)).getTime()
     const month = monthOf(at)
     const settings = this.settings()
     const base = settings.baseCurrency
@@ -239,7 +255,8 @@ export class Plans {
       .where(eq(withdrawals.receivedCurrency, base))
       .all()) {
       const c = w.currency as Currency
-      if (c === base || !(w.rate > 0)) continue
+      // A rate of exactly 1 between two currencies is a placeholder of old withdrawals, never a real rate.
+      if (c === base || !(w.rate > 0) || w.rate === 1) continue
       const prev = lastRates.get(c)
       if (!prev || w.at > prev.at) lastRates.set(c, { rate: w.rate, at: w.at })
     }
@@ -334,7 +351,31 @@ export class Plans {
       debts: debts.owe,
       owed: debts.owed,
       balances: this.balances(),
+      current: this.currentMonth(month, limits),
       plans: this.all()
+    }
+  }
+
+  /** What already happened in the current month: received regular incomes, paid regular payments, living spent. */
+  private currentMonth(month: string, limits: LivingLimit[]): PlanContext['current'] {
+    const [from, to] = monthRange(month)
+    const spent = this.sources.expensesIn(from, to)
+    return {
+      receivedRegular: this.db
+        .select({ id: incomes.regularId })
+        .from(incomes)
+        .where(eq(incomes.regularMonth, month))
+        .all()
+        .map((r) => r.id)
+        .filter((id): id is string => !!id),
+      paidRegular: [
+        ...new Set(spent.map((e) => e.subscriptionId).filter((id): id is string => !!id))
+      ],
+      livingSpent: livingRows(limits, spent).map((r) => ({
+        category: r.category as ExpenseCategory,
+        currency: r.currency,
+        amount: r.spent
+      }))
     }
   }
 
@@ -354,6 +395,7 @@ export class Plans {
   private check(p: Parameters<typeof planProblem>[0]): void {
     const problem = planProblem(p)
     if (problem) throw new UserError(problem)
+    if (p.deadline > latestDeadline(monthOf(now()))) throw new UserError(TOO_FAR)
   }
 
   api(): PlansApi {

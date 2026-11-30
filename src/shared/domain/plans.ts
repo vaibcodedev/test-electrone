@@ -29,6 +29,11 @@ export const CUSHION_MONTHS_MAX = 24
 /** Full past months the income median looks at; fewer than `HISTORY_MIN` — only an own amount. */
 export const HISTORY_MONTHS = 6
 export const HISTORY_MIN = 3
+/** Months a forecast looks ahead (20 years): no deadline further than that. */
+export const PLAN_HORIZON = 240
+/** The latest deadline a plan may have when month is the current one. */
+export const latestDeadline = (month: string): string => addMonths(month, PLAN_HORIZON - 1)
+export const TOO_FAR = 'Термін — не далі ніж за 20 років'
 
 export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
 const money = z.number().min(0).max(PLAN_AMOUNT_MAX)
@@ -208,6 +213,16 @@ export interface PlanContext {
   /** «Мені винні»: never counted as income, shown as a possible extra. */
   owed: { id: string; title: string; balance: number; currency: Currency; dueAt: number | null }[]
   balances: CashBalance[]
+  /**
+   * The current month so far: only what is still ahead of it counts (money already received and not spent belongs to
+   * a plan's «Уже відкладено»). Regular incomes marked «Отримано», regular payments marked paid, and what was spent
+   * against each living limit.
+   */
+  current: {
+    receivedRegular: string[]
+    paidRegular: string[]
+    livingSpent: { category: ExpenseCategory; currency: Currency; amount: number }[]
+  }
   /** Every live plan, by priority. */
   plans: Plan[]
 }

@@ -1,5 +1,11 @@
 import { useMemo } from 'react'
-import { forecastPlans, type PlanForecast } from '@shared/domain/plan-engine'
+import {
+  forecastPlans,
+  planOptions,
+  type PlanForecast,
+  type PlanOptions
+} from '@shared/domain/plan-engine'
+import type { PlanContext } from '@shared/domain/plans'
 import { calculateRate } from '@shared/domain/finance'
 import { useInPlaceApi } from '@/lib/query'
 import { loadRateCalc } from '../../freelance/rate-calc-storage'
@@ -15,6 +21,19 @@ export function useForecast() {
     [query.data]
   )
   return { ...query, forecast }
+}
+
+/**
+ * What would make the open plan fit — dozens of re-counts, so only for the plan on screen and only when it doesn't fit.
+ * The context keeps its identity while nothing changed (main sends a midnight «now», the query cache shares equal data),
+ * so this is not re-counted after unrelated changes.
+ */
+export function usePlanOptions(
+  ctx: PlanContext | undefined,
+  id: string | null,
+  late: boolean
+): PlanOptions | null {
+  return useMemo(() => (ctx && id && late ? planOptions(ctx, id) : null), [ctx, id, late])
 }
 
 /**

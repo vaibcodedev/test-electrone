@@ -25,7 +25,10 @@ import {
 import {
   addMonths,
   HISTORY_MIN,
+  latestDeadline,
   monthDiff,
+  PLAN_HORIZON,
+  TOO_FAR,
   monthEnd,
   monthOf,
   planProblem,
@@ -38,7 +41,7 @@ import {
 } from './plans'
 
 /** Months simulated at most (20 years): past it a plan «doesn't close» with these numbers. */
-export const HORIZON_MAX = 240
+export const HORIZON_MAX = PLAN_HORIZON
 /** Months simulated at least. */
 const MIN_MONTHS = 12
 /** Iterations of a halving search: enough for any sum up to 10^9 in whole units. */
@@ -69,12 +72,16 @@ export interface ResolvedRate {
   buy: number | null
   /** set — entered by the person; withdrawal — the latest withdrawal into the base currency. */
   sellFrom: 'set' | 'withdrawal' | null
-  /** set — entered; sell — not entered, the selling rate is used (said next to it). */
-  buyFrom: 'set' | 'sell' | null
   withdrawalAt: number | null
+  /** Something in this currency may have to be bought (a debt, a payment, a limit, a plan): the buying rate is a must. */
+  needsBuy: boolean
 }
 
-function resolveRates(ctx: PlanContext, used: Currency[]): ResolvedRate[] {
+/**
+ * Rates of every foreign currency in use. The selling one may come from the latest withdrawal; the buying one only from
+ * the person — taking the selling rate for it would make foreign debts look cheaper than they are.
+ */
+function resolveRates(ctx: PlanContext, used: Currency[], buying: Set<Currency>): ResolvedRate[] {
   const base = ctx.settings.baseCurrency
   return used
     .filter((c) => c !== base)
@@ -83,17 +90,19 @@ function resolveRates(ctx: PlanContext, used: Currency[]): ResolvedRate[] {
       const last = ctx.lastRates.find((r) => r.currency === c)
       const sell = set?.sell ?? last?.rate ?? null
       const sellFrom = set?.sell ? 'set' : last ? 'withdrawal' : null
-      const buy = set?.buy ?? sell
+      const needsBuy = buying.has(c)
       return {
         currency: c,
         sell,
-        buy,
+        buy: set?.buy ?? null,
         sellFrom,
-        buyFrom: set?.buy ? 'set' : sell !== null ? 'sell' : null,
-        withdrawalAt: sellFrom === 'withdrawal' ? (last?.at ?? null) : null
+        withdrawalAt: sellFrom === 'withdrawal' ? (last?.at ?? null) : null,
+        needsBuy
       }
     })
 }
+
+const rateMissing = (r: ResolvedRate): boolean => r.sell === null || (r.needsBuy && r.buy === null)
 
 /* ───────────── Income forecast ───────────── */
 
@@ -105,7 +114,7 @@ export interface IncomeForecast {
   /** Full months of history behind the median (0–6). */
   historyMonths: number
   /** Each full month: contract income after the average withdrawal fee + one-off income. */
-  months: { month: string; amounts: MoneyByCurrency }[]
+  months: { month: string; amounts: MoneyByCurrency; total: number }[]
   fees: { currency: Currency; share: number }[]
   /** The non-regular income per month that the plan counts on. */
   other: MoneyByCurrency
@@ -114,8 +123,29 @@ export interface IncomeForecast {
   regular: { id: string; title: string; amount: number; currency: Currency }[]
 }
 
-export function forecastIncome(ctx: PlanContext): IncomeForecast {
+/** Currencies of the income history the forecast would use (each needs its selling rate). */
+function historyCurrencies(ctx: PlanContext): Currency[] {
+  if (ctx.incomeHistory.length < HISTORY_MIN || ctx.settings.incomeMode === 'own') return []
+  return [
+    ...new Set(
+      ctx.incomeHistory.flatMap(
+        (h) => [...Object.keys(h.contracts), ...Object.keys(h.oneOff)] as Currency[]
+      )
+    )
+  ]
+}
+
+/**
+ * The income besides regular ones. Median: of the monthly TOTALS in the base currency (a month with dollars and a
+ * month with hryvnias are both «a month»); its currency split is the median month's own (two middle months —
+ * their average), so the sum of the split is the median and no money is counted twice. `sell` — selling rates.
+ */
+export function forecastIncome(
+  ctx: PlanContext,
+  sell: (c: Currency) => number = () => 1
+): IncomeForecast {
   const s = ctx.settings
+  const base = s.baseCurrency
   const fee = (c: Currency): number =>
     Math.min(1, Math.max(0, ctx.withdrawalFees.find((f) => f.currency === c)?.share ?? 0))
   const months = ctx.incomeHistory.map((h) => {
@@ -123,22 +153,32 @@ export function forecastIncome(ctx: PlanContext): IncomeForecast {
     for (const [c, v] of Object.entries(h.contracts) as [Currency, number][])
       addTo(amounts, c, v * (1 - fee(c)))
     for (const [c, v] of Object.entries(h.oneOff) as [Currency, number][]) addTo(amounts, c, v)
-    return { month: h.month, amounts }
+    const total = r2(
+      (Object.entries(amounts) as [Currency, number][]).reduce(
+        (a, [c, v]) => a + (c === base ? v : v * sell(c)),
+        0
+      )
+    )
+    return { month: h.month, amounts, total }
   })
   const enough = months.length >= HISTORY_MIN
   const used: IncomeMode = enough ? s.incomeMode : 'own'
   const other: MoneyByCurrency = {}
+  const keep = (amounts: MoneyByCurrency, k = 1): void => {
+    for (const [c, v] of Object.entries(amounts) as [Currency, number][])
+      if (v > 0) addTo(other, c, v * k)
+  }
   if (used === 'own') {
-    if (s.incomeOwn) other[s.baseCurrency] = r2(s.incomeOwn)
+    if (s.incomeOwn) other[base] = r2(s.incomeOwn)
   } else if (used === 'last') {
-    for (const [c, v] of Object.entries(months[months.length - 1].amounts) as [Currency, number][])
-      if (v > 0) other[c] = r2(v)
+    keep(months[months.length - 1].amounts)
   } else {
-    const currencies = new Set(months.flatMap((m) => Object.keys(m.amounts) as Currency[]))
-    // Each currency on its own: currencies are never mixed in the history; a month without it counts as 0.
-    for (const c of currencies) {
-      const v = median(months.map((m) => m.amounts[c] ?? 0))
-      if (v > 0) other[c] = v
+    const sorted = [...months].sort((a, b) => a.total - b.total)
+    const mid = Math.floor(sorted.length / 2)
+    if (sorted.length % 2) keep(sorted[mid].amounts)
+    else {
+      keep(sorted[mid - 1].amounts, 0.5)
+      keep(sorted[mid].amounts, 0.5)
     }
   }
   const usedFees = [
@@ -159,7 +199,6 @@ export function forecastIncome(ctx: PlanContext): IncomeForecast {
       .map((r) => ({ id: r.id, title: r.title, amount: r.amount, currency: r.currency }))
   }
 }
-
 /* ───────────── Suggestions from history ───────────── */
 
 export interface LivingSuggestion {
@@ -298,7 +337,9 @@ function debtMonth(s: DebtState, month: string, current: boolean, day: number): 
   const t = s.d
   const at = dueInMonth(month, t.payDay ?? day)
   const rate = monthlyRate(t)
-  let interest = rate > 0 ? r2(s.b * rate) : 0
+  // This month's payment already made: its interest and commission were in it, the balance is what is left after it.
+  const paidNow = current && t.paidThisMonth > CENT
+  let interest = rate > 0 && !paidNow ? r2(s.b * rate) : 0
   let lump = 0
   let deferred = s.deferred
   const grace = t.kind === 'card' ? t.graceUntil : null
@@ -313,13 +354,16 @@ function debtMonth(s: DebtState, month: string, current: boolean, day: number): 
   const installment = t.kind === 'installment'
   const fee = installment ? (t.monthlyFee ?? 0) : 0
   const left = installment ? paymentsLeftAt(t, at) : null
-  const feeNow = fee > 0 && (t.feeStopsEarly || left === null || left > 0) ? fee : 0
+  const feeNow = fee > 0 && !paidNow && (t.feeStopsEarly || left === null || left > 0) ? fee : 0
   const due = r2(s.b + interest + feeNow)
   const rest =
     installment && !t.feeStopsEarly && fee > 0 && left !== null ? fee * Math.max(0, left - 1) : 0
   const closeCost = r2(due + rest)
   let required: number
-  if (current && t.required !== null) {
+  if (s.dueMonth !== null && month >= s.dueMonth) {
+    // Its due month (this one included) or later: the whole rest, whatever the minimum.
+    required = closeCost
+  } else if (current && t.required !== null) {
     required = Math.max(0, r2(t.required - t.paidThisMonth))
   } else {
     let req = requiredPayment({ ...termsOnly(t), balance: s.b }, at)
@@ -458,6 +502,12 @@ export interface ForecastMonth {
   exchange: number
   /** Free before the plans; negative — mandatory spending is bigger than income. */
   free: number
+  /** Paid this month toward earlier months' shortfall: it comes before any plan. */
+  covered: number
+  /** Shortfall still uncovered after this month (carried to the next one). */
+  owed: number
+  /** Put aside this month for a shortfall of later months (known from the forecast); negative — spent on it. */
+  reserve: number
   plans: { id: string; available: number; base: number; native: number }[]
   /** Free money no plan took. */
   left: number
@@ -493,6 +543,10 @@ export interface PlanBreakdown {
   margin: number
   exchange: number
   free: number
+  /** Toward the shortfall of earlier months. */
+  covered: number
+  /** Put aside for a shortfall of later months. */
+  reserve: number
   /** Taken by plans with a higher priority that month. */
   higher: number
   /** What was left for this plan. */
@@ -533,8 +587,6 @@ export interface PlanResult {
   /** Regular payments that could be cut (not essential), with their monthly share in the base currency. */
   cuts: { id: string; title: string; amount: number; currency: Currency; monthly: number }[]
   cutsTotal: number
-  /** More income per month (base) that would make it fit; null — not needed or not reachable. */
-  earnMore: number | null
   /** Net foreign currency bought up to the deadline: × 2 is what a rate 2 units higher would cost (≈). */
   fx: { currency: Currency; net: number }[]
 }
@@ -560,6 +612,8 @@ export interface PlanForecast {
   plans: PlanResult[]
   /** The first month whose free money is below 0. */
   deficit: { month: string; amount: number } | null
+  /** Debts whose balance grows: the required payment doesn't cover the interest. */
+  growing: { id: string; title: string }[]
 }
 
 /* ───────────── Simulation ───────────── */
@@ -572,6 +626,8 @@ interface Prepared {
   income: IncomeForecast
   monthlyRegular: PlanForecast['regular']
   day: number
+  /** Share of the current month still ahead (today included): 1 on the 1st, ≈ 0,03 on the 31st. */
+  rest: number
 }
 
 interface PlanState {
@@ -585,13 +641,16 @@ interface PlanState {
   got: number
   reachedIdx: number | null
   debtIds: string[]
+  /** Payoff: the constant extra (base) the plan sends on top of the minimums; Infinity — everything available. */
   extra: number | null
-  shortPrev: boolean
+  /** Payoff: what it planned to send this month (min of `extra` and what was available). */
+  planned: number
   firstAsk: number | null
   /** What the plan got in its first month. */
   firstGot: number | null
   avail: number[]
   allocNative: number[]
+  allocBase: number[]
 }
 
 interface RunResult {
@@ -678,14 +737,18 @@ function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
   const rate = (c: Currency, side: 'sell' | 'buy'): number => {
     if (c === base) return 1
     const r = rates.find((x) => x.currency === c)
-    return (side === 'sell' ? r?.sell : r?.buy) ?? 1
+    // Only reached once every needed rate is set; a currency that is never bought never asks for `buy`.
+    return (side === 'sell' ? r?.sell : (r?.buy ?? r?.sell)) ?? 1
   }
+  const today = new Date(ctx.now)
+  const days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
+  const sell = (c: Currency): number => rate(c, 'sell')
   return {
     ctx,
     base,
-    sell: (c) => rate(c, 'sell'),
+    sell,
     buy: (c) => rate(c, 'buy'),
-    income: forecastIncome(ctx),
+    income: forecastIncome(ctx, sell),
     monthlyRegular: ctx.regularPayments.map((s) => ({
       id: s.id,
       title: s.title,
@@ -695,7 +758,8 @@ function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
       essential: s.essential,
       monthly: s.period === 'yearly' ? r2(s.amount / 12) : s.amount
     })),
-    day: new Date(ctx.now).getDate()
+    day: today.getDate(),
+    rest: (days - today.getDate() + 1) / days
   }
 }
 
@@ -703,23 +767,29 @@ function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
  * The months, plan by plan in priority order. `ahead` — each plan's money available in later months from a previous
  * pass: a plan takes now what the later months can't give (otherwise an even share would leave money unused in the
  * rich months and miss the target in the poor ones). `extraIncome` — added to every month (the «earn more» search).
+ * A month whose mandatory spending is bigger than its income leaves a shortfall that the next months cover first:
+ * no plan gets money that isn't there.
  */
 function run(
   prep: Prepared,
   plans: Plan[],
   ahead: Map<string, number[]> | null,
-  extraIncome: number
+  extraIncome: number,
+  /** For each month: the deepest shortfall later months will have (from the previous pass) — put aside first. */
+  dips: number[] | null = null
 ): RunResult {
   const { ctx, base, sell, buy } = prep
   const toBase = (c: Currency, v: number): number => (c === base ? v : v * sell(c))
   const debts = new Map(ctx.debts.map((d) => [d.id, newDebtState(d)]))
+  const received = new Set(ctx.current.receivedRegular)
+  const paidRegular = new Set(ctx.current.paidRegular)
   const states: PlanState[] = plans.map((p) => {
     const start = p.startMonth > ctx.month ? p.startMonth : ctx.month
     const debtIds =
       p.kind === 'payoff'
         ? (p.debtIds ?? ctx.debts.map((d) => d.id)).filter((id) => debts.has(id))
         : []
-    const months = p.kind === 'cushion' && p.cushionMonths && !(p.amount && p.amount > 0)
+    const months = isMonthsCushion(p)
     return {
       plan: p,
       kind: p.kind,
@@ -732,21 +802,26 @@ function run(
       reachedIdx: null,
       debtIds,
       extra: null,
-      shortPrev: false,
+      planned: 0,
       firstAsk: null,
       firstGot: null,
       avail: [],
-      allocNative: []
+      allocNative: [],
+      allocBase: []
     }
   })
   // A year at least: the schedule of the debts is worth seeing even when every plan ends sooner.
   const lastIdx = Math.max(MIN_MONTHS - 1, ...states.map((s) => s.deadlineIdx))
   const months: ForecastMonth[] = []
   const balancesAt = new Map<number, Map<string, number>>()
+  let carry = 0
+  let reserve = 0
 
   for (let idx = 0; idx < HORIZON_MAX; idx++) {
     const month = addMonths(ctx.month, idx)
     const current = idx === 0
+    // The current month counts only what is still ahead of it.
+    const share = current ? prep.rest : 1
     const pools = new Pools(prep)
     const incomeBy: MoneyByCurrency = {}
     const inc = (c: Currency, v: number): void => {
@@ -754,15 +829,19 @@ function run(
       pools.add(c, v)
       addTo(incomeBy, c, v)
     }
-    for (const [c, v] of Object.entries(prep.income.other) as [Currency, number][]) inc(c, v)
+    for (const [c, v] of Object.entries(prep.income.other) as [Currency, number][])
+      inc(c, r2(v * share))
     for (const r of ctx.regularIncomes)
-      if (regularIncomeExpected(r, month, false)) inc(r.currency, r.amount)
-    if (extraIncome > 0) inc(base, extraIncome)
+      if (regularIncomeExpected(r, month, false) && !(current && received.has(r.id)))
+        inc(r.currency, r.amount)
+    if (extraIncome > 0) inc(base, r2(extraIncome * share))
 
     let regular = 0
     let living = 0
     let other = 0
     let debtSum = 0
+    // A whole month of mandatory spending (the cushion of N months counts these, not what is left of today's month).
+    let fullMonth = 0
     const out = (c: Currency, v: number): number => {
       pools.add(c, -v)
       return toBase(c, v)
@@ -770,10 +849,24 @@ function run(
     for (const s of prep.monthlyRegular) {
       const raw = ctx.regularPayments.find((x) => x.id === s.id)
       if (raw?.startedAt && raw.startedAt > monthEnd(month)) continue
+      fullMonth += toBase(s.currency, s.monthly)
+      if (current && paidRegular.has(s.id)) continue
       regular += out(s.currency, s.monthly)
     }
-    for (const l of ctx.livingLimits) living += out(l.currency, l.amount)
-    for (const o of ctx.settings.otherSpending) if (o.amount > 0) other += out(o.currency, o.amount)
+    for (const l of ctx.livingLimits) {
+      fullMonth += toBase(l.currency, l.amount)
+      const spent = current
+        ? ctx.current.livingSpent
+            .filter((x) => x.category === l.category && x.currency === l.currency)
+            .reduce((a, x) => a + x.amount, 0)
+        : 0
+      living += out(l.currency, Math.max(0, r2(l.amount - spent)))
+    }
+    for (const o of ctx.settings.otherSpending)
+      if (o.amount > 0) {
+        fullMonth += toBase(o.currency, o.amount)
+        other += out(o.currency, r2(o.amount * share))
+      }
 
     // Required debt payments are mandatory: they come before any plan.
     const dm = new Map<string, DebtMonth>()
@@ -785,6 +878,10 @@ function run(
       dm.set(s.d.id, m)
       pay.set(s.d.id, m.required)
       debtSum += out(s.d.currency, m.required)
+      fullMonth += toBase(
+        s.d.currency,
+        current ? Math.max(m.required, s.d.required ?? 0) : m.required
+      )
       if (m.lump > 0)
         events.push({
           kind: 'lump',
@@ -805,14 +902,34 @@ function run(
     const margin = ctx.settings.margin
     if (margin > 0) pools.add(base, -margin)
 
-    const incomeBase = Object.entries(incomeBy).reduce(
-      (a, [c, v]) => a + toBase(c as Currency, v ?? 0),
+    const incomeBase = (Object.entries(incomeBy) as [Currency, number][]).reduce(
+      (a, [c, v]) => a + toBase(c, v),
       0
     )
     const flat = r2(incomeBase - regular - living - other - debtSum - margin)
     pools.settle()
     const free = r2(pools.get(base) < 0 ? pools.get(base) : pools.value())
     const exchange = r2(Math.min(0, free - flat))
+    // A shortfall is paid from what was put aside for it, the rest is carried on; earlier shortfalls are covered before
+    // any plan, and so is what later months will lack — no plan is promised money a later month will need.
+    let covered = 0
+    let reserved = 0
+    if (free < 0) {
+      const use = Math.min(reserve, -free)
+      reserve = r2(reserve - use)
+      reserved = -use
+      carry = r2(carry - free - use)
+    } else {
+      if (carry > CENT && free > CENT) {
+        covered = pools.drawBase(Math.min(carry, free), null)
+        carry = r2(carry - covered)
+      }
+      const want = (dips?.[idx] ?? 0) - reserve
+      if (want > CENT) {
+        reserved = pools.drawBase(Math.min(want, Math.max(0, pools.value())), null)
+        reserve = r2(reserve + reserved)
+      }
+    }
     const planRows: ForecastMonth['plans'] = []
     const extraPaid = new Map<string, number>()
 
@@ -828,9 +945,16 @@ function run(
           st.reachedIdx = idx
           continue
         }
-        let budget = Infinity
+        let budget = available
         if (idx <= st.deadlineIdx) {
-          if (st.extra === null || (st.shortPrev && available >= st.extra))
+          const caps = ahead?.get(st.plan.id)
+          const expected = caps?.[idx]
+          // Recomputed when the month gives less than planned or differs from what the previous pass expected.
+          if (
+            st.extra === null ||
+            st.planned > available + 1 ||
+            (expected !== undefined && Math.abs(expected - available) > 1)
+          )
             st.extra = solveExtra(
               prep,
               open,
@@ -838,9 +962,12 @@ function run(
               month,
               idx,
               st.deadlineIdx,
-              current
+              current,
+              available,
+              caps
             )
-          budget = st.extra
+          budget = Math.min(st.extra, available)
+          st.planned = budget
         }
         let spent = 0
         for (const s of ordered(open, st.plan.debtOrder, ctx.now, toBase)) {
@@ -855,16 +982,17 @@ function run(
           spent += cost
           if (budget - spent <= CENT) break
         }
-        if (st.firstAsk === null) st.firstAsk = st.extra ?? r2(spent)
+        if (st.firstAsk === null)
+          st.firstAsk = st.extra !== null && Number.isFinite(st.extra) ? st.extra : r2(spent)
         if (st.firstGot === null) st.firstGot = r2(spent)
-        if (idx <= st.deadlineIdx) st.shortPrev = spent < (st.extra ?? 0) - 1
         planRows.push({ id: st.plan.id, available, base: r2(spent), native: r2(spent) })
         st.allocNative[idx] = r2(spent)
+        st.allocBase[idx] = r2(spent)
         continue
       }
       if (st.target === null) {
-        // N months of mandatory spending, counted on the plan's first month.
-        st.target = ceilUnit((st.plan.cushionMonths ?? 0) * (regular + living + other + debtSum))
+        // N months of mandatory spending, counted on whole months from the plan's first month.
+        st.target = ceilUnit((st.plan.cushionMonths ?? 0) * fullMonth)
       }
       const remaining = r2(st.target - st.plan.saved - st.got)
       if (remaining <= CENT) {
@@ -888,6 +1016,7 @@ function run(
       if (st.firstGot === null) st.firstGot = got
       st.got = r2(st.got + got)
       st.allocNative[idx] = got
+      st.allocBase[idx] = cost
       planRows.push({ id: st.plan.id, available, base: cost, native: got })
       if (st.target - st.plan.saved - st.got <= CENT) st.reachedIdx = idx
     }
@@ -925,6 +1054,9 @@ function run(
       margin: r2(margin),
       exchange,
       free,
+      covered: r2(covered),
+      owed: r2(carry),
+      reserve: r2(reserved),
       plans: planRows,
       left: r2(Math.max(0, pools.value())),
       debtBalances: [...snapshot].map(([id, balance]) => ({ id, balance })),
@@ -941,10 +1073,14 @@ function run(
   return { months, states, debts, balancesAt }
 }
 
+const isMonthsCushion = (p: Pick<Plan, 'kind' | 'cushionMonths' | 'amount'>): boolean =>
+  p.kind === 'cushion' && !!p.cushionMonths && !(p.amount && p.amount > 0)
+
 /**
  * The smallest constant extra per month (whole base units, on top of the required payments) that closes every debt of
- * the plan by its deadline month, sending it in the plan's order. Paying everything at once always works, so the
- * search is bounded.
+ * the plan by its deadline month, sending it in the plan's order — at most what each month can give (`now` this month,
+ * `caps` later, from the previous pass; no caps — unlimited). Infinity — even everything available doesn't close them:
+ * the plan takes all it can. Bounded: paying everything at once always closes them when nothing caps it.
  */
 function solveExtra(
   prep: Prepared,
@@ -953,10 +1089,13 @@ function solveExtra(
   month: string,
   idx: number,
   deadlineIdx: number,
-  current: boolean
+  current: boolean,
+  now: number,
+  caps: number[] | undefined
 ): number {
   const { base, buy } = prep
   const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * buy(c))
+  const capOf = (k: number): number => (k === idx ? now : (caps?.[k] ?? Infinity))
   const closes = (extra: number): boolean => {
     const sim = open.map(cloneDebt)
     for (let k = idx; k <= deadlineIdx; k++) {
@@ -967,11 +1106,11 @@ function solveExtra(
         if (c) charges.set(s, c)
       }
       if (!charges.size) return true
-      let budget = extra
+      let budget = Math.min(extra, capOf(k))
       for (const s of ordered([...charges.keys()], order, prep.ctx.now, toBaseBuy)) {
         const c = charges.get(s)!
         const rate = s.d.currency === base ? 1 : buy(s.d.currency)
-        const give = Math.min(Math.max(0, c.closeCost - c.required), budget / rate)
+        const give = Math.max(0, Math.min(c.closeCost - c.required, budget / rate))
         budget -= give * rate
         debtApply(s, c, c.required + give, k)
       }
@@ -985,9 +1124,9 @@ function solveExtra(
     if (c) hi += toBaseBuy(s.d.currency, c.closeCost)
   }
   hi = Math.ceil(hi) + 1
-  if (!Number.isFinite(hi) || !closes(hi)) return Number.isFinite(hi) ? hi : 0
-  let lo = 0
+  if (!Number.isFinite(hi) || !closes(hi)) return Infinity
   if (closes(0)) return 0
+  let lo = 0
   for (let i = 0; i < SEARCH_STEPS && hi - lo > 1; i++) {
     const mid = Math.floor((lo + hi) / 2)
     if (closes(mid)) hi = mid
@@ -998,54 +1137,94 @@ function solveExtra(
 
 /* ───────────── The forecast ───────────── */
 
-/** Every currency the forecast touches besides the base one: each needs its rates. */
-function usedCurrencies(ctx: PlanContext, income: IncomeForecast, plans: Plan[]): Currency[] {
-  const out = new Set<Currency>()
-  for (const c of Object.keys(income.other) as Currency[]) out.add(c)
-  for (const r of ctx.regularIncomes) if (r.active) out.add(r.currency)
-  for (const s of ctx.regularPayments) out.add(s.currency)
-  for (const l of ctx.livingLimits) out.add(l.currency)
-  for (const o of ctx.settings.otherSpending) if (o.amount > 0) out.add(o.currency)
-  for (const d of ctx.debts) out.add(d.currency)
-  for (const p of plans) if (p.kind !== 'payoff') out.add(p.currency)
-  out.delete(ctx.settings.baseCurrency)
-  return [...out]
+/** Every currency the forecast touches besides the base one, and those something may have to be bought in. */
+function usedCurrencies(
+  ctx: PlanContext,
+  plans: Plan[]
+): { used: Currency[]; buying: Set<Currency> } {
+  const buying = new Set<Currency>()
+  for (const s of ctx.regularPayments) buying.add(s.currency)
+  for (const l of ctx.livingLimits) buying.add(l.currency)
+  for (const o of ctx.settings.otherSpending) if (o.amount > 0) buying.add(o.currency)
+  for (const d of ctx.debts) buying.add(d.currency)
+  for (const p of plans) if (p.kind !== 'payoff' && !isMonthsCushion(p)) buying.add(p.currency)
+  const used = new Set<Currency>(buying)
+  for (const c of historyCurrencies(ctx)) used.add(c)
+  for (const r of ctx.regularIncomes) if (r.active) used.add(r.currency)
+  used.delete(ctx.settings.baseCurrency)
+  buying.delete(ctx.settings.baseCurrency)
+  return { used: [...used], buying }
 }
 
 /** Runs twice: the second pass knows each plan's money in later months (see `run`). */
 function simulate(prep: Prepared, plans: Plan[], extraIncome: number): RunResult {
   const first = run(prep, plans, null, extraIncome)
   const ahead = new Map(first.states.map((s) => [s.plan.id, s.avail]))
-  return run(prep, plans, ahead, extraIncome)
+  return run(prep, plans, ahead, extraIncome, dipsOf(first.months.map((m) => m.free)))
+}
+
+/** For each month: the deepest the money of the months after it goes below zero, summed from the next month on. */
+function dipsOf(free: number[]): number[] {
+  return free.map((_, idx) => {
+    let sum = 0
+    let low = 0
+    for (let k = idx + 1; k < free.length; k++) {
+      sum += free[k]
+      if (sum < low) low = sum
+    }
+    return r2(-low)
+  })
 }
 
 function statusOf(st: PlanState, ctx: PlanContext, months: ForecastMonth[]): PlanStatus {
   if (st.kind === 'payoff' && !st.debtIds.length) return 'nothing'
+  // Already put aside, whatever the deadline says.
+  if (st.kind !== 'payoff' && st.target !== null && st.target - st.plan.saved <= CENT) return 'done'
   if (st.reachedIdx !== null && st.reachedIdx <= st.deadlineIdx) {
-    if (st.reachedIdx === st.startIdx && st.kind !== 'payoff' && st.got <= CENT) return 'done'
-    // Debts closed by their required payments alone in months whose income doesn't even cover them: on paper only.
+    // Debts closed by required payments in months whose income doesn't cover them, nothing put aside for it: on paper.
     const short =
-      st.kind === 'payoff' && months.slice(0, st.reachedIdx + 1).some((m) => m.free < -CENT)
+      st.kind === 'payoff' && months.slice(0, st.reachedIdx + 1).some((m) => m.owed > CENT)
     if (!short) return 'fits'
   }
   return st.plan.deadline < ctx.month ? 'past' : 'short'
 }
 
+/** A plan's own contradictions, or a deadline beyond the forecast. */
+function problemOf(p: Plan, month: string): string | null {
+  return planProblem(p) ?? (p.deadline > latestDeadline(month) ? TOO_FAR : null)
+}
+
+interface Setup {
+  prep: Prepared
+  rates: ResolvedRate[]
+  missingRates: Currency[]
+  valid: Plan[]
+}
+
+function setup(ctx: PlanContext): Setup {
+  const valid = ctx.plans.filter((p) => problemOf(p, ctx.month) === null)
+  const { used, buying } = usedCurrencies(ctx, valid)
+  const rates = resolveRates(ctx, used, buying)
+  return {
+    prep: prepare(ctx, rates),
+    rates,
+    missingRates: rates.filter(rateMissing).map((r) => r.currency),
+    valid
+  }
+}
+
 /**
- * The whole answer for every plan. Plans with their own problem (`planProblem`) are left out of the money and say so;
- * without a rate for a foreign currency in use nothing is counted (never 1:1).
+ * The whole answer for every plan. Plans with their own problem are left out of the money and say so; without a rate
+ * for a foreign currency in use nothing is counted (never 1:1). The options of a plan that doesn't fit — the expensive
+ * part — are `planOptions`, asked for the open plan only.
  */
 export function forecastPlans(ctx: PlanContext): PlanForecast {
-  const income = forecastIncome(ctx)
-  const valid = ctx.plans.filter((p) => planProblem(p) === null)
-  const rates = resolveRates(ctx, usedCurrencies(ctx, income, valid))
-  const missingRates = rates.filter((r) => r.sell === null || r.buy === null).map((r) => r.currency)
-  const prep = prepare(ctx, rates)
+  const { prep, rates, missingRates, valid } = setup(ctx)
   const out: PlanForecast = {
     base: prep.base,
     rates,
     missingRates,
-    income,
+    income: prep.income,
     regular: prep.monthlyRegular,
     living: { limits: ctx.livingLimits, suggestions: livingSuggestions(ctx) },
     other: {
@@ -1054,46 +1233,51 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
     },
     months: [],
     plans: [],
-    deficit: null
+    deficit: null,
+    growing: []
   }
-  const blank = (p: Plan, status: PlanStatus, problem: string | null): PlanResult => ({
-    id: p.id,
-    kind: p.kind,
-    status,
-    problem,
-    currency: p.currency,
-    start: p.startMonth > ctx.month ? p.startMonth : ctx.month,
-    deadline: p.deadline,
-    months: Math.max(
-      0,
-      monthDiff(p.startMonth > ctx.month ? p.startMonth : ctx.month, p.deadline) + 1
-    ),
-    target: p.amount ?? 0,
-    saved: p.saved,
-    need: Math.max(0, r2((p.amount ?? 0) - p.saved)),
-    monthly: 0,
-    firstMonth: 0,
-    byDeadline: p.saved,
-    shortfall: 0,
-    reachedAt: null,
-    achievable: p.saved,
-    debts: [],
-    breakdown: null,
-    cuts: [],
-    cutsTotal: 0,
-    earnMore: null,
-    fx: []
-  })
+  const blank = (p: Plan, status: PlanStatus, problem: string | null): PlanResult => {
+    const start = p.startMonth > ctx.month ? p.startMonth : ctx.month
+    return {
+      id: p.id,
+      kind: p.kind,
+      status,
+      problem,
+      currency: p.currency,
+      start,
+      deadline: p.deadline,
+      months: Math.max(0, monthDiff(start, p.deadline) + 1),
+      target: p.amount ?? 0,
+      saved: p.saved,
+      need: Math.max(0, r2((p.amount ?? 0) - p.saved)),
+      monthly: 0,
+      firstMonth: 0,
+      byDeadline: p.saved,
+      shortfall: 0,
+      reachedAt: null,
+      achievable: p.saved,
+      debts: [],
+      breakdown: null,
+      cuts: [],
+      cutsTotal: 0,
+      fx: []
+    }
+  }
   if (missingRates.length) {
-    out.plans = ctx.plans.map((p) =>
-      blank(p, planProblem(p) ? 'invalid' : 'needs-rate', planProblem(p))
-    )
+    out.plans = ctx.plans.map((p) => {
+      const problem = problemOf(p, ctx.month)
+      return blank(p, problem ? 'invalid' : 'needs-rate', problem)
+    })
     return out
   }
   const sim = simulate(prep, valid, 0)
   out.months = sim.months
   const neg = sim.months.find((m) => m.free < -CENT)
   out.deficit = neg ? { month: neg.month, amount: r2(-neg.free) } : null
+  const yearOn = sim.balancesAt.get(Math.min(11, sim.months.length - 1))
+  out.growing = ctx.debts
+    .filter((d) => (yearOn?.get(d.id) ?? 0) > d.balance + CENT)
+    .map((d) => ({ id: d.id, title: d.title }))
   const cuts = prep.monthlyRegular
     .filter((s) => !s.essential)
     .map((s) => ({
@@ -1107,7 +1291,7 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
   const cutsTotal = r2(cuts.reduce((a, c) => a + c.monthly, 0))
 
   out.plans = ctx.plans.map((p) => {
-    const problem = planProblem(p)
+    const problem = problemOf(p, ctx.month)
     if (problem) return blank(p, 'invalid', problem)
     const st = sim.states.find((s) => s.plan.id === p.id)!
     return resultOf(st, sim, prep, valid, cuts, cutsTotal)
@@ -1128,8 +1312,7 @@ function resultOf(
   const status = statusOf(st, ctx, sim.months)
   const months = Math.max(0, st.deadlineIdx - st.startIdx + 1)
   const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * prep.buy(c))
-  const atDeadline = (idx: number): number => Math.min(idx, sim.months.length - 1)
-  const lastIdx = atDeadline(st.deadlineIdx)
+  const lastIdx = Math.min(st.deadlineIdx, sim.months.length - 1)
   let target: number
   let need: number
   let byDeadline: number
@@ -1159,7 +1342,7 @@ function resultOf(
     need = Math.max(0, r2(target - p.saved))
     let put = 0
     let avail = 0
-    for (let k = st.startIdx; k <= Math.min(st.deadlineIdx, sim.months.length - 1); k++) {
+    for (let k = st.startIdx; k <= lastIdx; k++) {
       put += st.allocNative[k] ?? 0
       avail += st.avail[k] ?? 0
     }
@@ -1188,11 +1371,14 @@ function resultOf(
       margin: firstRow.margin,
       exchange: firstRow.exchange,
       free: firstRow.free,
+      covered: firstRow.covered,
+      reserve: Math.max(0, firstRow.reserve),
       higher,
-      available: own?.available ?? Math.max(0, r2(firstRow.free - higher))
+      available:
+        own?.available ??
+        Math.max(0, r2(firstRow.free - firstRow.covered - Math.max(0, firstRow.reserve) - higher))
     }
   }
-  const fx: PlanResult['fx'] = []
   const nets = new Map<Currency, number>()
   for (let k = 0; k <= Math.min(Math.max(st.deadlineIdx, 0), sim.months.length - 1); k++) {
     const m = sim.months[k]
@@ -1201,8 +1387,10 @@ function resultOf(
     for (const [c, v] of Object.entries(m.sold) as [Currency, number][])
       nets.set(c, (nets.get(c) ?? 0) - v)
   }
+  const fx: PlanResult['fx'] = []
   for (const [c, v] of nets) if (Math.abs(v) > CENT) fx.push({ currency: c, net: r2(v) })
-  const result: PlanResult = {
+  const late = status === 'short' || status === 'past'
+  return {
     id: p.id,
     kind: p.kind,
     status,
@@ -1218,7 +1406,7 @@ function resultOf(
     firstMonth: st.firstGot ?? 0,
     byDeadline,
     shortfall,
-    // Reached «on paper» by the deadline yet short (mandatory payments bigger than income): no month to move to.
+    // Reached «on paper» by the deadline yet short (mandatory payments bigger than income): no such month.
     reachedAt:
       st.reachedIdx !== null && !(status === 'short' && st.reachedIdx <= st.deadlineIdx)
         ? addMonths(ctx.month, st.reachedIdx)
@@ -1226,40 +1414,99 @@ function resultOf(
     achievable,
     debts,
     breakdown,
-    cuts: status === 'short' || status === 'past' ? cuts : [],
-    cutsTotal: status === 'short' || status === 'past' ? cutsTotal : 0,
-    earnMore: null,
+    cuts: late ? cuts : [],
+    cutsTotal: late ? cutsTotal : 0,
     fx
   }
-  if (status === 'short') result.earnMore = earnMore(prep, plans, p.id)
-  return result
+}
+
+/* ───────────── Options of a plan that doesn't fit ───────────── */
+
+export interface PlanOptions {
+  /** The first deadline at which the same plan fits (checked by re-counting it); null — none within 20 years. */
+  deadline: string | null
+  /** The biggest amount that fits by the same deadline (save, cushion by sum); null — none above what is saved. */
+  amount: number | null
+  /** More income per month (base) that makes it fit, the plans above it served first; null — not even a lot more. */
+  earnMore: number | null
+}
+
+/** Does the plan fit with `patch` applied (and `extra` more income every month)? A full re-count, all plans included. */
+function fitsWith(s: Setup, id: string, patch: Partial<Plan>, extra = 0): boolean {
+  const plans = s.valid.map((p) => (p.id === id ? { ...p, ...patch } : p))
+  const target = plans.find((p) => p.id === id)!
+  if (problemOf(target, s.prep.ctx.month)) return false
+  const sim = simulate(s.prep, plans, extra)
+  const st = sim.states.find((x) => x.plan.id === id)!
+  const status = statusOf(st, s.prep.ctx, sim.months)
+  return status === 'fits' || status === 'done'
 }
 
 /**
- * How much more income per month (base, whole units) makes the plan fit — the plans above it get theirs first, so
- * their shortfall is included. null — even a lot more would not do (the deadline is too close for the debts' terms).
+ * What would make a plan fit, each option verified by re-counting the plan with it applied: only what gives «fits» is
+ * offered. Costly (dozens of re-counts) — asked for the open plan only.
  */
-function earnMore(prep: Prepared, plans: Plan[], id: string): number | null {
-  const fits = (x: number): boolean => {
-    const run = simulate(prep, plans, x)
-    const st = run.states.find((s) => s.plan.id === id)!
-    const s = statusOf(st, prep.ctx, run.months)
-    return s === 'fits' || s === 'done'
+export function planOptions(ctx: PlanContext, id: string): PlanOptions | null {
+  const s = setup(ctx)
+  const p = s.valid.find((x) => x.id === id)
+  if (!p || s.missingRates.length) return null
+  if (fitsWith(s, id, {})) return null
+  const month = ctx.month
+  const last = latestDeadline(month)
+  // The first deadline that fits: halving between the next month after today's deadline and the horizon, then a few
+  // months before the found one (fitting is almost, not strictly, monotone in the deadline).
+  let deadline: string | null = null
+  const from = p.deadline >= month ? addMonths(p.deadline, 1) : month
+  const start = p.startMonth > from ? p.startMonth : from
+  if (start <= last && fitsWith(s, id, { deadline: last })) {
+    let lo = monthDiff(month, start) - 1
+    let hi = monthDiff(month, last)
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2)
+      if (fitsWith(s, id, { deadline: addMonths(month, mid) })) hi = mid
+      else lo = mid
+    }
+    for (let k = Math.max(monthDiff(month, start), hi - 3); k < hi; k++)
+      if (fitsWith(s, id, { deadline: addMonths(month, k) })) {
+        hi = k
+        break
+      }
+    deadline = addMonths(month, hi)
   }
-  let hi = 1000
-  let ok = false
-  for (let i = 0; i < 24 && hi <= 1e10; i++, hi *= 4) {
-    if (fits(hi)) {
-      ok = true
-      break
+  // The biggest amount by the same deadline.
+  let amount: number | null = null
+  if (p.kind !== 'payoff' && !isMonthsCushion(p) && p.amount) {
+    let lo = Math.floor(p.saved)
+    let hi = Math.ceil(p.amount)
+    if (fitsWith(s, id, { amount: lo + 1 })) {
+      lo += 1
+      for (let i = 0; i < SEARCH_STEPS && hi - lo > 1; i++) {
+        const mid = Math.floor((lo + hi) / 2)
+        if (fitsWith(s, id, { amount: mid })) lo = mid
+        else hi = mid
+      }
+      amount = lo
     }
   }
-  if (!ok) return null
-  let lo = 0
-  for (let i = 0; i < SEARCH_STEPS && hi - lo > 1; i++) {
-    const mid = Math.floor((lo + hi) / 2)
-    if (fits(mid)) hi = mid
-    else lo = mid
+  // More income per month.
+  let earnMore: number | null = null
+  if (p.deadline >= month) {
+    let hi = 1000
+    let ok = false
+    for (let i = 0; i < 24 && hi <= 1e10; i++, hi *= 4)
+      if (fitsWith(s, id, {}, hi)) {
+        ok = true
+        break
+      }
+    if (ok) {
+      let lo = 0
+      for (let i = 0; i < SEARCH_STEPS && hi - lo > 1; i++) {
+        const mid = Math.floor((lo + hi) / 2)
+        if (fitsWith(s, id, {}, mid)) hi = mid
+        else lo = mid
+      }
+      earnMore = hi
+    }
   }
-  return hi
+  return { deadline, amount, earnMore }
 }

@@ -136,7 +136,21 @@ export function Schedule({
                 <TableCell className="text-right font-medium">{money(own, cur)}</TableCell>
                 <TableCell className="text-right">{money(running, cur)}</TableCell>
                 <TableCell className="hidden max-w-72 whitespace-normal wrap-anywhere text-caption text-muted-foreground @xl:table-cell">
-                  {events.map((e) => eventText(e, f.base)).join('; ')}
+                  {[
+                    m.owed > 0 ? `не покрито ${money(m.owed, f.base)} — переходить далі` : null,
+                    m.covered > 0
+                      ? `покрито нестачу минулих місяців ${money(m.covered, f.base)}`
+                      : null,
+                    m.reserve > 0
+                      ? `відкладено на нестачу попереду ${money(m.reserve, f.base)}`
+                      : null,
+                    m.reserve < 0
+                      ? `нестачу покрито відкладеним ${money(-m.reserve, f.base)}`
+                      : null,
+                    ...events.map((e) => eventText(e, f.base))
+                  ]
+                    .filter(Boolean)
+                    .join('; ')}
                 </TableCell>
               </TableRow>
             )

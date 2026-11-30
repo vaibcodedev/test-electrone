@@ -20,7 +20,7 @@ import { KIND_LABEL, money, monthText, STATUS } from './labels'
 import { planMenu } from './menu'
 import { PlanDetail } from './plan-detail'
 import { PlanDialog } from './plan-dialog'
-import { useForecast } from './use-forecast'
+import { useForecast, usePlanOptions } from './use-forecast'
 
 /** What the forecast lacks to be worth anything: said with a way to fix it. */
 function gapsOf(ctx: PlanContext): { text: string; action: string; to: string }[] {
@@ -166,6 +166,7 @@ export function PlansPage(): ReactElement {
   }
   const current = ctx?.plans.find((p) => p.id === open) ?? null
   const result = f?.plans.find((r) => r.id === open)
+  const options = usePlanOptions(ctx, open, result?.status === 'short' || result?.status === 'past')
   const emptyBase = !!ctx && ctx.plans.length === 0
 
   return (
@@ -249,6 +250,7 @@ export function PlansPage(): ReactElement {
                     result={result}
                     forecast={f}
                     ctx={ctx}
+                    options={options}
                     onClose={() => setOpen(null)}
                     onUp={move(current.id, -1)}
                     onDown={move(current.id, 1)}

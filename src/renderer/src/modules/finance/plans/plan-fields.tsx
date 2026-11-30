@@ -2,12 +2,14 @@ import { useId, type ReactElement } from 'react'
 import {
   addMonths,
   DEBT_ORDERS,
+  latestDeadline,
   PLAN_KINDS,
   planInputSchema,
   type DebtOrder,
   type PlanInput,
   type PlanKind
 } from '@shared/domain/plans'
+import type { Currency } from '@shared/domain/crm'
 import { rangesOf } from '@/lib/limits'
 import { useApi } from '@/lib/query'
 import { Field, Segmented } from '@/components/common/page'
@@ -49,7 +51,7 @@ export type PlanFieldsValue = Required<
 
 /** What a current, partly spent month means for a plan — said next to the choice. */
 export const CURRENT_MONTH_HINT =
-  'Поточний місяць рахується цілим: дохід за прогнозом і всі витрати, ніби з нього ще нічого не витрачено. Якщо частину вже витрачено — почніть із наступного.'
+  'З поточного місяця рахується лише те, що ще попереду: дохід, що не надійшов, неоплачені платежі, невитрачена частина лімітів. Гроші, що вже є, вкажіть в «Уже відкладено».'
 
 /**
  * The plan's question: the kind, then only that kind's fields. The same fields for «Новий план» (`live`: commits while
@@ -59,9 +61,12 @@ export function PlanFields({
   value: v,
   onChange,
   live,
-  report
+  report,
+  base = 'UAH'
 }: {
   value: PlanFieldsValue
+  /** The currency plans count in: a cushion of N months is in it. */
+  base?: Currency
   onChange: (patch: Partial<PlanFieldsValue>) => void
   live?: boolean
   report?: (key: string) => (invalid: boolean) => void
@@ -171,6 +176,7 @@ export function PlanFields({
           label="Термін"
           value={v.deadline}
           min={start}
+          max={latestDeadline(now)}
           onChange={(deadline) => onChange({ deadline })}
         />
       </Field>
@@ -181,7 +187,7 @@ export function PlanFields({
           label="Уже відкладено"
           live={live}
           {...R.saved}
-          unit={byMonths ? CURRENCY_SIGN.UAH : CURRENCY_SIGN[v.currency]}
+          unit={byMonths ? CURRENCY_SIGN[base] : CURRENCY_SIGN[v.currency]}
           value={v.saved}
           hint="Скільки вже є саме на цю ціль. Залишки зі «Скільки є зараз» самі не додаються"
           onCommit={(saved) => onChange({ saved: saved ?? 0 })}
