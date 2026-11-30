@@ -115,4 +115,31 @@ test.describe('фінанси: фінплани', () => {
     await win.keyboard.press('Escape')
     await expect(pane.getByText(new RegExp(`${balanceName}`))).toBeVisible()
   })
+  test('«Редагувати»: «Закрити борги» → «Відкласти суму» чекає суму, а не відмовляє', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const plan = await rpc('plans.create', {
+      title: `Борги ${uid()}`,
+      kind: 'payoff',
+      startMonth: monthAhead(1),
+      deadline: monthAhead(3)
+    })
+    await go(`/finance/plans?open=${plan.id}`)
+    const pane = win.locator('[data-detail-mode]')
+    await expect(pane.locator('[data-plan-verdict]')).toBeVisible()
+    await blur(win)
+    await win.keyboard.press('e')
+    await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
+    await pane.getByRole('radio', { name: 'Відкласти суму' }).click()
+    await expect(pane.getByRole('alert')).toHaveText(/Вкажіть суму/)
+    expect((await rpc('plans.get', plan.id)).kind).toBe('payoff')
+    const amount = pane.getByLabel('Сума', { exact: true })
+    await amount.fill('50000')
+    await amount.press('Enter')
+    await expect.poll(async () => (await rpc('plans.get', plan.id)).kind).toBe('save')
+    expect((await rpc('plans.get', plan.id)).amount).toBe(50000)
+    await expect(pane.getByRole('alert')).toHaveCount(0)
+  })
 })
