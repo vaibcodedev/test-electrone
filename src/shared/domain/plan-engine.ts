@@ -1181,9 +1181,9 @@ function statusOf(st: PlanState, ctx: PlanContext, months: ForecastMonth[]): Pla
   // Already put aside, whatever the deadline says.
   if (st.kind !== 'payoff' && st.target !== null && st.target - st.plan.saved <= CENT) return 'done'
   if (st.reachedIdx !== null && st.reachedIdx <= st.deadlineIdx) {
-    // Debts closed by required payments in months whose income doesn't cover them, nothing put aside for it: on paper.
+    // Closed while a shortfall is still uncovered: paid with money that isn't there yet — on paper only.
     const short =
-      st.kind === 'payoff' && months.slice(0, st.reachedIdx + 1).some((m) => m.owed > CENT)
+      st.kind === 'payoff' && (months[st.reachedIdx]?.owed ?? 0) > CENT
     if (!short) return 'fits'
   }
   return st.plan.deadline < ctx.month ? 'past' : 'short'
