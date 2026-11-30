@@ -1063,22 +1063,31 @@ function handOutflows(ctx: PlanContext): { currency: Currency; amount: number }[
   const out: { currency: Currency; amount: number }[] = []
   for (const c of ctx.contributions ?? [])
     if (fresh(c)) out.push({ currency: c.currency, amount: c.amount })
+  const outflow = (r: PlanRepayment, share: number): void => {
+    out.push(
+      r.spentCurrency === base && r.spent
+        ? { currency: base, amount: r.spent * share }
+        : { currency: r.currency, amount: r.amount * share }
+    )
+  }
+  // Only a payment for this month can be its required payment: one for another month (a late one, a prepayment) shrinks
+  // no need of this month — it is all outflow.
   const byDebt = new Map<string, PlanRepayment[]>()
-  for (const r of ctx.repayments ?? [])
-    if (fresh(r)) byDebt.set(r.debtId, [...(byDebt.get(r.debtId) ?? []), r])
+  for (const r of ctx.repayments ?? []) {
+    if (!fresh(r)) continue
+    if ((r.forMonth ?? monthOf(r.at)) !== ctx.month) outflow(r, 1)
+    else byDebt.set(r.debtId, [...(byDebt.get(r.debtId) ?? []), r])
+  }
   for (const [id, list] of byDebt) {
     const d = ctx.debts.find((x) => x.id === id)
     const paid = list.reduce((a, r) => a + r.amount, 0)
+    // A payment inside the start balance (`paidByStart`) left nothing required this month: all of it is beyond.
     const above =
-      !d || d.required === null ? paid : Math.min(paid, Math.max(0, d.paidThisMonth - d.required))
+      !d || d.required === null || d.paidByStart
+        ? paid
+        : Math.min(paid, Math.max(0, d.paidThisMonth - d.required))
     if (above <= CENT || paid <= 0) continue
-    const share = above / paid
-    for (const r of list)
-      out.push(
-        r.spentCurrency === base && r.spent
-          ? { currency: base, amount: r.spent * share }
-          : { currency: r.currency, amount: r.amount * share }
-      )
+    for (const r of list) outflow(r, above / paid)
   }
   return out
 }

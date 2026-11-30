@@ -242,7 +242,8 @@ export class Debts {
           // A payment inside the start balance is paid: the month never asks for it again.
           paidThisMonth: d.paidByStart
             ? Math.max(d.paidThisMonth, d.required ?? 0)
-            : d.paidThisMonth
+            : d.paidThisMonth,
+          paidByStart: d.paidByStart
         })),
       owed: open
         .filter((d) => d.direction === 'owed')

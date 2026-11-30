@@ -623,6 +623,52 @@ describe('plans: fact against plan (stage 4)', () => {
       expect(f.inHandLeft).toEqual([{ currency: 'UAH', amount: 15000 }])
     })
 
+    describe('money in hand: a payment for another month, or with nothing required, is all outflow', () => {
+      const card = (over: Record<string, unknown> = {}) =>
+        fin.debts.api().create({
+          title: 'Кредитка',
+          kind: 'card',
+          startBalance: 50000,
+          startAt: ago(2),
+          minPayment: 1000,
+          ...over
+        })
+      const left = async (): Promise<unknown> =>
+        forecastPlans(await fin.plans.api().context()).inHandLeft
+      const setHand = async (): Promise<void> => {
+        await fin.plans.api().setAssumptions({ inHand: [{ currency: 'UAH', amount: 20000 }] })
+        await pause()
+      }
+      const repay = (debtId: string, amount: number, forMonth: string) =>
+        fin.debts.api().addEntry({ debtId, kind: 'repay', at: noon(), amount, forMonth })
+
+      it('a late payment for last month and a prepayment for next month come off whole', async () => {
+        const d = await card()
+        await setHand()
+        await repay(d.id, 5000, addMonths(thisMonth, -1))
+        expect(await left()).toEqual([{ currency: 'UAH', amount: 15000 }])
+        await repay(d.id, 5000, addMonths(thisMonth, 1))
+        expect(await left()).toEqual([{ currency: 'UAH', amount: 10000 }])
+      })
+
+      it('mixed on one debt: only this month’s payment is netted against the required one', async () => {
+        const d = await card()
+        await setHand()
+        await repay(d.id, 6000, thisMonth)
+        await repay(d.id, 2000, addMonths(thisMonth, -1))
+        // 6 000 − 1 000 required + 2 000 for last month.
+        expect(await left()).toEqual([{ currency: 'UAH', amount: 13000 }])
+      })
+
+      it('a debt entered after this month’s payment («уже сплачено»): what is paid now is all beyond', async () => {
+        const d = await card({ startAt: noon(), minPayment: 5000, payDay: 1, startPaid: true })
+        expect(d.paidByStart).toBe(true)
+        await setHand()
+        await repay(d.id, 3000, thisMonth)
+        expect(await left()).toEqual([{ currency: 'UAH', amount: 17000 }])
+      })
+    })
+
     /** A payoff plan with 100 $ put aside and no dollar rate: what is left of it is unknown. */
     async function unknownPot(): Promise<{ planId: string; debtId: string; entryId: string }> {
       const debts = fin.debts.api()

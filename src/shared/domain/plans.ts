@@ -237,6 +237,8 @@ export interface PlanDebt extends DebtTerms {
    * payment here (it is inside the entered balance).
    */
   paidThisMonth: number
+  /** This month's payment is inside the start balance (`startPaid`): `paidThisMonth` counts it without a record. */
+  paidByStart?: boolean
 }
 
 export interface PlanContext {
