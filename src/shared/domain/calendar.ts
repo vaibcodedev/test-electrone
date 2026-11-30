@@ -95,7 +95,7 @@ export interface IcsExportResult {
  * A test-task deadline is part of the interview stage and shares its colour (one «Співбесіда» in the legend).
  */
 export const FEED_COLOR: Record<
-  'payment' | 'project' | 'interview' | 'subscription' | 'followup' | 'credential',
+  'payment' | 'project' | 'interview' | 'subscription' | 'followup' | 'credential' | 'finance',
   PaletteColor
 > = {
   payment: '#f5a524',
@@ -104,7 +104,9 @@ export const FEED_COLOR: Record<
   subscription: '#c98af0',
   followup: '#3fbf9b',
   /** Terms of accesses: an API key «діє до», a domain «продовжити до». */
-  credential: '#5aa9f0'
+  credential: '#5aa9f0',
+  /** Debt payments and due dates, plan contributions. */
+  finance: '#9a9f93'
 }
 
 /** A single item placed on the calendar grid, from any module. */
@@ -119,6 +121,8 @@ export interface CalendarItem {
     | 'subscription'
     | 'followup'
     | 'credential'
+    /** Debts and finance plans: never in the .ics export (no `ICS_SOURCE_ITEMS` choice takes them). */
+    | 'finance'
   ref: { type: EntityType; id: string }
   title: string
   startAt: number
@@ -139,7 +143,8 @@ export const CALENDAR_SOURCE_LABEL: Record<CalendarItem['source'], string> = {
   interview: 'Співбесіда',
   subscription: 'Регулярний платіж',
   followup: 'Нагадати про себе',
-  credential: 'Термін доступу'
+  credential: 'Термін доступу',
+  finance: 'Борги й фінплани'
 }
 
 /** Where a calendar item leads: its own `route` wins over the record route (calendar, home agenda, weekly review). */

@@ -8,6 +8,7 @@ import { FinanceModule } from '@main/modules/finance'
 import { FreelanceModule } from '@main/modules/freelance'
 import { addMonths, monthOf, type PlanInput } from '@shared/domain/plans'
 import { forecastPlans } from '@shared/domain/plan-engine'
+import { ICS_SOURCE_ITEMS } from '@shared/domain/calendar'
 import { isAiPrivate } from '@shared/entity-types'
 import { APP_SECTIONS } from '@shared/app-map'
 import { openVault, type Vault } from './support/vault'
@@ -261,5 +262,186 @@ describe('plans: review fixes in main', () => {
     await api.remove(a.id)
     await v.trash.restore({ type: 'finplan', id: a.id })
     expect((await api.list()).map((p) => p.title)).toEqual(['Б', 'А'])
+  })
+})
+
+describe('plans: fact against plan (stage 4)', () => {
+  const noon = (): number => new Date(new Date().setHours(12, 0, 0, 0)).getTime()
+  const dayStartNow = (): number => new Date(new Date().setHours(0, 0, 0, 0)).getTime()
+  const pause = (): Promise<void> => new Promise((res) => setTimeout(res, 5))
+
+  it('«Відкласти»: recorded, edited, removed; never on a payoff plan or a future day', async () => {
+    const api = fin.plans.api()
+    const p = await api.create(plan({ startMonth: thisMonth, saved: 5000 }))
+    expect(p.savedAt).toBeTypeOf('number')
+    expect(p.savedCurrency).toBe('UAH')
+    await pause()
+    const c = await api.contribute({ planId: p.id, amount: 3000, at: noon() })
+    let ctx = await api.context()
+    expect(ctx.contributions!.map((x) => x.amount)).toEqual([3000])
+    let r = forecastPlans(ctx).plans[0]
+    expect(r.saved).toBe(8000)
+    expect(r.month!.done).toBe(3000)
+    await api.updateContribution({ id: c.id, patch: { amount: 4000 } })
+    expect(forecastPlans(await api.context()).plans[0].saved).toBe(9000)
+    await api.removeContribution(c.id)
+    ctx = await api.context()
+    expect(ctx.contributions).toEqual([])
+    r = forecastPlans(ctx).plans[0]
+    expect(r.saved).toBe(5000)
+
+    const tomorrow = noon() + 36 * 3600_000
+    await expect(api.contribute({ planId: p.id, amount: 1, at: tomorrow })).rejects.toThrow(
+      'не пізніше сьогодні'
+    )
+    const pay = await api.create(plan({ title: 'Борги', kind: 'payoff', amount: null }))
+    await expect(api.contribute({ planId: pay.id, amount: 1, at: noon() })).rejects.toThrow(
+      'Внести платіж'
+    )
+  })
+
+  it('a contribution is no expense and changes no balance', async () => {
+    const api = fin.plans.api()
+    await api.createBalance({ name: 'Картка', amount: 50000 })
+    const p = await api.create(plan({ startMonth: thisMonth }))
+    await pause()
+    await api.contribute({ planId: p.id, amount: 3000, at: noon() })
+    expect((await api.balances()).map((b) => b.amount)).toEqual([50000])
+    expect(fin.expensesIn(dayStartNow(), noon() + 1000)).toEqual([])
+    expect(fin.plans.contributedIn(dayStartNow(), noon() + 1000)).toEqual({ UAH: 3000 })
+  })
+
+  it('restating «Уже відкладено» holds the contributions before it; other fields keep the date', async () => {
+    const api = fin.plans.api()
+    const p = await api.create(plan({ startMonth: thisMonth }))
+    await pause()
+    await api.contribute({ planId: p.id, amount: 3000, at: noon() })
+    const renamed = await api.update({ id: p.id, patch: { title: 'Інша назва' } })
+    expect(renamed.savedAt).toBe(p.savedAt)
+    await pause()
+    const restated = await api.update({ id: p.id, patch: { saved: 3000 } })
+    expect(restated.savedAt!).toBeGreaterThan(p.savedAt!)
+    // 3 000 now, the contribution inside it — not 6 000.
+    expect(forecastPlans(await api.context()).plans[0].saved).toBe(3000)
+  })
+
+  it('«Уже відкладено» keeps its currency across a kind switch; an empty one follows the target (flaw 2)', async () => {
+    const api = fin.plans.api()
+    await api.setAssumptions({ rates: [{ currency: 'USD', sell: 40, buy: 41 }] })
+    const p = await api.create(plan({ amount: 5000, currency: 'USD', saved: 1000 }))
+    expect(p.savedCurrency).toBe('USD')
+    const payoff = await api.update({ id: p.id, patch: { kind: 'payoff' } })
+    expect(payoff.savedCurrency).toBe('USD')
+    // Read as dollars sold for hryvnias, not as 1 000 ₴.
+    expect(forecastPlans(await api.context()).plans[0].saved).toBe(40000)
+    const empty = await api.update({ id: p.id, patch: { saved: 0 } })
+    expect(empty.savedCurrency).toBe('UAH')
+  })
+
+  it('a payoff plan’s pot shrinks by payments into its debts, a trashed debt too; deleting the payment restores it (flaw 1)', async () => {
+    const debts = fin.debts.api()
+    const api = fin.plans.api()
+    const card = await debts.create({ title: 'Картка', startBalance: 50000, startAt: ago(1) })
+    await api.create(
+      plan({ title: 'Борги', kind: 'payoff', amount: null, saved: 30000, debtIds: [card.id] })
+    )
+    expect(forecastPlans(await api.context()).plans[0].saved).toBe(30000)
+    await pause()
+    // Paid in Борги (the plan's «Внести платіж» writes the same entry).
+    const e = await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 30000 })
+    let ctx = await api.context()
+    expect(ctx.repayments!.map((x) => x.amount)).toEqual([30000])
+    let r = forecastPlans(ctx).plans[0]
+    expect(r.savedSpent).toBe(30000)
+    expect(r.saved).toBe(0)
+    expect(r.savedUsed).toBe(0)
+    // The debt goes to the trash: the money was paid all the same.
+    await debts.remove(card.id)
+    ctx = await api.context()
+    expect(ctx.repayments!.map((x) => x.trashed)).toEqual([true])
+    expect(forecastPlans(ctx).plans[0].saved).toBe(0)
+    await v.trash.restore({ type: 'debt', id: card.id })
+    await debts.removeEntry(e.id)
+    r = forecastPlans(await api.context()).plans[0]
+    expect(r.saved).toBe(30000)
+  })
+
+  it('a plan in the trash takes its contributions along and brings them back', async () => {
+    const api = fin.plans.api()
+    const p = await api.create(plan({ startMonth: thisMonth }))
+    await pause()
+    await api.contribute({ planId: p.id, amount: 3000, at: noon() })
+    await api.remove(p.id)
+    expect((await api.context()).contributions).toEqual([])
+    expect(fin.plans.contributedIn(dayStartNow(), noon() + 1000)).toEqual({})
+    await v.trash.restore({ type: 'finplan', id: p.id })
+    expect((await api.context()).contributions!.map((c) => c.amount)).toEqual([3000])
+  })
+
+  it('a debt entered after this month’s payment: «уже сплачено» asks for no payment again (flaw 4)', async () => {
+    const debts = fin.debts.api()
+    const card = await debts.create({
+      title: 'Кредитка',
+      kind: 'card',
+      startBalance: 20000,
+      startAt: noon(),
+      minPayment: 1000,
+      payDay: 1
+    })
+    expect(card.required).toBe(1000)
+    expect(card.paidByStart).toBe(false)
+    expect((await debts.summary()).dueThisMonth).toEqual({ UAH: 1000 })
+    const paid = await debts.update({ id: card.id, patch: { startPaid: true } })
+    expect(paid.paidByStart).toBe(true)
+    expect((await debts.summary()).dueThisMonth).toEqual({})
+    const ctx = await fin.plans.api().context()
+    expect(ctx.debts[0].paidThisMonth).toBe(1000)
+    expect(forecastPlans(ctx).months[0].debtPayments[0].required).toBe(0)
+  })
+
+  it('the weekly review: principal repaid is no expense, only the interest part is', async () => {
+    const debts = fin.debts.api()
+    const card = await debts.create({ title: 'Картка', startBalance: 5000, startAt: ago(1) })
+    await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 1200, charge: 200 })
+    expect(fin.debts.repaidIn(dayStartNow(), noon() + 1000)).toEqual({ UAH: 1000 })
+    expect(fin.expensesIn(dayStartNow(), noon() + 1000).map((e) => e.amount)).toEqual([200])
+  })
+
+  it('the calendar: debt payment days and plan contributions, never among the .ics choices', async () => {
+    const debts = fin.debts.api()
+    const card = await debts.create({
+      title: 'Кредитка',
+      kind: 'card',
+      startBalance: 20000,
+      startAt: ago(2),
+      minPayment: 1000,
+      payDay: 10
+    })
+    const p = await fin.plans.api().create(plan({ startMonth: thisMonth }))
+    await pause()
+    await fin.plans.api().contribute({ planId: p.id, amount: 3000, at: noon() })
+    const [y, m] = thisMonth.split('-').map(Number)
+    const items = fin
+      .calendarFeed(new Date(y, m - 1, 1).getTime(), new Date(y, m, 0, 23).getTime())
+      .filter((i) => i.source === 'finance')
+    expect(items.find((i) => i.key === `debt-pay:${card.id}:${thisMonth}`)).toMatchObject({
+      done: false,
+      route: `/finance/debts?open=${card.id}`
+    })
+    expect(items.some((i) => i.key.startsWith('plan-contribution:') && i.done)).toBe(true)
+    expect(items.some((i) => i.key === `plan-month:${p.id}:${thisMonth}`)).toBe(true)
+    expect(Object.values(ICS_SOURCE_ITEMS).flat()).not.toContain('finance')
+  })
+
+  it('the morning reminder counts, never names: a payment due today', async () => {
+    await fin.debts.api().create({
+      title: 'Таємний борг',
+      kind: 'card',
+      startBalance: 20000,
+      startAt: ago(2),
+      minPayment: 1000,
+      payDay: new Date().getDate()
+    })
+    expect(fin.remindersDue(Date.now()).debts).toBe(1)
   })
 })

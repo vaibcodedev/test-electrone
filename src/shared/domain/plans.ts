@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { MAX } from './limits'
-import { idSchema, patchOf } from './common'
+import { idSchema, patchOf, timestampSchema } from './common'
 import { CURRENCIES, type Currency } from './crm'
 import type { DebtTerms } from './debt-estimates'
 import type { ExpenseCategory, MoneyByCurrency, SubscriptionPeriod } from './finance'
@@ -49,10 +49,16 @@ export const planInputSchema = z.object({
   /** The first month money goes to it (yyyy-mm); a past one counts from the current month. */
   startMonth: monthSchema,
   /**
-   * Already put aside for this goal (the person decides how much of their balances it is). Payoff: money for the chosen
-   * debts, in the base currency — it goes into them in the plan's first month and to no other plan.
+   * Already put aside for this goal (the person decides how much of their balances it is), as of `savedAt`: «Відкласти»
+   * adds to it, a payoff plan's debt payments after it are taken from it. Payoff: money for the chosen debts — it goes
+   * into them in the plan's first month and to no other plan.
    */
   saved: money.default(0),
+  /**
+   * The currency `saved` is in: kept when the plan's kind or currency changes (the amount is converted at the rates,
+   * never read in another currency). null — the target's currency (main stores it on every write).
+   */
+  savedCurrency: z.enum(CURRENCIES).nullable().default(null),
   /** Cushion: N months of mandatory spending instead of an amount. */
   cushionMonths: z.number().int().min(1).max(CUSHION_MONTHS_MAX).nullable().default(null),
   /** Payoff: the chosen «Я винен» debts; null — all open ones. */
@@ -69,6 +75,49 @@ export interface Plan extends PlanFields {
   id: string
   /** Priority: 0 — first (it gets free money before the others). */
   position: number
+  /**
+   * When «Уже відкладено» was last stated (main stamps it whenever `saved` is written): contributions recorded after it
+   * add to it, a payoff plan's debt repayments recorded after it are taken from it. null — counts everything.
+   */
+  savedAt?: number | null
+  createdAt: number
+  updatedAt: number
+}
+
+/** The currency a plan's target is counted in: a payoff plan and a cushion of N months — the base one. */
+export function planCurrency(
+  p: Pick<PlanFields, 'kind' | 'currency' | 'cushionMonths' | 'amount'>,
+  base: Currency
+): Currency {
+  const months = p.kind === 'cushion' && !!p.cushionMonths && !(p.amount && p.amount > 0)
+  return p.kind === 'payoff' || months ? base : p.currency
+}
+
+/* ───────────── «Відкласти»: contributions ───────────── */
+
+/**
+ * Money put aside for a save or cushion plan: an allocation, not an expense — it changes no balance of «Скільки є
+ * зараз». A payoff plan has none: its «Внести платіж» is a repayment in the debt's own history (Борги).
+ */
+export const planContributionInputSchema = z.object({
+  planId: idSchema,
+  amount: z.number().positive().max(PLAN_AMOUNT_MAX),
+  currency: z.enum(CURRENCIES).default('UAH'),
+  /** The day it was put aside (never in the future). */
+  at: timestampSchema,
+  note: z.string().max(MAX.line).default('')
+})
+export const planContributionPatchSchema = patchOf(planContributionInputSchema.omit({ planId: true }))
+export type PlanContributionInput = z.input<typeof planContributionInputSchema>
+export type PlanContributionPatch = z.input<typeof planContributionPatchSchema>
+
+export interface PlanContribution {
+  id: string
+  planId: string
+  amount: number
+  currency: Currency
+  at: number
+  note: string
   createdAt: number
   updatedAt: number
 }
@@ -181,7 +230,10 @@ export interface PlanDebt extends DebtTerms {
   dueAt: number | null
   /** This month's required payment (≈, on the balance the month started from); null — none. */
   required: number | null
-  /** Repaid for this month already. */
+  /**
+   * Repaid for this month already. A debt entered after this month's payment with «уже сплачено» counts its required
+   * payment here (it is inside the entered balance).
+   */
   paidThisMonth: number
 }
 
@@ -249,6 +301,34 @@ export interface PlanContext {
   }
   /** Every live plan, by priority. */
   plans: Plan[]
+  /** «Відкласти» of every live plan (oldest first). Optional: a context from an older build has none. */
+  contributions?: PlanContribution[]
+  /**
+   * Repayments of «Я винен» debts (open, closed or in the trash: money paid is gone either way) recorded since the
+   * earliest payoff plan — they are taken from its «Уже відкладено» and shown as its history.
+   */
+  repayments?: PlanRepayment[]
+}
+
+/** One repayment of a «Я винен» debt, as payoff plans read it. */
+export interface PlanRepayment {
+  id: string
+  debtId: string
+  debtTitle: string
+  /** The debt's currency (the amount is in it). */
+  currency: Currency
+  at: number
+  amount: number
+  /** Interest and commission inside it. */
+  charge: number | null
+  /** What it cost in another currency (UAH spent on a USD payment). */
+  spent: number | null
+  spentCurrency: Currency | null
+  /** yyyy-mm the payment counts for. */
+  forMonth: string | null
+  createdAt: number
+  /** The debt is in the trash. */
+  trashed: boolean
 }
 
 /* ───────────── Months ───────────── */

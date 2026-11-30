@@ -126,7 +126,7 @@ function IncomeDetail({ f, current }: { f: PlanForecast; current: boolean }): Re
         <span className="block">
           Не враховано: {joinMoney(f.missedIncome)} — день уже минув, а «Отримано» не позначено.
           Якщо гроші прийшли, позначте їх у «Доходах»: що з них піде на решту місяця — у «Гроші на
-          витрати до кінця місяця», а що відклали на ціль — в «Уже відкладено» плану.
+          витрати до кінця місяця», а що відклали на ціль — кнопкою «Відкласти» в плані.
         </span>
       )}
       <span className="block">
@@ -240,15 +240,16 @@ function MarginEdit({ f, settings }: { f: PlanForecast; settings: PlanSettings }
  * «Скільки є зараз» less every plan's «Уже відкладено», per currency: what may be left for the rest of the month. Offered
  * on a click only — the person knows what of it is really for this month.
  */
-function fromBalances(ctx: PlanContext): { currency: Currency; amount: number }[] {
-  const base = ctx.settings.baseCurrency
+function fromBalances(
+  ctx: PlanContext,
+  f: PlanForecast
+): { currency: Currency; amount: number }[] {
   const by = new Map<Currency, number>()
   for (const b of ctx.balances) by.set(b.currency, (by.get(b.currency) ?? 0) + b.amount)
-  for (const p of ctx.plans) {
-    // A payoff plan and a cushion of N months count in the base currency.
-    const months = p.kind === 'cushion' && !!p.cushionMonths && !(p.amount && p.amount > 0)
-    const c = p.kind === 'payoff' || months ? base : p.currency
-    if (p.saved > 0 && by.has(c)) by.set(c, (by.get(c) ?? 0) - p.saved)
+  // What each plan has put aside now (its «Уже відкладено» with the contributions), in its own currency.
+  for (const r of f.plans) {
+    if (r.savedField > 0 && by.has(r.savedCurrency))
+      by.set(r.savedCurrency, (by.get(r.savedCurrency) ?? 0) - r.savedField)
   }
   return [...by]
     .map(([currency, v]) => ({ currency, amount: Math.max(0, Math.floor(v)) }))
@@ -262,7 +263,7 @@ function InHandEdit({ f, ctx }: { f: PlanForecast; ctx: PlanContext }): ReactEle
   const id = useId()
   const save = useSetAssumptions()
   const set = f.inHand
-  const fill = fromBalances(ctx)
+  const fill = fromBalances(ctx, f)
   const currencies = [
     ...new Set<Currency>([f.base, ...set.map((h) => h.currency), ...fill.map((h) => h.currency)])
   ]
@@ -407,7 +408,8 @@ export function HowCounted({
           Поточний місяць: враховано лише те, що ще попереду — дохід, що не надійшов (решта прогнозу
           — за днями, що лишились), неоплачені регулярні платежі, невитрачена частина лімітів,
           несплачені обов’язкові платежі. Гроші, що вже надійшли й лишились: на решту місяця —
-          «Гроші на витрати до кінця місяця» нижче, відкладені на ціль — «Уже відкладено» в плані.
+          «Гроші на витрати до кінця місяця» нижче, відкладені на ціль — «Відкласти» в плані (уже
+          відкладене цього місяця план не просить удруге).
         </p>
       )}
       <ul className="flex flex-col">

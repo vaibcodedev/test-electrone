@@ -4,6 +4,7 @@ import {
   DEBT_ORDERS,
   latestDeadline,
   PLAN_KINDS,
+  planCurrency,
   planInputSchema,
   type DebtOrder,
   type PlanInput,
@@ -43,6 +44,7 @@ export type PlanFieldsValue = Required<
     | 'deadline'
     | 'startMonth'
     | 'saved'
+    | 'savedCurrency'
     | 'cushionMonths'
     | 'debtIds'
     | 'debtOrder'
@@ -51,14 +53,15 @@ export type PlanFieldsValue = Required<
 
 /** What a current, partly spent month means for a plan — said next to the choice. */
 export const CURRENT_MONTH_HINT =
-  'З поточного місяця рахується лише те, що ще попереду: дохід, що не надійшов, неоплачені платежі, невитрачена частина лімітів. Гроші, що вже є: відкладені на цю ціль — в «Уже відкладено», на решту місяця — у «Гроші на витрати до кінця місяця» (у «Як пораховано»).'
+  'З поточного місяця рахується лише те, що ще попереду: дохід, що не надійшов, неоплачені платежі, невитрачена частина лімітів. Гроші, що вже є: відкладені на цю ціль — в «Уже відкладено» чи кнопкою «Відкласти», на решту місяця — у «Гроші на витрати до кінця місяця» (у «Як пораховано»).'
 
 /** «Уже відкладено» under each kind: what it is and where it goes. */
 const SAVED_HINT: Record<PlanKind, string> = {
-  save: 'Скільки вже є саме на цю ціль. Залишки зі «Скільки є зараз» самі не додаються',
-  cushion: 'Скільки вже є саме на цю ціль. Залишки зі «Скільки є зараз» самі не додаються',
+  save: 'Скільки є саме на цю ціль зараз, з усіма внесками. Далі — кнопка «Відкласти» в плані. Залишки зі «Скільки є зараз» самі не додаються',
+  cushion:
+    'Скільки є саме на цю ціль зараз, з усіма внесками. Далі — кнопка «Відкласти» в плані. Залишки зі «Скільки є зараз» самі не додаються',
   payoff:
-    'Гроші, які вже є саме на ці борги: підуть у них одразу, у перший місяць плану, за обраним порядком. Іншим планам не дістануться'
+    'Гроші, які є саме на ці борги зараз: підуть у них у перший місяць плану, за обраним порядком, іншим планам не дістануться. Платежі в ці борги після цього беруться з них'
 }
 
 /**
@@ -83,6 +86,17 @@ export function PlanFields({
   const now = currentMonth()
   const next = addMonths(now, 1)
   const byMonths = v.kind === 'cushion' && v.cushionMonths !== null
+  // «Уже відкладено» keeps its currency; while it is empty it follows the target's (a kind or a currency switch).
+  const change = (patch: Partial<PlanFieldsValue>): void => {
+    const after = { ...v, ...patch }
+    const target = planCurrency(after, base)
+    onChange(
+      !(after.saved > 0) && patch.savedCurrency === undefined && after.savedCurrency !== target
+        ? { ...patch, savedCurrency: target }
+        : patch
+    )
+  }
+  const savedCurrency = v.savedCurrency ?? planCurrency(v, base)
   const startOptions = [
     { value: now, label: `Цей місяць (${monthName(now)})` },
     { value: next, label: `З ${monthGen(next)}` }
@@ -98,7 +112,7 @@ export function PlanFields({
           size="xs"
           label="Тип плану"
           value={v.kind}
-          onChange={(kind: PlanKind) => onChange({ kind })}
+          onChange={(kind: PlanKind) => change({ kind })}
           options={PLAN_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
         />
       </Field>
@@ -111,7 +125,7 @@ export function PlanFields({
             label="Розмір подушки"
             value={byMonths ? 'months' : 'amount'}
             onChange={(m: 'months' | 'amount') =>
-              onChange(
+              change(
                 m === 'months' ? { cushionMonths: v.cushionMonths ?? 3 } : { cushionMonths: null }
               )
             }
@@ -133,14 +147,14 @@ export function PlanFields({
             {...R.amount}
             unit={CURRENCY_SIGN[v.currency]}
             value={v.amount}
-            onCommit={(amount) => onChange({ amount })}
+            onCommit={(amount) => change({ amount })}
             onValidityChange={report?.('amount')}
           />
           <Field label="Валюта" htmlFor={`${id}-currency`}>
             <CurrencySelect
               id={`${id}-currency`}
               value={v.currency}
-              onChange={(currency) => onChange({ currency })}
+              onChange={(currency) => change({ currency })}
             />
           </Field>
         </div>
@@ -156,7 +170,7 @@ export function PlanFields({
           unit="міс."
           value={v.cushionMonths}
           hint="Регулярні платежі, ліміти на життя, інші витрати й платежі за боргами за перший місяць плану"
-          onCommit={(cushionMonths) => cushionMonths !== null && onChange({ cushionMonths })}
+          onCommit={(cushionMonths) => cushionMonths !== null && change({ cushionMonths })}
           onValidityChange={report?.('months')}
         />
       )}
@@ -170,7 +184,7 @@ export function PlanFields({
           label="Перший місяць"
           value={start}
           onChange={(startMonth: string) =>
-            onChange(
+            change(
               startMonth > v.deadline ? { startMonth, deadline: startMonth } : { startMonth }
             )
           }
@@ -185,22 +199,34 @@ export function PlanFields({
           value={v.deadline}
           min={start}
           max={latestDeadline(now)}
-          onChange={(deadline) => onChange({ deadline })}
+          onChange={(deadline) => change({ deadline })}
         />
       </Field>
 
-      <NumberField
-        id={`${id}-saved`}
-        label="Уже відкладено"
-        live={live}
-        {...R.saved}
-        // A payoff plan and a cushion of N months count in the base currency.
-        unit={byMonths || v.kind === 'payoff' ? CURRENCY_SIGN[base] : CURRENCY_SIGN[v.currency]}
-        value={v.saved}
-        hint={SAVED_HINT[v.kind]}
-        onCommit={(saved) => onChange({ saved: saved ?? 0 })}
-        onValidityChange={report?.('saved')}
-      />
+      <div className="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-3">
+        <NumberField
+          id={`${id}-saved`}
+          label="Уже відкладено"
+          live={live}
+          {...R.saved}
+          unit={CURRENCY_SIGN[savedCurrency]}
+          value={v.saved}
+          hint={
+            savedCurrency !== planCurrency(v, base)
+              ? `${SAVED_HINT[v.kind]}. У ${savedCurrency}: план рахує їх за курсом`
+              : SAVED_HINT[v.kind]
+          }
+          onCommit={(saved) => change({ saved: saved ?? 0 })}
+          onValidityChange={report?.('saved')}
+        />
+        <Field label="Валюта" htmlFor={`${id}-saved-currency`}>
+          <CurrencySelect
+            id={`${id}-saved-currency`}
+            value={savedCurrency}
+            onChange={(c) => change({ savedCurrency: c })}
+          />
+        </Field>
+      </div>
     </div>
   )
 }

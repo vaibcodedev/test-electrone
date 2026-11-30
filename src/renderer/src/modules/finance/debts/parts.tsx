@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import type { Debt } from '@shared/domain/debts'
+import { dueLeft, type Debt } from '@shared/domain/debts'
 import { fmtDay, fmtMoneyCompact } from '@/lib/format'
 import { Badge } from '@/components/ui/badge'
 
@@ -28,7 +28,7 @@ export function StatusBadge({
 export function nextLine(d: Debt): string | null {
   if (d.status !== 'open') return d.closedAt ? `закрито ${fmtDay(d.closedAt)}` : null
   if (!d.nextDueAt) return null
-  const left = d.required !== null ? Math.max(0, d.required - d.paidThisMonth) : null
+  const left = dueLeft(d)
   if (d.required !== null && left === 0)
     return `цього місяця сплачено · наступний ${fmtDay(d.nextDueAt)}`
   if (d.required !== null)

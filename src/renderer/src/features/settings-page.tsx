@@ -43,6 +43,7 @@ import { LoadError } from './route-error'
 
 /** Time the evening reminder starts with when it is switched on. */
 const DEFAULT_REMINDER = '20:00'
+const DEFAULT_FINANCE_REMINDER = '10:00'
 
 const EXPORTS: {
   format: ExportFormat
@@ -195,6 +196,37 @@ export function SettingsPage(): ReactElement {
                     onBlur={(e) =>
                       e.target.value !== settings.jobReminderTime &&
                       set({ jobReminderTime: e.target.value })
+                    }
+                    className="w-auto"
+                  />
+                )}
+              </SettingsRow>
+            )}
+            <SettingsRow
+              label="Ранкове нагадування про фінанси"
+              hint="Платіж чи термін боргу сьогодні; в останні 3 дні місяця — плани, на які ще не відкладено. Без назв і сум"
+            >
+              {(id) => (
+                <Switch
+                  id={id}
+                  checked={!!settings.financeReminderTime}
+                  onCheckedChange={(on) =>
+                    set({ financeReminderTime: on ? DEFAULT_FINANCE_REMINDER : '' })
+                  }
+                />
+              )}
+            </SettingsRow>
+            {settings.financeReminderTime && (
+              <SettingsRow label="Час нагадування про фінанси">
+                {(id) => (
+                  <Input
+                    id={id}
+                    key={settings.financeReminderTime}
+                    type="time"
+                    defaultValue={settings.financeReminderTime}
+                    onBlur={(e) =>
+                      e.target.value !== settings.financeReminderTime &&
+                      set({ financeReminderTime: e.target.value })
                     }
                     className="w-auto"
                   />

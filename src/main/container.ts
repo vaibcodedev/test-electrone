@@ -278,7 +278,8 @@ export class Container {
       (route) => this.windows.showMain(route),
       iconPath,
       this.jobs,
-      this.config
+      this.config,
+      this.finance
     )
     this.sandbox = new SandboxService({
       profile,

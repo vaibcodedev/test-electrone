@@ -26,7 +26,15 @@ export interface WeekSnapshot {
   from: number
   to: number
   sections: WeekSection[]
-  money: { net: MoneyByCurrency; expenses: MoneyByCurrency; profit: MoneyByCurrency }
+  money: {
+    net: MoneyByCurrency
+    expenses: MoneyByCurrency
+    profit: MoneyByCurrency
+    /** «Відкласти» of finance plans: put aside, not spent (missing in snapshots of older versions). */
+    saved?: MoneyByCurrency
+    /** Principal repaid on my debts: no expense (only interest is, inside `expenses`). Missing in older snapshots. */
+    repaid?: MoneyByCurrency
+  }
   /** Things still hanging: stale proposals, applications without answer, overdue cards, unpaid subscriptions. */
   pending: { title: string; items: (EntitySummary & { route?: string })[] }[]
   /** Finished this week (cards, checklists, contracts…). */

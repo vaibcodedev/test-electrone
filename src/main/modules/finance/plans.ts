@@ -1,11 +1,14 @@
 /**
  * Фінанси › Фінплани: a registry entity (trash, Ctrl+K, pins, links, export) kept away from AI (`aiPrivate`). A plan
  * stores only what was asked; `context` collects the finances the engine counts from (shared/domain/plan-engine), so an
- * answer is never stored and never goes stale. Amounts and titles are never logged.
+ * answer is never stored and never goes stale. Amounts and titles are never logged. «Відкласти» are facts of their own
+ * (`plan_contributions`); a payoff plan's «Внести платіж» is a repayment in Борги, never a second record of that money.
  */
-import { and, asc, eq, gte, isNull, lte, min } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNull, lte, min } from 'drizzle-orm'
 import type { PlansApi } from '@shared/api'
 import type { Currency } from '@shared/domain/crm'
+import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
+import { forecastPlans, type PlanForecast } from '@shared/domain/plan-engine'
 import {
   livingRows,
   type Expense,
@@ -23,6 +26,9 @@ import {
   latestDeadline,
   TOO_FAR,
   monthOf,
+  planContributionInputSchema,
+  planContributionPatchSchema,
+  planCurrency,
   planInputSchema,
   planListQuerySchema,
   planPatchSchema,
@@ -34,8 +40,10 @@ import {
   type IncomeMode,
   type Plan,
   type PlanContext,
+  type PlanContribution,
   type PlanDebt,
   type PlanKind,
+  type PlanRepayment,
   type PlanSettings
 } from '@shared/domain/plans'
 import { fmtMonth } from '@shared/dates'
@@ -44,6 +52,7 @@ import {
   expenses,
   finPlans,
   incomes,
+  planContributions,
   planSettings,
   regularIncomes,
   subscriptions,
@@ -75,6 +84,8 @@ export interface PlanSources {
   creditPurchases(from: number, to: number): { currency: Currency; cost: number }[]
   livingLimits(): LivingLimit[]
   debts(): { owe: PlanDebt[]; owed: PlanContext['owed'] }
+  /** Repayments of «Я винен» debts recorded or dated since `since` (closed and trashed debts too). */
+  repayments(since: number): PlanRepayment[]
 }
 
 function toPlan(r: PlanRow): Plan {
@@ -87,6 +98,8 @@ function toPlan(r: PlanRow): Plan {
     deadline: r.deadline,
     startMonth: r.startMonth,
     saved: r.saved,
+    savedCurrency: (r.savedCurrency as Currency | null) ?? null,
+    savedAt: r.savedAt,
     cushionMonths: r.cushionMonths,
     debtIds: r.debtIds ?? null,
     debtOrder: r.debtOrder as DebtOrder,
@@ -123,23 +136,38 @@ export class Plans {
           .where(eq(finPlans.id, r.id))
           .run()
       },
-      // The plan's question in words; the answer is computed in the app and isn't exported.
+      // Purged for good: its contributions go with it (in the trash they stay, and come back with it).
+      onPurge: (r) => {
+        this.db.delete(planContributions).where(eq(planContributions.planId, r.id)).run()
+      },
+      // The plan's question in words and the contributions; the answer is computed in the app and isn't exported.
       exportBody: (r) => {
         const p = toPlan(r as PlanRow)
+        const day = (ts: number): string => new Date(ts).toLocaleDateString('uk-UA')
+        const list = this.contributionsOf([p.id])
         return [
           '## План',
           '',
           `- Тип: ${KIND_LABEL[p.kind]}`,
           ...(p.kind !== 'payoff' && p.amount ? [`- Сума: ${p.amount} ${p.currency}`] : []),
           ...(p.cushionMonths ? [`- Місяців обов’язкових витрат: ${p.cushionMonths}`] : []),
-          // A cushion of N months and a payoff plan count in the base currency.
           ...(p.saved
             ? [
-                `- Уже відкладено: ${p.saved} ${p.kind === 'payoff' || (p.cushionMonths && !p.amount) ? this.settings().baseCurrency : p.currency}${p.kind === 'payoff' ? ' (на ці борги)' : ''}`
+                `- Уже відкладено: ${p.saved} ${p.savedCurrency ?? this.targetCurrency(p)}${p.savedAt ? ` (станом на ${day(p.savedAt)})` : ''}${p.kind === 'payoff' ? ' (на ці борги)' : ''}`
               ]
             : []),
           `- З ${fmtMonth(p.startMonth)} до ${fmtMonth(p.deadline)}`,
-          ''
+          '',
+          ...(list.length
+            ? [
+                '## Внески',
+                '',
+                '| Дата | Сума |',
+                '|---|---|',
+                ...list.map((c) => `| ${day(c.at)} | ${c.amount} ${c.currency} |`),
+                ''
+              ]
+            : [])
         ]
       }
     }
@@ -153,6 +181,132 @@ export class Plans {
   /** Every live plan by priority. */
   all(): Plan[] {
     return this.repo.listWhere([], [asc(finPlans.position), asc(finPlans.createdAt)])
+  }
+
+  private targetCurrency(p: Parameters<typeof planCurrency>[0]): Currency {
+    return planCurrency(p, this.settings().baseCurrency)
+  }
+
+  /* ───────── contributions ───────── */
+
+  private contributionsOf(planIds: string[]): PlanContribution[] {
+    const out: PlanContribution[] = []
+    for (let i = 0; i < planIds.length; i += 500)
+      for (const r of this.db
+        .select()
+        .from(planContributions)
+        .where(inArray(planContributions.planId, planIds.slice(i, i + 500)))
+        .orderBy(asc(planContributions.at), asc(planContributions.createdAt))
+        .all())
+        out.push({ ...r, currency: r.currency as Currency })
+    return out
+  }
+
+  /** Contributions of live plans dated in [from, to], per currency (the weekly review): put aside, never spent. */
+  contributedIn(from: number, to: number): MoneyByCurrency {
+    const out: MoneyByCurrency = {}
+    for (const c of this.contributionsOf(this.all().map((p) => p.id)))
+      if (c.at >= from && c.at <= to) add(out, c.currency, c.amount)
+    return out
+  }
+
+  /** A contribution's own rules: a live plan that saves (a payoff plan pays its debts instead), never a future day. */
+  private checkContribution(planId: string, at: number, adding = true): void {
+    const p = this.repo.get(planId)
+    if (!p) throw new NotFoundError('finplan', planId)
+    if (adding && p.kind === 'payoff')
+      throw new UserError('У плані «Закрити борги» гроші вносяться платежем у борг: «Внести платіж»')
+    if (at > new Date(new Date(now()).setHours(23, 59, 59, 999)).getTime())
+      throw new UserError('Дата внеску — не пізніше сьогодні')
+  }
+
+  /* ───────── the forecast in main (calendar, reminders) ───────── */
+
+  /** The answer of every plan now — computed, never stored. */
+  forecast(): { ctx: PlanContext; f: PlanForecast } | null {
+    if (!this.all().length) return null
+    const ctx = this.context()
+    return { ctx, f: forecastPlans(ctx) }
+  }
+
+  /**
+   * Calendar: contributions put aside (done, on their day), and each plan's money for a month on the month's last day —
+   * the current month's rest (done once put aside) and the later months of the schedule (≈).
+   */
+  calendarFeed(from: number, to: number): CalendarItem[] {
+    const items: CalendarItem[] = []
+    const plans = this.all()
+    if (!plans.length) return items
+    const titles = new Map(plans.map((p) => [p.id, p.title]))
+    for (const c of this.contributionsOf(plans.map((p) => p.id)))
+      if (c.at >= from && c.at <= to)
+        items.push({
+          key: `plan-contribution:${c.id}`,
+          source: 'finance',
+          ref: { type: 'finplan', id: c.planId },
+          route: `/finance/plans?open=${c.planId}`,
+          title: `Відкладено: ${titles.get(c.planId)} · ${c.amount} ${c.currency}`,
+          startAt: c.at,
+          endAt: null,
+          allDay: true,
+          color: FEED_COLOR.finance,
+          done: true
+        })
+    if (to < monthRange(monthOf(now()))[0]) return items
+    const fc = this.forecast()
+    if (!fc) return items
+    const { ctx, f } = fc
+    for (const r of f.plans) {
+      if (r.status !== 'fits' && r.status !== 'short') continue
+      const title = titles.get(r.id)
+      const payoff = r.kind === 'payoff'
+      for (const m of f.months) {
+        if (m.month < r.start || m.month > r.deadline) continue
+        const at = new Date(monthRange(m.month)[1]).setHours(12, 0, 0, 0)
+        if (at < from || at > to) continue
+        const row = m.plans.find((x) => x.id === r.id)
+        const current = m.month === ctx.month
+        // Payoff: the extra on top of the required payments (those are the debts' own items). Saving: this month — what
+        // is still to put aside of its share; later — the schedule.
+        const amount = payoff
+          ? (row?.base ?? 0) + (row?.saved ?? 0)
+          : current
+            ? r.month
+              ? Math.max(0, r.month.plan - r.month.done)
+              : 0
+            : (row?.native ?? 0)
+        if (amount < 1 && !(current && r.month && r.month.done > 0)) continue
+        items.push({
+          key: `plan-month:${r.id}:${m.month}`,
+          source: 'finance',
+          ref: { type: 'finplan', id: r.id },
+          route: `/finance/plans?open=${r.id}`,
+          title:
+            amount < 1
+              ? `${payoff ? 'Внесено за планом' : 'Відкладено за планом'}: ${title}`
+              : `${payoff ? 'Внести понад мінімум' : 'Відкласти'}: ${title} · ≈ ${Math.round(amount)} ${r.currency}`,
+          startAt: at,
+          endAt: null,
+          allDay: true,
+          color: FEED_COLOR.finance,
+          done: amount < 1
+        })
+      }
+    }
+    return items
+  }
+
+  /**
+   * Morning reminder in the last 3 days of a month: plans whose share of this month is not put aside yet. A count only —
+   * names and sums never go into a system notification.
+   */
+  behindNow(at: number): number {
+    const d = new Date(at)
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+    if (last - d.getDate() > 2) return 0
+    const fc = this.forecast()
+    if (!fc) return 0
+    return fc.f.plans.filter((r) => r.month && r.month.plan - r.month.done >= 1).length
   }
 
   /* ───────── assumptions ───────── */
@@ -314,6 +468,12 @@ export class Plans {
     })
 
     const debts = this.sources.debts()
+    const plans = this.all()
+    // Repayments matter to payoff plans from when their «Уже відкладено» was stated (and as their history).
+    const payoff = plans.filter((p) => p.kind === 'payoff')
+    const since = payoff.length
+      ? Math.min(...payoff.map((p) => Math.min(p.createdAt, p.savedAt ?? p.createdAt)))
+      : null
     return {
       now: at,
       month,
@@ -363,7 +523,9 @@ export class Plans {
       owed: debts.owed,
       balances: this.balances(),
       current: this.currentMonth(month, limits),
-      plans: this.all()
+      plans,
+      contributions: this.contributionsOf(plans.map((p) => p.id)),
+      repayments: since === null ? [] : this.sources.repayments(since)
     }
   }
 
@@ -426,14 +588,66 @@ export class Plans {
         this.check(data)
         // A new plan goes last: the plans already there keep the money they were promised.
         const position = nextPosition(this.m.db, finPlans.position, isNull(finPlans.deletedAt))
-        return this.repo.insert({ ...data, position })
+        return this.repo.insert({
+          ...data,
+          savedCurrency: data.savedCurrency ?? this.targetCurrency(data),
+          savedAt: now(),
+          position
+        })
       },
       update: async (args) => {
         const { id, patch } = updateArgs(planPatchSchema).parse(args)
         const cur = this.repo.get(id)
         if (!cur) throw new NotFoundError('finplan', id)
-        this.check({ ...cur, ...patch })
-        return this.repo.patch(id, patch)
+        const next = { ...cur, ...patch }
+        this.check(next)
+        // «Уже відкладено» keeps its currency when the kind or the currency changes; an empty one follows the target.
+        const savedCurrency =
+          next.saved > 0 || patch.savedCurrency
+            ? (patch.savedCurrency ?? cur.savedCurrency ?? this.targetCurrency(cur))
+            : this.targetCurrency(next)
+        return this.repo.patch(id, {
+          ...patch,
+          savedCurrency,
+          // Stated anew: what was put aside or paid before now is inside the figure.
+          ...(patch.saved !== undefined ? { savedAt: now() } : {})
+        })
+      },
+      contribute: async (input) => {
+        const data = planContributionInputSchema.parse(input)
+        this.checkContribution(data.planId, data.at)
+        const ts = now()
+        const row = this.db
+          .insert(planContributions)
+          .values({ ...data, id: newId(), createdAt: ts, updatedAt: ts })
+          .returning()
+          .get()
+        this.repo.touch(data.planId)
+        return { ...row, currency: row.currency as Currency }
+      },
+      updateContribution: async (args) => {
+        const { id, patch } = updateArgs(planContributionPatchSchema).parse(args)
+        const cur = this.db.select().from(planContributions).where(eq(planContributions.id, id)).get()
+        if (!cur) throw new NotFoundError('Внесок', id)
+        this.checkContribution(cur.planId, patch.at ?? cur.at, false)
+        const row = this.db
+          .update(planContributions)
+          .set({ ...patch, updatedAt: now() })
+          .where(eq(planContributions.id, id))
+          .returning()
+          .get()!
+        this.repo.touch(cur.planId)
+        return { ...row, currency: row.currency as Currency }
+      },
+      removeContribution: async (id) => {
+        const cur = this.db
+          .select()
+          .from(planContributions)
+          .where(eq(planContributions.id, idArg.parse(id)))
+          .get()
+        if (!cur) return
+        this.db.delete(planContributions).where(eq(planContributions.id, cur.id)).run()
+        this.repo.touch(cur.planId)
       },
       remove: async (id) => this.repo.softDelete(idArg.parse(id)),
       reorder: async (ids) => {

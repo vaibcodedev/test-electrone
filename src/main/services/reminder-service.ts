@@ -23,6 +23,11 @@ const isAllDay = (ts: number): boolean => {
   return d.getHours() === 0 && d.getMinutes() === 0
 }
 
+/** What the morning finance reminder asks of Фінанси: counts only (no names or sums in a system notification). */
+export interface FinanceReminders {
+  remindersDue(at: number): { debts: number; plans: number }
+}
+
 /** Fires OS notifications for calendar reminders and card deadlines. */
 export class ReminderService {
   private timer: NodeJS.Timeout | null = null
@@ -35,7 +40,8 @@ export class ReminderService {
     private readonly open: (route: string) => void,
     private readonly icon: string,
     private readonly jobs: JobsModule,
-    private readonly config: ConfigStore
+    private readonly config: ConfigStore,
+    private readonly finance: FinanceReminders
   ) {}
 
   start(): void {
@@ -93,8 +99,32 @@ export class ReminderService {
     }
     this.cardDayNudge(t)
     this.jobNudge(t)
+    this.financeNudge(t)
     this.weeklyNudge(t)
     this.lastTick = t
+  }
+
+  /**
+   * Morning finance reminder, once a day after its time: debt payments and due dates of today, and in the last 3 days of
+   * a month the plans whose share isn't put aside yet. Debts and plans are private: the text says how many, never which.
+   */
+  private financeNudge(t: number): void {
+    const at = this.config.settings.financeReminderTime
+    if (!at) return
+    const [h, m] = at.split(':').map(Number)
+    const d = new Date(t)
+    const key = dayKey(t)
+    if (this.config.lastFinanceNudge === key || d.getHours() * 60 + d.getMinutes() < h * 60 + m)
+      return
+    this.config.lastFinanceNudge = key
+    const due = this.finance.remindersDue(t)
+    const lines = [
+      due.debts ? `Сьогодні платіж або термін повернення — боргів: ${due.debts}` : null,
+      due.plans ? `Цього місяця ще не відкладено за планами: ${due.plans}` : null
+    ].filter((x): x is string => !!x)
+    if (!lines.length) return
+    const route = !due.plans ? '/finance/debts' : !due.debts ? '/finance/plans' : '/finance'
+    this.notify('Фінанси', lines.join('. '), route)
   }
 
   /** Weekly review notification (default: Sunday 18:00), once per week. */

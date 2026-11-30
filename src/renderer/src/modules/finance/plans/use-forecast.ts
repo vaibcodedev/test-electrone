@@ -79,21 +79,33 @@ export function usePlanOptions(
 }
 /**
  * «≈ N годин»: the extra income per month in hours at the rate of «Калькулятор ставки» (what reaches the card after
- * the platform and withdrawal fees and taxes). null — the calculator was never filled, or there is no USD rate.
+ * the platform and withdrawal fees and taxes). The dollar's selling rate: the plans' own (even when no plan uses
+ * dollars), else the latest withdrawal. `calc` — the calculator was never filled (or gives no rate); `rate` — it is,
+ * only the dollar's rate is missing.
  */
 export function hoursFor(
   extraBase: number,
-  f: PlanForecast
-): { hours: number; hourly: number } | null {
+  f: PlanForecast,
+  ctx: PlanContext
+):
+  | { kind: 'hours'; hours: number; hourly: number }
+  | { kind: 'calc' }
+  | { kind: 'rate'; hourly: number } {
   const { input, saved } = loadRateCalc()
-  if (!saved) return null
+  if (!saved) return { kind: 'calc' }
   const r = calculateRate(input)
   const keep =
     (1 - input.feePercent / 100) *
     (1 - (input.withdrawalFeePercent ?? 0) / 100) *
     (1 - (input.taxPercent ?? 0) / 100)
-  const usd = f.base === 'USD' ? 1 : f.rates.find((x) => x.currency === 'USD')?.sell
-  if (!usd || !(r.hourlyRate > 0) || !(keep > 0)) return null
+  if (!(r.hourlyRate > 0) || !(keep > 0)) return { kind: 'calc' }
+  const usd =
+    f.base === 'USD'
+      ? 1
+      : (f.rates.find((x) => x.currency === 'USD')?.sell ??
+        ctx.settings.rates.find((x) => x.currency === 'USD')?.sell ??
+        ctx.lastRates.find((x) => x.currency === 'USD')?.rate)
+  if (!usd) return { kind: 'rate', hourly: r.hourlyRate }
   const perHour = r.hourlyRate * keep * usd
-  return { hours: Math.ceil(extraBase / perHour), hourly: r.hourlyRate }
+  return { kind: 'hours', hours: Math.ceil(extraBase / perHour), hourly: r.hourlyRate }
 }

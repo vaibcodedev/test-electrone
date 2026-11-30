@@ -37,6 +37,7 @@ export function PlanDialog({
     startMonth: start,
     deadline: defaultDeadline(start),
     saved: 0,
+    savedCurrency: null,
     cushionMonths: null,
     debtIds: null,
     debtOrder: 'deadline'

@@ -46,7 +46,8 @@ export const STATUS: Record<
   done: { label: 'Досягнуто', variant: 'success' },
   nothing: { label: 'Платити нічого', variant: 'soft' },
   invalid: { label: 'Перевірте план', variant: 'destructive' },
-  'needs-rate': { label: 'Потрібен курс', variant: 'info' }
+  'needs-rate': { label: 'Потрібен курс', variant: 'info' },
+  'needs-terms': { label: 'Потрібен платіж розстрочки', variant: 'info' }
 }
 
 export const CURRENCY_SIGN: Record<Currency, string> = {

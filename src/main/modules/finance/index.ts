@@ -74,7 +74,8 @@ export class FinanceModule {
       expensesIn: (from, to) => this.expensesIn(from, to),
       creditPurchases: (from, to) => this.freelance.creditPurchases(from, to),
       livingLimits: () => this.living.limits(),
-      debts: () => this.debts.forPlans()
+      debts: () => this.debts.forPlans(),
+      repayments: (since) => this.debts.repaymentsSince(since)
     })
   }
 
@@ -219,8 +220,19 @@ export class FinanceModule {
     }
   }
 
-  /** Calendar feed: subscription payments of every month overlapping [from, to]. */
+  /**
+   * Calendar feed: subscription payments of every month overlapping [from, to], debt payment days and due dates, plan
+   * contributions and each plan's money of a month.
+   */
   calendarFeed(from: number, to: number): CalendarItem[] {
+    return [
+      ...this.subscriptionFeed(from, to),
+      ...this.debts.calendarFeed(from, to),
+      ...this.plans.calendarFeed(from, to)
+    ]
+  }
+
+  private subscriptionFeed(from: number, to: number): CalendarItem[] {
     const items: CalendarItem[] = []
     for (let m = startOfMonth(from); m <= to; m = monthRange(monthKey(m))[1] + 1) {
       const month = monthKey(m)
@@ -419,6 +431,14 @@ export class FinanceModule {
       )
     }
     return { months, platformBalances, monthlySubscriptions }
+  }
+
+  /**
+   * The morning finance reminder: open debts whose payment or due date is today, and (in the last days of a month) plans
+   * whose share of the month isn't put aside yet. Counts only.
+   */
+  remindersDue(at: number): { debts: number; plans: number } {
+    return { debts: this.debts.dueToday(at), plans: this.plans.behindNow(at) }
   }
 
   /* ───────── API ───────── */

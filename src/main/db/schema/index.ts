@@ -753,7 +753,9 @@ export const debts = sqliteTable('debts', {
   paymentsLeft: integer(),
   monthlyFee: real(),
   feeStopsEarly: integer({ mode: 'boolean' }).notNull().default(false),
-  note: text().notNull().default('')
+  note: text().notNull().default(''),
+  /** The payment of the month of `startAt` is inside `startBalance` (entered after paying). */
+  startPaid: integer({ mode: 'boolean' }).notNull().default(false)
 })
 
 /** History of a debt: repayments, more borrowing, interest and fees, «Звірити залишок» (the bank's balance). */
@@ -802,8 +804,30 @@ export const finPlans = sqliteTable('fin_plans', {
   debtIds: text({ mode: 'json' }).$type<string[]>(),
   debtOrder: text().notNull().default('deadline'),
   note: text().notNull().default(''),
-  position: real().notNull().default(0)
+  position: real().notNull().default(0),
+  /** The currency of `saved` (kept when the kind or currency changes). */
+  savedCurrency: text(),
+  /** When `saved` was last stated: contributions and payoff repayments recorded after it count on top of it. */
+  savedAt: integer()
 })
+
+/** «Відкласти»: money put aside for a save or cushion plan — an allocation, never an expense. */
+export const planContributions = sqliteTable(
+  'plan_contributions',
+  {
+    id: text().primaryKey(),
+    planId: text()
+      .notNull()
+      .references(() => finPlans.id, { onDelete: 'cascade' }),
+    amount: real().notNull(),
+    currency: text().notNull().default('UAH'),
+    at: integer().notNull(),
+    note: text().notNull().default(''),
+    createdAt: integer().notNull(),
+    updatedAt: integer().notNull()
+  },
+  (t) => [index('plan_contributions_plan_idx').on(t.planId, t.at)]
+)
 
 /** The assumptions every plan shares (one row, id 'main'): income forecast, margin, other spending, rates. */
 export const planSettings = sqliteTable('plan_settings', {

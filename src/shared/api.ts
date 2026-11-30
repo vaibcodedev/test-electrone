@@ -300,6 +300,9 @@ import type {
   CashBalancePatch,
   Plan,
   PlanContext,
+  PlanContribution,
+  PlanContributionInput,
+  PlanContributionPatch,
   PlanInput,
   PlanListQuery,
   PlanPatch,
@@ -717,7 +720,20 @@ export interface PlansApi {
   remove(id: string): Promise<void>
   /** New priority order: every live plan id, the first first. */
   reorder(ids: string[]): Promise<void>
-  /** Everything the forecast needs: plans, income history, payments, limits, debts, rates, balances. */
+  /**
+   * «Відкласти» on a save or cushion plan: money put aside (an allocation, not an expense). A payoff plan pays through
+   * `debts.addEntry`.
+   */
+  contribute(input: PlanContributionInput): Promise<PlanContribution>
+  updateContribution(args: {
+    id: string
+    patch: PlanContributionPatch
+  }): Promise<PlanContribution>
+  removeContribution(id: string): Promise<void>
+  /**
+   * Everything the forecast needs: plans with their contributions, income history, payments, limits, debts and their
+   * repayments, rates, balances.
+   */
   context(): Promise<PlanContext>
   assumptions(): Promise<PlanSettings>
   setAssumptions(patch: PlanSettingsPatch): Promise<PlanSettings>

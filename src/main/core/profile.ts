@@ -163,6 +163,7 @@ const SETTINGS_WHITELIST = [
   'quickAddShortcut',
   'closeToTray',
   'jobReminderTime',
+  'financeReminderTime',
   'weeklyReviewDay',
   'weeklyReviewTime',
   'backupKeep',

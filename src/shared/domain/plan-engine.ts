@@ -16,6 +16,21 @@
  * plan's «Уже відкладено» goes into its debts in its first month, outside the month's money; then it sends a constant
  * extra on top of the minimum payments, debt by debt in the chosen order; a closed debt stops needing its minimum, which
  * frees money in the months after.
+ *
+ * Fact against plan (stage 4). An answer is never stored, so what a plan «asked» in a past month is unknown and is not
+ * reconstructed: past months show only what was recorded — «Відкласти» (contributions) and repayments in Борги. The
+ * plan exists for the current month and ahead, counted from today's facts:
+ *  - «Уже відкладено» is a statement as of `savedAt`: contributions recorded after it add to it; for a payoff plan the
+ *    repayments of its debts recorded after it are taken from it (the money went into the debts, whichever page recorded
+ *    it — a payment from other money is counted as from it until the person states the field again: never optimistic).
+ *    It keeps its own currency and is converted at the rates (selling it, then buying the target's currency).
+ *  - The current month is planned from where it started: its share is counted on what was put aside before it, and what
+ *    was already put aside (or paid on the plan's debts beyond the required payments) in it pays that share — it is
+ *    never asked again, and it never was part of the month's money (only what is still ahead is), so no other plan can
+ *    take it. Behind = the share still missing after what was put aside and what the rest of the month can give; the
+ *    later months then ask more (the new monthly), or the plan doesn't fit and the options offer a new deadline.
+ *  - An installment with neither a payment nor a number of payments has no known monthly payment: nothing is counted
+ *    until one of them is set (like a missing rate) — guessing either way could be optimistic.
  */
 import type { Currency } from './crm'
 import { CENT, r2 } from './debts'
@@ -36,13 +51,15 @@ import {
   TOO_FAR,
   monthEnd,
   monthOf,
+  planCurrency,
   planProblem,
   type DebtOrder,
   type IncomeMode,
   type Plan,
   type PlanContext,
   type PlanDebt,
-  type PlanKind
+  type PlanKind,
+  type PlanRepayment
 } from './plans'
 
 /** Months simulated at most (20 years): past it a plan «doesn't close» with these numbers. */
@@ -315,6 +332,8 @@ interface DebtMonth {
   closeCost: number
   required: number
   deferredNext: number
+  /** Current month: paid for it beyond its whole required payment (debt currency) — extra already sent this month. */
+  paidExtra: number
 }
 
 function newDebtState(d: PlanDebt): DebtState {
@@ -366,11 +385,19 @@ function debtMonth(s: DebtState, month: string, current: boolean, day: number): 
     installment && !t.feeStopsEarly && fee > 0 && left !== null ? fee * Math.max(0, left - 1) : 0
   const closeCost = r2(due + rest)
   let required: number
+  let paidExtra = 0
   if (s.dueMonth !== null && month >= s.dueMonth) {
     // Its due month (this one included) or later: the whole rest, whatever the minimum.
     required = closeCost
   } else if (current && t.required !== null) {
     required = Math.max(0, r2(t.required - t.paidThisMonth))
+    paidExtra = Math.max(0, r2(t.paidThisMonth - t.required))
+  } else if (current && s.dueMonth !== null && t.kind !== 'installment') {
+    // Put aside in equal parts up to its due month: this month's part is counted on the balance the month started from,
+    // so a payment already made in it pays the part instead of shrinking it.
+    const share = ceil2((due + t.paidThisMonth) / (monthDiff(month, s.dueMonth) + 1))
+    required = Math.max(0, r2(share - t.paidThisMonth))
+    paidExtra = Math.max(0, r2(t.paidThisMonth - share))
   } else {
     let req = requiredPayment({ ...termsOnly(t), balance: s.b }, at)
     if (s.dueMonth !== null) {
@@ -386,7 +413,8 @@ function debtMonth(s: DebtState, month: string, current: boolean, day: number): 
     due,
     closeCost,
     required: r2(Math.min(required, closeCost)),
-    deferredNext: deferred
+    deferredNext: deferred,
+    paidExtra: current ? paidExtra : 0
   }
 }
 
@@ -484,6 +512,8 @@ export type PlanStatus =
   | 'invalid'
   /** A foreign currency has no rate: nothing is computed until it is set. */
   | 'needs-rate'
+  /** An installment has neither a payment nor a number of payments: nothing is computed until one is set. */
+  | 'needs-terms'
 
 export interface PlanEvent {
   /** closed — paid off (frees its monthly payment); due — its due month; lump — a card's grace interest charged. */
@@ -519,9 +549,17 @@ export interface ForecastMonth {
   margin: number
   /**
    * What each plan got from the month's money (`base`, `native`) and, payoff only, from its «Уже відкладено» (`saved`,
-   * base — never part of the month's money).
+   * base — never part of the month's money). `done` — the current month only: already put aside in it (native; payoff:
+   * paid beyond the required payments, base) — outside the month's money too.
    */
-  plans: { id: string; available: number; base: number; native: number; saved: number }[]
+  plans: {
+    id: string
+    available: number
+    base: number
+    native: number
+    saved: number
+    done: number
+  }[]
   /** Free money no plan took. */
   left: number
   /** Balances after the month, in each debt's currency. */
@@ -583,8 +621,26 @@ export interface PlanResult {
   months: number
   /** Save, cushion: the target; payoff: the debts today, ≈ in the base currency. */
   target: number
-  /** «Уже відкладено» (payoff: base). */
+  /**
+   * Put aside now, in `currency`: «Уже відкладено» + contributions recorded after it (payoff: less the repayments of its
+   * debts recorded after it).
+   */
   saved: number
+  /** The currency «Уже відкладено» is kept in. */
+  savedCurrency: Currency
+  /** What the «Уже відкладено» field holds now, in `savedCurrency` (the same as `saved`, before converting). */
+  savedField: number
+  /** Payoff: repayments of its debts recorded after «Уже відкладено» was stated, taken from it (base). */
+  savedSpent: number
+  /**
+   * The current month against its plan (`currency`), while the plan runs in it: `plan` — its share, counted from the
+   * month's start; `done` — already put aside in it (payoff: paid on its debts, required payments included); `rest` —
+   * what the rest of the month still gives it (payoff: the required payments still due + extra); `behind` — what is
+   * missing after both (0 — on track).
+   */
+  month: { month: string; plan: number; done: number; rest: number; behind: number } | null
+  /** The plan for the next month (native; payoff: the extra, base): «the new monthly» after falling behind. */
+  nextMonthly: number | null
   /** Payoff: what of «Уже відкладено» went into the debts in the plan's first month (base). */
   savedUsed: number
   /** Payoff: what of «Уже відкладено» the debts don't need — it goes to no plan (base). */
@@ -616,6 +672,8 @@ export interface PlanForecast {
   base: Currency
   rates: ResolvedRate[]
   missingRates: Currency[]
+  /** Installments with neither a payment nor a number of payments: nothing is counted until one is set. */
+  missingTerms: { id: string; title: string }[]
   income: IncomeForecast
   regular: {
     id: string
@@ -683,6 +741,92 @@ interface PlanState {
   avail: number[]
   allocNative: number[]
   allocBase: number[]
+  /** Put aside already (see `SavedMoney`). */
+  saved: SavedMoney
+  /** Each month's plan: save — its share counted from the month's start (native); payoff — the extra (base). */
+  asks: number[]
+  /** Payoff, current month: what was already paid on its debts beyond their required payments (base). */
+  spentNow: number
+}
+
+/** What is put aside for a plan now. */
+interface SavedMoney {
+  /** In the target's currency (payoff: base): «Уже відкладено» + later contributions (payoff: − later repayments). */
+  now: number
+  /** Of `now`, put aside in the current month (target's currency). */
+  thisMonth: number
+  /** Payoff: repayments of its debts recorded after «Уже відкладено», taken from it (base). */
+  spent: number
+  /** Payoff: of `spent`, what repayments dated in the current month took (the pot paid them, not the month's money). */
+  spentThisMonth: number
+  /** The field «Уже відкладено» now, in its own currency. */
+  field: number
+}
+
+/** Selling `from`, then buying `to` with the base money: never more of `to` than the money is worth. */
+function convert(prep: Prepared, v: number, from: Currency, to: Currency): number {
+  if (from === to) return v
+  const base = from === prep.base ? v : v * prep.sell(from)
+  return to === prep.base ? base : base / prep.buy(to)
+}
+
+/** A repayment's cost in the base currency: what was spent in it, or the debt's currency bought at the buying rate. */
+function repaymentCost(prep: Prepared, r: PlanRepayment): number {
+  if (r.spentCurrency === prep.base && r.spent) return r.spent
+  return r.currency === prep.base ? r.amount : r.amount * prep.buy(r.currency)
+}
+
+/** Contributions recorded after «Уже відкладено» was stated (it already holds the earlier ones). */
+function laterContributions(ctx: PlanContext, p: Plan): NonNullable<PlanContext['contributions']> {
+  return (ctx.contributions ?? []).filter(
+    (c) => c.planId === p.id && (p.savedAt == null || c.createdAt > p.savedAt)
+  )
+}
+
+/** A payoff plan's debts' repayments recorded after «Уже відкладено» was stated: paid from it, as far as it goes. */
+function laterRepayments(ctx: PlanContext, p: Plan): PlanRepayment[] {
+  if (p.kind !== 'payoff') return []
+  const mine = p.debtIds ? new Set(p.debtIds) : null
+  return (ctx.repayments ?? []).filter(
+    (r) => (!mine || mine.has(r.debtId)) && (p.savedAt == null || r.createdAt > p.savedAt)
+  )
+}
+
+function savedMoney(prep: Prepared, p: Plan): SavedMoney {
+  const { ctx, base } = prep
+  const target = planCurrency(p, base)
+  const own = p.savedCurrency ?? target
+  const later = laterContributions(ctx, p)
+  const inMonth = later.filter((c) => monthOf(c.at) === ctx.month)
+  const sum = (to: Currency, list: typeof later): number =>
+    list.reduce((a, c) => a + convert(prep, c.amount, c.currency, to), 0)
+  if (p.kind === 'payoff') {
+    const before = convert(prep, p.saved, own, base) + sum(base, later)
+    const repaid = laterRepayments(ctx, p)
+    const cost = (list: PlanRepayment[]): number =>
+      list.reduce((a, r) => a + repaymentCost(prep, r), 0)
+    const paid = cost(repaid)
+    const paidNow = cost(repaid.filter((r) => monthOf(r.at) === ctx.month))
+    const spent = r2(Math.min(before, paid))
+    const now = Math.max(0, r2(before - paid))
+    const field =
+      spent <= CENT && !later.length ? p.saved : own === base ? now : r2(now / prep.sell(own))
+    return {
+      now,
+      thisMonth: r2(sum(base, inMonth)),
+      spent,
+      // The earlier repayments took from it first.
+      spentThisMonth: r2(Math.min(paidNow, Math.max(0, before - (paid - paidNow)))),
+      field
+    }
+  }
+  return {
+    now: r2(convert(prep, p.saved, own, target) + sum(target, later)),
+    thisMonth: r2(sum(target, inMonth)),
+    spent: 0,
+    spentThisMonth: 0,
+    field: r2(p.saved + sum(own, later))
+  }
 }
 
 interface RunResult {
@@ -871,6 +1015,7 @@ function run(
 ): RunResult {
   const { ctx, base, sell, buy } = prep
   const toBase = (c: Currency, v: number): number => (c === base ? v : v * sell(c))
+  const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * buy(c))
   const debts = new Map(ctx.debts.map((d) => [d.id, newDebtState(d)]))
   const received = new Set(ctx.current.receivedRegular)
   const paidRegular = new Set(ctx.current.paidRegular)
@@ -899,9 +1044,14 @@ function run(
       firstGot: null,
       avail: [],
       allocNative: [],
-      allocBase: []
+      allocBase: [],
+      saved: savedMoney(prep, p),
+      asks: [],
+      spentNow: 0
     }
   })
+  // Extra already paid this month on a debt belongs to the first payoff plan (by priority) that has the debt.
+  const claimed = new Set<string>()
   // A year at least: the schedule of the debts is worth seeing even when every plan ends sooner.
   const lastIdx = Math.min(
     HORIZON_MAX - 1,
@@ -1055,9 +1205,21 @@ function run(
         }
         // «Уже відкладено»: money already set aside for these debts goes into them in the plan's first month, in its
         // order (a foreign debt bought at the buying rate). It is never part of the month's money: no plan can take it.
+        // The current month: extra already paid on its debts beyond the required payments is this month's extra (sent)
+        // — unless «Уже відкладено» paid it: that money was never the month's.
+        if (idx === 0) {
+          let sent = 0
+          for (const s of open) {
+            if (claimed.has(s.d.id)) continue
+            claimed.add(s.d.id)
+            const paid = dm.get(s.d.id)?.paidExtra ?? 0
+            if (paid > CENT) sent += toBaseBuy(s.d.currency, paid)
+          }
+          st.spentNow = Math.max(0, r2(sent - st.saved.spentThisMonth))
+        }
         let fromSaved = 0
-        if (idx === st.startIdx && st.plan.saved > CENT) {
-          let left = st.plan.saved
+        if (idx === st.startIdx && st.saved.now > CENT) {
+          let left = st.saved.now
           for (const s of ordered(open, st.plan.debtOrder, ctx.now, toBase)) {
             const m = dm.get(s.d.id)
             if (!m) continue
@@ -1095,9 +1257,12 @@ function run(
               available,
               caps,
               // Already paid on top of the requirement this month (its «Уже відкладено», a plan above).
-              (id) => Math.max(0, r2((pay.get(id) ?? 0) - (dm.get(id)?.required ?? 0)))
+              (id) => Math.max(0, r2((pay.get(id) ?? 0) - (dm.get(id)?.required ?? 0))),
+              idx === 0 ? st.spentNow : 0
             )
-          budget = Math.min(st.extra, available)
+          st.asks[idx] = st.extra
+          // What was already sent this month is part of this month's extra: only the rest is asked of the month.
+          budget = Math.min(Math.max(0, st.extra - (idx === 0 ? st.spentNow : 0)), available)
           st.planned = budget
         }
         let spent = 0
@@ -1121,7 +1286,8 @@ function run(
           available,
           base: r2(spent),
           native: r2(spent),
-          saved: fromSaved
+          saved: fromSaved,
+          done: idx === 0 ? st.spentNow : 0
         })
         st.allocNative[idx] = r2(spent)
         st.allocBase[idx] = r2(spent)
@@ -1131,13 +1297,16 @@ function run(
         // N months of mandatory spending, counted on whole months from the plan's first month.
         st.target = ceilUnit((st.plan.cushionMonths ?? 0) * fullMonth)
       }
-      const remaining = r2(st.target - st.plan.saved - st.got)
+      const remaining = r2(st.target - st.saved.now - st.got)
       if (remaining <= CENT) {
         st.reachedIdx = idx
         continue
       }
+      // The current month is planned from where it started: what was put aside in it pays its share.
+      const done = idx === 0 ? st.saved.thisMonth : 0
+      const fromStart = r2(remaining + done)
       const left = st.deadlineIdx - idx + 1
-      const even = left >= 1 ? ceilUnit(remaining / left) : remaining
+      const even = left >= 1 ? ceilUnit(fromStart / left) : fromStart
       let ask = even
       const future = ahead?.get(st.plan.id)
       if (future && left > 1) {
@@ -1145,17 +1314,18 @@ function run(
         for (let k = idx + 1; k <= Math.min(st.deadlineIdx, HORIZON_MAX - 1); k++)
           later += future[k] ?? 0
         const laterNative = st.currency === base ? later : later / buy(st.currency)
-        ask = Math.max(ask, ceilUnit(remaining - laterNative))
+        ask = Math.max(ask, ceilUnit(fromStart - laterNative))
       }
-      ask = Math.min(ask, remaining)
-      if (st.firstAsk === null) st.firstAsk = Math.min(even, remaining)
+      st.asks[idx] = Math.min(ask, fromStart)
+      ask = Math.min(Math.max(0, st.asks[idx] - done), remaining)
+      if (st.firstAsk === null) st.firstAsk = Math.min(even, fromStart)
       const { got, cost } = pools.take(st.currency, ask, Infinity)
-      if (st.firstGot === null) st.firstGot = got
+      if (st.firstGot === null) st.firstGot = r2(got + done)
       st.got = r2(st.got + got)
       st.allocNative[idx] = got
       st.allocBase[idx] = cost
-      planRows.push({ id: st.plan.id, available, base: cost, native: got, saved: 0 })
-      if (st.target - st.plan.saved - st.got <= CENT) st.reachedIdx = idx
+      planRows.push({ id: st.plan.id, available, base: cost, native: got, saved: 0, done })
+      if (st.target - st.saved.now - st.got <= CENT) st.reachedIdx = idx
     }
 
     for (const [id, m] of dm) {
@@ -1252,7 +1422,12 @@ function solveExtra(
   now: number,
   caps: number[] | undefined,
   /** Extra already paid on a debt this month (debt currency), outside this plan's monthly extra. */
-  paidNow: (id: string) => number
+  paidNow: (id: string) => number,
+  /**
+   * Of this month's extra, what was already sent before today (base): the balances already show it, so this month only
+   * the rest of the extra is left to send.
+   */
+  sentNow = 0
 ): number {
   const { base, buy } = prep
   const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * buy(c))
@@ -1267,7 +1442,7 @@ function solveExtra(
         if (c) charges.set(s, c)
       }
       if (!charges.size) return true
-      let budget = Math.min(extra, capOf(k))
+      let budget = Math.min(k === idx ? Math.max(0, extra - sentNow) : extra, capOf(k))
       for (const s of ordered([...charges.keys()], order, prep.ctx.now, toBaseBuy)) {
         const c = charges.get(s)!
         const rate = s.d.currency === base ? 1 : buy(s.d.currency)
@@ -1285,7 +1460,7 @@ function solveExtra(
     const c = debtMonth(s, month, current, prep.day)
     if (c) hi += toBaseBuy(s.d.currency, c.closeCost)
   }
-  hi = Math.ceil(hi) + 1
+  hi = Math.ceil(hi + sentNow) + 1
   if (!Number.isFinite(hi) || !closes(hi)) return Infinity
   if (closes(0)) return 0
   let lo = 0
@@ -1310,7 +1485,19 @@ function usedCurrencies(
   for (const o of ctx.settings.otherSpending) if (o.amount > 0) buying.add(o.currency)
   for (const d of ctx.debts) buying.add(d.currency)
   for (const p of plans) if (p.kind !== 'payoff' && !isMonthsCushion(p)) buying.add(p.currency)
+  const base = ctx.settings.baseCurrency
+  for (const p of plans) {
+    // A payoff plan's repayments taken from «Уже відкладено» are valued at what they cost.
+    for (const r of laterRepayments(ctx, p))
+      if (!(r.spentCurrency === base && r.spent)) buying.add(r.currency)
+  }
   const used = new Set<Currency>(buying)
+  for (const p of plans) {
+    // Money put aside in another currency than the target's is sold for it: it needs the selling rate.
+    const target = planCurrency(p, base)
+    if (p.saved > 0) used.add(p.savedCurrency ?? target)
+    for (const c of laterContributions(ctx, p)) used.add(c.currency)
+  }
   for (const c of historyCurrencies(ctx)) used.add(c)
   for (const r of ctx.regularIncomes) if (r.active) used.add(r.currency)
   // Foreign money in hand may be sold for this month's needs: it needs the selling rate.
@@ -1343,7 +1530,7 @@ function dipsOf(free: number[]): number[] {
 function statusOf(st: PlanState, ctx: PlanContext, months: ForecastMonth[]): PlanStatus {
   if (st.kind === 'payoff' && !st.debtIds.length) return 'nothing'
   // Already put aside, whatever the deadline says.
-  if (st.kind !== 'payoff' && st.target !== null && st.target - st.plan.saved <= CENT) return 'done'
+  if (st.kind !== 'payoff' && st.target !== null && st.target - st.saved.now <= CENT) return 'done'
   if (st.reachedIdx !== null && st.reachedIdx <= st.deadlineIdx) {
     // Closed while a shortfall is still uncovered: paid with money that isn't there yet — on paper only.
     const short = st.kind === 'payoff' && (months[st.reachedIdx]?.owed ?? 0) > CENT
@@ -1361,7 +1548,18 @@ interface Setup {
   prep: Prepared
   rates: ResolvedRate[]
   missingRates: Currency[]
+  missingTerms: { id: string; title: string }[]
   valid: Plan[]
+}
+
+/**
+ * An installment with neither its payment nor the number of payments: its monthly payment is unknown. Neither «none»
+ * nor «the whole balance now» would be honest, so nothing is counted until one of them is set.
+ */
+function termsMissing(ctx: PlanContext): { id: string; title: string }[] {
+  return ctx.debts
+    .filter((d) => d.kind === 'installment' && d.minPayment === null && d.paymentsLeft === null)
+    .map((d) => ({ id: d.id, title: d.title }))
 }
 
 function setup(ctx: PlanContext): Setup {
@@ -1372,6 +1570,7 @@ function setup(ctx: PlanContext): Setup {
     prep: prepare(ctx, rates),
     rates,
     missingRates: rates.filter(rateMissing).map((r) => r.currency),
+    missingTerms: termsMissing(ctx),
     valid
   }
 }
@@ -1382,11 +1581,12 @@ function setup(ctx: PlanContext): Setup {
  * part — are `planOptions`, asked for the open plan only.
  */
 export function forecastPlans(ctx: PlanContext): PlanForecast {
-  const { prep, rates, missingRates, valid } = setup(ctx)
+  const { prep, rates, missingRates, missingTerms, valid } = setup(ctx)
   const out: PlanForecast = {
     base: prep.base,
     rates,
     missingRates,
+    missingTerms,
     income: prep.income,
     regular: prep.monthlyRegular,
     living: { limits: ctx.livingLimits, suggestions: livingSuggestions(ctx) },
@@ -1410,6 +1610,15 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
   }
   const blank = (p: Plan, status: PlanStatus, problem: string | null): PlanResult => {
     const start = p.startMonth > ctx.month ? p.startMonth : ctx.month
+    const own = p.savedCurrency ?? planCurrency(p, prep.base)
+    // Nothing is converted without the rates: the saved amount only where it needs no conversion.
+    const same =
+      p.kind !== 'payoff' &&
+      own === p.currency &&
+      !laterContributions(ctx, p).some((c) => c.currency !== own)
+    const saved = same
+      ? r2(p.saved + laterContributions(ctx, p).reduce((a, c) => a + c.amount, 0))
+      : 0
     return {
       id: p.id,
       kind: p.kind,
@@ -1420,16 +1629,21 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
       deadline: p.deadline,
       months: Math.max(0, monthDiff(start, p.deadline) + 1),
       target: p.amount ?? 0,
-      saved: p.saved,
+      saved,
+      savedCurrency: own,
+      savedField: same ? saved : p.saved,
+      savedSpent: 0,
+      month: null,
+      nextMonthly: null,
       savedUsed: 0,
       savedExcess: 0,
-      need: Math.max(0, r2((p.amount ?? 0) - p.saved)),
+      need: Math.max(0, r2((p.amount ?? 0) - saved)),
       monthly: 0,
       firstMonth: 0,
-      byDeadline: p.saved,
+      byDeadline: saved,
       shortfall: 0,
       reachedAt: null,
-      achievable: p.saved,
+      achievable: saved,
       debts: [],
       breakdown: null,
       cuts: [],
@@ -1437,10 +1651,14 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
       fx: []
     }
   }
-  if (missingRates.length) {
+  if (missingTerms.length || missingRates.length) {
     out.plans = ctx.plans.map((p) => {
       const problem = problemOf(p, ctx.month)
-      return blank(p, problem ? 'invalid' : 'needs-rate', problem)
+      return blank(
+        p,
+        problem ? 'invalid' : missingTerms.length ? 'needs-terms' : 'needs-rate',
+        problem
+      )
     })
     return out
   }
@@ -1471,6 +1689,49 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
     return resultOf(st, sim, prep, valid, cuts, cutsTotal)
   })
   return out
+}
+
+/**
+ * The current month against the plan, while the plan runs in it (see the header): its share from the month's start,
+ * what was already put aside (paid) in it, what the rest of the month still gives, and what is missing after both.
+ */
+function monthFact(
+  st: PlanState,
+  sim: RunResult,
+  prep: Prepared,
+  status: PlanStatus
+): PlanResult['month'] {
+  if (st.startIdx !== 0 || st.deadlineIdx < 0 || status === 'done' || status === 'nothing')
+    return null
+  const row = sim.months[0]
+  const ask = st.asks[0]
+  if (!row || ask === undefined || !Number.isFinite(ask)) return null
+  const month = prep.ctx.month
+  const gap = (plan: number, done: number, rest: number): number => {
+    const v = r2(plan - done - rest)
+    return v >= 1 ? v : 0
+  }
+  if (st.kind !== 'payoff') {
+    const done = st.saved.thisMonth
+    const rest = st.allocNative[0] ?? 0
+    return { month, plan: ask, done, rest, behind: gap(ask, done, rest) }
+  }
+  const { base } = prep
+  const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * prep.buy(c))
+  let paid = 0
+  let due = 0
+  for (const id of st.debtIds) {
+    const d = prep.ctx.debts.find((x) => x.id === id)
+    if (!d) continue
+    paid += toBaseBuy(d.currency, d.paidThisMonth)
+    due += toBaseBuy(d.currency, row.debtPayments.find((x) => x.id === id)?.required ?? 0)
+  }
+  // Required payments (paid and still due), «Уже відкладено» going in now and the extra; of the extra, what was sent
+  // already is inside `paid`.
+  const plan = r2(paid - st.spentNow + due + st.savedUsed + ask)
+  const done = r2(paid)
+  const rest = r2(due + st.savedUsed + (st.allocBase[0] ?? 0))
+  return { month, plan, done, rest, behind: gap(plan, done, rest) }
 }
 
 function resultOf(
@@ -1513,17 +1774,18 @@ function resultOf(
     achievable = byDeadline
   } else {
     target = st.target ?? 0
-    need = Math.max(0, r2(target - p.saved))
+    need = Math.max(0, r2(target - st.saved.now))
     let put = 0
     let avail = 0
     for (let k = st.startIdx; k <= lastIdx; k++) {
       put += st.allocNative[k] ?? 0
       avail += st.avail[k] ?? 0
     }
-    byDeadline = r2(p.saved + put)
+    byDeadline = r2(st.saved.now + put)
     const availNative = st.currency === base ? avail : avail / prep.buy(st.currency)
-    achievable = r2(Math.min(target, p.saved + Math.max(put, availNative)))
+    achievable = r2(Math.min(target, st.saved.now + Math.max(put, availNative)))
   }
+  const month = monthFact(st, sim, prep, status)
   const shortfall =
     status === 'short' || status === 'past' ? Math.max(0, r2(target - byDeadline)) : 0
   const firstRow = sim.months[st.startIdx]
@@ -1584,9 +1846,15 @@ function resultOf(
     deadline: p.deadline,
     months,
     target,
-    saved: p.saved,
+    saved: st.saved.now,
+    savedCurrency: p.savedCurrency ?? planCurrency(p, base),
+    savedField: st.saved.field,
+    savedSpent: st.saved.spent,
+    month,
+    nextMonthly:
+      st.deadlineIdx >= 1 && Number.isFinite(st.asks[1] ?? NaN) ? st.asks[1] : null,
     savedUsed: st.kind === 'payoff' ? st.savedUsed : 0,
-    savedExcess: st.kind === 'payoff' ? Math.max(0, r2(p.saved - st.savedUsed)) : 0,
+    savedExcess: st.kind === 'payoff' ? Math.max(0, r2(st.saved.now - st.savedUsed)) : 0,
     need,
     monthly: st.firstAsk ?? 0,
     firstMonth: st.firstGot ?? 0,
@@ -1640,7 +1908,8 @@ function fitsWith(s: Setup, id: string, patch: Partial<Plan>, extra = 0): boolea
 export function planOptions(ctx: PlanContext, id: string): PlanOptions | null {
   const s = setup(ctx)
   const p = s.valid.find((x) => x.id === id)
-  if (!p || s.missingRates.length) return null
+  if (!p || s.missingRates.length || s.missingTerms.length) return null
+  const saved = savedMoney(s.prep, p).now
   if (fitsWith(s, id, {})) return null
   const month = ctx.month
   const last = latestDeadline(month)
@@ -1671,19 +1940,19 @@ export function planOptions(ctx: PlanContext, id: string): PlanOptions | null {
     const now = simulate(s.prep, s.valid, 0)
     const st = now.states.find((x) => x.plan.id === id)!
     const guess = Math.floor(resultOf(st, now, s.prep, s.valid, [], 0).achievable)
-    let lo = Math.floor(p.saved)
+    let lo = Math.floor(saved)
     let hi = Math.ceil(p.amount)
     if (guess > lo && guess < hi && fitsWith(s, id, { amount: guess })) {
       lo = guess
       if (!fitsWith(s, id, { amount: guess + 1 })) hi = guess + 1
     } else if (guess > lo && guess < hi) hi = guess
-    if (hi - lo > 1 || lo > Math.floor(p.saved)) {
+    if (hi - lo > 1 || lo > Math.floor(saved)) {
       for (let i = 0; i < SEARCH_STEPS && hi - lo > 1; i++) {
         const mid = Math.floor((lo + hi) / 2)
         if (fitsWith(s, id, { amount: mid })) lo = mid
         else hi = mid
       }
-      if (lo > Math.floor(p.saved) && fitsWith(s, id, { amount: lo })) amount = lo
+      if (lo > Math.floor(saved) && fitsWith(s, id, { amount: lo })) amount = lo
     }
   }
   // More income per month.

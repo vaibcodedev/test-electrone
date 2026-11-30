@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { useId, useState, type ReactElement, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowDown, ArrowUp, CircleAlert } from 'lucide-react'
 import {
@@ -13,9 +13,10 @@ import { useApiMutation } from '@/lib/query'
 import { limitsOf } from '@/lib/limits'
 import { plural } from '@/lib/format'
 import { DetailPane, EntityAside, SectionLabel } from '@/components/common/master-detail'
-import { useReadOnly } from '@/components/common/detail-mode'
+import { EditableScope, useReadOnly } from '@/components/common/detail-mode'
 import { ProgressLine } from '@/components/common/progress-line'
 import { IconAction } from '@/components/common/icon-action'
+import { NumberField } from '@/components/common/number-field'
 import { toastTrashed } from '@/components/common/trash-toast'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,7 +24,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
 import { monthLabel } from '../month'
 import { HowCounted, InHandPopover, Rates } from './how-counted'
-import { approx, KIND_LABEL, money, monthText, STATUS } from './labels'
+import { approx, CURRENCY_SIGN, KIND_LABEL, money, monthText, STATUS } from './labels'
+import { PlanFact } from './plan-fact'
 import { PlanFields, type PlanFieldsValue } from './plan-fields'
 import { Schedule } from './schedule'
 import { hoursFor } from './use-forecast'
@@ -64,6 +66,11 @@ function verdict(
         title: `Вкажіть курс ${f.missingRates.join(', ')}`,
         caption:
           'Без курсу план не рахується: перерахунок один до одного був би неправдою. Курси — нижче.'
+      }
+    case 'needs-terms':
+      return {
+        title: 'Вкажіть платіж розстрочки',
+        caption: `${f.missingTerms.map((d) => `«${d.title}»`).join(', ')}: немає ні щомісячного платежу, ні кількості платежів, тож невідомо, скільки віддавати щомісяця. Вгадувати план не буде — вкажіть одне з двох у боргу, і все порахується.`
       }
     case 'invalid':
       return { title: 'План не порахувати', caption: r.problem ?? undefined }
@@ -166,6 +173,7 @@ function Verdict({
   /** A plan above it that doesn't fit either: after its deadline it takes everything free until it is reached. */
   blocker: string | null
 }): ReactElement {
+  const navigate = useNavigate()
   const v = verdict(p, r, f, o)
   const showProgress =
     p.kind !== 'payoff' && r.target > 0 && (r.status === 'fits' || r.status === 'short')
@@ -182,6 +190,20 @@ function Verdict({
       )}
       {v.caption && (
         <p className="text-body leading-relaxed text-ink-muted wrap-anywhere">{v.caption}</p>
+      )}
+      {r.status === 'needs-terms' && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {f.missingTerms.map((d) => (
+            <Button
+              key={d.id}
+              variant="link"
+              className="text-body whitespace-normal text-ink-foreground"
+              onClick={() => navigate(`/finance/debts?open=${d.id}`)}
+            >
+              {`Відкрити «${d.title}»`}
+            </Button>
+          ))}
+        </div>
       )}
       {showProgress && (
         <ProgressLine
@@ -245,17 +267,54 @@ function Option({ children, action }: { children: ReactNode; action?: ReactNode 
   )
 }
 
+/**
+ * The dollar's selling rate for «≈ N годин» when no plan uses dollars (so «Курси валют» doesn't list it): kept with the
+ * plans' rates, editable in view mode too (an assumption, not a field of the plan).
+ */
+function UsdRate({ settings }: { settings: PlanContext['settings'] }): ReactElement {
+  const id = useId()
+  const save = useApiMutation('plans', 'setAssumptions', { successMessage: 'Курс збережено' })
+  const cur = settings.rates.find((x) => x.currency === 'USD')
+  return (
+    <EditableScope>
+      <div className="mt-2 max-w-60">
+        <NumberField
+          id={`${id}-usd`}
+          label="Продаж USD"
+          step={0.0001}
+          precision={4}
+          min={0.0001}
+          max={1000}
+          unit={CURRENCY_SIGN[settings.baseCurrency]}
+          value={cur?.sell ?? null}
+          placeholder="Вкажіть курс"
+          onCommit={(sell) =>
+            save.mutate({
+              rates: [
+                ...settings.rates.filter((x) => x.currency !== 'USD'),
+                { currency: 'USD', sell, buy: cur?.buy ?? null }
+              ]
+            })
+          }
+        />
+      </div>
+    </EditableScope>
+  )
+}
+
 /** What would make it fit, computed: each applies to the plan only on its button. */
 function Options({
   p,
   r,
   f,
+  ctx,
   o,
   pending
 }: {
   p: Plan
   r: PlanResult
   f: PlanForecast
+  ctx: PlanContext
   o: PlanOptions | null
   pending: boolean
 }): ReactElement | null {
@@ -274,7 +333,7 @@ function Options({
     )
   const cur = r.currency
   const earnMore = o?.earnMore ?? null
-  const hours = earnMore ? hoursFor(earnMore, f) : null
+  const hours = earnMore ? hoursFor(earnMore, f, ctx) : null
   // Every offered change was re-counted with the plan: applying it gives «Встигаєте».
   const deadline = o?.deadline ?? null
   const amount = o?.amount ?? null
@@ -335,10 +394,10 @@ function Options({
             {o?.cutsEnough === false && ' Самих лише скорочень не вистачить.'}
           </Option>
         )}
-        {earnMore !== null && (
+        {earnMore !== null && hours && (
           <Option
             action={
-              !hours && (
+              hours.kind === 'calc' && (
                 <Button
                   variant="subtle"
                   size="sm"
@@ -350,9 +409,12 @@ function Options({
             }
           >
             {`Заробляти більше на ${approx(earnMore, f.base)} на місяць.`}
-            {hours
+            {hours.kind === 'hours'
               ? ` Це ≈ ${hours.hours} ${plural(hours.hours, ['година', 'години', 'годин'])} на місяць за ставкою з калькулятора (${money(hours.hourly, 'USD')}/год, після комісій і податків).`
-              : ' Скільки це годин — порахує «Калькулятор ставки», якщо його заповнити.'}
+              : hours.kind === 'calc'
+                ? ' Скільки це годин — порахує «Калькулятор ставки», якщо його заповнити.'
+                : ` Ставка з калькулятора — ${money(hours.hourly, 'USD')}/год; щоб перевести її в години, потрібен курс продажу долара:`}
+            {hours.kind === 'rate' && <UsdRate settings={ctx.settings} />}
           </Option>
         )}
       </ul>
@@ -367,6 +429,7 @@ const FIELDS: (keyof PlanFieldsValue)[] = [
   'deadline',
   'startMonth',
   'saved',
+  'savedCurrency',
   'cushionMonths',
   'debtIds',
   'debtOrder'
@@ -375,12 +438,25 @@ const FIELDS: (keyof PlanFieldsValue)[] = [
 /**
  * In «Редагувати»: the plan's question as a draft — saved whole once it makes sense, so switching «Закрити борги» to
  * «Відкласти суму» waits for the sum instead of being refused. While it doesn't, the reason is shown and marked invalid:
- * «Зберегти» waits too.
+ * «Зберегти» waits too. «Уже відкладено» shows what is there now (contributions added, a payoff plan's payments
+ * taken): a changed figure is a new statement as of today.
  */
-function Fields({ p, base }: { p: Plan; base: PlanFieldsValue['currency'] }): ReactElement | null {
+function Fields({
+  p,
+  r,
+  base
+}: {
+  p: Plan
+  r: PlanResult
+  base: PlanFieldsValue['currency']
+}): ReactElement | null {
   const readOnly = useReadOnly()
   const update = useApiMutation('plans', 'update')
-  const record = Object.fromEntries(FIELDS.map((k) => [k, p[k]])) as PlanFieldsValue
+  const record = {
+    ...Object.fromEntries(FIELDS.map((k) => [k, p[k]])),
+    saved: r.savedField,
+    savedCurrency: r.savedCurrency
+  } as PlanFieldsValue
   const key = JSON.stringify(record)
   // The draft starts from the record and starts again whenever the record changes (an applied option, «Скасувати»,
   // a save) or editing starts: a stale draft would send old values back with the next change.
@@ -485,10 +561,11 @@ export function PlanDetail({
           placeholder="Назва плану"
         />
         <Verdict p={p} r={r} f={f} ctx={ctx} o={options} blocker={blocker} />
-        <Fields p={p} base={ctx.settings.baseCurrency} />
-        <Options p={p} r={r} f={f} o={options} pending={optionsPending} />
+        <PlanFact p={p} r={r} f={f} ctx={ctx} />
+        <Fields p={p} r={r} base={ctx.settings.baseCurrency} />
+        <Options p={p} r={r} f={f} ctx={ctx} o={options} pending={optionsPending} />
         {r.status === 'needs-rate' && <Rates f={f} settings={ctx.settings} />}
-        {r.status !== 'needs-rate' && r.status !== 'invalid' && (
+        {r.status !== 'needs-rate' && r.status !== 'needs-terms' && r.status !== 'invalid' && (
           <>
             <HowCounted f={f} r={r} ctx={ctx} />
             <Schedule f={f} r={r} ctx={ctx} />

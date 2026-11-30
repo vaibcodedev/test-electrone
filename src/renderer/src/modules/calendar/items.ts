@@ -15,7 +15,8 @@ const SOURCE_COLOR: Record<CalendarItem['source'], string> = {
   interview: 'var(--chart-5)',
   subscription: 'var(--chart-3)',
   followup: 'var(--muted-foreground)',
-  credential: 'var(--chart-2)'
+  credential: 'var(--chart-2)',
+  finance: 'var(--muted-foreground)'
 }
 
 export function itemColor(item: CalendarItem): string {

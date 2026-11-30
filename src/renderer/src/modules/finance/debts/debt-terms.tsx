@@ -42,7 +42,18 @@ export type DebtTermsValue = Pick<
   | 'paymentsLeft'
   | 'monthlyFee'
   | 'feeStopsEarly'
+  | 'startPaid'
 > & { startBalance: number | null }
+
+/** yyyy-mm of a local day. */
+const monthOfDay = (ts: number): string => {
+  const d = new Date(ts)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** A debt with a monthly payment (a card, an installment, a minimum set): its payment may already be in the balance. */
+const hasMonthly = (v: Pick<DebtTermsValue, 'kind' | 'minPayment'>): boolean =>
+  v.kind === 'card' || v.kind === 'installment' || v.minPayment !== null
 
 const MIN_PAYMENT_LABEL: Record<DebtKind, string> = {
   plain: 'Платити на місяць',
@@ -238,6 +249,32 @@ export function DebtTermsFields({
           </Label>
         </div>
       )}
+      {v.kind === 'installment' && v.minPayment === null && v.paymentsLeft === null && (
+        <p className="text-caption text-muted-foreground">
+          Вкажіть щомісячний платіж або скільки платежів залишилось — без цього фінплани не
+          рахуються: невідомо, скільки віддавати щомісяця.
+        </p>
+      )}
+      {v.direction === 'owe' &&
+        hasMonthly(v) &&
+        monthOfDay(v.startAt) === monthOfDay(Date.now()) && (
+          <div className="flex items-start gap-3">
+            <Switch
+              id={`${id}-start-paid`}
+              checked={v.startPaid}
+              onCheckedChange={(startPaid) => onChange({ startPaid })}
+            />
+            <Label
+              htmlFor={`${id}-start-paid`}
+              className="flex flex-col items-start gap-0.5 text-body font-normal text-foreground"
+            >
+              Платіж цього місяця вже сплачено — він у залишку
+              <span className="text-caption text-muted-foreground">
+                Тоді цього місяця платіж не проситиметься вдруге. Не сплачено — лишіть вимкненим.
+              </span>
+            </Label>
+          </div>
+        )}
     </div>
   )
 }

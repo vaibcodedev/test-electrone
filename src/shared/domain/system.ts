@@ -69,6 +69,8 @@ export const settingsSchema = z.object({
   autoUpdate: z.boolean(),
   /** "19:00" — evening reminder about unmarked job boards; "" = off. */
   jobReminderTime: z.string().regex(/^(\d{2}:\d{2})?$/),
+  /** "10:00" — morning reminder about today's debt payments and plan contributions not put aside; "" = off. */
+  financeReminderTime: z.string().regex(/^(\d{2}:\d{2})?$/),
   /** Weekly review notification: weekday (0 = Sunday) and time; empty time = off. */
   weeklyReviewDay: z.number().int().min(0).max(6),
   weeklyReviewTime: z.string().regex(/^(\d{2}:\d{2})?$/),

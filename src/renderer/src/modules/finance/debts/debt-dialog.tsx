@@ -49,7 +49,8 @@ export function DebtDialog({
     graceUntil: null,
     paymentsLeft: null,
     monthlyFee: null,
-    feeStopsEarly: false
+    feeStopsEarly: false,
+    startPaid: false
   })
   const create = useApiMutation('debts', 'create', {
     successMessage: 'Борг створено',
@@ -99,7 +100,8 @@ export function DebtDialog({
           graceUntil: pick('graceUntil', null),
           paymentsLeft: pick('paymentsLeft', null),
           monthlyFee: pick('monthlyFee', null),
-          feeStopsEarly: pick('feeStopsEarly', false)
+          feeStopsEarly: pick('feeStopsEarly', false),
+          startPaid: terms.direction === 'owe' && terms.startPaid
         })
         onOpenChange(false)
       }}

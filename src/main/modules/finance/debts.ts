@@ -20,6 +20,7 @@ import {
   dayStart,
   BEFORE_START_ERROR,
   debtStatus,
+  dueLeft,
   kindField,
   newOverpayment,
   overpaidRepays,
@@ -36,12 +37,18 @@ import {
   type RatePeriod
 } from '@shared/domain/debts'
 import { paymentDate, requiredPayment, termsOf } from '@shared/domain/debt-estimates'
-import type { PlanContext, PlanDebt } from '@shared/domain/plans'
+import {
+  addMonths,
+  type PlanContext,
+  type PlanDebt,
+  type PlanRepayment
+} from '@shared/domain/plans'
+import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
 import { debtEntries, debts } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { EntityDescriptor } from '../../core/registry'
 import { SoftRepository } from '../../core/soft-repository'
-import { newId, now, NotFoundError, UserError } from '../../core/util'
+import { addDays, newId, now, NotFoundError, UserError } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
 import { add, monthKey } from './money'
 import { z } from 'zod'
@@ -170,6 +177,8 @@ export class Debts {
       charged: r2(rows.reduce((s, e) => s + e.charged, 0)),
       required: required || null,
       paidThisMonth,
+      // Entered after this month's payment, with «уже сплачено»: the payment is inside the start balance.
+      paidByStart: open && !!required && row.startPaid && monthKey(row.startAt) === month,
       nextDueAt:
         nextPay !== null && nextDue !== null ? Math.min(nextPay, nextDue) : (nextPay ?? nextDue)
     }
@@ -210,7 +219,10 @@ export class Debts {
           currency: d.currency,
           dueAt: kindField(d, 'dueAt'),
           required: d.required,
-          paidThisMonth: d.paidThisMonth
+          // A payment inside the start balance is paid: the month never asks for it again.
+          paidThisMonth: d.paidByStart
+            ? Math.max(d.paidThisMonth, d.required ?? 0)
+            : d.paidThisMonth
         })),
       owed: open
         .filter((d) => d.direction === 'owed')
@@ -264,6 +276,144 @@ export class Debts {
     )
   }
 
+  /**
+   * Repayments of «Я винен» debts recorded or dated since `since` — every debt, closed or in the trash too: money paid
+   * from a payoff plan's «Уже відкладено» is gone whatever happened to the debt later (finance plans).
+   */
+  repaymentsSince(since: number): PlanRepayment[] {
+    const rows = this.db.select().from(debts).where(eq(debts.direction, 'owe')).all()
+    const byId = new Map(rows.map((r) => [r.id, r]))
+    const from = dayStart(since)
+    return [...this.entriesOf(rows.map((r) => r.id)).values()]
+      .flat()
+      .filter((e) => e.kind === 'repay' && (e.createdAt >= since || e.at >= from))
+      .sort((a, b) => a.at - b.at || a.createdAt - b.createdAt)
+      .map((e) => {
+        const d = byId.get(e.debtId)!
+        return {
+          id: e.id,
+          debtId: e.debtId,
+          debtTitle: d.title,
+          currency: d.currency as Currency,
+          at: e.at,
+          amount: e.amount,
+          charge: e.charge,
+          spent: e.spent,
+          spentCurrency: e.spentCurrency,
+          forMonth: e.forMonth,
+          createdAt: e.createdAt,
+          trashed: d.deletedAt !== null
+        }
+      })
+  }
+
+  /**
+   * Principal repaid on live «Я винен» debts in [from, to], per currency — the weekly review. Never an expense: only the
+   * interest part of a payment is (`chargesIn`).
+   */
+  repaidIn(from: number, to: number): MoneyByCurrency {
+    const rows = this.db
+      .select()
+      .from(debts)
+      .where(and(isNull(debts.deletedAt), eq(debts.direction, 'owe')))
+      .all()
+    const entries = this.entriesOf(rows.map((r) => r.id))
+    const out: MoneyByCurrency = {}
+    for (const r of rows)
+      for (const e of this.ledgerOf(r, entries.get(r.id) ?? []).rows)
+        if (e.kind === 'repay' && e.at >= from && e.at <= to && e.delta < 0)
+          add(out, r.currency as Currency, -e.delta)
+    return out
+  }
+
+  /**
+   * Calendar: the monthly payment day of an open «Я винен» debt (done once that month's payment is recorded, or is inside
+   * the start balance) and the due date of any open debt. Months before the debt was entered have no payment.
+   */
+  calendarFeed(from: number, to: number): CalendarItem[] {
+    const items: CalendarItem[] = []
+    const current = monthKey(now())
+    const list = this.all()
+    const entries = this.entriesOf(list.map((d) => d.id))
+    for (const d of list) {
+      if (d.status !== 'open') continue
+      const route = `/finance/debts?open=${d.id}`
+      const dueAt = kindField(d, 'dueAt')
+      if (dueAt !== null && dueAt >= from && dueAt <= to)
+        items.push({
+          key: `debt-due:${d.id}`,
+          source: 'finance',
+          ref: { type: 'debt', id: d.id },
+          route,
+          title: `${d.direction === 'owe' ? 'Повернути борг' : 'Мають повернути'}: ${d.title}`,
+          startAt: dueAt,
+          endAt: null,
+          allDay: true,
+          color: FEED_COLOR.finance,
+          done: false
+        })
+      const payDay = kindField(d, 'payDay')
+      if (d.direction !== 'owe' || d.required === null || payDay === null) continue
+      const startMonth = monthKey(d.startAt)
+      const lastPay =
+        d.kind === 'installment' && d.paymentsLeft !== null
+          ? paymentDate(payDay, addDays(dayStart(d.startAt), 1), d.paymentsLeft - 1)
+          : dueAt
+      const paidMonths = new Set(
+        (entries.get(d.id) ?? [])
+          .filter((e) => e.kind === 'repay')
+          .map((e) => e.forMonth ?? monthKey(e.at))
+      )
+      for (let m = monthKey(from); ; m = addMonths(m, 1)) {
+        const [y, mm] = m.split('-').map(Number)
+        const day = new Date(y, mm - 1, Math.min(payDay, new Date(y, mm, 0).getDate()), 12).getTime()
+        if (day > to) break
+        if (day < from || m < startMonth || (lastPay !== null && day > addDays(lastPay, 1)))
+          continue
+        const paid = paidMonths.has(m) || (m === startMonth && d.startPaid)
+        items.push({
+          key: `debt-pay:${d.id}:${m}`,
+          source: 'finance',
+          ref: { type: 'debt', id: d.id },
+          route,
+          title: `Платіж за боргом: ${d.title}${m === current ? ` · ≈ ${d.required} ${d.currency}` : ''}`,
+          startAt: day,
+          endAt: null,
+          allDay: true,
+          color: FEED_COLOR.finance,
+          done: paid
+        })
+      }
+    }
+    return items
+  }
+
+  /**
+   * Morning reminder: open «Я винен» debts whose monthly payment is due today and not paid yet, or that are due today.
+   * A count only: names and sums of debts never go into a system notification.
+   */
+  dueToday(at: number): number {
+    const d0 = new Date(at)
+    const day = d0.getDate()
+    const last = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate()
+    const start = dayStart(at)
+    let n = 0
+    for (const d of this.all()) {
+      if (d.status !== 'open' || d.direction !== 'owe') continue
+      const dueAt = kindField(d, 'dueAt')
+      const payDay = kindField(d, 'payDay')
+      const left = dueLeft(d)
+      const payToday =
+        payDay !== null &&
+        Math.min(payDay, last) === day &&
+        left !== null &&
+        left > CENT &&
+        dayStart(d.startAt) < start
+      if (payToday || (dueAt !== null && dayStart(dueAt) === start)) n++
+    }
+    return n
+  }
+
   summary(): DebtSummary {
     const list = this.all()
     const open = list.filter((d) => d.status === 'open')
@@ -274,10 +424,8 @@ export class Debts {
     for (const d of open) {
       add(d.direction === 'owe' ? owe : owed, d.currency, d.balance)
       if (d.direction !== 'owe') continue
-      if (d.required) {
-        const left = r2(d.required - d.paidThisMonth)
-        if (left > CENT) add(dueThisMonth, d.currency, left)
-      }
+      const left = dueLeft(d)
+      if (left !== null && left > CENT) add(dueThisMonth, d.currency, left)
       if (d.nextDueAt !== null && (!next || d.nextDueAt < next.at)) {
         const dueAt = kindField(d, 'dueAt')
         const byDate = dueAt !== null && d.nextDueAt === dueAt && d.required === null

@@ -64,6 +64,11 @@ export const debtInputSchema = z.object({
   monthlyFee: money.nullable().default(null),
   /** Installment: early repayment stops the commission (otherwise it is due for every scheduled month). */
   feeStopsEarly: z.boolean().default(false),
+  /**
+   * The monthly payment of the month of `startAt` was made before it and is inside `startBalance` (a debt entered after
+   * paying): that month asks for no payment again. Off by default — an unanswered question never hides a payment due.
+   */
+  startPaid: z.boolean().default(false),
   note: z.string().max(MAX.note).default('')
 })
 export const debtPatchSchema = patchOf(debtInputSchema)
@@ -167,6 +172,8 @@ export interface Debt extends DebtFields {
   required: number | null
   /** Repaid this month (entries marked for this month). */
   paidThisMonth: number
+  /** This month's payment was made before «Станом на» (`startPaid` in the debt's first month): nothing left to pay. */
+  paidByStart: boolean
   /** Next payment day (payDay) or the due date; null — none. */
   nextDueAt: number | null
 }
@@ -249,6 +256,12 @@ export function debtLedger<T extends LedgerInput>(
     return { ...e, delta: r2(delta), balanceAfter: balance, charged: r2(charged) }
   })
   return { rows, balance }
+}
+
+/** This month's required payment still to pay; null — the debt has no monthly payment. */
+export function dueLeft(d: Pick<Debt, 'required' | 'paidThisMonth' | 'paidByStart'>): number | null {
+  if (d.required === null) return null
+  return d.paidByStart ? 0 : Math.max(0, r2(d.required - d.paidThisMonth))
 }
 
 export function debtStatus(balance: number): DebtStatus {

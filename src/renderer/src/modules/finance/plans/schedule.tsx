@@ -40,6 +40,8 @@ interface Row {
   own: number
   /** Payoff: of `own`, what came from «Уже відкладено». */
   fromSaved: number
+  /** The current month: of `own`, what was already put aside (paid beyond the minimums) before today. */
+  done: number
   /** Saved so far (saving) or debts left (payoff, ≈ base). */
   running: number
   deadline: boolean
@@ -64,12 +66,15 @@ export function Schedule({
     const buy = (c: Currency): number =>
       c === f.base ? 1 : (f.rates.find((x) => x.currency === c)?.buy ?? 0)
     const mine = new Set(r.debts.map((d) => d.id))
-    let saved = r.saved
+    const payoff = r.kind === 'payoff'
+    // Put aside this month already is inside `saved`: the current row shows it as its own money.
+    let saved = r.saved - (payoff ? 0 : (r.month?.done ?? 0))
     return f.months
       .filter((m) => m.month >= r.start && m.month <= last)
       .map((m) => {
         const own = m.plans.find((p) => p.id === r.id)
-        saved += own?.native ?? 0
+        const done = own?.done ?? 0
+        saved += (own?.native ?? 0) + (payoff ? 0 : done)
         const running =
           r.kind === 'payoff'
             ? m.debtBalances
@@ -81,8 +86,9 @@ export function Schedule({
             : saved
         return {
           m,
-          own: own ? (r.kind === 'payoff' ? own.base + own.saved : own.native) : 0,
+          own: own ? (payoff ? own.base + own.saved : own.native) + done : 0,
           fromSaved: own?.saved ?? 0,
+          done,
           running,
           deadline: m.month === r.deadline,
           events: m.events
@@ -112,7 +118,7 @@ export function Schedule({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {fold.shown.map(({ m, own, fromSaved, running, deadline, events }) => {
+          {fold.shown.map(({ m, own, fromSaved, done, running, deadline, events }) => {
             const mandatory = m.regular + m.living + m.other + m.debts
             return (
               <TableRow key={m.month} className={cn(deadline && 'bg-foreground/4')}>
@@ -140,6 +146,7 @@ export function Schedule({
                 <TableCell className="text-right">{money(running, cur)}</TableCell>
                 <TableCell className="hidden max-w-72 whitespace-normal wrap-anywhere text-caption text-muted-foreground @xl:table-cell">
                   {[
+                    done > 0 ? `з них уже внесено ${money(done, cur)}` : null,
                     fromSaved > 0 ? `${money(fromSaved, f.base)} з «Уже відкладено»` : null,
                     m.inHand > 0
                       ? `гроші на витрати до кінця місяця ${money(m.inHand, f.base)}`

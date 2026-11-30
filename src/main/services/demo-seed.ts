@@ -348,6 +348,12 @@ export class DemoSeedService {
     })
     await add(api.plans.create({ title: 'Закрити борги', kind: 'payoff', startMonth: ahead(1), deadline: ahead(3) }))
     await add(api.plans.create({ title: 'Машина', amount: 200000, startMonth: ahead(1), deadline: ahead(8) }))
+    // A cushion that runs now: «Відкласти» last month and this one.
+    const cushion = await add(
+      api.plans.create({ title: 'Подушка', kind: 'cushion', amount: 60000, saved: 10000, startMonth: ahead(0), deadline: ahead(5) })
+    )
+    await api.plans.contribute({ planId: cushion.id, amount: 8000, at: at(-32, 12), note: 'Із зарплати' })
+    await api.plans.contribute({ planId: cushion.id, amount: 5000, at: at(0, 9) })
     await api.plans.createBalance({ name: 'Картка Приват', amount: 18000 })
 
     // Job search: a company, a vacancy on a seeded board, a question to practise.

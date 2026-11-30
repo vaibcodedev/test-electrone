@@ -194,7 +194,14 @@ export class WeeklyReviewService {
       add(exp, w.currency as Currency, w.fee)
     const profit: MoneyByCurrency = { ...net }
     for (const [c, v] of Object.entries(exp)) add(profit, c as Currency, -(v ?? 0))
-    return { net, expenses: exp, profit }
+    // Put aside for plans and the principal of debts repaid: money moved, neither of them an expense.
+    return {
+      net,
+      expenses: exp,
+      profit,
+      saved: this.mods.finance.plans.contributedIn(from, to),
+      repaid: this.mods.finance.debts.repaidIn(from, to)
+    }
   }
 
   async snapshot(weekStart: number): Promise<WeekSnapshot> {

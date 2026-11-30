@@ -184,4 +184,64 @@ test.describe('фінанси: фінплани', () => {
     await expect.poll(async () => (await rpc('plans.get', plan.id)).saved).toBe(1000)
     expect((await rpc('plans.get', plan.id)).deadline).toBe(moved)
   })
+
+  test('«Відкласти»: внесок у факті місяця, видаляється з історії; «Внести платіж» пише в історію боргу', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const plan = await rpc('plans.create', {
+      title: `Подушка ${uid()}`,
+      kind: 'cushion',
+      amount: 30000,
+      startMonth: monthAhead(0),
+      deadline: monthAhead(2)
+    })
+    await go(`/finance/plans?open=${plan.id}`)
+    const pane = win.locator('[data-detail-mode]')
+    await expect(pane.locator('[data-plan-verdict="fits"]')).toBeVisible()
+    await expect(pane.locator('[data-plan-month]')).toBeVisible()
+
+    // Works in view mode: a fact, not a field of the plan.
+    await pane.getByRole('button', { name: 'Відкласти', exact: true }).click()
+    const dialog = win.getByRole('dialog', { name: 'Відкласти' })
+    await dialog.getByLabel('Сума', { exact: true }).fill('5000')
+    await dialog.getByRole('button', { name: 'Відкласти', exact: true }).click()
+    await expect(dialog).toBeHidden()
+    const mine = async (): Promise<{ id: string; amount: number }[]> =>
+      ((await rpc('plans.context')).contributions as { id: string; planId: string; amount: number }[]).filter(
+        (c) => c.planId === plan.id
+      )
+    await expect.poll(async () => (await mine()).map((c) => c.amount)).toEqual([5000])
+    await expect(pane.locator('[data-plan-month]')).toContainText(/відкладено 5\s000/)
+    // Never an expense and never a change of «Уже відкладено» itself.
+    expect((await rpc('plans.get', plan.id)).saved).toBe(0)
+
+    await pane.getByRole('button', { name: 'Видалити внесок' }).click()
+    await win.getByRole('alertdialog').getByRole('button', { name: 'Видалити' }).click()
+    await expect.poll(async () => (await mine()).length).toBe(0)
+
+    // A payoff plan pays through the debt's own history: one record, seen by Борги and the plan alike.
+    const debt = await rpc('debts.create', {
+      title: `Позика ${uid()}`,
+      startBalance: 4000,
+      startAt: Date.now() - 86_400_000
+    })
+    const payoff = await rpc('plans.create', {
+      title: `Борг ${uid()}`,
+      kind: 'payoff',
+      debtIds: [debt.id],
+      startMonth: monthAhead(0),
+      deadline: monthAhead(2)
+    })
+    await go(`/finance/plans?open=${payoff.id}`)
+    await expect(pane.locator('[data-plan-verdict]')).toBeVisible()
+    await pane.getByRole('button', { name: 'Внести платіж' }).click()
+    const pay = win.getByRole('dialog', { name: 'Внести платіж' })
+    await pay.getByLabel('Сума платежу').fill('1000')
+    await pay.getByRole('button', { name: 'Додати' }).click()
+    await expect(pay).toBeHidden()
+    await expect.poll(async () => (await rpc('debts.get', debt.id)).balance).toBe(3000)
+    await expect(pane.getByText(`Платіж: ${debt.title}`)).toBeVisible()
+  })
 })

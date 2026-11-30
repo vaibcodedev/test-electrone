@@ -62,6 +62,8 @@ interface ConfigShape {
   lastJobNudge: string | null
   /** Day (dayKey) the morning «Сьогодні дедлайн» reminder about all-day card deadlines was last shown. */
   lastCardNudge: string | null
+  /** Day (dayKey) the morning finance reminder (debt payments, plan contributions) was last checked. */
+  lastFinanceNudge: string | null
   /** Seed sets already created once (checklist templates, platforms…): deleted seeds never come back. */
   seeded: string[]
   /** «Штучний інтелект»: provider, model, daily limit (keys live in `secrets`). */
@@ -94,6 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   backupFolderKeep: 10,
   autoUpdate: true,
   jobReminderTime: '19:00',
+  financeReminderTime: '10:00',
   weeklyReviewDay: 0,
   weeklyReviewTime: '18:00',
   captureEnabled: true,
@@ -115,6 +118,7 @@ const DEFAULTS: ConfigShape = {
   lastWeeklyReview: null,
   lastJobNudge: null,
   lastCardNudge: null,
+  lastFinanceNudge: null,
   seeded: [],
   ai: DEFAULT_AI_SETTINGS,
   aiUsage: { day: '', requests: 0, inputTokens: 0, outputTokens: 0 },
@@ -203,6 +207,7 @@ export class ConfigStore {
       lastWeeklyReview: typeof raw.lastWeeklyReview === 'string' ? raw.lastWeeklyReview : null,
       lastJobNudge: typeof raw.lastJobNudge === 'string' ? raw.lastJobNudge : null,
       lastCardNudge: typeof raw.lastCardNudge === 'string' ? raw.lastCardNudge : null,
+      lastFinanceNudge: typeof raw.lastFinanceNudge === 'string' ? raw.lastFinanceNudge : null,
       seeded: Array.isArray(raw.seeded)
         ? raw.seeded.filter((x): x is string => typeof x === 'string')
         : [],
@@ -298,6 +303,15 @@ export class ConfigStore {
 
   set lastCardNudge(day: string | null) {
     this.data.lastCardNudge = day
+    this.scheduleWrite()
+  }
+
+  get lastFinanceNudge(): string | null {
+    return this.data.lastFinanceNudge
+  }
+
+  set lastFinanceNudge(day: string | null) {
+    this.data.lastFinanceNudge = day
     this.scheduleWrite()
   }
 

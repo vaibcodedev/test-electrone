@@ -67,15 +67,21 @@ function BalanceBlock({ debt: d }: { debt: Debt }): ReactElement {
           {`Відсотки й комісії з початку обліку: ${money(d.charged)}`}
         </span>
       )}
-      {d.required !== null && d.status === 'open' && (
-        <ProgressLine
-          tone="ink"
-          continuous
-          value={Math.min(d.paidThisMonth, d.required)}
-          total={d.required}
-          label={`За ${monthName(currentMonth())}: сплачено ${money(d.paidThisMonth)} з ≈ ${money(d.required)}`}
-        />
-      )}
+      {d.required !== null &&
+        d.status === 'open' &&
+        (d.paidByStart ? (
+          <span className="text-caption text-ink-muted">
+            {`За ${monthName(currentMonth())}: платіж сплачено до «Станом на» — він уже в залишку.`}
+          </span>
+        ) : (
+          <ProgressLine
+            tone="ink"
+            continuous
+            value={Math.min(d.paidThisMonth, d.required)}
+            total={d.required}
+            label={`За ${monthName(currentMonth())}: сплачено ${money(d.paidThisMonth)} з ≈ ${money(d.required)}`}
+          />
+        ))}
     </div>
   )
 }
