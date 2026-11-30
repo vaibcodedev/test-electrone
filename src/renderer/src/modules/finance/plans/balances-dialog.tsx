@@ -94,6 +94,7 @@ function AddBalance(): ReactElement {
         <Field label="Де гроші" required={REQ.name} htmlFor={`${id}-name`}>
           <Input
             id={`${id}-name`}
+            autoFocus
             value={name}
             maxLength={L.name}
             onChange={(e) => setName(e.target.value)}

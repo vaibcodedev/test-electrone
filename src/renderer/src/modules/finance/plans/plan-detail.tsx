@@ -14,7 +14,7 @@ import { toastTrashed } from '@/components/common/trash-toast'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
-import { monthName } from '../month'
+import { monthLabel } from '../month'
 import { HowCounted, Rates } from './how-counted'
 import { approx, KIND_LABEL, money, monthText, STATUS } from './labels'
 import { PlanFields } from './plan-fields'
@@ -70,7 +70,7 @@ function verdict(
           caption:
             (r.monthly > 0 ? 'Понад обов’язкові платежі. ' : '') +
             (last
-              ? `Останній борг закриється ${monthText(last) === until ? 'в останній місяць плану' : `у ${monthName(last)}`}.`
+              ? `Останній борг закриється ${monthText(last) === until ? 'в останній місяць плану' : `не пізніше ${monthText(last)}`}.`
               : '')
         }
       }
@@ -79,8 +79,8 @@ function verdict(
         title: `Встигаєте до ${until}`,
         big: `${money(r.monthly, cur)} на місяць`,
         caption: even
-          ? `Відкладайте стільки щомісяця з ${monthName(r.start)}: ${months(r.months)}.`
-          : `У ${monthName(r.start)} — ${money(r.firstMonth, cur)}, далі за графіком нижче.`
+          ? `Відкладайте стільки щомісяця з ${monthText(r.start)}: ${months(r.months)}.`
+          : `Перший місяць — ${money(r.firstMonth, cur)}, далі за графіком нижче.`
       }
     }
     case 'short':
@@ -94,7 +94,9 @@ function verdict(
             closed.length
               ? `Закриються: ${closed.join(', ')}.`
               : 'До терміну жоден борг не закриється повністю.',
-            `Лишиться: ${left.map((d) => `${d.title} ${approx(d.leftAtDeadline, d.currency)}`).join(', ')}.`
+            left.length
+              ? `Лишиться: ${left.map((d) => `${d.title} ${approx(d.leftAtDeadline, d.currency)}`).join(', ')}.`
+              : 'На папері борги закриваються обов’язковими платежами, але доходу не вистачає навіть на них.'
           ].join(' ')
         }
       }
@@ -142,7 +144,7 @@ function Verdict({ p, r, f }: { p: Plan; r: PlanResult; f: PlanForecast }): Reac
       {f.deficit && (
         <p className="flex items-start gap-2 text-caption text-ink-foreground">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-          {`У ${monthName(f.deficit.month)} обов’язкові витрати більші за дохід на ${money(f.deficit.amount, f.base)}.`}
+          {`${monthLabel(f.deficit.month)}: обов’язкові витрати більші за дохід на ${money(f.deficit.amount, f.base)}.`}
         </p>
       )}
     </div>
@@ -206,8 +208,8 @@ function Options({ p, r, f }: { p: Plan; r: PlanResult; f: PlanForecast }): Reac
           r.debts.map((d) => (
             <Option key={d.id}>
               {d.leftAtDeadline <= 0.005
-                ? `«${d.title}» закриється${d.closesAt ? ` у ${monthName(d.closesAt)}` : ''}.`
-                : `«${d.title}»: до терміну лишиться ${approx(d.leftAtDeadline, d.currency)}${d.closesAt ? `, закриється в ${monthText(d.closesAt)}` : ''}.`}
+                ? `«${d.title}» закриється${d.closesAt ? ` не пізніше ${monthText(d.closesAt)}` : ''}.`
+                : `«${d.title}»: до терміну лишиться ${approx(d.leftAtDeadline, d.currency)}${d.closesAt ? `, закриється не пізніше ${monthText(d.closesAt)}` : ''}.`}
             </Option>
           ))}
         {!!r.cuts.length && (

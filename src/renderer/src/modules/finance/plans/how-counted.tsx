@@ -17,11 +17,12 @@ import { cn } from '@/lib/utils'
 import { Segmented } from '@/components/common/page'
 import { NumberField } from '@/components/common/number-field'
 import { IconAction } from '@/components/common/icon-action'
+import { EditableScope } from '@/components/common/detail-mode'
 import { SectionLabel } from '@/components/common/section-label'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { CATEGORY_LABEL, fmtRate } from '../money'
-import { monthName } from '../month'
+import { monthLabel } from '../month'
 import { approx, CURRENCY_SIGN, INCOME_MODE_LABEL, money } from './labels'
 
 const R = rangesOf(planSettingsSchema)
@@ -78,8 +79,7 @@ function Line({
       </span>
       <span className={cn('text-body', total ? 'font-semibold' : 'font-medium')}>{label}</span>
       <span className={cn('text-right text-body tabular-nums', total && 'font-semibold')}>
-        {sign === '−' && value > 0 ? '−' : ''}
-        {money(Math.abs(value), base)}
+        {money(sign === '=' ? value : Math.abs(value), base)}
       </span>
       <span className="self-center">{edit}</span>
       {detail && (
@@ -277,7 +277,7 @@ export function HowCounted({
   const balances = ctx.balances
   return (
     <section className="flex flex-col gap-2">
-      <SectionLabel>Як пораховано: {monthName(b.month)}</SectionLabel>
+      <SectionLabel>Як пораховано: {monthLabel(b.month)}</SectionLabel>
       <ul className="flex flex-col">
         <Line
           sign="+"
@@ -472,74 +472,77 @@ export function Rates({
     })
   }
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
-      <span className="text-body font-medium">Курси валют</span>
-      <ul className="flex flex-col gap-3">
-        {f.rates.map((x) => {
-          const risk = r?.fx.find((v) => v.currency === x.currency)
-          return (
-            <li key={x.currency} className="flex flex-col gap-2">
-              <div className="grid grid-cols-2 items-start gap-3">
-                <NumberField
-                  id={`${id}-${x.currency}-sell`}
-                  label={`Продаж ${x.currency}`}
-                  step={0.0001}
-                  precision={4}
-                  min={0.0001}
-                  max={1000}
-                  unit={sign}
-                  value={x.sell}
-                  placeholder="Вкажіть курс"
-                  hint={
-                    x.sellFrom === 'withdrawal' && x.withdrawalAt
-                      ? `З виплати ${fmtDay(x.withdrawalAt)}`
-                      : x.sellFrom === 'set'
-                        ? 'Ваш курс'
-                        : 'Дохід у валюті → гривні'
-                  }
-                  onCommit={(sell) => set(x.currency, { sell })}
-                />
-                <NumberField
-                  id={`${id}-${x.currency}-buy`}
-                  label={`Купівля ${x.currency}`}
-                  step={0.0001}
-                  precision={4}
-                  min={0.0001}
-                  max={1000}
-                  unit={sign}
-                  value={x.buy}
-                  placeholder="Вкажіть курс"
-                  hint={
-                    x.buyFrom === 'sell'
-                      ? 'Не вказано — взято курс продажу'
-                      : x.buyFrom === 'set'
-                        ? 'Ваш курс'
-                        : 'Гривні → борг чи платіж у валюті'
-                  }
-                  onCommit={(buy) => set(x.currency, { buy })}
-                />
-              </div>
-              {risk && (
-                <p className="text-caption text-muted-foreground">
-                  {risk.net > 0
-                    ? `До терміну плану купуєте ≈ ${money(risk.net, x.currency)}: якщо курс зросте на 2 ${sign}, знадобиться ще ${approx(risk.net * 2, f.base)}.`
-                    : `До терміну плану продаєте ≈ ${money(-risk.net, x.currency)}: якщо курс зросте на 2 ${sign}, отримаєте на ${approx(-risk.net * 2, f.base)} більше.`}
-                </p>
-              )}
-              {x.sell !== null && x.buy !== null && x.buy < x.sell && (
-                <p className="text-caption text-warn">
-                  Курс купівлі нижчий за курс продажу ({fmtRate(x.buy)} &lt; {fmtRate(x.sell)}) —
-                  перевірте.
-                </p>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      <p className="text-caption text-muted-foreground">
-        Курси задаєте ви, з інтернету вони не беруться. Усі перерахунки — приблизні (≈). Діють для
-        всіх планів.
-      </p>
-    </div>
+    // Editable in the record's view mode too: rates are assumptions of every plan, not fields of this one.
+    <EditableScope>
+      <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
+        <span className="text-body font-medium">Курси валют</span>
+        <ul className="flex flex-col gap-3">
+          {f.rates.map((x) => {
+            const risk = r?.fx.find((v) => v.currency === x.currency)
+            return (
+              <li key={x.currency} className="flex flex-col gap-2">
+                <div className="grid grid-cols-2 items-start gap-3">
+                  <NumberField
+                    id={`${id}-${x.currency}-sell`}
+                    label={`Продаж ${x.currency}`}
+                    step={0.0001}
+                    precision={4}
+                    min={0.0001}
+                    max={1000}
+                    unit={sign}
+                    value={x.sell}
+                    placeholder="Вкажіть курс"
+                    hint={
+                      x.sellFrom === 'withdrawal' && x.withdrawalAt
+                        ? `З виплати ${fmtDay(x.withdrawalAt)}`
+                        : x.sellFrom === 'set'
+                          ? 'Ваш курс'
+                          : 'Дохід у валюті → гривні'
+                    }
+                    onCommit={(sell) => set(x.currency, { sell })}
+                  />
+                  <NumberField
+                    id={`${id}-${x.currency}-buy`}
+                    label={`Купівля ${x.currency}`}
+                    step={0.0001}
+                    precision={4}
+                    min={0.0001}
+                    max={1000}
+                    unit={sign}
+                    value={x.buy}
+                    placeholder="Вкажіть курс"
+                    hint={
+                      x.buyFrom === 'sell'
+                        ? 'Не вказано — взято курс продажу'
+                        : x.buyFrom === 'set'
+                          ? 'Ваш курс'
+                          : 'Гривні → борг чи платіж у валюті'
+                    }
+                    onCommit={(buy) => set(x.currency, { buy })}
+                  />
+                </div>
+                {risk && (
+                  <p className="text-caption text-muted-foreground">
+                    {risk.net > 0
+                      ? `До терміну плану купуєте ≈ ${money(risk.net, x.currency)}: якщо курс зросте на 2 ${sign}, знадобиться ще ${approx(risk.net * 2, f.base)}.`
+                      : `До терміну плану продаєте ≈ ${money(-risk.net, x.currency)}: якщо курс зросте на 2 ${sign}, отримаєте на ${approx(-risk.net * 2, f.base)} більше.`}
+                  </p>
+                )}
+                {x.sell !== null && x.buy !== null && x.buy < x.sell && (
+                  <p className="text-caption text-warn">
+                    Курс купівлі нижчий за курс продажу ({fmtRate(x.buy)} &lt; {fmtRate(x.sell)}) —
+                    перевірте.
+                  </p>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        <p className="text-caption text-muted-foreground">
+          Курси задаєте ви, з інтернету вони не беруться. Усі перерахунки — приблизні (≈). Діють для
+          всіх планів.
+        </p>
+      </div>
+    </EditableScope>
   )
 }

@@ -1,7 +1,9 @@
 import type { Currency } from '@shared/domain/crm'
 import type { DebtOrder, IncomeMode, PlanKind } from '@shared/domain/plans'
 import type { PlanStatus } from '@shared/domain/plan-engine'
+import { format } from 'date-fns'
 import { fmtMonth } from '@shared/dates'
+import { LOCALE } from '@/lib/format'
 
 export const KIND_LABEL: Record<PlanKind, string> = {
   save: 'Відкласти суму',
@@ -72,5 +74,11 @@ export function money(n: number, currency: Currency): string {
 /** «≈ 25 000 ₴» — a converted or forecast sum. */
 export const approx = (n: number, currency: Currency): string => `≈ ${money(n, currency)}`
 
-/** «липень 2027» */
+/** «липня 2027» — after «до» / «з». */
 export const monthText = fmtMonth
+
+/** «грудня» — after «з» inside the current or next year. */
+export function monthGen(month: string): string {
+  const [y, m] = month.split('-').map(Number)
+  return format(new Date(y, m - 1, 1), 'MMMM', { locale: LOCALE })
+}

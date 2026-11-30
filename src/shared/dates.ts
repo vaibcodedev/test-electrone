@@ -17,10 +17,10 @@ export function fmtDateTime(ts: number): string {
   return format(ts, sameYear(ts) ? "d MMMM 'о' HH:mm" : "d MMMM yyyy 'о' HH:mm", { locale: uk })
 }
 
-/** «липень 2027» — a yyyy-mm month inside a sentence (a plan's deadline). */
+/** «липня 2027» — a yyyy-mm month after «до» / «з» (genitive): «до липня 2027». */
 export function fmtMonth(month: string): string {
   const [y, m] = month.split('-').map(Number)
-  return format(new Date(y, m - 1, 1), 'LLLL yyyy', { locale: uk })
+  return format(new Date(y, m - 1, 1), 'MMMM yyyy', { locale: uk })
 }
 
 /**

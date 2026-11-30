@@ -65,6 +65,7 @@ async function resolveRoute(route) {
     word: ['english.list'],
     question: ['jobs.questions'],
     debt: ['debts.list'],
+    finplan: ['plans.list'],
     // Upwork has the seeded proposals, credits and stats.
     platform: ['platforms.list', undefined, (xs) => xs.find((x) => x.kind === 'upwork') ?? xs[0]]
   }

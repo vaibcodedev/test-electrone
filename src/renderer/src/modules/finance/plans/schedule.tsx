@@ -98,7 +98,7 @@ export function Schedule({
             <TableHead>Місяць</TableHead>
             <TableHead className="hidden text-right @3xl:table-cell">Дохід</TableHead>
             <TableHead className="hidden text-right @3xl:table-cell">Обов’язкове</TableHead>
-            <TableHead className="text-right">Вільно</TableHead>
+            <TableHead className="hidden text-right @lg:table-cell">Вільно</TableHead>
             <TableHead className="text-right">
               {r.kind === 'payoff' ? 'Понад мінімум' : 'Цьому плану'}
             </TableHead>
@@ -125,7 +125,7 @@ export function Schedule({
                 <TableCell className="hidden text-right @3xl:table-cell">
                   {money(mandatory, f.base)}
                 </TableCell>
-                <TableCell className={cn('text-right', m.free < 0 && 'text-destructive')}>
+                <TableCell className={cn('hidden text-right @lg:table-cell', m.free < 0 && 'text-destructive')}>
                   {money(m.free, f.base)}
                 </TableCell>
                 <TableCell className="text-right font-medium">{money(own, cur)}</TableCell>

@@ -17,7 +17,7 @@ import { Choice } from '@/components/common/choice'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { currentMonth, monthName } from '../month'
-import { CURRENCY_SIGN, KIND_HINT, KIND_LABEL, ORDER_HINT, ORDER_LABEL, money } from './labels'
+import { CURRENCY_SIGN, KIND_HINT, KIND_LABEL, ORDER_HINT, ORDER_LABEL, money, monthGen, monthText } from './labels'
 import { MonthField } from './month-field'
 
 const R = rangesOf(planInputSchema)
@@ -63,11 +63,11 @@ export function PlanFields({
   const byMonths = v.kind === 'cushion' && v.cushionMonths !== null
   const startOptions = [
     { value: now, label: `Цей місяць (${monthName(now)})` },
-    { value: next, label: `З ${monthName(next)}` }
+    { value: next, label: `З ${monthGen(next)}` }
   ]
   // A start further ahead (set earlier) stays a choice of its own; an older one counts as the current month.
   const start = v.startMonth < now ? now : v.startMonth
-  if (start > next) startOptions.push({ value: start, label: `З ${monthName(start)}` })
+  if (start > next) startOptions.push({ value: start, label: `З ${monthText(start)}` })
   return (
     <div className="flex flex-col gap-4">
       <Field label="Що плануєте" hint={KIND_HINT[v.kind]}>

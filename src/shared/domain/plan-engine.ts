@@ -1019,11 +1019,13 @@ function simulate(prep: Prepared, plans: Plan[], extraIncome: number): RunResult
   return run(prep, plans, ahead, extraIncome)
 }
 
-function statusOf(st: PlanState, ctx: PlanContext): PlanStatus {
+function statusOf(st: PlanState, ctx: PlanContext, months: ForecastMonth[]): PlanStatus {
   if (st.kind === 'payoff' && !st.debtIds.length) return 'nothing'
   if (st.reachedIdx !== null && st.reachedIdx <= st.deadlineIdx) {
     if (st.reachedIdx === st.startIdx && st.kind !== 'payoff' && st.got <= CENT) return 'done'
-    return 'fits'
+    // Debts closed by their required payments alone in months whose income doesn't even cover them: on paper only.
+    const short = st.kind === 'payoff' && months.slice(0, st.reachedIdx + 1).some((m) => m.free < -CENT)
+    if (!short) return 'fits'
   }
   return st.plan.deadline < ctx.month ? 'past' : 'short'
 }
@@ -1122,7 +1124,7 @@ function resultOf(
 ): PlanResult {
   const { ctx, base } = prep
   const p = st.plan
-  const status = statusOf(st, ctx)
+  const status = statusOf(st, ctx, sim.months)
   const months = Math.max(0, st.deadlineIdx - st.startIdx + 1)
   const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * prep.buy(c))
   const atDeadline = (idx: number): number => Math.min(idx, sim.months.length - 1)
@@ -1234,8 +1236,9 @@ function resultOf(
  */
 function earnMore(prep: Prepared, plans: Plan[], id: string): number | null {
   const fits = (x: number): boolean => {
-    const st = simulate(prep, plans, x).states.find((s) => s.plan.id === id)!
-    const s = statusOf(st, prep.ctx)
+    const run = simulate(prep, plans, x)
+    const st = run.states.find((s) => s.plan.id === id)!
+    const s = statusOf(st, prep.ctx, run.months)
     return s === 'fits' || s === 'done'
   }
   let hi = 1000
