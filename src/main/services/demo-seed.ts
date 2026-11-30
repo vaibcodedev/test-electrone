@@ -335,6 +335,21 @@ export class DemoSeedService {
       api.debts.create({ title: 'Олег', direction: 'owed', startBalance: 3000, startAt: at(-7, 12), dueAt: at(20, 12) })
     )
 
+    // Finance plans: save for a car, pay the debts off; income beyond the salary and the dollar rates set by hand.
+    const ahead = (n: number): string => {
+      const d = new Date(today.getFullYear(), today.getMonth() + n, 1)
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    }
+    await api.plans.setAssumptions({
+      incomeMode: 'own',
+      incomeOwn: 45000,
+      margin: 2000,
+      rates: [{ currency: 'USD', sell: 41.2, buy: 41.6 }]
+    })
+    await add(api.plans.create({ title: 'Закрити борги', kind: 'payoff', startMonth: ahead(1), deadline: ahead(3) }))
+    await add(api.plans.create({ title: 'Машина', amount: 200000, startMonth: ahead(1), deadline: ahead(8) }))
+    await api.plans.createBalance({ name: 'Картка Приват', amount: 18000 })
+
     // Job search: a company, a vacancy on a seeded board, a question to practise.
     const company = await add(api.jobs.createCompany({ name: 'Grammarly', stack: 'React, TS' }))
     const djinni = (await api.jobs.boards()).find((b) => b.name === 'Djinni')

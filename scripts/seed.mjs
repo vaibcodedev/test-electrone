@@ -174,6 +174,17 @@ export default function Demo() {
   await call('debts.create', { title: 'Олег', direction: 'owed', startBalance: 2000, startAt: t })
   const ds = await call('debts.summary')
   if (ds.count !== 3) throw new Error('debt summary wrong ' + JSON.stringify(ds))
+  // ── finance plans: a saving plan and a payoff of the debts; rates for the dollar loan, a balance by hand
+  const ahead = (n) => {
+    const d = new Date(new Date().getFullYear(), new Date().getMonth() + n, 1)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  }
+  await call('plans.setAssumptions', { incomeMode: 'own', incomeOwn: 60000, margin: 2000, rates: [{ currency: 'USD', sell: 41.2, buy: 41.6 }] })
+  await call('plans.create', { title: 'Машина', amount: 200000, startMonth: ahead(1), deadline: ahead(8) })
+  await call('plans.create', { title: 'Закрити борги', kind: 'payoff', startMonth: ahead(1), deadline: ahead(2) })
+  await call('plans.createBalance', { name: 'Картка', amount: 18000 })
+  const pc = await call('plans.context')
+  if (pc.plans.length !== 2 || pc.debts.length !== 2 || pc.owed.length !== 1) throw new Error('plan context wrong')
   console.log('freelance ok: goals', gp.length, 'profit', JSON.stringify(rep.profit), 'balances', JSON.stringify(fov.platformBalances))
 
   // ── job search

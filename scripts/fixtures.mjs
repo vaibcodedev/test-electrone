@@ -16,6 +16,13 @@ export function makeRpc(raw, label = 'fixtures') {
   }
 }
 
+/** yyyy-mm `n` months from now. */
+const monthAhead = (n) => {
+  const d = new Date()
+  const m = new Date(d.getFullYear(), d.getMonth() + n, 1)
+  return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`
+}
+
 const first = (list) => (Array.isArray(list) ? list[0] : (list?.items?.[0] ?? null))
 
 /** Records with only their required fields — how does a barely filled record read? Returns type → id. */
@@ -44,6 +51,7 @@ export async function seedSparse(rpc) {
   put('moodboard', await rpc('moodboards.create', { title: 'Порожня добірка' }))
   put('event', await rpc('events.create', { title: 'Подія без деталей', startAt: Date.now() + 2 * 3600_000 }))
   put('debt', await rpc('debts.create', { title: 'Борг без деталей', startBalance: 100, startAt: Date.now() }))
+  put('finplan', await rpc('plans.create', { title: 'План без деталей', amount: 1000, startMonth: monthAhead(1), deadline: monthAhead(1) }))
   if (plat) put('proposal', await rpc('proposals.create', { platformId: plat.id, jobTitle: 'Відгук без деталей' }))
   const board = await rpc('boards.create', { title: 'Дошка без опису' })
   put('board', board)
@@ -126,6 +134,16 @@ export async function seedMonsters(rpc) {
     await rpc('debts.addEntry', { debtId: debt.id, kind: 'reconcile', at: t, amount: 99_999_999, charge: 0, overpay: true })
   }
   await rpc('debts.create', { title: LONG, direction: 'owed', currency: 'UAH', startBalance: 99_999_999, startAt: t, dueAt: t + 86_400_000 })
+  // Plans at the limits: the biggest sum over 20 years, a payoff of every debt, rates for each currency in use, long balances.
+  await rpc('plans.setAssumptions', {
+    incomeMode: 'own', incomeOwn: 99_999_999, margin: 1_000_000,
+    rates: ['USD', 'EUR', 'PLN', 'GBP'].map((currency) => ({ currency, sell: 999.9999, buy: 1000 })),
+    otherSpending: [{ currency: 'UAH', amount: 99_999_999 }, { currency: 'USD', amount: 99_999_999 }]
+  })
+  put('finplan', await rpc('plans.create', { title: LONG, amount: 99_999_999, currency: 'USD', saved: 99_999_998, startMonth: monthAhead(0), deadline: monthAhead(239), note: BODY.slice(0, 5000) }))
+  await rpc('plans.create', { title: LONG, kind: 'payoff', startMonth: monthAhead(0), deadline: monthAhead(1), debtOrder: 'rate' })
+  await rpc('plans.create', { title: LONG, kind: 'cushion', cushionMonths: 24, startMonth: monthAhead(1), deadline: monthAhead(2) })
+  for (let i = 0; i < 5; i++) await rpc('plans.createBalance', { name: LONG.slice(0, 100), amount: 99_999_999, currency: ['UAH', 'USD', 'EUR', 'PLN', 'GBP'][i] })
   const board = await rpc('boards.create', { title: LONG, description: BODY.slice(0, 5000) })
   put('board', board)
   if (board) {
