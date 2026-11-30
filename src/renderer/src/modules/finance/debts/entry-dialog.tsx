@@ -1,9 +1,11 @@
 import { useId, useState, type ReactElement } from 'react'
 import {
   debtEntryInputSchema,
+  dayStart,
   debtLedger,
+  newOverpayment,
+  overpaidRepays,
   r2,
-  repayOverBalance,
   type Debt,
   type DebtEntryKind,
   type DebtEntryRow
@@ -11,7 +13,7 @@ import {
 import type { Currency } from '@shared/domain/crm'
 import { useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf } from '@/lib/limits'
-import { fmtMoney } from '@/lib/format'
+import { fmtDayFull, fmtMoney } from '@/lib/format'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'
 import { NumberField, useInvalidFields } from '@/components/common/number-field'
@@ -19,6 +21,7 @@ import { DatePicker } from '@/components/common/date-picker'
 import { CurrencySelect } from '@/components/common/currency-select'
 import { Choice } from '@/components/common/choice'
 import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { monthKey, monthLabel, shiftMonth } from '../month'
@@ -64,12 +67,24 @@ export function EntryDialog({
   const fields = useInvalidFields()
   const kind = entry?.kind ?? kindProp
   const repay = kind === 'repay'
+  const owe = debt.direction === 'owe'
   const [at, setAt] = useState<number>(entry?.at ?? noonToday())
   const [amount, setAmount] = useState<number | null>(
     entry?.amount ?? (repay && debt.required ? debt.required : kind === 'reconcile' ? null : null)
   )
+  // An installment's commission is pre-filled once a month: an extra (early) payment of the same month would book it twice.
+  const feeTaken = history.some(
+    (h) =>
+      h.kind === 'repay' &&
+      (h.forMonth ?? monthKey(h.at)) === monthKey(noonToday()) &&
+      (h.charge ?? 0) > 0
+  )
   const [charge, setCharge] = useState<number | null>(
-    entry ? entry.charge : repay && debt.kind === 'installment' ? debt.monthlyFee : null
+    entry
+      ? entry.charge
+      : repay && debt.kind === 'installment' && !feeTaken
+        ? debt.monthlyFee
+        : null
   )
   const [spent, setSpent] = useState<number | null>(entry?.spent ?? null)
   const [spentCurrency, setSpentCurrency] = useState<Currency>(
@@ -90,18 +105,29 @@ export function EntryDialog({
     kind,
     at,
     amount: amount ?? 0,
-    charge: repay ? charge : null,
+    charge: repay || kind === 'reconcile' ? charge : null,
     createdAt: entry?.createdAt ?? Number.MAX_SAFE_INTEGER
   }
   const others = history.filter((h) => h.id !== draftId)
-  const over =
-    repay && amount ? repayOverBalance(debt.startBalance, [...others, draft], draftId) : null
+  // Any repayment that this entry would push over the balance (this one, or a later one when it is backdated).
+  const news =
+    amount === null
+      ? null
+      : newOverpayment(
+          overpaidRepays(debt.startBalance, history),
+          overpaidRepays(debt.startBalance, [...others, draft])
+        )
+  const over = news && news.id === draftId ? news.over : null
+  const laterOver = news && news.id !== draftId ? news.over : null
   const ledger = debtLedger(debt.startBalance, [...others, draft])
   const mine = ledger.rows.find((r) => r.id === draftId)
   const before = mine ? r2(mine.balanceAfter - mine.delta) : debt.balance
+  // «Звірити залишок»: only the rise above zero can be interest; the person says how much of it is.
+  const rise =
+    kind === 'reconcile' && amount !== null ? Math.max(0, r2(amount - Math.max(0, before))) : 0
+  const asksCharge = owe && rise > 0.005
   const money = (n: number): string => fmtMoney(n, debt.currency)
   const unit = CURRENCY_SIGN[debt.currency]
-  const owe = debt.direction === 'owe'
 
   const amountLabel: Record<DebtEntryKind, string> = {
     repay: owe ? 'Сума платежу' : 'Скільки повернули',
@@ -121,7 +147,9 @@ export function EntryDialog({
       }
       description={
         kind === 'reconcile'
-          ? 'Впишіть залишок, який показує банк. Різниця вгору запишеться як відсотки й комісії, вниз — як виправлення.'
+          ? owe
+            ? 'Впишіть залишок, який показує банк. Якщо він вищий, укажіть, скільки з різниці — відсотки й комісії: лише вони стануть витратою. Решта — покупки чи інше зростання боргу.'
+            : 'Впишіть залишок за домовленістю. Різниця — не дохід і не витрата.'
           : repay
             ? owe
               ? 'Погашення боргу — не витрата. Витратою стане лише частина з відсотками й комісією.'
@@ -138,11 +166,16 @@ export function EntryDialog({
       invalid={
         amount === null ||
         (kind !== 'reconcile' && !(amount > 0)) ||
-        (over !== null && overpay === null) ||
+        (news !== null && overpay === null) ||
+        (asksCharge && charge === null) ||
         fields.invalid
       }
       invalidReason={
-        over !== null && overpay === null ? 'Оберіть, що робити з переплатою' : undefined
+        news !== null && overpay === null
+          ? 'Оберіть, що робити з переплатою'
+          : asksCharge && charge === null
+            ? 'Укажіть, скільки з різниці — відсотки (можна 0)'
+            : undefined
       }
       pending={pending}
       values={entry ? { at, amount, charge, spent, spentCurrency, forMonth, note } : undefined}
@@ -154,7 +187,16 @@ export function EntryDialog({
           kind,
           at,
           amount: sum,
-          charge: repay ? charge : null,
+          // A rise of a «Мені винні» debt is no expense either way: 0 says so.
+          charge: repay
+            ? charge
+            : kind === 'reconcile'
+              ? owe
+                ? asksCharge
+                  ? charge
+                  : null
+                : 0
+              : null,
           spent: repay && spent ? spent : null,
           spentCurrency: repay && spent ? spentCurrency : null,
           forMonth: repay && hasMonthly(debt) ? forMonth : null,
@@ -186,6 +228,7 @@ export function EntryDialog({
           <DatePicker
             id={`${id}-at`}
             value={at}
+            min={dayStart(debt.startAt)}
             clearable={false}
             onChange={(v) => {
               if (!v) return
@@ -195,17 +238,59 @@ export function EntryDialog({
           />
         </Field>
       </div>
+      <p className="-mt-2 text-caption text-muted-foreground">
+        {`Не раніше ${fmtDayFull(debt.startAt)}: залишок «Станом на» вже враховує все, що було до того.`}
+      </p>
       {kind === 'reconcile' && amount !== null && (
         <p className="text-caption text-muted-foreground" role="status">
           {`За історією зараз ${money(before)}. `}
           {amount > before + 0.005
             ? owe
-              ? `Різниця ${money(amount - before)} запишеться як відсотки й комісії — витрата місяця.`
-              : `Різниця ${money(amount - before)} — нараховане понад борг.`
+              ? `Різниця +${money(amount - before)}.`
+              : `Різниця ${money(amount - before)} — не дохід.`
             : amount < before - 0.005
               ? `Різниця ${money(before - amount)} — виправлення залишку, не дохід і не витрата.`
               : 'Збігається з банком.'}
         </p>
+      )}
+      {asksCharge && (
+        <div className="flex flex-col gap-2">
+          <NumberField
+            id={`${id}-rise-charge`}
+            label="З різниці — відсотки й комісії"
+            required
+            live
+            min={0}
+            max={rise}
+            unit={unit}
+            value={charge}
+            onCommit={setCharge}
+            onValidityChange={fields.report('rise-charge')}
+            hint="Лише ця частина стане витратою місяця. Решта — покупки чи інше зростання боргу: покупки записуйте у «Витрати»."
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="soft" size="xs" onClick={() => setCharge(rise)}>
+              {`Усе — відсотки (${money(rise)})`}
+            </Button>
+            <Button type="button" variant="soft" size="xs" onClick={() => setCharge(0)}>
+              Усе — покупки, без відсотків
+            </Button>
+          </div>
+        </div>
+      )}
+      {laterOver !== null && (
+        <Field label={`Тоді пізніший платіж стане більшим за залишок на ${money(laterOver)}`}>
+          <RadioGroup value={overpay ?? ''} onValueChange={(v) => setOverpay(v as Overpay)}>
+            <div className="flex items-center gap-3">
+              <RadioGroupItem id={`${id}-keep-later`} value="keep" />
+              <Label htmlFor={`${id}-keep-later`} className="text-body text-foreground">
+                {owe
+                  ? 'Залишити переплату — тепер винні вам'
+                  : 'Залишити переплату — тепер винен я'}
+              </Label>
+            </div>
+          </RadioGroup>
+        </Field>
       )}
       {over !== null && (
         <Field label={`Платіж більший за залишок на ${money(over)}`}>

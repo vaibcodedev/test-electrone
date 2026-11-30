@@ -62,21 +62,27 @@ export const CURRENCY_SIGN: Record<Currency, string> = {
 /**
  * The terms of a debt: who owes whom, kind, currency, balance now and the fields of the chosen kind only. The same
  * fields for the «Новий борг» dialog (`live`: commits while typing) and for the record in «Редагувати» (each commit is
- * a save). `isNew` — the direction and the balance on a date are asked only while creating.
+ * a save). `isNew` — the direction and the balance on a date are asked only while creating. `firstEntryAt` — the debt
+ * has history: its direction and currency are shown, not changed (past months would be rewritten), and «Станом на»
+ * can't move past the first entry.
  */
 export function DebtTermsFields({
   value: v,
   onChange,
   live,
   report,
-  isNew
+  isNew,
+  firstEntryAt = null
 }: {
   value: DebtTermsValue
   onChange: (patch: Partial<DebtTermsValue>) => void
   live?: boolean
   report?: (key: string) => (invalid: boolean) => void
   isNew?: boolean
+  firstEntryAt?: number | null
 }): ReactElement {
+  const locked = firstEntryAt !== null
+  const LOCKED_HINT = 'Не змінюється, коли є історія: створіть новий борг'
   const id = useId()
   const shows = (f: keyof DebtTermsValue): boolean =>
     (DEBT_KIND_FIELDS[v.kind] as readonly string[]).includes(f)
@@ -100,26 +106,32 @@ export function DebtTermsFields({
   )
   return (
     <div className="flex flex-col gap-4">
-      <Field label="Хто кому">
-        <Segmented
-          className="w-fit"
-          label="Хто кому"
-          value={v.direction}
-          onChange={(direction: DebtDirection) =>
-            onChange({
-              direction,
-              // A card or an installment can't be owed to me: the simplest kind instead.
-              ...(direction === 'owed' && !(OWED_KINDS as readonly string[]).includes(v.kind)
-                ? { kind: 'plain' as const }
-                : {})
-            })
-          }
-          options={[
-            { value: 'owe', label: DIRECTION_LABEL.owe },
-            { value: 'owed', label: DIRECTION_LABEL.owed }
-          ]}
-        />
-      </Field>
+      {locked ? (
+        <Field label="Хто кому" hint={LOCKED_HINT}>
+          <span className="text-body">{DIRECTION_LABEL[v.direction]}</span>
+        </Field>
+      ) : (
+        <Field label="Хто кому">
+          <Segmented
+            className="w-fit"
+            label="Хто кому"
+            value={v.direction}
+            onChange={(direction: DebtDirection) =>
+              onChange({
+                direction,
+                // A card or an installment can't be owed to me: the simplest kind instead.
+                ...(direction === 'owed' && !(OWED_KINDS as readonly string[]).includes(v.kind)
+                  ? { kind: 'plain' as const }
+                  : {})
+              })
+            }
+            options={[
+              { value: 'owe', label: DIRECTION_LABEL.owe },
+              { value: 'owed', label: DIRECTION_LABEL.owed }
+            ]}
+          />
+        </Field>
+      )}
       <Field label="Вид" hint={KIND_HINT[v.kind]}>
         <Segmented
           className="w-fit data-[variant=segment]:flex-wrap"
@@ -136,15 +148,27 @@ export function DebtTermsFields({
           unit,
           hint: isNew ? 'Скільки винні зараз — без минулих платежів' : undefined
         })}
-        <Field label="Валюта" htmlFor={`${id}-currency`}>
-          <CurrencySelect
-            id={`${id}-currency`}
-            value={v.currency}
-            onChange={(currency) => onChange({ currency })}
-          />
-        </Field>
+        {locked ? (
+          <Field label="Валюта">
+            <span className="text-body">{v.currency}</span>
+          </Field>
+        ) : (
+          <Field label="Валюта" htmlFor={`${id}-currency`}>
+            <CurrencySelect
+              id={`${id}-currency`}
+              value={v.currency}
+              onChange={(currency) => onChange({ currency })}
+            />
+          </Field>
+        )}
       </div>
-      <Field label="Станом на" htmlFor={`${id}-start`}>
+      <Field
+        label="Станом на"
+        htmlFor={`${id}-start`}
+        hint={
+          locked ? `Не пізніше ${fmtDay(firstEntryAt)}: це дата першого запису історії` : undefined
+        }
+      >
         <DatePicker
           id={`${id}-start`}
           value={v.startAt}
