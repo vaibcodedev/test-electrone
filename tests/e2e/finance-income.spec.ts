@@ -1,0 +1,157 @@
+import type { Locator, Page } from '@playwright/test'
+import { expect, test, uid } from './fixtures'
+
+/**
+ * Finance stage 1 through the UI: other income (a monthly one marked «Отримано», a one-off one) and «На життя»
+ * (a limit, a quick purchase that counts against it). RPC checks the month totals.
+ */
+
+function currentMonth(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+const card = (win: Page, title: RegExp): Locator =>
+  win.locator('[data-slot="card"]').filter({ has: win.getByText(title) })
+
+const blur = (win: Page): Promise<void> =>
+  win.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+
+test.describe('фінанси: інші доходи', () => {
+  test('N → «Новий дохід» → «Щомісяця» → «Отримано» стає доходом місяця → зняти; разовий дохід', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const month = currentMonth()
+    const salary = `Зарплата ${uid()}`
+    const gift = `Подарунок ${uid()}`
+    const otherUah = async (): Promise<number> =>
+      (await rpc('finance.month', { month })).otherIncome.UAH ?? 0
+    const before = await otherUah()
+
+    await go('/finance/income')
+    await expect(
+      win.locator('[data-slot="page-header"]').getByRole('button', { name: 'Додати дохід' })
+    ).toBeVisible()
+    await blur(win)
+    await win.keyboard.press('n')
+    const first = win.getByRole('dialog', { name: 'Новий дохід' })
+    await expect(first).toBeVisible()
+    // The title field has focus: leaving it empty must not swallow this click (afterPress).
+    await first.getByRole('radio', { name: 'Щомісяця' }).click()
+    const dialog = win.getByRole('dialog', { name: 'Новий регулярний дохід' })
+    await expect(dialog).toBeVisible()
+    const submit = dialog.getByRole('button', { name: 'Додати дохід' })
+    await expect(submit).toBeDisabled()
+    await dialog.getByLabel('Назва').fill(salary)
+    await dialog.getByLabel('Сума').fill('30000')
+    await dialog.getByLabel('Сума').blur()
+    await expect(submit).toBeEnabled()
+    await submit.click()
+    await expect(win.getByText('Регулярний дохід додано').first()).toBeVisible()
+    await expect(dialog).toBeHidden()
+
+    // Expected, not counted yet.
+    const regular = card(win, /^Регулярні доходи на /)
+    const row = regular.getByRole('row').filter({ hasText: salary })
+    await expect(row).toBeVisible()
+    expect(await otherUah()).toBe(before)
+
+    // «Отримано» → an income of the month, once (a second mark replaces, never adds).
+    await row.getByRole('checkbox', { name: /^Позначити .* отриманим$/ }).click()
+    await expect(row.getByRole('checkbox', { name: /^Зняти позначку/ })).toBeChecked()
+    await expect.poll(otherUah).toBe(before + 30000)
+    const others = card(win, /^Інші доходи за /)
+    await expect(others.getByRole('row').filter({ hasText: salary })).toHaveCount(1)
+
+    // Received a different amount.
+    await row.getByRole('button', { name: 'Отримано іншою сумою' }).click()
+    const pop = win.locator('[data-slot="popover-content"]')
+    await pop.getByRole('textbox').fill('31000')
+    await pop.getByRole('button', { name: 'Позначити отриманим' }).click()
+    await expect(pop).toBeHidden()
+    await expect(row).toContainText(/отримано/)
+    await expect.poll(otherUah).toBe(before + 31000)
+    await expect(others.getByRole('row').filter({ hasText: salary })).toHaveCount(1)
+
+    // Unmark → gone from the month again.
+    await row.getByRole('checkbox', { name: /^Зняти позначку/ }).click()
+    await expect.poll(otherUah).toBe(before)
+    await expect(others.getByRole('row').filter({ hasText: salary })).toHaveCount(0)
+
+    // One-off income from the lime button.
+    await win
+      .locator('[data-slot="page-header"]')
+      .getByRole('button', { name: 'Додати дохід' })
+      .click()
+    const once = win.getByRole('dialog', { name: 'Новий дохід' })
+    await once.getByLabel('Назва').fill(gift)
+    await once.getByLabel('Сума').fill('500')
+    await once.getByLabel('Сума').blur()
+    await once.getByRole('button', { name: 'Додати дохід' }).click()
+    await expect(win.getByText('Дохід додано').first()).toBeVisible()
+    await expect(others.getByRole('row').filter({ hasText: gift })).toBeVisible()
+    await expect.poll(otherUah).toBe(before + 500)
+    // Contract-only numbers don't move.
+    const report = await rpc('finance.month', { month })
+    expect(report.incomeTotal.UAH ?? 0).toBeGreaterThanOrEqual(500)
+  })
+})
+
+test.describe('фінанси: на життя', () => {
+  test('ліміт «Здоров’я» → швидкий запис 300 → «Витрачено 300 з 2 000»; регулярний платіж не рахується', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const month = currentMonth()
+    // The app is shared by the worker: start from no «Здоров’я» limit.
+    for (const l of await rpc('finance.livingLimits'))
+      if (l.category === 'health') await rpc('finance.removeLivingLimit', l.id)
+    const spent = async (): Promise<number | undefined> =>
+      (await rpc('finance.living', { month })).rows.find(
+        (r: { category: string; currency: string }) =>
+          r.category === 'health' && r.currency === 'UAH'
+      )?.spent
+    const pills = `Аптека ${uid()}`
+    // A regular payment in the same category, paid: it must stay out of the limit.
+    const sub = await rpc('finance.createSubscription', {
+      title: `Страховка ${uid()}`,
+      amount: 900,
+      currency: 'UAH',
+      category: 'health'
+    })
+    await rpc('finance.setSubscriptionPaid', { id: sub.id, month, paid: true })
+
+    await go('/finance/expenses')
+    const living = card(win, /^На життя за /)
+    await living
+      .getByRole('button', { name: /^(Задати|Додати) ліміт$/ })
+      .first()
+      .click()
+    const dialog = win.getByRole('dialog', { name: 'Новий ліміт на життя' })
+    await dialog.getByLabel('Категорія').click()
+    await win.getByRole('option', { name: 'Здоров’я' }).click()
+    await dialog.getByLabel('На місяць').fill('2000')
+    await dialog.getByLabel('На місяць').blur()
+    await dialog.getByRole('button', { name: 'Додати ліміт' }).click()
+    await expect(win.getByText('Ліміт додано').first()).toBeVisible()
+    await expect.poll(spent).toBe(0)
+
+    // Quick entry: amount, the category, a name; Enter saves an ordinary expense.
+    const quick = living.getByRole('form', { name: 'Записати витрату на життя' })
+    await quick.getByLabel('Категорія').click()
+    await win.getByRole('option', { name: 'Здоров’я' }).click()
+    await quick.getByLabel('На що (необов’язково)').fill(pills)
+    await quick.getByLabel('Сума').fill('300')
+    await quick.getByLabel('Сума').press('Enter')
+    await expect(win.getByText('Витрату записано').first()).toBeVisible()
+    await expect.poll(spent).toBe(300)
+    await expect(quick.getByLabel('Сума')).toHaveValue('')
+    await expect(living).toContainText(/Витрачено 300,00\s?грн з 2[\s  ]?000,00\s?грн/)
+    await expect(win.getByRole('row').filter({ hasText: pills })).toBeVisible()
+
+    await rpc('finance.removeSubscription', sub.id)
+  })
+})

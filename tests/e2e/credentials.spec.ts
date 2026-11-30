@@ -2,11 +2,11 @@ import { expect, test, uid } from './fixtures'
 
 /**
  * Доступи за типами: a server access through the UI → its main line and the SSH command → «+ Оплата»
- * makes a subscription in Фінанси › Підписки with a link back; the client page lists the project's access under its
+ * makes a regular payment in Фінанси › Витрати with a link back; the client page lists the project's access under its
  * project. RPC checks where the UI can't see (the clipboard, the stored link).
  */
 test.describe('доступи: сервер → команда SSH → оплата', () => {
-  test('«Додати доступ» → «Сервер» → рядок user@host:port і команда SSH → «Оплата» → підписка у Фінансах', async ({
+  test('«Додати доступ» → «Сервер» → рядок user@host:port і команда SSH → «Оплата» → регулярний платіж у Фінансах', async ({
     vault
   }) => {
     test.setTimeout(90_000)
@@ -47,14 +47,14 @@ test.describe('доступи: сервер → команда SSH → опла�
     const copied = await app.evaluate(async ({ clipboard }) => clipboard.readText())
     expect(copied).toBe(`ssh -p 2222 root@${host}`)
 
-    // «+ Оплата» → a new subscription made from the access: its name comes along.
+    // «+ Оплата» → a new regular payment made from the access: its name comes along.
     await card.getByRole('button', { name: 'Оплата' }).click()
-    await win.getByRole('menuitem', { name: 'Нова підписка…' }).click()
-    const dialog = win.getByRole('dialog', { name: 'Нова підписка' })
+    await win.getByRole('menuitem', { name: 'Новий платіж…' }).click()
+    const dialog = win.getByRole('dialog', { name: 'Новий регулярний платіж' })
     await expect(dialog.getByLabel('Назва', { exact: true })).toHaveValue(label)
     await dialog.getByLabel('Сума').fill('12')
     await dialog.getByLabel('Сума').blur()
-    await dialog.getByRole('button', { name: 'Додати підписку' }).click()
+    await dialog.getByRole('button', { name: 'Додати платіж' }).click()
     await expect(dialog).toBeHidden()
     await expect(card.locator('[data-credential-payment]')).toContainText(/12.*\/ міс/)
 
@@ -70,7 +70,7 @@ test.describe('доступи: сервер → команда SSH → опла�
       win.locator(`[data-credential-group="${project.id}"]`).getByText(label)
     ).toBeVisible()
 
-    // Фінанси › Підписки: the row and its way back to the access.
+    // Фінанси › Витрати (регулярні платежі): the row and its way back to the access.
     await go('/finance/expenses')
     const row = win.getByRole('row').filter({ hasText: label })
     await expect(row.first()).toBeVisible()

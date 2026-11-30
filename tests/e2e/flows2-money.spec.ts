@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid } from './fixtures'
 
 /**
- * Finance flows, round 2 (docs/quality-pass.md §6): a subscription → «paid» tick becomes this month's expense,
+ * Finance flows, round 2 (docs/quality-pass.md §6): a regular payment → «paid» tick becomes this month's expense,
  * a different amount, untick; a withdrawal from a platform with a fee and a rate. Through the UI; RPC checks.
  */
 
@@ -15,10 +15,10 @@ const money = (int: string): RegExp =>
   new RegExp(int.replace(/(\d)(?=(\d{3})+$)/g, '$1[\\s\\u00a0\\u202f]?'))
 
 const subsCard = (win: Page): Locator =>
-  win.locator('[data-slot="card"]').filter({ has: win.getByText(/^Підписки на /) })
+  win.locator('[data-slot="card"]').filter({ has: win.getByText(/^Регулярні платежі на /) })
 
-test.describe('фінанси: підписка → оплата', () => {
-  test('«Додати підписку» → галочка «оплачено» стає витратою → інша сума → зняти позначку', async ({
+test.describe('фінанси: регулярний платіж → оплата', () => {
+  test('«Додати платіж» → галочка «оплачено» стає витратою → інша сума → зняти позначку', async ({
     vault
   }) => {
     test.setTimeout(90_000)
@@ -33,9 +33,9 @@ test.describe('фінанси: підписка → оплата', () => {
       )
 
     await go('/finance/expenses')
-    await subsCard(win).getByRole('button', { name: 'Додати підписку' }).first().click()
-    const dialog = win.getByRole('dialog', { name: 'Нова підписка' })
-    const submit = dialog.getByRole('button', { name: 'Додати підписку' })
+    await subsCard(win).getByRole('button', { name: 'Додати платіж' }).first().click()
+    const dialog = win.getByRole('dialog', { name: 'Новий регулярний платіж' })
+    const submit = dialog.getByRole('button', { name: 'Додати платіж' })
     // Name and amount are required: the button waits for both.
     await expect(submit).toBeDisabled()
     await dialog.getByLabel('Назва').fill(title)
@@ -44,7 +44,7 @@ test.describe('фінанси: підписка → оплата', () => {
     await dialog.getByLabel('Сума').blur()
     await expect(submit).toBeEnabled()
     await submit.click()
-    await expect(win.getByText('Підписку додано').first()).toBeVisible()
+    await expect(win.getByText('Платіж додано').first()).toBeVisible()
     await expect(dialog).toBeHidden()
 
     const row = subsCard(win).getByRole('row').filter({ hasText: title })
@@ -52,8 +52,8 @@ test.describe('фінанси: підписка → оплата', () => {
     await expect(row).toContainText(money('12'))
     expect((await paidRow())?.expenseId).toBeNull()
 
-    // Tick → the subscription becomes this month's expense (a row in the expenses table too).
-    await row.getByRole('checkbox', { name: /^Позначити .* оплаченою$/ }).click()
+    // Tick → the regular payment becomes this month's expense (a row in the expenses table too).
+    await row.getByRole('checkbox', { name: /^Позначити .* оплаченим$/ }).click()
     await expect(row.getByRole('checkbox', { name: /^Зняти позначку оплати/ })).toBeChecked()
     await expect.poll(async () => (await paidRow())?.expenseId).toBeTruthy()
     await expect(win.getByRole('row').filter({ hasText: title })).toHaveCount(2)
@@ -64,22 +64,22 @@ test.describe('фінанси: підписка → оплата', () => {
     const amount = pop.getByRole('textbox')
     await expect(amount).toBeFocused()
     await amount.fill('15')
-    await pop.getByRole('button', { name: 'Позначити оплаченою' }).click()
+    await pop.getByRole('button', { name: 'Позначити оплаченим' }).click()
     await expect(pop).toBeHidden()
     await expect(row).toContainText(/сплачено/)
     await expect.poll(async () => (await paidRow())?.paidAmount).toBe(15)
 
     // Untick → the expense is gone again.
     await row.getByRole('checkbox', { name: /^Зняти позначку оплати/ }).click()
-    await expect(row.getByRole('checkbox', { name: /^Позначити .* оплаченою$/ })).not.toBeChecked()
+    await expect(row.getByRole('checkbox', { name: /^Позначити .* оплаченим$/ })).not.toBeChecked()
     await expect.poll(async () => (await paidRow())?.expenseId).toBeNull()
     await expect(win.getByRole('row').filter({ hasText: title })).toHaveCount(1)
 
     // Delete asks first.
-    await row.getByRole('button', { name: 'Видалити підписку' }).click()
-    const ask = win.getByRole('alertdialog', { name: `Видалити підписку «${title}»?` })
+    await row.getByRole('button', { name: 'Видалити платіж' }).click()
+    const ask = win.getByRole('alertdialog', { name: `Видалити платіж «${title}»?` })
     await ask.getByRole('button', { name: /Видалити/ }).click()
-    await expect(win.getByText('Підписку видалено').first()).toBeVisible()
+    await expect(win.getByText('Платіж видалено').first()).toBeVisible()
     await expect(row).toHaveCount(0)
   })
 })

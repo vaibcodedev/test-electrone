@@ -180,6 +180,8 @@ describe('templates: «Для чого»', () => {
     cpSync(MIGRATIONS, oldMigrations, { recursive: true })
     const journalFile = join(oldMigrations, 'meta', '_journal.json')
     const journal = JSON.parse(readFileSync(journalFile, 'utf8')) as { entries: { tag: string }[] }
+    // 0011 and every migration after it run on the restart.
+    const newer = journal.entries.filter((e) => e.tag >= '0011').length
     journal.entries = journal.entries.filter((e) => e.tag < '0011')
     writeFileSync(journalFile, JSON.stringify(journal))
     const old = new DbContext(file, oldMigrations)
@@ -197,7 +199,7 @@ describe('templates: «Для чого»', () => {
       ins.run(id, s, `T-${s}`)
     old.close()
     v.db.open()
-    expect(v.db.migratedOnOpen).toBe(2)
+    expect(v.db.migratedOnOpen).toBe(newer)
     const ids = async (purpose?: 'freelance' | 'jobs') =>
       (await v.api.templates.list(purpose ? { purpose } : {})).map((t) => t.id).sort()
     expect(await ids()).toEqual(['a', 'b', 'c', 'd', 'e'])
