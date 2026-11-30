@@ -163,6 +163,17 @@ export default function Demo() {
   const invoices = await call('notes.create', { title: 'Как оформлять счета', folder: 'Работа', body: 'Счёт до 5 числа.' })
   await call('pins.toggle', { ref: { type: 'note', id: invoices.id }, kind: 'favorite' })
   const fov = await call('finance.overview')
+  // ── debts: interest is an expense once, repaying is not; the balance comes from the history
+  const debt = await call('debts.create', { title: 'Кредитка', kind: 'card', startBalance: 10000, startAt: t - 20 * 86400000, rate: 3, ratePeriod: 'month', minPercent: 5, payDay: 25 })
+  await call('debts.addEntry', { debtId: debt.id, kind: 'repay', at: t, amount: 2000, charge: 300 })
+  await call('debts.addEntry', { debtId: debt.id, kind: 'borrow', at: t, amount: 500 })
+  for (let i = 0; i < 30; i++) await call('debts.addEntry', { debtId: debt.id, kind: 'fee', at: t - i * 3600000, amount: 1 })
+  const dg = await call('debts.get', debt.id)
+  if (dg.balance !== 8830) throw new Error('debt balance wrong ' + dg.balance)
+  await call('debts.create', { title: 'Позика від друга', currency: 'USD', startBalance: 300, startAt: t, dueAt: t + 60 * 86400000 })
+  await call('debts.create', { title: 'Олег', direction: 'owed', startBalance: 2000, startAt: t })
+  const ds = await call('debts.summary')
+  if (ds.count !== 3) throw new Error('debt summary wrong ' + JSON.stringify(ds))
   console.log('freelance ok: goals', gp.length, 'profit', JSON.stringify(rep.profit), 'balances', JSON.stringify(fov.platformBalances))
 
   // ── job search

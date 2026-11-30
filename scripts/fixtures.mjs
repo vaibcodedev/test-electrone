@@ -43,6 +43,7 @@ export async function seedSparse(rpc) {
   put('checklist', await rpc('checklists.create', { kind: 'template', title: 'Чек-лист без пунктів' }))
   put('moodboard', await rpc('moodboards.create', { title: 'Порожня добірка' }))
   put('event', await rpc('events.create', { title: 'Подія без деталей', startAt: Date.now() + 2 * 3600_000 }))
+  put('debt', await rpc('debts.create', { title: 'Борг без деталей', startBalance: 100, startAt: Date.now() }))
   if (plat) put('proposal', await rpc('proposals.create', { platformId: plat.id, jobTitle: 'Відгук без деталей' }))
   const board = await rpc('boards.create', { title: 'Дошка без опису' })
   put('board', board)
@@ -109,6 +110,22 @@ export async function seedMonsters(rpc) {
   await rpc('finance.createLivingLimit', { category: 'groceries', amount: 10, currency: 'USD' })
   await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, currency: 'UAH', category: 'groceries', at: t })
   await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, currency: 'EUR', category: 'fun', at: t })
+  // A debt at the limits: a long name and note, the biggest sums, a long history (folded in the record).
+  const debt = await rpc('debts.create', {
+    title: LONG, kind: 'card', currency: 'USD', startBalance: 99_999_999, startAt: t - 400 * 86_400_000,
+    rate: 99, ratePeriod: 'month', minPayment: 99_999_999, minPercent: 100, payDay: 31, graceUntil: t + 86_400_000, note: BODY.slice(0, 5000)
+  })
+  put('debt', debt)
+  if (debt) {
+    for (let i = 0; i < 60; i++)
+      await rpc('debts.addEntry', {
+        debtId: debt.id, kind: ['repay', 'borrow', 'interest', 'fee'][i % 4], at: t - (400 - i * 6) * 86_400_000,
+        amount: 99_999_999 - i, charge: i % 4 === 0 ? 1_000_000 : null, spent: i % 4 === 0 ? 4_099_999_999 : null,
+        spentCurrency: i % 4 === 0 ? 'UAH' : null, note: i % 8 === 0 ? LONG.slice(0, 500) : '', overpay: true
+      })
+    await rpc('debts.addEntry', { debtId: debt.id, kind: 'reconcile', at: t, amount: 99_999_999 })
+  }
+  await rpc('debts.create', { title: LONG, direction: 'owed', currency: 'UAH', startBalance: 99_999_999, startAt: t, dueAt: t + 86_400_000 })
   const board = await rpc('boards.create', { title: LONG, description: BODY.slice(0, 5000) })
   put('board', board)
   if (board) {

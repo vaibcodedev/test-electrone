@@ -300,6 +300,41 @@ export class DemoSeedService {
       api.finance.createExpense({ title: 'Кіно', amount: 2300, currency: 'UAH', category: 'fun', at: at(-2, 20) })
     )
 
+    // Debts: a credit card with its history, a loan in dollars, money a friend owes.
+    const card = await add(
+      api.debts.create({
+        title: 'Монобанк, кредитка',
+        kind: 'card',
+        currency: 'UAH',
+        startBalance: 18500,
+        startAt: at(-40, 12),
+        rate: 3.1,
+        ratePeriod: 'month',
+        minPayment: 100,
+        minPercent: 5,
+        payDay: 25
+      })
+    )
+    await api.debts.addEntry({ debtId: card.id, kind: 'borrow', at: at(-30, 18), amount: 2400, note: 'Навушники' })
+    await api.debts.addEntry({ debtId: card.id, kind: 'interest', at: at(-15, 9), amount: 610 })
+    await api.debts.addEntry({ debtId: card.id, kind: 'repay', at: at(-10, 10), amount: 4000 })
+    await add(
+      api.debts.create({
+        title: 'Позика на ноутбук',
+        kind: 'other',
+        currency: 'USD',
+        startBalance: 900,
+        startAt: at(-20, 12),
+        rate: 12,
+        ratePeriod: 'year',
+        minPayment: 100,
+        payDay: 1
+      })
+    )
+    await add(
+      api.debts.create({ title: 'Олег', direction: 'owed', startBalance: 3000, startAt: at(-7, 12), dueAt: at(20, 12) })
+    )
+
     // Job search: a company, a vacancy on a seeded board, a question to practise.
     const company = await add(api.jobs.createCompany({ name: 'Grammarly', stack: 'React, TS' }))
     const djinni = (await api.jobs.boards()).find((b) => b.name === 'Djinni')
