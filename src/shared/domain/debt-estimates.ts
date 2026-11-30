@@ -1,0 +1,226 @@
+/**
+ * Approximate debt estimates — pure functions, shared by the debt page now and by finance plans later (stage 3).
+ * Banks calculate differently (daily interest, statement dates, rounding), so every result is shown with «≈».
+ *
+ * Model (one step = one monthly payment on the payment day, local noon, clamped to the month's length):
+ *  - interest: balance × monthly rate (a yearly rate is divided by 12), charged before the payment;
+ *  - card grace period: interest of the months up to `graceUntil` is waived when the debt is repaid in full by then,
+ *    otherwise it is charged at the first payment after it (retroactively, as Ukrainian banks do);
+ *  - installment: the monthly commission is charged with every payment; when early repayment doesn't stop it, the
+ *    commission of the remaining scheduled months is due with the last payment;
+ *  - the last payment is only what is left (rounded to kopecks); 50 years without closing = «never».
+ */
+import { CENT, r2, type DebtKind, type RatePeriod } from './debts'
+
+export interface DebtTerms {
+  kind: DebtKind
+  balance: number
+  rate: number | null
+  ratePeriod: RatePeriod
+  minPayment: number | null
+  minPercent: number | null
+  payDay: number | null
+  graceUntil: number | null
+  /** Installment: payments left on `startAt`. */
+  paymentsLeft: number | null
+  monthlyFee: number | null
+  feeStopsEarly: boolean
+  startAt: number
+}
+
+/** Months of simulation before a payment counts as one that never closes the debt. */
+export const MAX_MONTHS = 600
+
+const ceil2 = (n: number): number => Math.ceil(n * 100 - 1e-6) / 100
+
+/** Interest per month as a fraction: 3,1 %/міс → 0,031; 36 %/рік → 0,03. Plain and installment debts have none. */
+export function monthlyRate(t: Pick<DebtTerms, 'kind' | 'rate' | 'ratePeriod'>): number {
+  if (t.kind === 'plain' || t.kind === 'installment' || !t.rate) return 0
+  return t.ratePeriod === 'month' ? t.rate / 100 : t.rate / 100 / 12
+}
+
+/** Noon of `day` in month `m` of year `y` (m may overflow), clamped to the month's length. */
+function onDay(y: number, m: number, day: number): number {
+  const last = new Date(y, m + 1, 0).getDate()
+  return new Date(y, m, Math.min(day, last), 12).getTime()
+}
+
+/**
+ * The i-th payment date (0 — the first) counted from `from`: the payment day on or after today, or — without a payment
+ * day — a month after `from` on the same day of month.
+ */
+export function paymentDate(payDay: number | null, from: number, i: number): number {
+  const d = new Date(from)
+  const y = d.getFullYear()
+  const m = d.getMonth()
+  const day = payDay ?? d.getDate()
+  const today = new Date(y, m, d.getDate()).getTime()
+  const shift = payDay === null || onDay(y, m, day) < today ? 1 : 0
+  return onDay(y, m + shift + i, day)
+}
+
+/** Installment payments still ahead at `at`: the ones scheduled after `startAt` and before `at` are gone. */
+export function paymentsLeftAt(
+  t: Pick<DebtTerms, 'paymentsLeft' | 'payDay' | 'startAt'>,
+  at: number
+): number | null {
+  if (t.paymentsLeft === null) return null
+  let passed = 0
+  const today = new Date(new Date(at).setHours(0, 0, 0, 0)).getTime()
+  // The first payment after the start: the start day itself is already in the entered balance.
+  const start = t.startAt + 1
+  while (passed < t.paymentsLeft && paymentDate(t.payDay, start, passed) < today) passed++
+  return t.paymentsLeft - passed
+}
+
+/**
+ * The payment required in the month of `at` (≈): card — the bigger of the fixed minimum and % of the balance; installment
+ * — the monthly payment (or balance / payments left + commission); other — the minimum set by hand. Never more than what
+ * would close the debt. null — the debt has no monthly payment.
+ */
+export function requiredPayment(t: DebtTerms, at: number): number | null {
+  const b = t.balance
+  if (b <= CENT) return 0
+  const fee = t.kind === 'installment' ? (t.monthlyFee ?? 0) : 0
+  switch (t.kind) {
+    case 'card': {
+      if (t.minPayment === null && t.minPercent === null) return null
+      const byPercent = t.minPercent ? ceil2((b * t.minPercent) / 100) : 0
+      return r2(Math.min(b, Math.max(t.minPayment ?? 0, byPercent)))
+    }
+    case 'installment': {
+      if (t.minPayment !== null) return r2(Math.min(t.minPayment, b + fee))
+      const left = paymentsLeftAt(t, at)
+      return left ? ceil2(b / left + fee) : null
+    }
+    default:
+      return t.minPayment === null ? null : r2(Math.min(t.minPayment, b))
+  }
+}
+
+export type PayoffEstimate =
+  | { kind: 'paid' }
+  | {
+      kind: 'closes'
+      /** Payments until it closes, the last one included. */
+      months: number
+      closesAt: number
+      /** Interest and commissions paid on the way. */
+      overpay: number
+      /** The last (smaller) payment, with any commission still due. */
+      lastPayment: number
+      /** The payment is below the month's required one: the bank may add penalties. */
+      belowRequired: boolean
+    }
+  /** The payment doesn't even cover the interest (or is 0): the debt never closes. */
+  | { kind: 'never'; belowRequired: boolean }
+
+/** When the debt closes paying `payment` every month from `from`, and the overpayment (≈). */
+export function payoff(t: DebtTerms, payment: number, from: number): PayoffEstimate {
+  let b = r2(t.balance)
+  if (b <= CENT) return { kind: 'paid' }
+  const required = requiredPayment(t, from)
+  const belowRequired = required !== null && payment < required - CENT
+  const rate = monthlyRate(t)
+  const installment = t.kind === 'installment'
+  const fee = installment ? (t.monthlyFee ?? 0) : 0
+  const scheduled = installment ? paymentsLeftAt(t, from) : null
+  const grace = t.kind === 'card' ? t.graceUntil : null
+  let deferred = 0
+  let overpay = 0
+  for (let i = 0; i < MAX_MONTHS; i++) {
+    const at = paymentDate(t.payDay, from, i)
+    let interest = rate > 0 ? r2(b * rate) : 0
+    if (grace !== null && at <= grace) {
+      deferred = r2(deferred + interest)
+      interest = 0
+    } else if (deferred > 0) {
+      interest = r2(interest + deferred)
+      deferred = 0
+    }
+    const feeNow = fee > 0 && (t.feeStopsEarly || scheduled === null || i < scheduled) ? fee : 0
+    const due = r2(b + interest + feeNow)
+    let pay = Math.min(payment, due)
+    const next = r2(due - pay)
+    overpay = r2(overpay + interest + feeNow)
+    if (next <= CENT) {
+      // Repaid within the grace period: its interest is waived (`deferred` is dropped).
+      if (installment && !t.feeStopsEarly && scheduled !== null && fee > 0) {
+        const rest = r2(fee * Math.max(0, scheduled - (i + 1)))
+        overpay = r2(overpay + rest)
+        pay = r2(pay + rest)
+      }
+      return {
+        kind: 'closes',
+        months: i + 1,
+        closesAt: at,
+        overpay,
+        lastPayment: r2(pay),
+        belowRequired
+      }
+    }
+    // No progress: the payment is eaten by interest and fees — it would never close.
+    if (next >= b - CENT) return { kind: 'never', belowRequired }
+    b = next
+  }
+  return { kind: 'never', belowRequired }
+}
+
+export type CloseByEstimate =
+  | { kind: 'paid' }
+  /** No payment day left before the date: the whole balance now. */
+  | { kind: 'now'; payment: number }
+  | { kind: 'monthly'; payment: number; months: number; overpay: number }
+
+/** Payments from `from` up to and including the day `by`. */
+export function paymentsUntil(payDay: number | null, from: number, by: number): number {
+  const end = new Date(new Date(by).setHours(23, 59, 59, 999)).getTime()
+  let n = 0
+  while (n < MAX_MONTHS && paymentDate(payDay, from, n) <= end) n++
+  return n
+}
+
+/** The monthly payment (≈, rounded up to kopecks) that closes the debt by `by`. */
+export function paymentToCloseBy(t: DebtTerms, by: number, from: number): CloseByEstimate {
+  if (t.balance <= CENT) return { kind: 'paid' }
+  const n = paymentsUntil(t.payDay, from, by)
+  if (n === 0) return { kind: 'now', payment: r2(t.balance) }
+  const fits = (cents: number): PayoffEstimate | null => {
+    const e = payoff(t, cents / 100, from)
+    return e.kind === 'closes' && e.months <= n ? e : null
+  }
+  // Enough by construction: the balance with every month's interest and commission paid at once.
+  let hi = Math.ceil(
+    (t.balance * Math.pow(1 + monthlyRate(t), n + 12) +
+      (t.monthlyFee ?? 0) * (t.paymentsLeft ?? n) +
+      1) *
+      100
+  )
+  for (let i = 0; i < 60 && !fits(hi); i++) hi *= 2
+  let lo = 0
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (fits(mid)) hi = mid
+    else lo = mid
+  }
+  const e = fits(hi) as Extract<PayoffEstimate, { kind: 'closes' }>
+  return { kind: 'monthly', payment: hi / 100, months: e.months, overpay: e.overpay }
+}
+
+/** The terms of a stored debt for the estimates (its current balance). */
+export function termsOf(d: Omit<DebtTerms, 'balance'> & { balance: number }): DebtTerms {
+  return {
+    kind: d.kind,
+    balance: d.balance,
+    rate: d.rate,
+    ratePeriod: d.ratePeriod,
+    minPayment: d.minPayment,
+    minPercent: d.minPercent,
+    payDay: d.payDay,
+    graceUntil: d.graceUntil,
+    paymentsLeft: d.paymentsLeft,
+    monthlyFee: d.monthlyFee,
+    feeStopsEarly: d.feeStopsEarly,
+    startAt: d.startAt
+  }
+}

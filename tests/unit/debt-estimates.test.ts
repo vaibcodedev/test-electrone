@@ -1,0 +1,209 @@
+/** Debts: the balance derived from the history (one source of truth) and the approximate estimates. */
+import { describe, expect, it } from 'vitest'
+import {
+  closedAtOf,
+  debtCharges,
+  debtLedger,
+  debtStatus,
+  repayOverBalance,
+  type DebtEntryKind
+} from '@shared/domain/debts'
+import {
+  payoff,
+  paymentDate,
+  paymentToCloseBy,
+  paymentsLeftAt,
+  requiredPayment,
+  type DebtTerms
+} from '@shared/domain/debt-estimates'
+
+const day = (y: number, m: number, d: number): number => new Date(y, m - 1, d, 12).getTime()
+let n = 0
+const e = (kind: DebtEntryKind, at: number, amount: number, charge: number | null = null) => ({
+  id: `e${++n}`,
+  kind,
+  at,
+  amount,
+  charge,
+  createdAt: n
+})
+
+const terms = (t: Partial<DebtTerms>): DebtTerms => ({
+  kind: 'plain',
+  balance: 1000,
+  rate: null,
+  ratePeriod: 'year',
+  minPayment: null,
+  minPercent: null,
+  payDay: null,
+  graceUntil: null,
+  paymentsLeft: null,
+  monthlyFee: null,
+  feeStopsEarly: false,
+  startAt: day(2026, 1, 1),
+  ...t
+})
+
+describe('ledger', () => {
+  it('derives the balance from the start balance and every kind of entry, in date order', () => {
+    const entries = [
+      e('repay', day(2026, 1, 20), 300),
+      e('borrow', day(2026, 1, 10), 200),
+      e('interest', day(2026, 1, 31), 25),
+      e('fee', day(2026, 2, 1), 5),
+      e('repay', day(2026, 2, 5), 130, 30)
+    ]
+    const { rows, balance } = debtLedger(1000, entries)
+    expect(rows.map((r) => r.balanceAfter)).toEqual([1200, 900, 925, 930, 830])
+    expect(balance).toBe(830)
+    // The commission part of a repayment is a charge, the rest lowers the balance.
+    expect(rows[4]).toMatchObject({ delta: -100, charged: 30 })
+  })
+
+  it('a reconcile keeps the bank figure: fixing an earlier entry moves the difference, not the balance', () => {
+    const repay = e('repay', day(2026, 3, 2), 100)
+    const rec = e('reconcile', day(2026, 3, 31), 950)
+    expect(debtLedger(1000, [repay, rec])).toMatchObject({ balance: 950 })
+    expect(debtLedger(1000, [repay, rec]).rows[1]).toMatchObject({ delta: 50, charged: 50 })
+    const fixed = { ...repay, amount: 120 }
+    const after = debtLedger(1000, [fixed, rec])
+    expect(after.balance).toBe(950)
+    expect(after.rows[1]).toMatchObject({ delta: 70, charged: 70 })
+    // Lower than the ledger: a correction, no expense.
+    expect(debtLedger(1000, [e('reconcile', day(2026, 3, 31), 900)]).rows[0]).toMatchObject({
+      delta: -100,
+      charged: 0
+    })
+  })
+
+  it('status, closing date and reopening', () => {
+    const pay = e('repay', day(2026, 4, 1), 500)
+    const { rows, balance } = debtLedger(500, [pay])
+    expect(debtStatus(balance)).toBe('closed')
+    expect(closedAtOf(500, day(2026, 3, 1), rows)).toBe(pay.at)
+    const more = debtLedger(500, [pay, e('borrow', day(2026, 4, 10), 50)])
+    expect(debtStatus(more.balance)).toBe('open')
+    expect(closedAtOf(500, day(2026, 3, 1), more.rows)).toBeNull()
+    expect(debtStatus(debtLedger(500, [e('repay', day(2026, 4, 1), 600)]).balance)).toBe('overpaid')
+    // Float sums of kopecks still close.
+    expect(debtStatus(debtLedger(0.3, [e('repay', 1, 0.1), e('repay', 2, 0.2)]).balance)).toBe(
+      'closed'
+    )
+  })
+
+  it('a repayment over the balance before it is reported with the excess', () => {
+    const a = e('repay', day(2026, 5, 1), 400)
+    const b = e('repay', day(2026, 5, 2), 700)
+    expect(repayOverBalance(1000, [a, b], a.id)).toBeNull()
+    expect(repayOverBalance(1000, [a, b], b.id)).toBe(100)
+  })
+
+  it('charges are expenses only for «Я винен», once per entry', () => {
+    const entries = [
+      e('interest', day(2026, 6, 1), 10),
+      e('repay', day(2026, 6, 2), 50, 5),
+      e('borrow', day(2026, 6, 3), 99)
+    ]
+    const debt = { id: 'd', title: 'Банк', currency: 'UAH' as const, startBalance: 100 }
+    expect(debtCharges({ ...debt, direction: 'owe' }, entries).map((c) => c.amount)).toEqual([
+      10, 5
+    ])
+    expect(debtCharges({ ...debt, direction: 'owed' }, entries)).toEqual([])
+  })
+})
+
+describe('estimates', () => {
+  const from = day(2026, 1, 15)
+
+  it('payment dates clamp to the month end and start on or after today', () => {
+    expect(new Date(paymentDate(31, from, 0)).getDate()).toBe(31)
+    expect(new Date(paymentDate(31, from, 1))).toEqual(new Date(day(2026, 2, 28)))
+    expect(paymentDate(10, from, 0)).toBe(day(2026, 2, 10))
+    expect(paymentDate(15, from, 0)).toBe(day(2026, 1, 15))
+    // Without a payment day — a month after.
+    expect(paymentDate(null, from, 0)).toBe(day(2026, 2, 15))
+  })
+
+  it('zero rate: months = balance / payment, the last one smaller', () => {
+    const r = payoff(terms({ balance: 1000 }), 300, from)
+    expect(r).toMatchObject({ kind: 'closes', months: 4, overpay: 0, lastPayment: 100 })
+  })
+
+  it('with interest it overpays; a payment that only covers interest never closes', () => {
+    const t = terms({ kind: 'other', balance: 10000, rate: 3, ratePeriod: 'month' })
+    const r = payoff(t, 1000, from)
+    expect(r.kind).toBe('closes')
+    if (r.kind === 'closes') {
+      expect(r.months).toBe(13)
+      expect(r.overpay).toBeGreaterThan(1500)
+      expect(r.overpay).toBeLessThan(2500)
+    }
+    expect(payoff(t, 300, from).kind).toBe('never')
+    expect(payoff(t, 0, from).kind).toBe('never')
+    expect(payoff(terms({ balance: 0 }), 100, from).kind).toBe('paid')
+  })
+
+  it('card grace period: repaid within it — no interest; later — interest from the start', () => {
+    const t = terms({
+      kind: 'card',
+      balance: 2000,
+      rate: 3,
+      ratePeriod: 'month',
+      payDay: 25,
+      graceUntil: day(2026, 3, 1)
+    })
+    expect(payoff(t, 1000, from)).toMatchObject({ kind: 'closes', months: 2, overpay: 0 })
+    const slow = payoff(t, 500, from)
+    expect(slow.kind === 'closes' && slow.overpay).toBeGreaterThan(60)
+  })
+
+  it('installment: the commission each month; early repayment keeps or stops it', () => {
+    const base = terms({
+      kind: 'installment',
+      balance: 6000,
+      minPayment: 1100,
+      paymentsLeft: 6,
+      monthlyFee: 100,
+      payDay: 20,
+      startAt: from
+    })
+    expect(payoff(base, 1100, from)).toMatchObject({ months: 6, overpay: 600 })
+    // Paid off in 3 months: the remaining commission is still due when it doesn't stop.
+    expect(payoff(base, 2100, from)).toMatchObject({ months: 3, overpay: 600 })
+    expect(payoff({ ...base, feeStopsEarly: true }, 2100, from)).toMatchObject({
+      months: 3,
+      overpay: 300
+    })
+    expect(requiredPayment(base, from)).toBe(1100)
+    expect(requiredPayment({ ...base, minPayment: null }, from)).toBe(1100)
+    expect(paymentsLeftAt(base, day(2026, 3, 21))).toBe(3)
+  })
+
+  it('required payment: card minimum is the bigger of fixed and %, never above the balance', () => {
+    const card = terms({ kind: 'card', balance: 10000, minPayment: 100, minPercent: 5 })
+    expect(requiredPayment(card, from)).toBe(500)
+    expect(requiredPayment({ ...card, balance: 1000 }, from)).toBe(100)
+    expect(requiredPayment({ ...card, balance: 50 }, from)).toBe(50)
+    expect(requiredPayment(terms({}), from)).toBeNull()
+    expect(payoff(card, 200, from)).toMatchObject({ belowRequired: true })
+  })
+
+  it('payment to close by a date: enough, and not a kopeck more', () => {
+    const t = terms({ kind: 'other', balance: 10000, rate: 24, ratePeriod: 'year', payDay: 1 })
+    const by = day(2026, 12, 31)
+    const r = paymentToCloseBy(t, by, from)
+    expect(r.kind).toBe('monthly')
+    if (r.kind !== 'monthly') return
+    expect(r.months).toBe(11)
+    const ok = payoff(t, r.payment, from)
+    expect(ok.kind === 'closes' && ok.months <= 11).toBe(true)
+    const less = payoff(t, r.payment - 0.01, from)
+    expect(less.kind === 'closes' && less.months > 11).toBe(true)
+    expect(paymentToCloseBy(t, day(2026, 1, 20), from)).toEqual({ kind: 'now', payment: 10000 })
+    expect(paymentToCloseBy(terms({ balance: 900 }), day(2026, 4, 15), from)).toMatchObject({
+      kind: 'monthly',
+      payment: 300,
+      months: 3
+    })
+  })
+})
