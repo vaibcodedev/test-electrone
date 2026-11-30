@@ -125,12 +125,17 @@ export function Schedule({
                 <TableCell className="hidden text-right @3xl:table-cell">
                   {money(mandatory, f.base)}
                 </TableCell>
-                <TableCell className={cn('hidden text-right @lg:table-cell', m.free < 0 && 'text-destructive')}>
+                <TableCell
+                  className={cn(
+                    'hidden text-right @lg:table-cell',
+                    m.free < 0 && 'text-destructive'
+                  )}
+                >
                   {money(m.free, f.base)}
                 </TableCell>
                 <TableCell className="text-right font-medium">{money(own, cur)}</TableCell>
                 <TableCell className="text-right">{money(running, cur)}</TableCell>
-                <TableCell className="hidden max-w-72 whitespace-normal text-caption text-muted-foreground @xl:table-cell">
+                <TableCell className="hidden max-w-72 whitespace-normal wrap-anywhere text-caption text-muted-foreground @xl:table-cell">
                   {events.map((e) => eventText(e, f.base)).join('; ')}
                 </TableCell>
               </TableRow>

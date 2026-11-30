@@ -83,7 +83,7 @@ function Line({
       </span>
       <span className="self-center">{edit}</span>
       {detail && (
-        <div className="col-start-2 col-end-4 mt-0.5 text-caption leading-relaxed text-muted-foreground">
+        <div className="col-start-2 col-end-4 mt-0.5 text-caption leading-relaxed text-muted-foreground wrap-anywhere">
           {detail}
         </div>
       )}
@@ -434,7 +434,7 @@ export function HowCounted({
         <Line sign="=" label="Доступно цьому плану" value={b.available} base={base} total />
       </ul>
       {!!balances.length && (
-        <p className="text-caption leading-relaxed text-muted-foreground">
+        <p className="text-caption leading-relaxed text-muted-foreground wrap-anywhere">
           Скільки є зараз:{' '}
           {joinMoney(
             balances.map((x) => ({ title: x.name, amount: x.amount, currency: x.currency }))

@@ -131,7 +131,9 @@ function Verdict({ p, r, f }: { p: Plan; r: PlanResult; f: PlanForecast }): Reac
           {v.big}
         </span>
       )}
-      {v.caption && <p className="text-body leading-relaxed text-ink-muted">{v.caption}</p>}
+      {v.caption && (
+        <p className="text-body leading-relaxed text-ink-muted wrap-anywhere">{v.caption}</p>
+      )}
       {showProgress && (
         <ProgressLine
           tone="ink"
@@ -154,7 +156,7 @@ function Verdict({ p, r, f }: { p: Plan; r: PlanResult; f: PlanForecast }): Reac
 function Option({ children, action }: { children: ReactNode; action?: ReactNode }): ReactElement {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl bg-surface px-4 py-3">
-      <div className="min-w-0 flex-1 text-body leading-relaxed">{children}</div>
+      <div className="min-w-0 flex-1 text-body leading-relaxed wrap-anywhere">{children}</div>
       {action}
     </li>
   )

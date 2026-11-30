@@ -1024,7 +1024,8 @@ function statusOf(st: PlanState, ctx: PlanContext, months: ForecastMonth[]): Pla
   if (st.reachedIdx !== null && st.reachedIdx <= st.deadlineIdx) {
     if (st.reachedIdx === st.startIdx && st.kind !== 'payoff' && st.got <= CENT) return 'done'
     // Debts closed by their required payments alone in months whose income doesn't even cover them: on paper only.
-    const short = st.kind === 'payoff' && months.slice(0, st.reachedIdx + 1).some((m) => m.free < -CENT)
+    const short =
+      st.kind === 'payoff' && months.slice(0, st.reachedIdx + 1).some((m) => m.free < -CENT)
     if (!short) return 'fits'
   }
   return st.plan.deadline < ctx.month ? 'past' : 'short'
@@ -1217,7 +1218,11 @@ function resultOf(
     firstMonth: st.firstGot ?? 0,
     byDeadline,
     shortfall,
-    reachedAt: st.reachedIdx !== null ? addMonths(ctx.month, st.reachedIdx) : null,
+    // Reached «on paper» by the deadline yet short (mandatory payments bigger than income): no month to move to.
+    reachedAt:
+      st.reachedIdx !== null && !(status === 'short' && st.reachedIdx <= st.deadlineIdx)
+        ? addMonths(ctx.month, st.reachedIdx)
+        : null,
     achievable,
     debts,
     breakdown,

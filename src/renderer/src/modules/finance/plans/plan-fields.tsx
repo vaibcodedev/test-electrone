@@ -17,7 +17,16 @@ import { Choice } from '@/components/common/choice'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { currentMonth, monthName } from '../month'
-import { CURRENCY_SIGN, KIND_HINT, KIND_LABEL, ORDER_HINT, ORDER_LABEL, money, monthGen, monthText } from './labels'
+import {
+  CURRENCY_SIGN,
+  KIND_HINT,
+  KIND_LABEL,
+  ORDER_HINT,
+  ORDER_LABEL,
+  money,
+  monthGen,
+  monthText
+} from './labels'
 import { MonthField } from './month-field'
 
 const R = rangesOf(planInputSchema)
