@@ -123,7 +123,7 @@ export async function seedMonsters(rpc) {
         amount: 99_999_999 - i, charge: i % 4 === 0 ? 1_000_000 : null, spent: i % 4 === 0 ? 4_099_999_999 : null,
         spentCurrency: i % 4 === 0 ? 'UAH' : null, note: i % 8 === 0 ? LONG.slice(0, 500) : '', overpay: true
       })
-    await rpc('debts.addEntry', { debtId: debt.id, kind: 'reconcile', at: t, amount: 99_999_999 })
+    await rpc('debts.addEntry', { debtId: debt.id, kind: 'reconcile', at: t, amount: 99_999_999, charge: 0, overpay: true })
   }
   await rpc('debts.create', { title: LONG, direction: 'owed', currency: 'UAH', startBalance: 99_999_999, startAt: t, dueAt: t + 86_400_000 })
   const board = await rpc('boards.create', { title: LONG, description: BODY.slice(0, 5000) })

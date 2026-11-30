@@ -117,6 +117,20 @@ test.describe('фінанси: борги', () => {
     await expect.poll(uah).toBe(before + 120)
     expect((await rpc('debts.get', debt.id)).balance).toBe(5120)
 
+    // «Звірити залишок» higher than the history: it asks how much is interest; «усе — покупки» books no expense.
+    await pane.getByRole('button', { name: 'Звірити залишок' }).click()
+    const rec = win.getByRole('dialog', { name: 'Звірити залишок' })
+    await rec.getByLabel('Залишок у банку зараз').fill('6120')
+    const save = rec.getByRole('button', { name: 'Додати' })
+    await expect(rec.getByLabel('З різниці — відсотки й комісії')).toBeVisible()
+    await expect(save).toBeDisabled()
+    await rec.getByRole('button', { name: 'Усе — покупки, без відсотків' }).click()
+    await expect(save).toBeEnabled()
+    await save.click()
+    await expect(rec).toBeHidden()
+    await expect.poll(async () => (await rpc('debts.get', debt.id)).balance).toBe(6120)
+    expect(await uah()).toBe(before + 120)
+
     // «Витрати»: the row is there once, marked «борг», with no edit or delete — only a way to the debt.
     await go('/finance/expenses')
     const row = win.getByRole('row').filter({ hasText: name })
