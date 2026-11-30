@@ -17,6 +17,7 @@ import {
 } from 'drizzle-orm/sqlite-core'
 import type { CardRepeat } from '../../../shared/domain/boards'
 import type { TemplateVersion } from '../../../shared/domain/freelance'
+import type { PlanRate } from '../../../shared/domain/plans'
 
 const base = {
   id: text().primaryKey(),
@@ -780,6 +781,54 @@ export const debtEntries = sqliteTable(
   (t) => [index('debt_entries_debt_idx').on(t.debtId, t.at)]
 )
 
+/**
+ * A budget plan (Фінанси › Фінплани): only what the person asked for — the target, the months, the debts. Every number
+ * of the answer is computed from the finances each time (shared/domain/plan-engine), never stored. `position` is the
+ * priority: 0 gets free money first.
+ */
+export const finPlans = sqliteTable('fin_plans', {
+  ...base,
+  title: text().notNull(),
+  kind: text().notNull().default('save'),
+  amount: real(),
+  currency: text().notNull().default('UAH'),
+  /** yyyy-mm: the last month that counts. */
+  deadline: text().notNull(),
+  /** yyyy-mm: the first month money goes to it. */
+  startMonth: text().notNull(),
+  saved: real().notNull().default(0),
+  cushionMonths: integer(),
+  /** Payoff: chosen debt ids; null — every open «Я винен». */
+  debtIds: text({ mode: 'json' }).$type<string[]>(),
+  debtOrder: text().notNull().default('deadline'),
+  note: text().notNull().default(''),
+  position: real().notNull().default(0)
+})
+
+/** The assumptions every plan shares (one row, id 'main'): income forecast, margin, other spending, rates. */
+export const planSettings = sqliteTable('plan_settings', {
+  id: text().primaryKey(),
+  baseCurrency: text().notNull().default('UAH'),
+  incomeMode: text().notNull().default('median'),
+  incomeOwn: real(),
+  margin: real().notNull().default(0),
+  rates: text({ mode: 'json' }).$type<PlanRate[]>().notNull().default([]),
+  otherSpending: text({ mode: 'json' })
+    .$type<{ currency: string; amount: number }[]>()
+    .notNull()
+    .default([]),
+  updatedAt: integer().notNull()
+})
+
+/** «Скільки є зараз»: balances entered by hand (a card, cash). Never counted toward a plan by themselves. */
+export const cashBalances = sqliteTable('cash_balances', {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  amount: real().notNull(),
+  currency: text().notNull().default('UAH'),
+  createdAt: integer().notNull(),
+  updatedAt: integer().notNull()
+})
 /* ───────────── Job search ───────────── */
 
 export const jobBoards = sqliteTable('job_boards', {

@@ -136,7 +136,16 @@ export const FIELD_LABEL: Record<string, string> = {
   screenshot: 'Скриншот',
   selection: 'Виділений текст',
   company: 'Компанія',
-  kind: 'Тип'
+  kind: 'Тип',
+  deadline: 'Термін',
+  startMonth: 'Початок',
+  saved: 'Уже відкладено',
+  cushionMonths: 'Місяців',
+  debtIds: 'Борги',
+  margin: 'Запас',
+  incomeOwn: 'Свій дохід',
+  sell: 'Курс продажу',
+  buy: 'Курс купівлі'
 }
 
 /** «Назва: занадто довго…»; inside a list (JSON import) «Запис 38 → Назва: …». */

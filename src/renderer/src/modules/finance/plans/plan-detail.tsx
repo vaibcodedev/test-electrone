@@ -1,0 +1,336 @@
+import type { ReactElement, ReactNode } from 'react'
+import { useNavigate } from 'react-router'
+import { ArrowDown, ArrowUp, CircleAlert } from 'lucide-react'
+import { planInputSchema, type Plan, type PlanContext, type PlanPatch } from '@shared/domain/plans'
+import type { PlanForecast, PlanResult } from '@shared/domain/plan-engine'
+import { useApiMutation } from '@/lib/query'
+import { limitsOf } from '@/lib/limits'
+import { plural } from '@/lib/format'
+import { DetailPane, EntityAside, SectionLabel } from '@/components/common/master-detail'
+import { useReadOnly } from '@/components/common/detail-mode'
+import { ProgressLine } from '@/components/common/progress-line'
+import { IconAction } from '@/components/common/icon-action'
+import { toastTrashed } from '@/components/common/trash-toast'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
+import { monthName } from '../month'
+import { HowCounted, Rates } from './how-counted'
+import { approx, KIND_LABEL, money, monthText, STATUS } from './labels'
+import { PlanFields } from './plan-fields'
+import { Schedule } from './schedule'
+import { hoursFor } from './use-forecast'
+
+const L = limitsOf(planInputSchema)
+
+const months = (n: number): string => `${n} ${plural(n, ['місяць', 'місяці', 'місяців'])}`
+
+/** The answer in one sentence and one number: the first thing the plan shows. */
+function verdict(
+  p: Plan,
+  r: PlanResult,
+  f: PlanForecast
+): { title: string; big?: string; caption?: string } {
+  const cur = r.currency
+  const until = monthText(r.deadline)
+  const available = r.breakdown?.available ?? 0
+  const availNative =
+    cur === f.base ? available : available / (f.rates.find((x) => x.currency === cur)?.buy ?? 1)
+  switch (r.status) {
+    case 'needs-rate':
+      return {
+        title: `Вкажіть курс ${f.missingRates.join(', ')}`,
+        caption:
+          'Без курсу план не рахується: перерахунок один до одного був би неправдою. Курси — нижче.'
+      }
+    case 'invalid':
+      return { title: 'План не порахувати', caption: r.problem ?? undefined }
+    case 'nothing':
+      return {
+        title: 'Платити нічого',
+        caption: 'Обрані борги вже закриті або в кошику. Змініть борги плану в «Редагувати».'
+      }
+    case 'done':
+      return {
+        title: 'Ціль уже досягнута',
+        big: money(r.saved, cur),
+        caption: `Відкладено ${money(r.saved, cur)} з ${money(r.target, cur)}.`
+      }
+    case 'fits': {
+      if (p.kind === 'payoff') {
+        const last = r.debts
+          .map((d) => d.closesAt)
+          .filter((m): m is string => !!m)
+          .sort()
+          .at(-1)
+        return {
+          title: `Закриєте борги до ${until}`,
+          big:
+            r.monthly > 0 ? `+${money(r.monthly, cur)} на місяць` : 'Мінімальних платежів досить',
+          caption:
+            (r.monthly > 0 ? 'Понад обов’язкові платежі. ' : '') +
+            (last
+              ? `Останній борг закриється ${monthText(last) === until ? 'в останній місяць плану' : `у ${monthName(last)}`}.`
+              : '')
+        }
+      }
+      const even = Math.abs(r.firstMonth - r.monthly) < 1
+      return {
+        title: `Встигаєте до ${until}`,
+        big: `${money(r.monthly, cur)} на місяць`,
+        caption: even
+          ? `Відкладайте стільки щомісяця з ${monthName(r.start)}: ${months(r.months)}.`
+          : `У ${monthName(r.start)} — ${money(r.firstMonth, cur)}, далі за графіком нижче.`
+      }
+    }
+    case 'short':
+      if (p.kind === 'payoff') {
+        const closed = r.debts.filter((d) => d.leftAtDeadline <= 0.005).map((d) => d.title)
+        const left = r.debts.filter((d) => d.leftAtDeadline > 0.005)
+        return {
+          title: `Не встигаєте закрити всі борги до ${until}`,
+          big: r.earnMore ? `бракує ${approx(r.earnMore, f.base)} на місяць` : undefined,
+          caption: [
+            closed.length
+              ? `Закриються: ${closed.join(', ')}.`
+              : 'До терміну жоден борг не закриється повністю.',
+            `Лишиться: ${left.map((d) => `${d.title} ${approx(d.leftAtDeadline, d.currency)}`).join(', ')}.`
+          ].join(' ')
+        }
+      }
+      return {
+        title: `Не встигаєте до ${until}`,
+        big: `бракує ${money(r.earnMore ?? Math.max(0, r.monthly - availNative), r.earnMore ? f.base : cur)} на місяць`,
+        caption: `Треба ${money(r.monthly, cur)} на місяць, а для плану вільно ${money(availNative, cur)}. До ${until} набереться ${money(r.byDeadline, cur)} з ${money(r.target, cur)}.`
+      }
+    case 'past':
+      return {
+        title: `Термін — ${until} — уже минув`,
+        big: r.reachedAt ? `до ${monthText(r.reachedAt)}` : undefined,
+        caption: r.reachedAt
+          ? 'Із цими цифрами ціль буде досягнута тоді. Перенесіть термін нижче.'
+          : 'Із цими цифрами за 20 років не набирається.'
+      }
+  }
+}
+
+function Verdict({ p, r, f }: { p: Plan; r: PlanResult; f: PlanForecast }): ReactElement {
+  const v = verdict(p, r, f)
+  const showProgress =
+    p.kind !== 'payoff' && r.target > 0 && (r.status === 'fits' || r.status === 'short')
+  return (
+    <div
+      className="flex flex-col gap-3 rounded-3xl bg-ink p-5 text-ink-foreground"
+      data-plan-verdict={r.status}
+    >
+      <span className="text-lead font-medium text-balance">{v.title}</span>
+      {v.big && (
+        <span className="font-display text-headline leading-tight tabular-nums wrap-anywhere">
+          {v.big}
+        </span>
+      )}
+      {v.caption && <p className="text-body leading-relaxed text-ink-muted">{v.caption}</p>}
+      {showProgress && (
+        <ProgressLine
+          tone="ink"
+          continuous
+          value={Math.min(r.byDeadline, r.target)}
+          total={r.target}
+          label={`До терміну: ${money(Math.min(r.byDeadline, r.target), r.currency)} з ${money(r.target, r.currency)}`}
+        />
+      )}
+      {f.deficit && (
+        <p className="flex items-start gap-2 text-caption text-ink-foreground">
+          <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          {`У ${monthName(f.deficit.month)} обов’язкові витрати більші за дохід на ${money(f.deficit.amount, f.base)}.`}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Option({ children, action }: { children: ReactNode; action?: ReactNode }): ReactElement {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl bg-surface px-4 py-3">
+      <div className="min-w-0 flex-1 text-body leading-relaxed">{children}</div>
+      {action}
+    </li>
+  )
+}
+
+/** What would make it fit, computed: each applies to the plan only on its button. */
+function Options({ p, r, f }: { p: Plan; r: PlanResult; f: PlanForecast }): ReactElement | null {
+  const navigate = useNavigate()
+  const update = useApiMutation('plans', 'update', { successMessage: 'План змінено' })
+  if (r.status !== 'short' && r.status !== 'past') return null
+  const cur = r.currency
+  const hours = r.earnMore ? hoursFor(r.earnMore, f) : null
+  const amount = Math.floor(r.achievable)
+  return (
+    <section className="flex flex-col gap-2">
+      <SectionLabel>Що можна зробити</SectionLabel>
+      <ul className="flex flex-col gap-1.5">
+        <Option
+          action={
+            r.reachedAt && (
+              <Button
+                variant="subtle"
+                size="sm"
+                onClick={() => update.mutate({ id: p.id, patch: { deadline: r.reachedAt! } })}
+              >
+                Перенести термін
+              </Button>
+            )
+          }
+        >
+          {r.reachedAt
+            ? `Та сама ${p.kind === 'payoff' ? 'мета' : 'сума'} — до ${monthText(r.reachedAt)}.`
+            : 'Із цими цифрами ціль не досягається навіть за 20 років — потрібні інші доходи чи витрати.'}
+        </Option>
+        {p.kind !== 'payoff' && p.amount && amount > r.saved && amount < r.target && (
+          <Option
+            action={
+              <Button
+                variant="subtle"
+                size="sm"
+                onClick={() => update.mutate({ id: p.id, patch: { amount } })}
+              >
+                Зменшити суму
+              </Button>
+            }
+          >
+            {`До ${monthText(r.deadline)} реально зібрати ${money(amount, cur)}.`}
+          </Option>
+        )}
+        {p.kind === 'payoff' &&
+          r.debts.map((d) => (
+            <Option key={d.id}>
+              {d.leftAtDeadline <= 0.005
+                ? `«${d.title}» закриється${d.closesAt ? ` у ${monthName(d.closesAt)}` : ''}.`
+                : `«${d.title}»: до терміну лишиться ${approx(d.leftAtDeadline, d.currency)}${d.closesAt ? `, закриється в ${monthText(d.closesAt)}` : ''}.`}
+            </Option>
+          ))}
+        {!!r.cuts.length && (
+          <Option
+            action={
+              <Button variant="subtle" size="sm" onClick={() => navigate('/finance/expenses')}>
+                До витрат
+              </Button>
+            }
+          >
+            {`Необов’язкові платежі: ${r.cuts.map((c) => `${c.title} ${money(c.monthly, f.base)}`).join(', ')} — разом ${money(r.cutsTotal, f.base)} на місяць.`}
+            {r.earnMore !== null &&
+              (r.cutsTotal >= r.earnMore ? ' Цього вистачить.' : ' Цього мало, але різниця менша.')}
+          </Option>
+        )}
+        {r.earnMore !== null && (
+          <Option
+            action={
+              !hours && (
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => navigate('/freelance/calculator')}
+                >
+                  Калькулятор ставки
+                </Button>
+              )
+            }
+          >
+            {`Заробляти більше на ${approx(r.earnMore, f.base)} на місяць.`}
+            {hours
+              ? ` Це ≈ ${hours.hours} ${plural(hours.hours, ['година', 'години', 'годин'])} на місяць за ставкою з калькулятора (${money(hours.hourly, 'USD')}/год, після комісій і податків).`
+              : ' Скільки це годин — порахує «Калькулятор ставки», якщо його заповнити.'}
+          </Option>
+        )}
+      </ul>
+    </section>
+  )
+}
+
+/** In «Редагувати»: the plan's question, each change saved at once (the answer above follows it). */
+function Fields({ p }: { p: Plan }): ReactElement | null {
+  const readOnly = useReadOnly()
+  const update = useApiMutation('plans', 'update')
+  if (readOnly) return null
+  return (
+    <section className="flex flex-col gap-3">
+      <SectionLabel>План</SectionLabel>
+      <PlanFields value={p} onChange={(patch: PlanPatch) => update.mutate({ id: p.id, patch })} />
+    </section>
+  )
+}
+
+export function PlanDetail({
+  plan: p,
+  result: r,
+  forecast: f,
+  ctx,
+  onClose,
+  onUp,
+  onDown
+}: {
+  plan: Plan
+  result: PlanResult
+  forecast: PlanForecast
+  ctx: PlanContext
+  onClose: () => void
+  onUp?: () => void
+  onDown?: () => void
+}): ReactElement {
+  const entity = { type: 'finplan' as const, id: p.id }
+  const update = useApiMutation('plans', 'update')
+  const remove = useApiMutation('plans', 'remove', {
+    onSuccess: () => toastTrashed('План переміщено в кошик', entity)
+  })
+  const save = (patch: PlanPatch): void => update.mutate({ id: p.id, patch })
+  const status = STATUS[r.status]
+  return (
+    <DetailPane
+      entity={entity}
+      onClose={onClose}
+      onDelete={() => remove.mutate(p.id)}
+      emptyHint={false}
+      headerExtra={
+        <>
+          <Badge variant="outline">{KIND_LABEL[p.kind]}</Badge>
+          <Badge variant={status.variant}>{status.label}</Badge>
+          <IconAction size="icon-sm" label="Підняти пріоритет" disabled={!onUp} onClick={onUp}>
+            <ArrowUp />
+          </IconAction>
+          <IconAction size="icon-sm" label="Опустити пріоритет" disabled={!onDown} onClick={onDown}>
+            <ArrowDown />
+          </IconAction>
+        </>
+      }
+      aside={<EntityAside entity={entity} createdAt={p.createdAt} updatedAt={p.updatedAt} />}
+    >
+      <EditorStack className="@container">
+        <AutoTitle
+          value={p.title}
+          onSave={(title) => save({ title })}
+          maxLength={L.title}
+          placeholder="Назва плану"
+        />
+        <Verdict p={p} r={r} f={f} />
+        <Fields p={p} />
+        <Options p={p} r={r} f={f} />
+        {r.status === 'needs-rate' && <Rates f={f} settings={ctx.settings} />}
+        {r.status !== 'needs-rate' && r.status !== 'invalid' && (
+          <>
+            <HowCounted f={f} r={r} ctx={ctx} />
+            <Schedule f={f} r={r} ctx={ctx} />
+          </>
+        )}
+        <AutoMarkdown
+          label="Нотатка"
+          value={p.note}
+          onSave={(note) => save({ note })}
+          placeholder="Навіщо ця ціль, домовленості"
+          maxLength={L.note}
+          minHeight="80px"
+        />
+      </EditorStack>
+    </DetailPane>
+  )
+}

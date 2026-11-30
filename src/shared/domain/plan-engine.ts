@@ -179,7 +179,7 @@ const roundNice = (n: number): number =>
   n >= 1000 ? Math.round(n / 100) * 100 : Math.max(0, Math.round(n / 10) * 10)
 
 /**
- * Limits that 3 full months of records keep missing the same way (all above or all below, by 15% or more): a figure to
+ * Limits that 3 full months of records keep missing the same way (all above or all below, by 10% or more): a figure to
  * offer. Never applied by itself. No records at all says nothing (purchases may simply not be written down).
  */
 export function livingSuggestions(ctx: PlanContext): LivingSuggestion[] {
@@ -200,7 +200,7 @@ export function livingSuggestions(ctx: PlanContext): LivingSuggestion[] {
     const above = values.every((v) => v > l.amount)
     const below = values.every((v) => v < l.amount)
     if (!above && !below) return []
-    if (Math.abs(typical - l.amount) < Math.max(l.amount * 0.15, 1)) return []
+    if (Math.abs(typical - l.amount) < Math.max(l.amount * 0.1, 1)) return []
     const suggested = roundNice(typical)
     if (suggested === l.amount) return []
     return [
@@ -463,6 +463,8 @@ export interface ForecastMonth {
   left: number
   /** Balances after the month, in each debt's currency. */
   debtBalances: { id: string; balance: number }[]
+  /** Each debt's required payment this month (debt currency). */
+  debtPayments: { id: string; required: number }[]
   /** Extra paid on each debt this month by payoff plans (debt currency). */
   extraPaid: { id: string; amount: number }[]
   events: PlanEvent[]
@@ -926,6 +928,7 @@ function run(
       plans: planRows,
       left: r2(Math.max(0, pools.value())),
       debtBalances: [...snapshot].map(([id, balance]) => ({ id, balance })),
+      debtPayments: [...dm].map(([id, m]) => ({ id, required: m.required })),
       extraPaid: [...extraPaid].map(([id, amount]) => ({ id, amount })),
       events,
       bought: pools.bought,

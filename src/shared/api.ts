@@ -294,6 +294,18 @@ import type {
   UpdateStatus
 } from './domain/system'
 import type { Mention, ResolvedLink } from './domain/mentions'
+import type {
+  CashBalance,
+  CashBalanceInput,
+  CashBalancePatch,
+  Plan,
+  PlanContext,
+  PlanInput,
+  PlanListQuery,
+  PlanPatch,
+  PlanSettings,
+  PlanSettingsPatch
+} from './domain/plans'
 
 /** Standard CRUD surface shared by most modules (Interface Segregation: modules add their own extras). */
 export interface CrudApi<TEntity, TInput, TPatch, TQuery = void> {
@@ -691,8 +703,32 @@ export interface DebtsApi {
   removeEntry(id: string): Promise<void>
 }
 
-export interface JobsApi {
-  boards(args?: { includeInactive?: boolean }): Promise<JobBoard[]>
+/**
+ * Фінанси › Фінплани: plans store only what was asked; `context` hands the engine (shared/domain/plan-engine) the
+ * finances it counts from — the renderer computes the answer, main never stores it.
+ */
+export interface PlansApi {
+  /** By priority (the first gets free money first); paged. */
+  list(query?: PlanListQuery): Promise<Plan[]>
+  get(id: string): Promise<Plan | null>
+  create(input: PlanInput): Promise<Plan>
+  update(args: { id: string; patch: PlanPatch }): Promise<Plan>
+  /** To the trash. */
+  remove(id: string): Promise<void>
+  /** New priority order: every live plan id, the first first. */
+  reorder(ids: string[]): Promise<void>
+  /** Everything the forecast needs: plans, income history, payments, limits, debts, rates, balances. */
+  context(): Promise<PlanContext>
+  assumptions(): Promise<PlanSettings>
+  setAssumptions(patch: PlanSettingsPatch): Promise<PlanSettings>
+  /** «Скільки є зараз»: balances by hand, never counted toward a plan by themselves. */
+  balances(): Promise<CashBalance[]>
+  createBalance(input: CashBalanceInput): Promise<CashBalance>
+  updateBalance(args: { id: string; patch: CashBalancePatch }): Promise<CashBalance>
+  removeBalance(id: string): Promise<void>
+}
+
+export interface JobsApi {  boards(args?: { includeInactive?: boolean }): Promise<JobBoard[]>
   createBoard(input: JobBoardInput): Promise<JobBoard>
   updateBoard(args: { id: string; patch: JobBoardPatch }): Promise<JobBoard>
   /** Deletes a board with no applications or check-ins yet; otherwise a UserError (switch it off instead). */
@@ -1076,6 +1112,7 @@ export interface Api {
   freelance: FreelanceApi
   finance: FinanceApi
   debts: DebtsApi
+  plans: PlansApi
   jobs: JobsApi
   devProjects: DevProjectsApi
   github: GithubApi

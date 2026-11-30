@@ -1,0 +1,84 @@
+import { useId, useState, type ReactElement } from 'react'
+import { addMonths, planInputSchema, planProblem, type Plan } from '@shared/domain/plans'
+import { useApiMutation } from '@/lib/query'
+import { limitsOf, requiredOf } from '@/lib/limits'
+import { Field } from '@/components/common/page'
+import { FormDialog } from '@/components/common/form-dialog'
+import { useInvalidFields } from '@/components/common/number-field'
+import { Input } from '@/components/ui/input'
+import { currentMonth } from '../month'
+import { PlanFields, type PlanFieldsValue } from './plan-fields'
+import { defaultDeadline } from './month-field'
+
+const L = limitsOf(planInputSchema)
+const REQ = requiredOf(planInputSchema)
+
+/**
+ * «Новий план»: a name, the kind and its fields. Starts next month by default (the current one is partly spent);
+ * the deadline is a year later until changed. Opened fresh every time (the page gives it a new key).
+ */
+export function PlanDialog({
+  open,
+  onOpenChange,
+  onCreated
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onCreated: (plan: Plan) => void
+}): ReactElement {
+  const id = useId()
+  const fields = useInvalidFields()
+  const [title, setTitle] = useState('')
+  const start = addMonths(currentMonth(), 1)
+  const [value, setValue] = useState<PlanFieldsValue>({
+    kind: 'save',
+    amount: null,
+    currency: 'UAH',
+    startMonth: start,
+    deadline: defaultDeadline(start),
+    saved: 0,
+    cushionMonths: null,
+    debtIds: null,
+    debtOrder: 'deadline'
+  })
+  const create = useApiMutation('plans', 'create', {
+    successMessage: 'План створено',
+    openInEdit: false,
+    onSuccess: onCreated
+  })
+  const problem = planProblem(value)
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Новий план"
+      description="Vault порахує з ваших доходів, платежів, лімітів на життя й боргів, чи встигаєте, і що робити, якщо ні."
+      submitLabel="Створити план"
+      invalid={!!problem || fields.invalid}
+      invalidReason={problem ?? undefined}
+      pending={create.isPending}
+      onSubmit={async () => {
+        if (create.isPending || problem) return
+        await create.mutateAsync({ title: title.trim(), ...value })
+        onOpenChange(false)
+      }}
+    >
+      <Field label="Назва" required={REQ.title} htmlFor={`${id}-title`}>
+        <Input
+          id={`${id}-title`}
+          autoFocus
+          value={title}
+          maxLength={L.title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Напр.: Машина, Закрити кредитки"
+        />
+      </Field>
+      <PlanFields
+        live
+        value={value}
+        onChange={(p) => setValue((v) => ({ ...v, ...p }))}
+        report={fields.report}
+      />
+    </FormDialog>
+  )
+}

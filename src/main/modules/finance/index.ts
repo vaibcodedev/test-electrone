@@ -48,6 +48,7 @@ import { add, minus, monthKey, monthRange, plus, r2 } from './money'
 import { OtherIncome } from './other-income'
 import { Living } from './living'
 import { Debts } from './debts'
+import { Plans } from './plans'
 
 export { monthKey, monthRange } from './money'
 
@@ -58,6 +59,8 @@ export class FinanceModule {
   readonly living: Living
   /** Борги: a registry entity of its own (`debts` namespace); its interest joins the month's expenses. */
   readonly debts: Debts
+  /** Фінплани: a registry entity of its own (`plans` namespace); reads the rest of Фінанси through `PlanSources`. */
+  readonly plans: Plans
 
   constructor(
     private readonly m: ModuleContext,
@@ -66,6 +69,13 @@ export class FinanceModule {
     this.otherIncome = new OtherIncome(m)
     this.debts = new Debts(m)
     this.living = new Living(m, (from, to) => this.expensesIn(from, to))
+    this.plans = new Plans(m, {
+      contractIncome: (from, to) => this.income(from, to),
+      expensesIn: (from, to) => this.expensesIn(from, to),
+      creditPurchases: (from, to) => this.freelance.creditPurchases(from, to),
+      livingLimits: () => this.living.limits(),
+      debts: () => this.debts.forPlans()
+    })
   }
 
   private get db(): Orm {

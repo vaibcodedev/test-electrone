@@ -26,7 +26,8 @@ export const SEARCH_PREFIX: Record<EntityType, string> = {
   application: 'вк',
   company: 'км',
   question: 'пт',
-  debt: 'бр'
+  debt: 'бр',
+  finplan: 'фп'
 }
 
 /** Typed instead of a query, lists every prefix. */

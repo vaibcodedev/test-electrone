@@ -9,30 +9,9 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Item, ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { Separator } from '@/components/ui/separator'
 import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { loadRateCalc, RATE_CALC_KEY } from './rate-calc-storage'
 
-const STORAGE_KEY = 'vault-rate-calc'
-
-const DEFAULTS: RateCalcInput = {
-  targetNet: 3000,
-  hoursPerWeek: 40,
-  billableShare: 65,
-  feePercent: 10,
-  withdrawalFeePercent: 2,
-  taxPercent: 5,
-  monthlyExpenses: 0,
-  vacationWeeks: 4
-}
-
-function load(): { input: RateCalcInput; saved: boolean } {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw)
-      return { input: { ...DEFAULTS, ...(JSON.parse(raw) as Partial<RateCalcInput>) }, saved: true }
-  } catch {
-    /* ignore broken storage */
-  }
-  return { input: DEFAULTS, saved: false }
-}
+const load = loadRateCalc
 
 /** Stored numbers may come from an older version: anything broken shows as an empty field. */
 const shown = (n: number): number | null => (Number.isFinite(n) ? n : null)
@@ -54,7 +33,7 @@ export function CalculatorPage() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(input))
+      localStorage.setItem(RATE_CALC_KEY, JSON.stringify(input))
     } catch {
       /* storage unavailable (private window, blocked, full): the calculator still works for this session */
     }

@@ -17,6 +17,12 @@ export function fmtDateTime(ts: number): string {
   return format(ts, sameYear(ts) ? "d MMMM 'о' HH:mm" : "d MMMM yyyy 'о' HH:mm", { locale: uk })
 }
 
+/** «липень 2027» — a yyyy-mm month inside a sentence (a plan's deadline). */
+export function fmtMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number)
+  return format(new Date(y, m - 1, 1), 'LLLL yyyy', { locale: uk })
+}
+
 /**
  * When an event starts, for a notification: «Сьогодні о 15:00», «Завтра», «26 листопада о 15:00».
  * All-day events get the day only.

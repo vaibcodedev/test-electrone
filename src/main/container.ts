@@ -247,7 +247,8 @@ export class Container {
       this.calendar.descriptor,
       ...this.freelance.descriptors,
       ...this.jobs.descriptors,
-      this.finance.debts.descriptor
+      this.finance.debts.descriptor,
+      this.finance.plans.descriptor
     ]) {
       this.registry.register(d)
     }
@@ -512,6 +513,7 @@ export class Container {
       freelance: this.freelance.freelanceApi(),
       finance: this.finance.api(),
       debts: this.finance.debts.api(),
+      plans: this.finance.plans.api(),
       jobs: this.jobs.api(),
       devProjects: this.devProjects.api(),
       github: this.github.api(() => this.devProjects.repoIndex()),

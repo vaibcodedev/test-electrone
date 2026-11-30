@@ -36,6 +36,7 @@ import {
   type RatePeriod
 } from '@shared/domain/debts'
 import { paymentDate, requiredPayment, termsOf } from '@shared/domain/debt-estimates'
+import type { PlanContext, PlanDebt } from '@shared/domain/plans'
 import { debtEntries, debts } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { EntityDescriptor } from '../../core/registry'
@@ -191,6 +192,36 @@ export class Debts {
   get(id: string): Debt | null {
     const row = this.repo.row(id)
     return row ? this.toDebt(row, this.entriesOf([id]).get(id) ?? []) : null
+  }
+
+  /**
+   * What finance plans count from: open «Я винен» debts with the terms of their kind on today's balance (this month's
+   * required payment and what is paid for it), and open «Мені винні» — shown, never counted as income.
+   */
+  forPlans(): { owe: PlanDebt[]; owed: PlanContext['owed'] } {
+    const open = this.all().filter((d) => d.status === 'open')
+    return {
+      owe: open
+        .filter((d) => d.direction === 'owe')
+        .map((d) => ({
+          ...termsOf(d),
+          id: d.id,
+          title: d.title,
+          currency: d.currency,
+          dueAt: kindField(d, 'dueAt'),
+          required: d.required,
+          paidThisMonth: d.paidThisMonth
+        })),
+      owed: open
+        .filter((d) => d.direction === 'owed')
+        .map((d) => ({
+          id: d.id,
+          title: d.title,
+          balance: d.balance,
+          currency: d.currency,
+          dueAt: kindField(d, 'dueAt')
+        }))
+    }
   }
 
   /**

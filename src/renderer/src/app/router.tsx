@@ -60,6 +60,7 @@ const IncomePage = page(() => import('@/modules/finance'), 'IncomePage')
 const ExpensesPage = page(() => import('@/modules/finance'), 'ExpensesPage')
 const WithdrawalsPage = page(() => import('@/modules/finance'), 'WithdrawalsPage')
 const DebtsPage = page(() => import('@/modules/finance'), 'DebtsPage')
+const PlansPage = page(() => import('@/modules/finance'), 'PlansPage')
 const NotesPage = page(() => import('@/modules/notes'), 'NotesPage')
 const KnowledgeOverviewPage = page(() => import('@/modules/knowledge'), 'KnowledgeOverviewPage')
 const JobsOverviewPage = page(() => import('@/modules/jobs'), 'JobsOverviewPage')
@@ -231,6 +232,11 @@ export const router = createHashRouter([
             path: 'finance/debts',
             element: <DebtsPage />,
             handle: { skeleton: 'list', filters: { chips: 3 }, hub: 'finance' }
+          },
+          {
+            path: 'finance/plans',
+            element: <PlansPage />,
+            handle: { skeleton: 'list', hub: 'finance' }
           },
           {
             path: 'notes',
