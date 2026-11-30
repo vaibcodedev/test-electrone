@@ -1,10 +1,8 @@
-import { useMemo } from 'react'
-import {
-  forecastPlans,
-  planOptions,
-  type PlanForecast,
-  type PlanOptions
-} from '@shared/domain/plan-engine'
+import { useEffect, useMemo, useState } from 'react'
+import { forecastPlans, type PlanForecast, type PlanOptions } from '@shared/domain/plan-engine'
+import { reportError } from '@/lib/error-reporting'
+import OptionsWorker from './options.worker?worker'
+import type { OptionsRequest, OptionsResponse } from './options.worker'
 import type { PlanContext } from '@shared/domain/plans'
 import { calculateRate } from '@shared/domain/finance'
 import { useInPlaceApi } from '@/lib/query'
@@ -23,19 +21,62 @@ export function useForecast() {
   return { ...query, forecast }
 }
 
+/** One worker for the page; a newer request stops the one still counting (its answer would be stale anyway). */
+let worker: Worker | null = null
+let busy = false
+let seq = 0
+
+function post(req: Omit<OptionsRequest, 'seq'>, done: (r: OptionsResponse) => void): () => void {
+  if (worker && busy) {
+    worker.terminate()
+    worker = null
+  }
+  worker ??= new OptionsWorker()
+  const w = worker
+  const mine = ++seq
+  busy = true
+  const onMessage = (e: MessageEvent<OptionsResponse>): void => {
+    if (e.data.seq !== mine) return
+    busy = false
+    if (e.data.error) reportError(new Error(`plan options: ${e.data.error}`))
+    done(e.data)
+  }
+  const onError = (e: ErrorEvent): void => {
+    busy = false
+    reportError(new Error(`plan options worker: ${e.message}`))
+    done({ seq: mine, options: null, ms: 0, error: e.message })
+  }
+  w.addEventListener('message', onMessage)
+  w.addEventListener('error', onError)
+  w.postMessage({ ...req, seq: mine } satisfies OptionsRequest)
+  return () => {
+    w.removeEventListener('message', onMessage)
+    w.removeEventListener('error', onError)
+  }
+}
+
 /**
- * What would make the open plan fit — dozens of re-counts, so only for the plan on screen and only when it doesn't fit.
- * The context keeps its identity while nothing changed (main sends a midnight «now», the query cache shares equal data),
- * so this is not re-counted after unrelated changes.
+ * What would make the open plan fit — dozens of re-counts, in a worker: the window never freezes. Only for the plan on
+ * screen and only when it doesn't fit; while counting, `pending`. The context keeps its identity while nothing changed
+ * (main sends a midnight «now», the query cache shares equal data), so unrelated changes don't start a new count.
  */
 export function usePlanOptions(
   ctx: PlanContext | undefined,
   id: string | null,
   late: boolean
-): PlanOptions | null {
-  return useMemo(() => (ctx && id && late ? planOptions(ctx, id) : null), [ctx, id, late])
+): { options: PlanOptions | null; pending: boolean } {
+  const [result, setResult] = useState<{
+    ctx: PlanContext | undefined
+    id: string | null
+    options: PlanOptions | null
+  } | null>(null)
+  useEffect(() => {
+    if (!ctx || !id || !late) return
+    return post({ ctx, id }, (r) => setResult({ ctx, id, options: r.options }))
+  }, [ctx, id, late])
+  const fresh = !!result && result.ctx === ctx && result.id === id
+  return { options: late && fresh ? result.options : null, pending: late && !fresh }
 }
-
 /**
  * «≈ N годин»: the extra income per month in hours at the rate of «Калькулятор ставки» (what reaches the card after
  * the platform and withdrawal fees and taxes). null — the calculator was never filled, or there is no USD rate.

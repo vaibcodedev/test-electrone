@@ -166,7 +166,11 @@ export function PlansPage(): ReactElement {
   }
   const current = ctx?.plans.find((p) => p.id === open) ?? null
   const result = f?.plans.find((r) => r.id === open)
-  const options = usePlanOptions(ctx, open, result?.status === 'short' || result?.status === 'past')
+  const { options, pending: optionsPending } = usePlanOptions(
+    ctx,
+    open,
+    result?.status === 'short' || result?.status === 'past'
+  )
   const emptyBase = !!ctx && ctx.plans.length === 0
 
   return (
@@ -251,6 +255,7 @@ export function PlansPage(): ReactElement {
                     forecast={f}
                     ctx={ctx}
                     options={options}
+                    optionsPending={optionsPending}
                     onClose={() => setOpen(null)}
                     onUp={move(current.id, -1)}
                     onDown={move(current.id, 1)}

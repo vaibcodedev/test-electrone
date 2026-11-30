@@ -95,7 +95,7 @@ const joinMoney = (rows: { title: string; amount: number; currency: Currency }[]
   rows.map((r) => `${r.title} ${money(r.amount, r.currency)}`).join(', ')
 
 /** The non-regular income: how it is forecast, from what. */
-function IncomeDetail({ f }: { f: PlanForecast }): ReactElement {
+function IncomeDetail({ f, current }: { f: PlanForecast; current: boolean }): ReactElement {
   const i = f.income
   const other = Object.entries(i.other) as [Currency, number][]
   const otherText = other
@@ -108,6 +108,13 @@ function IncomeDetail({ f }: { f: PlanForecast }): ReactElement {
   return (
     <>
       {!!i.regular.length && <span className="block">Регулярний: {joinMoney(i.regular)}.</span>}
+      {current && f.missedIncome.length > 0 && (
+        <span className="block">
+          Не враховано: {joinMoney(f.missedIncome)} — день уже минув, а «Отримано» не позначено.
+          Якщо гроші прийшли, позначте їх у «Доходах», а те, що лишилось, впишіть в «Уже
+          відкладено».
+        </span>
+      )}
       <span className="block">
         {i.used === 'own'
           ? i.ownMissing
@@ -292,7 +299,7 @@ export function HowCounted({
           label="Дохід, прогноз"
           value={b.income}
           base={base}
-          detail={<IncomeDetail f={f} />}
+          detail={<IncomeDetail f={f} current={b.month === ctx.month} />}
           edit={
             <Edit label="Змінити прогноз доходу">
               <IncomeEdit f={f} settings={settings} />

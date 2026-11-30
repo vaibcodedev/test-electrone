@@ -142,4 +142,33 @@ test.describe('фінанси: фінплани', () => {
     expect((await rpc('plans.get', plan.id)).amount).toBe(50000)
     await expect(pane.getByRole('alert')).toHaveCount(0)
   })
+  test('після «Перенести термін» правка іншого поля не повертає старий термін; варіанти рахуються у фоні', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const plan = await rpc('plans.create', {
+      title: `Велика ціль ${uid()}`,
+      amount: 100_000_000,
+      startMonth: monthAhead(1),
+      deadline: monthAhead(1)
+    })
+    await go(`/finance/plans?open=${plan.id}`)
+    const pane = win.locator('[data-detail-mode]')
+    await expect(pane.locator('[data-plan-verdict="short"]')).toBeVisible()
+    // Counted in a worker: the button comes when the count is done.
+    await pane.getByRole('button', { name: 'Перенести термін' }).click()
+    await expect
+      .poll(async () => (await rpc('plans.get', plan.id)).deadline)
+      .not.toBe(monthAhead(1))
+    const moved = (await rpc('plans.get', plan.id)).deadline
+    await blur(win)
+    await win.keyboard.press('e')
+    await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
+    const saved = pane.getByLabel('Уже відкладено')
+    await saved.fill('1000')
+    await saved.press('Enter')
+    await expect.poll(async () => (await rpc('plans.get', plan.id)).saved).toBe(1000)
+    expect((await rpc('plans.get', plan.id)).deadline).toBe(moved)
+  })
 })

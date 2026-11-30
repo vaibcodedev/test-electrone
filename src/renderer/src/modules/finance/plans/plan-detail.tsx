@@ -19,6 +19,7 @@ import { IconAction } from '@/components/common/icon-action'
 import { toastTrashed } from '@/components/common/trash-toast'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
 import { monthLabel } from '../month'
 import { HowCounted, Rates } from './how-counted'
@@ -128,12 +129,15 @@ function Verdict({
   p,
   r,
   f,
-  o
+  o,
+  blocker
 }: {
   p: Plan
   r: PlanResult
   f: PlanForecast
   o: PlanOptions | null
+  /** A plan above it that doesn't fit either: after its deadline it takes everything free until it is reached. */
+  blocker: string | null
 }): ReactElement {
   const v = verdict(p, r, f, o)
   const showProgress =
@@ -167,6 +171,12 @@ function Verdict({
           {`${monthLabel(f.deficit.month)}: обов’язкові витрати більші за дохід на ${money(f.deficit.amount, f.base)}. Гроші на неї відкладаються заздалегідь або покриваються наступними місяцями — плани отримують лише решту.`}
         </p>
       )}
+      {blocker && (
+        <p className="flex items-start gap-2 text-caption text-ink-foreground wrap-anywhere">
+          <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          {`План «${blocker}» вище за пріоритетом теж не встигає: після свого терміну він забирає всі вільні гроші, поки не набере своє. Змініть його або пріоритет.`}
+        </p>
+      )}
       {f.growing.length > 0 && (
         <p className="flex items-start gap-2 text-caption text-ink-foreground wrap-anywhere">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
@@ -191,16 +201,28 @@ function Options({
   p,
   r,
   f,
-  o
+  o,
+  pending
 }: {
   p: Plan
   r: PlanResult
   f: PlanForecast
   o: PlanOptions | null
+  pending: boolean
 }): ReactElement | null {
   const navigate = useNavigate()
   const update = useApiMutation('plans', 'update', { successMessage: 'План змінено' })
   if (r.status !== 'short' && r.status !== 'past') return null
+  if (pending)
+    return (
+      <section className="flex flex-col gap-2" aria-busy="true">
+        <SectionLabel>Що можна зробити</SectionLabel>
+        <p className="text-body text-muted-foreground" role="status">
+          Рахую варіанти: кожен перевіряється повним перерахунком…
+        </p>
+        <Skeleton className="h-14 rounded-2xl" />
+      </section>
+    )
   const cur = r.currency
   const earnMore = o?.earnMore ?? null
   const hours = earnMore ? hoursFor(earnMore, f) : null
@@ -260,8 +282,8 @@ function Options({
             }
           >
             {`Необов’язкові платежі: ${r.cuts.map((c) => `${c.title} ${money(c.monthly, f.base)}`).join(', ')} — разом ${money(r.cutsTotal, f.base)} на місяць.`}
-            {earnMore !== null &&
-              (r.cutsTotal >= earnMore ? ' Цього вистачить.' : ' Цього мало, але різниця менша.')}
+            {o?.cutsEnough === true && ' Якщо скасувати їх усі, план встигає — перераховано.'}
+            {o?.cutsEnough === false && ' Самих лише скорочень не вистачить.'}
           </Option>
         )}
         {earnMore !== null && (
@@ -309,24 +331,30 @@ const FIELDS: (keyof PlanFieldsValue)[] = [
 function Fields({ p, base }: { p: Plan; base: PlanFieldsValue['currency'] }): ReactElement | null {
   const readOnly = useReadOnly()
   const update = useApiMutation('plans', 'update')
-  const [draft, setDraft] = useState<PlanFieldsValue>(p)
+  const record = Object.fromEntries(FIELDS.map((k) => [k, p[k]])) as PlanFieldsValue
+  const key = JSON.stringify(record)
+  // The draft starts from the record and starts again whenever the record changes (an applied option, «Скасувати»,
+  // a save) or editing starts: a stale draft would send old values back with the next change.
+  const [s, setS] = useState({ key, editing: !readOnly, start: record, draft: record })
+  if (s.key !== key || s.editing !== !readOnly)
+    setS({ key, editing: !readOnly, start: record, draft: record })
   if (readOnly) return null
-  const problem = planProblem(draft)
+  const problem = planProblem(s.draft)
   return (
     <section className="flex flex-col gap-3">
       <SectionLabel>План</SectionLabel>
       <PlanFields
-        value={draft}
+        value={s.draft}
         base={base}
         onChange={(patch) => {
-          const next = { ...draft, ...patch }
-          setDraft(next)
+          const next = { ...s.draft, ...patch }
+          setS({ ...s, draft: next })
           if (planProblem(next)) return
+          // Only what changed from where this draft started.
           const changed = Object.fromEntries(
-            FIELDS.filter((k) => JSON.stringify(next[k]) !== JSON.stringify(p[k])).map((k) => [
-              k,
-              next[k]
-            ])
+            FIELDS.filter((k) => JSON.stringify(next[k]) !== JSON.stringify(s.start[k])).map(
+              (k) => [k, next[k]]
+            )
           ) as PlanPatch
           if (Object.keys(changed).length) update.mutate({ id: p.id, patch: changed })
         }}
@@ -345,6 +373,7 @@ export function PlanDetail({
   forecast: f,
   ctx,
   options,
+  optionsPending,
   onClose,
   onUp,
   onDown
@@ -355,6 +384,8 @@ export function PlanDetail({
   ctx: PlanContext
   /** What would make it fit, verified (only for a plan that doesn't). */
   options: PlanOptions | null
+  /** The options are still being counted (in a worker). */
+  optionsPending: boolean
   onClose: () => void
   onUp?: () => void
   onDown?: () => void
@@ -366,6 +397,17 @@ export function PlanDetail({
   })
   const save = (patch: PlanPatch): void => update.mutate({ id: p.id, patch })
   const status = STATUS[r.status]
+  const late = (s: string): boolean => s === 'short' || s === 'past'
+  const above = ctx.plans.slice(
+    0,
+    Math.max(
+      0,
+      ctx.plans.findIndex((x) => x.id === p.id)
+    )
+  )
+  const blocker = late(r.status)
+    ? (above.find((x) => late(f.plans.find((y) => y.id === x.id)?.status ?? ''))?.title ?? null)
+    : null
   return (
     <DetailPane
       entity={entity}
@@ -393,9 +435,9 @@ export function PlanDetail({
           maxLength={L.title}
           placeholder="Назва плану"
         />
-        <Verdict p={p} r={r} f={f} o={options} />
+        <Verdict p={p} r={r} f={f} o={options} blocker={blocker} />
         <Fields p={p} base={ctx.settings.baseCurrency} />
-        <Options p={p} r={r} f={f} o={options} />
+        <Options p={p} r={r} f={f} o={options} pending={optionsPending} />
         {r.status === 'needs-rate' && <Rates f={f} settings={ctx.settings} />}
         {r.status !== 'needs-rate' && r.status !== 'invalid' && (
           <>

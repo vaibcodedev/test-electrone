@@ -58,7 +58,7 @@ function Editor({
   platform: Platform
   onClose: () => void
   modeRef?: RefObject<DetailMode | null>
-}) {
+}): React.ReactElement {
   const navigate = useNavigate()
   const update = useApiMutation('proposals', 'update')
   // Closes after the request: not if another proposal was opened meanwhile.
@@ -263,7 +263,9 @@ function Editor({
           </div>
         </div>
         {/* Mounted per opening: the form takes the proposal as it is now, not as it was when the editor opened. */}
-        {hireOpen && <HireDialog open onOpenChange={setHireOpen} proposal={p} platform={platform} />}
+        {hireOpen && (
+          <HireDialog open onOpenChange={setHireOpen} proposal={p} platform={platform} />
+        )}
       </div>
     </RecordMode>
   )
@@ -278,7 +280,7 @@ export function ProposalEditorSheet({
   proposalId: string | null
   platform: Platform
   onClose: () => void
-}) {
+}): React.ReactElement {
   const record = useInPlaceApi('proposals', 'get', proposalId ?? '', { enabled: !!proposalId })
   const proposal = record.data
   const modeRef = useModeRef()
@@ -292,7 +294,13 @@ export function ProposalEditorSheet({
         className="w-full gap-0 p-0 sm:max-w-160"
       >
         {proposal && proposal.id === proposalId ? (
-          <Editor key={proposal.id} proposal={proposal} platform={platform} onClose={onClose} modeRef={modeRef} />
+          <Editor
+            key={proposal.id}
+            proposal={proposal}
+            platform={platform}
+            onClose={onClose}
+            modeRef={modeRef}
+          />
         ) : (
           <>
             <SheetTitle className="sr-only">Відгук</SheetTitle>

@@ -37,6 +37,8 @@ export default defineConfig({
       }
     },
     plugins: [react(), tailwindcss(), stripDevCsp],
+    // Workers (finance plan options) as ES modules: they import the shared engine like the page does.
+    worker: { format: 'es' },
     server: {
       // The component preview iframe is sandboxed (opaque origin) and needs CORS in dev.
       cors: true
