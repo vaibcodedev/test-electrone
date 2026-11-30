@@ -51,7 +51,15 @@ export type PlanFieldsValue = Required<
 
 /** What a current, partly spent month means for a plan — said next to the choice. */
 export const CURRENT_MONTH_HINT =
-  'З поточного місяця рахується лише те, що ще попереду: дохід, що не надійшов, неоплачені платежі, невитрачена частина лімітів. Гроші, що вже є, вкажіть в «Уже відкладено».'
+  'З поточного місяця рахується лише те, що ще попереду: дохід, що не надійшов, неоплачені платежі, невитрачена частина лімітів. Гроші, що вже є: відкладені на цю ціль — в «Уже відкладено», на решту місяця — у «Гроші на витрати до кінця місяця» (у «Як пораховано»).'
+
+/** «Уже відкладено» under each kind: what it is and where it goes. */
+const SAVED_HINT: Record<PlanKind, string> = {
+  save: 'Скільки вже є саме на цю ціль. Залишки зі «Скільки є зараз» самі не додаються',
+  cushion: 'Скільки вже є саме на цю ціль. Залишки зі «Скільки є зараз» самі не додаються',
+  payoff:
+    'Гроші, які вже є саме на ці борги: підуть у них одразу, у перший місяць плану, за обраним порядком. Іншим планам не дістануться'
+}
 
 /**
  * The plan's question: the kind, then only that kind's fields. The same fields for «Новий план» (`live`: commits while
@@ -181,19 +189,18 @@ export function PlanFields({
         />
       </Field>
 
-      {v.kind !== 'payoff' && (
-        <NumberField
-          id={`${id}-saved`}
-          label="Уже відкладено"
-          live={live}
-          {...R.saved}
-          unit={byMonths ? CURRENCY_SIGN[base] : CURRENCY_SIGN[v.currency]}
-          value={v.saved}
-          hint="Скільки вже є саме на цю ціль. Залишки зі «Скільки є зараз» самі не додаються"
-          onCommit={(saved) => onChange({ saved: saved ?? 0 })}
-          onValidityChange={report?.('saved')}
-        />
-      )}
+      <NumberField
+        id={`${id}-saved`}
+        label="Уже відкладено"
+        live={live}
+        {...R.saved}
+        // A payoff plan and a cushion of N months count in the base currency.
+        unit={byMonths || v.kind === 'payoff' ? CURRENCY_SIGN[base] : CURRENCY_SIGN[v.currency]}
+        value={v.saved}
+        hint={SAVED_HINT[v.kind]}
+        onCommit={(saved) => onChange({ saved: saved ?? 0 })}
+        onValidityChange={report?.('saved')}
+      />
     </div>
   )
 }

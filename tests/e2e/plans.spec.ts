@@ -23,6 +23,7 @@ test.describe('фінанси: фінплани', () => {
       incomeMode: 'own',
       incomeOwn: 10_000_000,
       margin: 0,
+      inHand: [],
       rates: ['USD', 'EUR', 'PLN', 'GBP'].map((currency) => ({ currency, sell: 40, buy: 41 }))
     })
   })
@@ -103,6 +104,16 @@ test.describe('фінанси: фінплани', () => {
     await expect.poll(async () => (await rpc('plans.assumptions')).margin).toBe(1500)
     await win.keyboard.press('Escape')
 
+    // Money in hand counts only in the month it is set in: main stamps the month, whatever the caller sends.
+    const inHand = await rpc('plans.setAssumptions', {
+      inHand: [{ currency: 'UAH', amount: 5000 }],
+      inHandMonth: '2000-01'
+    })
+    expect(inHand).toMatchObject({
+      inHand: [{ currency: 'UAH', amount: 5000 }],
+      inHandMonth: monthAhead(0)
+    })
+
     const balanceName = `Картка ${uid()}`
     await win.getByRole('button', { name: 'Скільки є зараз' }).click()
     const dialog = win.getByRole('dialog', { name: 'Скільки є зараз' })
@@ -132,6 +143,8 @@ test.describe('фінанси: фінплани', () => {
     await blur(win)
     await win.keyboard.press('e')
     await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
+    // A payoff plan has «Уже відкладено» too: money for its debts.
+    await expect(pane.getByLabel('Уже відкладено')).toBeVisible()
     await pane.getByRole('radio', { name: 'Відкласти суму' }).click()
     await expect(pane.getByRole('alert')).toHaveText(/Вкажіть суму/)
     expect((await rpc('plans.get', plan.id)).kind).toBe('payoff')

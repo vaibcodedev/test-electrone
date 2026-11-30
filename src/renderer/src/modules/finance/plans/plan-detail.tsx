@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
 import { monthLabel } from '../month'
-import { HowCounted, Rates } from './how-counted'
+import { HowCounted, InHandPopover, Rates } from './how-counted'
 import { approx, KIND_LABEL, money, monthText, STATUS } from './labels'
 import { PlanFields, type PlanFieldsValue } from './plan-fields'
 import { Schedule } from './schedule'
@@ -31,6 +31,19 @@ import { hoursFor } from './use-forecast'
 const L = limitsOf(planInputSchema)
 
 const months = (n: number): string => `${n} ${plural(n, ['місяць', 'місяці', 'місяців'])}`
+
+/** A payoff plan's «Уже відкладено» in the verdict: where it goes and what of it the debts don't need. */
+function savedText(r: PlanResult): string {
+  if (r.kind !== 'payoff' || r.saved <= 0) return ''
+  return (
+    (r.savedUsed > 0
+      ? `Уже відкладені ${money(r.savedUsed, r.currency)} ідуть у борги в перший місяць плану. `
+      : '') +
+    (r.savedExcess > 0
+      ? `${money(r.savedExcess, r.currency)} з відкладеного боргам не потрібні — іншим планам вони не йдуть. `
+      : '')
+  )
+}
 
 /** The answer in one sentence and one number: the first thing the plan shows. */
 function verdict(
@@ -57,7 +70,11 @@ function verdict(
     case 'nothing':
       return {
         title: 'Платити нічого',
-        caption: 'Обрані борги вже закриті або в кошику. Змініть борги плану в «Редагувати».'
+        caption:
+          'Обрані борги вже закриті або в кошику. Змініть борги плану в «Редагувати».' +
+          (r.saved > 0
+            ? ` Уже відкладені ${money(r.saved, cur)} план нікуди не спрямовує й іншим планам не віддає.`
+            : '')
       }
     case 'done':
       return {
@@ -75,9 +92,14 @@ function verdict(
         return {
           title: `Закриєте борги до ${until}`,
           big:
-            r.monthly > 0 ? `+${money(r.monthly, cur)} на місяць` : 'Мінімальних платежів досить',
+            r.monthly > 0
+              ? `+${money(r.monthly, cur)} на місяць`
+              : r.savedUsed > 0
+                ? 'Досить уже відкладеного'
+                : 'Мінімальних платежів досить',
           caption:
             (r.monthly > 0 ? 'Понад обов’язкові платежі. ' : '') +
+            savedText(r) +
             (last
               ? `Останній борг закриється ${monthText(last) === until ? 'в останній місяць плану' : `не пізніше ${monthText(last)}`}.`
               : '')
@@ -100,13 +122,16 @@ function verdict(
           title: `Не встигаєте закрити всі борги до ${until}`,
           big: earnMore ? `бракує ${approx(earnMore, f.base)} на місяць` : undefined,
           caption: [
+            savedText(r).trim(),
             closed.length
               ? `Закриються: ${closed.join(', ')}.`
               : 'До терміну жоден борг не закриється повністю.',
             left.length
               ? `Лишиться: ${left.map((d) => `${d.title} ${approx(d.leftAtDeadline, d.currency)}`).join(', ')}.`
               : 'На папері борги закриваються обов’язковими платежами, але доходу не вистачає навіть на них.'
-          ].join(' ')
+          ]
+            .filter(Boolean)
+            .join(' ')
         }
       }
       return {
@@ -129,12 +154,14 @@ function Verdict({
   p,
   r,
   f,
+  ctx,
   o,
   blocker
 }: {
   p: Plan
   r: PlanResult
   f: PlanForecast
+  ctx: PlanContext
   o: PlanOptions | null
   /** A plan above it that doesn't fit either: after its deadline it takes everything free until it is reached. */
   blocker: string | null
@@ -165,12 +192,34 @@ function Verdict({
           label={`До терміну: ${money(Math.min(r.byDeadline, r.target), r.currency)} з ${money(r.target, r.currency)}`}
         />
       )}
-      {f.deficit && (
-        <p className="flex items-start gap-2 text-caption text-ink-foreground">
-          <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-          {`${monthLabel(f.deficit.month)}: обов’язкові витрати більші за дохід на ${money(f.deficit.amount, f.base)}. Гроші на неї відкладаються заздалегідь або покриваються наступними місяцями — плани отримують лише решту.`}
-        </p>
-      )}
+      {f.deficit &&
+        (f.deficit.month === ctx.month && !f.inHand.length ? (
+          // The current month is short of what is still to come in, and money in hand wasn't said: it may well be there.
+          <p className="flex items-start gap-2 text-caption text-ink-foreground">
+            <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              {`${monthLabel(f.deficit.month)}: до кінця місяця треба оплатити й витратити на ${money(f.deficit.amount, f.base)} більше, ніж ще надійде. Якщо ці гроші вже є, вкажіть `}
+              <InHandPopover
+                f={f}
+                ctx={ctx}
+                trigger={
+                  <Button
+                    variant="link"
+                    className="text-caption whitespace-normal text-ink-foreground"
+                  >
+                    гроші на витрати до кінця місяця
+                  </Button>
+                }
+              />
+              {' — інакше нестачу покриють наступні місяці, а плани отримають лише решту.'}
+            </span>
+          </p>
+        ) : (
+          <p className="flex items-start gap-2 text-caption text-ink-foreground">
+            <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            {`${monthLabel(f.deficit.month)}: обов’язкові витрати більші за дохід на ${money(f.deficit.amount, f.base)}. Гроші на неї відкладаються заздалегідь або покриваються наступними місяцями — плани отримують лише решту.`}
+          </p>
+        ))}
       {blocker && (
         <p className="flex items-start gap-2 text-caption text-ink-foreground wrap-anywhere">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
@@ -435,7 +484,7 @@ export function PlanDetail({
           maxLength={L.title}
           placeholder="Назва плану"
         />
-        <Verdict p={p} r={r} f={f} o={options} blocker={blocker} />
+        <Verdict p={p} r={r} f={f} ctx={ctx} o={options} blocker={blocker} />
         <Fields p={p} base={ctx.settings.baseCurrency} />
         <Options p={p} r={r} f={f} o={options} pending={optionsPending} />
         {r.status === 'needs-rate' && <Rates f={f} settings={ctx.settings} />}

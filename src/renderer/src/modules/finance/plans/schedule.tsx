@@ -36,8 +36,10 @@ function eventText(e: PlanEvent, base: Currency): string {
 
 interface Row {
   m: ForecastMonth
-  /** This plan's money this month (native for saving, base for payoff). */
+  /** This plan's money this month (native for saving, base for payoff — its «Уже відкладено» included). */
   own: number
+  /** Payoff: of `own`, what came from «Уже відкладено». */
+  fromSaved: number
   /** Saved so far (saving) or debts left (payoff, ≈ base). */
   running: number
   deadline: boolean
@@ -79,7 +81,8 @@ export function Schedule({
             : saved
         return {
           m,
-          own: own ? (r.kind === 'payoff' ? own.base : own.native) : 0,
+          own: own ? (r.kind === 'payoff' ? own.base + own.saved : own.native) : 0,
+          fromSaved: own?.saved ?? 0,
           running,
           deadline: m.month === r.deadline,
           events: m.events
@@ -109,8 +112,8 @@ export function Schedule({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {fold.shown.map(({ m, own, running, deadline, events }) => {
-            const mandatory = m.regular + m.living + m.other + m.debts + m.margin
+          {fold.shown.map(({ m, own, fromSaved, running, deadline, events }) => {
+            const mandatory = m.regular + m.living + m.other + m.debts
             return (
               <TableRow key={m.month} className={cn(deadline && 'bg-foreground/4')}>
                 <TableCell className="font-medium">
@@ -137,6 +140,10 @@ export function Schedule({
                 <TableCell className="text-right">{money(running, cur)}</TableCell>
                 <TableCell className="hidden max-w-72 whitespace-normal wrap-anywhere text-caption text-muted-foreground @xl:table-cell">
                   {[
+                    fromSaved > 0 ? `${money(fromSaved, f.base)} з «Уже відкладено»` : null,
+                    m.inHand > 0
+                      ? `гроші на витрати до кінця місяця ${money(m.inHand, f.base)}`
+                      : null,
                     m.owed > 0 ? `не покрито ${money(m.owed, f.base)} — переходить далі` : null,
                     m.covered > 0
                       ? `покрито нестачу минулих місяців ${money(m.covered, f.base)}`

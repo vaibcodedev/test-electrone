@@ -124,7 +124,8 @@ function AddBalance(): ReactElement {
 
 /**
  * «Скільки є зараз»: balances entered by hand — a card, cash, a deposit. Shown next to the plans and never counted
- * toward one by itself: how much of it belongs to a goal is the plan's «Уже відкладено».
+ * toward one by itself: how much of it belongs to a goal is the plan's «Уже відкладено», how much is for the rest of
+ * the month is «Гроші на витрати до кінця місяця».
  */
 export function BalancesDialog({
   open,
@@ -144,7 +145,8 @@ export function BalancesDialog({
           <DialogTitle className="font-display text-heading">Скільки є зараз</DialogTitle>
           <DialogDescription>
             Залишки на картках і готівкою, як є сьогодні. До планів вони самі не додаються: скільки
-            з них уже призначено на ціль, вкажіть у плані в полі «Уже відкладено».
+            з них призначено на ціль, вкажіть у плані в «Уже відкладено», а скільки піде на решту
+            цього місяця — у «Гроші на витрати до кінця місяця» («Як пораховано»).
           </DialogDescription>
         </DialogHeader>
         <DialogBody>

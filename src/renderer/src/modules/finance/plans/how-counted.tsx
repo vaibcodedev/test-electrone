@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Pencil } from 'lucide-react'
 import type { Currency } from '@shared/domain/crm'
 import {
+  addMonths,
   INCOME_MODES,
   planSettingsSchema,
   type IncomeMode,
@@ -23,7 +24,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { CATEGORY_LABEL, fmtRate } from '../money'
 import { monthLabel } from '../month'
-import { approx, CURRENCY_SIGN, INCOME_MODE_LABEL, money } from './labels'
+import { approx, CURRENCY_SIGN, INCOME_MODE_LABEL, money, monthGen } from './labels'
 
 const R = rangesOf(planSettingsSchema)
 
@@ -32,14 +33,27 @@ function useSetAssumptions() {
   return useApiMutation('plans', 'setAssumptions', { successMessage: 'Збережено для всіх планів' })
 }
 
-/** «Змінити» next to a line: the assumption edited in place, in a popover (forms there are always editable). */
-function Edit({ label, children }: { label: string; children: ReactNode }): ReactElement {
+/**
+ * «Змінити» next to a line: the assumption edited in place, in a popover (forms there are always editable). `trigger` —
+ * another button than the pencil (a link in a sentence).
+ */
+function Edit({
+  label,
+  children,
+  trigger
+}: {
+  label: string
+  children: ReactNode
+  trigger?: ReactElement
+}): ReactElement {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <IconAction label={label}>
-          <Pencil />
-        </IconAction>
+        {trigger ?? (
+          <IconAction label={label}>
+            <Pencil />
+          </IconAction>
+        )}
       </PopoverTrigger>
       <PopoverContent align="end" className="flex w-80 flex-col gap-3 p-4">
         {children}
@@ -111,8 +125,8 @@ function IncomeDetail({ f, current }: { f: PlanForecast; current: boolean }): Re
       {current && f.missedIncome.length > 0 && (
         <span className="block">
           Не враховано: {joinMoney(f.missedIncome)} — день уже минув, а «Отримано» не позначено.
-          Якщо гроші прийшли, позначте їх у «Доходах», а те, що лишилось, впишіть в «Уже
-          відкладено».
+          Якщо гроші прийшли, позначте їх у «Доходах»: що з них піде на решту місяця — у «Гроші на
+          витрати до кінця місяця», а що відклали на ціль — в «Уже відкладено» плану.
         </span>
       )}
       <span className="block">
@@ -213,12 +227,103 @@ function MarginEdit({ f, settings }: { f: PlanForecast; settings: PlanSettings }
     <NumberField
       id={`${id}-margin`}
       label="Запас на місяць"
-      hint="Гроші, які не обіцяються жодному плану: на дрібні непередбачені витрати"
+      hint="На дрібні непередбачені витрати: береться лише з грошей, що пішли б планам, тож нестачі не створює. У поточному місяці — частка за дні, що лишились"
       {...R.margin}
       unit={CURRENCY_SIGN[f.base]}
       value={settings.margin}
       onCommit={(margin) => save.mutate({ margin: margin ?? 0 })}
     />
+  )
+}
+
+/**
+ * «Скільки є зараз» less every plan's «Уже відкладено», per currency: what may be left for the rest of the month. Offered
+ * on a click only — the person knows what of it is really for this month.
+ */
+function fromBalances(ctx: PlanContext): { currency: Currency; amount: number }[] {
+  const base = ctx.settings.baseCurrency
+  const by = new Map<Currency, number>()
+  for (const b of ctx.balances) by.set(b.currency, (by.get(b.currency) ?? 0) + b.amount)
+  for (const p of ctx.plans) {
+    // A payoff plan and a cushion of N months count in the base currency.
+    const months = p.kind === 'cushion' && !!p.cushionMonths && !(p.amount && p.amount > 0)
+    const c = p.kind === 'payoff' || months ? base : p.currency
+    if (p.saved > 0 && by.has(c)) by.set(c, (by.get(c) ?? 0) - p.saved)
+  }
+  return [...by]
+    .map(([currency, v]) => ({ currency, amount: Math.max(0, Math.floor(v)) }))
+    .filter((x) => x.amount > 0)
+}
+
+const joinAmounts = (rows: { currency: Currency; amount: number }[]): string =>
+  rows.map((h) => money(h.amount, h.currency)).join(' + ')
+
+function InHandEdit({ f, ctx }: { f: PlanForecast; ctx: PlanContext }): ReactElement {
+  const id = useId()
+  const save = useSetAssumptions()
+  const set = f.inHand
+  const fill = fromBalances(ctx)
+  const currencies = [
+    ...new Set<Currency>([f.base, ...set.map((h) => h.currency), ...fill.map((h) => h.currency)])
+  ]
+  const change = (currency: Currency, amount: number | null): void =>
+    save.mutate({
+      inHand: [
+        ...set.filter((h) => h.currency !== currency),
+        ...(amount ? [{ currency, amount }] : [])
+      ]
+    })
+  return (
+    <>
+      <span className="text-body font-medium">Гроші на витрати до кінця місяця</span>
+      <p className="text-caption leading-relaxed text-muted-foreground">
+        {`Скільки з уже отриманого піде на решту ${monthGen(ctx.month)}: неоплачені платежі, ліміти, платежі за боргами. Ці гроші покривають лише нестачу цього місяця й планам не дістаються. Відкладене на ціль сюди не вписуйте — воно в «Уже відкладено» плану, двічі ті самі гроші не рахуються. З ${monthGen(addMonths(ctx.month, 1))} поле очиститься.`}
+      </p>
+      {currencies.map((c) => (
+        <NumberField
+          key={c}
+          id={`${id}-${c}`}
+          label={c}
+          {...R.margin}
+          unit={CURRENCY_SIGN[c]}
+          value={set.find((h) => h.currency === c)?.amount ?? null}
+          onCommit={(n) => change(c, n)}
+        />
+      ))}
+      {!!fill.length && (
+        <div className="flex flex-col items-start gap-1">
+          <Button variant="outline" size="xs" onClick={() => save.mutate({ inHand: fill })}>
+            {`Узяти зі «Скільки є зараз»: ${joinAmounts(fill)}`}
+          </Button>
+          <span className="text-caption text-muted-foreground">
+            Залишки мінус «Уже відкладено» всіх планів. Лишіть тільки те, що справді піде на цей
+            місяць.
+          </span>
+        </div>
+      )}
+      {!fill.length && !!ctx.balances.length && (
+        <p className="text-caption text-muted-foreground">
+          Усе зі «Скільки є зараз» уже вписано в «Уже відкладено» планів.
+        </p>
+      )}
+    </>
+  )
+}
+
+/** «Гроші на витрати до кінця місяця» edited in place: the pencil of its line, or `trigger` (a link in a sentence). */
+export function InHandPopover({
+  f,
+  ctx,
+  trigger
+}: {
+  f: PlanForecast
+  ctx: PlanContext
+  trigger?: ReactElement
+}): ReactElement {
+  return (
+    <Edit label="Змінити гроші на витрати до кінця місяця" trigger={trigger}>
+      <InHandEdit f={f} ctx={ctx} />
+    </Edit>
   )
 }
 
@@ -282,15 +387,27 @@ export function HowCounted({
     (s) => !otherSet.some((o) => o.currency === s.currency && Math.abs(o.amount - s.suggested) < 1)
   )
   const balances = ctx.balances
+  const current = b.month === ctx.month
+  // The current month is short and nothing in hand was said: the plan's first month pays for it.
+  const thisMonth = f.months[0]
+  const handMissing =
+    !f.inHand.length && !!thisMonth && thisMonth.month === ctx.month && thisMonth.free < -0.5
+  const inHandEdit = <InHandPopover f={f} ctx={ctx} />
+  const payoffSaved = r.kind === 'payoff' && r.saved > 0
+  const anyForeign = r.debts.some((d) => d.currency !== base)
+  const marginAll =
+    b.margin > 0 &&
+    b.margin < settings.margin - 0.5 &&
+    b.free - b.covered - b.reserve <= b.margin + 0.5
   return (
     <section className="flex flex-col gap-2">
       <SectionLabel>Як пораховано: {monthLabel(b.month)}</SectionLabel>
-      {b.month === ctx.month && (
+      {current && (
         <p className="text-caption leading-relaxed text-muted-foreground">
           Поточний місяць: враховано лише те, що ще попереду — дохід, що не надійшов (решта прогнозу
           — за днями, що лишились), неоплачені регулярні платежі, невитрачена частина лімітів,
-          несплачені обов’язкові платежі. Гроші, які вже надійшли й лишилися, — вкажіть у плані в
-          полі «Уже відкладено».
+          несплачені обов’язкові платежі. Гроші, що вже надійшли й лишились: на решту місяця —
+          «Гроші на витрати до кінця місяця» нижче, відкладені на ціль — «Уже відкладено» в плані.
         </p>
       )}
       <ul className="flex flex-col">
@@ -417,22 +534,22 @@ export function HowCounted({
             </IconAction>
           }
         />
-        <Line
-          sign="−"
-          label="Запас"
-          value={b.margin}
-          base={base}
-          detail={
-            b.margin
-              ? 'Не обіцяється жодному плану.'
-              : 'Без запасу будь-яка непередбачена витрата зсуне план.'
-          }
-          edit={
-            <Edit label="Змінити запас">
-              <MarginEdit f={f} settings={settings} />
-            </Edit>
-          }
-        />
+        {current && (
+          <Line
+            sign="+"
+            label="Гроші на витрати до кінця місяця"
+            value={b.inHand}
+            base={base}
+            detail={
+              f.inHand.length
+                ? `Ви вказали ${joinAmounts(f.inHand)}. ${b.inHand > 0 ? `Враховано ${money(b.inHand, base)} — стільки бракувало цьому місяцю; решта планам не дістається.` : 'Цьому місяцю вистачає й без них — планам вони не дістаються.'}`
+                : handMissing
+                  ? 'Не вказано — тому місяць у мінусі, і нестачу покривають наступні місяці. Якщо гроші на решту місяця вже є, вкажіть їх.'
+                  : 'Не вказано. Знадобиться, якщо витрати до кінця місяця більші за те, що ще надійде, а гроші на них уже є.'
+            }
+            edit={inHandEdit}
+          />
+        )}
         {b.exchange < 0 && (
           <Line
             sign="−"
@@ -450,7 +567,9 @@ export function HowCounted({
           total
           detail={
             b.free < 0
-              ? 'Обов’язкові витрати більші за дохід: нестача переходить на наступні місяці й покривається раніше за будь-який план.'
+              ? current && handMissing
+                ? 'Те, що ще треба оплатити й витратити цього місяця, більше за те, що ще надійде. Якщо гроші на це вже є, вкажіть «Гроші на витрати до кінця місяця» вище; інакше нестачу покриють наступні місяці раніше за будь-який план.'
+                : 'Обов’язкові витрати більші за дохід: нестача переходить на наступні місяці й покривається раніше за будь-який план.'
               : undefined
           }
         />
@@ -460,7 +579,12 @@ export function HowCounted({
             label="Нестача попередніх місяців"
             value={b.covered}
             base={base}
-            detail="Те, чого бракувало раніше, покривається першим — план отримує лише решту."
+            detail={
+              handMissing
+                ? `Те, чого бракувало раніше, покривається першим — план отримує лише решту. Серед цього — нестача ${monthGen(ctx.month)}: витрати до кінця місяця більші за те, що ще надійде. Якщо гроші на них уже є, вкажіть «Гроші на витрати до кінця місяця».`
+                : 'Те, чого бракувало раніше, покривається першим — план отримує лише решту.'
+            }
+            edit={handMissing ? inHandEdit : undefined}
           />
         )}
         {b.reserve > 0 && (
@@ -472,10 +596,45 @@ export function HowCounted({
             detail="Попереду місяць, коли обов’язкових витрат більше за дохід: гроші на нього відкладаються заздалегідь."
           />
         )}
+        <Line
+          sign="−"
+          label="Запас"
+          value={b.margin}
+          base={base}
+          detail={
+            settings.margin
+              ? `Резерв на непередбачене: береться лише з того, що пішло б планам, тож нестачі не створює.${current ? ' У поточному місяці — частка за дні, що лишились.' : ''}${marginAll ? ' Узято все, що лишилось.' : ''}`
+              : 'Без запасу будь-яка непередбачена витрата зсуне план.'
+          }
+          edit={
+            <Edit label="Змінити запас">
+              <MarginEdit f={f} settings={settings} />
+            </Edit>
+          }
+        />
         {b.higher > 0 && (
           <Line sign="−" label="Планам вище за пріоритетом" value={b.higher} base={base} />
         )}
         <Line sign="=" label="Доступно цьому плану" value={b.available} base={base} total />
+        {payoffSaved && (
+          <Line
+            sign="+"
+            label="Уже відкладено на ці борги"
+            value={r.savedUsed}
+            base={base}
+            detail={
+              <>
+                {r.savedUsed > 0 &&
+                  `Іде в борги одразу, у перший місяць плану, за обраним порядком${anyForeign ? ' (борги у валюті — за курсом купівлі)' : ''}. Це не гроші місяця: іншим планам не дістаються.`}
+                {r.savedExcess > 0 && (
+                  <span className="block">
+                    {`Боргам плану не потрібні ${money(r.savedExcess, base)} з відкладеного ${money(r.saved, base)}: вони нікуди не йдуть. Зменште «Уже відкладено» або впишіть їх в інший план.`}
+                  </span>
+                )}
+              </>
+            }
+          />
+        )}
       </ul>
       {!!balances.length && (
         <p className="text-caption leading-relaxed text-muted-foreground wrap-anywhere">
@@ -483,8 +642,8 @@ export function HowCounted({
           {joinMoney(
             balances.map((x) => ({ title: x.name, amount: x.amount, currency: x.currency }))
           )}
-          . Залишки до плану самі не додаються — скільки з них уже на цю ціль, вкажіть у полі «Уже
-          відкладено».
+          . Залишки до плану самі не додаються: скільки з них на цю ціль — вкажіть в «Уже
+          відкладено», на решту цього місяця — у «Гроші на витрати до кінця місяця».
         </p>
       )}
       {!!f.rates.length && <Rates f={f} settings={settings} r={r} />}
