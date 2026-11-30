@@ -34,7 +34,13 @@
  */
 import type { Currency } from './crm'
 import { CENT, r2 } from './debts'
-import { monthlyRate, paymentsLeftAt, requiredPayment, type DebtTerms } from './debt-estimates'
+import {
+  monthlyRate,
+  paymentsLeftAt,
+  requiredPayment,
+  scheduleStart,
+  type DebtTerms
+} from './debt-estimates'
 import {
   dueInMonth,
   regularIncomeExpected,
@@ -431,7 +437,8 @@ function termsOnly(d: PlanDebt): DebtTerms {
     paymentsLeft: d.paymentsLeft,
     monthlyFee: d.monthlyFee,
     feeStopsEarly: d.feeStopsEarly,
-    startAt: d.startAt
+    startAt: d.startAt,
+    startPaid: d.startPaid
   }
 }
 
@@ -628,8 +635,11 @@ export interface PlanResult {
   saved: number
   /** The currency «Уже відкладено» is kept in. */
   savedCurrency: Currency
-  /** What the «Уже відкладено» field holds now, in `savedCurrency` (the same as `saved`, before converting). */
-  savedField: number
+  /**
+   * What the «Уже відкладено» field holds now, in `savedCurrency` (the same as `saved`, before converting). null — a rate
+   * it needs is missing, so what is left of it is unknown (the stored figure is not it: payments may come off it).
+   */
+  savedField: number | null
   /** Payoff: repayments of its debts recorded after «Уже відкладено» was stated, taken from it (base). */
   savedSpent: number
   /**
@@ -689,6 +699,8 @@ export interface PlanForecast {
   other: { set: { currency: Currency; amount: number }[]; suggestions: OtherSuggestion[] }
   /** «Гроші на витрати до кінця місяця» that count now (set this month); [] — none or set in an earlier month. */
   inHand: { currency: Currency; amount: number }[]
+  /** Of `inHand`, what is left after the contributions recorded since it was set (what the month counts). */
+  inHandLeft: { currency: Currency; amount: number }[]
   months: ForecastMonth[]
   plans: PlanResult[]
   /** The first month whose free money is below 0. */
@@ -761,6 +773,45 @@ interface SavedMoney {
   spentThisMonth: number
   /** The field «Уже відкладено» now, in its own currency. */
   field: number
+}
+
+/**
+ * A plan's put-aside money now, with only the rates it needs: the «Уже відкладено» field (`field`, in `currency`), its
+ * value in the target's currency (`now`; payoff: base) and in the base one (`base`), and a payoff plan's payments taken
+ * from it (`spent`, base). `extra` — repayments to count as recorded after it. null — a rate it needs is missing. Main
+ * restates «Уже відкладено» with it before anything could make spent money count again.
+ */
+export function planPot(
+  ctx: PlanContext,
+  p: Plan,
+  extra: PlanRepayment[] = []
+): { field: number; currency: Currency; now: number; base: number; spent: number } | null {
+  const c = extra.length ? { ...ctx, repayments: [...(ctx.repayments ?? []), ...extra] } : ctx
+  const base = c.settings.baseCurrency
+  const target = planCurrency(p, base)
+  const own = p.savedCurrency ?? target
+  const buying = new Set<Currency>([target])
+  for (const r of laterRepayments(c, p))
+    if (!(r.spentCurrency === base && r.spent)) buying.add(r.currency)
+  buying.delete(base)
+  const used = new Set<Currency>([
+    own,
+    target,
+    ...buying,
+    ...laterContributions(c, p).map((x) => x.currency)
+  ])
+  used.delete(base)
+  const rates = resolveRates(c, [...used], buying)
+  if (rates.some(rateMissing)) return null
+  const prep = prepare(c, rates)
+  const m = savedMoney(prep, p)
+  return {
+    field: m.field,
+    currency: own,
+    now: m.now,
+    base: r2(target === base ? m.now : m.now * prep.sell(target)),
+    spent: m.spent
+  }
 }
 
 /** Selling `from`, then buying `to` with the base money: never more of `to` than the money is worth. */
@@ -994,8 +1045,44 @@ function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
     })),
     day: today.getDate(),
     rest: (days - today.getDate() + 1) / days,
-    inHand: inHandOf(ctx.settings, ctx.month)
+    inHand: handLeft(ctx, (c) => rate(c, 'sell'), (c) => rate(c, 'buy'))
   }
+}
+
+/**
+ * «Гроші на витрати до кінця місяця» less what was put aside for plans this month after they were stated (no time —
+ * from an older build — every contribution of the month): put aside, that money is no longer for the rest of the month.
+ * A contribution in another currency takes its own currency first, then the base one (valued at the buying rate) and the
+ * rest (at the selling one): more is taken off, never less.
+ */
+function handLeft(
+  ctx: PlanContext,
+  sell: (c: Currency) => number,
+  buy: (c: Currency) => number
+): { currency: Currency; amount: number }[] {
+  const base = ctx.settings.baseCurrency
+  const hand = new Map(inHandOf(ctx.settings, ctx.month).map((h) => [h.currency, h.amount]))
+  if (!hand.size) return []
+  const since = ctx.settings.inHandAt ?? null
+  for (const c of ctx.contributions ?? []) {
+    if (monthOf(c.at) !== ctx.month || (since !== null && c.createdAt <= since)) continue
+    let left = c.amount
+    const own = Math.min(hand.get(c.currency) ?? 0, left)
+    if (own > 0) hand.set(c.currency, r2((hand.get(c.currency) ?? 0) - own))
+    left -= own
+    let value = c.currency === base ? left : left * buy(c.currency)
+    for (const cur of [base, ...[...hand.keys()].filter((x) => x !== base)]) {
+      if (value <= CENT) break
+      const have = hand.get(cur) ?? 0
+      if (have <= CENT) continue
+      const units = Math.min(have, cur === base ? value : value / sell(cur))
+      hand.set(cur, r2(have - units))
+      value -= cur === base ? units : units * sell(cur)
+    }
+  }
+  return [...hand]
+    .filter(([, amount]) => amount > CENT)
+    .map(([currency, amount]) => ({ currency, amount }))
 }
 
 /**
@@ -1396,7 +1483,7 @@ function eventsUntil(ctx: PlanContext): number {
     if (d.kind === 'card' && d.graceUntil !== null)
       last = Math.max(last, monthDiff(ctx.month, monthOf(d.graceUntil)) + 1)
     if (d.kind === 'installment' && d.paymentsLeft !== null)
-      last = Math.max(last, monthDiff(ctx.month, monthOf(d.startAt)) + d.paymentsLeft + 1)
+      last = Math.max(last, monthDiff(ctx.month, monthOf(scheduleStart(d))) + d.paymentsLeft + 1)
   }
   for (const s of ctx.regularPayments) at(s.startedAt)
   return last
@@ -1502,6 +1589,9 @@ function usedCurrencies(
   for (const r of ctx.regularIncomes) if (r.active) used.add(r.currency)
   // Foreign money in hand may be sold for this month's needs: it needs the selling rate.
   for (const h of inHandOf(ctx.settings, ctx.month)) used.add(h.currency)
+  // What was put aside this month comes off that money: its currency may have to be valued.
+  if (inHandOf(ctx.settings, ctx.month).length)
+    for (const c of ctx.contributions ?? []) if (monthOf(c.at) === ctx.month) used.add(c.currency)
   used.delete(ctx.settings.baseCurrency)
   buying.delete(ctx.settings.baseCurrency)
   return { used: [...used], buying }
@@ -1594,7 +1684,8 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
       set: ctx.settings.otherSpending.filter((o) => o.amount > 0),
       suggestions: otherSuggestions(ctx)
     },
-    inHand: prep.inHand,
+    inHand: inHandOf(ctx.settings, ctx.month),
+    inHandLeft: prep.inHand,
     months: [],
     plans: [],
     deficit: null,
@@ -1610,29 +1701,24 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
   }
   const blank = (p: Plan, status: PlanStatus, problem: string | null): PlanResult => {
     const start = p.startMonth > ctx.month ? p.startMonth : ctx.month
-    const own = p.savedCurrency ?? planCurrency(p, prep.base)
-    // Nothing is converted without the rates: the saved amount only where it needs no conversion.
-    const same =
-      p.kind !== 'payoff' &&
-      own === p.currency &&
-      !laterContributions(ctx, p).some((c) => c.currency !== own)
-    const saved = same
-      ? r2(p.saved + laterContributions(ctx, p).reduce((a, c) => a + c.amount, 0))
-      : 0
+    // What is put aside is counted whenever its own rates are there (the plan itself may still lack a rate or terms);
+    // otherwise it is unknown — never the raw stored figure (a payoff plan's payments would not be taken from it).
+    const pot = planPot(ctx, p)
+    const saved = pot?.now ?? 0
     return {
       id: p.id,
       kind: p.kind,
       status,
       problem,
-      currency: p.currency,
+      currency: planCurrency(p, prep.base),
       start,
       deadline: p.deadline,
       months: Math.max(0, monthDiff(start, p.deadline) + 1),
       target: p.amount ?? 0,
       saved,
-      savedCurrency: own,
-      savedField: same ? saved : p.saved,
-      savedSpent: 0,
+      savedCurrency: p.savedCurrency ?? planCurrency(p, prep.base),
+      savedField: pot?.field ?? null,
+      savedSpent: pot?.spent ?? 0,
       month: null,
       nextMonthly: null,
       savedUsed: 0,

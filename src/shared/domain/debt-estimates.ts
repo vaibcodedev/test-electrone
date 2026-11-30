@@ -26,6 +26,8 @@ export interface DebtTerms {
   monthlyFee: number | null
   feeStopsEarly: boolean
   startAt: number
+  /** The payment of the month of `startAt` was made before it (inside the balance): the schedule starts a month later. */
+  startPaid?: boolean
 }
 
 /** Months of simulation before a payment counts as one that never closes the debt. */
@@ -59,17 +61,26 @@ export function paymentDate(payDay: number | null, from: number, i: number): num
   return onDay(y, m + shift + i, day)
 }
 
-/** Installment payments still ahead at `at`: the ones scheduled after `startAt` and before `at` are gone. */
+/**
+ * The day an installment's schedule is counted from: the day after `startAt` (a payment on the start day itself is
+ * already in the entered balance) — or, when the start month's payment was made before `startAt` (`startPaid`), the
+ * first day of the next month: that month's later payment day is no payment still ahead.
+ */
+export function scheduleStart(t: Pick<DebtTerms, 'startAt' | 'startPaid'>): number {
+  const s = new Date(t.startAt)
+  const next = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1).getTime()
+  return t.startPaid ? Math.max(next, new Date(s.getFullYear(), s.getMonth() + 1, 1).getTime()) : next
+}
+
+/** Installment payments still ahead at `at`: the ones scheduled from `scheduleStart` and before `at` are gone. */
 export function paymentsLeftAt(
-  t: Pick<DebtTerms, 'paymentsLeft' | 'payDay' | 'startAt'>,
+  t: Pick<DebtTerms, 'paymentsLeft' | 'payDay' | 'startAt' | 'startPaid'>,
   at: number
 ): number | null {
   if (t.paymentsLeft === null) return null
   let passed = 0
   const today = new Date(new Date(at).setHours(0, 0, 0, 0)).getTime()
-  // Counted from the day after the start: a payment on the start day itself is already in the entered balance.
-  const s = new Date(t.startAt)
-  const start = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1).getTime()
+  const start = scheduleStart(t)
   while (passed < t.paymentsLeft && paymentDate(t.payDay, start, passed) < today) passed++
   return t.paymentsLeft - passed
 }
@@ -228,6 +239,7 @@ export function termsOf(d: Omit<DebtTerms, 'balance'> & { balance: number }): De
     paymentsLeft: has('paymentsLeft') ? d.paymentsLeft : null,
     monthlyFee: has('monthlyFee') ? d.monthlyFee : null,
     feeStopsEarly: d.feeStopsEarly,
-    startAt: d.startAt
+    startAt: d.startAt,
+    startPaid: d.startPaid ?? false
   }
 }

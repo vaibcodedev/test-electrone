@@ -36,7 +36,12 @@ import {
   type DebtSummary,
   type RatePeriod
 } from '@shared/domain/debts'
-import { paymentDate, requiredPayment, termsOf } from '@shared/domain/debt-estimates'
+import {
+  paymentDate,
+  requiredPayment,
+  scheduleStart,
+  termsOf
+} from '@shared/domain/debt-estimates'
 import {
   addMonths,
   type PlanContext,
@@ -79,11 +84,25 @@ function toEntry(r: EntryRow): DebtEntry {
   }
 }
 
+/** What other parts of Фінанси do when a debt's history changes for good (finance plans keep spent money taken). */
+export interface DebtHooks {
+  /** Before a debt is purged with its history. */
+  beforePurge?(debtId: string): void
+  /** After a history entry was changed (inside the same transaction). */
+  entryEdited?(
+    before: { kind: string; amount: number; createdAt: number },
+    after: { kind: string; amount: number; at: number; debtId: string; currency: Currency }
+  ): void
+}
+
 export class Debts {
   readonly descriptor: EntityDescriptor
   private readonly repo: SoftRepository<DebtRow, DebtRow>
 
-  constructor(private readonly m: ModuleContext) {
+  constructor(
+    private readonly m: ModuleContext,
+    private readonly hooks: DebtHooks = {}
+  ) {
     this.descriptor = {
       type: 'debt',
       table: debts,
@@ -95,6 +114,7 @@ export class Debts {
         subtitle: `${DIRECTION_LABEL[r.direction as DebtDirection]} · ${KIND_LABEL[r.kind as DebtKind]}`
       }),
       onPurge: (r) => {
+        this.hooks.beforePurge?.(r.id)
         this.db.delete(debtEntries).where(eq(debtEntries.debtId, r.id)).run()
       },
       // The history as a table in the Markdown export (JSON export has the rows themselves).
@@ -357,7 +377,7 @@ export class Debts {
       const startMonth = monthKey(d.startAt)
       const lastPay =
         d.kind === 'installment' && d.paymentsLeft !== null
-          ? paymentDate(payDay, addDays(dayStart(d.startAt), 1), d.paymentsLeft - 1)
+          ? paymentDate(payDay, scheduleStart(d), d.paymentsLeft - 1)
           : dueAt
       const paidMonths = new Set(
         (entries.get(d.id) ?? [])
@@ -625,6 +645,7 @@ export class Debts {
               .returning()
               .get()
             this.checkEntry(row, explicit)
+            this.hooks.entryEdited?.(cur, { ...row, currency: debt.currency as Currency })
             return toEntry(row)
           },
           id

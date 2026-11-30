@@ -181,7 +181,9 @@ export const planSettingsSchema = z.object({
     .array(z.object({ currency: z.enum(CURRENCIES), amount: money }))
     .max(CURRENCIES.length)
     .default([]),
-  inHandMonth: monthSchema.nullable().default(null)
+  inHandMonth: monthSchema.nullable().default(null),
+  /** When `inHand` was set (main stamps it): contributions recorded after it come off that money. null — all of them. */
+  inHandAt: z.number().nullable().default(null)
 })
 export const planSettingsPatchSchema = patchOf(planSettingsSchema)
 export type PlanSettings = z.output<typeof planSettingsSchema>

@@ -247,9 +247,11 @@ function fromBalances(
   const by = new Map<Currency, number>()
   for (const b of ctx.balances) by.set(b.currency, (by.get(b.currency) ?? 0) + b.amount)
   // What each plan has put aside now (its «Уже відкладено» with the contributions), in its own currency.
+  // Unknown without a rate: the stored figure then (more is left out, never less).
   for (const r of f.plans) {
-    if (r.savedField > 0 && by.has(r.savedCurrency))
-      by.set(r.savedCurrency, (by.get(r.savedCurrency) ?? 0) - r.savedField)
+    const put = r.savedField ?? ctx.plans.find((p) => p.id === r.id)?.saved ?? 0
+    if (put > 0 && by.has(r.savedCurrency))
+      by.set(r.savedCurrency, (by.get(r.savedCurrency) ?? 0) - put)
   }
   return [...by]
     .map(([currency, v]) => ({ currency, amount: Math.max(0, Math.floor(v)) }))
@@ -544,7 +546,7 @@ export function HowCounted({
             base={base}
             detail={
               f.inHand.length
-                ? `Ви вказали ${joinAmounts(f.inHand)}. ${b.inHand > 0 ? `Враховано ${money(b.inHand, base)} — стільки бракувало цьому місяцю; решта планам не дістається.` : 'Цьому місяцю вистачає й без них — планам вони не дістаються.'}`
+                ? `Ви вказали ${joinAmounts(f.inHand)}.${joinAmounts(f.inHandLeft) !== joinAmounts(f.inHand) ? ` Після цього відкладено на плани — лишилось ${joinAmounts(f.inHandLeft) || 'нічого'}.` : ''} ${b.inHand > 0 ? `Враховано ${money(b.inHand, base)} — стільки бракувало цьому місяцю; решта планам не дістається.` : 'Цьому місяцю вистачає й без них — планам вони не дістаються.'}`
                 : handMissing
                   ? 'Не вказано — тому місяць у мінусі, і нестачу покривають наступні місяці. Якщо гроші на решту місяця вже є, вкажіть їх.'
                   : 'Не вказано. Знадобиться, якщо витрати до кінця місяця більші за те, що ще надійде, а гроші на них уже є.'

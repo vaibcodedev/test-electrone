@@ -67,7 +67,11 @@ export class FinanceModule {
     private readonly freelance: FreelanceModule
   ) {
     this.otherIncome = new OtherIncome(m)
-    this.debts = new Debts(m)
+    // The plans keep money already paid from «Уже відкладено» taken when a debt's history changes for good.
+    this.debts = new Debts(m, {
+      beforePurge: (id) => this.plans.beforeDebtPurge(id),
+      entryEdited: (before, after) => this.plans.repaymentEdited(before, after)
+    })
     this.living = new Living(m, (from, to) => this.expensesIn(from, to))
     this.plans = new Plans(m, {
       contractIncome: (from, to) => this.income(from, to),

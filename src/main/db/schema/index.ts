@@ -847,6 +847,8 @@ export const planSettings = sqliteTable('plan_settings', {
     .notNull()
     .default([]),
   inHandMonth: text(),
+  /** When `inHand` was set: contributions recorded after it come off that money. */
+  inHandAt: integer(),
   updatedAt: integer().notNull()
 })
 

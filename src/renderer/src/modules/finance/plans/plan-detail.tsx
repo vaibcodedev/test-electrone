@@ -452,9 +452,10 @@ function Fields({
 }): ReactElement | null {
   const readOnly = useReadOnly()
   const update = useApiMutation('plans', 'update')
+  // Unknown without a rate: the stored figure is not what is left (payments may come off it), so it isn't offered.
   const record = {
     ...Object.fromEntries(FIELDS.map((k) => [k, p[k]])),
-    saved: r.savedField,
+    saved: r.savedField ?? p.saved,
     savedCurrency: r.savedCurrency
   } as PlanFieldsValue
   const key = JSON.stringify(record)
@@ -471,6 +472,11 @@ function Fields({
       <PlanFields
         value={s.draft}
         base={base}
+        savedUnknown={
+          r.savedField === null
+            ? 'Скільки лишилось, видно, коли є курси (вище): без них поле не змінюється'
+            : undefined
+        }
         onChange={(patch) => {
           const next = { ...s.draft, ...patch }
           setS({ ...s, draft: next })
@@ -481,6 +487,8 @@ function Fields({
               (k) => [k, next[k]]
             )
           ) as PlanPatch
+          // The currency of «Уже відкладено» goes with the amount shown, never alone.
+          if (changed.savedCurrency !== undefined) changed.saved = next.saved ?? 0
           if (Object.keys(changed).length) update.mutate({ id: p.id, patch: changed })
         }}
       />

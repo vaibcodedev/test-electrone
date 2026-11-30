@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { forecastPlans, planOptions } from '@shared/domain/plan-engine'
+import { paymentsLeftAt, requiredPayment } from '@shared/domain/debt-estimates'
 import {
   DEFAULT_PLAN_SETTINGS,
   type Plan,
@@ -444,6 +445,107 @@ describe('a debt with a due date: this month’s part is counted from the month�
     expect(
       forecastPlans(ctx({ debts: [ctx().debts[0], fresh] })).months[0].debtPayments.find((x) => x.id === 'f')!.required
     ).toBe(1000)
+  })
+})
+
+describe('review: an installment entered after paying early (startPaid)', () => {
+  it('the start month’s later payment day is no payment left: 3 left, 1 000 each, one more commission', () => {
+    const t = {
+      kind: 'installment' as const,
+      balance: 3000,
+      rate: null,
+      ratePeriod: 'year' as const,
+      minPayment: null,
+      minPercent: null,
+      payDay: 20,
+      graceUntil: null,
+      paymentsLeft: 3,
+      monthlyFee: null,
+      feeStopsEarly: false,
+      startAt: day(2026, 11, 10)
+    }
+    const at = day(2026, 11, 25)
+    expect(paymentsLeftAt(t, at)).toBe(2)
+    expect(paymentsLeftAt({ ...t, startPaid: true }, at)).toBe(3)
+    expect(requiredPayment({ ...t, startPaid: true }, at)).toBe(1000)
+  })
+})
+
+describe('review: what is put aside is unknown without its rate (never the raw figure)', () => {
+  const pay = plan({ id: 'pay', kind: 'payoff', saved: 30000, debtIds: ['card'], deadline: '2027-06' })
+  const paidAll = [repayment({ debtId: 'card', amount: 30000, createdAt: STATED + 1 })]
+
+  it('the plan needs a rate elsewhere: the pot is still counted — 30 000 paid, nothing left', () => {
+    const r = forecastPlans(
+      ctx({
+        debts: [debt({ id: 'card', balance: 20000 }), debt({ id: 'usd', currency: 'USD', balance: 100 })],
+        plans: [pay],
+        repayments: paidAll
+      })
+    ).plans[0]
+    expect(r.status).toBe('needs-rate')
+    expect(r.savedField).toBe(0)
+    expect(r.savedSpent).toBe(30000)
+  })
+
+  it('the pot itself needs the missing rate: unknown (null), not 30 000', () => {
+    const r = forecastPlans(
+      ctx({
+        debts: [debt({ id: 'card', balance: 20000 })],
+        plans: [{ ...pay, debtIds: ['card', 'usd'] }],
+        repayments: [repayment({ debtId: 'usd', currency: 'USD', amount: 100, createdAt: STATED + 1 })]
+      })
+    ).plans[0]
+    expect(r.status).toBe('needs-rate')
+    expect(r.savedField).toBeNull()
+  })
+
+  it('an installment without terms blocks the plans, but the pot is known', () => {
+    const r = forecastPlans(
+      ctx({
+        debts: [debt({ id: 'card', balance: 20000 }), debt({ id: 'i', kind: 'installment', balance: 900 })],
+        plans: [pay],
+        repayments: paidAll
+      })
+    ).plans[0]
+    expect(r.status).toBe('needs-terms')
+    expect(r.savedField).toBe(0)
+  })
+})
+
+describe('review: «Гроші на витрати до кінця місяця» less what is put aside after them', () => {
+  const settings = { inHand: [{ currency: 'UAH' as const, amount: 20000 }], inHandMonth: '2026-12', inHandAt: NOW - 1000 }
+
+  it('a contribution recorded after them comes off; one recorded before does not', () => {
+    const after = forecastPlans(
+      ctx({ settings, plans: [plan({ id: 'p', amount: 45000 })], contributions: [contribution({ planId: 'p', amount: 5000 })] })
+    )
+    expect(after.inHand).toEqual([{ currency: 'UAH', amount: 20000 }])
+    expect(after.inHandLeft).toEqual([{ currency: 'UAH', amount: 15000 }])
+    const before = forecastPlans(
+      ctx({
+        settings,
+        plans: [plan({ id: 'p', amount: 45000 })],
+        contributions: [contribution({ planId: 'p', amount: 5000, createdAt: NOW - 2000 })]
+      })
+    )
+    expect(before.inHandLeft).toEqual([{ currency: 'UAH', amount: 20000 }])
+  })
+
+  it('a short month is covered only by what is left of them', () => {
+    // 60 000 in, 37 000 + 5 000 + 30 000 out: 12 000 short, 20 000 in hand, 15 000 put aside since → 5 000 left.
+    const f = forecastPlans(
+      ctx({
+        settings,
+        regularPayments: [
+          { id: 'rent', title: 'Оренда', amount: 30000, currency: 'UAH', period: 'monthly', essential: true, startedAt: null }
+        ],
+        plans: [plan({ id: 'p', amount: 45000 })],
+        contributions: [contribution({ planId: 'p', amount: 15000 })]
+      })
+    )
+    expect(f.months[0].inHand).toBe(5000)
+    expect(f.months[0].owed).toBe(7000)
   })
 })
 

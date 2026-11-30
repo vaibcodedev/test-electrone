@@ -73,9 +73,12 @@ export function PlanFields({
   onChange,
   live,
   report,
-  base = 'UAH'
+  base = 'UAH',
+  savedUnknown
 }: {
   value: PlanFieldsValue
+  /** Why «Уже відкладено» can't be shown now (a rate is missing): the field is locked with this reason. */
+  savedUnknown?: string
   /** The currency plans count in: a cushion of N months is in it. */
   base?: Currency
   onChange: (patch: Partial<PlanFieldsValue>) => void
@@ -211,20 +214,27 @@ export function PlanFields({
           {...R.saved}
           unit={CURRENCY_SIGN[savedCurrency]}
           value={v.saved}
+          disabled={savedUnknown !== undefined}
           hint={
-            savedCurrency !== planCurrency(v, base)
+            savedUnknown ??
+            (savedCurrency !== planCurrency(v, base)
               ? `${SAVED_HINT[v.kind]}. У ${savedCurrency}: план рахує їх за курсом`
-              : SAVED_HINT[v.kind]
+              : SAVED_HINT[v.kind])
           }
           onCommit={(saved) => change({ saved: saved ?? 0 })}
           onValidityChange={report?.('saved')}
         />
         <Field label="Валюта" htmlFor={`${id}-saved-currency`}>
-          <CurrencySelect
-            id={`${id}-saved-currency`}
-            value={savedCurrency}
-            onChange={(c) => change({ savedCurrency: c })}
-          />
+          {savedUnknown !== undefined ? (
+            <span className="text-body">{savedCurrency}</span>
+          ) : (
+            <CurrencySelect
+              id={`${id}-saved-currency`}
+              value={savedCurrency}
+              // The amount shown goes with it: a currency alone would read the stored figure in another currency.
+              onChange={(c) => change({ savedCurrency: c, saved: v.saved })}
+            />
+          )}
         </Field>
       </div>
     </div>

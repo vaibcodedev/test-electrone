@@ -433,6 +433,144 @@ describe('plans: fact against plan (stage 4)', () => {
     expect(Object.values(ICS_SOURCE_ITEMS).flat()).not.toContain('finance')
   })
 
+  describe('review: money paid from «Уже відкладено» never comes back', () => {
+    /** A payoff plan with 30 000 put aside for a 50 000 debt, then 30 000 paid into it. */
+    async function paid(): Promise<{ planId: string; debtId: string; entryId: string }> {
+      const debts = fin.debts.api()
+      const card = await debts.create({ title: 'Картка', startBalance: 50000, startAt: ago(1) })
+      const p = await fin.plans
+        .api()
+        .create(plan({ title: 'Борги', kind: 'payoff', amount: null, saved: 30000 }))
+      await pause()
+      const e = await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 30000 })
+      expect(forecastPlans(await fin.plans.api().context()).plans[0].saved).toBe(0)
+      return { planId: p.id, debtId: card.id, entryId: e.id }
+    }
+    const savedNow = async (): Promise<number> =>
+      forecastPlans(await fin.plans.api().context()).plans[0].saved
+
+    it('1: switching the payoff plan to saving keeps it spent', async () => {
+      const { planId } = await paid()
+      const p = await fin.plans.api().update({ id: planId, patch: { kind: 'save', amount: 50000 } })
+      expect(p.saved).toBe(0)
+      expect(await savedNow()).toBe(0)
+    })
+
+    it('2: taking the paid debt out of the plan («Усі» → «Вибрані») keeps it spent', async () => {
+      const { planId } = await paid()
+      const other = await fin.debts
+        .api()
+        .create({ title: 'Друг', startBalance: 10000, startAt: ago(1) })
+      await fin.plans.api().update({ id: planId, patch: { debtIds: [other.id] } })
+      expect(await savedNow()).toBe(0)
+    })
+
+    it('3: purging the paid debt from the trash keeps it spent', async () => {
+      const { debtId } = await paid()
+      await fin.debts.api().remove(debtId)
+      v.trash.purge({ type: 'debt', id: debtId })
+      expect((await fin.plans.api().context()).repayments).toEqual([])
+      expect(await savedNow()).toBe(0)
+    })
+
+    it('«Скасувати» back to the payoff state stays consistent; back to saving keeps it spent', async () => {
+      const { planId } = await paid()
+      const snap = v.revisions.snapshot({ type: 'finplan', id: planId })
+      await fin.plans.api().update({ id: planId, patch: { kind: 'save', amount: 50000 } })
+      v.revisions.revert({ type: 'finplan', id: planId }, snap)
+      expect((await fin.plans.api().get(planId))!.kind).toBe('payoff')
+      expect(await savedNow()).toBe(0)
+      // A snapshot of saving with 30 000, taken before the payments: back to it, the money stays spent.
+      const debts = fin.debts.api()
+      const card2 = await debts.create({ title: 'Ще картка', startBalance: 50000, startAt: ago(1) })
+      const s = await fin.plans.api().create(plan({ title: 'Ціль', amount: 50000, saved: 30000 }))
+      const before = v.revisions.snapshot({ type: 'finplan', id: s.id })
+      await fin.plans.api().update({ id: s.id, patch: { kind: 'payoff', debtIds: [card2.id] } })
+      await pause()
+      await debts.addEntry({ debtId: card2.id, kind: 'repay', at: noon(), amount: 30000 })
+      v.revisions.revert({ type: 'finplan', id: s.id }, before)
+      const r = forecastPlans(await fin.plans.api().context()).plans.find((x) => x.id === s.id)!
+      expect(r.kind).toBe('save')
+      expect(r.saved).toBe(0)
+    })
+
+    it('6: an old payment made bigger after the statement: the increase comes off', async () => {
+      const debts = fin.debts.api()
+      const card = await debts.create({ title: 'Картка', startBalance: 50000, startAt: ago(1) })
+      const e = await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 10000 })
+      await pause()
+      await fin.plans
+        .api()
+        .create(plan({ title: 'Борги', kind: 'payoff', amount: null, saved: 30000 }))
+      expect(await savedNow()).toBe(30000)
+      await pause()
+      await debts.updateEntry({ id: e.id, patch: { amount: 15000 } })
+      expect(await savedNow()).toBe(25000)
+      // Made smaller again: a correction, nothing comes back.
+      await debts.updateEntry({ id: e.id, patch: { amount: 12000 } })
+      expect(await savedNow()).toBe(25000)
+    })
+  })
+
+  it('4: a contribution inside «Уже відкладено» is changed through the field, not on its own', async () => {
+    const api = fin.plans.api()
+    const p = await api.create(plan({ startMonth: thisMonth, saved: 5000 }))
+    await pause()
+    const c = await api.contribute({ planId: p.id, amount: 3000, at: noon() })
+    await pause()
+    await api.update({ id: p.id, patch: { saved: 9000 } })
+    await expect(api.removeContribution(c.id)).rejects.toThrow('уже входить')
+    await expect(
+      api.updateContribution({ id: c.id, patch: { amount: 100 } })
+    ).rejects.toThrow('уже входить')
+    expect(forecastPlans(await api.context()).plans[0].saved).toBe(9000)
+  })
+
+  it('5: an installment entered after paying, its payment day still ahead: the paid one is no payment left', async () => {
+    const debts = fin.debts.api()
+    // Entered on the 1st with 3 payments left after this month's one (on the 28th), paid early.
+    const [sy, sm] = thisMonth.split('-').map(Number)
+    const inst = await debts.create({
+      title: 'Ноутбук',
+      kind: 'installment',
+      startBalance: 3000,
+      startAt: new Date(sy, sm - 1, 1, 12).getTime(),
+      paymentsLeft: 3,
+      payDay: 28,
+      startPaid: true
+    })
+    expect(inst.required).toBe(1000)
+    const [y, m] = thisMonth.split('-').map(Number)
+    const items = fin
+      .calendarFeed(new Date(y, m - 1, 1).getTime(), new Date(y, m + 4, 0).getTime())
+      .filter((i) => i.key.startsWith(`debt-pay:${inst.id}`))
+    // This month (paid, inside the balance) and three more.
+    expect(items.map((i) => i.done)).toEqual([true, false, false, false])
+  })
+
+  it('9: the currency of «Уже відкладено» never changes alone', async () => {
+    const api = fin.plans.api()
+    await api.setAssumptions({ rates: [{ currency: 'USD', sell: 41, buy: 41.6 }] })
+    const p = await api.create(plan({ saved: 8000 }))
+    await expect(api.update({ id: p.id, patch: { savedCurrency: 'USD' } })).rejects.toThrow(
+      'разом із сумою'
+    )
+    const usd = await api.update({ id: p.id, patch: { savedCurrency: 'USD', saved: 8000 } })
+    expect(usd).toMatchObject({ saved: 8000, savedCurrency: 'USD' })
+  })
+
+  it('8: «Гроші на витрати до кінця місяця» lose what is put aside after them', async () => {
+    const api = fin.plans.api()
+    const p = await api.create(plan({ startMonth: thisMonth }))
+    await api.setAssumptions({ inHand: [{ currency: 'UAH', amount: 20000 }] })
+    expect((await api.assumptions()).inHandAt).toBeTypeOf('number')
+    await pause()
+    await api.contribute({ planId: p.id, amount: 5000, at: noon() })
+    const f = forecastPlans(await api.context())
+    expect(f.inHand).toEqual([{ currency: 'UAH', amount: 20000 }])
+    expect(f.inHandLeft).toEqual([{ currency: 'UAH', amount: 15000 }])
+  })
+
   it('the morning reminder counts, never names: a payment due today', async () => {
     await fin.debts.api().create({
       title: 'Таємний борг',

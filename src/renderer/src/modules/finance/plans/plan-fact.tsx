@@ -105,7 +105,7 @@ function ContributionDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={contribution ? 'Внесок — змінити' : 'Відкласти'}
-      description="Скільки відклали на цю ціль. Це не витрата: гроші лишаються вашими, залишки «Скільки є зараз» не змінюються — план лише рахує їх своїми."
+      description="Скільки відклали на цю ціль. Це не витрата: залишки «Скільки є зараз» не змінюються — план лише рахує ці гроші своїми. З «Грошей на витрати до кінця місяця», вказаних раніше, внесок віднімається: це вже не гроші на решту місяця."
       submitLabel={contribution ? 'Зберегти' : 'Відкласти'}
       invalid={amount === null || !(amount > 0) || future || fields.invalid}
       invalidReason={future ? 'Дата — не пізніше сьогодні' : undefined}
@@ -210,7 +210,7 @@ function FactLine({
       }
   const details = [
     row.detail,
-    row.inSaved ? 'уже входить в «Уже відкладено»' : null
+    row.inSaved ? 'уже входить в «Уже відкладено» — змінюйте саме поле' : null
   ].filter(Boolean)
   const line = (
     <li className="flex items-start gap-3 rounded-2xl px-3 py-2 hover:bg-(--tile-hover)">
@@ -461,7 +461,10 @@ export function PlanFact({
                       key={row.id}
                       row={row}
                       onEdit={
-                        row.contribution
+                        // Inside «Уже відкладено»: it is the figure that changes, not the contribution.
+                        row.inSaved
+                          ? undefined
+                          : row.contribution
                           ? () => contributionDialog.openWith({ contribution: row.contribution! })
                           : row.repayment && !row.repayment.trashed
                             ? () =>
@@ -472,7 +475,9 @@ export function PlanFact({
                             : undefined
                       }
                       onRemove={
-                        row.contribution
+                        row.inSaved
+                          ? undefined
+                          : row.contribution
                           ? () => removeContribution.mutate(row.id)
                           : row.repayment && !row.repayment.trashed
                             ? () => removeEntry.mutate(row.id)
