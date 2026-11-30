@@ -8,12 +8,12 @@ export interface FinanceRowActions {
   onRemove: () => void
   /** Deleting is for good: always asked first. */
   removeConfirm: ConfirmSpec
-  /** A subscription's month: «Оплачено» on/off. */
-  paid?: { on: boolean; toggle: () => void }
+  /** A regular payment's month: «Оплачено» on/off; a regular income's — `label` «Отримано». */
+  paid?: { on: boolean; toggle: () => void; label?: string }
   url?: string
 }
 
-/** A row of Фінанси (expense, subscription, withdrawal): right click with the row's own actions. */
+/** A row of Фінанси (expense, regular payment, income, withdrawal): right click with the row's own actions. */
 export const financeRowMenu = defineRecordMenu<{ title: string }, FinanceRowActions>({
   title: (r) => r.title,
   useGroups(_r, { onEdit, onRemove, removeConfirm, paid, url }) {
@@ -22,7 +22,14 @@ export const financeRowMenu = defineRecordMenu<{ title: string }, FinanceRowActi
         { label: 'Змінити', icon: Pencil, run: onEdit },
         !!url && { label: 'Відкрити сайт', icon: ExternalLink, run: () => void openUrl(url) }
       ],
-      state: [!!paid && { label: 'Оплачено', icon: CircleCheck, on: paid.on, run: paid.toggle }],
+      state: [
+        !!paid && {
+          label: paid.label ?? 'Оплачено',
+          icon: CircleCheck,
+          on: paid.on,
+          run: paid.toggle
+        }
+      ],
       danger: [
         {
           label: 'Видалити',

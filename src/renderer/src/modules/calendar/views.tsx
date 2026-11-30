@@ -56,7 +56,7 @@ function ItemChip({
           e.stopPropagation()
           onOpen(item)
         }}
-        // main already starts the title with its type («Підписка: …»); the bar colour and the legend say it too.
+        // main already starts the title with its type («Платіж: …»); the bar colour and the legend say it too.
         title={item.title}
         className={cn(
           'h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-normal hover:bg-card active:translate-y-0',

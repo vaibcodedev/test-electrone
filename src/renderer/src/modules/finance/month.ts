@@ -55,7 +55,7 @@ export function monthLabel(month: string): string {
   return capitalize(format(new Date(y, m - 1, 1), 'LLLL yyyy', { locale: LOCALE }))
 }
 
-/** «листопад» — inside a phrase: «Підписки на листопад». */
+/** «листопад» — inside a phrase: «Регулярні платежі на листопад». */
 export function monthName(month: string): string {
   const [y, m] = month.split('-').map(Number)
   return format(new Date(y, m - 1, 1), 'LLLL', { locale: LOCALE })
@@ -77,9 +77,9 @@ export function noneInTile(month: string, what: string): string {
   return isPastMonth(month) ? `${what} не було` : `ще немає ${what}`
 }
 
-/** Subscriptions exist, but none bills in this month (a yearly one, or before it started). */
+/** Regular payments exist, but none bills in this month (a yearly one, or before it started). */
 export const noSubscriptionsDue = (month: string): string =>
-  `За ${monthName(month)} списань за підписками немає`
+  `За ${monthName(month)} регулярних списань немає`
 
 /** «лис» — chart axis label. */
 export function monthShort(month: string): string {

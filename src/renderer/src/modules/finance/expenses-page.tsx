@@ -25,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { CardState, FinanceNav, MonthSwitcher } from './parts'
 import { ExpenseDialog } from './expense-dialog'
 import { SubscriptionsSection } from './subscriptions-section'
+import { LivingSection } from './living'
 import { CATEGORY_LABEL, addMoney, sumByCurrency } from './money'
 import { defaultDayIn, monthName, monthRange, noneInMonth, useMonth } from './month'
 import { useEditDialog } from './use-edit-dialog'
@@ -74,8 +75,8 @@ function ExpensesSection({
           Витрати за {monthName(month)}
         </CardTitle>
         <CardDescription>
-          Оплачені підписки потрапляють сюди автоматично. Купівлі конектів рахуються окремо на
-          сторінці платформи.
+          Оплачені регулярні платежі й записи «На життя» потрапляють сюди автоматично. Купівлі
+          конектів рахуються окремо на сторінці платформи.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 px-2">
@@ -143,7 +144,7 @@ function ExpensesSection({
                           <span className="truncate" title={e.title}>
                             {e.title}
                           </span>
-                          {e.subscriptionId && <Badge variant="soft">підписка</Badge>}
+                          {e.subscriptionId && <Badge variant="soft">регулярний</Badge>}
                         </div>
                         {e.note && (
                           <div
@@ -206,8 +207,8 @@ export function ExpensesPage(): ReactElement {
   return (
     <Page>
       <PageHeader
-        title="Підписки й витрати"
-        subtitle="Регулярні платежі позначаються помісячно, разові витрати — окремо."
+        title="Витрати"
+        subtitle="Регулярні платежі позначаються помісячно, на життя — ліміт за категоріями, разові витрати — окремо."
         actions={
           <>
             <MonthSwitcher month={month} onChange={setMonth} />
@@ -223,6 +224,7 @@ export function ExpensesPage(): ReactElement {
       <PageBody className="animate-page">
         <div className="flex flex-col gap-3">
           <SubscriptionsSection month={month} />
+          <LivingSection month={month} />
           <ExpensesSection
             month={month}
             onAdd={() => expense.openWith(null)}

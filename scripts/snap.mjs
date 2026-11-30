@@ -1,7 +1,8 @@
 /**
  * Launches the built app (out/) with an isolated user-data dir and screenshots routes.
  * Usage: node scripts/snap.mjs [outDir] [route...]   e.g. node scripts/snap.mjs shots / /ideas
- * Env: SNAP_THEME=dark|light, SNAP_SEED=1 to create demo data first, SNAP_SANDBOX=1 to open «Тестовий режим»
+ * Env: SNAP_THEME=dark|light, SNAP_SEED=1 to create demo data first, SNAP_SCROLL=1 to add `<name>_end.png` (page
+ * scrolled to the bottom), SNAP_SANDBOX=1 to open «Тестовий режим»
  * (its data goes to `${userData}-sandbox`, removed afterwards).
  */
 import { _electron as electron } from 'playwright-core'
@@ -78,6 +79,23 @@ for (const raw of routes.length ? routes : ['/']) {
   const name = raw.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'home'
   await win.screenshot({ path: join(outDir, `${name}.png`) })
   console.log('shot', name)
+  // SNAP_SCROLL=1: also the end of a long page (the tallest scroller scrolled to the bottom).
+  if (process.env.SNAP_SCROLL) {
+    const scrolled = await win.evaluate(() => {
+      const all = [...document.querySelectorAll('*')].filter(
+        (el) => el.scrollHeight > el.clientHeight + 40 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)
+      )
+      const tallest = all.sort((a, b) => b.scrollHeight - a.scrollHeight)[0]
+      if (!tallest) return false
+      tallest.scrollTop = tallest.scrollHeight
+      return true
+    })
+    if (scrolled) {
+      await win.waitForTimeout(600)
+      await win.screenshot({ path: join(outDir, `${name}_end.png`) })
+      console.log('shot', `${name}_end`)
+    }
+  }
 }
 if (errors.length) console.log('ERRORS:\n' + errors.join('\n'))
 await app.close()

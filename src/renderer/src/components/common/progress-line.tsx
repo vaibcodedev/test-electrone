@@ -26,8 +26,8 @@ export function ProgressLine({
   /** Replaces «Готово X з Y» (e.g. «Оплачено 3 з 5 етапів»). */
   label?: string
   warn?: string
-  /** `ink` — on an ink tile. */
-  tone?: 'lime' | 'ink'
+  /** `ink` — on an ink tile; `warn` — the amount went past its limit (spending over «На життя»). */
+  tone?: 'lime' | 'ink' | 'warn'
   /** An amount, not a count of steps (hours, money): always one bar, a 10 h budget is not 10 segments. */
   continuous?: boolean
   className?: string
@@ -54,9 +54,11 @@ export function ProgressLine({
           aria-label={caption}
           className={cn(
             'h-1.5 bg-current/15',
-            tone === 'lime'
-              ? '*:data-[slot=progress-indicator]:bg-chart-1'
-              : '*:data-[slot=progress-indicator]:bg-ink-accent'
+            tone === 'ink'
+              ? '*:data-[slot=progress-indicator]:bg-ink-accent'
+              : tone === 'warn'
+                ? '*:data-[slot=progress-indicator]:bg-warn-fill'
+                : '*:data-[slot=progress-indicator]:bg-chart-1'
           )}
         />
       )}

@@ -160,7 +160,7 @@ export function CalculatorPage() {
                   unit="USD"
                   hint={
                     subsUsd !== undefined
-                      ? `Підписки в розділі «Фінанси»: ${usd(subsUsd)} на місяць`
+                      ? `Регулярні платежі в розділі «Фінанси»: ${usd(subsUsd)} на місяць`
                       : undefined
                   }
                   value={shown(input.monthlyExpenses)}

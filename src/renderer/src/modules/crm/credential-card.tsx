@@ -491,7 +491,7 @@ export function CredentialCard({
             </IconAction>
             <Confirm
               title={`Видалити доступ «${item.label}»?`}
-              description="Паролі й ключі буде видалено без можливості відновлення. Підписка, якщо є, залишиться у Фінансах."
+              description="Паролі й ключі буде видалено без можливості відновлення. Регулярний платіж, якщо є, залишиться у Фінансах."
               onConfirm={() => remove.mutate(item.id)}
             >
               <IconAction label="Видалити доступ" className="hover:text-destructive">

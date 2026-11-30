@@ -112,7 +112,7 @@ export function CalendarPage() {
             </div>
           ) : (
             <p className="mt-2 text-caption text-muted-foreground">
-              Події, дедлайни, оплати, підписки та співбесіди — в одному місці.
+              Події, дедлайни, оплати, регулярні платежі та співбесіди — в одному місці.
             </p>
           )}
         </div>

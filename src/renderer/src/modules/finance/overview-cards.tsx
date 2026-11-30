@@ -43,7 +43,7 @@ function RowsSkeleton(): ReactElement {
   )
 }
 
-/** Subscriptions due this month that aren't marked paid yet. */
+/** Regular payments due this month that aren't marked paid yet. */
 export function UnpaidSubscriptions({
   month,
   onAdd
@@ -52,10 +52,10 @@ export function UnpaidSubscriptions({
   onAdd: () => void
 }): ReactElement {
   const { data: rows } = useApi('finance', 'subscriptionMonth', { month }, KEEP_PERIOD)
-  // All subscriptions, not just this month's: a yearly one billed in another month is still «there».
+  // All regular payments, not just this month's: a yearly one billed in another month is still «there».
   const { data: all = [] } = useApi('finance', 'subscriptions')
   const setPaid = useApiMutation('finance', 'setSubscriptionPaid', {
-    successMessage: 'Підписку позначено оплаченою'
+    successMessage: 'Платіж позначено оплаченим'
   })
   const navigate = useNavigate()
   // dueAt is noon of the billing day: compare with the start of today, so today stays «спишеться».
@@ -68,7 +68,7 @@ export function UnpaidSubscriptions({
     <Card className="h-full">
       <CardHeader>
         <CardTitle>Не оплачено за {monthName(month)}</CardTitle>
-        {/* No subscriptions at all: the empty state's «Додати підписку» is the only action. */}
+        {/* No regular payments at all: the empty state's «Додати платіж» is the only action. */}
         {all.length > 0 && (
           <CardAction>
             <Button
@@ -76,7 +76,7 @@ export function UnpaidSubscriptions({
               size="xs"
               onClick={() => navigate(`/finance/expenses?month=${month}`)}
             >
-              Усі підписки
+              Усі платежі
             </Button>
           </CardAction>
         )}
@@ -89,14 +89,14 @@ export function UnpaidSubscriptions({
             done={rows.length > 0}
             text={
               rows.length
-                ? `Усі підписки за ${monthName(month)} оплачено`
+                ? `Усі регулярні платежі за ${monthName(month)} оплачено`
                 : all.some((s) => s.active)
                   ? noSubscriptionsDue(month)
-                  : 'Підписок поки немає — додайте Claude, телефон, хостинг'
+                  : 'Регулярних платежів поки немає — додайте оренду, телефон, Claude'
             }
             action={
               <Button variant="subtle" size="xs" onClick={onAdd}>
-                <Plus /> Додати підписку
+                <Plus /> Додати платіж
               </Button>
             }
           />
@@ -123,7 +123,7 @@ export function UnpaidSubscriptions({
                   <Button
                     size="xs"
                     variant="subtle"
-                    aria-label={`Позначити «${s.title}» оплаченою`}
+                    aria-label={`Позначити «${s.title}» оплаченим`}
                     disabled={setPaid.isPending}
                     onClick={() => setPaid.mutate({ id: s.id, month, paid: true })}
                   >

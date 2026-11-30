@@ -55,7 +55,7 @@ export function ExpenseDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={e ? 'Витрата' : 'Нова витрата'}
-      description="Разова витрата. Регулярні платежі зручніше завести як підписку."
+      description="Разова витрата. Те, що списується щомісяця, зручніше завести як регулярний платіж."
       submitLabel={e ? 'Зберегти' : 'Додати витрату'}
       invalid={!payload.title || !(payload.amount > 0) || fields.invalid}
       pending={create.isPending || update.isPending}

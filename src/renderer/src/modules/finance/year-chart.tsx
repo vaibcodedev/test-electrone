@@ -30,7 +30,7 @@ import { monthLabel, monthShort } from './month'
 const COMPACT = new Intl.NumberFormat('uk-UA', { notation: 'compact', maximumFractionDigits: 1 })
 
 const chartConfig = {
-  net: { label: 'На руки', color: 'var(--chart-1)' },
+  income: { label: 'Доходи', color: 'var(--chart-1)' },
   expenses: { label: 'Витрати', color: 'var(--chart-2)' }
 } satisfies ChartConfig
 
@@ -39,7 +39,7 @@ function sumOf(m: MoneyByCurrency | undefined, c: Currency): number {
 }
 
 /**
- * Two series (net vs expenses) over 12 months → legend + tooltip; palette validated with the dataviz
+ * Two series (income vs expenses) over 12 months → legend + tooltip; palette validated with the dataviz
  * validator. The month picked in MonthSwitcher is the bold, foreground tick.
  */
 export function YearChart({ month }: { month: string }): ReactElement {
@@ -47,7 +47,8 @@ export function YearChart({ month }: { month: string }): ReactElement {
   const currencies = useMemo(() => {
     const totals = new Map<Currency, number>()
     for (const m of data?.months ?? []) {
-      for (const [c, v] of moneyEntries(m.net)) totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
+      for (const [c, v] of moneyEntries(m.income))
+        totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
       for (const [c, v] of moneyEntries(m.expenses))
         totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
     }
@@ -72,18 +73,18 @@ export function YearChart({ month }: { month: string }): ReactElement {
   const rows = data.months.map((m) => ({
     key: m.month,
     full: monthLabel(m.month),
-    net: sumOf(m.net, currency),
+    income: sumOf(m.income, currency),
     expenses: sumOf(m.expenses, currency)
   }))
-  const hasData = rows.some((r) => r.net || r.expenses)
+  const hasData = rows.some((r) => r.income || r.expenses)
   // «за рік» alone doesn't say which year: the window is named by its first and last month.
-  const what = 'на руки після комісій і всі витрати, включно з конектами'
+  const what = 'доходи після комісій платформ і всі витрати, включно з конектами'
   const description =
     rows.length > 0 ? `${rows[0].full} — ${rows[rows.length - 1].full}: ${what}` : capitalize(what)
   // Compact ticks («50 млн $», «3,5 тис. $») and an axis wide enough for the longest one; tooltips keep exact amounts.
   const sign = (CURRENCY_SIGN as Record<string, string>)[currency] ?? currency
   const tick = (v: number): string => `${COMPACT.format(v)} ${sign}`
-  const top = Math.max(0, ...rows.map((r) => Math.max(r.net, r.expenses)))
+  const top = Math.max(0, ...rows.map((r) => Math.max(r.income, r.expenses)))
   const axisWidth = Math.max(40, tick(top).length * 8 + 8)
 
   return (
@@ -158,12 +159,12 @@ export function YearChart({ month }: { month: string }): ReactElement {
               />
               {/* Recharts sorts legend items by name by default; keep the bars' order. */}
               <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
-              <Bar dataKey="net" fill="var(--color-net)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} />
               <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ChartContainer>
         ) : (
-          <CardState illustration="wallet" text="Графік з’явиться після першої оплати або витрати" />
+          <CardState illustration="wallet" text="Графік з’явиться після першого доходу або витрати" />
         )}
       </CardContent>
     </Card>

@@ -13,6 +13,7 @@ import { defaultDayIn, noneInTile, useMonth } from './month'
 import { useEditDialog } from './use-edit-dialog'
 import { YearChart } from './year-chart'
 import { ExpensesByCategory, PlatformBalances, UnpaidSubscriptions } from './overview-cards'
+import { LivingOverview } from './living'
 import { SubscriptionDialog } from './subscription-dialog'
 import { ExpenseDialog } from './expense-dialog'
 
@@ -38,10 +39,15 @@ export function FinanceOverviewPage(): ReactElement {
   // Empty cards add records right here instead of sending you to another tab.
   const add = useEditDialog<AddKind>()
   const subsLeft = report ? report.subscriptionsDue - report.subscriptionsPaid : 0
+  const incomeLeft = report ? report.regularIncomeDue - report.regularIncomeReceived : 0
+  // Received: contracts before the platform fee + every other income (salary, a gift…).
+  const received = addMoney(report?.gross, report?.otherIncome)
+  const hasOther = moneyEntries(report?.otherIncome).length > 0
   const credits = moneyEntries(report?.creditPurchases)
   const spent = addMoney(report?.expenses, report?.creditPurchases)
   // Profit exactly 0 while money moved: say «у нуль», not «no payments» next to tiles that show sums.
-  const anyMoney = moneyEntries(report?.net).length > 0 || moneyEntries(spent).length > 0
+  const anyMoney =
+    moneyEntries(report?.incomeTotal).length > 0 || moneyEntries(spent).length > 0
 
   return (
     <Page>
@@ -69,9 +75,17 @@ export function FinanceOverviewPage(): ReactElement {
               <MoneyStatTile
                 className={TILE_SPANS[0]}
                 label="Отримано"
-                value={report.gross}
-                empty={noneInTile(month, 'оплат')}
-                hint="оплати за контрактами"
+                value={received}
+                empty={noneInTile(month, 'надходжень')}
+                hint={hasOther ? 'контракти й інші доходи' : 'оплати за контрактами'}
+                warning={
+                  incomeLeft > 0 ? (
+                    <span className="inline-flex items-start gap-1.5 font-medium text-foreground">
+                      <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
+                      {`${incomeLeft} ${plural(incomeLeft, ['дохід', 'доходи', 'доходів'])} ще не позначено`}
+                    </span>
+                  ) : undefined
+                }
               />
               <MoneyStatTile
                 className={TILE_SPANS[1]}
@@ -82,7 +96,7 @@ export function FinanceOverviewPage(): ReactElement {
               <MoneyStatTile
                 className={TILE_SPANS[2]}
                 label="На руки"
-                value={report.net}
+                value={report.incomeTotal}
                 empty="нічого не надійшло"
                 hint="після комісій"
               />
@@ -94,7 +108,7 @@ export function FinanceOverviewPage(): ReactElement {
                 hint={
                   credits.length
                     ? `включно з конектами: ${credits.map(([c, v]) => fmtMoney(v, c)).join(', ')}`
-                    : 'підписки й разові'
+                    : 'регулярні платежі й разові'
                 }
               />
               <MoneyStatTile
@@ -113,7 +127,7 @@ export function FinanceOverviewPage(): ReactElement {
                     // Text, not a warn badge: on ink only ink-* tokens keep the contrast (dark theme).
                     <span className="inline-flex items-start gap-1.5 font-medium text-ink-foreground">
                       <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
-                      {`${subsLeft} ${plural(subsLeft, ['підписку', 'підписки', 'підписок'])} не позначено`}
+                      {`${subsLeft} ${plural(subsLeft, ['платіж', 'платежі', 'платежів'])} не позначено`}
                     </span>
                   ) : undefined
                 }
@@ -134,6 +148,8 @@ export function FinanceOverviewPage(): ReactElement {
               rows={report?.expensesByCategory}
               onAdd={() => add.openWith('expense')}
             />
+            {/* Only once a limit exists; a full row under the three cards. */}
+            <LivingOverview className="@2xl:col-span-2 @4xl:col-span-3" month={month} />
           </div>
         </div>
       </PageBody>

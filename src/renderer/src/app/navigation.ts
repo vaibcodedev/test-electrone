@@ -152,7 +152,7 @@ export const HUBS: NavHub[] = [
     overview: '/finance',
     items: [
       { path: '/finance/income', label: 'Доходи', icon: TrendingUp },
-      { path: '/finance/expenses', label: 'Підписки й витрати', icon: Receipt },
+      { path: '/finance/expenses', label: 'Витрати', icon: Receipt },
       { path: '/finance/withdrawals', label: 'Виплати з платформ', icon: ArrowDownToLine }
     ]
   },

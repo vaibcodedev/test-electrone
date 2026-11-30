@@ -43,7 +43,7 @@ export function SubscriptionDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   subscription?: Subscription | null
-  /** Month the list is showing: a new subscription starts from it, not from the beginning of time. */
+  /** Month the list is showing: a new payment starts from it, not from the beginning of time. */
   month: string
   /** A new one made from somewhere else (an access's «+ Оплата»): its name and link. */
   prefill?: { title?: string; url?: string }
@@ -71,11 +71,12 @@ export function SubscriptionDialog({
   const [note, setNote] = useState(s?.note ?? '')
   const [active, setActive] = useState(s?.active ?? true)
   const [ownExpense, setOwnExpense] = useState(s?.ownExpense ?? true)
+  const [essential, setEssential] = useState(s?.essential ?? true)
   const create = useApiMutation('finance', 'createSubscription', {
-    successMessage: 'Підписку додано'
+    successMessage: 'Платіж додано'
   })
   const update = useApiMutation('finance', 'updateSubscription', {
-    successMessage: 'Підписку збережено'
+    successMessage: 'Платіж збережено'
   })
 
   const payload = {
@@ -89,7 +90,8 @@ export function SubscriptionDialog({
     url: normalizeUrl(url),
     note,
     active,
-    ownExpense
+    ownExpense,
+    essential
   }
   const titleMissing = titleTouched && !payload.title
 
@@ -103,13 +105,13 @@ export function SubscriptionDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={s ? 'Підписка' : 'Нова підписка'}
+      title={s ? 'Регулярний платіж' : 'Новий регулярний платіж'}
       description={
         period === 'yearly'
           ? 'Річний платіж: у місяць списання він з’явиться в списку, і його можна позначити оплаченим.'
           : 'Регулярний платіж: щомісяця він з’явиться в списку, і його можна позначити оплаченим.'
       }
-      submitLabel={s ? 'Зберегти' : 'Додати підписку'}
+      submitLabel={s ? 'Зберегти' : 'Додати платіж'}
       invalid={
         !payload.title ||
         !(payload.amount > 0) ||
@@ -155,7 +157,7 @@ export function SubscriptionDialog({
           aria-invalid={titleMissing || undefined}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() => setTitleTouched(true)}
-          placeholder="Claude Max, телефон, хостинг…"
+          placeholder="Оренда, телефон, Claude Max…"
         />
       </Field>
       <div className="grid grid-cols-[1fr_120px] items-start gap-3">
@@ -260,7 +262,24 @@ export function SubscriptionDialog({
             Враховувати в моїх витратах
           </Label>
           <p id={`${id}-own-hint`} className="text-caption text-muted-foreground">
-            Вимкніть, якщо платить клієнт: підписка лишиться в списку й календарі, але не в сумах.
+            Вимкніть, якщо платить клієнт: платіж лишиться в списку й календарі, але не в сумах.
+          </p>
+        </div>
+      </div>
+      <div className="flex items-start gap-3">
+        <Switch
+          id={`${id}-essential`}
+          checked={essential}
+          onCheckedChange={setEssential}
+          aria-describedby={`${id}-essential-hint`}
+        />
+        <div className="flex flex-col gap-0.5">
+          <Label htmlFor={`${id}-essential`} className="text-body text-foreground">
+            Обов’язковий
+          </Label>
+          <p id={`${id}-essential-hint`} className="text-caption text-muted-foreground">
+            Оренда, комуналка, телефон. Вимкніть для того, без чого можна обійтися, — його буде видно як «можна
+            скоротити».
           </p>
         </div>
       </div>
@@ -269,7 +288,7 @@ export function SubscriptionDialog({
         <div className="flex items-center gap-3">
           <Switch id={`${id}-active`} checked={active} onCheckedChange={setActive} />
           <Label htmlFor={`${id}-active`} className="text-body text-foreground">
-            Активна — показувати в списку місяця
+            Активний — показувати в списку місяця
           </Label>
         </div>
       )}

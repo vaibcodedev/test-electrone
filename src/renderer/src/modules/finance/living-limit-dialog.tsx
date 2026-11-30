@@ -1,0 +1,111 @@
+import { useId, useState, type ReactElement } from 'react'
+import type { Currency } from '@shared/domain/crm'
+import {
+  livingLimitInputSchema,
+  type ExpenseCategory,
+  type LivingLimit
+} from '@shared/domain/finance'
+import { useApi, useApiMutation } from '@/lib/query'
+import { rangesOf, requiredOf } from '@/lib/limits'
+import { Field } from '@/components/common/page'
+import { NumberField, useInvalidFields } from '@/components/common/number-field'
+import { FormDialog } from '@/components/common/form-dialog'
+import { CurrencySelect } from '@/components/common/currency-select'
+import { CategorySelect } from './finance-fields'
+import { CATEGORY_LABEL } from './money'
+
+const LIM_R = rangesOf(livingLimitInputSchema)
+const LIM_REQ = requiredOf(livingLimitInputSchema)
+
+/** Everyday categories first: what a new limit most likely is for. */
+const FIRST_FREE: ExpenseCategory[] = [
+  'groceries',
+  'housing',
+  'transport',
+  'health',
+  'fun',
+  'other'
+]
+
+/** «Ліміт на місяць» for one category and currency: the same amount every month. */
+export function LivingLimitDialog({
+  open,
+  onOpenChange,
+  limit
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  limit?: LivingLimit | null
+}): ReactElement {
+  const id = useId()
+  const fields = useInvalidFields()
+  const { data: limits = [] } = useApi('finance', 'livingLimits', undefined, { enabled: open })
+  const [category, setCategory] = useState<ExpenseCategory | null>(limit?.category ?? null)
+  const [amount, setAmount] = useState<number | null>(limit?.amount ?? null)
+  const [amountTouched, setAmountTouched] = useState(false)
+  const [currency, setCurrency] = useState<Currency>(limit?.currency ?? 'UAH')
+  const create = useApiMutation('finance', 'createLivingLimit', { successMessage: 'Ліміт додано' })
+  const update = useApiMutation('finance', 'updateLivingLimit', {
+    successMessage: 'Ліміт збережено'
+  })
+  // A new limit starts on the first everyday category without one (the list loads while the dialog opens).
+  const shownCategory =
+    category ??
+    FIRST_FREE.find((c) => !limits.some((l) => l.category === c && l.currency === currency)) ??
+    'other'
+  const taken = limits.some(
+    (l) => l.id !== limit?.id && l.category === shownCategory && l.currency === currency
+  )
+  const payload = { category: shownCategory, amount: amount ?? 0, currency }
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={limit ? `Ліміт: ${CATEGORY_LABEL[limit.category]}` : 'Новий ліміт на життя'}
+      description="Скільки можна витратити за місяць. Ліміт діє щомісяця; регулярні платежі в нього не входять."
+      submitLabel={limit ? 'Зберегти' : 'Додати ліміт'}
+      invalid={!(payload.amount > 0) || taken || fields.invalid}
+      invalidReason={taken ? 'Для цієї категорії вже є ліміт у цій валюті' : undefined}
+      pending={create.isPending || update.isPending}
+      values={limit ? payload : undefined}
+      onSubmit={async () => {
+        if (limit) await update.mutateAsync({ id: limit.id, patch: payload })
+        else await create.mutateAsync(payload)
+        onOpenChange(false)
+      }}
+    >
+      <Field
+        label="Категорія"
+        htmlFor={`${id}-category`}
+        error={
+          taken
+            ? `Ліміт для «${CATEGORY_LABEL[shownCategory]}» у ${currency} вже є — змініть його`
+            : undefined
+        }
+      >
+        <CategorySelect id={`${id}-category`} value={shownCategory} onChange={setCategory} />
+      </Field>
+      <div className="grid grid-cols-[1fr_120px] items-start gap-3">
+        <NumberField
+          id={`${id}-amount`}
+          label="На місяць"
+          required={LIM_REQ.amount}
+          autoFocus
+          live
+          {...LIM_R.amount}
+          value={amount}
+          onCommit={(v) => {
+            setAmount(v)
+            setAmountTouched(true)
+          }}
+          onValidityChange={fields.report('amount')}
+          error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}
+        />
+        <Field label="Валюта" htmlFor={`${id}-currency`}>
+          <CurrencySelect id={`${id}-currency`} value={currency} onChange={setCurrency} />
+        </Field>
+      </div>
+    </FormDialog>
+  )
+}

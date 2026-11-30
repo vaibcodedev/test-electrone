@@ -32,7 +32,7 @@ function paymentText(p: Payment): string {
     ? p.ownExpense
       ? `наступна оплата ${fmtDayFull(p.nextAt)}`
       : fmtDayFull(p.nextAt)
-    : 'підписку вимкнено'
+    : 'платіж вимкнено'
   return [p.ownExpense ? null : 'Платить клієнт', money, next].filter(Boolean).join(' · ')
 }
 
@@ -59,10 +59,10 @@ function LinkSubscriptionDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Оплата доступу"
-      description="Підписка з «Фінанси › Підписки», яка оплачує цей доступ. Вона залишиться у Фінансах, а тут з’явиться сума й дата наступної оплати."
+      description="Регулярний платіж із «Фінанси › Витрати», який оплачує цей доступ. Він залишиться у Фінансах, а тут з’явиться сума й дата наступної оплати."
       submitLabel="Прив’язати"
       invalid={!picked}
-      invalidReason="Оберіть підписку"
+      invalidReason="Оберіть платіж"
       pending={link.isPending}
       onSubmit={async () => {
         await link.mutateAsync({ id: item.id, subscriptionId: picked })
@@ -70,7 +70,7 @@ function LinkSubscriptionDialog({
       }}
     >
       {subs.length ? (
-        <Field label="Підписка" htmlFor={`${id}-sub`}>
+        <Field label="Регулярний платіж" htmlFor={`${id}-sub`}>
           <Choice
             id={`${id}-sub`}
             value={picked}
@@ -88,7 +88,7 @@ function LinkSubscriptionDialog({
 }
 
 /**
- * The payment of an access: the line with the sum and the next date (a link to Фінанси › Підписки), or — while
+ * The payment of an access: the line with the sum and the next date (a link to Фінанси › Витрати), or — while
  * editing — «+ Оплата»: a new subscription made from the access (name and link from it) or one that exists. The
  * subscription is the only record of the money: totals and the calendar count it once.
  */
@@ -101,7 +101,7 @@ export function CredentialPayment({ item }: { item: Credential }): ReactElement 
     setDialog(d)
   }
   const unlink = useApiMutation('credentials', 'setPayment', {
-    successMessage: 'Оплату відв’язано — підписка залишилась у Фінансах'
+    successMessage: 'Оплату відв’язано — платіж залишився у Фінансах'
   })
   const link = useApiMutation('credentials', 'setPayment', { successMessage: 'Оплату додано' })
   const p = item.payment
@@ -120,7 +120,7 @@ export function CredentialPayment({ item }: { item: Credential }): ReactElement 
         <span data-edit-only className="flex shrink-0 items-center">
           <Confirm
             title="Відв’язати оплату?"
-            description={`Підписка «${p.title}» залишиться у «Фінанси › Підписки» й далі рахуватиметься там.`}
+            description={`Платіж «${p.title}» залишиться у «Фінанси › Витрати» й далі рахуватиметься там.`}
             confirmLabel="Відв’язати"
             onConfirm={() => unlink.mutate({ id: item.id, subscriptionId: null })}
           >
@@ -141,7 +141,7 @@ export function CredentialPayment({ item }: { item: Credential }): ReactElement 
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => openDialog('new')}>Нова підписка…</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => openDialog('new')}>Новий платіж…</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => openDialog('link')}>Вибрати наявну…</DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
