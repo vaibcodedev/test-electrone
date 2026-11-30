@@ -132,10 +132,10 @@ export class Plans {
           `- Тип: ${KIND_LABEL[p.kind]}`,
           ...(p.kind !== 'payoff' && p.amount ? [`- Сума: ${p.amount} ${p.currency}`] : []),
           ...(p.cushionMonths ? [`- Місяців обов’язкових витрат: ${p.cushionMonths}`] : []),
-          // A cushion of N months counts in the base currency.
+          // A cushion of N months and a payoff plan count in the base currency.
           ...(p.saved
             ? [
-                `- Уже відкладено: ${p.saved} ${p.cushionMonths && !p.amount ? this.settings().baseCurrency : p.currency}`
+                `- Уже відкладено: ${p.saved} ${p.kind === 'payoff' || (p.cushionMonths && !p.amount) ? this.settings().baseCurrency : p.currency}${p.kind === 'payoff' ? ' (на ці борги)' : ''}`
               ]
             : []),
           `- З ${fmtMonth(p.startMonth)} до ${fmtMonth(p.deadline)}`,
@@ -167,14 +167,25 @@ export class Plans {
       incomeOwn: row.incomeOwn,
       margin: row.margin,
       rates: row.rates,
-      otherSpending: row.otherSpending
+      otherSpending: row.otherSpending,
+      inHand: row.inHand,
+      inHandMonth: row.inHandMonth
     })
     return parsed.success ? parsed.data : DEFAULT_PLAN_SETTINGS
   }
 
   private setSettings(patch: unknown): PlanSettings {
     const p = planSettingsPatchSchema.parse(patch)
-    const next = planSettingsSchema.parse({ ...this.settings(), ...p })
+    delete p.inHandMonth
+    const next = planSettingsSchema.parse({
+      ...this.settings(),
+      ...p,
+      // Money in hand is for the month it is set in: the month is stamped here, never taken from the caller.
+      ...(p.inHand !== undefined ? { inHandMonth: monthOf(now()) } : {})
+    })
+    next.inHand = [...new Map(next.inHand.map((h) => [h.currency, h])).values()].filter(
+      (h) => h.amount > 0
+    )
     // One rate row per currency, one spending row per currency: the last one given wins.
     next.rates = [...new Map(next.rates.map((r) => [r.currency, r])).values()].filter(
       (r) => r.currency !== next.baseCurrency && (r.sell !== null || r.buy !== null)

@@ -5,13 +5,17 @@
  * One month (starting with the current one):
  *   income   = regular incomes as they are + the forecast of the rest (median of 6 full months / last month / own sum);
  *   − regular payments (yearly ones as 1/12 every month: the money is put aside, so the billing month never runs short)
- *   − living limits − other monthly spending (set by the person) − required debt payments − safety margin
+ *   − living limits − other monthly spending (set by the person) − required debt payments
+ *   (+ this month only: «Гроші на витрати до кінця місяця», up to what the month is short of — never more)
  *   = free money. Every currency is its own pool first: income in a currency covers what is due in the same currency
  *   without conversion; a shortfall in a foreign currency is bought with the base one (buying rate), a shortfall in the
  *   base one is covered by selling foreign surplus (selling rate).
- * Free money goes to the plans by priority: each takes its even share (what is left ÷ months left), the money one plan
- * took is never offered to the next. A payoff plan sends a constant extra on top of the minimum payments, debt by debt
- * in the chosen order; a closed debt stops needing its minimum, which frees money in the months after.
+ * Free money first covers earlier months' shortfall and puts aside for a known later one; then the safety margin takes
+ * its part (a reserve, not a bill: it never makes or deepens a shortfall), and the rest goes to the plans by priority:
+ * each takes its even share (what is left ÷ months left), the money one plan took is never offered to the next. A payoff
+ * plan's «Уже відкладено» goes into its debts in its first month, outside the month's money; then it sends a constant
+ * extra on top of the minimum payments, debt by debt in the chosen order; a closed debt stops needing its minimum, which
+ * frees money in the months after.
  */
 import type { Currency } from './crm'
 import { CENT, r2 } from './debts'
@@ -25,6 +29,7 @@ import {
 import {
   addMonths,
   HISTORY_MIN,
+  inHandOf,
   latestDeadline,
   monthDiff,
   PLAN_HORIZON,
@@ -498,7 +503,8 @@ export interface ForecastMonth {
   living: number
   other: number
   debts: number
-  margin: number
+  /** «Гроші на витрати до кінця місяця» used this month (base): only what the month was short of. */
+  inHand: number
   /** Lost on exchange: buying a foreign currency costs more than selling it gives (≤ 0). */
   exchange: number
   /** Free before the plans; negative — mandatory spending is bigger than income. */
@@ -509,7 +515,13 @@ export interface ForecastMonth {
   owed: number
   /** Put aside this month for a shortfall of later months (known from the forecast); negative — spent on it. */
   reserve: number
-  plans: { id: string; available: number; base: number; native: number }[]
+  /** The safety margin taken: after the shortfalls, from what would go to the plans (≤ the margin, may be 0). */
+  margin: number
+  /**
+   * What each plan got from the month's money (`base`, `native`) and, payoff only, from its «Уже відкладено» (`saved`,
+   * base — never part of the month's money).
+   */
+  plans: { id: string; available: number; base: number; native: number; saved: number }[]
   /** Free money no plan took. */
   left: number
   /** Balances after the month, in each debt's currency. */
@@ -541,13 +553,16 @@ export interface PlanBreakdown {
   living: number
   other: number
   debts: number
-  margin: number
+  /** «Гроші на витрати до кінця місяця» used (the current month only). */
+  inHand: number
   exchange: number
   free: number
   /** Toward the shortfall of earlier months. */
   covered: number
   /** Put aside for a shortfall of later months. */
   reserve: number
+  /** The safety margin taken (after the shortfalls). */
+  margin: number
   /** Taken by plans with a higher priority that month. */
   higher: number
   /** What was left for this plan. */
@@ -568,7 +583,12 @@ export interface PlanResult {
   months: number
   /** Save, cushion: the target; payoff: the debts today, ≈ in the base currency. */
   target: number
+  /** «Уже відкладено» (payoff: base). */
   saved: number
+  /** Payoff: what of «Уже відкладено» went into the debts in the plan's first month (base). */
+  savedUsed: number
+  /** Payoff: what of «Уже відкладено» the debts don't need — it goes to no plan (base). */
+  savedExcess: number
   /** target − saved. */
   need: number
   /** Per month it needs: save — an even share of what is left; payoff — a constant extra on top of the minimums (base). */
@@ -609,6 +629,8 @@ export interface PlanForecast {
   }[]
   living: { limits: PlanContext['livingLimits']; suggestions: LivingSuggestion[] }
   other: { set: { currency: Currency; amount: number }[]; suggestions: OtherSuggestion[] }
+  /** «Гроші на витрати до кінця місяця» that count now (set this month); [] — none or set in an earlier month. */
+  inHand: { currency: Currency; amount: number }[]
   months: ForecastMonth[]
   plans: PlanResult[]
   /** The first month whose free money is below 0. */
@@ -634,6 +656,8 @@ interface Prepared {
   day: number
   /** Share of the current month still ahead (today included): 1 on the 1st, ≈ 0,03 on the 31st. */
   rest: number
+  /** «Гроші на витрати до кінця місяця» that count this month. */
+  inHand: { currency: Currency; amount: number }[]
 }
 
 interface PlanState {
@@ -651,6 +675,8 @@ interface PlanState {
   extra: number | null
   /** Payoff: what it planned to send this month (min of `extra` and what was available). */
   planned: number
+  /** Payoff: what of «Уже відкладено» went into the debts (base). */
+  savedUsed: number
   firstAsk: number | null
   /** What the plan got in its first month. */
   firstGot: number | null
@@ -695,6 +721,64 @@ class Pools {
       this.p.set(c, 0)
     }
     if (this.get(base) < 0) this.drawBase(-this.get(base), null, true)
+  }
+  /**
+   * Settles the month with money in hand (`hand`, spent from): a currency's own shortfall first (no exchange), then
+   * `settle`, then what the base currency still lacks — base money in hand, then foreign money in hand sold. Only a
+   * shortfall is covered: what is left in hand never enters the pools. Returns what was used, in the base currency.
+   */
+  settleWith(hand: Map<Currency, number>): number {
+    const base = this.prep.base
+    const value = (c: Currency, v: number): number => (c === base ? v : v * this.prep.sell(c))
+    let used = 0
+    for (const [c, v] of hand) {
+      const u = Math.min(v, -this.get(c))
+      if (u <= CENT) continue
+      this.add(c, u)
+      hand.set(c, r2(v - u))
+      used += value(c, u)
+    }
+    this.settle()
+    const fromBase = Math.min(hand.get(base) ?? 0, -this.get(base))
+    if (fromBase > CENT) {
+      this.add(base, fromBase)
+      hand.set(base, r2((hand.get(base) ?? 0) - fromBase))
+      used += fromBase
+    }
+    for (const [c, v] of hand) {
+      const lack = -this.get(base)
+      if (lack <= CENT) break
+      if (c === base || v <= CENT) continue
+      const units = Math.min(v, lack / this.prep.sell(c))
+      this.add(base, units * this.prep.sell(c))
+      hand.set(c, r2(v - units))
+      addTo(this.sold, c, units)
+      used += units * this.prep.sell(c)
+    }
+    return r2(used)
+  }
+  /** What the month would have after `settle` alone, the pools untouched. */
+  settledFree(): number {
+    const probe = new Pools(this.prep)
+    probe.p = new Map(this.p)
+    probe.settle()
+    return r2(probe.get(this.prep.base) < 0 ? probe.get(this.prep.base) : probe.value())
+  }
+  /** Takes `amount` (base value) out of the pools without a trade: money in hand that turned out not to be needed. */
+  discard(amount: number): number {
+    const base = this.prep.base
+    let left = amount
+    const fromBase = Math.min(Math.max(0, this.get(base)), left)
+    this.add(base, -fromBase)
+    left -= fromBase
+    for (const [c, x] of [...this.p]) {
+      if (left <= CENT) break
+      if (c === base || x <= CENT) continue
+      const units = Math.min(x, left / this.prep.sell(c))
+      this.add(c, -units)
+      left -= units * this.prep.sell(c)
+    }
+    return r2(amount - Math.max(0, left))
   }
   /** Base money: the base pool first, then foreign surplus sold (never `except`). */
   drawBase(amount: number, except: Currency | null, cover = false): number {
@@ -765,7 +849,8 @@ function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
       monthly: s.period === 'yearly' ? r2(s.amount / 12) : s.amount
     })),
     day: today.getDate(),
-    rest: (days - today.getDate() + 1) / days
+    rest: (days - today.getDate() + 1) / days,
+    inHand: inHandOf(ctx.settings, ctx.month)
   }
 }
 
@@ -809,6 +894,7 @@ function run(
       debtIds,
       extra: null,
       planned: 0,
+      savedUsed: 0,
       firstAsk: null,
       firstGot: null,
       avail: [],
@@ -912,15 +998,19 @@ function run(
           amount: m.required
         })
     }
-    const margin = ctx.settings.margin
-    if (margin > 0) pools.add(base, -margin)
-
     const incomeBase = (Object.entries(incomeBy) as [Currency, number][]).reduce(
       (a, [c, v]) => a + toBase(c, v),
       0
     )
-    const flat = r2(incomeBase - regular - living - other - debtSum - margin)
-    pools.settle()
+    // «Гроші на витрати до кінця місяця»: only when the month's own money falls short, only up to that — what is left
+    // of it is never free money (a goal's money is its plan's «Уже відкладено»).
+    let inHand = 0
+    if (current && prep.inHand.length && pools.settledFree() < -CENT) {
+      inHand = pools.settleWith(new Map(prep.inHand.map((h) => [h.currency, h.amount])))
+      const over = Math.max(0, pools.value())
+      if (over > CENT) inHand = r2(inHand - pools.discard(over))
+    } else pools.settle()
+    const flat = r2(incomeBase - regular - living - other - debtSum + inHand)
     const free = r2(pools.get(base) < 0 ? pools.get(base) : pools.value())
     const exchange = r2(Math.min(0, free - flat))
     // A shortfall is paid from what was put aside for it, the rest is carried on; earlier shortfalls are covered before
@@ -943,6 +1033,11 @@ function run(
         reserve = r2(reserve + reserved)
       }
     }
+    // The safety margin is a reserve, not a bill: it takes only what would go to the plans (after every shortfall, earlier
+    // or known ahead), so it never makes or deepens one; the current month takes its share of the days left.
+    const marginWant = r2(ctx.settings.margin * share)
+    const margin =
+      marginWant > CENT ? pools.drawBase(Math.min(marginWant, Math.max(0, pools.value())), null) : 0
     const planRows: ForecastMonth['plans'] = []
     const extraPaid = new Map<string, number>()
 
@@ -957,6 +1052,27 @@ function run(
         if (!open.length) {
           st.reachedIdx = idx
           continue
+        }
+        // «Уже відкладено»: money already set aside for these debts goes into them in the plan's first month, in its
+        // order (a foreign debt bought at the buying rate). It is never part of the month's money: no plan can take it.
+        let fromSaved = 0
+        if (idx === st.startIdx && st.plan.saved > CENT) {
+          let left = st.plan.saved
+          for (const s of ordered(open, st.plan.debtOrder, ctx.now, toBase)) {
+            const m = dm.get(s.d.id)
+            if (!m) continue
+            const want = r2(m.closeCost - (pay.get(s.d.id) ?? 0))
+            const rate = s.d.currency === base ? 1 : buy(s.d.currency)
+            const got = Math.min(want, Math.floor((left / rate) * 100) / 100)
+            if (got <= CENT) continue
+            pay.set(s.d.id, r2((pay.get(s.d.id) ?? 0) + got))
+            extraPaid.set(s.d.id, r2((extraPaid.get(s.d.id) ?? 0) + got))
+            if (s.d.currency !== base) addTo(pools.bought, s.d.currency, got)
+            left = r2(left - got * rate)
+            fromSaved = r2(fromSaved + got * rate)
+            if (left <= CENT) break
+          }
+          st.savedUsed = fromSaved
         }
         let budget = available
         if (idx <= st.deadlineIdx) {
@@ -977,7 +1093,9 @@ function run(
               st.deadlineIdx,
               current,
               available,
-              caps
+              caps,
+              // Already paid on top of the requirement this month (its «Уже відкладено», a plan above).
+              (id) => Math.max(0, r2((pay.get(id) ?? 0) - (dm.get(id)?.required ?? 0)))
             )
           budget = Math.min(st.extra, available)
           st.planned = budget
@@ -998,7 +1116,13 @@ function run(
         if (st.firstAsk === null)
           st.firstAsk = st.extra !== null && Number.isFinite(st.extra) ? st.extra : r2(spent)
         if (st.firstGot === null) st.firstGot = r2(spent)
-        planRows.push({ id: st.plan.id, available, base: r2(spent), native: r2(spent) })
+        planRows.push({
+          id: st.plan.id,
+          available,
+          base: r2(spent),
+          native: r2(spent),
+          saved: fromSaved
+        })
         st.allocNative[idx] = r2(spent)
         st.allocBase[idx] = r2(spent)
         continue
@@ -1030,7 +1154,7 @@ function run(
       st.got = r2(st.got + got)
       st.allocNative[idx] = got
       st.allocBase[idx] = cost
-      planRows.push({ id: st.plan.id, available, base: cost, native: got })
+      planRows.push({ id: st.plan.id, available, base: cost, native: got, saved: 0 })
       if (st.target - st.plan.saved - st.got <= CENT) st.reachedIdx = idx
     }
 
@@ -1064,12 +1188,13 @@ function run(
       living: r2(living),
       other: r2(other),
       debts: r2(debtSum),
-      margin: r2(margin),
+      inHand,
       exchange,
       free,
       covered: r2(covered),
       owed: r2(carry),
       reserve: r2(reserved),
+      margin: r2(margin),
       plans: planRows,
       left: r2(Math.max(0, pools.value())),
       debtBalances: [...snapshot].map(([id, balance]) => ({ id, balance })),
@@ -1125,7 +1250,9 @@ function solveExtra(
   deadlineIdx: number,
   current: boolean,
   now: number,
-  caps: number[] | undefined
+  caps: number[] | undefined,
+  /** Extra already paid on a debt this month (debt currency), outside this plan's monthly extra. */
+  paidNow: (id: string) => number
 ): number {
   const { base, buy } = prep
   const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * buy(c))
@@ -1144,9 +1271,10 @@ function solveExtra(
       for (const s of ordered([...charges.keys()], order, prep.ctx.now, toBaseBuy)) {
         const c = charges.get(s)!
         const rate = s.d.currency === base ? 1 : buy(s.d.currency)
-        const give = Math.max(0, Math.min(c.closeCost - c.required, budget / rate))
+        const already = k === idx ? paidNow(s.d.id) : 0
+        const give = Math.max(0, Math.min(c.closeCost - c.required - already, budget / rate))
         budget -= give * rate
-        debtApply(s, c, c.required + give, k)
+        debtApply(s, c, c.required + already + give, k)
       }
       if (sim.every((s) => s.closed)) return true
     }
@@ -1185,6 +1313,8 @@ function usedCurrencies(
   const used = new Set<Currency>(buying)
   for (const c of historyCurrencies(ctx)) used.add(c)
   for (const r of ctx.regularIncomes) if (r.active) used.add(r.currency)
+  // Foreign money in hand may be sold for this month's needs: it needs the selling rate.
+  for (const h of inHandOf(ctx.settings, ctx.month)) used.add(h.currency)
   used.delete(ctx.settings.baseCurrency)
   buying.delete(ctx.settings.baseCurrency)
   return { used: [...used], buying }
@@ -1264,6 +1394,7 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
       set: ctx.settings.otherSpending.filter((o) => o.amount > 0),
       suggestions: otherSuggestions(ctx)
     },
+    inHand: prep.inHand,
     months: [],
     plans: [],
     deficit: null,
@@ -1290,6 +1421,8 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
       months: Math.max(0, monthDiff(start, p.deadline) + 1),
       target: p.amount ?? 0,
       saved: p.saved,
+      savedUsed: 0,
+      savedExcess: 0,
       need: Math.max(0, r2((p.amount ?? 0) - p.saved)),
       monthly: 0,
       firstMonth: 0,
@@ -1409,15 +1542,25 @@ function resultOf(
       living: firstRow.living,
       other: firstRow.other,
       debts: firstRow.debts,
-      margin: firstRow.margin,
+      inHand: firstRow.inHand,
       exchange: firstRow.exchange,
       free: firstRow.free,
       covered: firstRow.covered,
       reserve: Math.max(0, firstRow.reserve),
+      margin: firstRow.margin,
       higher,
       available:
         own?.available ??
-        Math.max(0, r2(firstRow.free - firstRow.covered - Math.max(0, firstRow.reserve) - higher))
+        Math.max(
+          0,
+          r2(
+            firstRow.free -
+              firstRow.covered -
+              Math.max(0, firstRow.reserve) -
+              firstRow.margin -
+              higher
+          )
+        )
     }
   }
   const nets = new Map<Currency, number>()
@@ -1441,7 +1584,9 @@ function resultOf(
     deadline: p.deadline,
     months,
     target,
-    saved: st.kind === 'payoff' ? 0 : p.saved,
+    saved: p.saved,
+    savedUsed: st.kind === 'payoff' ? st.savedUsed : 0,
+    savedExcess: st.kind === 'payoff' ? Math.max(0, r2(p.saved - st.savedUsed)) : 0,
     need,
     monthly: st.firstAsk ?? 0,
     firstMonth: st.firstGot ?? 0,

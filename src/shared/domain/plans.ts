@@ -2,8 +2,8 @@
  * Фінанси › Фінплани: budget plans — save an amount by a month, pay off debts by a month, a cushion. A plan stores only
  * what the person asked for; every number of the answer is computed (`plan-engine.ts`, pure and shared), never stored
  * and never produced by AI. The assumptions every plan shares (income forecast mode, safety margin, other spending,
- * exchange rates) live in one settings row; «Скільки є зараз» balances are a plain list that is never counted toward a
- * plan by itself.
+ * exchange rates, money in hand for the rest of the month) live in one settings row; «Скільки є зараз» balances are a
+ * plain list that is never counted toward a plan by itself.
  */
 import { z } from 'zod'
 import { MAX } from './limits'
@@ -48,7 +48,10 @@ export const planInputSchema = z.object({
   deadline: monthSchema,
   /** The first month money goes to it (yyyy-mm); a past one counts from the current month. */
   startMonth: monthSchema,
-  /** Already put aside for this goal (the person decides how much of their balances it is). */
+  /**
+   * Already put aside for this goal (the person decides how much of their balances it is). Payoff: money for the chosen
+   * debts, in the base currency — it goes into them in the plan's first month and to no other plan.
+   */
   saved: money.default(0),
   /** Cushion: N months of mandatory spending instead of an amount. */
   cushionMonths: z.number().int().min(1).max(CUSHION_MONTHS_MAX).nullable().default(null),
@@ -109,20 +112,41 @@ export const planSettingsSchema = z.object({
   incomeMode: z.enum(INCOME_MODES).default('median'),
   /** «Своя сума»: income per month besides regular incomes, in the base currency. */
   incomeOwn: money.nullable().default(null),
-  /** Safety margin per month (base currency): never promised to any plan. */
+  /**
+   * Safety margin per month (base currency): a reserve, not a bill — it takes only what would go to the plans, never
+   * makes or deepens a shortfall; the current month takes its share of the days left.
+   */
   margin: money.default(0),
   rates: z.array(planRateSchema).max(CURRENCIES.length).default([]),
   /** Spending per month that no regular payment, living limit or debt covers (connects, hardware), per currency. */
   otherSpending: z
     .array(z.object({ currency: z.enum(CURRENCIES), amount: money }))
     .max(CURRENCIES.length)
-    .default([])
+    .default([]),
+  /**
+   * «Гроші на витрати до кінця місяця», per currency: money in hand for what the current month still needs (unpaid
+   * payments, the rest of the limits, debt payments). It covers only that month's shortfall and never goes to a plan;
+   * it counts only in `inHandMonth`, the month it was set in (main stamps it).
+   */
+  inHand: z
+    .array(z.object({ currency: z.enum(CURRENCIES), amount: money }))
+    .max(CURRENCIES.length)
+    .default([]),
+  inHandMonth: monthSchema.nullable().default(null)
 })
 export const planSettingsPatchSchema = patchOf(planSettingsSchema)
 export type PlanSettings = z.output<typeof planSettingsSchema>
 export type PlanSettingsPatch = z.input<typeof planSettingsPatchSchema>
 
 export const DEFAULT_PLAN_SETTINGS: PlanSettings = planSettingsSchema.parse({})
+
+/** «Гроші на витрати до кінця місяця» that still count in `month`: none once the month they were set in is over. */
+export function inHandOf(
+  s: Pick<PlanSettings, 'inHand' | 'inHandMonth'>,
+  month: string
+): { currency: Currency; amount: number }[] {
+  return s.inHandMonth === month ? s.inHand.filter((h) => h.amount > 0) : []
+}
 
 /* ───────────── «Скільки є зараз» ───────────── */
 
@@ -214,9 +238,9 @@ export interface PlanContext {
   owed: { id: string; title: string; balance: number; currency: Currency; dueAt: number | null }[]
   balances: CashBalance[]
   /**
-   * The current month so far: only what is still ahead of it counts (money already received and not spent belongs to
-   * a plan's «Уже відкладено»). Regular incomes marked «Отримано», regular payments marked paid, and what was spent
-   * against each living limit.
+   * The current month so far: only what is still ahead of it counts (money already received and not spent is
+   * «Гроші на витрати до кінця місяця» for what the month still needs, or a plan's «Уже відкладено»). Regular incomes
+   * marked «Отримано», regular payments marked paid, and what was spent against each living limit.
    */
   current: {
     receivedRegular: string[]

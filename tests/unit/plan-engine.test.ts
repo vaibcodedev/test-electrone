@@ -172,7 +172,8 @@ describe('worked example: 200 000 ₴ in 8 months', () => {
     const tight = forecastPlans(
       example({ settings: { incomeMode: 'own', incomeOwn: 60000, margin: 1000 }, plans: [p] })
     ).plans[0]
-    expect(tight.breakdown?.free).toBe(17000)
+    // The margin is taken from what would go to the plans: still 18 000 free, 17 000 for the plan.
+    expect(tight.breakdown).toMatchObject({ free: 18000, margin: 1000, available: 17000 })
     expect(tight.status).toBe('short')
   })
 
@@ -924,6 +925,251 @@ describe('review: no money that does not exist', () => {
   })
 })
 
+const salary = (amount = 40000): PlanContext['regularIncomes'][number] => ({
+  id: 's',
+  title: 'Зарплата',
+  amount,
+  currency: 'UAH',
+  day: 5,
+  active: true,
+  startedAt: null
+})
+const rent = (
+  amount = 15000,
+  currency: 'UAH' | 'USD' = 'UAH',
+  id = 'rent'
+): PlanContext['regularPayments'][number] => ({
+  id,
+  title: 'Оренда',
+  amount,
+  currency,
+  period: 'monthly',
+  essential: true,
+  startedAt: null
+})
+
+describe('the safety margin is a reserve, not a bill', () => {
+  // 30 December: the salary received, rent paid, the whole grocery limit spent — nothing is ahead this month.
+  const settled = (margin: number, plans: Plan[] = []): PlanContext =>
+    ctx({
+      now: new Date(2026, 11, 30, 0).getTime(),
+      settings: { incomeMode: 'own', incomeOwn: 0, margin },
+      regularIncomes: [salary()],
+      regularPayments: [rent()],
+      livingLimits: [{ id: 'g', category: 'groceries', currency: 'UAH', amount: 10000 }],
+      current: {
+        receivedRegular: ['s'],
+        paidRegular: ['rent'],
+        livingSpent: [{ category: 'groceries', currency: 'UAH', amount: 10000 }]
+      },
+      plans
+    })
+
+  it('nothing ahead: no shortfall, no warning; next month it comes out of the plans’ money only (hand-checked)', () => {
+    const p = plan({ id: 'p', amount: 30000, startMonth: '2027-01', deadline: '2027-03' })
+    const f = forecastPlans(settled(1000, [p]))
+    expect([f.months[0].free, f.months[0].margin, f.months[0].owed]).toEqual([0, 0, 0])
+    expect(f.deficit).toBeNull()
+    // January: 40 000 − 15 000 − 10 000 = 15 000 free; the margin takes 1 000 of it, the plan may have 14 000.
+    expect(f.months[1]).toMatchObject({ free: 15000, covered: 0, owed: 0, margin: 1000 })
+    expect(f.plans[0].breakdown).toMatchObject({ free: 15000, margin: 1000, available: 14000 })
+    expect(f.plans[0].status).toBe('fits')
+  })
+
+  it('the current month takes the share of the days left', () => {
+    // 16 December: 16 of 31 days. Own income 31 000 → 16 000 ahead; a margin of 3 100 → 1 600.
+    const f = forecastPlans(
+      ctx({
+        now: new Date(2026, 11, 16, 0).getTime(),
+        settings: { incomeMode: 'own', incomeOwn: 31000, margin: 3100 }
+      })
+    )
+    expect([f.months[0].free, f.months[0].margin, f.months[0].left]).toEqual([16000, 1600, 14400])
+    expect(f.months[1].margin).toBe(3100)
+  })
+
+  it('a shortfall is covered before the margin: it never lasts longer because of it (hand-checked)', () => {
+    // The overdue friend's 100 000 with 30 000 a month, as above, and a margin of 5 000: the shortfall is paid off
+    // exactly as without a margin; the margin starts in March from what is left — March 15 000, April 25 000.
+    const friend = debt({
+      id: 'f',
+      kind: 'plain',
+      balance: 100000,
+      dueAt: day(2026, 10, 1),
+      payDay: null
+    })
+    const p = plan({ id: 'p', amount: 100000, startMonth: '2026-12', deadline: '2027-04' })
+    const f = forecastPlans(
+      ctx({
+        settings: { incomeMode: 'own', incomeOwn: 30000, margin: 5000 },
+        debts: [friend],
+        plans: [p]
+      })
+    )
+    expect(f.months.slice(0, 5).map((m) => [m.free, m.covered, m.owed, m.margin])).toEqual([
+      [-70000, 0, 70000, 0],
+      [30000, 30000, 40000, 0],
+      [30000, 30000, 10000, 0],
+      [30000, 10000, 0, 5000],
+      [30000, 0, 0, 5000]
+    ])
+    expect(f.deficit).toEqual({ month: '2026-12', amount: 70000 })
+    expect(f.plans[0].byDeadline).toBe(40000)
+  })
+})
+
+describe('payoff: «Уже відкладено» goes into the debts at once', () => {
+  const payoff = (
+    saved: number,
+    rest: Partial<PlanContext> = {},
+    below: Plan[] = []
+  ): PlanContext =>
+    ctx({
+      settings: { incomeMode: 'own', incomeOwn: 10000 },
+      debts: [
+        debt({ id: 'a', kind: 'plain', balance: 6000, payDay: null }),
+        debt({ id: 'b', kind: 'plain', balance: 20000, payDay: null })
+      ],
+      plans: [
+        plan({
+          id: 'pay',
+          kind: 'payoff',
+          debtOrder: 'balance',
+          startMonth: '2026-12',
+          deadline: '2027-01',
+          saved
+        }),
+        ...below
+      ],
+      ...rest
+    })
+
+  it('in the plan’s order, in its first month; the rest comes from free money (hand-checked)', () => {
+    // 26 000 of debts, 10 000 free a month: short without it. 8 000 put aside closes «a» (6 000) and leaves 18 000 on
+    // «b» — 9 000 a month over December and January.
+    expect(forecastPlans(payoff(0)).plans[0].status).toBe('short')
+    const f = forecastPlans(payoff(8000))
+    const r = f.plans[0]
+    expect(r.status).toBe('fits')
+    expect([r.savedUsed, r.savedExcess]).toEqual([8000, 0])
+    // A whole-unit search that stops within 0,2 %.
+    expect(r.monthly).toBeGreaterThanOrEqual(9000)
+    expect(r.monthly).toBeLessThanOrEqual(9018)
+    expect(f.months[0].plans[0]).toMatchObject({ saved: 8000, base: r.monthly })
+    expect(f.months[0].extraPaid).toEqual([
+      { id: 'a', amount: 6000 },
+      { id: 'b', amount: 2000 + r.monthly }
+    ])
+    expect(r.debts.map((d) => d.closesAt)).toEqual(['2026-12', '2027-01'])
+    // The money put aside never counts as the month's free money.
+    expect(f.months[0].free).toBe(10000)
+  })
+
+  it('more than the debts need is said, and no other plan gets it', () => {
+    const save = plan({ id: 'car', amount: 100000, startMonth: '2026-12', deadline: '2027-12' })
+    const f = forecastPlans(payoff(30000, {}, [save]))
+    const r = f.plans[0]
+    expect(r).toMatchObject({ status: 'fits', savedUsed: 26000, savedExcess: 4000, monthly: 0 })
+    expect(r.reachedAt).toBe('2026-12')
+    // The plan below gets the month's 10 000 — not a hryvnia of the 4 000 left over.
+    expect(f.months[0].plans.find((x) => x.id === 'car')).toMatchObject({ available: 10000 })
+  })
+
+  it('a debt in dollars is bought at the buying rate; the rate risk counts it', () => {
+    const f = forecastPlans(
+      payoff(5000, {
+        settings: {
+          ...DEFAULT_PLAN_SETTINGS,
+          incomeMode: 'own',
+          incomeOwn: 10000,
+          rates: [{ currency: 'USD', sell: 41, buy: 42 }]
+        },
+        debts: [debt({ id: 'u', kind: 'plain', currency: 'USD', balance: 100, payDay: null })]
+      })
+    )
+    const r = f.plans[0]
+    // $100 × 42 = 4 200 of the 5 000.
+    expect([r.status, r.savedUsed, r.savedExcess]).toEqual(['fits', 4200, 800])
+    expect(f.months[0].bought).toEqual({ USD: 100 })
+    expect(r.fx).toEqual([{ currency: 'USD', net: 100 }])
+  })
+})
+
+describe('«Гроші на витрати до кінця місяця»', () => {
+  // 16 December: the salary 40 000 received; rent 15 000 not paid yet; groceries 10 000 with 4 000 spent. Nothing
+  // else is ahead, so December needs 21 000 more than comes in.
+  const mid = (settings: Partial<PlanSettings> = {}, plans: Plan[] = []): PlanContext =>
+    ctx({
+      now: new Date(2026, 11, 16, 0).getTime(),
+      settings: { incomeMode: 'own', incomeOwn: 0, ...settings },
+      regularIncomes: [salary()],
+      regularPayments: [rent()],
+      livingLimits: [{ id: 'g', category: 'groceries', currency: 'UAH', amount: 10000 }],
+      current: {
+        receivedRegular: ['s'],
+        paidRegular: [],
+        livingSpent: [{ category: 'groceries', currency: 'UAH', amount: 4000 }]
+      },
+      plans
+    })
+  const car = (): Plan =>
+    plan({ id: 'car', amount: 30000, startMonth: '2027-01', deadline: '2027-02' })
+
+  it('without it the month’s shortfall eats the next months, even for a plan that starts next month', () => {
+    const f = forecastPlans(mid({}, [car()]))
+    expect(f.months.slice(0, 3).map((m) => [m.free, m.covered, m.owed])).toEqual([
+      [-21000, 0, 21000],
+      [15000, 15000, 6000],
+      [15000, 6000, 0]
+    ])
+    expect(f.deficit).toEqual({ month: '2026-12', amount: 21000 })
+    expect(f.plans[0]).toMatchObject({ status: 'short', byDeadline: 9000 })
+  })
+
+  it('covers only this month’s needs; what is left of it goes to no plan (hand-checked)', () => {
+    const now = plan({ id: 'now', amount: 1000, startMonth: '2026-12', deadline: '2026-12' })
+    const f = forecastPlans(
+      mid({ inHand: [{ currency: 'UAH', amount: 25000 }], inHandMonth: '2026-12' }, [car(), now])
+    )
+    // 21 000 of the 25 000 covers December; the other 4 000 is not free money — the plan for December gets nothing.
+    expect(f.months[0]).toMatchObject({ free: 0, inHand: 21000, owed: 0, left: 0 })
+    expect(f.deficit).toBeNull()
+    expect(f.plans.map((r) => r.status)).toEqual(['fits', 'short'])
+    expect(f.months.slice(1, 3).map((m) => m.plans.find((x) => x.id === 'car')?.native)).toEqual([
+      15000, 15000
+    ])
+    expect(f.inHand).toEqual([{ currency: 'UAH', amount: 25000 }])
+  })
+
+  it('set in an earlier month, it no longer counts', () => {
+    const f = forecastPlans(
+      mid({ inHand: [{ currency: 'UAH', amount: 25000 }], inHandMonth: '2026-11' }, [car()])
+    )
+    expect(f.months[0]).toMatchObject({ free: -21000, inHand: 0 })
+    expect(f.inHand).toEqual([])
+    expect(f.plans[0].status).toBe('short')
+  })
+
+  it('dollars in hand pay a dollar bill without exchange; too little leaves a real shortfall', () => {
+    const c = mid({
+      inHand: [
+        { currency: 'USD', amount: 100 },
+        { currency: 'UAH', amount: 5000 }
+      ],
+      inHandMonth: '2026-12',
+      rates: [{ currency: 'USD', sell: 41, buy: 42 }]
+    })
+    c.regularPayments.push(rent(50, 'USD', 'host'))
+    const m = forecastPlans(c).months[0]
+    // $50 from the dollars; 21 000 ₴ − 5 000 ₴ − the other $50 sold at 41 (2 050) = 13 950 ₴ still short.
+    expect(m.bought).toEqual({})
+    expect(m.sold).toEqual({ USD: 50 })
+    expect(m.exchange).toBe(0)
+    expect(m.inHand).toBe(9100)
+    expect([m.free, m.owed]).toEqual([-13950, 13950])
+  })
+})
+
 /** A small seeded generator: the same scenarios every run. */
 function rng(seed: number): () => number {
   let s = seed >>> 0
@@ -943,6 +1189,8 @@ describe('properties over generated scenarios', () => {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
     }
     let options = 0
+    let savedCases = 0
+    let handCases = 0
     for (let n = 0; n < 40; n++) {
       const debts: PlanDebt[] = Array.from({ length: between(0, 3) }, (_, i) =>
         pick([
@@ -994,25 +1242,75 @@ describe('properties over generated scenarios', () => {
           kind,
           amount: kind === 'payoff' ? null : between(10, 300) * 1000,
           startMonth: month(start),
-          deadline: month(start + between(0, 14))
+          deadline: month(start + between(0, 14)),
+          saved: kind === 'payoff' && rand() < 0.5 ? between(1, 40) * 1000 : 0
         })
       })
+      const limit = between(5, 30) * 1000
+      const received = rand() < 0.5
       const c = ctx({
-        settings: { incomeMode: 'own', incomeOwn: between(10, 90) * 1000, margin: pick([0, 1000]) },
-        livingLimits: [
-          { id: 'l', category: 'groceries', currency: 'UAH', amount: between(5, 30) * 1000 }
-        ],
+        // The 1st, the middle or the end of the month: what is still ahead of it differs.
+        now: new Date(2026, 11, pick([1, 16, 30]), 0).getTime(),
+        settings: {
+          incomeMode: 'own',
+          incomeOwn: between(10, 90) * 1000,
+          margin: pick([0, 500, 1000, 3000]),
+          ...(rand() < 0.5
+            ? {
+                inHand: [{ currency: 'UAH' as const, amount: between(1, 30) * 1000 }],
+                inHandMonth: pick(['2026-12', '2026-12', '2026-11'])
+              }
+            : {})
+        },
+        regularIncomes: rand() < 0.5 ? [salary(between(10, 60) * 1000)] : [],
+        livingLimits: [{ id: 'l', category: 'groceries', currency: 'UAH', amount: limit }],
+        current: {
+          receivedRegular: received ? ['s'] : [],
+          paidRegular: [],
+          livingSpent: [
+            { category: 'groceries', currency: 'UAH', amount: Math.round(limit * rand()) }
+          ]
+        },
         debts,
         plans
       })
       const f = forecastPlans(c)
-      // Cumulative: what the plans got never exceeds the money the months had.
+      // Cumulative: what the plans and the margin got never exceeds the money the months had.
       let free = 0
       let given = 0
       for (const m of f.months) {
         free += m.free
-        given += m.plans.reduce((a, x) => a + x.base, 0)
+        given += m.plans.reduce((a, x) => a + x.base, 0) + m.margin
         expect(given).toBeLessThanOrEqual(Math.max(0, free) + 0.05)
+      }
+      // A payoff plan's «Уже відкладено» is spent once: what went into the debts and what is left add up to it.
+      for (const r of f.plans) {
+        const used = f.months.reduce(
+          (a, m) => a + (m.plans.find((x) => x.id === r.id)?.saved ?? 0),
+          0
+        )
+        expect(used).toBeCloseTo(r.savedUsed, 1)
+        if (r.savedUsed > 0) savedCases++
+        if (r.kind === 'payoff' && r.status !== 'invalid')
+          expect(r.savedUsed + r.savedExcess).toBeCloseTo(r.saved, 1)
+      }
+      // Money in hand only fills this month's shortfall: never past zero, never more than there is.
+      const bare = forecastPlans({ ...c, settings: { ...c.settings, inHand: [] } })
+      if (bare.months.length) {
+        if (f.months[0].inHand > 0) handCases++
+        expect(f.months[0].free).toBeLessThanOrEqual(Math.max(0, bare.months[0].free) + 0.05)
+        expect(f.months[0].inHand).toBeLessThanOrEqual((f.inHand[0]?.amount ?? 0) + 0.05)
+        expect(f.months[0].inHand).toBeLessThanOrEqual(Math.max(0, -bare.months[0].free) + 0.05)
+      }
+      // The margin never makes or deepens a shortfall: without payoff plans (which change the debts) the months are
+      // the same with or without it.
+      if (!plans.some((p) => p.kind === 'payoff')) {
+        const noMargin = forecastPlans({ ...c, settings: { ...c.settings, margin: 0 } })
+        // Compared as far as both go: with less for the plans the forecast may run longer.
+        const span = Math.min(24, f.months.length, noMargin.months.length)
+        const shape = (x: typeof f): number[][] =>
+          x.months.slice(0, span).map((m) => [m.free, m.covered, m.owed, m.reserve])
+        expect(shape(f)).toEqual(shape(noMargin))
       }
       for (const r of f.plans) {
         if (r.status !== 'short' && r.status !== 'past') continue
@@ -1034,6 +1332,9 @@ describe('properties over generated scenarios', () => {
       }
     }
     expect(options).toBeGreaterThan(10)
+    // The new money paths are really walked.
+    expect(savedCases).toBeGreaterThan(2)
+    expect(handCases).toBeGreaterThan(2)
   }, 120_000)
 })
 

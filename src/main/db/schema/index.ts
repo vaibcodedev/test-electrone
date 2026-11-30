@@ -817,6 +817,12 @@ export const planSettings = sqliteTable('plan_settings', {
     .$type<{ currency: string; amount: number }[]>()
     .notNull()
     .default([]),
+  /** «Гроші на витрати до кінця місяця» per currency; they count only in `inHandMonth` (yyyy-mm). */
+  inHand: text({ mode: 'json' })
+    .$type<{ currency: string; amount: number }[]>()
+    .notNull()
+    .default([]),
+  inHandMonth: text(),
   updatedAt: integer().notNull()
 })
 
