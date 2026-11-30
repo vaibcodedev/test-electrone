@@ -9,6 +9,7 @@ import {
 } from '@shared/domain/finance'
 import { useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
+import { afterPress } from '@/lib/after-press'
 import { Field, Segmented } from '@/components/common/page'
 import { NumberField, useInvalidFields } from '@/components/common/number-field'
 import { DatePicker } from '@/components/common/date-picker'
@@ -165,7 +166,7 @@ export function IncomeDialog({
           maxLength={INC_L.title}
           aria-invalid={titleMissing || undefined}
           onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => setTitleTouched(true)}
+          onBlur={() => afterPress(() => setTitleTouched(true))}
           placeholder={
             mode === 'regular' ? 'Зарплата, аванс, стипендія…' : 'Продаж велосипеда, подарунок…'
           }
@@ -181,7 +182,7 @@ export function IncomeDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            setAmountTouched(true)
+            afterPress(() => setAmountTouched(true))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(base.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

@@ -8,6 +8,7 @@ import {
 } from '@shared/domain/finance'
 import { useApiMutation } from '@/lib/query'
 import { isLikelyUrl, limitsOf, rangesOf, requiredOf, URL_ERROR } from '@/lib/limits'
+import { afterPress } from '@/lib/after-press'
 import { normalizeUrl } from '@/lib/open-url'
 import { Field, Segmented } from '@/components/common/page'
 import { NumberField, useInvalidFields } from '@/components/common/number-field'
@@ -156,7 +157,7 @@ export function SubscriptionDialog({
           maxLength={SUB_L.title}
           aria-invalid={titleMissing || undefined}
           onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => setTitleTouched(true)}
+          onBlur={() => afterPress(() => setTitleTouched(true))}
           placeholder="Оренда, телефон, Claude Max…"
         />
       </Field>
@@ -170,7 +171,7 @@ export function SubscriptionDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            setAmountTouched(true)
+            afterPress(() => setAmountTouched(true))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

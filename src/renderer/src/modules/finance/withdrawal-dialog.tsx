@@ -3,6 +3,7 @@ import type { Currency } from '@shared/domain/crm'
 import { withdrawalInputSchema, type Withdrawal } from '@shared/domain/finance'
 import { useApi, useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
+import { afterPress } from '@/lib/after-press'
 import { fmtMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Field } from '@/components/common/page'
@@ -164,7 +165,7 @@ export function WithdrawalDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            setAmountTouched(true)
+            afterPress(() => setAmountTouched(true))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

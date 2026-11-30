@@ -7,6 +7,7 @@ import {
 } from '@shared/domain/finance'
 import { useApi, useApiMutation } from '@/lib/query'
 import { rangesOf, requiredOf } from '@/lib/limits'
+import { afterPress } from '@/lib/after-press'
 import { Field } from '@/components/common/page'
 import { NumberField, useInvalidFields } from '@/components/common/number-field'
 import { FormDialog } from '@/components/common/form-dialog'
@@ -97,7 +98,7 @@ export function LivingLimitDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            setAmountTouched(true)
+            afterPress(() => setAmountTouched(true))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

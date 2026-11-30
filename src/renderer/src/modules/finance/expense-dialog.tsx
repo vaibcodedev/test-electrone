@@ -3,6 +3,7 @@ import type { Currency } from '@shared/domain/crm'
 import { expenseInputSchema, type Expense, type ExpenseCategory } from '@shared/domain/finance'
 import { useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
+import { afterPress } from '@/lib/after-press'
 import { Field } from '@/components/common/page'
 import { NumberField, useInvalidFields } from '@/components/common/number-field'
 import { DatePicker } from '@/components/common/date-picker'
@@ -79,7 +80,7 @@ export function ExpenseDialog({
           maxLength={EXP_L.title}
           aria-invalid={titleMissing || undefined}
           onChange={(ev) => setTitle(ev.target.value)}
-          onBlur={() => setTitleTouched(true)}
+          onBlur={() => afterPress(() => setTitleTouched(true))}
           placeholder="Навушники, курс, домен…"
         />
       </Field>
@@ -93,7 +94,7 @@ export function ExpenseDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            setAmountTouched(true)
+            afterPress(() => setAmountTouched(true))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

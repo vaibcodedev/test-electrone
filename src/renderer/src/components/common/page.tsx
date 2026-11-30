@@ -15,6 +15,7 @@ import {
 } from 'react'
 import { RotateCcw, Search, SearchX, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { afterPress } from '@/lib/after-press'
 import { cn } from '@/lib/utils'
 import { fmtNumber } from '@/lib/format'
 import { overLimitText } from '@/lib/limits'
@@ -638,10 +639,13 @@ export function Field({
       // Red only for being empty: the form's reason stays «Заповніть: …» (useFormGate).
       data-missing={error && error === missing ? true : undefined}
       aria-labelledby={forId ? undefined : labelId}
-      onBlur={() => {
-        setTouched(true)
-        checkBlank()
-      }}
+      onBlur={() =>
+        // After the click that moved focus away: the error line must not move what is being clicked.
+        afterPress(() => {
+          setTouched(true)
+          checkBlank()
+        })
+      }
       onInput={() => (touched || attempted) && checkBlank()}
     >
       <div className="flex items-baseline justify-between gap-3">
