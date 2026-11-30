@@ -14,6 +14,7 @@ import { useEditDialog } from './use-edit-dialog'
 import { YearChart } from './year-chart'
 import { ExpensesByCategory, PlatformBalances, UnpaidSubscriptions } from './overview-cards'
 import { LivingOverview } from './living'
+import { DebtsOverview } from './debts/overview-card'
 import { SubscriptionDialog } from './subscription-dialog'
 import { ExpenseDialog } from './expense-dialog'
 
@@ -148,6 +149,8 @@ export function FinanceOverviewPage(): ReactElement {
               rows={report?.expensesByCategory}
               onAdd={() => add.openWith('expense')}
             />
+            {/* Only while open debts exist; a full row. */}
+            <DebtsOverview className="@2xl:col-span-2 @4xl:col-span-3" />
             {/* Only once a limit exists; a full row under the three cards. */}
             <LivingOverview className="@2xl:col-span-2 @4xl:col-span-3" month={month} />
           </div>

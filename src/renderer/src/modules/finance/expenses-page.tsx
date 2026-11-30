@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import type { Expense, ExpenseCategory, MoneyByCurrency } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/lib/query'
 import { LoadError } from '@/features/route-error'
@@ -65,6 +66,7 @@ function ExpensesSection({
   const query = useInPlaceApi('finance', 'expenses', { from, to }, KEEP_PERIOD)
   const { data: rows } = query
   const remove = useApiMutation('finance', 'removeExpense', { successMessage: 'Витрату видалено' })
+  const navigate = useNavigate()
 
   const total = sumByCurrency(rows, (e) => [e.currency, e.amount])
 
@@ -75,8 +77,8 @@ function ExpensesSection({
           Витрати за {monthName(month)}
         </CardTitle>
         <CardDescription>
-          Оплачені регулярні платежі й записи «На життя» потрапляють сюди автоматично. Купівлі
-          конектів рахуються окремо на сторінці платформи.
+          Оплачені регулярні платежі, записи «На життя» й відсотки за боргами потрапляють сюди
+          автоматично. Купівлі конектів рахуються окремо на сторінці платформи.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 px-2">
@@ -119,23 +121,10 @@ function ExpensesSection({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((e) => (
-                  <RecordMenu
-                    asChild
-                    key={e.id}
-                    def={financeRowMenu}
-                    record={e}
-                    ctx={{
-                      onEdit: () => onEdit(e),
-                      onRemove: () => remove.mutate(e.id),
-                      removeConfirm: {
-                        title: 'Видалити витрату?',
-                        description: `«${e.title}» буде видалено без можливості відновлення.`,
-                        confirmLabel: 'Видалити'
-                      }
-                    }}
-                  >
-                    <TableRow>
+                {rows.map((e) =>
+                  e.debtId ? (
+                    // Interest of a debt: derived from its history, changed only there (never counted twice).
+                    <TableRow key={e.id}>
                       <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
                         {fmtDayFull(e.at)}
                       </TableCell>
@@ -144,16 +133,8 @@ function ExpensesSection({
                           <span className="truncate" title={e.title}>
                             {e.title}
                           </span>
-                          {e.subscriptionId && <Badge variant="soft">регулярний</Badge>}
+                          <Badge variant="soft">борг</Badge>
                         </div>
-                        {e.note && (
-                          <div
-                            className="truncate text-caption font-normal text-muted-foreground"
-                            title={e.note}
-                          >
-                            {e.note}
-                          </div>
-                        )}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {CATEGORY_LABEL[e.category]}
@@ -163,26 +144,80 @@ function ExpensesSection({
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end">
-                          <IconAction label="Змінити" onClick={() => onEdit(e)}>
-                            <Pencil />
-                          </IconAction>
-                          <Confirm
-                            title="Видалити витрату?"
-                            description={`«${e.title}» буде видалено без можливості відновлення.`}
-                            onConfirm={() => remove.mutate(e.id)}
+                          <IconAction
+                            label="Відкрити борг — змінюється там"
+                            onClick={() => navigate(`/finance/debts?open=${e.debtId}`)}
                           >
-                            <IconAction
-                              label="Видалити витрату"
-                              className="text-muted-foreground hover:text-destructive"
-                            >
-                              <Trash2 />
-                            </IconAction>
-                          </Confirm>
+                            <ArrowUpRight />
+                          </IconAction>
                         </div>
                       </TableCell>
                     </TableRow>
-                  </RecordMenu>
-                ))}
+                  ) : (
+                    <RecordMenu
+                      asChild
+                      key={e.id}
+                      def={financeRowMenu}
+                      record={e}
+                      ctx={{
+                        onEdit: () => onEdit(e),
+                        onRemove: () => remove.mutate(e.id),
+                        removeConfirm: {
+                          title: 'Видалити витрату?',
+                          description: `«${e.title}» буде видалено без можливості відновлення.`,
+                          confirmLabel: 'Видалити'
+                        }
+                      }}
+                    >
+                      <TableRow>
+                        <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
+                          {fmtDayFull(e.at)}
+                        </TableCell>
+                        <TableCell className="w-full max-w-0 font-medium">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="truncate" title={e.title}>
+                              {e.title}
+                            </span>
+                            {e.subscriptionId && <Badge variant="soft">регулярний</Badge>}
+                          </div>
+                          {e.note && (
+                            <div
+                              className="truncate text-caption font-normal text-muted-foreground"
+                              title={e.note}
+                            >
+                              {e.note}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {CATEGORY_LABEL[e.category]}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {fmtMoney(e.amount, e.currency)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex justify-end">
+                            <IconAction label="Змінити" onClick={() => onEdit(e)}>
+                              <Pencil />
+                            </IconAction>
+                            <Confirm
+                              title="Видалити витрату?"
+                              description={`«${e.title}» буде видалено без можливості відновлення.`}
+                              onConfirm={() => remove.mutate(e.id)}
+                            >
+                              <IconAction
+                                label="Видалити витрату"
+                                className="text-muted-foreground hover:text-destructive"
+                              >
+                                <Trash2 />
+                              </IconAction>
+                            </Confirm>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    </RecordMenu>
+                  )
+                )}
               </TableBody>
               <TableFooter>
                 <TableRow>
