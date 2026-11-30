@@ -16,12 +16,13 @@ const ROUTES = ENTITY_TYPES.map((type) => {
 
 /**
  * The record open on the page, from the URL: the record pane (`?open=`) first, then a record page (`/clients/…`).
- * A board card opens as a sheet over its board (`/boards/<id>?card=<cardId>`). Null on a list, the dashboard…
+ * A board card opens as a sheet over its board (`/boards/<id>?card=<cardId>`) or over the calendar. Null
+ * on a list, the dashboard…
  */
 export function recordFromLocation(pathname: string, search: string): EntityRef | null {
   const params = new URLSearchParams(search)
   const card = params.get('card')
-  if (card && /^\/boards\/[^/]+$/.test(pathname)) return { type: 'card', id: card }
+  if (card && /^\/(boards\/[^/]+|calendar)$/.test(pathname)) return { type: 'card', id: card }
   for (const r of ROUTES) {
     if (!r.key || r.path !== pathname) continue
     const id = params.get(r.key)

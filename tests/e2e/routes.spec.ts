@@ -111,4 +111,35 @@ test.describe('calendar month view', () => {
     await expect.poll(() => win.getByText(t, { exact: true }).count()).toBeGreaterThanOrEqual(1)
     await win.getByText('Місяць', { exact: true }).click()
   })
+
+  test('a card deadline opens its sheet over the calendar and «Відкрити дошку» leads to the board', async ({
+    vault
+  }) => {
+    const { rpc, go, win } = vault
+    const board = await rpc('boards.create', { title: `Дошка ${uid()}` })
+    const { columns } = (await rpc('boards.details', board.id))!
+    const title = `Дедлайн ${uid()}`
+    await rpc('cards.create', {
+      boardId: board.id,
+      columnId: columns[0]!.id,
+      title,
+      // Midnight = all day: all-day items come first in a cell, so the chip isn't hidden under «ще N».
+      dueAt: new Date().setHours(0, 0, 0, 0)
+    })
+
+    await go('/calendar')
+    await win.getByText('Місяць', { exact: true }).click()
+    await win.locator(`[title$="${title}"]`).first().click()
+    const sheet = win.getByRole('dialog')
+    await expect(sheet.getByText(columns[0]!.title)).toBeVisible()
+    await expect.poll(() => win.evaluate(() => location.hash)).toMatch(/^#\/calendar\?card=/)
+
+    await win.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await expect.poll(() => win.evaluate(() => location.hash)).toBe('#/calendar')
+
+    await win.locator(`[title$="${title}"]`).first().click()
+    await sheet.getByRole('link', { name: 'Відкрити дошку' }).click()
+    await expect.poll(() => win.evaluate(() => location.hash)).toBe(`#/boards/${board.id}`)
+  })
 })

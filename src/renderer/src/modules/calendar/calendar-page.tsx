@@ -21,6 +21,8 @@ import { useOpenParam } from '@/components/common/master-detail'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { CardSheet } from '@/modules/boards/card-sheet'
+import { useCardParam } from '@/modules/boards/use-card-param'
 import { EventDialog } from './event-dialog'
 import { ExportIcsDialog } from './export-dialog'
 import { groupByDay, itemColor, SOURCE_LABEL } from './items'
@@ -35,6 +37,7 @@ export function CalendarPage() {
   const setView = useUi((s) => s.setView)
   const [cursor, setCursor] = useState(() => new Date())
   const [open, setOpen] = useOpenParam()
+  const [cardId, setCardId] = useCardParam()
   const [newDate, setNewDate] = useState<Date | null>(null)
   const [exporting, setExporting] = useState(false)
 
@@ -64,6 +67,9 @@ export function CalendarPage() {
   const openItem = (item: CalendarItem): void => {
     if (item.route) navigate(item.route)
     else if (item.source === 'event') setOpen(item.ref.id)
+    // A card's deadline opens over the calendar: its board may be remembered in its own calendar view, which
+    // looked like a jump to a second calendar.
+    else if (item.ref.type === 'card') setCardId(item.ref.id)
     else navigate(ENTITY_META[item.ref.type].route(item.ref.id))
   }
 
@@ -196,6 +202,7 @@ export function CalendarPage() {
         )}
       </div>
 
+      <CardSheet cardId={cardId} onClose={() => setCardId(null)} />
       <ExportIcsDialog open={exporting} onOpenChange={setExporting} />
       <EventDialog open={!!newDate} onOpenChange={(o) => !o && setNewDate(null)} date={newDate} />
       <EventDialog

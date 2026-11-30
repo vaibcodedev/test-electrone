@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type RefObject } from 'react'
+import { Link } from 'react-router'
 import { Plus, SquareKanban, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -11,6 +12,7 @@ import {
   type ChecklistEntry,
   type Priority
 } from '@shared/domain/boards'
+import { ENTITY_META } from '@shared/entity-types'
 import { limitsOf } from '@/lib/limits'
 import { useApiMutation, useInPlaceApi } from '@/lib/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
@@ -164,11 +166,13 @@ function Checklist({ card }: { card: CardDetails }) {
 function CardEditor({
   card,
   columns,
+  boardLink,
   onClose,
   modeRef
 }: {
   card: CardDetails
   columns: BoardColumn[]
+  boardLink: boolean
   onClose: () => void
   modeRef?: RefObject<DetailMode | null>
 }) {
@@ -222,6 +226,13 @@ function CardEditor({
             maxLength={LIMITS.title}
             className="text-headline"
           />
+          {boardLink && (
+            <Button variant="subtle" size="sm" asChild className="mt-3">
+              <Link to={ENTITY_META.board.route(card.boardId)}>
+                <SquareKanban /> Відкрити дошку
+              </Link>
+            </Button>
+          )}
 
           <div className="mt-5 grid grid-cols-2 gap-4">
             <Field label="Колонка">
@@ -331,18 +342,28 @@ function CardEditor({
   )
 }
 
-/** Right-side card editor, opened by ?card=<id>. */
+/**
+ * Right-side card editor, opened by ?card=<id>. A board passes its columns; anywhere else (the calendar) the
+ * sheet loads them itself and offers «Відкрити дошку».
+ */
 export function CardSheet({
   cardId,
   columns,
   onClose
 }: {
   cardId: string | null
-  columns: BoardColumn[]
+  columns?: BoardColumn[]
   onClose: () => void
 }) {
   const record = useInPlaceApi('cards', 'get', cardId ?? '', { enabled: !!cardId })
-  const { data: card, isLoading } = record
+  const { data: card } = record
+  const board = useInPlaceApi('boards', 'details', card?.boardId ?? '', {
+    enabled: !columns && !!card
+  })
+  const shownColumns = columns ?? board.data?.columns
+  const failed = record.failed || (!columns && board.failed)
+  const isLoading = record.isLoading || (!columns && board.isLoading)
+  const retry = record.failed ? record.retry : board.retry
   const modeRef = useModeRef()
   const guard = guardSheet(modeRef, onClose)
   return (
@@ -353,11 +374,12 @@ export function CardSheet({
         showCloseButton={false}
         className="w-full gap-0 p-0 sm:max-w-140"
       >
-        {card && card.id === cardId ? (
+        {card && card.id === cardId && shownColumns ? (
           <CardEditor
             key={card.id}
             card={card}
-            columns={columns}
+            columns={shownColumns}
+            boardLink={!columns}
             onClose={onClose}
             modeRef={modeRef}
           />
@@ -365,10 +387,10 @@ export function CardSheet({
           <>
             <SheetTitle className="sr-only">Картка</SheetTitle>
             <SheetDescription className="sr-only">
-              {record.failed ? 'Помилка' : isLoading ? 'Завантаження' : 'Картку не знайдено'}
+              {failed ? 'Помилка' : isLoading ? 'Завантаження' : 'Картку не знайдено'}
             </SheetDescription>
-            {record.failed ? (
-              <RecordLoadError onRetry={record.retry} onClose={onClose} />
+            {failed ? (
+              <RecordLoadError onRetry={retry} onClose={onClose} />
             ) : isLoading ? (
               <div className="flex flex-col gap-3 p-6">
                 <Skeleton className="h-8 w-2/3" />

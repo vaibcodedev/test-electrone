@@ -205,6 +205,7 @@ describe('the context chip', () => {
     expect(recordFromLocation('/freelance/proposal/p1', '')).toEqual({ type: 'proposal', id: 'p1' })
     // A card opens as a sheet over its board: the card is what the person looks at.
     expect(recordFromLocation('/boards/b1', '?card=k1')).toEqual({ type: 'card', id: 'k1' })
+    expect(recordFromLocation('/calendar', '?card=k1')).toEqual({ type: 'card', id: 'k1' })
     expect(recordFromLocation('/boards/b1', '')).toEqual({ type: 'board', id: 'b1' })
     expect(recordFromLocation('/ideas', '')).toBeNull()
     expect(recordFromLocation('/', '')).toBeNull()
