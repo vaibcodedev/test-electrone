@@ -23,7 +23,7 @@ const ONLY = new Set(opt('only', 'list,detail,create,edit,empty'))
 
 const LIST_ROUTES = ['/', '/review', '/ideas', '/boards', '/calendar', '/checklists', '/freelance', '/freelance/templates',
   '/freelance/portfolio', '/freelance/flags', '/freelance/goals', '/freelance/calculator', '/finance', '/finance/income',
-  '/finance/expenses', '/finance/withdrawals', '/finance/debts', '/clients', '/notes', '/claude', '/snippets', '/components', '/libraries',
+  '/finance/expenses', '/finance/withdrawals', '/finance/debts', '/finance/plans', '/clients', '/notes', '/claude', '/snippets', '/components', '/libraries',
   '/fixes', '/designs', '/bookmarks', '/english', '/english/review', '/jobs', '/jobs/applications', '/jobs/interviews',
   '/jobs/companies', '/jobs/resumes', '/jobs/questions', '/jobs/questions/practice', '/jobs/stats', '/jobs/boards', '/knowledge',
   '/dev', '/dev/github', '/tags', '/trash', '/settings', '/guide']
