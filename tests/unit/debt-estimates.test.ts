@@ -206,4 +206,48 @@ describe('estimates', () => {
       months: 3
     })
   })
+
+  it('grace interest charged once after the grace period does not make a closing debt «never»', () => {
+    // 10 000 at 3,1 %/month, two payment days (25 Jan, 25 Feb) inside the grace period, 500 a month:
+    // 9 500 → 9 000, then March adds 279 + the held-back 604,50 (→ 9 383,50) and the balance shrinks again.
+    const t = terms({
+      kind: 'card',
+      balance: 10000,
+      rate: 3.1,
+      ratePeriod: 'month',
+      payDay: 25,
+      graceUntil: day(2026, 3, 1)
+    })
+    expect(payoff(t, 500, from)).toMatchObject({
+      kind: 'closes',
+      months: 32,
+      closesAt: day(2028, 8, 25),
+      overpay: 5779,
+      lastPayment: 279
+    })
+    const by = paymentToCloseBy(t, day(2027, 1, 31), from)
+    expect(by).toEqual({ kind: 'monthly', payment: 943.89, months: 13, overpay: 2270.43 })
+    expect(payoff(t, 943.88, from)).toMatchObject({ months: 14 })
+  })
+
+  it('installment payments left: a payment on the start day is already in the balance', () => {
+    const t = { paymentsLeft: 6, payDay: 15, startAt: day(2026, 1, 15) }
+    expect(paymentsLeftAt(t, day(2026, 1, 16))).toBe(6)
+    expect(paymentsLeftAt(t, day(2026, 2, 16))).toBe(5)
+  })
+
+  it('payment to close by a date is bounded even for absurd rates and far dates', () => {
+    const t = terms({
+      kind: 'other',
+      balance: 99_999_999,
+      rate: 1000,
+      ratePeriod: 'month',
+      payDay: 1
+    })
+    const started = Date.now()
+    const r = paymentToCloseBy(t, day(2075, 12, 31), from)
+    expect(Date.now() - started).toBeLessThan(2000)
+    expect(r.kind === 'monthly' || r.kind === 'now').toBe(true)
+    if (r.kind === 'monthly') expect(Number.isFinite(r.payment)).toBe(true)
+  })
 })

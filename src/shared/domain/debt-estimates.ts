@@ -67,8 +67,9 @@ export function paymentsLeftAt(
   if (t.paymentsLeft === null) return null
   let passed = 0
   const today = new Date(new Date(at).setHours(0, 0, 0, 0)).getTime()
-  // The first payment after the start: the start day itself is already in the entered balance.
-  const start = t.startAt + 1
+  // Counted from the day after the start: a payment on the start day itself is already in the entered balance.
+  const s = new Date(t.startAt)
+  const start = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1).getTime()
   while (passed < t.paymentsLeft && paymentDate(t.payDay, start, passed) < today) passed++
   return t.paymentsLeft - passed
 }
@@ -131,10 +132,13 @@ export function payoff(t: DebtTerms, payment: number, from: number): PayoffEstim
   for (let i = 0; i < MAX_MONTHS; i++) {
     const at = paymentDate(t.payDay, from, i)
     let interest = rate > 0 ? r2(b * rate) : 0
+    // The grace months' interest charged once after the grace period: not this month's own cost.
+    let lump = 0
     if (grace !== null && at <= grace) {
       deferred = r2(deferred + interest)
       interest = 0
     } else if (deferred > 0) {
+      lump = deferred
       interest = r2(interest + deferred)
       deferred = 0
     }
@@ -159,8 +163,9 @@ export function payoff(t: DebtTerms, payment: number, from: number): PayoffEstim
         belowRequired
       }
     }
-    // No progress: the payment is eaten by interest and fees — it would never close.
-    if (next >= b - CENT) return { kind: 'never', belowRequired }
+    // No progress: the payment is eaten by this month's interest and fees — it would never close. The one-off grace
+    // lump is left out: a month with it may grow the balance, the months after it still shrink it.
+    if (r2(next - lump) >= b - CENT) return { kind: 'never', belowRequired }
     b = next
   }
   return { kind: 'never', belowRequired }
@@ -189,14 +194,12 @@ export function paymentToCloseBy(t: DebtTerms, by: number, from: number): CloseB
     const e = payoff(t, cents / 100, from)
     return e.kind === 'closes' && e.months <= n ? e : null
   }
-  // Enough by construction: the balance with every month's interest and commission paid at once.
-  let hi = Math.ceil(
-    (t.balance * Math.pow(1 + monthlyRate(t), n + 12) +
-      (t.monthlyFee ?? 0) * (t.paymentsLeft ?? n) +
-      1) *
-      100
-  )
-  for (let i = 0; i < 60 && !fits(hi); i++) hi *= 2
+  // Enough by construction and always finite: everything due in the first month (a payment in the grace period has no
+  // interest, a closing one drops it), so the search is bounded by ~log2 of the balance in kopecks.
+  let hi = Math.ceil((t.balance * (1 + monthlyRate(t)) + (t.monthlyFee ?? 0)) * 100) + 1
+  if (!Number.isFinite(hi)) return { kind: 'now', payment: r2(t.balance) }
+  for (let i = 0; i < 8 && !fits(hi); i++) hi *= 2
+  if (!fits(hi)) return { kind: 'now', payment: r2(t.balance) }
   let lo = 0
   while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2)
