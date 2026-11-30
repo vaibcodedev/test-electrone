@@ -1070,3 +1070,159 @@ describe('speed', () => {
     expect(forecastMs).toBeLessThan(500)
   })
 })
+
+describe('re-review', () => {
+  it('a shortfall after every deadline is still seen; an unrelated later plan changes nothing before it', () => {
+    // Income 30 000, living 20 000, a loan of 80 000 (minimum 1 000) due 20 January 2028: January 2028 needs 79 000
+    // minus what is put aside. The car plan (81 000 by August 2027) can't take the money that month will need.
+    const loan = debt({
+      id: 'l',
+      kind: 'other',
+      balance: 80000,
+      minPayment: 1000,
+      required: 1000,
+      dueAt: day(2028, 1, 20)
+    })
+    const car = plan({ id: 'car', amount: 81000, startMonth: '2026-12', deadline: '2027-08' })
+    const base = {
+      settings: { incomeMode: 'own' as const, incomeOwn: 30000 },
+      livingLimits: [
+        { id: 'g', category: 'groceries' as const, currency: 'UAH' as const, amount: 20000 }
+      ],
+      debts: [loan]
+    }
+    const alone = forecastPlans(ctx({ ...base, plans: [car] }))
+    expect(alone.months.at(-1)!.month >= '2028-01').toBe(true)
+    expect(alone.plans[0].status).toBe('short')
+    // A plan that takes nothing (already put aside) with a later deadline must not change the car's answer.
+    const later = plan({
+      id: 'later',
+      amount: 1,
+      saved: 1,
+      startMonth: '2028-03',
+      deadline: '2028-03'
+    })
+    const both = forecastPlans(ctx({ ...base, plans: [car, later] }))
+    expect(both.plans[0]).toMatchObject({
+      status: alone.plans[0].status,
+      byDeadline: alone.plans[0].byDeadline,
+      achievable: alone.plans[0].achievable
+    })
+  })
+
+  it('a regular income whose day passed unmarked is not «still ahead»; the forecast says so', () => {
+    const now = new Date(2026, 11, 31, 0).getTime()
+    const f = forecastPlans(
+      ctx({
+        now,
+        settings: { incomeMode: 'own', incomeOwn: 0 },
+        regularIncomes: [
+          {
+            id: 's',
+            title: 'Зарплата',
+            amount: 48000,
+            currency: 'UAH',
+            day: 5,
+            active: true,
+            startedAt: null
+          },
+          {
+            id: 'b',
+            title: 'Бонус',
+            amount: 1000,
+            currency: 'UAH',
+            day: 31,
+            active: true,
+            startedAt: null
+          }
+        ]
+      })
+    )
+    expect(f.months[0].income).toBe(1000)
+    expect(f.missedIncome).toEqual([{ id: 's', title: 'Зарплата', amount: 48000, currency: 'UAH' }])
+  })
+
+  it('a part of this month’s payment still charges the month’s interest', () => {
+    const card = debt({
+      id: 'c',
+      kind: 'card',
+      balance: 10000,
+      rate: 3,
+      ratePeriod: 'month',
+      minPercent: 5,
+      required: 500,
+      paidThisMonth: 200
+    })
+    const f = forecastPlans(
+      ctx({ settings: { incomeMode: 'own', incomeOwn: 50000 }, debts: [card] })
+    )
+    // 10 000 + 300 interest, 300 of the minimum still due.
+    expect(f.months[0].debts).toBe(300)
+    expect(f.months[0].debtBalances[0].balance).toBe(10000)
+  })
+
+  it('cutting not-essential payments is claimed enough only when a re-count says so', () => {
+    const p = plan({ id: 'p', amount: 200000 })
+    const c = example({ plans: [p] })
+    c.regularPayments.push({
+      id: 'tv',
+      title: 'Netflix',
+      amount: 400,
+      currency: 'UAH',
+      period: 'monthly',
+      essential: false,
+      startedAt: null
+    })
+    expect(planOptions(c, 'p')!.cutsEnough).toBe(false)
+    // Income 67 000 with Netflix 400 and a gym 7 000 (both not essential): free 17 600 of the 25 000 needed; without
+    // them 25 000 — exactly enough.
+    const rich = example({ settings: { incomeMode: 'own', incomeOwn: 67000 }, plans: [p] })
+    rich.regularPayments.push(
+      {
+        id: 'tv',
+        title: 'Netflix',
+        amount: 400,
+        currency: 'UAH',
+        period: 'monthly',
+        essential: false,
+        startedAt: null
+      },
+      {
+        id: 'gym',
+        title: 'Спортзал',
+        amount: 7000,
+        currency: 'UAH',
+        period: 'monthly',
+        essential: false,
+        startedAt: null
+      }
+    )
+    expect(forecastPlans(rich).plans[0].status).toBe('short')
+    expect(planOptions(rich, 'p')!.cutsEnough).toBe(true)
+  })
+
+  it('a payoff of 10 cards: the options take bounded time', () => {
+    const cards = Array.from({ length: 10 }, (_, i) =>
+      debt({
+        id: `k${i}`,
+        kind: 'card',
+        balance: 30000 + i * 5000,
+        rate: 3,
+        ratePeriod: 'month',
+        minPercent: 5,
+        required: 1500,
+        graceUntil: i % 2 ? day(2027, 3, 1) : null
+      })
+    )
+    const c = ctx({
+      settings: { incomeMode: 'own', incomeOwn: 40000 },
+      debts: cards,
+      plans: [plan({ id: 'pay', kind: 'payoff', startMonth: '2026-12', deadline: '2027-04' })]
+    })
+    const t = performance.now()
+    planOptions(c, 'pay')
+    const ms = performance.now() - t
+    console.log(`payoff of 10 cards: options ${ms.toFixed(0)} ms`)
+    expect(ms).toBeLessThan(5000)
+  })
+})

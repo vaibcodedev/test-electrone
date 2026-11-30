@@ -338,7 +338,8 @@ function debtMonth(s: DebtState, month: string, current: boolean, day: number): 
   const at = dueInMonth(month, t.payDay ?? day)
   const rate = monthlyRate(t)
   // This month's payment already made: its interest and commission were in it, the balance is what is left after it.
-  const paidNow = current && t.paidThisMonth > CENT
+  const paidNow =
+    current && t.required !== null && t.paidThisMonth > CENT && t.paidThisMonth >= t.required - CENT
   let interest = rate > 0 && !paidNow ? r2(s.b * rate) : 0
   let lump = 0
   let deferred = s.deferred
@@ -614,6 +615,11 @@ export interface PlanForecast {
   deficit: { month: string; amount: number } | null
   /** Debts whose balance grows: the required payment doesn't cover the interest. */
   growing: { id: string; title: string }[]
+  /**
+   * Regular incomes of this month whose day has passed without «Отримано»: not counted as still to come — the person
+   * marks them received (and puts what is left into «Уже відкладено») or they didn't come.
+   */
+  missedIncome: { id: string; title: string; amount: number; currency: Currency }[]
 }
 
 /* ───────────── Simulation ───────────── */
@@ -811,7 +817,10 @@ function run(
     }
   })
   // A year at least: the schedule of the debts is worth seeing even when every plan ends sooner.
-  const lastIdx = Math.max(MIN_MONTHS - 1, ...states.map((s) => s.deadlineIdx))
+  const lastIdx = Math.min(
+    HORIZON_MAX - 1,
+    Math.max(MIN_MONTHS - 1, eventsUntil(ctx), ...states.map((s) => s.deadlineIdx))
+  )
   const months: ForecastMonth[] = []
   const balancesAt = new Map<number, Map<string, number>>()
   let carry = 0
@@ -832,7 +841,11 @@ function run(
     for (const [c, v] of Object.entries(prep.income.other) as [Currency, number][])
       inc(c, r2(v * share))
     for (const r of ctx.regularIncomes)
-      if (regularIncomeExpected(r, month, false) && !(current && received.has(r.id)))
+      if (
+        regularIncomeExpected(r, month, false) &&
+        // This month: only what is still to come — received, or its day passed unmarked, it is not counted.
+        !(current && (received.has(r.id) || dueInMonth(month, r.day) < ctx.now))
+      )
         inc(r.currency, r.amount)
     if (extraIncome > 0) inc(base, r2(extraIncome * share))
 
@@ -1073,6 +1086,27 @@ function run(
   return { months, states, debts, balancesAt }
 }
 
+/**
+ * The last month something changes the money by itself: a debt's due month, an installment's last payment, a card's
+ * grace end (+1 for its lump), a regular payment's start. The forecast runs at least that far — a shortfall there must
+ * be seen by every plan before it, whatever their deadlines.
+ */
+function eventsUntil(ctx: PlanContext): number {
+  let last = 0
+  const at = (ts: number | null): void => {
+    if (ts !== null) last = Math.max(last, monthDiff(ctx.month, monthOf(ts)))
+  }
+  for (const d of ctx.debts) {
+    at(d.dueAt)
+    if (d.kind === 'card' && d.graceUntil !== null)
+      last = Math.max(last, monthDiff(ctx.month, monthOf(d.graceUntil)) + 1)
+    if (d.kind === 'installment' && d.paymentsLeft !== null)
+      last = Math.max(last, monthDiff(ctx.month, monthOf(d.startAt)) + d.paymentsLeft + 1)
+  }
+  for (const s of ctx.regularPayments) at(s.startedAt)
+  return last
+}
+
 const isMonthsCushion = (p: Pick<Plan, 'kind' | 'cushionMonths' | 'amount'>): boolean =>
   p.kind === 'cushion' && !!p.cushionMonths && !(p.amount && p.amount > 0)
 
@@ -1127,7 +1161,7 @@ function solveExtra(
   if (!Number.isFinite(hi) || !closes(hi)) return Infinity
   if (closes(0)) return 0
   let lo = 0
-  for (let i = 0; i < SEARCH_STEPS && hi - lo > 1; i++) {
+  for (let i = 0; i < SEARCH_STEPS && !near(lo, hi); i++) {
     const mid = Math.floor((lo + hi) / 2)
     if (closes(mid)) hi = mid
     else lo = mid
@@ -1182,8 +1216,7 @@ function statusOf(st: PlanState, ctx: PlanContext, months: ForecastMonth[]): Pla
   if (st.kind !== 'payoff' && st.target !== null && st.target - st.plan.saved <= CENT) return 'done'
   if (st.reachedIdx !== null && st.reachedIdx <= st.deadlineIdx) {
     // Closed while a shortfall is still uncovered: paid with money that isn't there yet — on paper only.
-    const short =
-      st.kind === 'payoff' && (months[st.reachedIdx]?.owed ?? 0) > CENT
+    const short = st.kind === 'payoff' && (months[st.reachedIdx]?.owed ?? 0) > CENT
     if (!short) return 'fits'
   }
   return st.plan.deadline < ctx.month ? 'past' : 'short'
@@ -1234,7 +1267,15 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
     months: [],
     plans: [],
     deficit: null,
-    growing: []
+    growing: [],
+    missedIncome: ctx.regularIncomes
+      .filter(
+        (r) =>
+          regularIncomeExpected(r, ctx.month, false) &&
+          !ctx.current.receivedRegular.includes(r.id) &&
+          dueInMonth(ctx.month, r.day) < ctx.now
+      )
+      .map((r) => ({ id: r.id, title: r.title, amount: r.amount, currency: r.currency }))
   }
   const blank = (p: Plan, status: PlanStatus, problem: string | null): PlanResult => {
     const start = p.startMonth > ctx.month ? p.startMonth : ctx.month
@@ -1429,7 +1470,12 @@ export interface PlanOptions {
   amount: number | null
   /** More income per month (base) that makes it fit, the plans above it served first; null — not even a lot more. */
   earnMore: number | null
+  /** Cutting every not-essential regular payment alone makes it fit (re-counted); null — there are none. */
+  cutsEnough: boolean | null
 }
+
+/** Close enough for an estimate («≈»): within 0,2 % or one unit. The found side always fits, so rounding never lies. */
+const near = (lo: number, hi: number): boolean => hi - lo <= Math.max(1, Math.abs(hi) * 0.002)
 
 /** Does the plan fit with `patch` applied (and `extra` more income every month)? A full re-count, all plans included. */
 function fitsWith(s: Setup, id: string, patch: Partial<Plan>, extra = 0): boolean {
@@ -1476,16 +1522,23 @@ export function planOptions(ctx: PlanContext, id: string): PlanOptions | null {
   // The biggest amount by the same deadline.
   let amount: number | null = null
   if (p.kind !== 'payoff' && !isMonthsCushion(p) && p.amount) {
+    // The forecast's «achievable» is almost always the answer: checked, and one unit more checked to fail.
+    const now = simulate(s.prep, s.valid, 0)
+    const st = now.states.find((x) => x.plan.id === id)!
+    const guess = Math.floor(resultOf(st, now, s.prep, s.valid, [], 0).achievable)
     let lo = Math.floor(p.saved)
     let hi = Math.ceil(p.amount)
-    if (fitsWith(s, id, { amount: lo + 1 })) {
-      lo += 1
+    if (guess > lo && guess < hi && fitsWith(s, id, { amount: guess })) {
+      lo = guess
+      if (!fitsWith(s, id, { amount: guess + 1 })) hi = guess + 1
+    } else if (guess > lo && guess < hi) hi = guess
+    if (hi - lo > 1 || lo > Math.floor(p.saved)) {
       for (let i = 0; i < SEARCH_STEPS && hi - lo > 1; i++) {
         const mid = Math.floor((lo + hi) / 2)
         if (fitsWith(s, id, { amount: mid })) lo = mid
         else hi = mid
       }
-      amount = lo
+      if (lo > Math.floor(p.saved) && fitsWith(s, id, { amount: lo })) amount = lo
     }
   }
   // More income per month.
@@ -1508,5 +1561,14 @@ export function planOptions(ctx: PlanContext, id: string): PlanOptions | null {
       earnMore = hi
     }
   }
-  return { deadline, amount, earnMore }
+  // Cutting the not-essential regular payments: does it alone make the plan fit?
+  const cuttable = ctx.regularPayments.filter((x) => !x.essential)
+  const cutsEnough = cuttable.length
+    ? fitsWith(
+        setup({ ...ctx, regularPayments: ctx.regularPayments.filter((x) => x.essential) }),
+        id,
+        {}
+      )
+    : null
+  return { deadline, amount, earnMore, cutsEnough }
 }
