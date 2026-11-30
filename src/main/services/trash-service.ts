@@ -154,10 +154,24 @@ export class TrashService {
     this.cleaners.search.remove(ref.type, ref.id)
   }
 
+  /**
+   * «Очистити кошик»: a record whose purge is refused for a reason (UserError — e.g. a finance plan needs a rate first)
+   * stays in the trash, the rest still go; the reason is said once at the end.
+   */
   empty(): number {
-    const items = this.list()
-    for (const item of items) this.purge(item)
-    return items.length
+    let count = 0
+    let kept: UserError | null = null
+    for (const item of this.list()) {
+      try {
+        this.purge(item)
+        count++
+      } catch (e) {
+        if (!(e instanceof UserError)) throw e
+        kept ??= e
+      }
+    }
+    if (kept) throw new UserError(`Видалено не все: ${kept.message}`)
+    return count
   }
 
   /**

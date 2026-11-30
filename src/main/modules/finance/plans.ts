@@ -8,7 +8,12 @@ import { and, asc, eq, gte, inArray, isNull, lte, min } from 'drizzle-orm'
 import type { PlansApi } from '@shared/api'
 import type { Currency } from '@shared/domain/crm'
 import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
-import { forecastPlans, planPot, type PlanForecast } from '@shared/domain/plan-engine'
+import {
+  forecastPlans,
+  inHandLeftNow,
+  planPot,
+  type PlanForecast
+} from '@shared/domain/plan-engine'
 import {
   livingRows,
   type Expense,
@@ -23,6 +28,7 @@ import {
   cashBalancePatchSchema,
   DEFAULT_PLAN_SETTINGS,
   HISTORY_MONTHS,
+  inHandOf,
   latestDeadline,
   TOO_FAR,
   monthOf,
@@ -64,7 +70,6 @@ import { SoftRepository } from '../../core/soft-repository'
 import { nextPosition, reorder } from '../../core/ordering'
 import { newId, now, NotFoundError, UserError } from '../../core/util'
 import { idArg, orderedIds, updateArgs, type ModuleContext } from '../context'
-import { log } from '../../core/logger'
 import { add, monthRange, r2 } from './money'
 
 type PlanRow = typeof finPlans.$inferSelect
@@ -142,21 +147,31 @@ export class Plans {
       afterRevert: (row, before) => {
         const after = toPlan(row as PlanRow)
         const prev = toPlan(before as PlanRow)
-        if (
+        const sameDebts =
           after.kind === prev.kind &&
           JSON.stringify(after.debtIds) === JSON.stringify(prev.debtIds)
-        )
-          return
+        const sameFigure =
+          after.saved === prev.saved &&
+          after.savedAt === prev.savedAt &&
+          after.savedCurrency === prev.savedCurrency
+        if (sameDebts && sameFigure) return
+        // The person's own new figure in the session is undone as theirs; one the app fixed (money paid) is not.
+        if (sameDebts && !(before as PlanRow).savedAuto) return
         const was = planPot(this.potContext(prev), prev)
         const is = planPot(this.potContext(after), after)
-        if (was && is && is.base <= was.base + 0.005) return
+        if (!was || !is)
+          throw new UserError(
+            'Спершу вкажіть курси в плані: без них не видно, скільки лишилось в «Уже відкладено»'
+          )
+        if (is.base <= was.base + 0.005) return
         this.db
           .update(finPlans)
-          .set(
-            was
-              ? { saved: Math.max(0, r2(was.field)), savedCurrency: was.currency, savedAt: now() }
-              : { saved: 0, savedAt: now() }
-          )
+          .set({
+            saved: Math.max(0, r2(was.field)),
+            savedCurrency: was.currency,
+            savedAt: now(),
+            savedAuto: true
+          })
           .where(eq(finPlans.id, after.id))
           .run()
       },
@@ -252,15 +267,20 @@ export class Plans {
   }
 
   /** Writes a restated figure to a plan (in the trash too); without the rate nothing is kept — never money twice. */
+  /**
+   * Writes a restated figure to a plan (in the trash too). Without a rate it needs the change is refused — never a
+   * guess and never the person's figure wiped: the debt edit rolls back, the purge is skipped (the debt stays in the
+   * trash until the rate is set).
+   */
   private writeRestated(p: Plan, extra: PlanRepayment[] = []): void {
-    let r = this.restate(p, extra)
-    if (!r) {
-      log.warn('[plans] «Уже відкладено» set to 0: a rate it needs is missing')
-      r = { saved: 0, savedCurrency: p.savedCurrency ?? this.targetCurrency(p), savedAt: now() }
-    }
+    const r = this.restate(p, extra)
+    if (!r)
+      throw new UserError(
+        'Спершу вкажіть курси у фінплані боргів: без них не видно, скільки лишилось в «Уже відкладено»'
+      )
     this.db
       .update(finPlans)
-      .set({ ...r, updatedAt: now() })
+      .set({ ...r, savedAuto: true, updatedAt: now() })
       .where(eq(finPlans.id, p.id))
       .run()
   }
@@ -466,6 +486,7 @@ export class Plans {
     const p = planSettingsPatchSchema.parse(patch)
     delete p.inHandMonth
     delete p.inHandAt
+    if (p.inHand !== undefined) p.inHand = this.keepTaken(p.inHand)
     const next = planSettingsSchema.parse({
       ...this.settings(),
       ...p,
@@ -490,6 +511,31 @@ export class Plans {
       .onConflictDoUpdate({ target: planSettings.id, set: values })
       .run()
     return this.settings()
+  }
+
+  /**
+   * Money in hand set again: a currency sent with the figure it was stated with (untouched — a client that shows the
+   * stated figures, or the same row resent) keeps only what is left of it, since what was put aside or paid beyond the
+   * required meanwhile is gone; the new stamp would otherwise bring it back. A changed figure is the person's new word.
+   */
+  private keepTaken(
+    rows: { currency: Currency; amount: number }[]
+  ): { currency: Currency; amount: number }[] {
+    const stated = new Map(
+      inHandOf(this.settings(), monthOf(now())).map((h) => [h.currency, h.amount])
+    )
+    if (!stated.size) return rows
+    let left: { currency: Currency; amount: number }[] | null | undefined
+    return rows.map((h) => {
+      const was = stated.get(h.currency)
+      if (was === undefined || Math.abs(h.amount - was) > 0.005) return h
+      left ??= inHandLeftNow(this.context())
+      if (!left)
+        throw new UserError(
+          'Спершу вкажіть курси в плані: без них не видно, скільки лишилось грошей на витрати'
+        )
+      return { currency: h.currency, amount: left.find((x) => x.currency === h.currency)?.amount ?? 0 }
+    })
   }
 
   /* ───────── context for the engine ───────── */
@@ -607,9 +653,16 @@ export class Plans {
     const plans = this.all()
     // Repayments matter to payoff plans from when their «Уже відкладено» was stated (and as their history).
     const payoff = plans.filter((p) => p.kind === 'payoff')
-    const since = payoff.length
-      ? Math.min(...payoff.map((p) => Math.min(p.createdAt, p.savedAt ?? p.createdAt)))
-      : null
+    // …and to the money in hand from when it was stated (what was paid beyond the required since comes off it).
+    const handSince =
+      settings.inHandMonth === month && settings.inHand.length
+        ? (settings.inHandAt ?? monthRange(month)[0])
+        : null
+    const starts = [
+      ...payoff.map((p) => Math.min(p.createdAt, p.savedAt ?? p.createdAt)),
+      ...(handSince === null ? [] : [handSince])
+    ]
+    const since = starts.length ? Math.min(...starts) : null
     return {
       now: at,
       month,
@@ -728,6 +781,7 @@ export class Plans {
           ...data,
           savedCurrency: data.savedCurrency ?? this.targetCurrency(data),
           savedAt: now(),
+          savedAuto: false,
           position
         })
       },
@@ -772,7 +826,11 @@ export class Plans {
           ...(restated ?? {}),
           savedCurrency,
           // Stated anew: what was put aside or paid before now is inside the figure.
-          ...(patch.saved !== undefined ? { savedAt: now() } : {})
+          ...(patch.saved !== undefined
+            ? { savedAt: now(), savedAuto: false }
+            : restated
+              ? { savedAuto: true }
+              : {})
         })
       },
       contribute: async (input) => {

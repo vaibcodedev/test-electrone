@@ -571,6 +571,149 @@ describe('plans: fact against plan (stage 4)', () => {
     expect(f.inHandLeft).toEqual([{ currency: 'UAH', amount: 15000 }])
   })
 
+  describe('re-review', () => {
+    it('N1: setting money in hand again never brings back what was put aside since', async () => {
+      const api = fin.plans.api()
+      const p = await api.create(plan({ startMonth: thisMonth }))
+      await api.setAssumptions({ inHand: [{ currency: 'UAH', amount: 20000 }] })
+      await pause()
+      await api.contribute({ planId: p.id, amount: 5000, at: noon() })
+      await pause()
+      // A client that resends the stated figure with a new currency: the hryvnias keep only what is left.
+      await api.setAssumptions({
+        rates: [{ currency: 'USD', sell: 41, buy: 41.6 }],
+        inHand: [
+          { currency: 'UAH', amount: 20000 },
+          { currency: 'USD', amount: 100 }
+        ]
+      })
+      let f = forecastPlans(await api.context())
+      expect(f.inHandLeft).toEqual([
+        { currency: 'UAH', amount: 15000 },
+        { currency: 'USD', amount: 100 }
+      ])
+      // The app's own editor sends what is left; a changed figure is the person's new word.
+      await api.setAssumptions({
+        inHand: [
+          { currency: 'UAH', amount: 15000 },
+          { currency: 'USD', amount: 50 }
+        ]
+      })
+      f = forecastPlans(await api.context())
+      expect(f.inHandLeft).toEqual([
+        { currency: 'UAH', amount: 15000 },
+        { currency: 'USD', amount: 50 }
+      ])
+    })
+
+    it('gap: a debt payment beyond the required one, made after them, comes off the money in hand', async () => {
+      const debts = fin.debts.api()
+      const card = await debts.create({
+        title: 'Кредитка',
+        kind: 'card',
+        startBalance: 20000,
+        startAt: ago(2),
+        minPayment: 1000
+      })
+      await fin.plans.api().setAssumptions({ inHand: [{ currency: 'UAH', amount: 20000 }] })
+      await pause()
+      await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 6000 })
+      const f = forecastPlans(await fin.plans.api().context())
+      // 1 000 of it was the month's required payment (the need shrank too); the 5 000 beyond it left the money in hand.
+      expect(f.inHandLeft).toEqual([{ currency: 'UAH', amount: 15000 }])
+    })
+
+    /** A payoff plan with 100 $ put aside and no dollar rate: what is left of it is unknown. */
+    async function unknownPot(): Promise<{ planId: string; debtId: string; entryId: string }> {
+      const debts = fin.debts.api()
+      const card = await debts.create({ title: 'Картка', startBalance: 50000, startAt: ago(1) })
+      const e = await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 1000 })
+      await pause()
+      const p = await fin.plans.api().create(
+        plan({
+          title: 'Борги',
+          kind: 'payoff',
+          amount: null,
+          saved: 100,
+          savedCurrency: 'USD',
+          debtIds: [card.id]
+        })
+      )
+      await pause()
+      await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 2000 })
+      return { planId: p.id, debtId: card.id, entryId: e.id }
+    }
+
+    it('N2: without the rate the debt is not purged and the figure is not wiped', async () => {
+      const { planId, debtId } = await unknownPot()
+      await fin.debts.api().remove(debtId)
+      expect(() => v.trash.purge({ type: 'debt', id: debtId })).toThrow('курси')
+      expect((await fin.plans.api().get(planId))!.saved).toBe(100)
+      expect(v.trash.list().map((i) => i.id)).toContain(debtId)
+      // «Очистити кошик» still purges the rest, says what stayed.
+      const other = await fin.debts
+        .api()
+        .create({ title: 'Інший', startBalance: 10, startAt: ago(1) })
+      await fin.debts.api().remove(other.id)
+      expect(() => v.trash.empty()).toThrow('Видалено не все')
+      const left = v.trash.list().map((i) => i.id)
+      expect(left).toContain(debtId)
+      expect(left).not.toContain(other.id)
+      // The 30-day cleanup skips it quietly.
+      expect(() => v.trash.purgeExpired()).not.toThrow()
+    })
+
+    it('N2: without the rate an old payment made bigger is refused, not wiping the figure', async () => {
+      const { planId, entryId } = await unknownPot()
+      await expect(
+        fin.debts.api().updateEntry({ id: entryId, patch: { amount: 5000 } })
+      ).rejects.toThrow('курси')
+      expect(
+        (await fin.debts.api().history((await fin.plans.api().get(planId))!.debtIds![0])).find(
+          (h) => h.id === entryId
+        )!.amount
+      ).toBe(1000)
+      expect((await fin.plans.api().get(planId))!.saved).toBe(100)
+    })
+
+    it('N2: «Скасувати» that can’t tell what is left is refused', async () => {
+      const api = fin.plans.api()
+      await api.setAssumptions({ rates: [{ currency: 'USD', sell: 41, buy: 41.6 }] })
+      const { planId } = await unknownPot()
+      const snap = v.revisions.snapshot({ type: 'finplan', id: planId })
+      await api.update({ id: planId, patch: { kind: 'save', amount: 50000 } })
+      await api.setAssumptions({ rates: [] })
+      expect(() => v.revisions.revert({ type: 'finplan', id: planId }, snap)).toThrow('курси')
+      expect((await api.get(planId))!.kind).toBe('save')
+    })
+
+    it('N3: «Скасувати» never brings back what the app fixed in the session; the person’s own figure it does undo', async () => {
+      const debts = fin.debts.api()
+      const api = fin.plans.api()
+      const card = await debts.create({ title: 'Картка', startBalance: 50000, startAt: ago(1) })
+      const e = await debts.addEntry({ debtId: card.id, kind: 'repay', at: noon(), amount: 10000 })
+      await pause()
+      const p = await api.create(
+        plan({ title: 'Борги', kind: 'payoff', amount: null, saved: 30000, debtIds: [card.id] })
+      )
+      const savedNow = async (): Promise<number> =>
+        forecastPlans(await api.context()).plans.find((x) => x.id === p.id)!.saved
+      let snap = v.revisions.snapshot({ type: 'finplan', id: p.id })
+      await pause()
+      await debts.updateEntry({ id: e.id, patch: { amount: 15000 } })
+      expect(await savedNow()).toBe(25000)
+      v.revisions.revert({ type: 'finplan', id: p.id }, snap)
+      expect(await savedNow()).toBe(25000)
+      // The person's own figure: «Скасувати» undoes it.
+      snap = v.revisions.snapshot({ type: 'finplan', id: p.id })
+      await pause()
+      await api.update({ id: p.id, patch: { saved: 10000 } })
+      expect(await savedNow()).toBe(10000)
+      v.revisions.revert({ type: 'finplan', id: p.id }, snap)
+      expect(await savedNow()).toBe(25000)
+    })
+  })
+
   it('the morning reminder counts, never names: a payment due today', async () => {
     await fin.debts.api().create({
       title: 'Таємний борг',

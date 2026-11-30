@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { RotateCcw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ENTITY_META } from '@shared/entity-types'
-import { useApi, useApiMutation, useInfiniteApi } from '@/lib/query'
+import { invalidateAll, useApi, useApiMutation, useInfiniteApi } from '@/lib/query'
 import { fmtDay, fmtRelative, plural } from '@/lib/format'
 import { ENTITY_ICON } from '@/app/navigation'
 import { shortTitle } from '@/features/short-title'
@@ -42,7 +42,11 @@ export function TrashPage(): ReactElement {
   const { data: total = 0 } = useApi('trash', 'count')
   const restore = useApiMutation('trash', 'restore')
   const purge = useApiMutation('trash', 'purge', { successMessage: 'Видалено назавжди' })
-  const empty = useApiMutation('trash', 'empty', { successMessage: 'Кошик очищено' })
+  // Partly done when one record is refused: the rest are gone, so the list is re-read either way.
+  const empty = useApiMutation('trash', 'empty', {
+    successMessage: 'Кошик очищено',
+    onError: () => invalidateAll()
+  })
 
   // The focused button leaves with its row: focus moves to the next row (or the previous one, or the page
   // heading), otherwise it fell to <body> and Tab went through the title bar and the whole sidebar again.

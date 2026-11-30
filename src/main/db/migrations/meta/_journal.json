@@ -141,6 +141,13 @@
       "when": 1796063672906,
       "tag": "0019_plan_in_hand_at",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796064584336,
+      "tag": "0020_plan_saved_auto",
+      "breakpoints": true
     }
   ]
 }

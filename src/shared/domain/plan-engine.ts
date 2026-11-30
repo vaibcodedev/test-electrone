@@ -1050,10 +1050,43 @@ function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
 }
 
 /**
- * «Гроші на витрати до кінця місяця» less what was put aside for plans this month after they were stated (no time —
- * from an older build — every contribution of the month): put aside, that money is no longer for the rest of the month.
- * A contribution in another currency takes its own currency first, then the base one (valued at the buying rate) and the
- * rest (at the selling one): more is taken off, never less.
+ * What left the money in hand since «Гроші на витрати до кінця місяця» were stated (no time — from an older build — the
+ * whole month), and doesn't shrink what the month still needs: contributions to plans, and repayments of debts beyond
+ * their required payment (a repayment of a debt with no monthly payment, or of a debt already closed, is all beyond it).
+ * Whatever money it really came from, it is taken off the money in hand: more is taken off, never less.
+ */
+function handOutflows(ctx: PlanContext): { currency: Currency; amount: number }[] {
+  const base = ctx.settings.baseCurrency
+  const since = ctx.settings.inHandAt ?? null
+  const fresh = (x: { at: number; createdAt: number }): boolean =>
+    monthOf(x.at) === ctx.month && (since === null || x.createdAt > since)
+  const out: { currency: Currency; amount: number }[] = []
+  for (const c of ctx.contributions ?? [])
+    if (fresh(c)) out.push({ currency: c.currency, amount: c.amount })
+  const byDebt = new Map<string, PlanRepayment[]>()
+  for (const r of ctx.repayments ?? [])
+    if (fresh(r)) byDebt.set(r.debtId, [...(byDebt.get(r.debtId) ?? []), r])
+  for (const [id, list] of byDebt) {
+    const d = ctx.debts.find((x) => x.id === id)
+    const paid = list.reduce((a, r) => a + r.amount, 0)
+    const above =
+      !d || d.required === null ? paid : Math.min(paid, Math.max(0, d.paidThisMonth - d.required))
+    if (above <= CENT || paid <= 0) continue
+    const share = above / paid
+    for (const r of list)
+      out.push(
+        r.spentCurrency === base && r.spent
+          ? { currency: base, amount: r.spent * share }
+          : { currency: r.currency, amount: r.amount * share }
+      )
+  }
+  return out
+}
+
+/**
+ * «Гроші на витрати до кінця місяця» less what left that money since they were stated (`handOutflows`): it is no longer
+ * for the rest of the month. Another currency takes its own money first, then the base one (valued at the buying rate)
+ * and the rest (at the selling one): more is taken off, never less.
  */
 function handLeft(
   ctx: PlanContext,
@@ -1063,9 +1096,7 @@ function handLeft(
   const base = ctx.settings.baseCurrency
   const hand = new Map(inHandOf(ctx.settings, ctx.month).map((h) => [h.currency, h.amount]))
   if (!hand.size) return []
-  const since = ctx.settings.inHandAt ?? null
-  for (const c of ctx.contributions ?? []) {
-    if (monthOf(c.at) !== ctx.month || (since !== null && c.createdAt <= since)) continue
+  for (const c of handOutflows(ctx)) {
     let left = c.amount
     const own = Math.min(hand.get(c.currency) ?? 0, left)
     if (own > 0) hand.set(c.currency, r2((hand.get(c.currency) ?? 0) - own))
@@ -1083,6 +1114,23 @@ function handLeft(
   return [...hand]
     .filter(([, amount]) => amount > CENT)
     .map(([currency, amount]) => ({ currency, amount }))
+}
+
+/**
+ * What is left of «Гроші на витрати до кінця місяця» now (main keeps it when they are set again without touching a
+ * currency). null — a rate it needs is missing.
+ */
+export function inHandLeftNow(ctx: PlanContext): { currency: Currency; amount: number }[] | null {
+  const base = ctx.settings.baseCurrency
+  const out = handOutflows(ctx)
+  const needs = new Set<Currency>([
+    ...inHandOf(ctx.settings, ctx.month).map((h) => h.currency),
+    ...out.map((o) => o.currency)
+  ])
+  needs.delete(base)
+  const rates = resolveRates(ctx, [...needs], new Set())
+  if (out.length && rates.some((r) => r.sell === null)) return null
+  return prepare(ctx, rates).inHand
 }
 
 /**
@@ -1589,9 +1637,8 @@ function usedCurrencies(
   for (const r of ctx.regularIncomes) if (r.active) used.add(r.currency)
   // Foreign money in hand may be sold for this month's needs: it needs the selling rate.
   for (const h of inHandOf(ctx.settings, ctx.month)) used.add(h.currency)
-  // What was put aside this month comes off that money: its currency may have to be valued.
-  if (inHandOf(ctx.settings, ctx.month).length)
-    for (const c of ctx.contributions ?? []) if (monthOf(c.at) === ctx.month) used.add(c.currency)
+  // What left that money since (contributions, repayments beyond the required): its currency may have to be valued.
+  if (inHandOf(ctx.settings, ctx.month).length) for (const o of handOutflows(ctx)) used.add(o.currency)
   used.delete(ctx.settings.baseCurrency)
   buying.delete(ctx.settings.baseCurrency)
   return { used: [...used], buying }

@@ -808,7 +808,9 @@ export const finPlans = sqliteTable('fin_plans', {
   /** The currency of `saved` (kept when the kind or currency changes). */
   savedCurrency: text(),
   /** When `saved` was last stated: contributions and payoff repayments recorded after it count on top of it. */
-  savedAt: integer()
+  savedAt: integer(),
+  /** The last statement of `saved` was the app's (money paid fixed into it), not the person's: «Скасувати» caps it. */
+  savedAuto: integer({ mode: 'boolean' }).notNull().default(false)
 })
 
 /** «Відкласти»: money put aside for a save or cushion plan — an allocation, never an expense. */

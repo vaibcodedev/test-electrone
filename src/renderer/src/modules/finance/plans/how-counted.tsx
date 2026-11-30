@@ -264,7 +264,9 @@ const joinAmounts = (rows: { currency: Currency; amount: number }[]): string =>
 function InHandEdit({ f, ctx }: { f: PlanForecast; ctx: PlanContext }): ReactElement {
   const id = useId()
   const save = useSetAssumptions()
-  const set = f.inHand
+  // What is left of them: what was put aside or paid beyond the required since is gone — editing one currency must
+  // not bring it back in another.
+  const set = f.inHandLeft
   const fill = fromBalances(ctx, f)
   const currencies = [
     ...new Set<Currency>([f.base, ...set.map((h) => h.currency), ...fill.map((h) => h.currency)])
@@ -280,7 +282,7 @@ function InHandEdit({ f, ctx }: { f: PlanForecast; ctx: PlanContext }): ReactEle
     <>
       <span className="text-body font-medium">Гроші на витрати до кінця місяця</span>
       <p className="text-caption leading-relaxed text-muted-foreground">
-        {`Скільки з уже отриманого піде на решту ${monthGen(ctx.month)}: неоплачені платежі, ліміти, платежі за боргами. Ці гроші покривають лише нестачу цього місяця й планам не дістаються. Відкладене на ціль сюди не вписуйте — воно в «Уже відкладено» плану, двічі ті самі гроші не рахуються. З ${monthGen(addMonths(ctx.month, 1))} поле очиститься.`}
+        {`Скільки з уже отриманого піде на решту ${monthGen(ctx.month)}: неоплачені платежі, ліміти, платежі за боргами. Ці гроші покривають лише нестачу цього місяця й планам не дістаються. Відкладене на ціль сюди не вписуйте — двічі ті самі гроші не рахуються. Внески в плани й платежі в борги понад обов’язкові, записані після цього, віднімаються самі (з якої б кишені не були): тут — скільки лишилось. З ${monthGen(addMonths(ctx.month, 1))} поле очиститься.`}
       </p>
       {currencies.map((c) => (
         <NumberField
@@ -546,7 +548,7 @@ export function HowCounted({
             base={base}
             detail={
               f.inHand.length
-                ? `Ви вказали ${joinAmounts(f.inHand)}.${joinAmounts(f.inHandLeft) !== joinAmounts(f.inHand) ? ` Після цього відкладено на плани — лишилось ${joinAmounts(f.inHandLeft) || 'нічого'}.` : ''} ${b.inHand > 0 ? `Враховано ${money(b.inHand, base)} — стільки бракувало цьому місяцю; решта планам не дістається.` : 'Цьому місяцю вистачає й без них — планам вони не дістаються.'}`
+                ? `Ви вказали ${joinAmounts(f.inHand)}.${joinAmounts(f.inHandLeft) !== joinAmounts(f.inHand) ? ` Після цього відкладено на плани чи внесено в борги понад обов’язкове — лишилось ${joinAmounts(f.inHandLeft) || 'нічого'}.` : ''} ${b.inHand > 0 ? `Враховано ${money(b.inHand, base)} — стільки бракувало цьому місяцю; решта планам не дістається.` : 'Цьому місяцю вистачає й без них — планам вони не дістаються.'}`
                 : handMissing
                   ? 'Не вказано — тому місяць у мінусі, і нестачу покривають наступні місяці. Якщо гроші на решту місяця вже є, вкажіть їх.'
                   : 'Не вказано. Знадобиться, якщо витрати до кінця місяця більші за те, що ще надійде, а гроші на них уже є.'
