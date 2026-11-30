@@ -216,3 +216,34 @@ describe('plans: records and assumptions', () => {
     expect(await api.balances()).toEqual([])
   })
 })
+
+describe('plans: review fixes in main', () => {
+  it('a legacy withdrawal at rate 1 between currencies is no rate', async () => {
+    await fin.api().createWithdrawal({ amount: 100, currency: 'USD', rate: 1, receivedCurrency: 'UAH', at: ago(1) })
+    expect((await fin.plans.api().context()).lastRates).toEqual([])
+  })
+
+  it('the current month says what already happened: received, paid, spent against limits', async () => {
+    const fa = fin.api()
+    const salary = await fa.createRegularIncome({ title: 'Зарплата', amount: 40000, day: 1 })
+    await fa.setRegularIncomeReceived({ id: salary.id, month: thisMonth, received: true })
+    const rent = await fa.createSubscription({ title: 'Оренда', amount: 15000, currency: 'UAH' })
+    await fa.setSubscriptionPaid({ id: rent.id, month: thisMonth, paid: true })
+    await fa.createLivingLimit({ category: 'groceries', amount: 8000 })
+    await fa.createExpense({ title: 'Сільпо', amount: 1200, currency: 'UAH', category: 'groceries', at: Date.now() })
+    const cur = (await fin.plans.api().context()).current
+    expect(cur.receivedRegular).toEqual([salary.id])
+    expect(cur.paidRegular).toEqual([rent.id])
+    expect(cur.livingSpent).toEqual([{ category: 'groceries', currency: 'UAH', amount: 1200 }])
+  })
+
+  it('no deadline past 20 years; a plan back from the trash goes last', async () => {
+    const api = fin.plans.api()
+    await expect(api.create(plan({ deadline: addMonths(thisMonth, 240) }))).rejects.toThrow('20 років')
+    const a = await api.create(plan({ title: 'А' }))
+    await api.create(plan({ title: 'Б' }))
+    await api.remove(a.id)
+    await v.trash.restore({ type: 'finplan', id: a.id })
+    expect((await api.list()).map((p) => p.title)).toEqual(['Б', 'А'])
+  })
+})
