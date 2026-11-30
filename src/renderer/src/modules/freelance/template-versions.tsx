@@ -126,8 +126,7 @@ export function TemplateVersionsBar({
             <Segmented
               label="Версія тексту"
               size="xs"
-              // Eight long names wrap: a pill track of several rows became a big oval, so the radius is a block's.
-              className="data-[variant=segment]:flex-wrap data-[variant=segment]:rounded-xl"
+              className="data-[variant=segment]:flex-wrap"
               value={String(active)}
               onChange={(v) => onActive(Number(v))}
               options={all.map((v, i) => ({ value: String(i), label: versionLabel(v.name) }))}

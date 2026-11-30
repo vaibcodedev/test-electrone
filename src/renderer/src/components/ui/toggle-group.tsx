@@ -42,7 +42,8 @@ function ToggleGroup({
       style={{ '--gap': spacing } as React.CSSProperties}
       className={cn(
         'group/toggle-group flex w-fit flex-wrap items-center gap-[--spacing(var(--gap))] rounded-full',
-        'data-[variant=segment]:flex-nowrap data-[variant=segment]:gap-0.5 data-[variant=segment]:bg-surface data-[variant=segment]:p-1',
+        // Radius 18, not full: one row still reads as a pill, a wrapped track stays a block instead of a big oval.
+        'data-[variant=segment]:flex-nowrap data-[variant=segment]:gap-0.5 data-[variant=segment]:rounded-xl data-[variant=segment]:bg-surface data-[variant=segment]:p-1',
         className
       )}
       {...props}

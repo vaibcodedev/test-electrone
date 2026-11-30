@@ -346,10 +346,9 @@ function LibraryCard({
             <InstallCommand cmd={lib.installCmd} onInk={active} />
           </CardContent>
         )}
-        <CardFooter className="mt-auto min-w-0 items-center justify-between gap-2 px-4">
-          <div className="flex min-h-6 min-w-0 flex-1 items-center overflow-hidden">
-            <TagList tags={lib.tags} max={3} className="flex-nowrap" />
-          </div>
+        {/* Tags on their own row: next to three link buttons they shrank to bare dots. */}
+        <CardFooter className="mt-auto min-w-0 flex-col items-stretch gap-2 px-4">
+          <TagList tags={lib.tags} max={3} className="flex-nowrap overflow-hidden" />
           <LinkButtons lib={lib} onInk={active} />
         </CardFooter>
       </Card>
