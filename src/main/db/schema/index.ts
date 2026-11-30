@@ -730,6 +730,56 @@ export const withdrawals = sqliteTable(
   (t) => [index('withdrawals_at_idx').on(t.at)]
 )
 
+/**
+ * A debt (Фінанси › Борги): «Я винен» or «Мені винні», entered with its balance on `startAt`. The current balance is
+ * never stored: start balance + `debt_entries` (shared/domain/debts → debtLedger).
+ */
+export const debts = sqliteTable('debts', {
+  ...base,
+  title: text().notNull(),
+  direction: text().notNull().default('owe'),
+  kind: text().notNull().default('plain'),
+  currency: text().notNull().default('UAH'),
+  startBalance: real().notNull(),
+  startAt: integer().notNull(),
+  dueAt: integer(),
+  minPayment: real(),
+  minPercent: real(),
+  payDay: integer(),
+  rate: real(),
+  ratePeriod: text().notNull().default('year'),
+  graceUntil: integer(),
+  paymentsLeft: integer(),
+  monthlyFee: real(),
+  feeStopsEarly: integer({ mode: 'boolean' }).notNull().default(false),
+  note: text().notNull().default('')
+})
+
+/** History of a debt: repayments, more borrowing, interest and fees, «Звірити залишок» (the bank's balance). */
+export const debtEntries = sqliteTable(
+  'debt_entries',
+  {
+    id: text().primaryKey(),
+    debtId: text()
+      .notNull()
+      .references(() => debts.id, { onDelete: 'cascade' }),
+    kind: text().notNull(),
+    at: integer().notNull(),
+    amount: real().notNull(),
+    /** Repay: the interest / commission part of the payment (an expense). */
+    charge: real(),
+    /** Repay: how much of another currency it cost (UAH spent on a USD payment). */
+    spent: real(),
+    spentCurrency: text(),
+    /** yyyy-mm the payment counts for (the month's required payment). */
+    forMonth: text(),
+    note: text().notNull().default(''),
+    createdAt: integer().notNull(),
+    updatedAt: integer().notNull()
+  },
+  (t) => [index('debt_entries_debt_idx').on(t.debtId, t.at)]
+)
+
 /* ───────────── Job search ───────────── */
 
 export const jobBoards = sqliteTable('job_boards', {

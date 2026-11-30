@@ -88,6 +88,14 @@ export const DEBT_KIND_FIELDS: Record<DebtKind, readonly (keyof DebtFields)[]> =
 export const DEBT_ENTRY_KINDS = ['repay', 'borrow', 'interest', 'fee', 'reconcile'] as const
 export type DebtEntryKind = (typeof DEBT_ENTRY_KINDS)[number]
 
+export const DEBT_ENTRY_LABEL: Record<DebtEntryKind, string> = {
+  repay: 'Погашення',
+  borrow: 'Ще позичено',
+  interest: 'Відсотки',
+  fee: 'Комісія',
+  reconcile: 'Звірка залишку'
+}
+
 const entryShape = {
   kind: z.enum(DEBT_ENTRY_KINDS),
   at: timestampSchema,

@@ -27,7 +27,8 @@ export const ENTITY_TYPES = [
   'redflag',
   'application',
   'company',
-  'question'
+  'question',
+  'debt'
 ] as const
 
 export type EntityType = (typeof ENTITY_TYPES)[number]
@@ -63,7 +64,8 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
   redflag: { label: 'Червоний прапорець', plural: 'Червоні прапорці', route: (id) => `/freelance/flags?open=${id}` },
   application: { label: 'Вакансія', plural: 'Вакансії', route: (id) => `/jobs/applications?open=${id}` },
   company: { label: 'Компанія', plural: 'Компанії', route: (id) => `/jobs/companies?open=${id}` },
-  question: { label: 'Питання', plural: 'Питання до співбесід', route: (id) => `/jobs/questions?open=${id}` }
+  question: { label: 'Питання', plural: 'Питання до співбесід', route: (id) => `/jobs/questions?open=${id}` },
+  debt: { label: 'Борг', plural: 'Борги', route: (id) => `/finance/debts?open=${id}` }
 }
 
 /**

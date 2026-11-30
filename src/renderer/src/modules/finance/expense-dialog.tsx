@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
-import { expenseInputSchema, type Expense, type ExpenseCategory } from '@shared/domain/finance'
+import { expenseInputSchema, type Expense, type ExpenseInputCategory } from '@shared/domain/finance'
 import { useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
 import { afterPress } from '@/lib/after-press'
@@ -36,7 +36,10 @@ export function ExpenseDialog({
   const [amount, setAmount] = useState<number | null>(e?.amount ?? null)
   const [amountTouched, setAmountTouched] = useState(false)
   const [currency, setCurrency] = useState<Currency>(e?.currency ?? 'USD')
-  const [category, setCategory] = useState<ExpenseCategory>(e?.category ?? 'other')
+  const [category, setCategory] = useState<ExpenseInputCategory>(
+    // A debt's interest row is never edited here (Борги owns it), so a stored expense has an input category.
+    e && e.category !== 'interest' ? e.category : 'other'
+  )
   const [at, setAt] = useState<number | null>(e?.at ?? defaultAt)
   const [note, setNote] = useState(e?.note ?? '')
   const create = useApiMutation('finance', 'createExpense', { successMessage: 'Витрату додано' })

@@ -103,6 +103,8 @@ export const APP_SECTIONS: readonly AppSection[] = [
   s('/finance/income', 'Доходи', 'Фінанси', 'оплати за контрактами, зарплата й інші доходи'),
   s('/finance/expenses', 'Витрати', 'Фінанси', 'регулярні платежі, ліміти на життя, разові витрати'),
   s('/finance/withdrawals', 'Виплати з платформ', 'Фінанси', 'перекази з платформ на картку'),
+  // Debts are kept from AI: no types, so the chat neither finds nor creates them.
+  s('/finance/debts', 'Борги', 'Фінанси', 'я винен і мені винні, погашення, відсотки'),
   // Розробка
   s(
     '/ideas',

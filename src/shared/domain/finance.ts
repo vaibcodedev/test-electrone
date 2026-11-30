@@ -23,9 +23,19 @@ export const EXPENSE_CATEGORIES = [
   'transport',
   'health',
   'fun',
+  'interest',
   'other'
 ] as const
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number]
+
+/**
+ * What a person can pick for an expense or a regular payment: everything but «interest» — interest and fees on debts
+ * come only from the debt's history (Борги), so they can't be entered here a second time.
+ */
+export type ExpenseInputCategory = Exclude<ExpenseCategory, 'interest'>
+export const EXPENSE_INPUT_CATEGORIES = EXPENSE_CATEGORIES.filter(
+  (c): c is ExpenseInputCategory => c !== 'interest'
+) as [ExpenseInputCategory, ...ExpenseInputCategory[]]
 
 /* ───────────── Subscriptions ───────────── */
 
@@ -41,7 +51,7 @@ export const subscriptionInputSchema = z.object({
   billingDay: z.number().int().min(1).max(31).default(1),
   /** For yearly: month index 0–11. */
   billingMonth: z.number().int().min(0).max(11).default(0),
-  category: z.enum(EXPENSE_CATEGORIES).default('subscription'),
+  category: z.enum(EXPENSE_INPUT_CATEGORIES).default('subscription'),
   url: urlSchema.default(''),
   note: z.string().max(5000).default(''),
   active: z.boolean().default(true),
@@ -66,7 +76,7 @@ export interface Subscription {
   period: SubscriptionPeriod
   billingDay: number
   billingMonth: number
-  category: ExpenseCategory
+  category: ExpenseInputCategory
   url: string
   note: string
   active: boolean
@@ -123,7 +133,7 @@ export const expenseInputSchema = z.object({
   title: z.string().trim().min(1).max(MAX.title),
   amount: z.number().min(0).max(100_000_000),
   currency: z.enum(CURRENCIES).default('USD'),
-  category: z.enum(EXPENSE_CATEGORIES).default('other'),
+  category: z.enum(EXPENSE_INPUT_CATEGORIES).default('other'),
   at: timestampSchema,
   subscriptionId: idSchema.nullable().default(null),
   note: z.string().max(5000).default('')
@@ -140,6 +150,11 @@ export interface Expense {
   category: ExpenseCategory
   at: number
   subscriptionId: string | null
+  /**
+   * Interest or a fee of a debt («Я винен»): a read-only row derived from the debt's history (its id is the entry's
+   * id). It is changed in Борги only; Витрати can't edit or delete it.
+   */
+  debtId: string | null
   note: string
   createdAt: number
 }
@@ -282,7 +297,7 @@ export type LivingLimitPatch = z.input<typeof livingLimitPatchSchema>
 
 export interface LivingLimit {
   id: string
-  category: ExpenseCategory
+  category: LivingCategory
   currency: Currency
   amount: number
   createdAt: number
@@ -292,7 +307,7 @@ export interface LivingLimit {
 /** One limit in a month: spent in its currency, and what the same category took in other currencies. */
 export interface LivingRow {
   limitId: string
-  category: ExpenseCategory
+  category: LivingCategory
   currency: Currency
   limit: number
   spent: number
@@ -325,17 +340,20 @@ export function livingBudget(
  */
 export function livingRows(
   limits: readonly LivingLimit[],
-  expenses: readonly Pick<Expense, 'category' | 'currency' | 'amount' | 'subscriptionId'>[]
+  expenses: readonly (Pick<Expense, 'category' | 'currency' | 'amount' | 'subscriptionId'> & {
+    debtId?: string | null
+  })[]
 ): LivingRow[] {
   const r2 = (n: number): number => Math.round(n * 100) / 100
   const spent = new Map<string, number>()
   for (const e of expenses) {
-    if (e.subscriptionId) continue
+    // Interest on debts is no living cost either (and its category has no limit anyway).
+    if (e.subscriptionId || e.debtId) continue
     const k = `${e.category}:${e.currency}`
     spent.set(k, r2((spent.get(k) ?? 0) + e.amount))
   }
   const limited = new Set(limits.map((l) => `${l.category}:${l.currency}`))
-  const order = (c: ExpenseCategory): number => EXPENSE_CATEGORIES.indexOf(c)
+  const order = (c: LivingCategory): number => EXPENSE_CATEGORIES.indexOf(c)
   return [...limits]
     .sort((a, b) => order(a.category) - order(b.category) || a.currency.localeCompare(b.currency))
     .map((l) => {

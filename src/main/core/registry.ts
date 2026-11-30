@@ -70,6 +70,11 @@ export interface EntityDescriptor {
    * to it. Types without it are never changed that way.
    */
   textField?: { column: string; max: number }
+  /**
+   * Never leaves for an AI provider in any form (debts: names of creditors, amounts, notes): the chat ШІ neither reads
+   * nor finds nor edits it, tag suggestions refuse it. Found by Ctrl+K like any record. Checked through `aiVisible`.
+   */
+  aiPrivate?: true
   /** Extra markdown appended to the record's file in the Markdown export (a board's columns and cards…). */
   exportBody?(row: AnyRow): string[]
   /**
@@ -120,6 +125,24 @@ export class EntityRegistry {
 
   all(): EntityDescriptor[] {
     return [...this.map.values()]
+  }
+
+  /** May the record of this type go to an AI provider (chat ШІ, tag suggestions)? Unknown types — no. */
+  aiVisible(type: EntityType): boolean {
+    const d = this.map.get(type)
+    return !!d && !d.aiPrivate
+  }
+
+  /**
+   * The record's own text for an AI provider: searchDoc's title and body (never `indexOnly`), only for a live record of
+   * a type that is not `aiPrivate`. Every AI path reads records through this.
+   */
+  aiText(ref: EntityRef): { title: string; body: string } | null {
+    if (!this.aiVisible(ref.type)) return null
+    const row = this.findRow(ref)
+    if (!row) return null
+    const { title, body } = this.get(ref.type).searchDoc(row)
+    return { title, body }
   }
 
   /** Not in the trash and (for dependents) the parent isn't either. */

@@ -2,7 +2,7 @@ import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import {
   subscriptionInputSchema,
-  type ExpenseCategory,
+  type ExpenseInputCategory,
   type Subscription,
   type SubscriptionPeriod
 } from '@shared/domain/finance'
@@ -67,7 +67,7 @@ export function SubscriptionDialog({
   const [billingMonth, setBillingMonth] = useState(
     String(s?.billingMonth ?? Number(month.slice(5)) - 1)
   )
-  const [category, setCategory] = useState<ExpenseCategory>(s?.category ?? 'subscription')
+  const [category, setCategory] = useState<ExpenseInputCategory>(s?.category ?? 'subscription')
   const [url, setUrl] = useState(s?.url ?? prefill?.url ?? '')
   const [note, setNote] = useState(s?.note ?? '')
   const [active, setActive] = useState(s?.active ?? true)

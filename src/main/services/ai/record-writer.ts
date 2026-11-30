@@ -50,10 +50,16 @@ export class RegistryRecordWriter implements AiRecordWriter {
   }
 
   canAppend(ref: EntityRef): boolean {
-    return !!this.deps.registry.get(ref.type).textField
+    return this.deps.registry.aiVisible(ref.type) && !!this.deps.registry.get(ref.type).textField
+  }
+
+  /** A type kept from AI (debts) is never changed by the chat, whatever reaches here. */
+  private guard(ref: EntityRef): void {
+    if (!this.deps.registry.aiVisible(ref.type)) throw new UserError('Цей запис ШІ не змінює')
   }
 
   appendText(ref: EntityRef, text: string): void {
+    this.guard(ref)
     const { registry, ctx, search } = this.deps
     const d = registry.get(ref.type)
     const field = d.textField
@@ -78,6 +84,7 @@ export class RegistryRecordWriter implements AiRecordWriter {
   }
 
   addTags(ref: EntityRef, names: string[]): void {
+    this.guard(ref)
     const { registry, ctx, tags } = this.deps
     const d = registry.get(ref.type)
     ctx.tx(() => {

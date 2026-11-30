@@ -244,7 +244,8 @@ export class Container {
       this.english.descriptor,
       this.calendar.descriptor,
       ...this.freelance.descriptors,
-      ...this.jobs.descriptors
+      ...this.jobs.descriptors,
+      this.finance.debts.descriptor
     ]) {
       this.registry.register(d)
     }
@@ -346,13 +347,8 @@ export class Container {
       secrets: this.secrets,
       adapters: { anthropic: new AnthropicAdapter(http), openai: new OpenAiAdapter(http) },
       records: {
-        text: (ref) => {
-          const row = this.registry.findRow(ref)
-          if (!row) return null
-          // The record's own text only: searchDoc's indexOnly (credential hosts) never goes to a provider.
-          const { title, body } = this.registry.get(ref.type).searchDoc(row)
-          return { title, body }
-        },
+        // The record's own text only (never indexOnly), and never a type kept from AI (debts).
+        text: (ref) => this.registry.aiText(ref),
         tagsOf: (ref) => this.tags.forMany(ref.type, [ref.id]).get(ref.id) ?? [],
         allTags: () => this.tags.list()
       }
@@ -374,10 +370,8 @@ export class Container {
       history: this.aiChats,
       base: {
         record: (ref) => {
-          const row = this.registry.findRow(ref)
-          if (!row) return null
-          const doc = this.registry.get(ref.type).searchDoc(row)
-          return { ref: { type: ref.type, id: ref.id }, title: doc.title, body: doc.body }
+          const doc = this.registry.aiText(ref)
+          return doc ? { ref: { type: ref.type, id: ref.id }, title: doc.title, body: doc.body } : null
         },
         search: (words, { any, limit }) => {
           // Own text only: what an attached PDF says never decides which records go to a provider.
@@ -385,8 +379,9 @@ export class Container {
             { text: words.join(' '), limit: limit * 2 },
             { any, ownText: true }
           )
+          // Types kept from AI (debts) are never offered, not even as a hit to read.
           return this.registry
-            .summarize(hits)
+            .summarize(hits.filter((h) => this.registry.aiVisible(h.type)))
             .slice(0, limit)
             .map((s) => ({ type: s.type, id: s.id }))
         },
@@ -527,6 +522,7 @@ export class Container {
       goals: this.freelance.goalsApi(),
       freelance: this.freelance.freelanceApi(),
       finance: this.finance.api(),
+      debts: this.finance.debts.api(),
       jobs: this.jobs.api(),
       devProjects: this.devProjects.api(),
       github: this.github.api(() => this.devProjects.repoIndex()),

@@ -19,6 +19,7 @@ import {
   withdrawalPatchSchema,
   type Expense,
   type ExpenseCategory,
+  type ExpenseInputCategory,
   type FinanceOverview,
   type IncomeRow,
   type MoneyByCurrency,
@@ -46,6 +47,7 @@ import type { FreelanceModule } from '../freelance'
 import { add, minus, monthKey, monthRange, plus, r2 } from './money'
 import { OtherIncome } from './other-income'
 import { Living } from './living'
+import { Debts } from './debts'
 
 export { monthKey, monthRange } from './money'
 
@@ -54,12 +56,15 @@ export class FinanceModule {
   readonly otherIncome: OtherIncome
   /** «На життя» limits. */
   readonly living: Living
+  /** Борги: a registry entity of its own (`debts` namespace); its interest joins the month's expenses. */
+  readonly debts: Debts
 
   constructor(
     private readonly m: ModuleContext,
     private readonly freelance: FreelanceModule
   ) {
     this.otherIncome = new OtherIncome(m)
+    this.debts = new Debts(m)
     this.living = new Living(m, (from, to) => this.expensesIn(from, to))
   }
 
@@ -124,7 +129,7 @@ export class FinanceModule {
       ...r,
       currency: r.currency as Currency,
       period: r.period as SubscriptionPeriod,
-      category: r.category as ExpenseCategory,
+      category: r.category as ExpenseInputCategory,
       credential: links.get(r.id) ?? null
     }
   }
@@ -171,23 +176,29 @@ export class FinanceModule {
   }
 
   /**
-   * My expenses in [from, to]: everything but the paid marks of client-paid subscriptions. Every sum of expenses
-   * (month report, chart, weekly review, the «Витрати» list) reads this, so such a subscription is never counted.
+   * My expenses in [from, to]: everything but the paid marks of client-paid subscriptions, plus interest and fees of
+   * my debts (derived from their history, read-only here). Every sum of expenses (month report, chart, weekly review,
+   * the «Витрати» list) reads this, so such a subscription is never counted and a debt's interest is counted once.
    */
   expensesIn(from: number, to: number): Expense[] {
     const notMine = this.clientPaid()
-    return this.db
+    const own = this.db
       .select()
       .from(expenses)
       .where(and(gte(expenses.at, from), lte(expenses.at, to)))
-      .orderBy(desc(expenses.at))
       .all()
       .filter((e) => !e.subscriptionId || !notMine.has(e.subscriptionId))
       .map((e) => this.toExpense(e))
+    return [...own, ...this.debts.chargesIn(from, to)].sort((a, b) => b.at - a.at)
   }
 
   private toExpense(r: typeof expenses.$inferSelect): Expense {
-    return { ...r, currency: r.currency as Currency, category: r.category as ExpenseCategory }
+    return {
+      ...r,
+      currency: r.currency as Currency,
+      category: r.category as ExpenseCategory,
+      debtId: null
+    }
   }
 
   private toWithdrawal(r: typeof withdrawals.$inferSelect): Withdrawal {

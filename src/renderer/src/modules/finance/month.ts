@@ -3,10 +3,15 @@ import { useSearchParams } from 'react-router'
 import { format } from 'date-fns'
 import { LOCALE, capitalize } from '@/lib/format'
 
+/** "yyyy-mm" of the local month `ts` falls in. */
+export function monthKey(ts: number): string {
+  const d = new Date(ts)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
 /** "yyyy-mm" of the current local month. */
 export function currentMonth(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  return monthKey(Date.now())
 }
 
 export function shiftMonth(month: string, delta: number): string {

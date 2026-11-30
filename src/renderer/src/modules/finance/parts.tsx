@@ -170,7 +170,8 @@ const FINANCE_LINKS = [
   { to: '/finance', label: 'Огляд' },
   { to: '/finance/income', label: 'Доходи' },
   { to: '/finance/expenses', label: 'Витрати' },
-  { to: '/finance/withdrawals', label: 'Виплати з платформ' }
+  { to: '/finance/withdrawals', label: 'Виплати з платформ' },
+  { to: '/finance/debts', label: 'Борги' }
 ]
 
 /**

@@ -12,7 +12,7 @@ import {
   livingLimitPatchSchema,
   livingRows,
   type Expense,
-  type ExpenseCategory,
+  type LivingCategory,
   type LivingLimit,
   type LivingMonth,
   type MoneyByCurrency
@@ -42,7 +42,7 @@ export class Living {
   }
 
   private toLimit(r: typeof livingLimits.$inferSelect): LivingLimit {
-    return { ...r, category: r.category as ExpenseCategory, currency: r.currency as Currency }
+    return { ...r, category: r.category as LivingCategory, currency: r.currency as Currency }
   }
 
   limits(): LivingLimit[] {

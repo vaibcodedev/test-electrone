@@ -16,6 +16,7 @@ export const CATEGORY_LABEL: Record<ExpenseCategory, string> = {
   transport: 'Транспорт',
   health: 'Здоров’я',
   fun: 'Розваги',
+  interest: 'Відсотки й комісії за боргами',
   other: 'Інше'
 }
 

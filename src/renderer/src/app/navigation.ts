@@ -41,6 +41,7 @@ import {
   ChartColumn,
   Building2,
   MessageCircleQuestion,
+  HandCoins,
   type LucideIcon
 } from 'lucide-react'
 import type { EntityType } from '@shared/entity-types'
@@ -70,7 +71,8 @@ export const ENTITY_ICON: Record<EntityType, LucideIcon> = {
   redflag: Flag,
   application: FileUser,
   company: Building2,
-  question: MessageCircleQuestion
+  question: MessageCircleQuestion,
+  debt: HandCoins
 }
 
 export interface NavItem {
@@ -153,7 +155,8 @@ export const HUBS: NavHub[] = [
     items: [
       { path: '/finance/income', label: 'Доходи', icon: TrendingUp },
       { path: '/finance/expenses', label: 'Витрати', icon: Receipt },
-      { path: '/finance/withdrawals', label: 'Виплати з платформ', icon: ArrowDownToLine }
+      { path: '/finance/withdrawals', label: 'Виплати з платформ', icon: ArrowDownToLine },
+      { path: '/finance/debts', label: 'Борги', icon: HandCoins }
     ]
   },
   {

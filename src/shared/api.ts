@@ -5,6 +5,17 @@
  */
 import type { EntityType } from './entity-types'
 import type {
+  Debt,
+  DebtEntry,
+  DebtEntryInput,
+  DebtEntryPatch,
+  DebtEntryRow,
+  DebtInput,
+  DebtListQuery,
+  DebtPatch,
+  DebtSummary
+} from './domain/debts'
+import type {
   ChipCountsQuery,
   EntityRef,
   EntitySummary,
@@ -661,6 +672,25 @@ export interface FinanceApi {
   removeLivingLimit(id: string): Promise<void>
 }
 
+/** Фінанси › Борги: debts with their history; the balance is always derived from it. */
+export interface DebtsApi {
+  /** Open debts by default (`status`), the nearest payment first; paged. */
+  list(query?: DebtListQuery): Promise<Debt[]>
+  get(id: string): Promise<Debt | null>
+  /** Totals of open debts per direction and currency, unpaid this month, the nearest payment. */
+  summary(): Promise<DebtSummary>
+  /** The history, newest first, with the balance after each entry. */
+  history(id: string): Promise<DebtEntryRow[]>
+  create(input: DebtInput): Promise<Debt>
+  update(args: { id: string; patch: DebtPatch }): Promise<Debt>
+  /** To the trash with its history. */
+  remove(id: string): Promise<void>
+  /** `overpay` — a repayment bigger than the balance is kept as an overpayment (otherwise refused). */
+  addEntry(input: DebtEntryInput & { overpay?: boolean }): Promise<DebtEntry>
+  updateEntry(args: { id: string; patch: DebtEntryPatch; overpay?: boolean }): Promise<DebtEntry>
+  removeEntry(id: string): Promise<void>
+}
+
 export interface JobsApi {
   boards(args?: { includeInactive?: boolean }): Promise<JobBoard[]>
   createBoard(input: JobBoardInput): Promise<JobBoard>
@@ -1045,6 +1075,7 @@ export interface Api {
   goals: GoalsApi
   freelance: FreelanceApi
   finance: FinanceApi
+  debts: DebtsApi
   jobs: JobsApi
   devProjects: DevProjectsApi
   github: GithubApi
