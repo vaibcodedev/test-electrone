@@ -165,7 +165,7 @@ export function WithdrawalDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            afterPress(() => setAmountTouched(true))
+            afterPress(() => setAmountTouched(true), document.getElementById(`${id}-amount`))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

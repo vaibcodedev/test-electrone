@@ -644,7 +644,7 @@ export function Field({
         afterPress(() => {
           setTouched(true)
           checkBlank()
-        })
+        }, box.current)
       }
       onInput={() => (touched || attempted) && checkBlank()}
     >

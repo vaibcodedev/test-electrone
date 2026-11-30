@@ -80,7 +80,7 @@ export function ExpenseDialog({
           maxLength={EXP_L.title}
           aria-invalid={titleMissing || undefined}
           onChange={(ev) => setTitle(ev.target.value)}
-          onBlur={() => afterPress(() => setTitleTouched(true))}
+          onBlur={(e) => afterPress(() => setTitleTouched(true), e.currentTarget)}
           placeholder="Навушники, курс, домен…"
         />
       </Field>
@@ -94,7 +94,7 @@ export function ExpenseDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            afterPress(() => setAmountTouched(true))
+            afterPress(() => setAmountTouched(true), document.getElementById(`${id}-amount`))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}

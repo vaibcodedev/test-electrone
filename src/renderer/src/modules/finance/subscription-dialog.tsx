@@ -157,7 +157,7 @@ export function SubscriptionDialog({
           maxLength={SUB_L.title}
           aria-invalid={titleMissing || undefined}
           onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => afterPress(() => setTitleTouched(true))}
+          onBlur={(e) => afterPress(() => setTitleTouched(true), e.currentTarget)}
           placeholder="Оренда, телефон, Claude Max…"
         />
       </Field>
@@ -171,7 +171,7 @@ export function SubscriptionDialog({
           value={amount}
           onCommit={(v) => {
             setAmount(v)
-            afterPress(() => setAmountTouched(true))
+            afterPress(() => setAmountTouched(true), document.getElementById(`${id}-amount`))
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}
