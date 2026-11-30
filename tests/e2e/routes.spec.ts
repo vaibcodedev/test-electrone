@@ -21,6 +21,7 @@ const ROUTES = [
   '/finance/income',
   '/finance/expenses',
   '/finance/withdrawals',
+  '/finance/debts',
   '/clients',
   '/clients/{client}',
   '/projects/{project}',
