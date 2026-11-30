@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { Debt, DebtDirection } from '@shared/domain/debts'
+import type { MoneyByCurrency } from '@shared/domain/finance'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/lib/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { fmtMoney, fmtMoneyCompact, fmtDay } from '@/lib/format'
@@ -22,7 +23,7 @@ import { RecordLoadError } from '@/components/common/record-load-error'
 import { FavoriteMark } from '@/components/common/favorite-mark'
 import { bindMenu } from '@/features/record-menu/model'
 import { Button } from '@/components/ui/button'
-import { FinanceNav, MoneyStatTile } from '../parts'
+import { FinanceNav } from '../parts'
 import { useEditDialog } from '../use-edit-dialog'
 import { DebtDialog } from './debt-dialog'
 import { DebtDetail } from './debt-detail'
@@ -32,29 +33,78 @@ import { DIRECTION_LABEL, KIND_LABEL } from './labels'
 
 type StatusFilter = 'open' | 'closed'
 
-/** Totals of open debts: what I owe, what I'm owed, what is left to pay this month (with the nearest payment). */
+/** Sums per currency in one line, shortened from 100 тис. (the exact ones on hover). */
+function inline(m: MoneyByCurrency): { short: string; exact: string } {
+  const e = moneyEntries(m)
+  return {
+    short: e.map(([c, v]) => fmtMoneyCompact(v, c)).join(' · '),
+    exact: e.map(([c, v]) => fmtMoney(v, c)).join(' · ')
+  }
+}
+
+function SummaryCell({
+  label,
+  value,
+  empty
+}: {
+  label: string
+  value: MoneyByCurrency
+  empty: string
+}): ReactElement {
+  const v = inline(value)
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
+      <span className="text-caption text-muted-foreground">{label}</span>
+      <span
+        className={cn(
+          'truncate text-body tabular-nums',
+          v.short ? 'font-semibold' : 'text-muted-foreground'
+        )}
+        title={v.exact || undefined}
+      >
+        {v.short || empty}
+      </span>
+    </div>
+  )
+}
+
+/**
+ * Totals of open debts in one compact strip (the record beside the list needs the height): what I owe, what I'm owed,
+ * what is left to pay this month and the nearest payment.
+ */
 function Summary(): ReactElement | null {
   const { data } = useApi('debts', 'summary')
   if (!data || data.count === 0) return null
   const next = data.next
   return (
     <div className="@container">
-      <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
-        <MoneyStatTile tone="ink" label="Я винен" value={data.owe} empty="боргів немає" />
-        <MoneyStatTile label="Мені винні" value={data.owed} empty="ніхто не винен" />
-        <MoneyStatTile
-          className="col-span-2 @2xl:col-span-1"
+      <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
+        <SummaryCell label="Я винен" value={data.owe} empty="нічого" />
+        <SummaryCell label="Мені винні" value={data.owed} empty="нічого" />
+        <SummaryCell
           label="До сплати цього місяця"
           value={data.dueThisMonth}
           empty={moneyEntries(data.owe).length ? 'усе сплачено' : 'нічого'}
-          warning={
-            next
-              ? `Найближчий: ${next.title.length > 40 ? `${next.title.slice(0, 39)}…` : next.title}, ${fmtDay(next.at)}${
-                  next.amount ? ` · ≈ ${fmtMoney(next.amount, next.currency)}` : ''
-                }`
-              : undefined
-          }
         />
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
+          <span className="text-caption text-muted-foreground">Найближчий платіж</span>
+          <span className="truncate text-body" title={next ? next.title : undefined}>
+            {next ? (
+              <>
+                <span className="font-semibold tabular-nums">
+                  {next.amount
+                    ? `≈ ${fmtMoneyCompact(next.amount, next.currency)}`
+                    : fmtDay(next.at)}
+                </span>
+                <span className="text-muted-foreground">
+                  {next.amount ? ` · ${fmtDay(next.at)} · ${next.title}` : ` · ${next.title}`}
+                </span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">немає</span>
+            )}
+          </span>
+        </div>
       </div>
     </div>
   )
@@ -147,20 +197,19 @@ export function DebtsPage(): ReactElement {
                 value={direction}
                 onChange={setDirection}
               />
-              <FilterChips
-                tone="neutral"
-                label="Стан"
-                allLabel="Відкриті"
-                options={[
-                  {
-                    value: 'closed' as const,
-                    label: 'Закриті',
-                    count: summary?.closedCount || undefined
-                  }
-                ]}
-                value={status}
-                onChange={setStatus}
-              />
+              {/* Only once something is closed: «Відкриті» alone would be a chip with nothing to switch to. */}
+              {(!!summary?.closedCount || status === 'closed') && (
+                <FilterChips
+                  tone="neutral"
+                  label="Стан"
+                  options={[
+                    { value: 'open' as const, label: 'Відкриті' },
+                    { value: 'closed' as const, label: 'Закриті', count: summary?.closedCount }
+                  ]}
+                  value={status ?? 'open'}
+                  onChange={(v) => setStatus(v === 'closed' ? 'closed' : undefined)}
+                />
+              )}
             </>
           }
           trailing={<SearchInput value={search} onChange={setSearch} placeholder="Шукати борг" />}

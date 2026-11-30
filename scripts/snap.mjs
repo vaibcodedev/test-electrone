@@ -3,7 +3,7 @@
  * Usage: node scripts/snap.mjs [outDir] [route...]   e.g. node scripts/snap.mjs shots / /ideas
  * Env: SNAP_THEME=dark|light, SNAP_SEED=1 to create demo data first, SNAP_SCROLL=1 to add `<name>_end.png` (page
  * scrolled to the bottom), SNAP_SANDBOX=1 to open «Тестовий режим»
- * (its data goes to `${userData}-sandbox`, removed afterwards).
+ * (its data goes to `${userData}-sandbox`, removed afterwards), SNAP_MONSTERS=1 to add records at the limits.
  */
 import { _electron as electron } from 'playwright-core'
 import { mkdirSync, mkdtempSync, rmSync } from 'fs'
@@ -43,6 +43,11 @@ if (process.env.SNAP_SEED) {
   const { seed } = await import('./seed.mjs')
   await seed(rpc)
 }
+// SNAP_MONSTERS=1: records at the limits on top (long names, the biggest sums, long histories) — scripts/fixtures.mjs.
+if (process.env.SNAP_MONSTERS) {
+  const { makeRpc, seedMonsters } = await import('./fixtures.mjs')
+  await seedMonsters(makeRpc(rpc, 'monsters'))
+}
 
 /** Replaces {board} {project} {client} {component} {checklist} {moodboard} {platform} … with real ids. */
 async function resolveRoute(route) {
@@ -59,6 +64,7 @@ async function resolveRoute(route) {
     card: ['cards.due', { from: 0, to: 9e15 }],
     word: ['english.list'],
     question: ['jobs.questions'],
+    debt: ['debts.list'],
     // Upwork has the seeded proposals, credits and stats.
     platform: ['platforms.list', undefined, (xs) => xs.find((x) => x.kind === 'upwork') ?? xs[0]]
   }

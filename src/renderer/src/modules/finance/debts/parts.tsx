@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Debt } from '@shared/domain/debts'
-import { fmtDay, fmtMoney } from '@/lib/format'
+import { fmtDay, fmtMoneyCompact } from '@/lib/format'
 import { Badge } from '@/components/ui/badge'
 
 /** «Закрито» / «Переплата»; an open debt has no badge (most of them are). */
@@ -31,6 +31,7 @@ export function nextLine(d: Debt): string | null {
   const left = d.required !== null ? Math.max(0, d.required - d.paidThisMonth) : null
   if (d.required !== null && left === 0)
     return `цього місяця сплачено · наступний ${fmtDay(d.nextDueAt)}`
-  if (d.required !== null) return `≈ ${fmtMoney(left ?? 0, d.currency)} до ${fmtDay(d.nextDueAt)}`
+  if (d.required !== null)
+    return `≈ ${fmtMoneyCompact(left ?? 0, d.currency)} до ${fmtDay(d.nextDueAt)}`
   return `повернути до ${fmtDay(d.nextDueAt)}`
 }

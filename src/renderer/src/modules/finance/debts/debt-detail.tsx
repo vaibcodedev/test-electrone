@@ -9,7 +9,7 @@ import {
 } from '@shared/domain/debts'
 import { useApiMutation, useInPlaceApi } from '@/lib/query'
 import { limitsOf } from '@/lib/limits'
-import { fmtDay, fmtMoney } from '@/lib/format'
+import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { DetailPane, EntityAside, SectionLabel } from '@/components/common/master-detail'
 import { EditableScope, useReadOnly } from '@/components/common/detail-mode'
@@ -105,6 +105,19 @@ function HistoryRow({
     confirmLabel: 'Видалити'
   }
   const sign = e.delta > 0 ? '+' : e.delta < 0 ? '−' : ''
+  // Big sums shortened (the pane may be 420px wide); the exact ones are in the line below and in «Змінити».
+  const compact = (n: number): string => fmtMoneyCompact(n, debt.currency)
+  const details = [
+    e.kind === 'reconcile' ? `банк показав ${money(e.amount)}` : null,
+    e.kind === 'repay' && e.charged > 0 && debt.direction === 'owe'
+      ? `з них відсотки й комісії ${money(e.charged)}`
+      : null,
+    e.kind !== 'reconcile' && Math.abs(e.delta) >= 100_000 ? money(e.amount) : null,
+    e.spent && e.spentCurrency ? `купили за ${fmtMoney(e.spent, e.spentCurrency)}` : null,
+    e.note || null
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <RecordMenu
       asChild
@@ -112,36 +125,25 @@ function HistoryRow({
       record={{ title: entryLabel(e.kind, debt.direction) }}
       ctx={{ onEdit, onRemove, removeConfirm: remove }}
     >
-      <li className="group/row flex items-start gap-3 rounded-2xl px-3 py-2 hover:bg-(--tile-hover)">
-        <div className="w-24 shrink-0 text-caption text-muted-foreground tabular-nums">
-          {fmtDay(e.at)}
-        </div>
-        <div className="min-w-0 flex-1">
+      <li className="flex items-start gap-3 rounded-2xl px-3 py-2 hover:bg-(--tile-hover)">
+        <div className="min-w-0 flex-1 wrap-anywhere">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-body font-medium">{entryLabel(e.kind, debt.direction)}</span>
-            {e.kind === 'reconcile' && (
-              <span className="text-caption text-muted-foreground">{`банк: ${money(e.amount)}`}</span>
-            )}
+            <span className="text-caption text-muted-foreground tabular-nums">{fmtDay(e.at)}</span>
           </div>
-          <div className="text-caption text-muted-foreground">
-            {[
-              e.charged > 0 && debt.direction === 'owe'
-                ? `відсотки й комісії ${money(e.charged)}`
-                : null,
-              e.spent && e.spentCurrency ? `купили за ${fmtMoney(e.spent, e.spentCurrency)}` : null,
-              e.note || null
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </div>
+          {details && (
+            <div className="line-clamp-2 text-caption text-muted-foreground" title={details}>
+              {details}
+            </div>
+          )}
         </div>
-        <div className="flex shrink-0 flex-col items-end">
+        <div className="flex shrink-0 flex-col items-end text-right">
           <span className={cn('text-body font-medium tabular-nums', e.delta < 0 && 'text-success')}>
-            {e.delta === 0 ? '0' : `${sign}${money(Math.abs(e.delta))}`}
+            {e.delta === 0 ? '0' : `${sign}${compact(Math.abs(e.delta))}`}
           </span>
-          <span className="text-meta text-muted-foreground tabular-nums">{`залишок ${money(e.balanceAfter)}`}</span>
+          <span className="text-meta text-muted-foreground tabular-nums">{`залишок ${compact(e.balanceAfter)}`}</span>
         </div>
-        <div className="flex shrink-0 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+        <div className="flex shrink-0">
           <IconAction label="Змінити" onClick={onEdit}>
             <Pencil />
           </IconAction>
