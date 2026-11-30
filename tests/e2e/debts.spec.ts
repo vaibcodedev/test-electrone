@@ -99,6 +99,16 @@ test.describe('фінанси: борги', () => {
 
     await go(`/finance/debts?open=${debt.id}`)
     const pane = win.locator('[data-detail-mode]')
+    // «Редагувати» (E) shows the card's own terms; nothing changed — Esc leaves quietly.
+    await expect(pane).toHaveAttribute('data-detail-mode', 'view')
+    await blur(win)
+    await win.keyboard.press('e')
+    await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
+    await expect(pane.getByLabel('Ставка', { exact: true })).toHaveValue('3')
+    await expect(pane.getByLabel('Пільговий період до')).toBeVisible()
+    await expect(pane.getByLabel('Залишилось платежів')).toHaveCount(0)
+    await win.keyboard.press('Escape')
+    await expect(pane).toHaveAttribute('data-detail-mode', 'view')
     await pane.getByRole('button', { name: 'Нараховано відсотки' }).click()
     const dialog = win.getByRole('dialog', { name: 'Нараховано відсотки' })
     await dialog.getByLabel('Нараховано').fill('120')
