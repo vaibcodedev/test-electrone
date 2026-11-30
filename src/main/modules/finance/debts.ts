@@ -17,11 +17,15 @@ import {
   debtLedger,
   debtListQuerySchema,
   debtPatchSchema,
+  dayStart,
+  BEFORE_START_ERROR,
   debtStatus,
+  kindField,
+  newOverpayment,
+  overpaidRepays,
   DEBT_ENTRY_LABEL,
   OWED_KINDS,
   r2,
-  repayOverBalance,
   type Debt,
   type DebtDirection,
   type DebtEntry,
@@ -144,14 +148,18 @@ export class Debts {
       ratePeriod: row.ratePeriod as RatePeriod
     }
     const open = status === 'open'
-    const required = open ? requiredPayment(termsOf({ ...debt, balance }), at) : null
-    const paidThisMonth = r2(
-      rows
-        .filter((e) => e.kind === 'repay' && (e.forMonth ?? monthKey(e.at)) === month)
-        .reduce((s, e) => s + e.amount, 0)
+    const thisMonth = rows.filter(
+      (e) => e.kind === 'repay' && (e.forMonth ?? monthKey(e.at)) === month
     )
-    const nextPay = open && row.payDay !== null ? paymentDate(row.payDay, at, 0) : null
-    const nextDue = open && row.dueAt !== null ? row.dueAt : null
+    const paidThisMonth = r2(thisMonth.reduce((s, e) => s + e.amount, 0))
+    // The month's payment is set by the balance it started from: paying it must not shrink «what is due».
+    const monthBase = r2(balance + thisMonth.reduce((s, e) => s - e.delta, 0))
+    const required = open ? requiredPayment(termsOf({ ...debt, balance: monthBase }), at) : null
+    // Only the fields of the debt's kind: a payment day or a due date kept from another kind doesn't count.
+    const payDay = kindField(debt, 'payDay')
+    const dueAt = kindField(debt, 'dueAt')
+    const nextPay = open && payDay !== null ? paymentDate(payDay, at, 0) : null
+    const nextDue = open && dueAt !== null ? dueAt : null
     return {
       ...debt,
       balance,
@@ -240,7 +248,8 @@ export class Debts {
         if (left > CENT) add(dueThisMonth, d.currency, left)
       }
       if (d.nextDueAt !== null && (!next || d.nextDueAt < next.at)) {
-        const byDate = d.dueAt !== null && d.nextDueAt === d.dueAt && d.required === null
+        const dueAt = kindField(d, 'dueAt')
+        const byDate = dueAt !== null && d.nextDueAt === dueAt && d.required === null
         next = {
           id: d.id,
           title: d.title,
@@ -269,32 +278,65 @@ export class Debts {
   }
 
   /**
-   * One entry checked against its debt: sums above 0, a commission only inside a repayment and not bigger than it,
-   * another currency only with its name, a repayment over the balance only when the person chose to keep the
-   * overpayment. Runs inside the write's transaction: throwing rolls it back.
+   * One entry's own rules: sums above 0, a repayment's commission not bigger than the payment, another currency only
+   * with its name, a reconcile that raised the balance says how much of the rise is interest (0 is an answer).
    */
-  private checkEntry(debt: DebtRow, entry: EntryRow, overpay: boolean): void {
+  private checkEntry(entry: EntryRow, explicitCharge: boolean): void {
     if (entry.kind !== 'reconcile' && !(entry.amount > 0))
       throw new UserError('Вкажіть суму більше 0')
-    if (entry.charge !== null && entry.charge > entry.amount)
+    if (entry.kind === 'repay' && entry.charge !== null && entry.charge > entry.amount)
       throw new UserError('Відсотки й комісія не можуть бути більшими за весь платіж')
     if (entry.spent !== null && entry.spentCurrency === null)
       throw new UserError('Вкажіть валюту, яку витратили на платіж')
-    if (overpay) return
-    const all = this.entriesOf([debt.id]).get(debt.id) ?? []
-    if (repayOverBalance(debt.startBalance, all, entry.id) !== null)
-      throw new UserError(
-        'Платіж більший за залишок. Оберіть: закрити борг на суму залишку або залишити переплату'
-      )
+    if (entry.kind === 'reconcile' && explicitCharge && entry.charge === null) {
+      const debt = this.liveRow(entry.debtId)
+      const row = this.ledgerOf(debt).rows.find((r) => r.id === entry.id)
+      const before = row ? r2(row.balanceAfter - row.delta) : 0
+      if (r2(entry.amount - Math.max(0, before)) > CENT)
+        throw new UserError('Вкажіть, яка частина різниці — відсотки й комісії (можна 0)')
+    }
   }
 
-  /** Fields only a repayment has are cleared for other kinds; the same currency as the debt is no exchange. */
+  /**
+   * Runs a write of a debt's history or start inside one transaction, then checks the whole debt again: no entry before
+   * «Станом на», and no repayment that became bigger than the balance (a backdated payment, a borrowing deleted or made
+   * smaller, a lower start balance) unless the person chose to keep the overpayment. Throwing rolls the write back.
+   */
+  private guarded<T>(debtId: string, overpay: boolean, write: () => T, ownEntry?: string): T {
+    return this.m.db.tx(() => {
+      const before = this.liveRow(debtId)
+      const overBefore = overpaidRepays(
+        before.startBalance,
+        this.entriesOf([debtId]).get(debtId) ?? []
+      )
+      const result = write()
+      const after = this.liveRow(debtId)
+      const entries = this.entriesOf([debtId]).get(debtId) ?? []
+      const start = dayStart(after.startAt)
+      if (entries.some((e) => e.at < start)) throw new UserError(BEFORE_START_ERROR)
+      const news = overpay
+        ? null
+        : newOverpayment(overBefore, overpaidRepays(after.startBalance, entries))
+      if (news)
+        throw new UserError(
+          news.id === ownEntry
+            ? 'Платіж більший за залишок. Оберіть: закрити борг на суму залишку або залишити переплату'
+            : ownEntry
+              ? 'Тоді пізніший платіж стане більшим за залишок боргу. Оберіть «Залишити переплату» або змініть суму'
+              : 'Тоді один із платежів стане більшим за залишок боргу. Спершу змініть або видаліть цей платіж'
+        )
+      this.repo.touch(debtId)
+      return result
+    })
+  }
+
+  /** A repayment's commission and a reconcile's interest part are kept; the rest only for a repayment; one currency is no exchange. */
   private tidyEntry<T extends Partial<EntryRow>>(e: T, debt: DebtRow): T {
     const repay = e.kind === 'repay'
     const sameCurrency = e.spentCurrency === debt.currency
     return {
       ...e,
-      charge: repay && e.charge ? e.charge : null,
+      charge: repay || e.kind === 'reconcile' ? (e.charge ?? null) : null,
       spent: repay && !sameCurrency && e.spent ? e.spent : null,
       spentCurrency: repay && !sameCurrency && e.spent ? e.spentCurrency : null,
       forMonth: repay ? (e.forMonth ?? null) : null
@@ -350,7 +392,14 @@ export class Debts {
         const { id, patch } = updateArgs(debtPatchSchema).parse(args)
         const cur = this.liveRow(id)
         this.checkKind(patch.direction ?? cur.direction, patch.kind ?? cur.kind)
-        this.repo.patch(id, patch)
+        const moved =
+          (patch.currency !== undefined && patch.currency !== cur.currency) ||
+          (patch.direction !== undefined && patch.direction !== cur.direction)
+        if (moved && (this.entriesOf([id]).get(id) ?? []).length)
+          throw new UserError(
+            'Валюту й напрям не можна змінити, коли є історія: минулі місяці перерахувалися б. Створіть новий борг'
+          )
+        this.guarded(id, false, () => this.repo.patch(id, patch))
         return this.get(id)!
       },
       remove: async (id) => this.repo.softDelete(idArg.parse(id)),
@@ -360,16 +409,21 @@ export class Debts {
           .parse(input)
         const debt = this.liveRow(rest.debtId)
         const ts = now()
-        return this.m.db.tx(() => {
-          const row = this.db
-            .insert(debtEntries)
-            .values(this.tidyEntry({ ...rest, id: newId(), createdAt: ts, updatedAt: ts }, debt))
-            .returning()
-            .get()
-          this.checkEntry(debt, row, !!overpay)
-          this.repo.touch(debt.id)
-          return toEntry(row)
-        })
+        const id = newId()
+        return this.guarded(
+          debt.id,
+          !!overpay,
+          () => {
+            const row = this.db
+              .insert(debtEntries)
+              .values(this.tidyEntry({ ...rest, id, createdAt: ts, updatedAt: ts }, debt))
+              .returning()
+              .get()
+            this.checkEntry(row, true)
+            return toEntry(row)
+          },
+          id
+        )
       },
       updateEntry: async (args) => {
         const { id, patch, overpay } = z
@@ -378,17 +432,24 @@ export class Debts {
         const cur = this.db.select().from(debtEntries).where(eq(debtEntries.id, id)).get()
         if (!cur) throw new NotFoundError('Запис історії', id)
         const debt = this.liveRow(cur.debtId)
-        return this.m.db.tx(() => {
-          const row = this.db
-            .update(debtEntries)
-            .set({ ...this.tidyEntry({ ...cur, ...patch }, debt), id: cur.id, updatedAt: now() })
-            .where(eq(debtEntries.id, id))
-            .returning()
-            .get()
-          this.checkEntry(debt, row, !!overpay)
-          this.repo.touch(debt.id)
-          return toEntry(row)
-        })
+        // An old reconcile without an interest part is asked for one only when its figure or kind is changed.
+        const explicit =
+          patch.amount !== undefined || patch.kind !== undefined || patch.charge !== undefined
+        return this.guarded(
+          debt.id,
+          !!overpay,
+          () => {
+            const row = this.db
+              .update(debtEntries)
+              .set({ ...this.tidyEntry({ ...cur, ...patch }, debt), id: cur.id, updatedAt: now() })
+              .where(eq(debtEntries.id, id))
+              .returning()
+              .get()
+            this.checkEntry(row, explicit)
+            return toEntry(row)
+          },
+          id
+        )
       },
       removeEntry: async (id) => {
         const cur = this.db
@@ -397,10 +458,9 @@ export class Debts {
           .where(eq(debtEntries.id, idArg.parse(id)))
           .get()
         if (!cur) return
-        this.m.db.tx(() => {
+        this.guarded(cur.debtId, false, () =>
           this.db.delete(debtEntries).where(eq(debtEntries.id, cur.id)).run()
-          this.repo.touch(cur.debtId)
-        })
+        )
       }
     }
   }

@@ -105,7 +105,17 @@ describe('debts: money rules', () => {
 
   it('a reconcile records the difference to the bank; a decrease is a correction, not income', async () => {
     const { api, d } = await card()
-    await api.addEntry({ debtId: d.id, kind: 'reconcile', at: day(3, 31), amount: 10310 })
+    // A rise must say how much of it is interest (0 is an answer): the rest is plain growth (unlisted purchases).
+    await expect(
+      api.addEntry({ debtId: d.id, kind: 'reconcile', at: day(3, 31), amount: 10500 })
+    ).rejects.toThrow(/яка частина різниці/)
+    await api.addEntry({
+      debtId: d.id,
+      kind: 'reconcile',
+      at: day(3, 31),
+      amount: 10500,
+      charge: 310
+    })
     await api.addEntry({ debtId: d.id, kind: 'reconcile', at: day(4, 30), amount: 10000 })
     expect((await fin.api().month({ month: '2026-03' })).expenses).toEqual({ UAH: 310 })
     expect((await fin.api().month({ month: '2026-04' })).expenses).toEqual({})
@@ -160,6 +170,88 @@ describe('debts: money rules', () => {
     expect(s.owed).toEqual({ UAH: 300 })
     expect(s.dueThisMonth).toEqual({ UAH: 500, USD: 100 })
     expect(s.next).not.toBeNull()
+  })
+})
+
+describe('debts: history stays consistent', () => {
+  it('a change that makes any repayment bigger than the balance needs the explicit choice', async () => {
+    const api = fin.debts.api()
+    const d = await api.create({ title: 'Друг', startBalance: 1000, startAt: day(3, 1) })
+    const borrow = await api.addEntry({ debtId: d.id, kind: 'borrow', at: day(3, 5), amount: 500 })
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 20), amount: 1500 })
+    // A backdated repayment pushes the later one over the balance.
+    await expect(
+      api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 10), amount: 200 })
+    ).rejects.toThrow(/пізніший платіж/)
+    // Deleting or shrinking the borrowing, lowering the start balance — same.
+    await expect(api.removeEntry(borrow.id)).rejects.toThrow(/більшим за залишок/)
+    await expect(api.updateEntry({ id: borrow.id, patch: { amount: 100 } })).rejects.toThrow(
+      /більшим за залишок/
+    )
+    await expect(api.update({ id: d.id, patch: { startBalance: 900 } })).rejects.toThrow(
+      /більшим за залишок/
+    )
+    expect((await api.get(d.id))!.balance).toBe(0)
+    // Chosen explicitly: kept as an overpayment.
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 10), amount: 200, overpay: true })
+    expect(await api.get(d.id)).toMatchObject({ status: 'overpaid', balance: -200 })
+    // An overpayment that is only kept (a note edited) asks nothing again.
+    await api.update({ id: d.id, patch: { note: 'ok' } })
+  })
+
+  it('currency and direction stay once there is history', async () => {
+    const api = fin.debts.api()
+    const d = await api.create({ title: 'Друг', startBalance: 1000, startAt: day(3, 1) })
+    await api.update({ id: d.id, patch: { currency: 'USD' } })
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 2), amount: 10 })
+    await expect(api.update({ id: d.id, patch: { currency: 'UAH' } })).rejects.toThrow(
+      /Валюту й напрям/
+    )
+    await expect(api.update({ id: d.id, patch: { direction: 'owed' } })).rejects.toThrow(
+      /Валюту й напрям/
+    )
+    expect((await api.get(d.id))!.currency).toBe('USD')
+  })
+
+  it('no entry before «Станом на», and the start can not move past the entries', async () => {
+    const api = fin.debts.api()
+    const d = await api.create({ title: 'Друг', startBalance: 1000, startAt: day(3, 10) })
+    await expect(
+      api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 9), amount: 10 })
+    ).rejects.toThrow(/Станом на/)
+    // The same day is fine.
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 10) + 3600_000, amount: 10 })
+    await expect(api.update({ id: d.id, patch: { startAt: day(3, 11) } })).rejects.toThrow(
+      /Станом на/
+    )
+  })
+
+  it('the month payment comes from the balance before this month’s repayments; hidden fields are ignored', async () => {
+    const api = fin.debts.api()
+    const now = new Date()
+    const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0).getTime()
+    const d = await api.create({
+      title: 'Кредитка',
+      kind: 'card',
+      startBalance: 10000,
+      startAt: start,
+      minPercent: 5,
+      payDay: 28,
+      // Kept from another kind: a card has no due date.
+      dueAt: start + 2 * 86_400_000
+    })
+    expect((await api.get(d.id))!.required).toBe(500)
+    await api.addEntry({
+      debtId: d.id,
+      kind: 'repay',
+      at: Math.max(start, Date.now() - 1000),
+      amount: 300
+    })
+    const after = (await api.get(d.id))!
+    expect(after).toMatchObject({ required: 500, paidThisMonth: 300, balance: 9700 })
+    expect(new Date(after.nextDueAt!).getDate()).not.toBe(
+      new Date(start + 2 * 86_400_000).getDate()
+    )
   })
 })
 

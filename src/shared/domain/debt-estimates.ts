@@ -10,7 +10,7 @@
  *    commission of the remaining scheduled months is due with the last payment;
  *  - the last payment is only what is left (rounded to kopecks); 50 years without closing = «never».
  */
-import { CENT, r2, type DebtKind, type RatePeriod } from './debts'
+import { CENT, DEBT_KIND_FIELDS, r2, type DebtKind, type RatePeriod } from './debts'
 
 export interface DebtTerms {
   kind: DebtKind
@@ -210,19 +210,23 @@ export function paymentToCloseBy(t: DebtTerms, by: number, from: number): CloseB
   return { kind: 'monthly', payment: hi / 100, months: e.months, overpay: e.overpay }
 }
 
-/** The terms of a stored debt for the estimates (its current balance). */
+/**
+ * The terms of a stored debt for the estimates (its balance): only the fields its kind uses — a payment day or a due
+ * date kept from another kind is ignored, as the form hides it.
+ */
 export function termsOf(d: Omit<DebtTerms, 'balance'> & { balance: number }): DebtTerms {
+  const has = (f: string): boolean => (DEBT_KIND_FIELDS[d.kind] as readonly string[]).includes(f)
   return {
     kind: d.kind,
     balance: d.balance,
-    rate: d.rate,
+    rate: has('rate') ? d.rate : null,
     ratePeriod: d.ratePeriod,
-    minPayment: d.minPayment,
-    minPercent: d.minPercent,
-    payDay: d.payDay,
-    graceUntil: d.graceUntil,
-    paymentsLeft: d.paymentsLeft,
-    monthlyFee: d.monthlyFee,
+    minPayment: has('minPayment') ? d.minPayment : null,
+    minPercent: has('minPercent') ? d.minPercent : null,
+    payDay: has('payDay') ? d.payDay : null,
+    graceUntil: has('graceUntil') ? d.graceUntil : null,
+    paymentsLeft: has('paymentsLeft') ? d.paymentsLeft : null,
+    monthlyFee: has('monthlyFee') ? d.monthlyFee : null,
     feeStopsEarly: d.feeStopsEarly,
     startAt: d.startAt
   }

@@ -101,7 +101,11 @@ const entryShape = {
   at: timestampSchema,
   /** In the debt's currency. Reconcile: the balance the bank shows (0 is fine). */
   amount: money,
-  /** Repay: the part of the payment that was interest or commission (an expense, doesn't lower the balance). */
+  /**
+   * Repay: the part of the payment that was interest or commission (an expense, doesn't lower the balance).
+   * Reconcile: the part of a rise that was interest or fees (the rest — purchases, plain growth of the debt). Never more
+   * than the rise above zero: the ledger clamps it, so editing earlier entries can't make it an expense of more.
+   */
   charge: money.nullable().default(null),
   /** Repay: how much of another currency was spent buying the debt's currency (UAH for a USD debt). */
   spent: z.number().min(0).max(10_000_000_000).nullable().default(null),
@@ -232,10 +236,14 @@ export function debtLedger<T extends LedgerInput>(
         delta = e.amount
         charged = e.amount
         break
-      case 'reconcile':
+      case 'reconcile': {
         delta = r2(e.amount - balance)
-        charged = Math.max(0, delta)
+        // Only the rise above zero can be interest: an overpayment going back to 0 is no cost. Without a stated part
+        // (rows from before it was asked) nothing is an expense.
+        const rise = Math.max(0, r2(e.amount - Math.max(0, balance)))
+        charged = Math.min(Math.max(0, e.charge ?? 0), rise)
         break
+      }
     }
     balance = r2(balance + delta)
     return { ...e, delta: r2(delta), balanceAfter: balance, charged: r2(charged) }
@@ -300,6 +308,58 @@ export function debtCharges(
       currency: debt.currency,
       at: r.at
     }))
+}
+
+/** How much each repayment is over the balance right before it (only those over it). */
+export function overpaidRepays<T extends LedgerInput>(
+  startBalance: number,
+  entries: readonly T[]
+): Map<string, number> {
+  const out = new Map<string, number>()
+  let before = r2(startBalance)
+  for (const r of debtLedger(startBalance, entries).rows) {
+    if (r.kind === 'repay') {
+      const over = r2(-r.delta - Math.max(0, before))
+      if (over > CENT) out.set(r.id, over)
+    }
+    before = r.balanceAfter
+  }
+  return out
+}
+
+/**
+ * A change of the history (or of the start balance) that makes some repayment bigger than the balance before it — a new
+ * overpayment or a bigger one. null — nothing new; otherwise the repayment and how much more it is over now. An
+ * overpayment that was already there and only stays is no news: it was chosen explicitly when it appeared.
+ */
+export function newOverpayment(
+  before: ReadonlyMap<string, number>,
+  after: ReadonlyMap<string, number>
+): { id: string; over: number } | null {
+  let worst: { id: string; over: number } | null = null
+  for (const [id, over] of after) {
+    const more = r2(over - (before.get(id) ?? 0))
+    if (more > CENT && (!worst || more > worst.over)) worst = { id, over: more }
+  }
+  return worst
+}
+
+/** Local midnight of the day `ts` falls on. */
+export function dayStart(ts: number): number {
+  const d = new Date(ts)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+}
+
+/** An entry may not be dated before the day the debt is counted from: that balance already includes it. */
+export const BEFORE_START_ERROR =
+  'Дата раніше, ніж «Станом на» цього боргу: залишок на той день уже враховує все, що було до нього. Змініть дату запису або «Станом на».'
+
+/** A stored field the current kind doesn't use (a due date kept from «Без відсотків» on a card) counts as empty. */
+export function kindField<T extends Pick<DebtFields, 'kind'>, K extends keyof T & keyof DebtFields>(
+  d: T,
+  field: K
+): T[K] | null {
+  return (DEBT_KIND_FIELDS[d.kind] as readonly string[]).includes(field as string) ? d[field] : null
 }
 
 /**

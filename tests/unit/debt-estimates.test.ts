@@ -62,18 +62,33 @@ describe('ledger', () => {
 
   it('a reconcile keeps the bank figure: fixing an earlier entry moves the difference, not the balance', () => {
     const repay = e('repay', day(2026, 3, 2), 100)
-    const rec = e('reconcile', day(2026, 3, 31), 950)
+    // The bank shows 950 after a payment of 100: +50, of which the person said 30 is interest.
+    const rec = e('reconcile', day(2026, 3, 31), 950, 30)
     expect(debtLedger(1000, [repay, rec])).toMatchObject({ balance: 950 })
-    expect(debtLedger(1000, [repay, rec]).rows[1]).toMatchObject({ delta: 50, charged: 50 })
+    expect(debtLedger(1000, [repay, rec]).rows[1]).toMatchObject({ delta: 50, charged: 30 })
     const fixed = { ...repay, amount: 120 }
     const after = debtLedger(1000, [fixed, rec])
     expect(after.balance).toBe(950)
-    expect(after.rows[1]).toMatchObject({ delta: 70, charged: 70 })
+    expect(after.rows[1]).toMatchObject({ delta: 70, charged: 30 })
+    // The difference shrinks below the stated interest: the interest is clamped to it.
+    const smaller = debtLedger(1000, [{ ...repay, amount: 60 }, rec])
+    expect(smaller.rows[1]).toMatchObject({ delta: 10, charged: 10 })
     // Lower than the ledger: a correction, no expense.
-    expect(debtLedger(1000, [e('reconcile', day(2026, 3, 31), 900)]).rows[0]).toMatchObject({
+    expect(debtLedger(1000, [e('reconcile', day(2026, 3, 31), 900, 50)]).rows[0]).toMatchObject({
       delta: -100,
       charged: 0
     })
+    // A row from before the question (no stated part): growth, not an expense.
+    expect(debtLedger(1000, [e('reconcile', day(2026, 3, 31), 1100)]).rows[0]).toMatchObject({
+      delta: 100,
+      charged: 0
+    })
+    // An overpayment going back to 0 is no interest, only the part above zero can be.
+    const over = debtLedger(100, [
+      e('repay', day(2026, 4, 1), 200),
+      e('reconcile', day(2026, 4, 2), 30, 999)
+    ])
+    expect(over.rows[1]).toMatchObject({ delta: 130, charged: 30 })
   })
 
   it('status, closing date and reopening', () => {
