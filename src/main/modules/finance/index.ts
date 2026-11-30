@@ -1,6 +1,7 @@
 /**
- * Finance hub backend. Income is derived from paid contract payments minus the contract/platform fee
- * (never entered twice). Subscriptions are recurring templates; marking one paid for a month creates an expense.
+ * Finance hub backend. Contract income is derived from paid contract payments minus the contract/platform fee
+ * (never entered twice); other income lives in its own part (`other-income.ts`). Regular payments (`subscriptions`)
+ * are recurring templates; marking one paid for a month creates an expense. «На життя» limits — `living.ts`.
  */
 import { and, asc, desc, eq, gte, isNotNull, isNull, lte } from 'drizzle-orm'
 import { z } from 'zod'
@@ -37,40 +38,30 @@ import {
   projects,
   subscriptions,
   withdrawals
-} from '../db/schema'
-import type { Orm } from '../db/client'
-import { newId, now, NotFoundError, startOfMonth } from '../core/util'
-import { idArg, updateArgs, type ModuleContext } from './context'
-import type { FreelanceModule } from './freelance'
+} from '../../db/schema'
+import type { Orm } from '../../db/client'
+import { newId, now, NotFoundError, startOfMonth } from '../../core/util'
+import { idArg, updateArgs, type ModuleContext } from '../context'
+import type { FreelanceModule } from '../freelance'
+import { add, minus, monthKey, monthRange, plus, r2 } from './money'
+import { OtherIncome } from './other-income'
+import { Living } from './living'
 
-const r2 = (n: number): number => Math.round(n * 100) / 100
-
-function add(map: MoneyByCurrency, currency: Currency, amount: number): void {
-  map[currency] = r2((map[currency] ?? 0) + amount)
-}
-
-function minus(a: MoneyByCurrency, ...bs: MoneyByCurrency[]): MoneyByCurrency {
-  const out: MoneyByCurrency = { ...a }
-  for (const b of bs) for (const [c, v] of Object.entries(b)) add(out, c as Currency, -(v ?? 0))
-  return out
-}
-
-/** "2026-11" → [start, end] epoch ms (local time). */
-export function monthRange(month: string): [number, number] {
-  const [y, m] = month.split('-').map(Number)
-  return [new Date(y, m - 1, 1).getTime(), new Date(y, m, 1).getTime() - 1]
-}
-
-export function monthKey(ts: number): string {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
+export { monthKey, monthRange } from './money'
 
 export class FinanceModule {
+  /** Income besides contracts: one-off and regular. */
+  readonly otherIncome: OtherIncome
+  /** «На життя» limits. */
+  readonly living: Living
+
   constructor(
     private readonly m: ModuleContext,
     private readonly freelance: FreelanceModule
-  ) {}
+  ) {
+    this.otherIncome = new OtherIncome(m)
+    this.living = new Living(m, (from, to) => this.expensesIn(from, to))
+  }
 
   private get db(): Orm {
     return this.m.db.orm
@@ -219,7 +210,7 @@ export class FinanceModule {
           source: 'subscription',
           ref: { type: 'event', id: s.id },
           route: `/finance/expenses?month=${month}`,
-          title: `Підписка: ${s.title} · ${s.amount} ${s.currency}`,
+          title: `Платіж: ${s.title} · ${s.amount} ${s.currency}`,
           startAt: s.dueAt,
           endAt: null,
           allDay: true,
@@ -318,6 +309,9 @@ export class FinanceModule {
       add(received, w.receivedCurrency as Currency, w.received)
     }
     const subs = this.subscriptionMonth(month)
+    const otherIncome = this.otherIncome.totalIn(from, to)
+    const allIncome = plus(net, otherIncome)
+    const regular = this.otherIncome.regularMonth(month)
     return {
       month,
       from,
@@ -325,16 +319,20 @@ export class FinanceModule {
       gross,
       fees,
       net,
+      otherIncome,
+      incomeTotal: allIncome,
       expenses: expensesSum,
       creditPurchases,
       withdrawn,
       received,
       withdrawalFees,
-      profit: minus(net, expensesSum, creditPurchases, withdrawalFees),
+      profit: minus(allIncome, expensesSum, creditPurchases, withdrawalFees),
       expensesByCategory: [...byCat.values()].sort((a, b) => b.amount - a.amount),
       income,
       subscriptionsDue: subs.length,
-      subscriptionsPaid: subs.filter((s) => s.expenseId).length
+      subscriptionsPaid: subs.filter((s) => s.expenseId).length,
+      regularIncomeDue: regular.length,
+      regularIncomeReceived: regular.filter((r) => r.incomeId).length
     }
   }
 
@@ -355,7 +353,13 @@ export class FinanceModule {
     }
     for (const key of keys) {
       const r = this.month(key)
-      months.push({ month: key, net: r.net, expenses: minus(r.expenses, {}), profit: r.profit })
+      months.push({
+        month: key,
+        net: r.net,
+        income: r.incomeTotal,
+        expenses: minus(r.expenses, {}),
+        profit: r.profit
+      })
       for (const [c, v] of Object.entries(r.creditPurchases))
         add(months[months.length - 1].expenses, c as Currency, v ?? 0)
     }
@@ -436,7 +440,7 @@ export class FinanceModule {
           .where(eq(subscriptions.id, id))
           .returning()
           .get()
-        if (!row) throw new NotFoundError('Підписка', id)
+        if (!row) throw new NotFoundError('Регулярний платіж', id)
         return this.toSub(row)
       },
       removeSubscription: async (id) => {
@@ -471,7 +475,7 @@ export class FinanceModule {
         const raw = row
           ? undefined
           : this.db.select().from(subscriptions).where(eq(subscriptions.id, id)).get()
-        if (!row && !raw) throw new NotFoundError('Підписка', id)
+        if (!row && !raw) throw new NotFoundError('Регулярний платіж', id)
         const sub = row ?? this.toSub(raw!)
         const [from, to] = monthRange(month)
         this.db
@@ -576,7 +580,9 @@ export class FinanceModule {
           .delete(withdrawals)
           .where(eq(withdrawals.id, idArg.parse(id)))
           .run()
-      }
+      },
+      ...this.otherIncome.api(),
+      ...this.living.api()
     }
   }
 }

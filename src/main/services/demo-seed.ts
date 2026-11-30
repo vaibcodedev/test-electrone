@@ -263,6 +263,43 @@ export class DemoSeedService {
       )
     }
 
+    // Finance: a salary expected monthly (this month received), a one-off income, regular payments, «На життя».
+    const today = new Date()
+    const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+    const salary = await add(
+      api.finance.createRegularIncome({
+        title: 'Зарплата',
+        amount: 32000,
+        day: 5,
+        startedAt: at(-60, 12)
+      })
+    )
+    await api.finance.setRegularIncomeReceived({ id: salary.id, month, received: true })
+    await add(
+      api.finance.createIncome({ title: 'Продаж старого монітора', amount: 4500, kind: 'sale', at: at(-1, 15) })
+    )
+    await add(
+      api.finance.createSubscription({
+        title: 'Оренда квартири',
+        amount: 15000,
+        currency: 'UAH',
+        billingDay: 1,
+        category: 'housing'
+      })
+    )
+    await add(
+      api.finance.createSubscription({ title: 'Claude Max', amount: 100, billingDay: 12, essential: false })
+    )
+    await add(api.finance.createLivingLimit({ category: 'groceries', amount: 8000 }))
+    await add(api.finance.createLivingLimit({ category: 'transport', amount: 1500 }))
+    await add(api.finance.createLivingLimit({ category: 'fun', amount: 2000 }))
+    await add(
+      api.finance.createExpense({ title: 'Сільпо', amount: 1240, currency: 'UAH', category: 'groceries', at: at(-1, 19) })
+    )
+    await add(
+      api.finance.createExpense({ title: 'Кіно', amount: 2300, currency: 'UAH', category: 'fun', at: at(-2, 20) })
+    )
+
     // Job search: a company, a vacancy on a seeded board, a question to practise.
     const company = await add(api.jobs.createCompany({ name: 'Grammarly', stack: 'React, TS' }))
     const djinni = (await api.jobs.boards()).find((b) => b.name === 'Djinni')

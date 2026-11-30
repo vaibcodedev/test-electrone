@@ -180,6 +180,8 @@ export class WeeklyReviewService {
   private money(from: number, to: number): WeekSnapshot['money'] {
     const net: MoneyByCurrency = {}
     for (const i of this.mods.finance.income(from, to)) add(net, i.currency, i.net)
+    // Other income (salary, a gift…) is money in hand too; regular ones count once marked «Отримано».
+    for (const i of this.mods.finance.otherIncome.incomesIn(from, to)) add(net, i.currency, i.amount)
     const exp: MoneyByCurrency = {}
     // Finance's own list: a subscription the client pays is never counted as my expense.
     for (const e of this.mods.finance.expensesIn(from, to)) add(exp, e.currency, e.amount)
@@ -296,18 +298,18 @@ export class WeeklyReviewService {
         title: c.title,
         subtitle: c.boardTitle
       }))
-    // Subscriptions due within the reviewed week (it may span two months), not the current month.
+    // Regular payments due within the reviewed week (it may span two months), not the current month.
     const dueUntil = Math.min(to, Date.now())
     const months = [...new Set([dayKey(from).slice(0, 7), dayKey(to).slice(0, 7)])]
     const unpaid = months
       .flatMap((m) => this.mods.finance.subscriptionMonth(m))
       .filter((s) => !s.expenseId && s.dueAt >= from && s.dueAt <= dueUntil)
-      // A subscription is no entity of its own: the row opens the month on «Витрати», where it is marked paid.
+      // A regular payment is no entity of its own: the row opens the month on «Витрати», where it is marked paid.
       .map((s) => ({
         type: 'event' as const,
         id: s.id,
         title: `${s.title} · ${s.amount} ${s.currency}`,
-        subtitle: 'Підписку не позначено',
+        subtitle: 'Платіж не позначено',
         route: `/finance/expenses?month=${dayKey(s.dueAt).slice(0, 7)}`
       }))
     const upcoming = this.mods.calendar
@@ -329,7 +331,7 @@ export class WeeklyReviewService {
         { title: 'Відгуки без відповіді', items: summaries(staleProposals) },
         { title: 'Вакансії: нагадати про себе', items: summaries(followUps) },
         { title: 'Прострочені завдання', items: summaries(overdue) },
-        { title: 'Неоплачені підписки', items: summaries(unpaid) }
+        { title: 'Неоплачені регулярні платежі', items: summaries(unpaid) }
       ].filter((g) => g.items.length),
       done: summaries(doneCards),
       upcoming

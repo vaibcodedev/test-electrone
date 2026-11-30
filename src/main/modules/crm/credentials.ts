@@ -421,7 +421,7 @@ export class Credentials {
             .from(subscriptions)
             .where(eq(subscriptions.id, subscriptionId))
             .get()
-          if (!sub) throw new NotFoundError('Підписка', subscriptionId)
+          if (!sub) throw new NotFoundError('Регулярний платіж', subscriptionId)
         }
         // Only the link changes: the subscription itself stays in Finance either way.
         const row = this.db

@@ -1,6 +1,7 @@
 /**
- * Personal finance around freelancing: income (net of platform fees, derived from contract payments),
- * recurring subscriptions with a per-month paid checklist, one-off expenses, withdrawals with FX.
+ * Personal finance around freelancing: income (net of platform fees, derived from contract payments) and other
+ * income (one-off and regular, marked «Отримано» per month), regular payments (`subscriptions` in code) with a
+ * per-month paid checklist, one-off expenses, «На життя» limits per category, withdrawals with FX.
  */
 import { z } from 'zod'
 import { MAX } from './limits'
@@ -17,6 +18,11 @@ export const EXPENSE_CATEGORIES = [
   'education',
   'taxes',
   'bank',
+  'housing',
+  'groceries',
+  'transport',
+  'health',
+  'fun',
   'other'
 ] as const
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number]
@@ -44,7 +50,9 @@ export const subscriptionInputSchema = z.object({
    * false — a client pays it (their server, hosting): it stays on the list and in the calendar, but no Finance
    * total, month sum, chart or weekly review counts it.
    */
-  ownExpense: z.boolean().default(true)
+  ownExpense: z.boolean().default(true),
+  /** «Обов’язковий» (rent, phone) or one that could be cut — finance plans suggest cutting the latter. */
+  essential: z.boolean().default(true)
 })
 export const subscriptionPatchSchema = patchOf(subscriptionInputSchema)
 export type SubscriptionInput = z.input<typeof subscriptionInputSchema>
@@ -64,6 +72,7 @@ export interface Subscription {
   active: boolean
   startedAt: number | null
   ownExpense: boolean
+  essential: boolean
   createdAt: number
   updatedAt: number
   /** The access (Клієнти й проєкти › Доступи) this subscription pays for; null — none. */
@@ -135,6 +144,194 @@ export interface Expense {
   createdAt: number
 }
 
+/* ───────────── Other income ───────────── */
+
+export const INCOME_KINDS = ['salary', 'side', 'gift', 'sale', 'other'] as const
+export type IncomeKind = (typeof INCOME_KINDS)[number]
+
+/** One-off income besides contracts. Same ceiling as an expense; never a contract payment (those stay in CRM). */
+export const incomeInputSchema = z.object({
+  title: z.string().trim().min(1).max(MAX.title),
+  amount: z.number().min(0).max(100_000_000),
+  currency: z.enum(CURRENCIES).default('UAH'),
+  kind: z.enum(INCOME_KINDS).default('other'),
+  at: timestampSchema,
+  note: z.string().max(MAX.note).default('')
+})
+export const incomePatchSchema = patchOf(incomeInputSchema)
+export type IncomeInput = z.input<typeof incomeInputSchema>
+export type IncomePatch = z.input<typeof incomePatchSchema>
+
+export interface Income {
+  id: string
+  title: string
+  amount: number
+  currency: Currency
+  kind: IncomeKind
+  at: number
+  /** Created by marking this regular income «Отримано» for a month; null — entered by hand. */
+  regularId: string | null
+  note: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** A monthly income (salary; twice a month = two of them): expected every month, counted once received. */
+export const regularIncomeInputSchema = z.object({
+  title: z.string().trim().min(1).max(MAX.title),
+  amount: z.number().min(0).max(100_000_000),
+  currency: z.enum(CURRENCIES).default('UAH'),
+  kind: z.enum(INCOME_KINDS).default('salary'),
+  /** Day of month it comes (1–31, clamped to the month's length). */
+  day: z.number().int().min(1).max(31).default(1),
+  active: z.boolean().default(true),
+  /** Expected from this day on: a month whose day falls before it doesn't expect it. */
+  startedAt: timestampSchema.nullable().default(null),
+  note: z.string().max(MAX.note).default('')
+})
+export const regularIncomePatchSchema = patchOf(regularIncomeInputSchema)
+export type RegularIncomeInput = z.input<typeof regularIncomeInputSchema>
+export type RegularIncomePatch = z.input<typeof regularIncomePatchSchema>
+
+export interface RegularIncome {
+  id: string
+  title: string
+  amount: number
+  currency: Currency
+  kind: IncomeKind
+  day: number
+  active: boolean
+  startedAt: number | null
+  note: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** A regular income as it appears in a month: expected on `dueAt`, received or not. */
+export interface RegularIncomeMonthRow extends RegularIncome {
+  dueAt: number
+  /** The income created by «Отримано» this month. */
+  incomeId: string | null
+  receivedAmount: number | null
+}
+
+/** Noon of the day a monthly item falls on in `month` (yyyy-mm), clamped to the month's length. */
+export function dueInMonth(month: string, day: number): number {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(y, m - 1, Math.min(day, new Date(y, m, 0).getDate()), 12).getTime()
+}
+
+/**
+ * Is a regular income expected in the month: switched on (or already received there) and not before its start
+ * day. Shared by the month list and the overview count, so «N не позначено» and the list never disagree.
+ */
+export function regularIncomeExpected(
+  r: Pick<RegularIncome, 'active' | 'startedAt' | 'day'>,
+  month: string,
+  received: boolean
+): boolean {
+  if (received) return true
+  if (!r.active) return false
+  if (r.startedAt === null) return true
+  const start = new Date(r.startedAt)
+  return (
+    dueInMonth(month, r.day) >=
+    new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime()
+  )
+}
+
+/* ───────────── «На життя» ───────────── */
+
+/** A monthly limit for one category in one currency; the same for every month (no history yet). */
+export const livingLimitInputSchema = z.object({
+  category: z.enum(EXPENSE_CATEGORIES),
+  amount: z.number().min(0).max(10_000_000),
+  currency: z.enum(CURRENCIES).default('UAH')
+})
+export const livingLimitPatchSchema = patchOf(livingLimitInputSchema)
+export type LivingLimitInput = z.input<typeof livingLimitInputSchema>
+export type LivingLimitPatch = z.input<typeof livingLimitPatchSchema>
+
+export interface LivingLimit {
+  id: string
+  category: ExpenseCategory
+  currency: Currency
+  amount: number
+  createdAt: number
+  updatedAt: number
+}
+
+/** One limit in a month: spent in its currency, and what the same category took in other currencies. */
+export interface LivingRow {
+  limitId: string
+  category: ExpenseCategory
+  currency: Currency
+  limit: number
+  spent: number
+  /** Same category in currencies without a limit of their own: shown next to it, never converted. */
+  otherCurrencies: MoneyByCurrency
+}
+
+export interface LivingMonth {
+  month: string
+  rows: LivingRow[]
+  /** Sum of the limits per currency: the monthly living budget (finance plans read it). */
+  budget: MoneyByCurrency
+  /** Spent against the limits per currency (only the limit's own currency). */
+  spent: MoneyByCurrency
+}
+
+/** Sum of limits per currency — what «на життя» costs a month. */
+export function livingBudget(
+  limits: readonly Pick<LivingLimit, 'currency' | 'amount'>[]
+): MoneyByCurrency {
+  const out: MoneyByCurrency = {}
+  for (const l of limits)
+    out[l.currency] = Math.round(((out[l.currency] ?? 0) + l.amount) * 100) / 100
+  return out
+}
+
+/**
+ * Month spending against the limits. Expenses created by a regular payment (`subscriptionId`) never count — rent
+ * paid as a regular payment would otherwise be counted twice. Categories without a limit are left out.
+ */
+export function livingRows(
+  limits: readonly LivingLimit[],
+  expenses: readonly Pick<Expense, 'category' | 'currency' | 'amount' | 'subscriptionId'>[]
+): LivingRow[] {
+  const r2 = (n: number): number => Math.round(n * 100) / 100
+  const spent = new Map<string, number>()
+  for (const e of expenses) {
+    if (e.subscriptionId) continue
+    const k = `${e.category}:${e.currency}`
+    spent.set(k, r2((spent.get(k) ?? 0) + e.amount))
+  }
+  const limited = new Set(limits.map((l) => `${l.category}:${l.currency}`))
+  const order = (c: ExpenseCategory): number => EXPENSE_CATEGORIES.indexOf(c)
+  return [...limits]
+    .sort((a, b) => order(a.category) - order(b.category) || a.currency.localeCompare(b.currency))
+    .map((l) => {
+      const otherCurrencies: MoneyByCurrency = {}
+      // The other currencies go to the first limit of the category only, so they are shown once.
+      const first = limits
+        .filter((x) => x.category === l.category)
+        .sort((a, b) => a.currency.localeCompare(b.currency))[0]
+      if (first.id === l.id)
+        for (const c of CURRENCIES) {
+          const v = spent.get(`${l.category}:${c}`)
+          if (v && !limited.has(`${l.category}:${c}`)) otherCurrencies[c] = v
+        }
+      return {
+        limitId: l.id,
+        category: l.category,
+        currency: l.currency,
+        limit: l.amount,
+        spent: spent.get(`${l.category}:${l.currency}`) ?? 0,
+        otherCurrencies
+      }
+    })
+}
+
 /* ───────────── Withdrawals ───────────── */
 
 export const withdrawalInputSchema = z.object({
@@ -197,21 +394,28 @@ export interface MonthReport {
   month: string // yyyy-mm
   from: number
   to: number
+  /** Contract payments only (platform balances and freelance goals read these three). */
   gross: MoneyByCurrency
   fees: MoneyByCurrency
   net: MoneyByCurrency
+  /** Other income received this month: one-off and regular marked «Отримано». */
+  otherIncome: MoneyByCurrency
+  /** Everything that came in: net of contracts + other income. */
+  incomeTotal: MoneyByCurrency
   expenses: MoneyByCurrency
   /** Credits purchased this month (counted as expense category "connects"). */
   creditPurchases: MoneyByCurrency
   withdrawn: MoneyByCurrency
   received: MoneyByCurrency
   withdrawalFees: MoneyByCurrency
-  /** net − expenses − creditPurchases (per currency). */
+  /** incomeTotal − expenses − creditPurchases − withdrawalFees (per currency). */
   profit: MoneyByCurrency
   expensesByCategory: { category: ExpenseCategory; amount: number; currency: Currency }[]
   income: IncomeRow[]
   subscriptionsDue: number
   subscriptionsPaid: number
+  regularIncomeDue: number
+  regularIncomeReceived: number
 }
 
 export const monthQuerySchema = z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) })
@@ -227,7 +431,10 @@ export interface FinanceOverview {
   /** 12 months, oldest first: the last 12, or the 12 ending with the requested older month. */
   months: {
     month: string
+    /** Contracts only. */
     net: MoneyByCurrency
+    /** Contracts net + other income. */
+    income: MoneyByCurrency
     expenses: MoneyByCurrency
     profit: MoneyByCurrency
   }[]

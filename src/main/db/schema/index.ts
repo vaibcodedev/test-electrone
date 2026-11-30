@@ -638,8 +638,60 @@ export const subscriptions = sqliteTable('subscriptions', {
   createdAt: integer().notNull(),
   updatedAt: integer().notNull(),
   /** false = a client pays it (their server, hosting): out of every expense total, still on the list and calendar. */
-  ownExpense: integer({ mode: 'boolean' }).notNull().default(true)
+  ownExpense: integer({ mode: 'boolean' }).notNull().default(true),
+  /** «Обов’язковий» (rent, phone) vs one that could be cut; old rows count as essential. */
+  essential: integer({ mode: 'boolean' }).notNull().default(true)
 })
+
+/**
+ * Income besides contract payments (salary, a side job, a gift, a sale): entered once, or created by marking a
+ * regular income «Отримано» for a month (`regularId`). Contract payments never land here.
+ */
+export const incomes = sqliteTable(
+  'incomes',
+  {
+    id: text().primaryKey(),
+    title: text().notNull(),
+    amount: real().notNull(),
+    currency: text().notNull().default('UAH'),
+    kind: text().notNull().default('other'),
+    at: integer().notNull(),
+    regularId: text(),
+    note: text().notNull().default(''),
+    createdAt: integer().notNull(),
+    updatedAt: integer().notNull()
+  },
+  (t) => [index('incomes_at_idx').on(t.at), index('incomes_regular_idx').on(t.regularId)]
+)
+
+/** A monthly income template (salary on the 5th and the 20th = two of them): expected, counted once received. */
+export const regularIncomes = sqliteTable('regular_incomes', {
+  id: text().primaryKey(),
+  title: text().notNull(),
+  amount: real().notNull(),
+  currency: text().notNull().default('UAH'),
+  kind: text().notNull().default('salary'),
+  day: integer().notNull().default(1),
+  active: integer({ mode: 'boolean' }).notNull().default(true),
+  startedAt: integer(),
+  note: text().notNull().default(''),
+  createdAt: integer().notNull(),
+  updatedAt: integer().notNull()
+})
+
+/** «На життя»: one monthly limit per expense category and currency, the same for every month. */
+export const livingLimits = sqliteTable(
+  'living_limits',
+  {
+    id: text().primaryKey(),
+    category: text().notNull(),
+    currency: text().notNull().default('UAH'),
+    amount: real().notNull(),
+    createdAt: integer().notNull(),
+    updatedAt: integer().notNull()
+  },
+  (t) => [uniqueIndex('living_limits_category_currency').on(t.category, t.currency)]
+)
 
 export const expenses = sqliteTable(
   'expenses',

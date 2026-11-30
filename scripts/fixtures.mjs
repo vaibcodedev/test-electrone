@@ -101,6 +101,14 @@ export async function seedMonsters(rpc) {
   put('event', await rpc('events.create', { title: LONG, description: BODY.slice(0, 5000), startAt: t + 3_600_000 }))
   await rpc('finance.createSubscription', { title: LONG, amount: 999_999, billingDay: 3 })
   await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, at: t })
+  await rpc('finance.createIncome', { title: LONG, amount: 99_999_999, kind: 'gift', note: BODY.slice(0, 5000), at: t })
+  await rpc('finance.createRegularIncome', { title: LONG, amount: 99_999_999, day: 31, note: BODY.slice(0, 5000) })
+  // «На життя» with every category limited (the longest list), one far over its limit, one in a second currency.
+  const cats = ['subscription', 'connects', 'software', 'hardware', 'phone', 'internet', 'education', 'taxes', 'bank', 'housing', 'groceries', 'transport', 'health', 'fun', 'other']
+  for (const category of cats) await rpc('finance.createLivingLimit', { category, amount: 9_999_999 })
+  await rpc('finance.createLivingLimit', { category: 'groceries', amount: 10, currency: 'USD' })
+  await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, currency: 'UAH', category: 'groceries', at: t })
+  await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, currency: 'EUR', category: 'fun', at: t })
   const board = await rpc('boards.create', { title: LONG, description: BODY.slice(0, 5000) })
   put('board', board)
   if (board) {

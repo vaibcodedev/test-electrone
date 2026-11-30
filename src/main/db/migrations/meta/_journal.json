@@ -92,6 +92,13 @@
       "when": 1795788245010,
       "tag": "0012_template_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796034075192,
+      "tag": "0013_finance_income_living",
+      "breakpoints": true
     }
   ]
 }

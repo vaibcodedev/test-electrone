@@ -245,7 +245,18 @@ import type {
   SubscriptionPatch,
   Withdrawal,
   WithdrawalInput,
-  WithdrawalPatch
+  WithdrawalPatch,
+  Income,
+  IncomeInput,
+  IncomePatch,
+  RegularIncome,
+  RegularIncomeInput,
+  RegularIncomePatch,
+  RegularIncomeMonthRow,
+  LivingLimit,
+  LivingLimitInput,
+  LivingLimitPatch,
+  LivingMonth
 } from './domain/finance'
 import type {
   AppInfo,
@@ -621,6 +632,33 @@ export interface FinanceApi {
   createWithdrawal(input: WithdrawalInput): Promise<Withdrawal>
   updateWithdrawal(args: { id: string; patch: WithdrawalPatch }): Promise<Withdrawal>
   removeWithdrawal(id: string): Promise<void>
+
+  /** Other income (not contracts) dated in [from, to]: one-off and the regular ones marked «Отримано». */
+  incomes(args: { from: number; to: number }): Promise<Income[]>
+  createIncome(input: IncomeInput): Promise<Income>
+  updateIncome(args: { id: string; patch: IncomePatch }): Promise<Income>
+  removeIncome(id: string): Promise<void>
+  regularIncomes(): Promise<RegularIncome[]>
+  regularIncomeMonth(args: { month: string }): Promise<RegularIncomeMonthRow[]>
+  createRegularIncome(input: RegularIncomeInput): Promise<RegularIncome>
+  updateRegularIncome(args: { id: string; patch: RegularIncomePatch }): Promise<RegularIncome>
+  /** Removes the template; incomes already received stay in history. */
+  removeRegularIncome(id: string): Promise<void>
+  /** «Отримано» for the month (creates one income, never two) or not (removes it). */
+  setRegularIncomeReceived(args: {
+    id: string
+    month: string
+    received: boolean
+    amount?: number
+  }): Promise<void>
+
+  /** «На життя»: the monthly limits, one per category and currency. */
+  livingLimits(): Promise<LivingLimit[]>
+  /** The month's spending against the limits (regular payments excluded). */
+  living(args: { month: string }): Promise<LivingMonth>
+  createLivingLimit(input: LivingLimitInput): Promise<LivingLimit>
+  updateLivingLimit(args: { id: string; patch: LivingLimitPatch }): Promise<LivingLimit>
+  removeLivingLimit(id: string): Promise<void>
 }
 
 export interface JobsApi {
