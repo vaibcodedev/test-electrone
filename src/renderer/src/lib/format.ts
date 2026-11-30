@@ -172,14 +172,33 @@ export function mdPreview(md: string): string {
   return (
     md
       .replace(/```[\s\S]*?```/g, ' ')
+      // «\*» is a character, not a mark: hidden in the private use area until the marks are gone.
+      .replace(/\\([\\`*_{}[\]()#+\-.!>|])/g, (_: string, c: string) =>
+        String.fromCharCode(0xe000 + c.charCodeAt(0))
+      )
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      // Only common formatting tags: «Array<string>» is text.
+      .replace(/<\/?(?:br|p|div|span|ul|ol|li|b|i|u|strong|em|h[1-6])\b[^<>]*>/gi, ' ')
       .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+      // Lines made of marks only: rules, setext underlines, table separators.
+      .replace(/^[ \t]*\|?[ \t:|-]*-{3,}[ \t:|-]*$/gm, ' ')
+      .replace(/^[ \t]*([*_=])(?:[ \t]*\1){2,}[ \t]*$/gm, ' ')
+      .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_: string, cells: string) => cells.replace(/\|/g, ' '))
+      // Block markers at the start of a line, nested too («> ## », «- [ ] »). A single «#tag» and «-5» stay.
+      .replace(
+        /^[ \t]*(?:(?:#{2,6}|#(?=[ \t])|>(?!\d)|[-*+](?=[ \t])|\d+\.(?=[ \t]))[ \t]*(?:\[[ xX]\][ \t]+)?)+/gm,
+        ''
+      )
+      .replace(/[ \t]+#{2,}[ \t]*$/gm, '')
       // Paired markers only: «process_env» and «2 * 3» keep their characters.
       .replace(/(\*\*|__|~~)(?=\S)([\s\S]*?\S)\1/g, '$2')
       .replace(/(^|[^\w*])\*(?=\S)([^*\n]*?\S)\*(?!\w)/g, '$1$2')
       .replace(/(^|[^\w])_(?=\S)([^_\n]*?\S)_(?![\w])/g, '$1$2')
       .replace(/`([^`\n]*)`/g, '$1')
+      // «##» left mid-line: a post pasted as one line, or a heading inside bold.
+      .replace(/(^|\s)#{2,6}(?=\s)/g, '$1')
+      .replace(/[-]/g, (c: string) => String.fromCharCode(c.charCodeAt(0) - 0xe000))
       .replace(/\s+/g, ' ')
       .trim()
   )

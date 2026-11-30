@@ -156,6 +156,26 @@ describe('mdPreview', () => {
       '# Title\n\n- item **bold** and _it_\n1. [link](https://x.y) ![img](a.png)\n\n```js\nconst a = 1\n```\n> quote `code`'
     expect(mdPreview(md)).toBe('Title item bold and it link quote code')
   })
+  it.each([
+    ['###Title', 'Title'],
+    ['> ## Quoted', 'Quoted'],
+    ['- ## In list', 'In list'],
+    ['**## Bold heading**', 'Bold heading'],
+    ['About us ## Requirements more', 'About us Requirements more'],
+    ['## Title ##', 'Title'],
+    ['    ## Indented', 'Indented'],
+    ['| a | b |\n|---|---|\n| 1 | 2 |', 'a b 1 2'],
+    ['Title\n---\ntext\n***\nmore\n===', 'Title text more'],
+    ['- [ ] todo\n- [x] done', 'todo done'],
+    ['<!-- c -->a<br>b', 'a b'],
+    ['1\\. not a list \\*star\\*', '1. not a list *star*']
+  ])('leaves no markup in %j', (md, plain) => {
+    expect(mdPreview(md)).toBe(plain)
+  })
+  it('ordinary text with the same characters survives', () => {
+    const text = 'C# and F# #123 #hashtag a | b Array<string> -5 >10 years'
+    expect(mdPreview(text)).toBe(text)
+  })
   it('collapses whitespace', () => {
     expect(mdPreview('  a \n\n  b  ')).toBe('a b')
   })
