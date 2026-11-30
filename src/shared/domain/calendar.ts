@@ -67,7 +67,7 @@ export type DateRange = z.infer<typeof rangeSchema>
 
 /**
  * What can go into the .ics file: own events (whole, with their repeat), and the dated items of other modules —
- * card deadlines, payments + subscriptions, project deadlines, interviews + «Нагадати про себе», terms of accesses.
+ * card deadlines, payments + regular payments, project deadlines, interviews + «Нагадати про себе», terms of accesses.
  */
 export const ICS_SOURCES = ['event', 'card', 'money', 'project', 'jobs', 'credential'] as const
 export type IcsSource = (typeof ICS_SOURCES)[number]
@@ -137,7 +137,7 @@ export const CALENDAR_SOURCE_LABEL: Record<CalendarItem['source'], string> = {
   payment: 'Оплата',
   project: 'Дедлайн проєкту',
   interview: 'Співбесіда',
-  subscription: 'Підписка',
+  subscription: 'Регулярний платіж',
   followup: 'Нагадати про себе',
   credential: 'Термін доступу'
 }
