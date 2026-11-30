@@ -55,7 +55,7 @@ export function ProposalList({
   hasMore?: boolean
   loadingMore?: boolean
   onLoadMore?: () => void
-}) {
+}): React.ReactElement {
   const [now] = useState(() => Date.now())
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl ring-1 ring-border">

@@ -111,7 +111,13 @@ export function NewProposalButton({
   )
 }
 
-function StaleBanner({ platformId, onOpen }: { platformId: string; onOpen: (id: string) => void }) {
+function StaleBanner({
+  platformId,
+  onOpen
+}: {
+  platformId: string
+  onOpen: (id: string) => void
+}): React.ReactElement | null {
   const navigate = useNavigate()
   const { data: stale = [] } = useApi('proposals', 'stale', { platformId })
   const [now] = useState(() => Date.now())

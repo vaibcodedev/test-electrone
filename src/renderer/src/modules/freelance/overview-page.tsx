@@ -143,7 +143,7 @@ function CreditsRow({ platform }: { platform: Platform }): ReactElement {
   )
 }
 
-export function FreelanceOverviewPage() {
+export function FreelanceOverviewPage(): React.ReactElement {
   const navigate = useNavigate()
   const [from] = useState(() => startOfDay(subDays(new Date(), 29)).getTime())
   const [monthKey] = useState(() => format(new Date(), 'yyyy-MM'))
