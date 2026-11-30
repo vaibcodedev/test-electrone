@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull, type SQL } from 'drizzle-orm'
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core'
-import { DRAFT_TITLES, type EntityType } from '@shared/entity-types'
+import { DRAFT_TITLES, isAiPrivate, type EntityType } from '@shared/entity-types'
+import { aiSafeText } from '@shared/wikilinks'
 import type { EntityRef, EntitySummary } from '@shared/domain/common'
 import type { DbContext } from '../db/client'
 
@@ -130,7 +131,7 @@ export class EntityRegistry {
   /** May the record of this type go to an AI provider (chat ШІ, tag suggestions)? Unknown types — no. */
   aiVisible(type: EntityType): boolean {
     const d = this.map.get(type)
-    return !!d && !d.aiPrivate
+    return !!d && !d.aiPrivate && !isAiPrivate(type)
   }
 
   /**
@@ -142,7 +143,8 @@ export class EntityRegistry {
     const row = this.findRow(ref)
     if (!row) return null
     const { title, body } = this.get(ref.type).searchDoc(row)
-    return { title, body }
+    // A link to a debt inside this record must not carry the debt's name out.
+    return { title: aiSafeText(title), body: aiSafeText(body) }
   }
 
   /** Not in the trash and (for dependents) the parent isn't either. */

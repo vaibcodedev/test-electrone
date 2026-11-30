@@ -33,6 +33,15 @@ export const ENTITY_TYPES = [
 
 export type EntityType = (typeof ENTITY_TYPES)[number]
 
+/**
+ * Types that never reach an AI provider in any form (debts: names of creditors, amounts, notes): not as a record, not as
+ * a link label inside another record, not as the open record of a page. Main's descriptors mark them `aiPrivate` too
+ * (a unit test keeps both in step).
+ */
+export const AI_PRIVATE_TYPES: readonly EntityType[] = ['debt']
+export const isAiPrivate = (type: string): boolean =>
+  (AI_PRIVATE_TYPES as readonly string[]).includes(type)
+
 export interface EntityTypeMeta {
   label: string
   plural: string

@@ -9,6 +9,13 @@ import { FreelanceModule } from '@main/modules/freelance'
 import { debtEntries } from '@main/db/schema'
 import { RegistryRecordWriter } from '@main/services/ai/record-writer'
 import { APP_SECTIONS } from '@shared/app-map'
+import { registryChatBase } from '@main/services/ai/chat-base'
+import { AiChatService, type AiRequester } from '@main/services/ai/chat'
+import type { AiActionRunner } from '@main/services/ai/actions'
+import type { AiChat } from '@shared/domain/ai-chat'
+import { isAiPrivate } from '@shared/entity-types'
+import { AI_HIDDEN_LINK, aiSafePage, aiSafeText, wikiLink } from '@shared/wikilinks'
+import { recordFromLocation } from '@/features/ai-chat/context'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -280,5 +287,70 @@ describe('debts: privacy', () => {
       types: [],
       action: null
     })
+  })
+
+  it('a link to a debt inside another record goes to AI without its name or id', async () => {
+    const { d } = await card()
+    const link = wikiLink({ type: 'debt', id: d.id }, d.title)
+    const note = `Сплатити ${link} і ${wikiLink({ type: 'project', id: 'p1' }, 'Сайт')}`
+    expect(aiSafeText(note)).toBe(`Сплатити ${AI_HIDDEN_LINK} і [Сайт](vault:project/p1)`)
+    const client = await v.api.clients.create({ name: 'Клієнт', notes: note })
+    const text = v.registry.aiText({ type: 'client', id: client.id })!
+    expect(text.body).toContain(AI_HIDDEN_LINK)
+    expect(text.body).not.toContain('Монобанк')
+    expect(text.body).not.toContain(d.id)
+    expect(text.body).toContain('Сайт')
+  })
+
+  it('the chat: no debt as context, as a found record or inside a found one; the page loses the debt id', async () => {
+    const { d } = await card()
+    await v.api.clients.create({
+      name: 'Олена',
+      notes: `Позичала через ${wikiLink({ type: 'debt', id: d.id }, d.title)}`
+    })
+    const request = vi.fn<AiRequester['request']>(async () => ({
+      text: 'Добре.',
+      model: 'stub',
+      inputTokens: 1,
+      outputTokens: 1
+    }))
+    const chats = new Map<string, AiChat>()
+    const chat = new AiChatService({
+      ai: { request },
+      history: {
+        list: () => [],
+        get: (id) => chats.get(id) ?? null,
+        save: (c) => void chats.set(c.id, c),
+        remove: (id) => void chats.delete(id)
+      },
+      base: registryChatBase({ registry: v.registry, search: v.search, boards: () => [] }),
+      actions: {} as AiActionRunner,
+      changed: () => {}
+    })
+    await chat.send({
+      text: 'Монобанк Олена Таємна',
+      search: true,
+      context: { type: 'debt', id: d.id },
+      page: `/finance/debts?open=${d.id}`
+    })
+    const [req, opts] = request.mock.calls[0]
+    const sent = JSON.stringify(req)
+    expect(sent).not.toContain(d.id)
+    expect(sent).not.toContain('Таємна нотатка')
+    expect(sent).toContain('/finance/debts')
+    // The client was found (by her name) — the debt's name in her notes is not in the prompt.
+    expect(req.prompt).toContain('Олена')
+    expect(req.prompt).toContain(AI_HIDDEN_LINK)
+    expect(req.prompt).not.toMatch(/Монобанк, кредитка/)
+    expect(opts.recordText).toBe(true)
+  })
+
+  it('the page string and the open-record chip leave debts out; the private list matches the descriptors', () => {
+    expect(aiSafePage('/finance/debts?open=abc')).toBe('/finance/debts')
+    expect(aiSafePage('/finance/debts?open=abc&month=2026-03')).toBe('/finance/debts?month=2026-03')
+    expect(aiSafePage('/notes?open=n1')).toBe('/notes?open=n1')
+    expect(recordFromLocation('/finance/debts', '?open=abc')).toBeNull()
+    expect(recordFromLocation('/notes', '?open=n1')).toEqual({ type: 'note', id: 'n1' })
+    for (const d of v.registry.all()) expect(isAiPrivate(d.type)).toBe(!!d.aiPrivate)
   })
 })

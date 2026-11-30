@@ -1,12 +1,13 @@
 import type { EntityRef } from '@shared/domain/common'
-import { ENTITY_META, ENTITY_TYPES, type EntityType } from '@shared/entity-types'
+import { ENTITY_META, ENTITY_TYPES, isAiPrivate, type EntityType } from '@shared/entity-types'
 
 /**
  * Where each type's record lives in the URL, read from ENTITY_META routes (the same ones search and links open):
  * `/ideas?open=<id>` → a query parameter on a page, `/clients/<id>` → a path segment.
  */
 const MARK = '\u0000'
-const ROUTES = ENTITY_TYPES.map((type) => {
+// A record kept from AI (a debt) is never the chat's context: no chip, no consent, nothing sent.
+const ROUTES = ENTITY_TYPES.filter((type) => !isAiPrivate(type)).map((type) => {
   const [path, query = ''] = ENTITY_META[type].route(MARK).split('?')
   const param = new URLSearchParams(query)
   const key = [...param.keys()].find((k) => param.get(k) === MARK) ?? null

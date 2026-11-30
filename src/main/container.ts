@@ -58,6 +58,8 @@ import { ChatStore } from './services/ai/chat-store'
 import { AiChatService } from './services/ai/chat'
 import { AiActionRunner, type AiActionApi as AiActionRunnerApi } from './services/ai/actions'
 import { RegistryRecordWriter } from './services/ai/record-writer'
+import { registryChatBase } from './services/ai/chat-base'
+import { aiSafeText } from '@shared/wikilinks'
 import { GitClient } from './services/git-client'
 import { ScriptRunner } from './system/script-runner'
 import { WeeklyReviewService } from './services/weekly-review-service'
@@ -368,25 +370,12 @@ export class Container {
     return new AiChatService({
       ai: this.ai,
       history: this.aiChats,
-      base: {
-        record: (ref) => {
-          const doc = this.registry.aiText(ref)
-          return doc ? { ref: { type: ref.type, id: ref.id }, title: doc.title, body: doc.body } : null
-        },
-        search: (words, { any, limit }) => {
-          // Own text only: what an attached PDF says never decides which records go to a provider.
-          const hits = this.search.query(
-            { text: words.join(' '), limit: limit * 2 },
-            { any, ownText: true }
-          )
-          // Types kept from AI (debts) are never offered, not even as a hit to read.
-          return this.registry
-            .summarize(hits.filter((h) => this.registry.aiVisible(h.type)))
-            .slice(0, limit)
-            .map((s) => ({ type: s.type, id: s.id }))
-        },
-        boards: () => liveBoards().map((b) => b.title)
-      },
+      base: registryChatBase({
+        registry: this.registry,
+        search: this.search,
+        // A board named with a debt link would carry its label: the same cleaning as record text.
+        boards: () => liveBoards().map((b) => aiSafeText(b.title))
+      }),
       actions: new AiActionRunner({
         api,
         boards: { list: liveBoards, columns: (id) => this.boards.columns(id) },

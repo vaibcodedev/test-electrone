@@ -21,6 +21,7 @@ import { overlayOpen } from '@/lib/dom'
 import { fmtNumber } from '@/lib/format'
 import { useUi } from '@/stores/ui-store'
 import { recordFromLocation } from './context'
+import { aiSafePage } from '@shared/wikilinks'
 import { ChatHeader } from './chat-header'
 import { ChatThread } from './chat-thread'
 import { Composer } from './composer'
@@ -60,7 +61,7 @@ export default function AiChatPanel({ onClose }: { onClose: () => void }): React
       text: (text ?? s.draft).trim(),
       context,
       search: withSearch ?? s.search,
-      page: `${pathname}${search}`
+      page: aiSafePage(`${pathname}${search}`)
     }
     if (!out.text || s.pending || !status?.ready) return
     if ((out.context || out.search) && !status.consented) {

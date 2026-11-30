@@ -9,7 +9,13 @@
  *   in any other Markdown viewer.
  * `[[` is only how you type it: the menu replaces `[[запит` with the link.
  */
-import { ENTITY_TYPES, type EntityType } from './entity-types'
+import {
+  AI_PRIVATE_TYPES,
+  ENTITY_META,
+  ENTITY_TYPES,
+  isAiPrivate,
+  type EntityType
+} from './entity-types'
 import type { EntityRef } from './domain/common'
 
 const SCHEME = 'vault:'
@@ -87,6 +93,39 @@ export function replaceWikiLinks(text: string, fn: (m: WikiLinkMatch) => string)
     at = m.end
   }
   return out + text.slice(at)
+}
+
+/** What a link to a record kept from AI turns into in text that goes to a provider. */
+export const AI_HIDDEN_LINK = '[прихований запис]'
+
+/**
+ * Text bound for an AI provider: a link to a record kept from AI (a debt) loses its label and id — `[Монобанк](vault:
+ * debt/…)` in a note would otherwise carry the creditor's name out with the note.
+ */
+export function aiSafeText(text: string): string {
+  return replaceWikiLinks(text, (m) =>
+    isAiPrivate(m.ref.type) ? AI_HIDDEN_LINK : text.slice(m.start, m.end)
+  )
+}
+
+/**
+ * The page route sent with a chat question, without the id of an open record kept from AI
+ * (`/finance/debts?open=<id>` → `/finance/debts`).
+ */
+const ID_MARK = 'record-id'
+
+export function aiSafePage(page: string): string {
+  const [path, query = ''] = page.split('?')
+  if (!query) return page
+  const params = new URLSearchParams(query)
+  for (const type of AI_PRIVATE_TYPES) {
+    const [routePath, routeQuery = ''] = ENTITY_META[type].route(ID_MARK).split('?')
+    if (routePath !== path) continue
+    for (const [key, value] of new URLSearchParams(routeQuery))
+      if (value === ID_MARK) params.delete(key)
+  }
+  const rest = params.toString()
+  return rest ? `${path}?${rest}` : path
 }
 
 /**

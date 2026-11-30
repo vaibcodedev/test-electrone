@@ -15,6 +15,7 @@ import {
 } from '@shared/domain/ai-chat'
 import { idSchema, type EntityRef } from '@shared/domain/common'
 import { MAX } from '@shared/domain/limits'
+import { aiSafePage } from '@shared/wikilinks'
 import type { EntityType } from '@shared/entity-types'
 import { newId, now as clock, UserError } from '../../core/util'
 import { log } from '../../core/logger'
@@ -110,7 +111,10 @@ export class AiChatService {
   }
 
   async send(input: AiChatSendInput): Promise<AiChat> {
-    const { chatId, text, context, search, consent, page, retry } = aiChatSendSchema.parse(input)
+    const sent = aiChatSendSchema.parse(input)
+    const { chatId, text, context, search, consent, retry } = sent
+    // The id of an open debt never goes along with the page route.
+    const page = aiSafePage(sent.page)
     const stored = chatId ? this.deps.history.get(chatId) : null
     if (chatId && !stored) throw new UserError('Цього чату вже немає — почніть новий')
     // «Повторити відповідь»: the last turn (question + answer) is asked again and replaced.
