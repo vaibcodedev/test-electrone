@@ -58,3 +58,7 @@ export interface Platform {
   createdAt: number
   updatedAt: number
 }
+
+/** What «Оплату верифіковано» means (proposal, its card, a client's platform): Upwork's «Payment verified». */
+export const VERIFIED_HINT =
+  'Клієнт підтвердив спосіб оплати на майданчику (на Upwork — позначка «Payment verified»): менший ризик, що робота лишиться неоплаченою.'

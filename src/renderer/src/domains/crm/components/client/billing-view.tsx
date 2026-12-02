@@ -1,7 +1,6 @@
 import { type ReactElement } from 'react'
-import { type Client } from '@shared/domain/crm'
+import { type Client, BILLING_LABEL } from '@shared/domain/crm'
 import { fmtMoney } from '@/lib/format/format'
-import { BILLING_LABEL } from '../../model/labels'
 
 /** «Ретейнер · 4 242 $/міс», «Погодинно · 40 $/год», «Фіксована ціна · бюджет 2 000 $». */
 export function BillingView({ c }: { c: Client }): ReactElement {

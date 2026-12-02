@@ -7,7 +7,8 @@ import {
   proposalInputSchema,
   type Platform,
   type Proposal,
-  type ProposalPatch
+  type ProposalPatch,
+  VERIFIED_HINT
 } from '@shared/domain/freelance'
 import { limitsOf, rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/form/number-field'
@@ -19,7 +20,6 @@ import { BucketField } from '@/components/common/form/bucket-field'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { VERIFIED_HINT } from '../../model/labels'
 import { CountryCombobox } from '@/components/common/form/country-combobox'
 
 const PROPOSAL_L = limitsOf(proposalInputSchema)

@@ -1,5 +1,5 @@
 /** Freelance platform bits for clients and contracts (Upwork data, fee %, "на руки"). */
-import { VERIFIED_HINT } from '../../../freelance/model/labels'
+import { VERIFIED_HINT } from '@shared/domain/freelance'
 import { useId, type ReactElement } from 'react'
 import { clientInputSchema, type Client, type ClientPatch } from '@shared/domain/crm'
 import { rangesOf } from '@/lib/form/limits'

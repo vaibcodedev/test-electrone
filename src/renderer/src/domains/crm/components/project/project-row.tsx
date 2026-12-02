@@ -9,21 +9,19 @@ import { Item } from '@/components/ui/item'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import {
-  BILLING_LABEL,
   budgetShareLabel,
   NOT_TRACKED,
   paidShareLabel,
   PRICE_MISSING,
-  PROJECT_STATUS_BADGE,
-  PROJECT_STATUS_LABEL,
   RETAINER_MISSING,
   retainerMonthsLabel
 } from '../../model/labels'
+import { PROJECT_STATUS_BADGE } from '@/lib/ui/status-tone'
+import { BILLING_LABEL, PROJECT_STATUS_LABEL } from '@shared/domain/crm'
 import { Meter } from '../meter'
 import { PlatformName } from '../platform/platform-name'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { bindMenu } from '@/components/common/record-menu'
-import { RecordMenuTile } from '@/components/common/record-menu'
+import { bindMenu, RecordMenuTile } from '@/components/common/record-menu'
 import { projectMenu } from '../../model/menu'
 
 const muted = (text: string): ReactNode => <span className="text-muted-foreground">{text}</span>

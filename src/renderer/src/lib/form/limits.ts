@@ -243,3 +243,6 @@ export function isLikelyUrl(value: string): boolean {
 }
 
 export const URL_ERROR = 'Не схоже на посилання — наприклад, https://example.com'
+
+/** A deadline / end date before the start date (project, stage). */
+export const DUE_BEFORE_START = 'Кінець раніше за початок — виправте дату'

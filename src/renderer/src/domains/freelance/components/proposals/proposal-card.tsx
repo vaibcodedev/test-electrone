@@ -1,5 +1,5 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { VERIFIED_HINT } from '../../model/labels'
+import { VERIFIED_HINT } from '@shared/domain/freelance'
 import { forwardRef, type ComponentProps } from 'react'
 import { Award, BadgeCheck, Coins, Star } from 'lucide-react'
 import type { Proposal } from '@shared/domain/freelance'

@@ -37,6 +37,7 @@ export type {
 } from './goals'
 export {
   PLATFORM_KINDS,
+  VERIFIED_HINT,
   preCheckSchema,
   platformInputSchema,
   platformPatchSchema

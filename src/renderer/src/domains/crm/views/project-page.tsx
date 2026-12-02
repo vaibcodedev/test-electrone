@@ -1,7 +1,12 @@
 import { useId, type ReactElement } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, SearchX } from 'lucide-react'
-import { PROJECT_STATUSES, projectInputSchema, type ProjectPatch } from '@shared/domain/crm'
+import {
+  PROJECT_STATUSES,
+  projectInputSchema,
+  type ProjectPatch,
+  PROJECT_STATUS_LABEL
+} from '@shared/domain/crm'
 import { useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { RecordMode } from '@/components/common/record/record-mode'
@@ -27,7 +32,6 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator
 } from '@/components/ui/breadcrumb'
-import { PROJECT_STATUS_LABEL } from '../model/labels'
 import { TimeSection } from '../components/time/time-section'
 import { PaymentsSection } from '../components/project/payments-section'
 import { CredentialsSection } from '../components/credentials/credentials-section'

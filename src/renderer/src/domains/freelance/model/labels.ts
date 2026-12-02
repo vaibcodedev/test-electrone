@@ -72,7 +72,3 @@ export function templateVariables(body: string): string[] {
 export function fillTemplate(body: string, values: Record<string, string>): string {
   return body.replace(/\{([\p{L}\w-]+)\}/gu, (whole, name: string) => values[name]?.trim() || whole)
 }
-
-/** What «Оплату верифіковано» means (proposal, its card, a client's platform): Upwork's «Payment verified». */
-export const VERIFIED_HINT =
-  'Клієнт підтвердив спосіб оплати на майданчику (на Upwork — позначка «Payment verified»): менший ризик, що робота лишиться неоплаченою.'
