@@ -696,57 +696,57 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/add-stage-dialog.tsx": {
+  "src/renderer/src/modules/jobs/components/applications/add-stage-dialog.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/application-editor.tsx": {
+  "src/renderer/src/modules/jobs/components/applications/application-editor.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/applications-page.tsx": {
+  "src/renderer/src/modules/jobs/views/applications-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/companies-page.tsx": {
+  "src/renderer/src/modules/jobs/views/companies-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/interviews-page.tsx": {
+  "src/renderer/src/modules/jobs/views/interviews-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/j1-fields.tsx": {
+  "src/renderer/src/modules/jobs/components/j1-fields.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/overview-cards.tsx": {
+  "src/renderer/src/modules/jobs/components/overview/overview-cards.tsx": {
     "vault/one-component-per-file": {
       "count": 3
     }
   },
-  "src/renderer/src/modules/jobs/practice-page.tsx": {
+  "src/renderer/src/modules/jobs/views/practice-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/questions-page.tsx": {
+  "src/renderer/src/modules/jobs/views/questions-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/resumes-page.tsx": {
+  "src/renderer/src/modules/jobs/views/resumes-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/stage-section.tsx": {
+  "src/renderer/src/modules/jobs/components/applications/stage-section.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }

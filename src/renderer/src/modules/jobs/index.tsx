@@ -1,16 +1,16 @@
 /** Module entry: page components are lazy-loaded by the router. */
-export { ApplicationsPage } from './applications-page'
-export { InterviewsPage } from './interviews-page'
-export { CompaniesPage } from './companies-page'
+export { ApplicationsPage } from './views/applications-page'
+export { InterviewsPage } from './views/interviews-page'
+export { CompaniesPage } from './views/companies-page'
 
-export { JobsOverviewPage } from './overview-page'
+export { JobsOverviewPage } from './views/overview-page'
 
-export { ResumesPage } from './resumes-page'
+export { ResumesPage } from './views/resumes-page'
 
-export { QuestionsPage } from './questions-page'
+export { QuestionsPage } from './views/questions-page'
 
-export { PracticePage } from './practice-page'
+export { PracticePage } from './views/practice-page'
 
-export { JobBoardsPage } from './boards-page'
+export { JobBoardsPage } from './views/boards-page'
 
-export { JobStatsPage } from './stats-page'
+export { JobStatsPage } from './views/stats-page'
