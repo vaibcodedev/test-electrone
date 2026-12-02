@@ -11,7 +11,7 @@ import {
 import { BalanceBlock } from './balance-block'
 
 const meta = {
-  title: 'Domains/Debts/BalanceBlock',
+  title: 'Domains/Finance/Debts/BalanceBlock',
   component: BalanceBlock,
   args: { debt: DEBT_CARD },
   decorators: [

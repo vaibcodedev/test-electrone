@@ -4,7 +4,7 @@ import { DEBT_CARD, DEBT_INSTALLMENT, DEBT_PLAIN } from './debts.fixtures'
 import { DebtEstimate } from './debt-estimate'
 
 const meta = {
-  title: 'Domains/Debts/DebtEstimate',
+  title: 'Domains/Finance/Debts/DebtEstimate',
   component: DebtEstimate,
   args: { debt: DEBT_CARD },
   decorators: [

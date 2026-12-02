@@ -3,7 +3,7 @@ import { DEBT_CARD, DEBT_OWED, HISTORY } from './debts.fixtures'
 import { EntryDialog } from './entry-dialog'
 
 const meta = {
-  title: 'Domains/Debts/EntryDialog',
+  title: 'Domains/Finance/Debts/EntryDialog',
   component: EntryDialog,
   args: {
     open: true,

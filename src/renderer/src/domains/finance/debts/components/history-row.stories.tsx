@@ -4,7 +4,7 @@ import { DEBT_CARD, DEBT_OWED, HISTORY } from './debts.fixtures'
 import { HistoryRow } from './history-row'
 
 const meta = {
-  title: 'Domains/Debts/HistoryRow',
+  title: 'Domains/Finance/Debts/HistoryRow',
   component: HistoryRow,
   args: { row: HISTORY[0], debt: DEBT_CARD, onEdit: () => undefined, onRemove: () => undefined },
   decorators: [

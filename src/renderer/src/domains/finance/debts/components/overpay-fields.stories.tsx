@@ -14,7 +14,7 @@ function Stateful(args: Omit<Props, 'value' | 'onChange'>): ReactElement {
 }
 
 const meta = {
-  title: 'Domains/Debts/OverpayFields',
+  title: 'Domains/Finance/Debts/OverpayFields',
   component: Stateful,
   args: {
     id: 'overpay',

@@ -6,7 +6,7 @@ import { DEBT_CARD, HISTORY } from './debts.fixtures'
 import { Terms } from './debt-detail-terms'
 
 const meta = {
-  title: 'Domains/Debts/DebtDetailTerms',
+  title: 'Domains/Finance/Debts/DebtDetailTerms',
   component: Terms,
   args: { debt: DEBT_CARD, save: () => undefined },
   decorators: [withSeed([[['debts', 'history', DEBT_CARD.id], HISTORY]])]

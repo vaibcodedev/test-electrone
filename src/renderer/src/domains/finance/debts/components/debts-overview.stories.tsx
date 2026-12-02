@@ -5,7 +5,7 @@ import { SUMMARY } from './debts.fixtures'
 import { DebtsOverview } from './debts-overview'
 
 const meta = {
-  title: 'Domains/Debts/DebtsOverview',
+  title: 'Domains/Finance/Debts/DebtsOverview',
   component: DebtsOverview,
   decorators: [
     (Story): ReactElement => (

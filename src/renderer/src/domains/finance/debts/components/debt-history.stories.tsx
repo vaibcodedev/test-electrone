@@ -5,7 +5,7 @@ import { DEBT_CARD, HISTORY } from './debts.fixtures'
 import { History } from './debt-history'
 
 const meta = {
-  title: 'Domains/Debts/DebtHistory',
+  title: 'Domains/Finance/Debts/DebtHistory',
   component: History,
   args: { debt: DEBT_CARD },
   decorators: [

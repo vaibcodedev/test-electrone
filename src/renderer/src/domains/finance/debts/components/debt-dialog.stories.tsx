@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DebtDialog } from './debt-dialog'
 
 const meta = {
-  title: 'Domains/Debts/DebtDialog',
+  title: 'Domains/Finance/Debts/DebtDialog',
   component: DebtDialog,
   args: { open: true, onOpenChange: () => undefined, onCreated: () => undefined }
 } satisfies Meta<typeof DebtDialog>

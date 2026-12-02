@@ -9,7 +9,7 @@ import {
 import { StatusBadge } from './status-badge'
 
 const meta = {
-  title: 'Domains/Debts/StatusBadge',
+  title: 'Domains/Finance/Debts/StatusBadge',
   component: StatusBadge,
   args: { debt: DEBT_CARD }
 } satisfies Meta<typeof StatusBadge>

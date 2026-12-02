@@ -5,7 +5,7 @@ import { DEBT_CARD, DEBT_CLOSED, DEBT_LONG, DEBT_OWED, DEBT_PLAIN, HISTORY } fro
 import { DebtDetail } from './debt-detail'
 
 const meta = {
-  title: 'Domains/Debts/DebtDetail',
+  title: 'Domains/Finance/Debts/DebtDetail',
   component: DebtDetail,
   args: { debt: DEBT_CARD, onClose: () => undefined },
   decorators: [

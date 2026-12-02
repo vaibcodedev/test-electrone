@@ -28,7 +28,7 @@ function Stateful({
 }
 
 const meta = {
-  title: 'Domains/Debts/DebtTermsFields',
+  title: 'Domains/Finance/Debts/DebtTermsFields',
   component: Stateful,
   args: { initial: DEBT_PLAIN, isNew: true, firstEntryAt: null }
 } satisfies Meta<typeof Stateful>

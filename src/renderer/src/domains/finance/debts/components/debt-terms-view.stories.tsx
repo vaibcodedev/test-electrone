@@ -4,7 +4,7 @@ import { DEBT_CARD, DEBT_INSTALLMENT, DEBT_OWED, DEBT_PLAIN } from './debts.fixt
 import { DebtTermsView } from './debt-terms-view'
 
 const meta = {
-  title: 'Domains/Debts/DebtTermsView',
+  title: 'Domains/Finance/Debts/DebtTermsView',
   component: DebtTermsView,
   args: { debt: DEBT_CARD },
   decorators: [
