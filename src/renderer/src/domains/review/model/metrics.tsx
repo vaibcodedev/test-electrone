@@ -37,3 +37,17 @@ export function metricLayout(n: number): { grid: string; tile: (i: number) => st
   if (n === 2) return { grid: 'grid-cols-2', tile: () => '' }
   return { grid: 'grid-cols-1', tile: () => '' }
 }
+
+/** «8 тижнів», «4 тижні», «5 тижнів»: the form of «тиждень» after a number. */
+export function trendWeeks(n: number): string {
+  const last = n % 10
+  const form =
+    n % 100 >= 11 && n % 100 <= 14
+      ? 'тижнів'
+      : last === 1
+        ? 'тиждень'
+        : last >= 2 && last <= 4
+          ? 'тижні'
+          : 'тижнів'
+  return `${n} ${form}`
+}
