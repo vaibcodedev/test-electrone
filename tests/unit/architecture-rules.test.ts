@@ -48,11 +48,11 @@ describe('architecture rules: layers', () => {
     })
     expect(classify('src/renderer/src/components/layouts/page.tsx')).toMatchObject({ kind: 'core' })
     expect(classify('src/renderer/src/app/router.tsx')).toMatchObject({ kind: 'other' })
-    expect(classify('src/main/modules/card-repeat.ts')).toMatchObject({
+    expect(classify('src/main/domains/card-repeat.ts')).toMatchObject({
       side: 'main',
       domain: 'boards'
     })
-    expect(classify('src/main/modules/context.ts')).toMatchObject({ side: 'main', kind: 'core' })
+    expect(classify('src/main/domains/context.ts')).toMatchObject({ side: 'main', kind: 'core' })
     expect(classify('src/shared/domain/finance.ts')).toEqual({ kind: 'shared' })
   })
 })

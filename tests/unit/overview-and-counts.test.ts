@@ -4,9 +4,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
-import { KnowledgeModule } from '@main/modules/knowledge'
-import { FinanceModule, monthKey } from '@main/modules/finance'
-import { FreelanceModule } from '@main/modules/freelance'
+import { KnowledgeModule } from '@main/domains/knowledge'
+import { FinanceModule, monthKey } from '@main/domains/finance'
+import { FreelanceModule } from '@main/domains/freelance'
 import { DashboardService } from '@main/services/dashboard-service'
 import { messageTemplates, notes } from '@main/db/schema'
 import { hostOf } from '@shared/url'

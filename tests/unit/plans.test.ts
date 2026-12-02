@@ -4,8 +4,8 @@
  * priority order, the trash and the AI privacy.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FinanceModule } from '@main/modules/finance'
-import { FreelanceModule } from '@main/modules/freelance'
+import { FinanceModule } from '@main/domains/finance'
+import { FreelanceModule } from '@main/domains/freelance'
 import type { DebtsApi } from '@shared/api'
 import type { Debt } from '@shared/domain/debts'
 import { addMonths, monthOf, type PlanInput } from '@shared/domain/plans'

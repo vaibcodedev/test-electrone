@@ -12,7 +12,7 @@ import {
   icsExportSchema,
   type IcsSource
 } from '@shared/domain/calendar'
-import type { CalendarModule } from '../modules/calendar'
+import type { CalendarModule } from '../domains/calendar'
 import { buildIcs, rruleFor, type IcsEvent } from '../core/ics'
 import { log } from '../core/logger'
 import { dayKey, endOfDay, now, startOfDay, UserError } from '../core/util'

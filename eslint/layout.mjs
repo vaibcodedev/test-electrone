@@ -29,15 +29,15 @@ export const LAYOUT = {
   },
   main: {
     root: 'src/main',
-    /** Target: ['domains']. container.ts (composition root) sits outside and may import every domain. */
-    domainRoots: ['modules'],
+    /** container/  (composition root) sits outside and may import every domain. */
+    domainRoots: ['domains'],
     members: {
-      'modules/context': CORE,
-      'modules/crud': CORE,
-      'modules/card-repeat': 'boards',
-      'modules/checklist-seeds': 'checklists',
-      'modules/english-session': 'english',
-      'modules/freelance-seeds': 'freelance'
+      'domains/context': CORE,
+      'domains/crud': CORE,
+      'domains/card-repeat': 'boards',
+      'domains/checklist-seeds': 'checklists',
+      'domains/english-session': 'english',
+      'domains/freelance-seeds': 'freelance'
     }
   },
   shared: {

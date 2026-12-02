@@ -34,7 +34,7 @@ import {
 
 export interface PlanAiDeps {
   ai: Pick<AiService, 'status' | 'request'>
-  /** Фінплани (main/modules/finance/plans): the assumptions and the engine's context. */
+  /** Фінплани (main/domains/finance/plans): the assumptions and the engine's context. */
   plans: { settings(): PlanSettings; context(): PlanContext }
   now?: () => number
 }

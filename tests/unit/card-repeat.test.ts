@@ -2,7 +2,7 @@ process.env.TZ = 'Europe/Kyiv'
 
 /** Repeating cards, the pure part: the next deadline and the rule an edit saves. */
 import { describe, expect, it } from 'vitest'
-import { nextRepeatDue, normalizeRepeat, repeatAfterEdit } from '@main/modules/card-repeat'
+import { nextRepeatDue, normalizeRepeat, repeatAfterEdit } from '@main/domains/card-repeat'
 import { dayKey } from '@main/core/util'
 
 const at = (y: number, m: number, d: number, h = 0, min = 0): number =>

@@ -17,7 +17,7 @@ import { extractPdfInWorker } from '../services/pdf-text/run-worker'
 import { RevisionService } from '../services/revision-service'
 import { TrashService } from '../services/trash-service'
 import { SecretBox } from '../services/secret-box'
-import type { ModuleContext } from '../modules/context'
+import type { ModuleContext } from '../domains/context'
 
 /** The base of the composition root: paths, config, the database and the cross-cutting services. */
 export abstract class ContainerBase {
