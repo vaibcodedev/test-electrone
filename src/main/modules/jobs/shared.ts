@@ -1,5 +1,6 @@
 /** Types, labels and small helpers shared by the parts of the job search module. */
-import { eq } from 'drizzle-orm'
+import { eq, type SQL } from 'drizzle-orm'
+import type { CalendarEvent } from '@shared/domain/calendar'
 import type {
   Application,
   ApplicationStatus,
@@ -10,13 +11,33 @@ import type {
   StageStatus
 } from '@shared/domain/jobs'
 import type { Orm } from '../../db/client'
-import { applications, applicationStages, companies, interviewQuestions } from '../../db/schema'
+import {
+  applications,
+  applicationStages,
+  companies,
+  events,
+  interviewQuestions
+} from '../../db/schema'
 import type { SoftRepository } from '../../core/soft-repository'
 
 export type AppRow = typeof applications.$inferSelect
 export type CompanyRow = typeof companies.$inferSelect
 export type QuestionRow = typeof interviewQuestions.$inferSelect
 export type StageRow = typeof applicationStages.$inferSelect
+
+type EventRow = typeof events.$inferSelect
+
+/** What stage sync needs from the calendar (the composition root hands the calendar module). */
+export interface StageCalendar {
+  readonly repo: SoftRepository<EventRow, CalendarEvent>
+  onEventChanged(listener: (e: EventRow) => void): void
+  hideWhen(alive: SQL, parentHint: string): void
+  ownSource(
+    sourceType: string,
+    hint: string,
+    owns: (sourceId: string, eventId: string) => boolean
+  ): void
+}
 
 export type AppRepo = SoftRepository<
   AppRow,

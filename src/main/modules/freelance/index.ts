@@ -35,7 +35,6 @@ import { seedOnce, type SeedLedger } from '../../core/config-store'
 import type { EntityDescriptor } from '../../core/registry'
 import { newId, now } from '../../core/util'
 import type { ModuleContext } from '../context'
-import type { CrmModule } from '../crm'
 import { FREELANCE_SEED } from '../freelance-seeds'
 import { Credits } from './credits'
 import { Goals } from './goals'
@@ -44,7 +43,7 @@ import { casesApi, redFlagsApi, type CaseRepo, type RedFlagRepo } from './portfo
 import { Proposals } from './proposals'
 import { ProposalStats } from './stats'
 import { Templates } from './templates'
-import { type ProposalRepo, type TemplateRepo, type TemplateRow } from './shared'
+import { type ProposalCrm, type ProposalRepo, type TemplateRepo, type TemplateRow } from './shared'
 
 export class FreelanceModule {
   readonly descriptors: EntityDescriptor[]
@@ -60,7 +59,7 @@ export class FreelanceModule {
 
   constructor(
     private readonly m: ModuleContext,
-    crm: CrmModule
+    crm: ProposalCrm
   ) {
     const proposal: EntityDescriptor = {
       type: 'proposal',

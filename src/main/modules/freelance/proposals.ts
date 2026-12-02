@@ -15,10 +15,9 @@ import { proposals } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { DAY_MS, defined, now, UserError } from '../../core/util'
 import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
-import type { CrmModule } from '../crm'
 import type { Platforms } from './platforms'
 import type { Templates } from './templates'
-import { REPLIED_STATUSES, type ProposalRepo, type ProposalRow } from './shared'
+import { REPLIED_STATUSES, type ProposalCrm, type ProposalRepo, type ProposalRow } from './shared'
 
 const PROJECT_RATE_MAX = fieldMax(projectInputSchema.shape.rate)
 const PROJECT_PRICE_MAX = fieldMax(projectInputSchema.shape.fixedPrice)
@@ -31,7 +30,7 @@ export class Proposals {
     private readonly repo: ProposalRepo,
     private readonly platforms: Platforms,
     private readonly templates: Templates,
-    private readonly crm: CrmModule
+    private readonly crm: ProposalCrm
   ) {}
 
   private get db(): Orm {
