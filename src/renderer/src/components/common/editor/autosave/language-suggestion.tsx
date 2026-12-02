@@ -4,7 +4,7 @@ import { detectLanguage, LANGUAGE_LABEL, type CodeLanguage } from '@/lib/format/
 import { Button } from '@/components/ui/button'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { IconAction } from '@/components/common/actions/icon-action'
-import { COMPATIBLE } from '../../model/language-compat'
+import { COMPATIBLE } from '../../../../lib/format/language-compat'
 
 /**
  * «Схоже на JSON — Перемкнути» under a code editor: shown while editing when the code looks like another of

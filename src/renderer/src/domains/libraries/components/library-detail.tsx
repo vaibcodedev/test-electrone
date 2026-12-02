@@ -18,11 +18,10 @@ import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import {
   AutoMarkdown,
   AutoTitle,
-  Block,
   EditorStack,
   InputField,
   TextareaBlock
-} from '../../claude/editor-kit'
+} from '@/components/common/editor/autosave'
 import { LIMITS } from '../model/constants'
 import { InstallCommand } from './install-command'
 import { LinkButtons } from './link-buttons'
@@ -42,9 +41,9 @@ function InstallField({
   if (readOnly) {
     if (!lib.installCmd.trim()) return null
     return (
-      <Block label="Команда встановлення">
+      <Field label="Команда встановлення">
         <InstallCommand cmd={lib.installCmd} />
-      </Block>
+      </Field>
     )
   }
   return (

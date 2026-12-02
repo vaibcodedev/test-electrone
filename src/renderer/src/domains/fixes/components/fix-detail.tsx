@@ -1,3 +1,4 @@
+import { Field } from '@/components/common/form/field'
 import type { ReactElement } from 'react'
 import { CircleCheck } from 'lucide-react'
 import type { Fix, FixPatch } from '@shared/domain/fixes'
@@ -10,7 +11,7 @@ import { EditHintText } from '@/components/common/record/detail-mode'
 import { TextField } from '@/components/common/form/text-field'
 import { ShowMore } from '@/components/common/data/show-more'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
-import { AutoCode, AutoMarkdown, AutoTitle, Block, EditorStack } from '../../claude/editor-kit'
+import { AutoCode, AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { LIMITS } from '../model/constants'
 
 /**
@@ -28,7 +29,7 @@ function ErrorTextField({
   const readOnly = useReadOnly()
   const long = fix.errorText.length > 800 || fix.errorText.split('\n').length > 10
   return (
-    <Block label="Текст помилки">
+    <Field label="Текст помилки">
       <ShowMore
         enabled={readOnly && long}
         collapsedClass="max-h-56 overflow-hidden mask-[linear-gradient(to_bottom,black_75%,transparent)]"
@@ -44,7 +45,7 @@ function ErrorTextField({
           maxLength={LIMITS.errorText}
         />
       </ShowMore>
-    </Block>
+    </Field>
   )
 }
 

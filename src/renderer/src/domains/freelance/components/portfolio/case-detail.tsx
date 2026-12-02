@@ -1,3 +1,4 @@
+import { Field } from '@/components/common/form/field'
 import { type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ClipboardCopy } from 'lucide-react'
@@ -21,10 +22,9 @@ import { copyText } from '@/components/common/actions/copy-text'
 import {
   AutoMarkdown,
   AutoTitle,
-  Block,
   EditorStack,
   TextareaBlock
-} from '../../../claude/editor-kit'
+} from '@/components/common/editor/autosave'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { NicheCombobox } from '../niche-combobox'
 import { CaseCover } from './case-cover'
@@ -65,7 +65,7 @@ function CaseProject({
   const { data: projectList = [] } = useApi('projects', 'list')
   const project = projectList.find((p) => p.id === projectId)
   return (
-    <Block label="Проєкт">
+    <Field label="Проєкт">
       {readOnly ? (
         project ? (
           <span data-view>
@@ -98,7 +98,7 @@ function CaseProject({
           </SelectContent>
         </Select>
       )}
-    </Block>
+    </Field>
   )
 }
 
@@ -156,14 +156,14 @@ export function CaseDetail({
           createdAt={c.createdAt}
           updatedAt={c.updatedAt}
         >
-          <Block label="Тип завдання" htmlFor={`niche-${c.id}`}>
+          <Field label="Тип завдання" htmlFor={`niche-${c.id}`}>
             <NicheCombobox
               id={`niche-${c.id}`}
               value={c.niche}
               maxLength={CASE_L.niche}
               onChange={(niche) => save({ niche })}
             />
-          </Block>
+          </Field>
           {/* Textareas, not inputs: a long value wraps while reading instead of ending in «…». */}
           <TextareaBlock
             label="Клієнт / індустрія"

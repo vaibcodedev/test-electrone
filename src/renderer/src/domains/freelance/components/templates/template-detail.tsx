@@ -1,3 +1,4 @@
+import { Field } from '@/components/common/form/field'
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { Copy } from 'lucide-react'
 import {
@@ -19,11 +20,10 @@ import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import {
   AutoTitle,
-  Block,
   EditorStack,
   EnumSelect,
   TextareaBlock
-} from '../../../claude/editor-kit'
+} from '@/components/common/editor/autosave'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { PurposeBadge } from './purpose-badge'
 import { SituationCombobox } from './situation-combobox'
@@ -121,18 +121,18 @@ export function TemplateDetail({
         >
           {/* No value: a main from before the field (dev not restarted) — no empty block. */}
           {t.purpose && (
-            <Block label="Для чого">
+            <Field label="Для чого">
               <PurposeField value={t.purpose} onChange={(purpose) => save({ purpose })} />
-            </Block>
+            </Field>
           )}
-          <Block label="Ситуація" htmlFor={`situation-${t.id}`}>
+          <Field label="Ситуація" htmlFor={`situation-${t.id}`}>
             <SituationCombobox
               id={`situation-${t.id}`}
               value={t.situation}
               maxLength={TPL_L.situation}
               onChange={(situation) => save({ situation })}
             />
-          </Block>
+          </Field>
           <TemplateResults t={t} />
         </EntityAside>
       }

@@ -19,11 +19,11 @@ import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { TRASHED } from '../model/menu'
 import { KIND_HINT, LIMITS, TIMES } from '../model/constants'
-import { AutoMarkdown } from './editor/auto-markdown'
-import { AutoTitle } from './editor/auto-title'
-import { EditorStack } from './editor/editor-stack'
-import { EnumSelect } from './editor/enum-select'
-import { TextareaBlock } from './editor/textarea-block'
+import { AutoMarkdown } from '../../../components/common/editor/autosave/auto-markdown'
+import { AutoTitle } from '../../../components/common/editor/autosave/auto-title'
+import { EditorStack } from '../../../components/common/editor/autosave/editor-stack'
+import { EnumSelect } from '../../../components/common/editor/autosave/enum-select'
+import { TextareaBlock } from '../../../components/common/editor/autosave/textarea-block'
 
 export function ClaudeDetail({
   item,
