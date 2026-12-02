@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react'
 import { Braces, Copy, FileJson, FileUp } from 'lucide-react'
 import { IMPORT_DEFS, IMPORT_MAX_ITEMS, importPrompt, type ImportKind } from '@shared/domain/import'
-import { copyText } from '../../actions/copy-text'
+import { copyText } from '@/components/common/actions/copy-text'
 import { fmtNumber, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'

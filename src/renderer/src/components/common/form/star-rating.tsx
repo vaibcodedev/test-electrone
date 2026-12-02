@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { useReadOnly } from '../record/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 
 const STARS = [1, 2, 3, 4, 5]
 
