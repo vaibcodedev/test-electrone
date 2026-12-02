@@ -16,7 +16,7 @@ import { MarkdownField } from '@/components/common/markdown'
 import { LinkInput, TextField } from '@/components/common/text-field'
 import { StarRating } from '@/components/common/star-rating'
 import { BucketField } from '@/components/common/bucket-field'
-import { AskedQuestions } from '../questions/application-questions'
+import { AskedQuestions } from '../questions/asked-questions'
 import { CompanyApplications } from './company-applications'
 import { COMPANY_L } from '../../model/limits'
 

@@ -30,7 +30,7 @@ import { DebtDialog } from '../components/debt-dialog'
 import { DebtDetail } from '../components/debt-detail'
 import { debtMenu } from '../model/menu'
 import { nextLine } from '../model/debt-line'
-import { StatusBadge } from '../components/parts'
+import { StatusBadge } from '../components/status-badge'
 import { DIRECTION_LABEL, KIND_LABEL } from '../model/labels'
 
 type StatusFilter = 'open' | 'closed'

@@ -655,7 +655,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/components/proposals/proposal-tab.tsx": {
+  "src/renderer/src/modules/freelance/components/proposals/proposals-tab.tsx": {
     "max-lines": {
       "count": 1
     },
