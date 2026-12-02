@@ -1,0 +1,84 @@
+/** «База знань» hub overview: summary per section + what needs attention. */
+import type { ReactElement } from 'react'
+import { useNavigate } from 'react-router'
+import { ENTITY_META } from '@shared/entity-types'
+import { useApi, useApiMutation } from '@/lib/query'
+import { plural } from '@/lib/format'
+import { LoadError } from '@/features/route-error'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { KNOWLEDGE_TYPES, SECTIONS } from '../model/sections'
+import { useCopyItem } from '../hooks/use-copy-item'
+import { SectionCards } from '../components/section-cards'
+import { RecentCard } from '../components/recent-card'
+import { MostCopiedCard } from '../components/most-copied-card'
+import { OpenFixesCard } from '../components/open-fixes-card'
+import { WantLibrariesCard } from '../components/want-libraries-card'
+
+export function KnowledgeOverviewPage(): ReactElement {
+  const navigate = useNavigate()
+  const dash = useApi('app', 'dashboard')
+  const recentQuery = useApi('search', 'recent', 50)
+  const top = useApi('knowledge', 'mostCopied', 7)
+  const fixes = useApi('fixes', 'list', { resolved: false, limit: 6 })
+  const fixCounts = useApi('fixes', 'counts')
+  const libs = useApi('libraries', 'list', { status: 'want', limit: 12 })
+  const createNote = useApiMutation('notes', 'create')
+  const copy = useCopyItem()
+  const recent = (recentQuery.data ?? []).filter((r) => KNOWLEDGE_TYPES.has(r.type)).slice(0, 8)
+  const counts = dash.data?.counts
+  const total = SECTIONS.reduce((s, x) => s + (counts?.[x.type] ?? 0), 0)
+  const allResolved = !!fixCounts.data && fixCounts.data.open === 0 && fixCounts.data.resolved > 0
+
+  if (!dash.data && dash.isError)
+    return (
+      <LoadError title="Не вдалося завантажити «Базу знань»" onRetry={() => void dash.refetch()} />
+    )
+
+  const newNote = (): void => {
+    if (createNote.isPending) return
+    createNote.mutate(
+      { title: 'Нова нотатка', folder: '' },
+      { onSuccess: (n) => navigate(ENTITY_META.note.route(n.id)) }
+    )
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title="База знань"
+        subtitle={
+          !counts
+            ? undefined
+            : total
+              ? `${total} ${plural(total, ['запис', 'записи', 'записів'])} — нотатки, код, фікси й матеріали в одному місці.`
+              : 'Нотатки, код, фікси й матеріали в одному місці.'
+        }
+      />
+      <PageBody>
+        <div className="flex flex-col gap-3">
+          <SectionCards counts={counts} />
+          <div className="stagger grid grid-cols-12 gap-3">
+            <RecentCard
+              items={recent}
+              query={recentQuery}
+              onNewNote={counts && total === 0 ? newNote : undefined}
+              creating={createNote.isPending}
+            />
+            <MostCopiedCard items={top.data ?? []} query={top} onCopy={(x) => void copy(x)} />
+            <OpenFixesCard
+              fixes={fixes.data ?? []}
+              openCount={fixCounts.data?.open ?? 0}
+              allResolved={allResolved}
+              query={{
+                isLoading: fixes.isLoading || fixCounts.isLoading,
+                isError: fixes.isError,
+                refetch: fixes.refetch
+              }}
+            />
+            <WantLibrariesCard libraries={libs.data ?? []} query={libs} />
+          </div>
+        </div>
+      </PageBody>
+    </Page>
+  )
+}
