@@ -1,17 +1,18 @@
 import { useState, type ReactElement } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Plus } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { AllMoodboardsDialog } from './all-moodboards-dialog'
-import { MoodboardTile, MoreMoodboardsTile } from './shared'
-import { useMoodboardStrip, useNewMoodboard, useStripCollapsed } from './use-moodboards'
-import { useScrollRow } from './use-scroll-row'
-
-/** One line of the header area: the same 32 px in every state, so the gallery doesn't jump under it. */
-const LINE = 'flex h-8 min-w-0 items-center gap-2'
+import { MoodboardTile } from './moodboard-tile'
+import { MoreMoodboardsTile } from './more-moodboards-tile'
+import { useMoodboardStrip, useNewMoodboard, useStripCollapsed } from '../../hooks/use-moodboards'
+import { useScrollRow } from '../../hooks/use-scroll-row'
+import { STRIP_LINE } from '../../model/strip'
+import { NewMoodboardButton } from './new-moodboard-button'
+import { RowArrow } from './row-arrow'
 
 /**
  * The row of moodboards over the design gallery. No boards yet — one line with «Нова добірка» (it used to be a
@@ -30,7 +31,7 @@ export function MoodboardStrip({ galleryEmpty }: { galleryEmpty: boolean }): Rea
   if (isError)
     return (
       // A failed load isn't «no boards»: offering «Нова добірка» here would invite duplicates.
-      <div className={LINE}>
+      <div className={STRIP_LINE}>
         <span className="truncate text-caption text-muted-foreground">
           Не вдалося завантажити добірки.
         </span>
@@ -43,14 +44,14 @@ export function MoodboardStrip({ galleryEmpty }: { galleryEmpty: boolean }): Rea
     // No skeleton tiles: the data is local (milliseconds), and 170 px of skeleton replaced by a 32 px line
     // for someone without boards is the very jump this row had.
     return (
-      <div className={LINE}>
+      <div className={STRIP_LINE}>
         <span className="text-body font-medium text-muted-foreground">Добірки</span>
       </div>
     )
   if (total === 0) {
     if (galleryEmpty) return null
     return (
-      <div className={LINE}>
+      <div className={STRIP_LINE}>
         <LayoutGrid className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="shrink-0 text-body font-medium">Добірок поки немає</span>
         <span className="min-w-0 truncate text-caption text-muted-foreground">
@@ -70,7 +71,7 @@ export function MoodboardStrip({ galleryEmpty }: { galleryEmpty: boolean }): Rea
         onOpenChange={(o) => setCollapsed(!o)}
         className="flex flex-col"
       >
-        <div className={LINE}>
+        <div className={STRIP_LINE}>
           <Tooltip>
             <TooltipTrigger asChild>
               <CollapsibleTrigger asChild>
@@ -145,55 +146,5 @@ export function MoodboardStrip({ galleryEmpty }: { galleryEmpty: boolean }): Rea
       {/* Outside the row: arrow keys typed in the dialog's search must not page the row behind it. */}
       <AllMoodboardsDialog open={allOpen} onOpenChange={setAllOpen} />
     </>
-  )
-}
-
-/** Soft, not lime: N on this page presses «Завантажити», the screen's one lime button. */
-function NewMoodboardButton({
-  create,
-  pending
-}: {
-  create: () => void
-  pending: boolean
-}): ReactElement {
-  return (
-    <Button
-      variant="soft"
-      size="sm"
-      className="ml-auto shrink-0"
-      disabled={pending}
-      onClick={create}
-    >
-      <Plus /> Нова добірка
-    </Button>
-  )
-}
-
-function RowArrow({
-  label,
-  disabled,
-  onClick,
-  children
-}: {
-  label: string
-  disabled: boolean
-  onClick: () => void
-  children: ReactElement
-}): ReactElement {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="soft"
-          size="icon-sm"
-          aria-label={label}
-          disabled={disabled}
-          onClick={onClick}
-        >
-          {children}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
   )
 }

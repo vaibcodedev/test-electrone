@@ -2,7 +2,8 @@ import { useState, type ReactElement } from 'react'
 import { guardSheet, useModeRef } from '@/components/common/sheet-mode'
 import { isEditableTarget } from '@/lib/dom'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { DesignDetail, type DesignNav } from './design-detail'
+import type { DesignNav } from '../model/types'
+import { DesignDetail } from './design/design-detail'
 
 /**
  * A design opens over the gallery, not beside it: a picture needs the width, and a side pane left the gallery

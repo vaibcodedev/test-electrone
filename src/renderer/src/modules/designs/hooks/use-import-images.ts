@@ -4,7 +4,7 @@ import type { Design, FileSource } from '@shared/domain/designs'
 import { api } from '@/lib/api'
 import { plural } from '@/lib/format'
 import { reportError } from '@/lib/error-reporting'
-import { fillPalette, paletteTried } from './media'
+import { fillPalette, paletteTried } from '../model/media'
 
 /**
  * Imports images as designs (drop, paste, file picker, clipboard), then fills their palettes in the

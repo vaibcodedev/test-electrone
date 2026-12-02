@@ -1,0 +1,140 @@
+import type { ReactElement } from 'react'
+import { Clipboard, Image } from 'lucide-react'
+import { useApi, useInfiniteApi, useApiMutation } from '@/lib/query'
+import { useDebounced } from '@/hooks/use-debounced'
+import { VirtualGrid } from '@/components/common/virtual-list'
+import { useFileDrop, usePastedFiles } from '@/hooks/use-file-drop'
+import { EmptyState, NoResults, Page, PageBody, PageHeader } from '@/components/common/page'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { Button } from '@/components/ui/button'
+import { toastTrashed } from '@/components/common/trash-toast'
+import { noResultsHint } from '@/components/common/filter-helpers'
+import { DesignDialog } from '../components/design-dialog'
+import { DropOverlay } from '../components/drop-overlay'
+import { PickImagesButton } from '../components/pick-images-button'
+import { MoodboardStrip } from '../components/strip/moodboard-strip'
+import { DesignTile } from '../components/gallery/design-tile'
+import { GalleryFilters } from '../components/gallery/gallery-filters'
+import { useDesignFilters } from '../hooks/use-design-filters'
+import { useImportImages } from '../hooks/use-import-images'
+import { useImportPreview } from '../hooks/use-import-preview'
+import { usePaletteBackfill } from '../hooks/use-palette-backfill'
+import { isMediaFile } from '../model/media'
+
+export function DesignsPage(): ReactElement | null {
+  const [open, setOpen] = useOpenParam()
+  const filters = useDesignFilters()
+  const { search, kind, color, tagId, favorite } = filters
+
+  const q = useDebounced(search.trim())
+  const list = useInfiniteApi(
+    'designs',
+    'list',
+    { search: q || undefined, kind, color, tagId, favorite: favorite || undefined },
+    60
+  )
+  const { data: palette = [] } = useApi('designs', 'palette')
+  // Quick delete from the tile: to the trash without a question, «Скасувати» in the toast brings it back.
+  const remove = useApiMutation('designs', 'remove', {
+    onSuccess: (_r, id) => toastTrashed('Дизайн переміщено в кошик', { type: 'design', id })
+  })
+  const { importSources, busy } = useImportImages((created) => {
+    if (created.length === 1) setOpen(created[0].id)
+  })
+  const { isOver, props } = useFileDrop((s) => void importSources(s), { accept: isMediaFile })
+  // Ctrl+V and «З буфера» show what is about to be added first; a drop is instant (the person sees it).
+  const preview = useImportPreview(importSources, 'Додати в галерею')
+  usePastedFiles((files) => void preview.fromFiles(files))
+  usePaletteBackfill(list.items)
+
+  const galleryEmpty = !list.isLoading && !list.items.length && !filters.filtered
+
+  /** Uniform 4:3 thumbnails (object-cover) so rows can be virtualized; the full image is in the detail pane. */
+  const gallery = (
+    <VirtualGrid
+      className="pr-1"
+      items={list.items}
+      loading={list.isLoading}
+      getKey={(d) => d.id}
+      // The design opens in a dialog over the gallery, so the grid keeps its full width.
+      minColumnWidth={220}
+      rowHeight={230}
+      gap={12}
+      hasMore={list.hasMore}
+      loadingMore={list.loadingMore}
+      onLoadMore={list.loadMore}
+      renderItem={(d) => (
+        <DesignTile
+          design={d}
+          onOpen={() => setOpen(d.id)}
+          onRemove={() => remove.mutate(d.id)}
+          removing={remove.isPending}
+        />
+      )}
+    />
+  )
+
+  return (
+    <Page className="relative">
+      <div {...props} className="flex min-h-0 flex-1 flex-col">
+        <DropOverlay show={isOver} />
+        <PageHeader
+          title="Галерея"
+          subtitle="Перетягніть картинки у вікно або вставте скриншот через Ctrl+V."
+          actions={
+            <>
+              <Button variant="soft" disabled={busy} onClick={() => void preview.fromClipboard()}>
+                <Clipboard /> З буфера
+              </Button>
+              <PickImagesButton
+                onSources={(s) => void importSources(s)}
+                label="Завантажити"
+                variant="lime"
+                disabled={busy}
+              />
+            </>
+          }
+        >
+          {/* Boards don't follow the gallery filters; with neither boards nor designs it hides itself. */}
+          <MoodboardStrip galleryEmpty={galleryEmpty} />
+          {/* An empty gallery has nothing to filter: no row of filters over «Галерея порожня». */}
+          {!galleryEmpty && <GalleryFilters filters={filters} palette={palette} />}
+        </PageHeader>
+        <PageBody className="flex min-h-0 flex-col">
+          {!list.isLoading && list.items.length === 0 ? (
+            filters.filtered ? (
+              <NoResults
+                icon={Image}
+                hint={noResultsHint(search, filters.narrowed)}
+                onReset={filters.reset}
+              />
+            ) : (
+              <EmptyState
+                illustration="picture"
+                title="Галерея порожня"
+                hint="Скриншоти сайтів, лендингів і магазинів — щоб брати з них кольори й ідеї."
+                // A file picker, not a plain click: hence `action` with the picker button, soft like any cta.
+                action={
+                  <PickImagesButton
+                    onSources={(s) => void importSources(s)}
+                    label="Завантажити"
+                    disabled={busy}
+                  />
+                }
+              />
+            )
+          ) : (
+            gallery
+          )}
+        </PageBody>
+      </div>
+      {preview.dialog}
+      <DesignDialog
+        id={open}
+        ids={list.items.map((d) => d.id)}
+        onOpen={setOpen}
+        onClose={() => setOpen(null)}
+      />
+    </Page>
+  )
+}

@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { isVideoPath } from './media'
+import { isVideoPath } from '../model/media'
 
 interface Preview {
   url: string
