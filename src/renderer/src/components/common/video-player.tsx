@@ -3,7 +3,7 @@ import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { IconAction } from './icon-action'
+import { IconAction } from './actions/icon-action'
 import { EditableScope } from './editable-scope'
 
 /** 0:07, 1:02, 1:02:03. */

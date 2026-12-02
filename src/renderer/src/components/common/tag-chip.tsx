@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import type { Tag } from '@shared/domain/common'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { IconAction } from './icon-action'
+import { IconAction } from './actions/icon-action'
 import { TagDot } from './tag-dot'
 
 export function TagChip({

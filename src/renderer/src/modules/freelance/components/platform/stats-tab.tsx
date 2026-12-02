@@ -7,8 +7,8 @@ import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Segmented } from '@/components/common/form/segmented'
-import { WithRate } from '@/components/common/with-rate'
-import { type FunnelColumn } from '@/components/common/funnel-model'
+import { WithRate } from '@/components/common/data/funnel'
+import { type FunnelColumn } from '@/components/common/data/funnel'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { Delayed } from '@/components/common/feedback/delayed'
 import { LOCALE, fmtReplyTime, fmtPercent } from '@/lib/format/format'
@@ -22,7 +22,7 @@ import {
   ChartTooltipContent,
   type ChartConfig
 } from '@/components/ui/chart'
-import { Funnel, FunnelTable } from '@/components/common/funnel'
+import { Funnel, FunnelTable } from '@/components/common/data/funnel'
 
 const RANGES = [
   { value: '30', label: '30 днів' },

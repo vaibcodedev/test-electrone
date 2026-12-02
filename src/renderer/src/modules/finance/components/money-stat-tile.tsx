@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
-import { StatTile } from '@/components/common/stat-tile'
-import { MoneyLines } from '@/components/common/money-value'
+import { StatTile } from '@/components/common/data/stat-tile'
+import { MoneyLines } from '@/components/common/data/money-value'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import { moneyEntries } from '@/lib/format/money'
 import { cn } from '@/lib/utils'

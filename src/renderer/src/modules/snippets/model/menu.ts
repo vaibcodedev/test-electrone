@@ -2,7 +2,7 @@ import { Code, Copy } from 'lucide-react'
 import { SNIPPET_LANGUAGES, type Snippet, type SnippetPatch } from '@shared/domain/snippets'
 import { useApiMutation } from '@/api/query'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
-import { copyText } from '@/components/common/copy-text'
+import { copyText } from '@/components/common/actions/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

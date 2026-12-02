@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { templateVersions } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
-import { copyText } from '@/components/common/copy-text'
+import { copyText } from '@/components/common/actions/copy-text'
 import { TemplateFillDialog } from './template-fill-dialog'
 import { firstWithText, type CopySource } from '../../model/copy-source'
 

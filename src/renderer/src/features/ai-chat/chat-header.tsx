@@ -15,7 +15,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { useApi } from '@/api/query'
 import { useUi } from '@/stores/ui-store'
 import { fmtNumber, fmtRelative, fmtTitle } from '@/lib/format/format'

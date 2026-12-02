@@ -18,7 +18,7 @@ import { ApiError, api } from '@/api/client'
 import { openUrl } from '@/lib/platform/open-url'
 import { reportError } from '@/api/errors'
 import { useMainEvent } from '@/api/events'
-import { copyText } from '@/components/common/copy-text'
+import { copyText } from '@/components/common/actions/copy-text'
 import {
   DropdownMenu,
   DropdownMenuContent,

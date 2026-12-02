@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { fmtNumber } from '@/lib/format/format'
 import { Progress } from '@/components/ui/progress'
 import { SegmentBar } from './segment-bar'
-import { SEGMENTS_MAX } from './segment-bar-model'
+import { SEGMENTS_MAX } from './segment-bar'
 
 /**
  * Progress with its caption: a bar and «Готово X з Y» under it, an optional warning on the right

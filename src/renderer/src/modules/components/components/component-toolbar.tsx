@@ -12,7 +12,7 @@ import type { DetailMode } from '@/components/common/detail-mode-model'
 import { InlineTitle } from '@/components/common/inline-title'
 import { EditToggle } from '@/components/common/detail-mode'
 import { PinButtons } from '@/components/common/pin-buttons'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { LAYOUTS, LIMITS, type Layout } from '../model/constants'
 
 /**

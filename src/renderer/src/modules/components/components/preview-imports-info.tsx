@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Info } from 'lucide-react'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Badge } from '@/components/ui/badge'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { PREVIEW_IMPORTS } from '../model/starter'

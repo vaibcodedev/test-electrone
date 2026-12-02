@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { ChecklistItem } from '@shared/domain/checklists'
-import { SegmentBar } from '@/components/common/segment-bar'
+import { SegmentBar } from '@/components/common/data/segment-bar'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 

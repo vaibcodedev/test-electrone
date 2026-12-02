@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { reportError } from '@/api/errors'
 import { fmtNumber } from '@/lib/format/format'
-import { copyText } from './copy-text'
+import { copyText } from '../copy-text'
 
 /**
  * Copies data in the same JSON format the import accepts (to hand it to an AI for improvement). Never throws:

@@ -11,7 +11,7 @@ import {
   type DragEndEvent,
   type DragStartEvent
 } from '@dnd-kit/core'
-import { DropZone } from '@/components/common/drop-zone'
+import { DropZone } from '@/components/common/data/drop-zone'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Proposal, ProposalStatus } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'

@@ -15,7 +15,7 @@ import { useReadOnly } from '@/components/common/detail-mode-model'
 import { Combobox } from '@/components/common/form/combobox'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /**
  * The name of a version: a preset («Українська», «Русский», «English»), or an own one through «Створити «…»» — the

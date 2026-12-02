@@ -21,8 +21,8 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { IconAction } from '@/components/common/icon-action'
-import { MoneyLines } from '@/components/common/money-value'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { MoneyLines } from '@/components/common/data/money-value'
 import { FinanceNav } from '../components/finance-nav'
 import { MonthSwitcher } from '../components/month-switcher'
 import { MoneyStatTile } from '../components/money-stat-tile'

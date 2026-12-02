@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import type { Word } from '@shared/domain/english'
 import { fmtDateTime, fmtDay, easeLabel, plural } from '@/lib/format/format'
-import { SectionLabel } from '@/components/common/section-label'
-import { StatCell } from '@/components/common/stat-tile'
+import { SectionLabel } from '@/components/common/data/section-label'
+import { StatCell } from '@/components/common/data/stat-tile'
 
 /** Spaced-repetition facts; a word never reviewed has none yet, so it says when it comes up instead. */
 export function Repetition({ word }: { word: Word }): ReactElement {

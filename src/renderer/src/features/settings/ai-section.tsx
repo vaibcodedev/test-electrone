@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { NumberInput } from '@/components/common/form/number-input'
-import { ProgressLine } from '@/components/common/progress-line'
+import { ProgressLine } from '@/components/common/data/progress-line'
 import { AiModelPicker } from './ai-model-picker'
 import { SettingsRow, SettingsSection } from './section'
 import { AiAddressRow } from './ai-address-row'

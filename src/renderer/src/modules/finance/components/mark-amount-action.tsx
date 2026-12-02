@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import { NumberField } from '@/components/common/form/number-field'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { SubmitButton } from '@/components/common/form/submit-button'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import type { NumberRange } from '@/lib/form/limits'

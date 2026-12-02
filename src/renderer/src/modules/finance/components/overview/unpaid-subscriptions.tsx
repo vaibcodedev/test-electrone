@@ -4,7 +4,7 @@ import { startOfDay } from 'date-fns'
 import { Check, Plus, Receipt } from 'lucide-react'
 import { KEEP_PERIOD, useApi, useApiMutation } from '@/api/query'
 import { fmtDay } from '@/lib/format/format'
-import { MoneyValue } from '@/components/common/money-value'
+import { MoneyValue } from '@/components/common/data/money-value'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {

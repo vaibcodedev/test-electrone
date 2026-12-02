@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { SectionLabel } from '@/components/common/section-label'
+import { SectionLabel } from '@/components/common/data/section-label'
 import { useReadOnly } from '@/components/common/detail-mode-model'
-import { copyText } from '@/components/common/copy-text'
+import { copyText } from '@/components/common/actions/copy-text'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import type { PaletteState } from '../../model/types'
 
 export function Swatches({

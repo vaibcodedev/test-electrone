@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
-import { MoneyLines } from '@/components/common/money-value'
+import { MoneyLines } from '@/components/common/data/money-value'
 import { moneyEntries } from '@/lib/format/money'
 import { useApi } from '@/api/query'
 import { fmtHours, fmtMinutes, plural } from '@/lib/format/format'
-import { StatTile } from '@/components/common/stat-tile'
+import { StatTile } from '@/components/common/data/stat-tile'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EmptyValue } from '@/components/common/empty-value'
+import { EmptyValue } from '@/components/common/data/empty-value'
 
 /** Money is the main metric; hours are secondary (most work isn't hourly). Empty tiles say so in words. */
 export function CrmOverview(): ReactElement {

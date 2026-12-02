@@ -3,7 +3,7 @@ import type { DashboardData } from '@shared/domain/system'
 import { fmtRelative } from '@/lib/format/format'
 import { EntityRow } from '@/components/common/entity-link'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
-import { ListCard } from '@/components/common/list-card'
+import { ListCard } from '@/components/common/data/list-card'
 import { LIST_LIMIT } from './home-lists'
 
 /** The records changed last, newest first. */

@@ -3,10 +3,10 @@ import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-
 import { invalidateAll, useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
-import { FilterBar } from '@/components/common/filter-bar'
-import { FilterChips } from '@/components/common/filter-chips'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
 import { NoResults } from '@/components/common/feedback/no-results'
-import { SearchInput } from '@/components/common/search-input'
+import { SearchInput } from '@/components/common/data/search-input'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { Delayed } from '@/components/common/feedback/delayed'
 import { useMainEvent } from '@/api/events'
@@ -22,7 +22,7 @@ import { ProjectSheet } from '../components/project/project-sheet'
 import { ScanImportDialog } from '../components/project/scan-import-dialog'
 import { LogsPanel } from '../components/project/logs-panel'
 import { useProjectImport } from '../hooks/use-project-import'
-import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
+import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
 
 const ONLY = ['favorite', 'running'] as const
 const ONLY_LABEL: Record<(typeof ONLY)[number], string> = {

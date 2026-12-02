@@ -11,7 +11,7 @@ import { fmtPercent } from '@/lib/format/format'
 import { NumberField } from '@/components/common/form/number-field'
 import { Field } from '@/components/common/form/field'
 import { Segmented } from '@/components/common/form/segmented'
-import { SectionLabel } from '@/components/common/section-label'
+import { SectionLabel } from '@/components/common/data/section-label'
 import { BID_TYPE_LABEL } from '../../model/proposal-labels'
 
 const R = rangesOf(proposalInputSchema)

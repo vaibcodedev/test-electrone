@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { X } from 'lucide-react'
 import { LoadError } from './load-error'
 import { Card } from '@/components/ui/card'
-import { IconAction } from '../icon-action'
+import { IconAction } from '../actions/icon-action'
 
 /**
  * A record that failed to load, inside the place it would have opened: ✕ (Esc) and «Повторити».

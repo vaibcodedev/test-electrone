@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/input-group'
 import { Toggle } from '@/components/ui/toggle'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { useApi } from '@/api/query'
 import { stopMessage, useChatSession } from './session'
 

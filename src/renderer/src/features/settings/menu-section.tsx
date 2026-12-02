@@ -6,7 +6,7 @@ import { HUBS, TOP_ITEMS, type NavHub } from '@/app/navigation'
 import { canHideHub, isHubShown, isItemShown, type NavPrefs } from '@/app/nav-visibility'
 import { useNavPrefs } from '@/hooks/nav/use-nav-prefs'
 import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {

@@ -3,9 +3,9 @@ import { LayoutGrid } from 'lucide-react'
 import type { Moodboard } from '@shared/domain/designs'
 import { useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualGrid } from '@/components/common/virtual-grid'
+import { VirtualGrid } from '@/components/common/data/virtual-list'
 import { NoResults } from '@/components/common/feedback/no-results'
-import { noResultsHint } from '@/components/common/filter-helpers'
+import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { MoodboardTile } from './moodboard-tile'
 
 export function MoodboardGrid({

@@ -3,7 +3,7 @@ import { CircleHelp } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
-import { IconAction } from './icon-action'
+import { IconAction } from './actions/icon-action'
 
 /** What to type → what it becomes. Short: the whole list fits the popover without scrolling. */
 const SYNTAX: [string, string][] = [

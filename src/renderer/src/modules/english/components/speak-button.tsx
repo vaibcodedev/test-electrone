@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Volume2 } from 'lucide-react'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { NO_VOICE_REASON, usePronounce, type Pronounce } from '../hooks/use-pronounce'
 

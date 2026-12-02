@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { type Subscription } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation } from '@/api/query'
-import { MoneyLines } from '@/components/common/money-value'
+import { MoneyLines } from '@/components/common/data/money-value'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
 import {
   Card,

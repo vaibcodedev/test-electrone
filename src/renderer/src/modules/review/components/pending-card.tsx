@@ -4,7 +4,7 @@ import type { WeekSnapshot } from '@shared/domain/review'
 import { EntityRow } from '@/components/common/entity-link'
 import { Badge } from '@/components/ui/badge'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
-import { ListCard } from '@/components/common/list-card'
+import { ListCard } from '@/components/common/data/list-card'
 
 /** «Висить»: unanswered proposals, overdue tasks and the like, by group. */
 export function PendingCard({ pending }: { pending: WeekSnapshot['pending'] }): ReactElement {

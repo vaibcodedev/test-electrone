@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { RotateCcw, TriangleAlert } from 'lucide-react'
-import { EmptyState } from './feedback/empty-state'
+import { EmptyState } from '../../feedback/empty-state'
 
 /** A failed list request is not an empty list: «… поки немає» would invite duplicates. */
 export function ListError({ onRetry }: { onRetry?: () => void }): ReactElement {

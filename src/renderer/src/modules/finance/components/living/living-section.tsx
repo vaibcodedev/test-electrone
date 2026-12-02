@@ -4,7 +4,7 @@ import { type LivingLimit, type LivingRow } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { useFold } from '@/hooks/ui/use-fold'
-import { FoldButton } from '@/components/common/fold-button'
+import { FoldButton } from '@/components/common/data/fold-button'
 import { Button } from '@/components/ui/button'
 import {
   Card,

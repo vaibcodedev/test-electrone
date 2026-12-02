@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { Copy } from 'lucide-react'
-import { copyText } from '@/components/common/copy-text'
-import { IconAction } from '@/components/common/icon-action'
+import { copyText } from '@/components/common/actions/copy-text'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { ValueCell } from './value-cell'
 
 /** A plain value with «Скопіювати». */

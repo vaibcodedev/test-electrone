@@ -10,8 +10,8 @@ import { shortTitle } from '@/features/short-title'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { IconAction } from '@/components/common/icon-action'
-import { VirtualList } from '@/components/common/virtual-list'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { VirtualList } from '@/components/common/data/virtual-list'
 import { Button } from '@/components/ui/button'
 import {
   Item,

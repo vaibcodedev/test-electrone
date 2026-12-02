@@ -15,7 +15,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Field } from '@/components/common/form/field'
 import { Segmented } from '@/components/common/form/segmented'
-import { SectionLabel } from '@/components/common/section-label'
+import { SectionLabel } from '@/components/common/data/section-label'
 import { LinkInput } from '@/components/common/form/link-input'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { DatePicker } from '@/components/common/form/date-picker'

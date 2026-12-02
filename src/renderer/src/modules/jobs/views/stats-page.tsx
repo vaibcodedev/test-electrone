@@ -9,8 +9,8 @@ import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Segmented } from '@/components/common/form/segmented'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { Delayed } from '@/components/common/feedback/delayed'
-import { WithRate } from '@/components/common/with-rate'
-import { type FunnelColumn } from '@/components/common/funnel-model'
+import { WithRate } from '@/components/common/data/funnel'
+import { type FunnelColumn } from '@/components/common/data/funnel'
 import { fmtReplyTime, LOCALE } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,7 +23,7 @@ import {
   ChartTooltipContent,
   type ChartConfig
 } from '@/components/ui/chart'
-import { Funnel, FunnelTable } from '@/components/common/funnel'
+import { Funnel, FunnelTable } from '@/components/common/data/funnel'
 import { STAGE_KIND_LABEL } from '../model/labels'
 
 const RANGES = [

@@ -4,7 +4,7 @@ import { payoff, paymentToCloseBy, termsOf } from '@shared/domain/debt-estimates
 import { rangesOf } from '@/lib/form/limits'
 import { fmtMoney, plural } from '@/lib/format/format'
 import { Field } from '@/components/common/form/field'
-import { SectionLabel } from '@/components/common/section-label'
+import { SectionLabel } from '@/components/common/data/section-label'
 import { EditableScope } from '@/components/common/editable-scope'
 import { NumberField } from '@/components/common/form/number-field'
 import { DatePicker } from '@/components/common/form/date-picker'

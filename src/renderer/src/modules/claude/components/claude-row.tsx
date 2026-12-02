@@ -5,9 +5,9 @@ import { fmtRelative } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/tag-list'
-import { ListItem } from '@/components/common/list-item'
+import { ListItem } from '@/components/common/data/list-item'
 import { FavoriteMark } from '@/components/common/favorite-mark'
-import { CopyButton } from '@/components/common/copy-button'
+import { CopyButton } from '@/components/common/actions/copy-button'
 import type { RecordMenuBinding } from '@/features/record-menu/model'
 
 /**

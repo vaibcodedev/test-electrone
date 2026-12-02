@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { SegmentBar } from '@/components/common/segment-bar'
-import { SectionLabel } from '@/components/common/section-label'
+import { SegmentBar } from '@/components/common/data/segment-bar'
+import { SectionLabel } from '@/components/common/data/section-label'
 
 /** «Перед відгуком»: the platform's checklist, ticked per proposal (works while reading too). */
 export function PreChecklist({

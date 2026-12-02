@@ -1,8 +1,8 @@
 import { type ReactElement } from 'react'
 import { type InterviewQuestion } from '@shared/domain/jobs'
 import { fmtDateTime, fmtDay, easeLabel } from '@/lib/format/format'
-import { SectionLabel } from '@/components/common/section-label'
-import { StatCell } from '@/components/common/stat-tile'
+import { SectionLabel } from '@/components/common/data/section-label'
+import { StatCell } from '@/components/common/data/stat-tile'
 import { daysWord } from '../../model/labels'
 import { isFresh } from '../../model/review'
 

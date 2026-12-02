@@ -3,7 +3,7 @@ import { FolderOpen } from 'lucide-react'
 import { api } from '@/api/client'
 import { useApi } from '@/api/query'
 import { fmtBytes } from '@/lib/format/format'
-import { CopyButton } from '@/components/common/copy-button'
+import { CopyButton } from '@/components/common/actions/copy-button'
 import { Button } from '@/components/ui/button'
 import {
   Item,

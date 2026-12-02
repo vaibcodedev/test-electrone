@@ -5,7 +5,7 @@ import { settingsSchema, type BackupFolderInfo, type Settings } from '@shared/do
 import { useApi, useApiMutation } from '@/api/query'
 import { fmtRelative } from '@/lib/format/format'
 import { rangesOf } from '@/lib/form/limits'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { NumberInput } from '@/components/common/form/number-input'
 import { Button } from '@/components/ui/button'
 import { SettingsRow } from './section'

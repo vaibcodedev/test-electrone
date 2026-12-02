@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { fmtDay } from '@/lib/format/format'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { RecordMenu } from '@/features/record-menu/record-menu'
 import { financeRowMenu } from '../../../model/menu'

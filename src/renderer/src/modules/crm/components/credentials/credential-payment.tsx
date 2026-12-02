@@ -7,7 +7,7 @@ import { fmtDayFull, fmtMoney } from '@/lib/format/format'
 import { Choice } from '@/components/common/form/choice'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { FormDialog } from '@/components/common/form/form-dialog'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Field } from '@/components/common/form/field'
 import { Button } from '@/components/ui/button'
 import {
