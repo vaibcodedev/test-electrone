@@ -33,5 +33,25 @@ export const architecture = [
     rules: {
       'vault/one-component-per-file': 'error'
     }
+  },
+  {
+    // Domain manifests are read eagerly by registry/index.ts (import.meta.glob), so they sit in the entry chunk:
+    // a static import of views/components would pull page code into it, one of @/registry would make a cycle.
+    // Pages and components come in through `import('./views')` (dynamic imports are not checked here).
+    files: [`${LAYOUT.renderer.root}/domains/*/index.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^(?!(@/registry/types|lucide-react)$|\./model/|@shared/)`,
+              message:
+                'A domain manifest imports only @/registry/types, ./model/*, @shared/* and lucide-react; load views and components with import().'
+            }
+          ]
+        }
+      ]
+    }
   }
 ]
