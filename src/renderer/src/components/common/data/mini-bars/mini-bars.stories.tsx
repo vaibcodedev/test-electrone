@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { MiniBars, type MiniBarsPoint } from './mini-bars'
+import { MiniBars } from './mini-bars'
+import type { MiniBarsPoint } from './mini-bars-model'
 
 const points = (values: number[]): MiniBarsPoint[] =>
   values.map((value, i) => ({ label: `Тиждень ${i + 1}`, value }))

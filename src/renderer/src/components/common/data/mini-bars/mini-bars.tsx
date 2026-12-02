@@ -8,18 +8,9 @@ import {
   type ChartConfig
 } from '@/components/ui/chart'
 
-export interface MiniBarsPoint {
-  /** Tooltip heading, e.g. a week range. */
-  label: string
-  value: number
-}
+import type { MiniBarsPoint } from './mini-bars-model'
 
 const config = { value: { label: 'Значення', color: 'var(--chart-1)' } } satisfies ChartConfig
-
-/** Fewer than two non-empty points is no trend: the caller shows a quiet text instead. */
-export function hasTrend(points: MiniBarsPoint[]): boolean {
-  return points.filter((p) => p.value > 0).length >= 2
-}
 
 /**
  * A tiny bar chart for a trend next to a number (dataviz skill: one series → one hue, no legend, no axes; the
