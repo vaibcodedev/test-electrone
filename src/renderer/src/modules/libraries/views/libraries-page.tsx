@@ -1,0 +1,169 @@
+import { useState, type ReactElement } from 'react'
+import { Package, Plus } from 'lucide-react'
+import {
+  LIBRARY_STATUS_LABEL,
+  LIBRARY_STATUSES,
+  type LibraryStatus
+} from '@shared/domain/libraries'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { RecordLoadError } from '@/components/common/record-load-error'
+import { useDebounced } from '@/hooks/use-debounced'
+import { VirtualGrid } from '@/components/common/virtual-list'
+import { Button } from '@/components/ui/button'
+import {
+  EmptyState,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
+import { TagFilter } from '@/components/common/tags'
+import { FavoriteFilter } from '@/components/common/favorite-filter'
+import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
+import { MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { ImportButton } from '@/components/common/import-dialog'
+import { bindMenu } from '@/features/record-menu/model'
+import { libraryMenu } from '../model/menu'
+import { LibraryCard } from '../components/library-card'
+import { LibraryDetail } from '../components/library-detail'
+
+export function LibrariesPage(): ReactElement {
+  const [status, setStatus] = useState<LibraryStatus | undefined>()
+  const [search, setSearch] = useState('')
+  const [tagId, setTagId] = useState<string | undefined>()
+  const [favorite, setFavorite] = useState(false)
+  const [openId, setOpen] = useOpenParam()
+  const q = useDebounced(search.trim())
+  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  // Chip counters come from the server under the same search and tag; the rendered grid is paged + virtualized.
+  const { data: counts = {} } = useApi('libraries', 'counts', base)
+  const list = useInfiniteApi('libraries', 'list', { ...base, status })
+  const openRecord = useInPlaceApi('libraries', 'get', openId ?? '', { enabled: !!openId })
+  const openItem = openRecord.data
+  const create = useApiMutation('libraries', 'create')
+
+  const statusChips = presentChips(LIBRARY_STATUSES, counts, (s) => LIBRARY_STATUS_LABEL[s], status)
+  // By the debounced query the list was fetched with (see the empty state below).
+  const filtered = !!(q || tagId || status || favorite)
+  const resetFilters = (): void => {
+    setSearch('')
+    setTagId(undefined)
+    setFavorite(false)
+    setStatus(undefined)
+  }
+
+  const createNew = async (): Promise<void> => {
+    if (create.isPending) return
+    try {
+      const created = await create.mutateAsync({ name: 'new-package', status: status ?? 'want' })
+      setOpen(created.id)
+    } catch {
+      // useApiMutation has already shown the error toast; there is nothing to open.
+    }
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title="Бібліотеки"
+        subtitle="Що використовую, що хочу спробувати й як це встановити."
+        actions={
+          <>
+            <ImportButton kind="library" onImported={(id) => id && setOpen(id)} />
+            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
+              <Plus /> Бібліотека
+            </Button>
+          </>
+        }
+      >
+        <FilterBar
+          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          chips={
+            statusChips.length > 0 && (
+              <FilterChips
+                allLabel="Усі"
+                value={status}
+                onChange={setStatus}
+                options={statusChips}
+              />
+            )
+          }
+          trailing={
+            <>
+              <FavoriteFilter type="library" value={favorite} onChange={setFavorite} />
+              <TagFilter value={tagId} onChange={setTagId} />
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Назва або призначення"
+              />
+            </>
+          }
+        />
+      </PageHeader>
+      <PageBody className="flex min-h-0 flex-col">
+        <MasterDetail
+          list={
+            <VirtualGrid
+              className="-mx-1 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(l) => l.id}
+              minColumnWidth={300}
+              stackBesideDetail
+              rowHeight={openId ? 52 : 200}
+              gap={8}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              renderItem={(l) => (
+                <LibraryCard
+                  lib={l}
+                  active={l.id === openId}
+                  compact={!!openId}
+                  onOpen={() => setOpen(l.id)}
+                  menu={bindMenu(libraryMenu, l, { onOpen: () => setOpen(l.id) })}
+                />
+              )}
+              empty={
+                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={Package}
+                    hint={noResultsHint(q, !!(tagId || status || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="cube"
+                    title="Бібліотек поки немає"
+                    hint="Збережіть пакет, який сподобався, з командою встановлення й посиланнями."
+                    cta={{
+                      label: 'Створити бібліотеку',
+                      icon: Plus,
+                      onClick: () => void createNew()
+                    }}
+                  />
+                ))
+              }
+            />
+          }
+          listSize="36%"
+          detail={
+            openRecord.failed ? (
+              <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
+            ) : openId && openItem ? (
+              <LibraryDetail key={openItem.id} lib={openItem} onClose={() => setOpen(null)} />
+            ) : null
+          }
+        />
+      </PageBody>
+    </Page>
+  )
+}

@@ -1,0 +1,152 @@
+import { useState, type ReactElement } from 'react'
+import { Plus, Sparkles } from 'lucide-react'
+import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { RecordLoadError } from '@/components/common/record-load-error'
+import { useDebounced } from '@/hooks/use-debounced'
+import { VirtualList } from '@/components/common/virtual-list'
+import {
+  EmptyState,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
+import { TagFilter } from '@/components/common/tags'
+import { FavoriteFilter } from '@/components/common/favorite-filter'
+import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
+import { MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { bindMenu } from '@/features/record-menu/model'
+import { claudeMenu } from '../model/menu'
+import { KIND_LABEL, NEW_TITLE } from '../model/constants'
+import { ClaudeDetail } from '../components/claude-detail'
+import { ClaudeRow } from '../components/claude-row'
+import { NewRecordButton } from '../components/new-record-button'
+
+export function ClaudePage(): ReactElement {
+  const [kind, setKind] = useState<ClaudeKind | undefined>()
+  const [search, setSearch] = useState('')
+  const [tagId, setTagId] = useState<string | undefined>()
+  const [favorite, setFavorite] = useState(false)
+  const [openId, setOpen] = useOpenParam()
+  const q = useDebounced(search.trim())
+  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
+  const { data: counts = {} } = useApi('claude', 'counts', base)
+  const list = useInfiniteApi('claude', 'list', { ...base, kind })
+  const create = useApiMutation('claude', 'create')
+  const markCopied = useApiMutation('claude', 'markCopied', { silent: true })
+
+  const openRecord = useInPlaceApi('claude', 'get', openId ?? '', { enabled: !!openId })
+  const openItem = openRecord.data
+  const kindChips = presentChips(CLAUDE_KINDS, counts, (k) => KIND_LABEL[k], kind)
+  // By the debounced query the list was fetched with (see the empty state below).
+  const filtered = !!(q || tagId || kind || favorite)
+  const resetFilters = (): void => {
+    setSearch('')
+    setTagId(undefined)
+    setFavorite(false)
+    setKind(undefined)
+  }
+
+  const createKind = async (k: ClaudeKind): Promise<void> => {
+    if (create.isPending) return
+    try {
+      const created = await create.mutateAsync({ kind: k, title: NEW_TITLE[k] })
+      setOpen(created.id)
+    } catch {
+      // useApiMutation has already shown the error toast; there is nothing to open.
+    }
+  }
+  const createNew = (): Promise<void> => createKind(kind ?? 'note')
+
+  return (
+    <Page>
+      <PageHeader
+        title="ШІ-база"
+        subtitle="Нотатки, гілки, скіли, плагіни, гайди та промти, що спрацювали."
+        actions={
+          <NewRecordButton
+            kind={kind}
+            pending={create.isPending}
+            onCreate={() => void createNew()}
+            onCreateKind={(k) => void createKind(k)}
+          />
+        }
+      >
+        <FilterBar
+          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          chips={
+            kindChips.length > 0 && (
+              <FilterChips allLabel="Усе" value={kind} onChange={setKind} options={kindChips} />
+            )
+          }
+          trailing={
+            <>
+              <FavoriteFilter type="claude" value={favorite} onChange={setFavorite} />
+              <TagFilter value={tagId} onChange={setTagId} />
+              <SearchInput value={search} onChange={setSearch} placeholder="Шукати в ШІ-базі" />
+            </>
+          }
+        />
+      </PageHeader>
+      <PageBody className="flex min-h-0 flex-col">
+        <MasterDetail
+          list={
+            <VirtualList
+              className="-mx-1 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(i) => i.id}
+              estimateSize={76}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                // keepPreviousData: right after «Скинути фільтри» the old empty page is still a placeholder —
+                // waiting for the real one keeps the empty-base state from flashing.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={Sparkles}
+                    hint={noResultsHint(q, !!(tagId || kind || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="star"
+                    title="У ШІ-базі поки порожньо"
+                    hint="Зберігайте промти, що спрацювали, і нотатки про роботу з ШІ."
+                    cta={{ label: 'Створити запис', icon: Plus, onClick: () => void createNew() }}
+                  />
+                ))
+              }
+              renderItem={(i) => (
+                <ClaudeRow
+                  item={i}
+                  active={i.id === openId}
+                  showKind={!kind}
+                  onOpen={() => setOpen(i.id)}
+                  onCopied={() => markCopied.mutate(i.id)}
+                  menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+                />
+              )}
+            />
+          }
+          detail={
+            openRecord.failed ? (
+              <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
+            ) : openId && openItem ? (
+              <ClaudeDetail key={openItem.id} item={openItem} onClose={() => setOpen(null)} />
+            ) : null
+          }
+        />
+      </PageBody>
+    </Page>
+  )
+}

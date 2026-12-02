@@ -10,7 +10,7 @@ import {
   useTagsSubmenu,
   useTrashItem
 } from '@/features/record-menu/actions'
-import { STATUS_LABEL } from './labels'
+import { STATUS_LABEL } from './model/labels'
 
 /** A bookmark's right click and «⋯»: the site, its address, the reading status. */
 export const bookmarkMenu = defineRecordMenu<Bookmark, { onOpen: () => void }>({
