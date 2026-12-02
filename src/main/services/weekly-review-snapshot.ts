@@ -1,0 +1,169 @@
+import { and, gte, isNull, lte } from 'drizzle-orm'
+import { CARD_ON_LIVE_BOARD } from '../modules/boards'
+import type { EntitySummary } from '@shared/domain/common'
+import {
+  type WeekMetric,
+  type WeekSection,
+  type WeekSnapshot,
+  type WeeklyReview
+} from '@shared/domain/review'
+import { calendarItemRoute } from '@shared/domain/calendar'
+import { cards, weeklyReviews } from '../db/schema'
+import { addDays, dayKey, startOfWeek } from '../core/util'
+import { WeeklyReviewNumbers } from './weekly-review-numbers'
+
+/** The snapshot of a week and the review as the renderer gets it. */
+export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
+  async snapshot(weekStart: number): Promise<WeekSnapshot> {
+    const from = startOfWeek(weekStart)
+    const to = addDays(from, 7) - 1
+    const [cur, prev] = await Promise.all([
+      this.numbers(from, to),
+      this.numbers(addDays(from, -7), from - 1)
+    ])
+    const metric = (
+      key: string,
+      label: string,
+      unit: WeekMetric['unit'] = 'count',
+      better: WeekMetric['better'] = 'up'
+    ): WeekMetric => ({
+      key,
+      label,
+      value: cur[key],
+      previous: prev[key],
+      unit,
+      better
+    })
+    const sections: WeekSection[] = [
+      {
+        id: 'work',
+        title: 'Робота',
+        metrics: [
+          metric('cardsDone', 'Завдань закрито'),
+          metric('checksDone', 'Пунктів чек-листів'),
+          metric('minutes', 'Відпрацьовано', 'minutes'),
+          metric('ideas', 'Нових ідей'),
+          metric('notes', 'Нотаток')
+        ]
+      },
+      {
+        id: 'freelance',
+        title: 'Фриланс',
+        metrics: [
+          metric('proposals', 'Відгуків'),
+          metric('proposalReplies', 'Відповідей'),
+          metric('contracts', 'Контрактів'),
+          metric('credits', 'Конектів витрачено', 'count', 'down')
+        ]
+      },
+      {
+        id: 'jobs',
+        title: 'Пошук роботи',
+        metrics: [
+          metric('applications', 'Відгуків на вакансії'),
+          metric('appReplies', 'Відповідей'),
+          metric('interviews', 'Співбесід'),
+          metric('offers', 'Оферів')
+        ]
+      },
+      {
+        id: 'learning',
+        title: 'Навчання',
+        metrics: [
+          metric('words', 'Повторень слів'),
+          metric('questions', 'Питань відпрацьовано'),
+          metric('bookmarksDone', 'Матеріалів опрацьовано')
+        ]
+      },
+      { id: 'code', title: 'Код', metrics: [metric('commits', 'Комітів у локальних проєктах')] }
+    ]
+
+    const summaries = <T extends EntitySummary>(refs: T[]): T[] => refs.slice(0, 12)
+    const doneCards = this.db
+      .select({ id: cards.id, title: cards.title })
+      .from(cards)
+      .where(
+        and(
+          isNull(cards.deletedAt),
+          CARD_ON_LIVE_BOARD,
+          gte(cards.completedAt, from),
+          lte(cards.completedAt, to)
+        )
+      )
+      .all()
+      .map((c): EntitySummary => ({ type: 'card', id: c.id, title: c.title }))
+    const staleProposals = (await this.mods.freelance.proposalsApi().stale({ days: 3 })).map(
+      (p): EntitySummary => ({
+        type: 'proposal',
+        id: p.id,
+        title: p.jobTitle,
+        subtitle: p.clientName || undefined
+      })
+    )
+    const followUps = (await this.mods.jobs.api().followUps()).map((a): EntitySummary => ({
+      type: 'application',
+      id: a.id,
+      title: a.title,
+      subtitle: a.company || undefined
+    }))
+    const overdue = this.mods.boards
+      .due({ from: 0, to: Date.now() - 1 })
+      .filter((c) => !c.columnIsDone)
+      .map((c): EntitySummary => ({
+        type: 'card',
+        id: c.id,
+        title: c.title,
+        subtitle: c.boardTitle
+      }))
+    // Regular payments due within the reviewed week (it may span two months), not the current month.
+    const dueUntil = Math.min(to, Date.now())
+    const months = [...new Set([dayKey(from).slice(0, 7), dayKey(to).slice(0, 7)])]
+    const unpaid = months
+      .flatMap((m) => this.mods.finance.subscriptionMonth(m))
+      .filter((s) => !s.expenseId && s.dueAt >= from && s.dueAt <= dueUntil)
+      // A regular payment is no entity of its own: the row opens the month on «Витрати», where it is marked paid.
+      .map((s) => ({
+        type: 'event' as const,
+        id: s.id,
+        title: `${s.title} · ${s.amount} ${s.currency}`,
+        subtitle: 'Платіж не позначено',
+        route: `/finance/expenses?month=${dayKey(s.dueAt).slice(0, 7)}`
+      }))
+    const upcoming = this.mods.calendar
+      .feed(to + 1, addDays(from, 14) - 1)
+      .slice(0, 12)
+      .map((i) => ({
+        title: i.title,
+        at: i.startAt,
+        route: calendarItemRoute(i),
+        allDay: i.allDay
+      }))
+    return {
+      weekStart: dayKey(from),
+      from,
+      to,
+      sections,
+      money: this.money(from, to),
+      pending: [
+        { title: 'Відгуки без відповіді', items: summaries(staleProposals) },
+        { title: 'Вакансії: нагадати про себе', items: summaries(followUps) },
+        { title: 'Прострочені завдання', items: summaries(overdue) },
+        { title: 'Неоплачені регулярні платежі', items: summaries(unpaid) }
+      ].filter((g) => g.items.length),
+      done: summaries(doneCards),
+      upcoming
+    }
+  }
+
+  protected toReview(r: typeof weeklyReviews.$inferSelect, snapshot: WeekSnapshot): WeeklyReview {
+    return {
+      id: r.id,
+      weekStart: r.weekStart,
+      snapshot,
+      summary: r.summary,
+      plan: r.plan,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt
+    }
+  }
+}
