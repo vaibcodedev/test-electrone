@@ -16,11 +16,6 @@
   },
   "src/renderer/src/domains/crm/components/credentials/credential-payment.tsx": {
     "vault/no-cross-domain": {
-      "count": 2
-    }
-  },
-  "src/renderer/src/domains/crm/components/platform/client-platform-fields.tsx": {
-    "vault/no-cross-domain": {
       "count": 1
     }
   },
@@ -32,31 +27,6 @@
   "src/renderer/src/domains/dashboard/model/home-lists.ts": {
     "vault/no-cross-domain": {
       "count": 2
-    }
-  },
-  "src/renderer/src/domains/finance/components/overview/year-chart.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/finance/plans/hooks/use-forecast.ts": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/freelance/views/platform-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/jobs/components/applications/add-stage-dialog.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/jobs/components/applications/stage-section.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
     }
   },
   "src/renderer/src/domains/settings/views/settings-page.tsx": {
