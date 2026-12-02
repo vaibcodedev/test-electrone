@@ -3,45 +3,9 @@ import { useNavigate } from 'react-router'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
 import { ENTITY_META } from '@shared/entity-types'
-import type { CardRepeat, CardRepeatOutcome, RepeatFreq } from '@shared/domain/boards'
+import type { CardRepeatOutcome } from '@shared/domain/boards'
 import { fmtDay, fmtTitle, plural } from '@/lib/format'
-import { hasTime } from './use-card-param'
-
-export const REPEAT_LABEL: Record<RepeatFreq | 'none', string> = {
-  none: 'Не повторюється',
-  daily: 'Щодня',
-  weekly: 'Щотижня',
-  monthly: 'Щомісяця'
-}
-
-/** ISO weekday (1 = понеділок) → short and full names. */
-export const WEEKDAY_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']
-export const WEEKDAY_FULL = [
-  'понеділок',
-  'вівторок',
-  'середа',
-  'четвер',
-  'п’ятниця',
-  'субота',
-  'неділя'
-]
-
-/** ISO weekday of a timestamp's local day. */
-export const isoWeekday = (ts: number): number => ((new Date(ts).getDay() + 6) % 7) + 1
-
-/** «Щодня», «Щотижня: пн, ср», «Щомісяця, 31-го» — the rule in words (tile tooltip, toast). */
-export function repeatText(rule: CardRepeat): string {
-  switch (rule.freq) {
-    case 'daily':
-      return REPEAT_LABEL.daily
-    case 'weekly':
-      return rule.days.length === 7
-        ? `${REPEAT_LABEL.weekly}: щодня`
-        : `${REPEAT_LABEL.weekly}: ${rule.days.map((d) => WEEKDAY_SHORT[d - 1].toLowerCase()).join(', ')}`
-    case 'monthly':
-      return rule.day ? `${REPEAT_LABEL.monthly}, ${rule.day}-го` : REPEAT_LABEL.monthly
-  }
-}
+import { hasTime } from '../model/due'
 
 const dueText = (ts: number): string =>
   hasTime(ts) ? `${fmtDay(ts)} о ${format(ts, 'HH:mm')}` : fmtDay(ts)

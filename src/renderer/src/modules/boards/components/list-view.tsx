@@ -7,11 +7,11 @@ import { cn } from '@/lib/utils'
 import { clickableProps } from '@/lib/clickable'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { Empty, EmptyDescription } from '@/components/ui/empty'
-import { DueChip } from './card-tile'
-import { PRIORITY_DOT, PRIORITY_LABEL } from './labels'
+import { DueChip } from './due-chip'
+import { PRIORITY_DOT, PRIORITY_LABEL } from '../labels'
 import { FavoriteMark } from '@/components/common/favorite-mark'
 import { RecordMenu } from '@/features/record-menu/record-menu'
-import { cardMenu } from './card-menu'
+import { cardMenu } from '../model/card-menu'
 
 /** Cards as table rows (shadcn Table), grouped by column. */
 export function ListView({

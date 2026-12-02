@@ -1,25 +1,20 @@
-import { type ReactElement, useId, useMemo, useState, type RefObject } from 'react'
+import { type ReactElement, useMemo, type RefObject } from 'react'
 import { Link } from 'react-router'
-import { Plus, SquareKanban, X } from 'lucide-react'
+import { SquareKanban } from 'lucide-react'
 import { toast } from 'sonner'
 import {
-  cardCheckInputSchema,
-  cardInputSchema,
   PRIORITIES,
   type BoardColumn,
   type CardDetails,
   type CardPatch,
-  type ChecklistEntry,
   type Priority
 } from '@shared/domain/boards'
 import { ENTITY_META } from '@shared/entity-types'
-import { limitsOf } from '@/lib/limits'
-import { useApiMutation, useInPlaceApi } from '@/lib/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { useApiMutation } from '@/lib/query'
 import { useAutosave } from '@/hooks/use-autosave'
 import { useStillCurrent } from '@/hooks/use-still-current'
 import { fmtDateTime } from '@/lib/format'
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
+import { SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import {
   Select,
   SelectContent,
@@ -27,138 +22,30 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
-import { InlineTitle, RecordActions, SectionLabel } from '@/components/common/master-detail'
+import { InlineTitle, RecordActions } from '@/components/common/master-detail'
 import { DatePicker } from '@/components/common/date-picker'
 import { MarkdownField } from '@/components/common/markdown'
-import { EmptyState, Field, Kbd } from '@/components/common/page'
-import { ProgressLine } from '@/components/common/progress-line'
-import { RowSkeleton } from '@/components/common/page-skeleton'
-import { IconAction } from '@/components/common/icon-action'
+import { Field, Kbd } from '@/components/common/page'
 import { TagsSection } from '@/components/common/tags'
 import { LinksPanel } from '@/components/common/links-panel'
 import { MentionsPanel } from '@/components/common/mentions-panel'
 import { CurrentRecordContext } from '@/hooks/use-current-record'
 import { RecordMode } from '@/components/common/detail-mode'
-import { guardSheet, useModeRef, usePublishMode } from '@/components/common/sheet-mode'
-import { useReadOnly, type DetailMode } from '@/components/common/detail-mode-context'
+import { usePublishMode } from '@/components/common/sheet-mode'
+import type { DetailMode } from '@/components/common/detail-mode-context'
 import { useRecordMode } from '@/components/common/use-record-mode'
 import { AttachmentsPanel } from '@/components/common/attachments'
-import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { PRIORITY_DOT, PRIORITY_LABEL } from './labels'
-import { DueChip } from './card-tile'
+import { PRIORITY_DOT, PRIORITY_LABEL } from '../../labels'
+import { CARD_LIMITS } from '../../model/constants'
+import { useRepeatToast } from '../../hooks/use-repeat-toast'
+import { DueChip } from '../due-chip'
+import { Checklist } from './checklist'
 import { RepeatField } from './repeat-field'
-import { useRepeatToast } from './repeat'
 
-const LIMITS = limitsOf(cardInputSchema)
-const ENTRY_MAX = limitsOf(cardCheckInputSchema).text
-
-function ChecklistRow({ entry }: { entry: ChecklistEntry }): ReactElement {
-  const update = useApiMutation('cards', 'updateCheck')
-  const remove = useApiMutation('cards', 'removeCheck')
-  const [text, setText] = useAutosave(
-    entry.text,
-    (t) => t.trim() && update.mutate({ id: entry.id, text: t.trim() })
-  )
-  const readOnly = useReadOnly()
-  const cbId = useId()
-  return (
-    <li className="group flex items-center gap-2.5 rounded-xl px-2 py-1 hover:bg-surface">
-      <Checkbox
-        id={cbId}
-        checked={entry.done}
-        onCheckedChange={(done) => update.mutate({ id: entry.id, done: !!done })}
-        aria-label={entry.text}
-      />
-      {/* A tick works in any mode: while reading, the text is the checkbox's label and toggles it too. */}
-      {/* px-2.5 in both modes: the text keeps its place on E, and the field's text doesn't touch its border. */}
-      {readOnly ? (
-        <Label
-          htmlFor={cbId}
-          className={cn(
-            'min-w-0 flex-1 cursor-pointer px-2.5 py-1.5 text-body leading-snug font-normal text-foreground wrap-anywhere',
-            entry.done && 'text-muted-foreground'
-          )}
-        >
-          {entry.text}
-        </Label>
-      ) : (
-        <Input
-          value={text}
-          maxLength={ENTRY_MAX}
-          onChange={(e) => setText(e.target.value)}
-          aria-label="Текст пункту"
-          className={cn('h-8 min-w-0 flex-1 px-2.5', entry.done && 'text-muted-foreground')}
-        />
-      )}
-      {/* Hidden until hover, but shown as soon as the keyboard reaches the row (WCAG 2.4.7). */}
-      <IconAction
-        label="Видалити пункт"
-        data-edit-only
-        onClick={() => remove.mutate(entry.id)}
-        className="text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:text-destructive"
-      >
-        <X />
-      </IconAction>
-    </li>
-  )
-}
-
-function Checklist({ card }: { card: CardDetails }): ReactElement | null {
-  const [text, setText] = useState('')
-  const add = useApiMutation('cards', 'addCheck')
-  const readOnly = useReadOnly()
-  const done = card.checklist.filter((c) => c.done).length
-  const n = card.checklist.length
-  // While reading, a card without a checklist shows no empty «Чек-лист» heading.
-  if (readOnly && card.checklist.length === 0) return null
-  return (
-    <section className="flex flex-col gap-2">
-      <SectionLabel>Чек-лист</SectionLabel>
-      {n > 0 && <ProgressLine value={done} total={n} states={card.checklist.map((c) => c.done)} />}
-      <ul className="-mx-2 flex flex-col">
-        {card.checklist.map((e) => (
-          <ChecklistRow key={e.id} entry={e} />
-        ))}
-        {/* The next item, laid out like the items: «+» where the checkboxes are and a field as wide as theirs. A
-            separate form with its own indent and a big «+» button looked detached. */}
-        <li data-edit-only className="flex items-center gap-2.5 rounded-xl px-2 py-1">
-          <Plus aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          <form
-            className="flex min-w-0 flex-1 items-center gap-2.5"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!text.trim() || add.isPending) return
-              // Cleared only after the server accepted it: a rejected item stays in the field.
-              add.mutate({ cardId: card.id, text: text.trim() }, { onSuccess: () => setText('') })
-            }}
-          >
-            <Input
-              value={text}
-              maxLength={ENTRY_MAX}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Додати пункт"
-              aria-label="Новий пункт"
-              className="h-8 min-w-0 flex-1 px-2.5"
-            />
-            {/* Appears once there is something to add; Enter does the same. */}
-            {text.trim() && (
-              <Button type="submit" variant="soft" size="xs" disabled={add.isPending}>
-                Додати
-              </Button>
-            )}
-          </form>
-        </li>
-      </ul>
-    </section>
-  )
-}
-
-function CardEditor({
+/** The card itself in the sheet: header actions, fields, description, checklist, tags, links and files. */
+export function CardEditor({
   card,
   columns,
   boardLink,
@@ -218,7 +105,7 @@ function CardEditor({
             value={title}
             onChange={setTitle}
             placeholder="Назва картки"
-            maxLength={LIMITS.title}
+            maxLength={CARD_LIMITS.title}
             className="text-headline"
           />
           {boardLink && (
@@ -306,7 +193,7 @@ function CardEditor({
                 value={description}
                 onChange={setDescription}
                 placeholder="Опис, посилання, деталі…"
-                maxLength={LIMITS.description}
+                maxLength={CARD_LIMITS.description}
                 minHeight="160px"
               />
             </CurrentRecordContext.Provider>
@@ -334,77 +221,5 @@ function CardEditor({
         </div>
       </RecordMode>
     </div>
-  )
-}
-
-/**
- * Right-side card editor, opened by ?card=<id>. A board passes its columns; anywhere else (the calendar) the
- * sheet loads them itself and offers «Відкрити дошку».
- */
-export function CardSheet({
-  cardId,
-  columns,
-  onClose
-}: {
-  cardId: string | null
-  columns?: BoardColumn[]
-  onClose: () => void
-}): ReactElement {
-  const record = useInPlaceApi('cards', 'get', cardId ?? '', { enabled: !!cardId })
-  const { data: card } = record
-  const board = useInPlaceApi('boards', 'details', card?.boardId ?? '', {
-    enabled: !columns && !!card
-  })
-  const shownColumns = columns ?? board.data?.columns
-  const failed = record.failed || (!columns && board.failed)
-  const isLoading = record.isLoading || (!columns && board.isLoading)
-  const retry = record.failed ? record.retry : board.retry
-  const modeRef = useModeRef()
-  const guard = guardSheet(modeRef, onClose)
-  return (
-    <Sheet open={!!cardId} onOpenChange={guard.onOpenChange}>
-      <SheetContent
-        onEscapeKeyDown={guard.onEscapeKeyDown}
-        side="right"
-        showCloseButton={false}
-        className="w-full gap-0 p-0 sm:max-w-140"
-      >
-        {card && card.id === cardId && shownColumns ? (
-          <CardEditor
-            key={card.id}
-            card={card}
-            columns={shownColumns}
-            boardLink={!columns}
-            onClose={onClose}
-            modeRef={modeRef}
-          />
-        ) : (
-          <>
-            <SheetTitle className="sr-only">Картка</SheetTitle>
-            <SheetDescription className="sr-only">
-              {failed ? 'Помилка' : isLoading ? 'Завантаження' : 'Картку не знайдено'}
-            </SheetDescription>
-            {failed ? (
-              <RecordLoadError onRetry={retry} onClose={onClose} />
-            ) : isLoading ? (
-              <div className="flex flex-col gap-3 p-6">
-                <Skeleton className="h-8 w-2/3" />
-                <RowSkeleton />
-                <RowSkeleton />
-              </div>
-            ) : (
-              cardId && (
-                <EmptyState
-                  icon={SquareKanban}
-                  title="Картку не знайдено"
-                  hint="Можливо, вона в кошику."
-                  cta={{ label: 'Закрити', onClick: onClose }}
-                />
-              )
-            )}
-          </>
-        )}
-      </SheetContent>
-    </Sheet>
   )
 }

@@ -13,16 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Field } from '@/components/common/page'
 import { useReadOnly } from '@/components/common/detail-mode-context'
 import { cn } from '@/lib/utils'
-import { isoWeekday, REPEAT_LABEL, WEEKDAY_FULL, WEEKDAY_SHORT } from './repeat'
-
-const FREQS: (RepeatFreq | 'none')[] = ['none', 'daily', 'weekly', 'monthly']
-
-/** The rule a new choice in «Повторення» starts with: weekly on the deadline's (or today's) weekday. */
-function ruleFor(freq: RepeatFreq, dueAt: number | null): CardRepeat {
-  if (freq === 'weekly') return { freq, days: [isoWeekday(dueAt ?? Date.now())] }
-  // The day of the month is the deadline's: main fills it in (and keeps «31-го» through лютий).
-  return { freq }
-}
+import { FREQS, REPEAT_LABEL, ruleFor, WEEKDAY_FULL, WEEKDAY_SHORT } from '../../model/repeat'
 
 /**
  * «Повторення» of a card: none / daily / weekly on chosen days (at least one) / monthly. Read-only in view mode like

@@ -1,0 +1,52 @@
+import { type ReactElement, useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useInfiniteApi } from '@/lib/query'
+import { EmptyState, Page, PageHeader } from '@/components/common/page'
+import { VirtualGrid } from '@/components/common/virtual-list'
+import { Button } from '@/components/ui/button'
+import { bindMenu } from '@/features/record-menu/model'
+import { boardMenu } from '../model/board-menu'
+import { BoardTile } from '../components/board-tile'
+import { CreateBoardDialog } from '../components/create-board-dialog'
+
+export function BoardsPage(): ReactElement {
+  const page = useInfiniteApi('boards', 'list')
+  const [creating, setCreating] = useState(false)
+  return (
+    <Page>
+      <PageHeader
+        title="Дошки"
+        subtitle="Окрема канбан-дошка на кожен проєкт."
+        actions={
+          <Button variant="lime" onClick={() => setCreating(true)}>
+            <Plus /> Нова дошка
+          </Button>
+        }
+      />
+      <div className="flex min-h-0 flex-1 flex-col px-8 pb-6">
+        <VirtualGrid
+          items={page.items}
+          loading={page.isLoading}
+          getKey={(b) => b.id}
+          minColumnWidth={260}
+          rowHeight={200}
+          hasMore={page.hasMore}
+          loadingMore={page.loadingMore}
+          onLoadMore={page.loadMore}
+          renderItem={(b) => <BoardTile board={b} menu={bindMenu(boardMenu, b)} />}
+          empty={
+            !page.isLoading && (
+              <EmptyState
+                illustration="copy"
+                title="Дошок поки немає"
+                hint="Створіть дошку вручну або перетворіть ідею на дошку однією кнопкою."
+                cta={{ label: 'Нова дошка', icon: Plus, onClick: () => setCreating(true) }}
+              />
+            )
+          }
+        />
+      </div>
+      <CreateBoardDialog open={creating} onOpenChange={setCreating} />
+    </Page>
+  )
+}

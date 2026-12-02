@@ -177,22 +177,22 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/boards/calendar-view.tsx": {
+  "src/renderer/src/modules/boards/components/calendar-view.tsx": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/boards/card-sheet.tsx": {
+  "src/renderer/src/modules/boards/components/card-sheet/card-sheet.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/boards/card-tile.tsx": {
+  "src/renderer/src/modules/boards/components/card-tile.tsx": {
     "vault/one-component-per-file": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/boards/kanban-view.tsx": {
+  "src/renderer/src/modules/boards/components/kanban/kanban-view.tsx": {
     "max-lines": {
       "count": 1
     }

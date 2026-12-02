@@ -1,72 +1,15 @@
 import { forwardRef, type HTMLAttributes } from 'react'
-import { format } from 'date-fns'
-import { CalendarClock, CircleAlert, ListChecks, Repeat } from 'lucide-react'
-import type { Card, CardRepeat } from '@shared/domain/boards'
-import { fmtDay, mdPreview } from '@/lib/format'
+import { ListChecks } from 'lucide-react'
+import type { Card } from '@shared/domain/boards'
+import { mdPreview } from '@/lib/format'
 import { TagList } from '@/components/common/tags'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Card as UiCard } from '@/components/ui/card'
-import { PRIORITY_DOT, PRIORITY_LABEL } from './labels'
-import { hasTime, isOverdue } from './use-card-param'
 import { FavoriteMark } from '@/components/common/favorite-mark'
-import { repeatText, WEEKDAY_SHORT } from './repeat'
-
-/** The repeat of a card in a few letters: «щодня», «пн, ср», «31-го». */
-function repeatShort(rule: CardRepeat): string {
-  if (rule.freq === 'daily') return 'щодня'
-  if (rule.freq === 'monthly') return rule.day ? `${rule.day}-го` : 'щомісяця'
-  return rule.days.length === 7
-    ? 'щодня'
-    : rule.days.map((d) => WEEKDAY_SHORT[d - 1].toLowerCase()).join(', ')
-}
-
-/** A repeating card's mark: the next card comes when this one reaches «Готово». */
-export function RepeatChip({
-  rule,
-  className
-}: {
-  rule: CardRepeat
-  className?: string
-}): React.ReactElement {
-  return (
-    <Badge
-      variant="outline"
-      title={`Повторюється: ${repeatText(rule).toLowerCase()}`}
-      className={cn('h-5 px-2 text-meta text-muted-foreground', className)}
-    >
-      <Repeat aria-hidden />
-      <span className="sr-only">Повторюється: </span>
-      {repeatShort(rule)}
-    </Badge>
-  )
-}
-
-export function DueChip({
-  dueAt,
-  done,
-  className
-}: {
-  dueAt: number
-  done: boolean
-  className?: string
-}): React.ReactElement {
-  const late = isOverdue(dueAt, done)
-  const when = hasTime(dueAt) ? `${fmtDay(dueAt)} о ${format(dueAt, 'HH:mm')}` : fmtDay(dueAt)
-  // Overdue is said in words and by the icon too, not by the red colour alone (WCAG 1.4.1). The words go
-  // in as sr-only text: aria-label on a plain span is not announced.
-  return (
-    <Badge
-      variant={late ? 'destructive' : done ? 'success' : 'outline'}
-      title={late ? `Прострочено: ${when}` : undefined}
-      className={cn('h-5 px-2 text-meta', !late && !done && 'text-muted-foreground', className)}
-    >
-      {late ? <CircleAlert aria-hidden /> : <CalendarClock aria-hidden />}
-      {late && <span className="sr-only">Прострочено: </span>}
-      {when}
-    </Badge>
-  )
-}
+import { PRIORITY_DOT, PRIORITY_LABEL } from '../labels'
+import { DueChip } from './due-chip'
+import { RepeatChip } from './repeat-chip'
 
 /** Compact kanban card. Presentational: drag props are passed in by the sortable wrapper. */
 export const CardTile = forwardRef<
