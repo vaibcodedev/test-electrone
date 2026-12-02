@@ -5,8 +5,7 @@ import { api } from '@/lib/api'
 import { invalidateAll } from '@/lib/query'
 import { useReadOnly } from '@/components/common/detail-mode-context'
 import { InlineText } from '@/components/common/inline-text'
-import { ITEM_LIMITS, NO_SECTION } from './use-checklist-order'
-
+import { ITEM_LIMITS, NO_SECTION } from '../model/checklist'
 /**
  * Section heading, renamable in place while editing (plain text while reading), in the record title's style: no
  * border, a tint and a pencil under the pointer. Renaming «Без розділу» moves those items into a real section;

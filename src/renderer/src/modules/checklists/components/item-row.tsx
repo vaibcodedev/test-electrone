@@ -11,10 +11,10 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
-import { ITEM_LIMITS } from './use-checklist-order'
+import { ITEM_LIMITS } from '../model/checklist'
 import { SORTABLE_TRANSITION } from '@/lib/motion'
 import { RecordMenu } from '@/features/record-menu/record-menu'
-import { checklistItemMenu } from './menu'
+import { checklistItemMenu } from '../model/menu'
 
 /** The drag handle: hidden until the row is hovered, but visible as soon as the keyboard reaches it (WCAG 2.4.7). */
 const ROW_ACTION =

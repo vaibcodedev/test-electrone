@@ -1,11 +1,9 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Plus, Rocket } from 'lucide-react'
-import type { Checklist } from '@shared/domain/checklists'
+import { Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi } from '@/lib/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualGrid } from '@/components/common/virtual-list'
-import { fmtRelative, mdPreview, plural } from '@/lib/format'
 import {
   EmptyState,
   FilterBar,
@@ -15,142 +13,20 @@ import {
   SearchInput,
   Segmented
 } from '@/components/common/page'
-import { ProgressLine } from '@/components/common/progress-line'
-import { TagFilter, TagList } from '@/components/common/tags'
+import { TagFilter } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { FavoriteMark } from '@/components/common/favorite-mark'
 import { ImportButton } from '@/components/common/import-dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardTitle } from '@/components/ui/card'
-import { clickableProps } from '@/lib/clickable'
-import { noResultsHint } from '../claude/chips'
-import { LaunchDialog } from './launch-dialog'
-import { bindMenu } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
-import { checklistMenu } from './menu'
-
-type Tab = 'template' | 'run'
-
-function TabLabel({ label, count }: { label: string; count?: number }): ReactElement {
-  return (
-    <>
-      {label}
-      {count !== undefined && <span className="text-muted-foreground tabular-nums">{count}</span>}
-    </>
-  )
-}
-
-function TemplateCard({ item, onLaunch }: { item: Checklist; onLaunch: () => void }): ReactElement {
-  const navigate = useNavigate()
-  const open = (): void => {
-    void navigate(`/checklists/${item.id}`)
-  }
-  return (
-    <RecordMenuTile
-      menu={bindMenu(checklistMenu, item, { onLaunch })}
-      buttonClassName="absolute top-4 right-4"
-    >
-      <Card
-        {...clickableProps(open)}
-        // The title is always first and the button pinned to the bottom: titles line up across a row whether a
-        // card has a description or not.
-        className="group tile h-full min-h-47.5 gap-0 p-5"
-      >
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-start gap-1.5 pr-7">
-            <CardTitle
-              title={item.title}
-              className="font-display line-clamp-2 min-w-0 text-stat-sm leading-tight font-normal"
-            >
-              {item.title}
-            </CardTitle>
-            <FavoriteMark entity={{ type: 'checklist', id: item.id }} className="mt-1.5" />
-          </div>
-          {/* Three lines: two left the cards half empty; the card grows with them and «Запустити» stays at the bottom. */}
-          {item.description && (
-            <p className="mt-1 line-clamp-3 text-caption text-muted-foreground">
-              {mdPreview(item.description)}
-            </p>
-          )}
-          <TagList tags={item.tags} className="mt-2" />
-        </div>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          {/* An empty template would launch a «0 з 0» run: lead straight to the add field instead. */}
-          <Button
-            variant="subtle"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation()
-              if (item.total === 0) void navigate(`/checklists/${item.id}?add=1`)
-              else onLaunch()
-            }}
-          >
-            {item.total === 0 ? (
-              <>
-                <Plus /> Додати пункти
-              </>
-            ) : (
-              <>
-                <Rocket /> Запустити
-              </>
-            )}
-          </Button>
-          {item.total > 0 && (
-            <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
-              {item.total} {plural(item.total, ['пункт', 'пункти', 'пунктів'])}
-            </span>
-          )}
-        </div>
-      </Card>
-    </RecordMenuTile>
-  )
-}
-
-function RunCard({ item }: { item: Checklist }): ReactElement {
-  const navigate = useNavigate()
-  const open = (): void => {
-    void navigate(`/checklists/${item.id}`)
-  }
-  const complete = item.total > 0 && item.done === item.total
-  return (
-    <RecordMenuTile
-      menu={bindMenu(checklistMenu, item, {})}
-      buttonClassName="absolute top-4 right-4"
-    >
-      <Card {...clickableProps(open)} className="tile h-full min-h-37.5 gap-0 p-5">
-        <div className="flex min-w-0 items-start gap-1.5 pr-7">
-          <CardTitle
-            title={item.title}
-            className="font-display line-clamp-2 min-w-0 text-stat-sm leading-tight font-normal"
-          >
-            {item.title}
-          </CardTitle>
-          <FavoriteMark entity={{ type: 'checklist', id: item.id }} className="mt-1.5" />
-        </div>
-        <div className="mt-auto flex flex-col gap-2 pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <Badge variant={complete ? 'success' : 'info'}>
-              {complete ? 'Готово' : 'У процесі'}
-            </Badge>
-            <span className="min-w-0 truncate text-meta text-muted-foreground">
-              {fmtRelative(item.updatedAt)}
-            </span>
-          </div>
-          {item.total > 0 ? (
-            <ProgressLine value={item.done} total={item.total} />
-          ) : (
-            <span className="text-caption text-muted-foreground">Поки без пунктів</span>
-          )}
-        </div>
-      </Card>
-    </RecordMenuTile>
-  )
-}
+import { noResultsHint } from '@/components/common/filter-helpers'
+import { LaunchDialog } from '../components/launch-dialog'
+import type { ChecklistTab } from '../model/types'
+import { TabLabel } from '../components/list/tab-label'
+import { TemplateCard } from '../components/list/template-card'
+import { RunCard } from '../components/list/run-card'
 
 export function ChecklistsPage(): ReactElement {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'runs' ? 'run' : 'template'
+  const tab: ChecklistTab = params.get('tab') === 'runs' ? 'run' : 'template'
   const [search, setSearch] = useState('')
   const [tagId, setTagId] = useState<string | undefined>()
   const [favorite, setFavorite] = useState(false)
@@ -192,7 +68,7 @@ export function ChecklistsPage(): ReactElement {
       >
         <FilterBar
           chips={
-            <Segmented<Tab>
+            <Segmented<ChecklistTab>
               options={[
                 { value: 'template', label: <TabLabel label="Шаблони" count={counts?.template} /> },
                 { value: 'run', label: <TabLabel label="Прогони" count={counts?.run} /> }

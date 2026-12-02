@@ -6,8 +6,7 @@ import { useApiMutation } from '@/lib/query'
 import { copyAsJson } from '@/components/common/copy-json'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
-import { checklistJson } from './use-checklist-order'
-
+import { checklistJson } from './checklist'
 /** A checklist's right click and «⋯» (template and run cards). `onLaunch` — a template's «Запустити прогін». */
 export const checklistMenu = defineRecordMenu<Checklist, { onLaunch?: () => void }>({
   title: (c) => c.title,
