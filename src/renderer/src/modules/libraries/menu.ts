@@ -8,7 +8,7 @@ import {
 import { isLikelyUrl } from '@/lib/limits'
 import { useApiMutation } from '@/lib/query'
 import { openUrl } from '@/lib/open-url'
-import { copyText } from '@/components/common/copy-button'
+import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu, type MenuItemSpec } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

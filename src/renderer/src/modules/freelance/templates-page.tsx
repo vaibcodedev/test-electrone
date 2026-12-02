@@ -38,15 +38,10 @@ import {
   SearchInput,
   Segmented
 } from '@/components/common/page'
-import { copyText } from '@/components/common/copy-button'
+import { copyText } from '@/components/common/copy-text'
 import { useReadOnly } from '@/components/common/detail-mode-context'
-import {
-  DetailPane,
-  EntityAside,
-  ListItem,
-  MasterDetail,
-  useOpenParam
-} from '@/components/common/master-detail'
+import { DetailPane, EntityAside, ListItem, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { AutoTitle, Block, EditorStack, EnumSelect, TextareaBlock } from '../claude/editor-kit'
 import { templateVariables, variableLabel } from './g2-labels'
 import { TemplateFillDialog } from './template-fill-dialog'

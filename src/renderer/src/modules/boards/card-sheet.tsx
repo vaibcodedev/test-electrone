@@ -42,15 +42,10 @@ import { TagsSection } from '@/components/common/tags'
 import { LinksPanel } from '@/components/common/links-panel'
 import { MentionsPanel } from '@/components/common/mentions-panel'
 import { CurrentRecordContext } from '@/hooks/use-current-record'
-import {
-  guardSheet,
-  RecordMode,
-  useModeRef,
-  usePublishMode,
-  useReadOnly,
-  useRecordMode,
-  type DetailMode
-} from '@/components/common/detail-mode'
+import { RecordMode } from '@/components/common/detail-mode'
+import { guardSheet, useModeRef, usePublishMode } from '@/components/common/sheet-mode'
+import { useReadOnly, type DetailMode } from '@/components/common/detail-mode-context'
+import { useRecordMode } from '@/components/common/use-record-mode'
 import { AttachmentsPanel } from '@/components/common/attachments'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'

@@ -6,8 +6,12 @@ import {
   useInfiniteQuery,
   useMutation,
   useQuery,
+  type InfiniteData,
+  type UseInfiniteQueryResult,
   type UseMutationOptions,
-  type UseQueryOptions
+  type UseMutationResult,
+  type UseQueryOptions,
+  type UseQueryResult
 } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { toast } from 'sonner'
@@ -136,7 +140,7 @@ export function useApi<N extends ApiNamespace, M extends MethodOf<N>>(
   method: M,
   arg?: ArgOf<N, M>,
   options?: Omit<UseQueryOptions<ResultOf<N, M>>, 'queryKey' | 'queryFn'>
-) {
+): UseQueryResult<ResultOf<N, M>> {
   return useQuery<ResultOf<N, M>>({
     queryKey: [ns, method, arg ?? null],
     queryFn: () => call(ns, method, arg),
@@ -154,7 +158,7 @@ export function useInPlaceApi<N extends ApiNamespace, M extends MethodOf<N>>(
   method: M,
   arg?: ArgOf<N, M>,
   options?: Omit<UseQueryOptions<ResultOf<N, M>>, 'queryKey' | 'queryFn' | 'meta'>
-) {
+): UseQueryResult<ResultOf<N, M>> & { failed: boolean; retry: () => void } {
   const query = useApi(ns, method, arg, { ...options, meta: { inPlaceError: true } })
   const failed =
     query.data === undefined && (query.isError || (query.isFetching && query.errorUpdateCount > 0))
@@ -174,7 +178,7 @@ export function useApiMutation<N extends ApiNamespace, M extends MethodOf<N>>(
      */
     openInEdit?: boolean
   }
-) {
+): UseMutationResult<ResultOf<N, M>, Error, ArgOf<N, M>> {
   const { successMessage, silent, onSuccess, onError, openInEdit = true, ...rest } = options ?? {}
   return useMutation<ResultOf<N, M>, Error, ArgOf<N, M>>({
     mutationFn: (arg) => {
@@ -205,6 +209,21 @@ export function useApiMutation<N extends ApiNamespace, M extends MethodOf<N>>(
   })
 }
 
+type ItemOf<N extends ApiNamespace, M extends MethodOf<N>> =
+  ResultOf<N, M> extends (infer I)[] ? I : never
+
+/** What `useInfiniteApi` returns: the query state plus the flattened rows and paging flags. */
+export type InfiniteApiResult<
+  N extends ApiNamespace,
+  M extends MethodOf<N>
+> = UseInfiniteQueryResult<InfiniteData<unknown[]>, Error> & {
+  items: ItemOf<N, M>[]
+  hasMore: boolean
+  loadingMore: boolean
+  showEmpty: boolean
+  loadMore: () => void
+}
+
 /**
  * Infinite (paged) list bound to an API list method that accepts { limit, offset }.
  * Pair with <VirtualList hasMore loadingMore onLoadMore …/>. Filters go in `query`.
@@ -214,7 +233,7 @@ export function useInfiniteApi<N extends ApiNamespace, M extends MethodOf<N>>(
   method: M,
   query: Record<string, unknown> = {},
   pageSize = 100
-) {
+): InfiniteApiResult<N, M> {
   const result = useInfiniteQuery({
     queryKey: [ns, method, 'infinite', query, pageSize],
     initialPageParam: 0,
@@ -228,7 +247,7 @@ export function useInfiniteApi<N extends ApiNamespace, M extends MethodOf<N>>(
     // Safe here (lists, not editors).
     placeholderData: keepPreviousData
   })
-  type Item = ResultOf<N, M> extends (infer I)[] ? I : never
+  type Item = ItemOf<N, M>
   // Stable between renders: effects and memos keyed on list.items rerun only when the data changes.
   const items = useMemo(() => (result.data?.pages.flat() ?? []) as Item[], [result.data])
   return {

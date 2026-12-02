@@ -42,9 +42,9 @@ import {
   EntityAside,
   ListItem,
   MasterDetail,
-  SectionLabel,
-  useOpenParam
+  SectionLabel
 } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { Combobox } from '@/components/common/combobox'
 import { MarkdownField } from '@/components/common/markdown'
 import { TagFilter } from '@/components/common/tags'

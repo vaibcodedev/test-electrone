@@ -35,15 +35,11 @@ import {
   PageHeader,
   SearchInput
 } from '@/components/common/page'
-import { copyText } from '@/components/common/copy-button'
+import { copyText } from '@/components/common/copy-text'
 import { LinkInput } from '@/components/common/text-field'
 import { useReadOnly } from '@/components/common/detail-mode-context'
-import {
-  DetailPane,
-  EntityAside,
-  MasterDetail,
-  useOpenParam
-} from '@/components/common/master-detail'
+import { DetailPane, EntityAside, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { AutoMarkdown, AutoTitle, Block, EditorStack, TextareaBlock } from '../claude/editor-kit'
 import { DisabledHint } from '@/components/common/disabled-hint'
 import { NicheCombobox } from './niche-combobox'

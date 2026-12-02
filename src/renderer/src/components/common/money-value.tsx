@@ -24,7 +24,7 @@ export function MoneyValue({
   amount: number
   currency: string
   sign?: boolean
-}) {
+}): ReactElement {
   const prefix = sign && amount > 0 ? '+' : ''
   const short = `${prefix}${fmtMoneyCompact(amount, currency)}`
   // title: a narrow tile may still cut «600,00 U…»; no tabIndex, so it is safe inside a clickable row too.

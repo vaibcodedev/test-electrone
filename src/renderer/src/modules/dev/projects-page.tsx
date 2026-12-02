@@ -16,7 +16,7 @@ import {
   SearchInput
 } from '@/components/common/page'
 import { CardSkeleton, Delayed } from '@/components/common/page-skeleton'
-import { useOpenParam } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'

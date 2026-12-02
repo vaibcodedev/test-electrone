@@ -11,20 +11,14 @@ import { cn } from '@/lib/utils'
 export type SkeletonKind =
   'list' | 'grid' | 'board' | 'calendar' | 'dashboard' | 'overview' | 'form' | 'detail' | 'focus'
 
-export const SKELETON_KINDS: readonly SkeletonKind[] = [
-  'list',
-  'grid',
-  'board',
-  'calendar',
-  'dashboard',
-  'overview',
-  'form',
-  'detail',
-  'focus'
-]
-
 /** Shows children only after `delay` ms (no one-frame flash). */
-export function Delayed({ delay, children }: { delay: number; children: ReactNode }) {
+export function Delayed({
+  delay,
+  children
+}: {
+  delay: number
+  children: ReactNode
+}): ReactElement | null {
   const [visible, setVisible] = useState(delay === 0)
   useEffect(() => {
     if (delay === 0) return
@@ -86,7 +80,13 @@ function HeaderStub({
 }
 
 /** One list row stub (title + meta line), height ≈ ListItem. */
-export function RowSkeleton({ height = 64, className }: { height?: number; className?: string }) {
+export function RowSkeleton({
+  height = 64,
+  className
+}: {
+  height?: number
+  className?: string
+}): ReactElement {
   return (
     <div
       className={cn('flex flex-col justify-center gap-2 rounded-2xl bg-surface px-4', className)}
@@ -99,7 +99,13 @@ export function RowSkeleton({ height = 64, className }: { height?: number; class
 }
 
 /** One card stub for grids (image/code area + title + meta). */
-export function CardSkeleton({ height = 220, className }: { height?: number; className?: string }) {
+export function CardSkeleton({
+  height = 220,
+  className
+}: {
+  height?: number
+  className?: string
+}): ReactElement {
   return (
     <div
       className={cn('flex flex-col gap-3 rounded-3xl bg-surface p-3', className)}
@@ -115,7 +121,7 @@ export function CardSkeleton({ height = 220, className }: { height?: number; cla
 /** `header: false` — BodySkeleton: the page has already drawn its PageHeader, only the body is loading. */
 type LayoutProps = { filters?: SkeletonFilters; header?: boolean }
 
-function ListLayout({ filters, header = true }: LayoutProps) {
+function ListLayout({ filters, header = true }: LayoutProps): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       {header && <HeaderStub chips={filters?.chips ?? 5} tags={filters?.tags} />}
@@ -128,7 +134,7 @@ function ListLayout({ filters, header = true }: LayoutProps) {
   )
 }
 
-function GridLayout({ filters, header = true }: LayoutProps) {
+function GridLayout({ filters, header = true }: LayoutProps): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       {header && <HeaderStub chips={filters?.chips ?? 4} tags={filters?.tags} />}
@@ -141,7 +147,7 @@ function GridLayout({ filters, header = true }: LayoutProps) {
   )
 }
 
-function BoardLayout({ header = true }: LayoutProps) {
+function BoardLayout({ header = true }: LayoutProps): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       {header && <HeaderStub actions={2} />}
@@ -162,7 +168,7 @@ function BoardLayout({ header = true }: LayoutProps) {
   )
 }
 
-function CalendarLayout({ header = true }: LayoutProps) {
+function CalendarLayout({ header = true }: LayoutProps): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       {header && <HeaderStub actions={3} />}
@@ -175,7 +181,7 @@ function CalendarLayout({ header = true }: LayoutProps) {
   )
 }
 
-function DashboardLayout() {
+function DashboardLayout(): ReactElement {
   return (
     <div className="grid grid-cols-12 gap-3">
       <Skeleton className="col-span-12 h-16 rounded-3xl" />
@@ -192,7 +198,7 @@ function DashboardLayout() {
   )
 }
 
-function OverviewLayout({ header = true }: LayoutProps) {
+function OverviewLayout({ header = true }: LayoutProps): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       {header && <HeaderStub actions={2} />}
@@ -211,7 +217,7 @@ function OverviewLayout({ header = true }: LayoutProps) {
   )
 }
 
-function FormLayout({ header = true }: LayoutProps) {
+function FormLayout({ header = true }: LayoutProps): ReactElement {
   return (
     <div className="flex max-w-4xl flex-col gap-5">
       {header && <HeaderStub actions={0} />}
@@ -236,7 +242,7 @@ function FormLayout({ header = true }: LayoutProps) {
   )
 }
 
-function DetailLayout() {
+function DetailLayout(): ReactElement {
   return (
     <div className="flex gap-6">
       <div className="flex min-w-0 flex-1 flex-col gap-5">
@@ -263,7 +269,7 @@ function DetailLayout() {
 }
 
 /** Trainers (flashcards, question practice): a progress bar and one centred card. */
-function FocusLayout() {
+function FocusLayout(): ReactElement {
   return (
     <div className="flex h-full flex-col gap-6">
       <div className="flex items-center gap-4">
@@ -303,7 +309,7 @@ export function PageSkeleton({
   delay?: number
   /** list / grid: the page's real filter row (route `handle.filters`), so it doesn't change shape on arrival. */
   filters?: SkeletonFilters
-}) {
+}): ReactElement {
   const Layout = LAYOUTS[kind] ?? ListLayout
   return (
     <Delayed delay={delay}>

@@ -1,7 +1,7 @@
 import { Copy, ThumbsUp } from 'lucide-react'
 import type { ClaudeItem, ClaudeKind, ClaudePatch } from '@shared/domain/claude'
 import { useApiMutation } from '@/lib/query'
-import { copyText } from '@/components/common/copy-button'
+import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
 

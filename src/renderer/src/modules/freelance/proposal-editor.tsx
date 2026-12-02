@@ -10,14 +10,10 @@ import {
 } from '@shared/domain/freelance'
 import { useApiMutation, useInPlaceApi } from '@/lib/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
-import {
-  guardSheet,
-  RecordMode,
-  useModeRef,
-  usePublishMode,
-  useRecordMode,
-  type DetailMode
-} from '@/components/common/detail-mode'
+import { RecordMode } from '@/components/common/detail-mode'
+import { guardSheet, useModeRef, usePublishMode } from '@/components/common/sheet-mode'
+import { useRecordMode } from '@/components/common/use-record-mode'
+import { type DetailMode } from '@/components/common/detail-mode-context'
 import { limitsOf } from '@/lib/limits'
 import { LinkInput } from '@/components/common/text-field'
 import { useAutosave } from '@/hooks/use-autosave'

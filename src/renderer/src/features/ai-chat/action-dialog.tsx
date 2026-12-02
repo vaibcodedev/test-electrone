@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
 import { Segmented } from '@/components/common/page'
-import { useOpenEntity } from '@/components/common/entity-link'
+import { useOpenEntity } from '@/components/common/use-open-entity'
 import { missingField, toEdits, withRaw } from './action-text'
 import { ActionEditor, RecordPreview } from './action-view'
 import { applyAction, setEdit, dropEdits, useChatSession } from './session'

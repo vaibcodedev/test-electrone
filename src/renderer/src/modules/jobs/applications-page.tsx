@@ -23,7 +23,7 @@ import {
   SearchInput,
   Segmented
 } from '@/components/common/page'
-import { useOpenParam } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { TagFilter } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { Choice } from '@/components/common/choice'

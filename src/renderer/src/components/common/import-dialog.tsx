@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type ReactElement } from 'react'
 import { useResetOnOpen } from '@/hooks/use-open-session'
 import { describeZodError } from '@shared/zod-locale'
 import { toast } from 'sonner'
@@ -8,7 +8,8 @@ import { api } from '@/lib/api'
 import { invalidateAll } from '@/lib/query'
 import { reportError } from '@/lib/error-reporting'
 import { useDroppedFiles } from '@/hooks/use-file-drop'
-import { copyText } from './copy-button'
+import { copyText } from './copy-text'
+import { copyLoadedJson } from './copy-json'
 import { fmtNumber, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -80,7 +81,7 @@ export function ImportDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   onImported?: (firstId: string | undefined) => void
-}) {
+}): ReactElement {
   const def = IMPORT_DEFS[kind]
   const [raw, setRaw] = useState('')
   const [tab, setTab] = useState<'text' | 'file'>('text')
@@ -255,32 +256,6 @@ export function ImportDialog({
   )
 }
 
-/**
- * Copies data in the same JSON format the import accepts (to hand it to an AI for improvement). Never throws:
- * a failure is a toast plus the error log.
- */
-export function copyAsJson(data: unknown, what: string): Promise<void> {
-  return copyLoadedJson(() => data, what)
-}
-
-/** Loading the data (a full list from the server) and copying it are told apart: each failure says what to do. */
-async function copyLoadedJson(load: () => unknown | Promise<unknown>, what: string): Promise<void> {
-  let data: unknown
-  try {
-    data = await load()
-  } catch (e) {
-    toast.error('Не вдалося завантажити записи. Спробуйте ще раз.')
-    reportError(e, 'import:copyJson')
-    return
-  }
-  await copyText(
-    JSON.stringify(data, null, 2),
-    Array.isArray(data)
-      ? `${what} (${fmtNumber(data.length)}) скопійовано як JSON`
-      : `${what} скопійовано як JSON`
-  )
-}
-
 /** «Імпорт з JSON» header button + its dialog. Sits left of the page's primary (lime) button. */
 export function ImportButton({
   kind,
@@ -288,7 +263,7 @@ export function ImportButton({
 }: {
   kind: ImportKind
   onImported?: (firstId: string | undefined) => void
-}) {
+}): ReactElement {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -312,7 +287,7 @@ export function CopyJsonButton({
   getData: () => unknown | Promise<unknown>
   what: string
   disabled?: boolean
-}) {
+}): ReactElement | null {
   // A full list is fetched first: while it loads a second click must not start a second request and toast.
   const [busy, setBusy] = useState(false)
   // Nothing to copy: no button rather than a disabled icon whose tooltip can't open.

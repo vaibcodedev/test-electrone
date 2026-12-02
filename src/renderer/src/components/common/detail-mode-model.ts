@@ -1,5 +1,5 @@
 import type { EntityType } from '@shared/entity-types'
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext } from 'react'
 
 /**
  * View / edit mode of an open record (docs/design-system.md → Просмотр и редактирование).
@@ -46,7 +46,7 @@ export interface DetailMode {
   record?: { id: string; type: EntityType }
 }
 
-const ALWAYS_EDIT: DetailMode = { editing: true, setEditing: () => undefined }
+export const ALWAYS_EDIT: DetailMode = { editing: true, setEditing: () => undefined }
 
 export const DetailModeContext = createContext<DetailMode>(ALWAYS_EDIT)
 
@@ -57,12 +57,4 @@ export function useDetailMode(): DetailMode {
 /** true when the surrounding record pane is in view mode (fields render as read-only text). */
 export function useReadOnly(): boolean {
   return !useContext(DetailModeContext).editing
-}
-
-/**
- * Dialogs, sheets and popovers are separate forms: React context passes through their portal,
- * so without this a dialog opened from a record in view mode would get read-only inputs.
- */
-export function EditableScope({ children }: { children: ReactNode }) {
-  return <DetailModeContext.Provider value={ALWAYS_EDIT}>{children}</DetailModeContext.Provider>
 }

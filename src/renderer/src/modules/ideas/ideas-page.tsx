@@ -17,7 +17,8 @@ import {
   PageHeader,
   SearchInput
 } from '@/components/common/page'
-import { ListItem, MasterDetail, useOpenParam } from '@/components/common/master-detail'
+import { ListItem, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { TagFilter, TagList } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { FavoriteMark } from '@/components/common/favorite-mark'

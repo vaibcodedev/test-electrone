@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { format, startOfDay } from 'date-fns'
 import { uk } from 'date-fns/locale'
 import { CalendarDays, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { fmtDateTime, fmtDayFull } from '@/lib/format'
-import { useReadOnly } from './detail-mode'
+import { useReadOnly } from './detail-mode-context'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Calendar } from '@/components/ui/calendar'
@@ -17,7 +17,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
  * stage): bound to the saved value, React put the old time back after the first digit, Chromium forgot what had
  * been typed, and of «15» only «05» remained.
  */
-function TimeInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+function TimeInput({
+  value,
+  onChange
+}: {
+  value: string
+  onChange: (value: string) => void
+}): ReactElement {
   const [text, setText] = useState(value)
   const focused = useRef(false)
   useEffect(() => {
@@ -71,7 +77,7 @@ export function DatePicker({
   /** Days before this moment can't be picked (e.g. an end date before the start). */
   min?: number | null
   invalid?: boolean
-}) {
+}): ReactElement {
   const viewMode = useReadOnly()
   const [open, setOpen] = useState(false)
   const date = value ? new Date(value) : undefined

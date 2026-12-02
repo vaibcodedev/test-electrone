@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactElement } from 'react'
 import { ExternalLink, FolderOpen, Paperclip, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { EntityRef } from '@shared/domain/common'
@@ -42,7 +42,7 @@ function openFile(action: Promise<unknown>, source: string): void {
 const NO_FILES: Attachment[] = []
 
 /** Files attached to an entity. Stored in the data folder; the DB keeps only relative paths. */
-export function AttachmentsPanel({ entity }: { entity: EntityRef }) {
+export function AttachmentsPanel({ entity }: { entity: EntityRef }): ReactElement {
   const { data: files = NO_FILES } = useApi('files', 'list', entity)
   // Folded to five, as «Зв’язки» and «Згадки»: a record with a dozen screenshots filled the aside.
   const fold = useFold(files)

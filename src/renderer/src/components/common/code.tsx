@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { EditorState } from '@codemirror/state'
 import CodeMirror, {
   EditorView,
@@ -26,7 +26,7 @@ import { StreamLanguage } from '@codemirror/language'
 import { shell } from '@codemirror/legacy-modes/mode/shell'
 import hljs from 'highlight.js/lib/common'
 import { cn } from '@/lib/utils'
-import { useReadOnly } from './detail-mode'
+import { useReadOnly } from './detail-mode-context'
 import type { CodeLanguage } from '@/lib/code-language'
 
 function languageExtension(lang: CodeLanguage): Extension[] {
@@ -155,7 +155,7 @@ export function CodeEditor({
   autoFocus?: boolean
   /** Same as an input's maxLength: edits that would exceed it are dropped (the server would reject them). */
   maxLength?: number
-}) {
+}): ReactElement {
   const viewMode = useReadOnly()
   const readOnly = readOnlyProp || viewMode
   const cm = useRef<ReactCodeMirrorRef>(null)
@@ -201,12 +201,17 @@ export function CodeEditor({
     formatRef.current = runFormat
   })
 
+  const formatNow = useCallback((): boolean => {
+    void formatRef.current()
+    return true
+  }, [])
+
   const extensions = useMemo(
     () => [
       ...languageExtension(language),
       baseTheme,
       EditorView.lineWrapping,
-      Prec.high(keymap.of([{ key: 'Shift-Alt-f', run: () => (void formatRef.current(), true) }])),
+      Prec.high(keymap.of([{ key: 'Shift-Alt-f', run: formatNow }])),
       // Only typing, paste and drop are stopped at the limit: deleting from a doc that is already too long, and
       // value updates from outside (the record itself), must always go through.
       ...(maxLength
@@ -221,7 +226,7 @@ export function CodeEditor({
           ]
         : [])
     ],
-    [language, maxLength]
+    [language, maxLength, formatNow]
   )
 
   // Re-measure once web fonts are in: gutter and line heights depend on the mono font.
@@ -308,7 +313,7 @@ export function CodeBlock({
    * soft fade when clipped; not interactive, so the surrounding card stays clickable.
    */
   preview?: boolean
-}) {
+}): ReactElement {
   const limit = preview ? (maxLines ?? 6) : maxLines
   const lines = code.split('\n')
   const clipped = !!limit && lines.length > limit

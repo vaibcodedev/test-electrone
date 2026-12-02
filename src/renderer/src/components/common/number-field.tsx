@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type ReactElement } from 'react'
 import {
   acceptNumberText,
   decimalsIn,
@@ -9,7 +9,7 @@ import {
 } from '@/lib/limits'
 import { fmtNumber } from '@/lib/format'
 import { Field } from '@/components/common/page'
-import { useReadOnly } from '@/components/common/detail-mode'
+import { useReadOnly } from '@/components/common/detail-mode-context'
 import {
   InputGroup,
   InputGroupAddon,
@@ -98,7 +98,7 @@ export function NumberField({
   live?: boolean
   /** Must be filled (`requiredOf(schema)`): the form's submit stays off while it is empty (Field required). */
   required?: boolean
-}) {
+}): ReactElement | null {
   const readOnly = useReadOnly()
   const autoId = useId()
   const inputId = id ?? autoId
@@ -207,20 +207,4 @@ export function NumberField({
       </InputGroup>
     </Field>
   )
-}
-
-/**
- * Collects `onValidityChange` of several NumberFields in a dialog: `invalid` is true while any of
- * them holds an out-of-range value, so the dialog disables its submit button.
- */
-export function useInvalidFields(): {
-  invalid: boolean
-  report: (key: string) => (invalid: boolean) => void
-} {
-  const [bad, setBad] = useState<Record<string, boolean>>({})
-  return {
-    invalid: Object.values(bad).some(Boolean),
-    report: (key) => (invalid) =>
-      setBad((b) => (!!b[key] === invalid ? b : { ...b, [key]: invalid }))
-  }
 }

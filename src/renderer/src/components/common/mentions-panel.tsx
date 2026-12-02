@@ -19,7 +19,7 @@ import {
   ItemMedia,
   ItemTitle
 } from '@/components/ui/item'
-import { useOpenEntity } from './entity-link'
+import { useOpenEntity } from './use-open-entity'
 import { SectionLabel } from './section-label'
 import { useDetailMode } from './detail-mode-context'
 
