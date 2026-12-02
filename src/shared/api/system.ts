@@ -8,7 +8,13 @@ import type {
   PairAnswer,
   PairRequestView
 } from '../domain/dev'
-import type { PlanCardsInput, ReviewNotesInput, WeeklyReview } from '../domain/review'
+import type {
+  PlanCardsInput,
+  ReviewNotesInput,
+  WeekSeries,
+  WeekSeriesInput,
+  WeeklyReview
+} from '../domain/review'
 import type { SandboxInfo } from '../domain/sandbox'
 import type { ImportKind, ImportResult } from '../domain/import'
 import type {
@@ -38,6 +44,8 @@ export interface ReviewApi {
   /** Cards from the saved plan's «- [ ]» lines; each used line gets a link to its card. */
   createCards(input: PlanCardsInput): Promise<{ boardId: string; count: number }>
   list(): Promise<{ weekStart: string; hasNotes: boolean }[]>
+  /** Weekly numbers of the main metrics for the last weeks (mini-graphs next to the metrics). */
+  series(args?: WeekSeriesInput): Promise<WeekSeries>
 }
 
 export interface CaptureApi {

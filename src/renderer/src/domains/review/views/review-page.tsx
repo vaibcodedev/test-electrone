@@ -1,12 +1,13 @@
 import { type ReactElement, useMemo } from 'react'
 import { addDays } from 'date-fns'
-import { KEEP_PERIOD, useInPlaceApi } from '@/api/query'
+import { KEEP_PERIOD, useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { dayKey } from '@/lib/format/format'
 import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Illustration } from '@/components/common/feedback/illustration'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
+import { WEEK_SERIES_DEFAULT } from '@shared/domain/review'
 import { visibleSnapshot } from '../model/visible'
 import { currentWeekKey, parseKey } from '../model/week'
 import { headline, isEmpty, wideSections, hasMoney } from '../model/snapshot'
@@ -24,6 +25,15 @@ export function ReviewPage(): ReactElement {
   const { week, isCurrent, setWeek, shift } = useReviewWeek()
   const review = useInPlaceApi('review', 'get', isCurrent ? {} : { weekStart: week }, KEEP_PERIOD)
   const { data, isLoading } = review
+  // The mini-graphs are an extra: no data (or a failure) just leaves the tiles without them.
+  const { data: series } = useApi(
+    'review',
+    'series',
+    { weeks: WEEK_SERIES_DEFAULT },
+    {
+      meta: { inlineError: true }
+    }
+  )
   // Sections switched off in «Налаштування → Меню» drop out of the view; the frozen snapshot stays as it is.
   const { prefs } = useNavVisibility()
   const rawSnapshot = data?.snapshot
@@ -84,7 +94,13 @@ export function ReviewPage(): ReactElement {
           {filled.length > 0 && (
             <div className="col-span-12 grid grid-flow-dense grid-cols-2 gap-3">
               {filled.map((s) => (
-                <SectionCard key={s.id} section={s} wide={wide.has(s.id)} />
+                <SectionCard
+                  key={s.id}
+                  section={s}
+                  wide={wide.has(s.id)}
+                  series={series}
+                  week={week}
+                />
               ))}
             </div>
           )}
