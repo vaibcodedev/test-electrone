@@ -43,7 +43,6 @@ import {
 import type { Orm } from '../../db/client'
 import { newId, now, NotFoundError, startOfMonth } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
-import type { FreelanceModule } from '../freelance'
 import { add, minus, monthKey, monthRange, plus, r2 } from './money'
 import { OtherIncome } from './other-income'
 import { Living } from './living'
@@ -51,6 +50,11 @@ import { Debts } from './debts'
 import { Plans } from './plans'
 
 export { monthKey, monthRange } from './money'
+
+/** What Фінанси reads from Фріланс (the composition root hands the freelance module): bid credits bought. */
+export interface CreditPurchases {
+  creditPurchases(from: number, to: number): { currency: Currency; cost: number }[]
+}
 
 export class FinanceModule {
   /** Income besides contracts: one-off and regular. */
@@ -64,7 +68,7 @@ export class FinanceModule {
 
   constructor(
     private readonly m: ModuleContext,
-    private readonly freelance: FreelanceModule
+    private readonly freelance: CreditPurchases
   ) {
     this.otherIncome = new OtherIncome(m)
     // The plans keep money already paid from «Уже відкладено» taken when a debt's history changes for good.
