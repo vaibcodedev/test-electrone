@@ -17,7 +17,7 @@ export { TagFilter } from './tag-filter'
 
 /**
  * «Мітки» section of a record column; while reading, a record without tags shows no section at all. With
- * `entity` and AI set up, editing adds «Запропонувати мітки» (see tag-suggestions).
+ * `entity` and AI set up, editing adds «Запропонувати мітки» (see suggest-tags-button and tag-suggestion-chips).
  */
 export function TagsSection({
   value,
