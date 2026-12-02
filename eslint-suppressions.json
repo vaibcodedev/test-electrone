@@ -614,30 +614,17 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/credits-tab.tsx": {
+  "src/renderer/src/modules/freelance/components/platform/credits-tab.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/goals-page.tsx": {
+  "src/renderer/src/modules/freelance/views/goals-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/overview-page.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/modules/freelance/platform-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/modules/freelance/portfolio-page.tsx": {
+  "src/renderer/src/modules/freelance/views/overview-page.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -645,17 +632,30 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/proposal-client-section.tsx": {
+  "src/renderer/src/modules/freelance/views/platform-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/proposal-editor.tsx": {
+  "src/renderer/src/modules/freelance/components/portfolio/case-detail.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/components/proposals/proposal-client-section.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/components/proposals/proposal-editor.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/proposal-tab.tsx": {
+  "src/renderer/src/modules/freelance/components/proposals/proposal-tab.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -663,12 +663,12 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/red-flags-page.tsx": {
+  "src/renderer/src/modules/freelance/views/red-flags-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/templates-page.tsx": {
+  "src/renderer/src/modules/freelance/components/templates/template-detail.tsx": {
     "max-lines": {
       "count": 1
     },

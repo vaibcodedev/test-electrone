@@ -6,7 +6,7 @@ import type { OptionsRequest, OptionsResponse } from './options.worker'
 import type { PlanContext } from '@shared/domain/plans'
 import { calculateRate } from '@shared/domain/finance'
 import { useInPlaceApi } from '@/lib/query'
-import { loadRateCalc } from '../../freelance/rate-calc-storage'
+import { loadRateCalc } from '../../freelance/model/rate-calc-storage'
 
 /**
  * The finances the plans count from (one query) and the forecast of every plan, computed here by the shared engine:
