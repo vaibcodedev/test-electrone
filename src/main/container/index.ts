@@ -1,0 +1,218 @@
+/**
+ * Composition root: builds every service once and wires them by constructor injection.
+ * No module reaches for globals — swapping an implementation means changing only this file.
+ */
+import { app, session } from 'electron'
+import { dirname, join } from 'path'
+import { log, logFilePath } from '../core/logger'
+import type { Api } from '@shared/api'
+import { BackupService } from '../services/backup-service'
+import { StorageService } from '../services/storage-service'
+import { storageLayout } from '../services/storage-usage'
+import { ReminderService } from '../services/reminder-service'
+import { bundledExtensionDir, CaptureServer } from '../services/capture-server'
+import { ExtensionFolder } from '../services/extension-folder'
+import { WindowManager } from '../system/window-manager'
+import { TextMenuController } from '../system/text-menu'
+import { TrayController } from '../system/tray'
+import { ShortcutController } from '../system/shortcuts'
+import { Updater } from '../system/updater'
+import { applyAutostart } from '../system/autostart'
+import { SandboxService } from '../system/sandbox-service'
+import { DemoSeedService } from '../services/demo-seed'
+import type { Profile } from '../core/profile'
+import { buildApi } from './build-api'
+import { ContainerDomains } from './domains'
+import { registerCalendarFeeds } from './register-calendar'
+
+export class Container extends ContainerDomains {
+  /** Built in the constructor: it needs the profile (no copies to an outside folder from the sandbox). */
+  readonly backup: BackupService
+  readonly storage: StorageService
+
+  readonly textMenu = new TextMenuController()
+  readonly windows: WindowManager
+  readonly tray: TrayController
+  readonly shortcuts: ShortcutController
+  readonly updater: Updater
+  readonly reminders: ReminderService
+  readonly capture: CaptureServer
+  readonly extensionFolder: ExtensionFolder
+  readonly sandbox: SandboxService
+  readonly api: Api
+  private disposed = false
+
+  /** `profile`: «Тестовий режим» or the real data; index.ts has already pointed userData at its folder. */
+  constructor(
+    readonly iconPath: string,
+    readonly profile: Profile
+  ) {
+    super()
+    this.backup = new BackupService(this.db, this.paths, this.config, this.search, this.bus, {
+      folderCopies: profile.kind === 'main',
+      // No PDF is held open while the files folder is renamed (EPERM on Windows); the restored base may hold
+      // PDFs whose text was never read (a copy from before this version).
+      fileWork: {
+        pause: () => this.fileTextIndexer.pause(),
+        resume: () => this.fileTextIndexer.resume()
+      },
+      afterRestore: () => this.fileTextIndexer.backfill()
+    })
+    this.storage = new StorageService({
+      layout: storageLayout(this.paths, {
+        userData: app.getPath('userData'),
+        sessionData: app.getPath('sessionData'),
+        logsDir: dirname(logFilePath())
+      }),
+      currentLog: logFilePath,
+      installDir: app.isPackaged ? dirname(app.getPath('exe')) : null,
+      session: () => session.defaultSession,
+      backups: this.backup
+    })
+    for (const d of [
+      ...this.boards.descriptors,
+      this.ideas.descriptor,
+      ...this.knowledge.descriptors,
+      ...this.media.descriptors,
+      ...this.crm.descriptors,
+      this.checklists.descriptor,
+      this.english.descriptor,
+      this.calendar.descriptor,
+      ...this.freelance.descriptors,
+      ...this.jobs.descriptors,
+      this.finance.debts.descriptor,
+      this.finance.plans.descriptor
+    ]) {
+      this.registry.register(d)
+    }
+
+    this.windows = new WindowManager(this.config, this.bus, iconPath, profile.kind, this.textMenu)
+    const time = this.crm.timeApi()
+    this.tray = new TrayController(
+      this.windows,
+      this.config,
+      iconPath,
+      (enabled) => this.config.updateSettings({ launchAtLogin: enabled }),
+      profile.kind,
+      {
+        running: () => this.crm.running(),
+        projects: () => this.crm.recentActiveProjects(),
+        start: (projectId) => time.start({ projectId }),
+        stop: () => time.stop(),
+        onChange: (cb) => this.bus.onDataChanged(cb)
+      }
+    )
+    this.shortcuts = new ShortcutController(this.config, this.windows)
+    this.updater = new Updater(this.bus, this.config, profile.kind)
+    this.reminders = new ReminderService(
+      this.db,
+      this.calendar,
+      this.boards,
+      (route) => this.windows.showMain(route),
+      iconPath,
+      this.jobs,
+      this.config,
+      this.finance
+    )
+    this.sandbox = new SandboxService({
+      profile,
+      ledger: this.config,
+      backup: this.backup,
+      scripts: this.scripts,
+      updater: this.updater,
+      bus: this.bus,
+      dispose: () => this.dispose(),
+      demo: new DemoSeedService(() => this.api, this.config, this.bus, iconPath)
+    })
+    // The folder Chrome loads lives in the REAL profile; the test profile only reads it.
+    this.extensionFolder = new ExtensionFolder({
+      bundledDir: bundledExtensionDir(),
+      stableDir: join(profile.mainUserData, 'extension'),
+      canWrite: profile.kind === 'main'
+    })
+    this.api = buildApi(this)
+    this.capture = new CaptureServer(
+      this.config,
+      () => this.api,
+      this.bus,
+      (route) => this.windows.showMain(route),
+      iconPath,
+      { folder: this.extensionFolder }
+    )
+    // «Під’єднати до Vault» in the extension: the window comes up with the question; the dialog follows changes.
+    this.capture.onPairChange((pending) => {
+      if (pending) this.windows.showMain()
+      this.bus.emit('capture:pair', pending)
+    })
+    this.config.onSettingsChange((s) => {
+      applyAutostart(s.launchAtLogin, profile.kind)
+      this.bus.emit('settings:changed', s)
+    })
+  }
+
+  /**
+   * Stops everything and closes the database: on quit (will-quit) and before a «Тестовий режим» relaunch,
+   * where app.exit() skips will-quit. Idempotent; each step on its own, so one failure (EPERM on
+   * config.json) never leaves the database open or stops the relaunch.
+   */
+  dispose(): void {
+    if (this.disposed) return
+    this.disposed = true
+    const step = (name: string, fn: () => void): void => {
+      try {
+        fn()
+      } catch (e) {
+        log.error('[dispose]', name, e)
+      }
+    }
+    step('reminders', () => this.reminders.stop())
+    step('scripts', () => this.scripts.killAll())
+    step('capture', () => this.capture.stop())
+    step('backup', () => this.backup.stop())
+    step('updater', () => this.updater.stop())
+    step('tray', () => this.tray.destroy())
+    step('config', () => this.config.flush())
+    step('ai chats', () => this.aiChats.flush())
+    step('db', () => this.db.close())
+  }
+
+  /** Opens the database (runs pending migrations, a safety copy is made before them). */
+  openDb(): void {
+    this.db.open()
+  }
+
+  /**
+   * Housekeeping once the database is open (index.ts calls openDb() first). Each step on its own: a bad
+   * record failing one of them every start is logged, and Vault still opens — the data is intact.
+   */
+  init(): void {
+    const housekeep = (name: string, fn: () => void): void => {
+      try {
+        fn()
+      } catch (e) {
+        log.error('[startup]', name, e)
+      }
+    }
+    housekeep('search index', () => {
+      if (this.search.count() === 0) this.search.rebuild()
+      // After an update: accesses joined the text of their client / project (names, hosts — never secrets).
+      else if (this.db.migratedOnOpen) this.crm.reindexCredentialOwners()
+    })
+    // PDFs attached before this version (or left in the queue by a quit): read in the background.
+    housekeep('pdf text', () => {
+      if (this.fileTexts.ensureIndex()) log.warn('[file-text] file index was empty: rebuilt')
+      this.fileTextIndexer.backfill()
+    })
+    housekeep('checklist seeds', () => this.checklists.seedIfEmpty(this.config))
+    housekeep('freelance seeds', () => this.freelance.seedIfEmpty(this.config))
+    housekeep('job seeds', () => this.jobs.seedIfEmpty(this.config))
+    housekeep('job tidy', () => this.jobs.tidy())
+    housekeep('design file sizes', () => this.media.backfillImageBytes())
+    registerCalendarFeeds(this)
+    housekeep('trash purge', () => this.trash.purgeExpired())
+    housekeep('stale drafts', () => this.trash.purgeStaleDrafts())
+    // A newer bundled extension goes to the folder Chrome loads (async; logs and never throws).
+    void this.extensionFolder.sync()
+    setInterval(() => housekeep('trash purge', () => this.trash.purgeExpired()), 6 * 3600_000)
+  }
+}

@@ -1,0 +1,167 @@
+import { clipboard } from 'electron'
+import { openPathOrThrow } from '../core/open-path'
+import type { Api, CaptureApi } from '@shared/api'
+import { pairAnswerSchema } from '@shared/domain/dev'
+import { createEach, ImportService } from '../services/import-service'
+import { QuickAddService } from '../services/quick-add-service'
+import { AiChatService } from '../services/ai/chat'
+import { AiActionRunner, type AiActionApi as AiActionRunnerApi } from '../services/ai/actions'
+import { RegistryRecordWriter } from '../services/ai/record-writer'
+import { registryChatBase } from '../services/ai/chat-base'
+import { aiSafeText } from '@shared/wikilinks'
+import { openChromeExtensions } from '../system/browser-launcher'
+import { AppApiFactory } from '../system/app-api'
+import type { Container } from './index'
+
+/**
+ * «Чат ШІ»: reads the base through the registry and the search index (live records only), creates records
+ * through the module APIs, edits through the registry; every window hears about a change.
+ */
+function createAiChat(c: Container, api: AiActionRunnerApi): AiChatService {
+  const liveBoards = (): { id: string; title: string }[] =>
+    c.boards
+      .listBoards({ limit: 50 })
+      .filter((b) => !b.archived)
+      .map((b) => ({ id: b.id, title: b.title }))
+  return new AiChatService({
+    ai: c.ai,
+    history: c.aiChats,
+    base: registryChatBase({
+      registry: c.registry,
+      search: c.search,
+      // A board named with a debt link would carry its label: the same cleaning as record text.
+      boards: () => liveBoards().map((b) => aiSafeText(b.title))
+    }),
+    actions: new AiActionRunner({
+      api,
+      boards: { list: liveBoards, columns: (id) => c.boards.columns(id) },
+      records: new RegistryRecordWriter({
+        ctx: c.db,
+        registry: c.registry,
+        tags: c.tags,
+        search: c.search,
+        revisions: c.revisions,
+        trash: c.trash
+      })
+    }),
+    changed: (type) => c.bus.dataChanged([type])
+  })
+}
+
+/** Settings → «Розширення для Chrome»: key, pairing answers, the extension folder. */
+function captureApi(c: Container): CaptureApi {
+  return {
+    info: async () => c.capture.info(),
+    regenerateKey: async () => {
+      c.capture.regenerate()
+      return c.capture.info()
+    },
+    openExtensionDir: async () => {
+      await c.extensionFolder.sync()
+      await openPathOrThrow(
+        c.capture.extensionDir,
+        'Папку розширення не знайдено — перевстановіть Vault'
+      )
+    },
+    installExtension: async () => {
+      await c.extensionFolder.sync()
+      const dir = c.capture.extensionDir
+      // Electron 44: the W3C-style async clipboard.
+      await clipboard.writeText(dir)
+      return { dir, browserOpened: await openChromeExtensions() }
+    },
+    pairRequest: async () => c.capture.pendingPair(),
+    answerPair: async (input) => c.capture.answerPair(pairAnswerSchema.parse(input))
+  }
+}
+
+/** The api object main serves: each namespace from its module, the import registry, the AI chat. */
+export function buildApi(c: Container): Api {
+  const modulesApi = {
+    ideas: c.ideas.api(),
+    boards: c.boards.boardsApi(),
+    cards: c.boards.cardsApi(),
+    claude: c.knowledge.claudeApi(),
+    libraries: c.knowledge.librariesApi(),
+    components: c.media.componentsApi(),
+    designs: c.media.designsApi(),
+    moodboards: c.media.moodboardsApi(),
+    snippets: c.knowledge.snippetsApi(),
+    clients: c.crm.clientsApi(),
+    projects: c.crm.projectsApi(),
+    credentials: c.crm.credentialsApi(),
+    time: c.crm.timeApi(),
+    payments: c.crm.paymentsApi(),
+    checklists: c.checklists.api(),
+    fixes: c.knowledge.fixesApi(),
+    bookmarks: c.knowledge.bookmarksApi(),
+    knowledge: c.knowledge.knowledgeApi(),
+    english: c.english.api(),
+    events: { ...c.calendar.api(), ...c.calendarExport.api() },
+    notes: c.knowledge.notesApi(),
+    platforms: c.freelance.platformsApi(),
+    proposals: c.freelance.proposalsApi(),
+    credits: c.freelance.creditsApi(),
+    templates: c.freelance.templatesApi(),
+    cases: c.freelance.casesApi(),
+    redflags: c.freelance.redFlagsApi(),
+    goals: c.freelance.goalsApi(),
+    freelance: c.freelance.freelanceApi(),
+    finance: c.finance.api(),
+    debts: c.finance.debts.api(),
+    plans: c.finance.plans.api(),
+    jobs: c.jobs.api(),
+    devProjects: c.devProjects.api(),
+    github: c.github.api(() => c.devProjects.repoIndex()),
+    ai: c.ai.api(),
+    planAi: c.planAi.api(),
+    review: c.review.api(),
+    capture: captureApi(c)
+  }
+  const quickAdd = new QuickAddService(modulesApi, c.db)
+
+  // JSON import: each module registers how to create its records (ImportService has no per-kind code).
+  const importer = new ImportService(c.db)
+  importer.register('checklist', async (data) => {
+    const c = await modulesApi.checklists.importTemplate(data)
+    return { created: 1, firstId: c.id }
+  })
+  importer.register('question', createEach(modulesApi.jobs.createQuestion))
+  importer.register('word', createEach(modulesApi.english.create))
+  importer.register('snippet', createEach(modulesApi.snippets.create))
+  importer.register('template', createEach(modulesApi.templates.create))
+  importer.register('redflag', createEach(modulesApi.redflags.create))
+  importer.register('idea', createEach(modulesApi.ideas.create))
+  importer.register('bookmark', createEach(modulesApi.bookmarks.create))
+  importer.register('library', createEach(modulesApi.libraries.create))
+  const appApi = new AppApiFactory({
+    paths: c.paths,
+    config: c.config,
+    shortcuts: c.shortcuts,
+    updater: c.updater,
+    windows: c.windows,
+    dashboard: c.dashboard,
+    quickAdd
+  })
+
+  return {
+    ...modulesApi,
+    aiChat: createAiChat(c, modulesApi).api(),
+    importer: { run: async (args) => importer.run(args) },
+    tags: c.tags.api(),
+    links: c.links.api(),
+    mentions: c.mentions.api(),
+    pins: c.pins.api(),
+    search: c.search.api((limit, types) => c.dashboard.recent(limit, types)),
+    records: c.revisions.api(c.bus),
+    trash: c.trash.api(c.bus),
+    files: c.attachments.api(),
+    backup: c.backup.api(c.exporter),
+    storage: c.storage.api(),
+    settings: appApi.settings(),
+    updates: appApi.updates(),
+    app: appApi.app(),
+    textMenu: c.textMenu.api(),
+    sandbox: c.sandbox.api()
+  }
+}

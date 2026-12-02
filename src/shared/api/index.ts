@@ -1,0 +1,215 @@
+/**
+ * The single contract between renderer and main.
+ * Main implements it (src/main/container, served by src/main/ipc/rpc.ts), renderer consumes it through a typed proxy.
+ * Every method takes at most ONE argument so that the transport stays trivial: rpc(path, arg).
+ */
+
+import type { EntityType } from '../entity-types'
+import type { TextMenuRequest } from '../domain/text-menu'
+import type { PairRequestView, LogChunk, RunningScript } from '../domain/dev'
+import type { Settings, UpdateStatus } from '../domain/system'
+import type { AiApi, AiChatApi, PlanAiApi } from './ai'
+import type { ClientsApi, CredentialsApi, PaymentsApi, ProjectsApi, TimeApi } from './crm'
+import type { DevProjectsApi, GithubApi } from './dev'
+import type { DebtsApi, FinanceApi, PlansApi } from './finance'
+import type {
+  CasesApi,
+  CreditsApi,
+  FreelanceApi,
+  GoalsApi,
+  PlatformsApi,
+  ProposalsApi,
+  RedFlagsApi,
+  TemplatesApi
+} from './freelance'
+import type { JobsApi } from './jobs'
+import type {
+  BookmarksApi,
+  ClaudeApi,
+  ComponentsApi,
+  DesignsApi,
+  EnglishApi,
+  FixesApi,
+  KnowledgeApi,
+  LibrariesApi,
+  MoodboardsApi,
+  SnippetsApi
+} from './knowledge'
+import type {
+  FilesApi,
+  LinksApi,
+  MentionsApi,
+  PinsApi,
+  RecordsApi,
+  SearchApi,
+  TagsApi,
+  TrashApi
+} from './records'
+import type {
+  AppApi,
+  BackupApi,
+  CaptureApi,
+  ImporterApi,
+  ReviewApi,
+  SandboxApi,
+  SettingsApi,
+  StorageApi,
+  TextMenuApi,
+  UpdatesApi
+} from './system'
+import type { BoardsApi, CardsApi, ChecklistsApi, EventsApi, IdeasApi, NotesApi } from './workspace'
+
+export interface Api {
+  ideas: IdeasApi
+  boards: BoardsApi
+  cards: CardsApi
+  claude: ClaudeApi
+  libraries: LibrariesApi
+  components: ComponentsApi
+  designs: DesignsApi
+  moodboards: MoodboardsApi
+  snippets: SnippetsApi
+  clients: ClientsApi
+  projects: ProjectsApi
+  credentials: CredentialsApi
+  time: TimeApi
+  payments: PaymentsApi
+  checklists: ChecklistsApi
+  fixes: FixesApi
+  bookmarks: BookmarksApi
+  knowledge: KnowledgeApi
+  english: EnglishApi
+  events: EventsApi
+  notes: NotesApi
+  platforms: PlatformsApi
+  proposals: ProposalsApi
+  credits: CreditsApi
+  templates: TemplatesApi
+  cases: CasesApi
+  redflags: RedFlagsApi
+  goals: GoalsApi
+  freelance: FreelanceApi
+  finance: FinanceApi
+  debts: DebtsApi
+  plans: PlansApi
+  jobs: JobsApi
+  devProjects: DevProjectsApi
+  github: GithubApi
+  ai: AiApi
+  planAi: PlanAiApi
+  aiChat: AiChatApi
+  review: ReviewApi
+  capture: CaptureApi
+  tags: TagsApi
+  links: LinksApi
+  mentions: MentionsApi
+  pins: PinsApi
+  search: SearchApi
+  trash: TrashApi
+  records: RecordsApi
+  files: FilesApi
+  backup: BackupApi
+  storage: StorageApi
+  settings: SettingsApi
+  updates: UpdatesApi
+  app: AppApi
+  textMenu: TextMenuApi
+  importer: ImporterApi
+  sandbox: SandboxApi
+}
+
+export type ApiNamespace = keyof Api
+
+/* ───────────── Main → renderer events ───────────── */
+
+export interface MainEvents {
+  /** Data changed outside the current window (quick add, reminders, restore…). */
+  'data:changed': { types: EntityType[] | 'all' }
+  navigate: { route: string }
+  'updates:status': UpdateStatus
+  'settings:changed': Settings
+  'quick-add:open': { target?: string }
+  'dev:log': LogChunk[]
+  'dev:status': RunningScript
+  /** Messages from background work (e.g. editor not found). */
+  toast: { kind: 'error' | 'success' | 'info'; message: string }
+  /** The extension asks for access («Під’єднати до Vault»); null once it is answered, replaced or expired. */
+  'capture:pair': PairRequestView | null
+  /** Chromium asked for a context menu in this window (sent to that window only). */
+  'text-menu:open': TextMenuRequest
+}
+
+export type MainEventName = keyof MainEvents
+
+export const MAIN_EVENTS: MainEventName[] = [
+  'data:changed',
+  'navigate',
+  'updates:status',
+  'settings:changed',
+  'quick-add:open',
+  'dev:log',
+  'dev:status',
+  'toast',
+  'capture:pair',
+  'text-menu:open'
+]
+
+/** Shape of the RPC envelope; errors are serialised explicitly to keep messages intact. */
+export type RpcResult<T = unknown> =
+  { ok: true; data: T } | { ok: false; error: string; code?: string }
+
+export const RPC_CHANNEL = 'vault:rpc'
+
+export type { AiApi, PlanAiApi, AiChatApi } from './ai'
+export type { CrudApi, ChipCounts } from './common'
+export type { ClientsApi, ProjectsApi, CredentialsApi, TimeApi, PaymentsApi } from './crm'
+export type { DevProjectsApi, GithubApi } from './dev'
+export type { FinanceApi, DebtsApi, PlansApi } from './finance'
+export type {
+  PlatformsApi,
+  ProposalsApi,
+  CreditsApi,
+  TemplatesApi,
+  CasesApi,
+  RedFlagsApi,
+  GoalsApi,
+  FreelanceApi
+} from './freelance'
+export type { JobsApi } from './jobs'
+export type {
+  ClaudeApi,
+  LibrariesApi,
+  ComponentsApi,
+  DesignsApi,
+  MoodboardsApi,
+  SnippetsApi,
+  CopiedItem,
+  KnowledgeApi,
+  FixesApi,
+  BookmarksApi,
+  EnglishApi
+} from './knowledge'
+export type {
+  TagsApi,
+  LinksApi,
+  MentionsApi,
+  PinsApi,
+  SearchApi,
+  RecordSnapshot,
+  RecordsApi,
+  TrashApi,
+  FilesApi
+} from './records'
+export type {
+  ImporterApi,
+  ReviewApi,
+  CaptureApi,
+  BackupApi,
+  StorageApi,
+  SettingsApi,
+  UpdatesApi,
+  AppApi,
+  TextMenuApi,
+  SandboxApi
+} from './system'
+export type { IdeasApi, BoardsApi, CardsApi, ChecklistsApi, EventsApi, NotesApi } from './workspace'

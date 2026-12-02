@@ -23,7 +23,6 @@ import { seedOnce, type SeedLedger } from '../../core/config-store'
 import type { EntityDescriptor } from '../../core/registry'
 import { SRS_FIELDS } from '../../core/srs'
 import type { ModuleContext } from '../context'
-import type { CalendarModule } from '../calendar'
 import { Applications } from './applications'
 import { JobBoards } from './boards'
 import { Companies } from './companies'
@@ -31,7 +30,7 @@ import { Questions } from './questions'
 import { Resumes } from './resumes'
 import { StageCalendarSync } from './stage-calendar-sync'
 import { JobStatistics } from './stats'
-import { type AppRepo, type CompanyRepo, type QuestionRepo } from './shared'
+import { type AppRepo, type CompanyRepo, type QuestionRepo, type StageCalendar } from './shared'
 
 export { STAGE_DEADLINE_SOURCE, STAGE_SOURCE } from './shared'
 
@@ -50,7 +49,7 @@ export class JobsModule {
 
   constructor(
     private readonly m: ModuleContext,
-    calendar: CalendarModule
+    calendar: StageCalendar
   ) {
     this.sync = new StageCalendarSync(m, calendar)
     const application: EntityDescriptor = {

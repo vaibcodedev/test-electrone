@@ -6,12 +6,12 @@ import { applications, applicationStages, events, pins } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { now } from '../../core/util'
 import type { ModuleContext } from '../context'
-import type { CalendarModule } from '../calendar'
 import {
   applicationTitle,
   STAGE_DEADLINE_SOURCE,
   STAGE_LABEL,
   STAGE_SOURCE,
+  type StageCalendar,
   type StageRow
 } from './shared'
 
@@ -35,7 +35,7 @@ const STAGE_EVENTS_ALIVE: SQL = sql`NOT (coalesce(${events.sourceType}, '') IN (
 export class StageCalendarSync {
   constructor(
     private readonly m: ModuleContext,
-    private readonly calendar: CalendarModule
+    private readonly calendar: StageCalendar
   ) {
     // Moving/renaming an interview in the calendar updates the stage.
     calendar.onEventChanged((e) => this.syncFromEvent(e))

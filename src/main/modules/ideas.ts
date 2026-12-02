@@ -1,6 +1,7 @@
 import { chipCountsQuerySchema, pageSchema, type ChipCountsQuery } from '@shared/domain/common'
 import { fieldMax, MAX } from '@shared/domain/limits'
-import { boardInputSchema, cardInputSchema } from '@shared/domain/boards'
+import { boardInputSchema, cardInputSchema, type Board, type Card } from '@shared/domain/boards'
+import type { z } from 'zod'
 import { and, asc, eq, sql, type SQL } from 'drizzle-orm'
 import type { IdeasApi } from '@shared/api'
 import {
@@ -11,14 +12,20 @@ import {
   type Idea,
   type IdeaStatus
 } from '@shared/domain/ideas'
-import { boardColumns, ideas } from '../db/schema'
+import { boardColumns, boards, ideas } from '../db/schema'
 import { SoftRepository } from '../core/soft-repository'
 import type { EntityDescriptor } from '../core/registry'
 import { UserError } from '../core/util'
 import { idArg, splitTags, updateArgs, type ModuleContext } from './context'
-import type { BoardsModule } from './boards'
 
 type IdeaRow = typeof ideas.$inferSelect
+
+/** What «Перетворити на дошку» needs from boards (the composition root hands the boards module). */
+export interface IdeaBoards {
+  readonly boardRepo: Pick<SoftRepository<typeof boards.$inferSelect, Board>, 'row'>
+  createBoard(input: z.input<typeof boardInputSchema>, extra?: { ideaId?: string }): Board
+  createCard(input: z.input<typeof cardInputSchema>): Card
+}
 
 const BOARD_DESCRIPTION_MAX = fieldMax(boardInputSchema.shape.description)
 // An idea written before the limits were tightened may be longer than a card takes: the card gets the start.
@@ -30,7 +37,7 @@ export class IdeasModule {
 
   constructor(
     private readonly m: ModuleContext,
-    private readonly boards: BoardsModule
+    private readonly boards: IdeaBoards
   ) {
     this.descriptor = {
       type: 'idea',

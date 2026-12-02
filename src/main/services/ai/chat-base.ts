@@ -1,5 +1,5 @@
 /**
- * What «Чат ШІ» reads from the base, wired to the registry and the search index (container.ts uses this, tests too):
+ * What «Чат ШІ» reads from the base, wired to the registry and the search index (main/container uses this, tests too):
  * live records only, their own text only (never `indexOnly`, never an attached PDF), and nothing of a type kept from
  * AI (debts) — neither as a record nor as a link label inside another record (`registry.aiText`).
  */

@@ -1,0 +1,29 @@
+/** The prompt for an outside model and the run. */
+
+import { z } from 'zod'
+import { IMPORT_DEFS } from './defs'
+import { IMPORT_KINDS, IMPORT_MAX_ITEMS, type ImportKind } from './kinds'
+
+/** Prompt for Claude / ChatGPT: the answer is pasted back into the import dialog. */
+export function importPrompt(kind: ImportKind): string {
+  const def = IMPORT_DEFS[kind]
+  return [
+    `Склади ${def.label} для: <опиши, що потрібно>.`,
+    'Відповідай ТІЛЬКИ JSON без пояснень і без тексту довкола, точно в такому форматі:',
+    '',
+    JSON.stringify(def.example, null, 2),
+    '',
+    'Правила:',
+    ...def.rules.map((r) => `- ${r};`),
+    `- не більше ${IMPORT_MAX_ITEMS} записів;`,
+    '- мова пояснень — українська.'
+  ].join('\n')
+}
+
+export const importRunSchema = z.object({ kind: z.enum(IMPORT_KINDS), payload: z.unknown() })
+
+export interface ImportResult {
+  created: number
+  /** First created record (to open it right away). */
+  firstId?: string
+}

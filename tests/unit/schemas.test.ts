@@ -8,11 +8,11 @@ import { proposalInputSchema, templateInputSchema } from '@shared/domain/freelan
 import { withdrawalInputSchema, withdrawalPatchSchema } from '@shared/domain/finance'
 import { limitsOf } from '@/lib/limits'
 
-/** Every module of src/shared/domain, to check all schemas at once (new modules are picked up automatically). */
-const modules = import.meta.glob('../../src/shared/domain/*.ts', { eager: true }) as Record<
-  string,
-  Record<string, unknown>
->
+/** Every module of src/shared/domain (a file or a folder's index), to check all schemas at once (new modules are picked up automatically). */
+const modules = import.meta.glob(
+  ['../../src/shared/domain/*.ts', '../../src/shared/domain/*/index.ts'],
+  { eager: true }
+) as Record<string, Record<string, unknown>>
 const isObjectSchema = (v: unknown): v is z.ZodObject => v instanceof z.ZodObject
 const exportsMatching = (re: RegExp): [string, z.ZodObject][] =>
   Object.values(modules).flatMap((m) =>
