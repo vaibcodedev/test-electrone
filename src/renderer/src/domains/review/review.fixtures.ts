@@ -1,5 +1,5 @@
 import type { Board, BoardColumn } from '@shared/domain/boards'
-import type { WeekMetric, WeekSection, WeekSnapshot } from '@shared/domain/review'
+import type { WeekMetric, WeekSection, WeekSeries, WeekSnapshot } from '@shared/domain/review'
 import { DAY, T0 } from '@/lib/storybook/seed-queries'
 import { ENTITY_BASE } from '@/lib/storybook/sample-data'
 
@@ -97,3 +97,23 @@ export const COLUMNS: BoardColumn[] = [
 
 export const PLAN =
   '- [ ] Підготувати реліз\n- [ ] Оновити гайд\n- [x] Відповісти клієнту\nПросто рядок тексту'
+
+/** Eight weeks ending with `WEEK`; keys match the metrics of `SECTION_WORK`. */
+export const SERIES: WeekSeries = {
+  weeks: [
+    '2026-10-05',
+    '2026-10-12',
+    '2026-10-19',
+    '2026-10-26',
+    '2026-11-02',
+    '2026-11-09',
+    '2026-11-16',
+    '2026-11-23'
+  ],
+  series: {
+    done: [4, 9, 6, 12, 3, 8, 7, 12],
+    cards: [9, 0, 5, 6, 8, 2, 9, 3],
+    time: [600, 900, 0, 1200, 1500, 840, 900, 1260],
+    overdue: [0, 0, 0, 0, 0, 0, 0, 0]
+  }
+}
