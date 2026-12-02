@@ -1,14 +1,14 @@
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
-import {
-  type Application,
-  type ApplicationStatus,
-  type StageKind,
-  type StageWithApplication
+import type {
+  Application,
+  ApplicationStatus,
+  StageKind,
+  StageWithApplication
 } from '@shared/domain/jobs'
 import { applications, applicationStages, companies } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { DAY_MS, now } from '../../core/util'
-import { type ModuleContext } from '../context'
+import type { ModuleContext } from '../context'
 import type { StageCalendarSync } from './stage-calendar-sync'
 import {
   applicationTitle,

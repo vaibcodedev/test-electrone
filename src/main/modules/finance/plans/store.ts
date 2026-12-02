@@ -1,7 +1,7 @@
 import { asc, eq, inArray, isNull } from 'drizzle-orm'
 import type { Currency } from '@shared/domain/crm'
 import { planPot } from '@shared/domain/plan-engine'
-import { type MoneyByCurrency } from '@shared/domain/finance'
+import type { MoneyByCurrency } from '@shared/domain/finance'
 import {
   planCurrency,
   type Plan,
@@ -18,7 +18,7 @@ import type { EntityDescriptor } from '../../../core/registry'
 import { SoftRepository } from '../../../core/soft-repository'
 import { nextPosition } from '../../../core/ordering'
 import { now, NotFoundError, UserError } from '../../../core/util'
-import { type ModuleContext } from '../../context'
+import type { ModuleContext } from '../../context'
 import { add, r2 } from '../money'
 import { KIND_LABEL, toPlan, type PlanRow, type PlanSources } from './model'
 

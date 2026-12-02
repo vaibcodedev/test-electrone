@@ -2,7 +2,7 @@
 
 import type { Currency } from '../crm'
 import { CENT, r2 } from '../debts'
-import { type MoneyByCurrency } from '../finance'
+import type { MoneyByCurrency } from '../finance'
 import type { Prepared } from './state'
 import { addTo } from './util'
 

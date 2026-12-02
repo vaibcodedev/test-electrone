@@ -1,8 +1,8 @@
 /** What the engine answers: statuses, months, plan results. */
 
 import type { Currency } from '../crm'
-import { type MoneyByCurrency } from '../finance'
-import { type PlanContext, type PlanKind } from '../plans'
+import type { MoneyByCurrency } from '../finance'
+import type { PlanContext, PlanKind } from '../plans'
 import type { IncomeForecast, LivingSuggestion, OtherSuggestion } from './income'
 import type { ResolvedRate } from './rates'
 

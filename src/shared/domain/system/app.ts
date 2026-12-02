@@ -2,11 +2,11 @@
 
 import { z } from 'zod'
 import type { EntityType } from '../../entity-types'
-import { type EntitySummary } from '../common'
+import type { EntitySummary } from '../common'
 import type { DueCard } from '../boards'
 import type { CalendarItem } from '../calendar'
 import type { RunningTimer } from '../crm'
-import { type Word } from '../english'
+import type { Word } from '../english'
 import type { Bookmark } from '../bookmarks'
 import type { Idea } from '../ideas'
 import type { PinnedEntity } from './records'

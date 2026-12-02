@@ -1,11 +1,11 @@
 /** What the chat service needs from the rest of main (the composition root hands them). */
 
-import { type EntityRef } from '@shared/domain/common'
+import type { EntityRef } from '@shared/domain/common'
 import type { EntityType } from '@shared/entity-types'
 import type { AiReply, AiRequest } from './adapter'
 import type { AiChatHistory } from './chat-store'
 import { AiActionRunner } from './actions'
-import { type ChatRecord } from './chat-prompt'
+import type { ChatRecord } from './chat-prompt'
 
 /** AiService as the chat sees it: one request with its checks, limit and usage. */
 export interface AiRequester {

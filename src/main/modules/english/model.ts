@@ -10,7 +10,7 @@ import {
 import { hasGaps } from '@shared/english-gaps'
 import { words } from '../../db/schema'
 import { MASTERED_DAYS, REVIEW_DAYS } from '../../core/srs'
-import { type DailyGoal } from '../english-session'
+import type { DailyGoal } from '../english-session'
 
 export type WordRow = typeof words.$inferSelect
 

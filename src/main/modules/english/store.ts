@@ -29,7 +29,7 @@ import { SoftRepository } from '../../core/soft-repository'
 import type { EntityDescriptor } from '../../core/registry'
 import { addDays, dayKey, localDayNumber, now, startOfDay } from '../../core/util'
 import { SRS_FIELDS, stageOf } from '../../core/srs'
-import { type ModuleContext } from '../context'
+import type { ModuleContext } from '../context'
 import { chartDays, pickSession, sessionLimits, streakOf, type DailyGoal } from '../english-session'
 import {
   ADDED_ORDER,

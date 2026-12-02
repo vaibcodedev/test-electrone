@@ -1,7 +1,7 @@
 /** The engine's working state between its steps. */
 
 import type { Currency } from '../crm'
-import { type Plan, type PlanContext, type PlanKind } from '../plans'
+import type { Plan, PlanContext, PlanKind } from '../plans'
 import type { DebtMonth, DebtState } from './debt-model'
 import type { IncomeForecast } from './income'
 import type { Pools } from './pools'

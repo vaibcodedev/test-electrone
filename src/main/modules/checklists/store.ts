@@ -12,7 +12,7 @@ import { SoftRepository } from '../../core/soft-repository'
 import { seedOnce, type SeedLedger } from '../../core/config-store'
 import type { EntityDescriptor } from '../../core/registry'
 import { newId, UserError } from '../../core/util'
-import { type ModuleContext } from '../context'
+import type { ModuleContext } from '../context'
 import { CHECKLIST_SEEDS } from '../checklist-seeds'
 
 type ChecklistRow = typeof checklists.$inferSelect

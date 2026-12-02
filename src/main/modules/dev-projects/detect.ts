@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
-import { type PackageManager } from '@shared/domain/dev'
+import type { PackageManager } from '@shared/domain/dev'
 
 export function readPackage(
   path: string

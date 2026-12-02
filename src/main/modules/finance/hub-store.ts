@@ -1,14 +1,14 @@
 import { and, asc, desc, eq, gte, isNotNull, isNull, lte } from 'drizzle-orm'
 import type { Currency } from '@shared/domain/crm'
-import {
-  type Expense,
-  type ExpenseCategory,
-  type ExpenseInputCategory,
-  type IncomeRow,
-  type Subscription,
-  type SubscriptionCredential,
-  type SubscriptionPeriod,
-  type Withdrawal
+import type {
+  Expense,
+  ExpenseCategory,
+  ExpenseInputCategory,
+  IncomeRow,
+  Subscription,
+  SubscriptionCredential,
+  SubscriptionPeriod,
+  Withdrawal
 } from '@shared/domain/finance'
 import {
   clients,
@@ -21,7 +21,7 @@ import {
   withdrawals
 } from '../../db/schema'
 import type { Orm } from '../../db/client'
-import { type ModuleContext } from '../context'
+import type { ModuleContext } from '../context'
 import { r2 } from './money'
 import { OtherIncome } from './other-income'
 import { Living } from './living'

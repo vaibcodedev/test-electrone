@@ -1,12 +1,7 @@
 import { and, gte, isNull, lte } from 'drizzle-orm'
 import { CARD_ON_LIVE_BOARD } from '../modules/boards'
 import type { EntitySummary } from '@shared/domain/common'
-import {
-  type WeekMetric,
-  type WeekSection,
-  type WeekSnapshot,
-  type WeeklyReview
-} from '@shared/domain/review'
+import type { WeekMetric, WeekSection, WeekSnapshot, WeeklyReview } from '@shared/domain/review'
 import { calendarItemRoute } from '@shared/domain/calendar'
 import { cards, weeklyReviews } from '../db/schema'
 import { addDays, dayKey, startOfWeek } from '../core/util'

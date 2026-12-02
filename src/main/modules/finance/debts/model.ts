@@ -1,12 +1,7 @@
 /** Debt rows, labels and the hooks plans give debts. */
 
 import type { Currency } from '@shared/domain/crm'
-import {
-  type DebtDirection,
-  type DebtEntry,
-  type DebtEntryKind,
-  type DebtKind
-} from '@shared/domain/debts'
+import type { DebtDirection, DebtEntry, DebtEntryKind, DebtKind } from '@shared/domain/debts'
 import { debtEntries, debts } from '../../../db/schema'
 
 export type DebtRow = typeof debts.$inferSelect

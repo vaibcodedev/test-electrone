@@ -1,12 +1,12 @@
 import { and, asc, eq, gte, lte } from 'drizzle-orm'
 import type { Currency } from '@shared/domain/crm'
 import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
-import {
-  type ExpenseCategory,
-  type FinanceOverview,
-  type MoneyByCurrency,
-  type MonthReport,
-  type SubscriptionMonthRow
+import type {
+  ExpenseCategory,
+  FinanceOverview,
+  MoneyByCurrency,
+  MonthReport,
+  SubscriptionMonthRow
 } from '@shared/domain/finance'
 import { expenses, platforms, subscriptions, withdrawals } from '../../db/schema'
 import { now, startOfMonth } from '../../core/util'

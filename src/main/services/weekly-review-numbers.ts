@@ -2,7 +2,7 @@ import { and, eq, gte, isNotNull, isNull, lte, sql, type SQL } from 'drizzle-orm
 import { CARD_ON_LIVE_BOARD } from '../modules/boards'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import type { Currency } from '@shared/domain/crm'
-import { type WeekSnapshot } from '@shared/domain/review'
+import type { WeekSnapshot } from '@shared/domain/review'
 import type { DbContext, Orm } from '../db/client'
 import {
   applications,

@@ -1,6 +1,6 @@
 /** DEFS: one entry per action — its card facts and how «Застосувати» runs it. */
 
-import { type AiActionType } from '@shared/domain/ai-actions'
+import type { AiActionType } from '@shared/domain/ai-actions'
 import { CLAUDE_KIND_LABEL } from '@shared/domain/claude'
 import {
   builtinSituationOf,

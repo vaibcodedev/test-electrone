@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, rmSync, statSync } from 'fs'
 import { join } from 'path'
 import { log } from '../core/logger'
-import { type BackupEntry, type StorageFreed } from '@shared/domain/system'
+import type { BackupEntry, StorageFreed } from '@shared/domain/system'
 import { showNotification } from '../core/notify'
 import { removeFiles } from '../core/remove-files'
 import { DAY_MS, dayKey, now, UserError } from '../core/util'

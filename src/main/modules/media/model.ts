@@ -1,6 +1,6 @@
 /** Gallery rows, labels and colour distance. */
 
-import { type DesignKind } from '@shared/domain/designs'
+import type { DesignKind } from '@shared/domain/designs'
 import { designs, moodboards, uiComponents } from '../../db/schema'
 
 export type ComponentRow = typeof uiComponents.$inferSelect

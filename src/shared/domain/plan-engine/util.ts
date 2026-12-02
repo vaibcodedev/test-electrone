@@ -2,7 +2,7 @@
 
 import type { Currency } from '../crm'
 import { r2 } from '../debts'
-import { type MoneyByCurrency } from '../finance'
+import type { MoneyByCurrency } from '../finance'
 import { PLAN_HORIZON, type Plan } from '../plans'
 
 /** Months simulated at most (20 years): past it a plan «doesn't close» with these numbers. */

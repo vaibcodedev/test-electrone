@@ -12,7 +12,7 @@ import {
 } from '@shared/domain/ai'
 import type { EntityRef, Tag, TagWithUsage } from '@shared/domain/common'
 import { dayKey, now as clock, UserError } from '../../core/util'
-import { type AiAdapter, type AiConnection } from './adapter'
+import type { AiAdapter, AiConnection } from './adapter'
 
 /** The slice of ConfigStore the service needs (ConfigStore implements it). */
 export interface AiStore {

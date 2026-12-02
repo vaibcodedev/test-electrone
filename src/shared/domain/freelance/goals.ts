@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { MAX } from '../limits'
 import { idSchema, timestampSchema, patchOf } from '../common'
-import { type Currency } from '../crm'
+import type { Currency } from '../crm'
 
 /* ───────────── Goals ───────────── */
 

@@ -2,7 +2,7 @@
 
 import type { Currency } from '../crm'
 import { r2 } from '../debts'
-import { type ExpenseCategory, type MoneyByCurrency } from '../finance'
+import type { ExpenseCategory, MoneyByCurrency } from '../finance'
 import { HISTORY_MIN, type IncomeMode, type PlanContext } from '../plans'
 import { addTo, median } from './util'
 

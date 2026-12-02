@@ -1,7 +1,7 @@
 /** Plan rows and what plans read from the rest of Фінанси. */
 
 import type { Currency } from '@shared/domain/crm'
-import { type Expense, type IncomeRow, type LivingLimit } from '@shared/domain/finance'
+import type { Expense, IncomeRow, LivingLimit } from '@shared/domain/finance'
 import {
   PLAN_KIND_LABEL,
   type DebtOrder,

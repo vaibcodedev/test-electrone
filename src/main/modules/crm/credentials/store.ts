@@ -18,7 +18,7 @@ import type { Orm } from '../../../db/client'
 import { addDays, NotFoundError } from '../../../core/util'
 import type { SecretClipboard } from '../../../services/secret-clipboard'
 import type { SshLauncher } from '../../../system/ssh-terminal'
-import { type ModuleContext } from '../../context'
+import type { ModuleContext } from '../../context'
 import type { CredentialRow } from '../shared'
 import type { CredentialCopyField } from '.'
 import {

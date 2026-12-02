@@ -1,6 +1,6 @@
 /** Ledger: the one source of the balance; charges, overpayments. */
 
-import { type Currency } from '../crm'
+import type { Currency } from '../crm'
 import { CENT, r2 } from './cents'
 import {
   DEBT_KIND_FIELDS,

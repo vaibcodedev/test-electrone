@@ -1,7 +1,7 @@
 /** Exchange rates the forecast needs. */
 
 import type { Currency } from '../crm'
-import { type PlanContext } from '../plans'
+import type { PlanContext } from '../plans'
 
 /* ───────────── Rates ───────────── */
 

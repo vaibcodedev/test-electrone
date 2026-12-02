@@ -1,6 +1,6 @@
 /** What main hands to the engine. */
 
-import { type Currency } from '../crm'
+import type { Currency } from '../crm'
 import type { DebtTerms } from '../debt-estimates'
 import type { ExpenseCategory, MoneyByCurrency, SubscriptionPeriod } from '../finance'
 import type { Plan, PlanContribution } from './plan'

@@ -25,7 +25,7 @@ import type { Orm } from '../../../db/client'
 import type { EntityDescriptor } from '../../../core/registry'
 import { SoftRepository } from '../../../core/soft-repository'
 import { now, NotFoundError, UserError } from '../../../core/util'
-import { type ModuleContext } from '../../context'
+import type { ModuleContext } from '../../context'
 import { monthKey } from '../money'
 import {
   DIRECTION_LABEL,
