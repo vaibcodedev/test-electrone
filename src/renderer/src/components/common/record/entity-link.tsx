@@ -15,8 +15,8 @@ import {
 } from '@/components/ui/item'
 import { useOpenEntity } from './use-open-entity'
 import { FavoriteMark } from './favorite-mark'
-import { entityMenu, type EntityMenuContext } from '@/features/record-menu/entity-menu'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
+import { entityMenu, type EntityMenuContext } from '@/components/common/record-menu'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 
 /**
  * A compact row pointing to any entity (shadcn Item) — used by links, pins, search, recent. Right click (and «⋯»

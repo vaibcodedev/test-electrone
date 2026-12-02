@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import { ITEM_LIMITS } from '../model/checklist'
 import { SORTABLE_TRANSITION } from '@/lib/motion/motion'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { checklistItemMenu } from '../model/menu'
 
 /** The drag handle: hidden until the row is hovered, but visible as soon as the keyboard reaches it (WCAG 2.4.7). */

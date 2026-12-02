@@ -23,7 +23,7 @@ import { Card } from '@/components/ui/card'
 import { ACTIVE_APP_STATUSES, APP_STATUS_LABEL, CLOSED_APP_STATUSES } from '../../model/labels'
 import { ApplicationCard } from './application-card'
 import { applicationMenu } from '../../model/application-menu'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 import { promptAfterStatusChange } from '../../model/schedule-stage'
 import { dropAnimation } from '@/lib/motion/motion'
 

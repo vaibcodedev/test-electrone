@@ -5,7 +5,7 @@ import type { DashboardData } from '@shared/domain/system'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import { Button } from '@/components/ui/button'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { HOME_MENUS } from './home-lists'
 
 /** Ideas still in the inbox, as chips that open them (with the idea's record menu). */

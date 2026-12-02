@@ -15,7 +15,7 @@ import { useInlineForm } from '../../hooks/use-inline-form'
 import { draftOf, toRange } from '../../model/time-range'
 import { fmtDuration, timeEntryMenu } from '../../model/money-menu'
 import { useDetailMode } from '@/components/common/record/detail-mode-model'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 
 /** Rows shown per day before «ще N». */
 const DAY_LIMIT = 8

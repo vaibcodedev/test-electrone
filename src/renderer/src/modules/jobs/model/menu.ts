@@ -10,13 +10,13 @@ import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
 import { isLikelyUrl } from '@/lib/form/limits'
 import { copyText } from '@/components/common/actions/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { QUESTION_CATEGORY_LABEL } from './labels'
 
 /** A bank question's right click and «⋯». */

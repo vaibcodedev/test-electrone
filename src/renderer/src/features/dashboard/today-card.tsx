@@ -14,8 +14,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ItemContent, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { RowLink } from './row-link'
-import { RecordMenu } from '@/features/record-menu/record-menu'
-import { entityMenu } from '@/features/record-menu/entity-menu'
+import { RecordMenu } from '@/components/common/record-menu'
+import { entityMenu } from '@/components/common/record-menu'
 
 const TODAY_LIMIT = 6
 

@@ -9,8 +9,8 @@ import { TagList } from '@/components/common/record/tags'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { CopyButton } from '@/components/common/actions/copy-button'
 import { CodeBlock } from '@/components/common/editor/code-block'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
+import { RecordMenuTile } from '@/components/common/record-menu'
 import { LANGUAGE_COLOR, TIMES } from '../model/constants'
 
 /**

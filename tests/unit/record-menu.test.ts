@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { menuGroups, shownLabel, type MenuItemSpec } from '@/features/record-menu/model'
+import { menuGroups, shownLabel, type MenuItemSpec } from '@/components/common/record-menu/model'
 
 const item = (label: string, extra: Partial<MenuItemSpec> = {}): MenuItemSpec => ({
   label,

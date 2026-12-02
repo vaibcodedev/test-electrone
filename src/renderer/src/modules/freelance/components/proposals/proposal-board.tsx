@@ -28,7 +28,7 @@ import {
 } from '../../model/proposal-labels'
 import { ProposalCard } from './proposal-card'
 import { proposalMenu } from '../../model/proposal-menu'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 import { dropAnimation } from '@/lib/motion/motion'
 
 const PAGE = 30

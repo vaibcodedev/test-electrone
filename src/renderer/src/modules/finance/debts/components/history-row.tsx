@@ -5,7 +5,7 @@ import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { financeRowMenu } from '../../model/menu'
 import { entryLabel } from '../model/labels'
 

@@ -20,7 +20,7 @@ import {
   sentLabel
 } from '../../model/proposal-labels'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { proposalMenu } from '../../model/proposal-menu'
 
 /** Fixed column widths: every virtual row is its own table, so columns must line up without auto layout. */

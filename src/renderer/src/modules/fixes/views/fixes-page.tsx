@@ -16,7 +16,7 @@ import { noResultsHint, presentChips } from '@/components/common/data/filter-hel
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
-import { bindMenu } from '@/features/record-menu/model'
+import { bindMenu } from '@/components/common/record-menu'
 import { fixMenu } from '../model/menu'
 import { RESOLVED_FILTER_LABEL, RESOLVED_FILTERS, type ResolvedFilter } from '../model/constants'
 import { FixDetail } from '../components/fix-detail'

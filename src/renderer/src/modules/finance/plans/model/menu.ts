@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { Plan } from '@shared/domain/plans'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTrashItem } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTrashItem } from '@/components/common/record-menu'
 
 export interface PlanMenuActions {
   onOpen: () => void

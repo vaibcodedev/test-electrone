@@ -19,7 +19,7 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { CardState } from '../card-state'
 import { INCOME_KIND_LABEL, sumByCurrency } from '../../model/money'
 import { monthName, monthRange, noneInMonth } from '../../model/month'

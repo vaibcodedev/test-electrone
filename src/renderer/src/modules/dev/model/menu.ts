@@ -14,8 +14,8 @@ import type { DevProject } from '@shared/domain/dev'
 import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
 import { copyText } from '@/components/common/actions/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem } from '@/components/common/record-menu'
 
 /**
  * A local project's right click and «⋯»: open it in the editor, terminal or Explorer, run a script, its GitHub,

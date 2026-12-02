@@ -15,7 +15,7 @@ import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
 import { reportError } from '@/api/errors'
 import { copyText } from '@/components/common/actions/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import { copySecret } from './copy-secret'
 import { openSshTerminal } from './open-ssh'
 

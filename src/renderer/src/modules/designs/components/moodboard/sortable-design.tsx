@@ -13,7 +13,7 @@ import { designTitle } from '../../model/labels'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { useFavorites } from '@/hooks/record/use-favorites'
 import { SORTABLE_TRANSITION } from '@/lib/motion/motion'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { designMenu } from '../../model/menu'
 
 export function SortableDesign({

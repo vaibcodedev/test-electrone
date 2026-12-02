@@ -11,7 +11,7 @@ import { ListCard } from '@/components/common/data/list-card'
 import { Button } from '@/components/ui/button'
 import { ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { RowLink } from './row-link'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { calendarItemMenu } from '@/modules/calendar/menu'
 
 const AGENDA_LIMIT = 5

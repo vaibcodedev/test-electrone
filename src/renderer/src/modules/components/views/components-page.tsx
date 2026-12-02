@@ -13,7 +13,7 @@ import { VirtualGrid } from '@/components/common/data/virtual-list'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { Button } from '@/components/ui/button'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
-import { bindMenu } from '@/features/record-menu/model'
+import { bindMenu } from '@/components/common/record-menu'
 import { componentMenu } from '../model/menu'
 import { ComponentTile } from '../components/component-tile'
 

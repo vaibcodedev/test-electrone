@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
+import { RecordMenuTile } from '@/components/common/record-menu'
 
 /** A board in the grid: title, description, marks, progress of its cards. */
 export function BoardTile({

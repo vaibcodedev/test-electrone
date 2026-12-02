@@ -1,13 +1,13 @@
 import { Gauge } from 'lucide-react'
 import type { RedFlag, RedFlagPatch } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { SEVERITY_LABEL } from './labels'
 
 const SEVERITIES = [1, 2, 3] as const

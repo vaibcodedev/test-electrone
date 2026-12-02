@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { ListItem } from '@/components/common/data/list-item'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { KIND_LABEL, STAGE_COLOR, STAGE_LABEL_ONE } from '../model/labels'
-import { bindMenu } from '@/features/record-menu/model'
+import { bindMenu } from '@/components/common/record-menu'
 import { wordMenu } from '../model/menu'
 
 /** A word in the dictionary: term + kind on top, translation, the work sentence it came from, then stage and due. */

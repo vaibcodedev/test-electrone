@@ -8,8 +8,8 @@ import { TagList } from '@/components/common/record/tags'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
+import { RecordMenuTile } from '@/components/common/record-menu'
 import { ScaledPreview } from './scaled-preview'
 
 /**

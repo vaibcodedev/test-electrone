@@ -10,7 +10,7 @@ import { ListItem } from '@/components/common/data/list-item'
 import { TagList } from '@/components/common/record/tags'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { KIND_ICON, KIND_LABEL, STATUS_BADGE, STATUS_LABEL } from '../model/labels'
-import { bindMenu } from '@/features/record-menu/model'
+import { bindMenu } from '@/components/common/record-menu'
 import { bookmarkMenu } from '../menu'
 
 /** One bookmark in the list: kind icon, title, site, rating, reading progress and status. */

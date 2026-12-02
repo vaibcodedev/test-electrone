@@ -2,8 +2,8 @@ import { CircleDot, Pencil, Trash2 } from 'lucide-react'
 import { PAYMENT_STATUSES, type Payment, type TimeEntry } from '@shared/domain/crm'
 import { useApiMutation } from '@/api/query'
 import { fmtDay, fmtMinutes, fmtMoney } from '@/lib/format/format'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { choiceSubmenu } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { choiceSubmenu } from '@/components/common/record-menu'
 import { PAYMENT_STATUS_LABEL } from './labels'
 
 /** "<1 хв" for short entries, otherwise «1 год 5 хв». */

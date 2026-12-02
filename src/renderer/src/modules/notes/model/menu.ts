@@ -1,8 +1,8 @@
 import { Folder } from 'lucide-react'
 import type { Note, NotePatch } from '@shared/domain/notes'
 import { useApi, useApiMutation } from '@/api/query'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
 
 /** A note's right click and «⋯». */
 export const noteMenu = defineRecordMenu<Note, { onOpen: () => void }>({

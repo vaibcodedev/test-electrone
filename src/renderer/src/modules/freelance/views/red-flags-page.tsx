@@ -34,7 +34,7 @@ import { AutoMarkdown, AutoTitle, Block, EditorStack } from '../../claude/editor
 import { SEVERITY_LABEL } from '../model/labels'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { bindMenu } from '@/features/record-menu/model'
+import { bindMenu } from '@/components/common/record-menu'
 import { redFlagMenu } from '../model/red-flag-menu'
 
 const FLAG_L = limitsOf(redFlagInputSchema)

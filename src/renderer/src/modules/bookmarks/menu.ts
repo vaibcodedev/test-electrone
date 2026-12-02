@@ -3,13 +3,13 @@ import { BOOKMARK_STATUSES, type Bookmark, type BookmarkPatch } from '@shared/do
 import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
 import { copyText } from '@/components/common/actions/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { STATUS_LABEL } from './model/labels'
 
 /** A bookmark's right click and «⋯»: the site, its address, the reading status. */

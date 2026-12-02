@@ -10,7 +10,7 @@ import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { DueChip } from './due-chip'
 import { PRIORITY_DOT, PRIORITY_LABEL } from '../labels'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { cardMenu } from '../model/card-menu'
 
 /** Cards as table rows (shadcn Table), grouped by column. */

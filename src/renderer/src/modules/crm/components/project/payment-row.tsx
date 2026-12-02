@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils'
 import { PAYMENT_STATUS_LABEL } from '../../model/labels'
 import { useInlineForm } from '../../hooks/use-inline-form'
 import { paymentMenu } from '../../model/money-menu'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { PaymentForm } from './payment-form'
 
 const STATUS_TONE: Record<PaymentStatus, string> = {

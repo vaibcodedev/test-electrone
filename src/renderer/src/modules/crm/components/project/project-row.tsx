@@ -22,8 +22,8 @@ import {
 import { Meter } from '../meter'
 import { PlatformName } from '../platform/platform-name'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { bindMenu } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
+import { bindMenu } from '@/components/common/record-menu'
+import { RecordMenuTile } from '@/components/common/record-menu'
 import { projectMenu } from '../../model/menu'
 
 const muted = (text: string): ReactNode => <span className="text-muted-foreground">{text}</span>

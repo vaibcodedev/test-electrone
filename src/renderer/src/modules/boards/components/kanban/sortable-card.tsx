@@ -3,7 +3,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { BoardColumn, Card } from '@shared/domain/boards'
 import { SORTABLE_TRANSITION } from '@/lib/motion/motion'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 import { cardMenu } from '../../model/card-menu'
 import { CardTile } from '../card-tile'
 

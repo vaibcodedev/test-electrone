@@ -32,7 +32,7 @@ import { LivingSection } from '../components/living/living-section'
 import { CATEGORY_LABEL, addMoney, sumByCurrency } from '../model/money'
 import { defaultDayIn, monthName, monthRange, noneInMonth, useMonth } from '../model/month'
 import { useEditDialog } from '../hooks/use-edit-dialog'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { financeRowMenu } from '../model/menu'
 
 /**

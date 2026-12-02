@@ -3,13 +3,13 @@ import { SNIPPET_LANGUAGES, type Snippet, type SnippetPatch } from '@shared/doma
 import { useApiMutation } from '@/api/query'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { copyText } from '@/components/common/actions/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 
 /** A snippet's right click and «⋯» (grid cards). */
 export const snippetMenu = defineRecordMenu<Snippet, { onOpen: () => void }>({

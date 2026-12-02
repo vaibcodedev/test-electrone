@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/record/tags'
 import { ListItem } from '@/components/common/data/list-item'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { firstLine } from '../model/first-line'
 
 /** An error in the master list: title, the error's first line, one meta line. */

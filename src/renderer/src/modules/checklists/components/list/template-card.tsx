@@ -8,8 +8,8 @@ import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { Button } from '@/components/ui/button'
 import { Card, CardTitle } from '@/components/ui/card'
 import { clickableProps } from '@/lib/platform/clickable'
-import { bindMenu } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
+import { bindMenu } from '@/components/common/record-menu'
+import { RecordMenuTile } from '@/components/common/record-menu'
 import { checklistMenu } from '../../model/menu'
 
 export function TemplateCard({

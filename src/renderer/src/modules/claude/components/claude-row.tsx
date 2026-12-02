@@ -8,7 +8,7 @@ import { TagList } from '@/components/common/record/tags'
 import { ListItem } from '@/components/common/data/list-item'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { CopyButton } from '@/components/common/actions/copy-button'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 
 /**
  * A record in the master list. A prompt with text gets its own «Скопіювати» beside the row's «⋯»;

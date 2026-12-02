@@ -22,8 +22,8 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import type { TrashItem } from '@shared/domain/system'
-import { RecordMenu } from '@/features/record-menu/record-menu'
-import { trashMenu } from '@/features/record-menu/trash-menu'
+import { RecordMenu } from '@/components/common/record-menu'
+import { trashMenu } from '@/components/common/record-menu'
 
 const rowKey = (item: { type: string; id: string }): string => `${item.type}:${item.id}`
 const records = (n: number): string => `${n} ${plural(n, ['запис', 'записи', 'записів'])}`

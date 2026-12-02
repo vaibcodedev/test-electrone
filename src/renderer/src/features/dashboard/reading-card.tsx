@@ -7,7 +7,7 @@ import { ListCard } from '@/components/common/data/list-card'
 import { ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { Progress } from '@/components/ui/progress'
 import { RowLink } from './row-link'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { HOME_MENUS } from './home-lists'
 
 /** Bookmarks marked «читаю», each with its reading progress. */

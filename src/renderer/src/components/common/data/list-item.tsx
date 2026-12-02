@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Item } from '@/components/ui/item'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 
 /**
  * Selectable list row for master lists (shadcn Item; selected = ink like the reference). With `menu`

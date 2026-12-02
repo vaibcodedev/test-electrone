@@ -26,8 +26,8 @@ import { IconAction } from '../actions/icon-action'
 import { SectionLabel } from '../data/section-label'
 import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '../data/fold-button'
-import { RecordMenu } from '@/features/record-menu/record-menu'
-import { attachmentMenu } from '@/features/record-menu/attachment-menu'
+import { RecordMenu } from '@/components/common/record-menu'
+import { attachmentMenu } from '@/components/common/record-menu'
 import { useReadOnly } from './detail-mode-model'
 
 /** open / reveal fail when the file was moved or deleted outside the app: say so instead of an unhandled error. */

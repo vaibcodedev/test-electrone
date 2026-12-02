@@ -2,13 +2,13 @@ import { Copy, Shapes } from 'lucide-react'
 import { WORD_KINDS, type Word, type WordPatch } from '@shared/domain/english'
 import { useApiMutation } from '@/api/query'
 import { copyText } from '@/components/common/actions/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { KIND_LABEL } from './labels'
 
 /**

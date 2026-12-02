@@ -30,7 +30,7 @@ import { WithdrawalDialog } from '../components/dialogs/withdrawal-dialog'
 import { fmtRate, sumByCurrency } from '../model/money'
 import { defaultDayIn, monthRange, noneInMonth, noneInTile, useMonth } from '../model/month'
 import { useEditDialog } from '../hooks/use-edit-dialog'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { financeRowMenu } from '../model/menu'
 
 /** Secondary columns, hidden in a narrow card (body, header and footer use the same class). */

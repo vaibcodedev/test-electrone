@@ -8,13 +8,13 @@ import {
 } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 
 /** A proposal's right click (list rows; the kanban, with «⋯»): the job post, the status, «Зберегти як шаблон». */
 export const proposalMenu = defineRecordMenu<Proposal, { onOpen: () => void }>({

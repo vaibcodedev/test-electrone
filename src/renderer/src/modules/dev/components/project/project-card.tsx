@@ -38,7 +38,7 @@ import {
 import { Toggle } from '@/components/ui/toggle'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { defaultScript, EDITOR_LABEL } from '../../model/project'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 import { devProjectMenu } from '../../model/menu'
 import { CommitsBadge } from './commits-badge'
 

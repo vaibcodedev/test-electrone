@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import type { CalendarItem } from '@shared/domain/calendar'
 import { useApi } from '@/api/query'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTrashItem } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTrashItem } from '@/components/common/record-menu'
 
 /**
  * An item of the calendar grid (an event, a card's deadline, a payment…): «Відкрити»; an own event also goes to

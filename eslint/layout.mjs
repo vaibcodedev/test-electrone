@@ -19,11 +19,8 @@ export const LAYOUT = {
     core: ['api', 'components', 'hooks', 'lib', 'stores'],
     /**
      * Children of a domain root that are not a domain of their own: part of another domain or of the core.
-     * record-menu and text-menu are core infrastructure (they move to components/common at stage 3).
      */
     members: {
-      'features/record-menu': CORE,
-      'features/text-menu': CORE,
       'features/settings-page': 'settings',
       'features/extension-pair-dialog': 'settings',
       'features/command-palette': 'search',
