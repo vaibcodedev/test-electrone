@@ -22,7 +22,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { PALETTE } from '@shared/colors'
 import { SectionLabel } from './section-label'
 import { IconAction } from './icon-action'
-import { SuggestTagsButton, TagSuggestionChips } from './tag-suggestions'
+import { SuggestTagsButton } from './suggest-tags-button'
+import { TagSuggestionChips } from './tag-suggestion-chips'
 import { useTagSuggestions } from '@/hooks/use-tag-suggestions'
 
 /** Same limit as tagInputSchema.name — a new tag can be created right from the picker. */

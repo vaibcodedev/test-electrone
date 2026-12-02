@@ -1,5 +1,5 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
-import { fmtNumber, fmtPercent } from '@/lib/format'
+import type { ReactElement } from 'react'
+import { fmtNumber } from '@/lib/format'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import {
@@ -10,11 +10,12 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
+import { WithRate } from './with-rate'
+import { rowProps, type FunnelColumn, type FunnelStep } from './funnel-model'
 
-export interface FunnelStep {
-  label: string
-  value: number
-}
+// Stats screens take the count cell and the column type from here with the funnel.
+export { WithRate } from './with-rate'
+export type { FunnelColumn, FunnelStep } from './funnel-model'
 
 /**
  * Conversion funnel (sent → replied → interview → contract): one bar per step against the first
@@ -46,36 +47,6 @@ export function Funnel({ steps }: { steps: FunnelStep[] }): ReactElement {
       ))}
     </div>
   )
-}
-
-/** «12 · 33,3%»: a count with its conversion rate (Funnel, FunnelTable cells). A zero is just «0»: «0 · 0%» is noise. */
-export function WithRate({ value, rate }: { value: number; rate: number }): ReactElement {
-  if (value === 0) return <>0</>
-  return (
-    <>
-      {fmtNumber(value)} <span className="text-muted-foreground">· {fmtPercent(rate)}</span>
-    </>
-  )
-}
-
-/**
- * A table row that opens something: focusable, Enter / Space like a click. Not role="button" (clickableProps):
- * the row must stay a row, or the table loses its cells for screen readers.
- */
-const rowProps = (open: () => void): ComponentProps<'tr'> => ({
-  tabIndex: 0,
-  className: 'cursor-pointer',
-  onClick: open,
-  onKeyDown: (e) => {
-    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
-    e.preventDefault()
-    open()
-  }
-})
-
-export interface FunnelColumn<R> {
-  header: ReactNode
-  cell: (row: R) => ReactNode
 }
 
 /**

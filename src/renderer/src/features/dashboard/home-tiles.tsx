@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { useUi } from '@/stores/ui-store'
 import { ENTITY_ICON } from '@/app/navigation'
 import type { QuickTile } from './quick-tiles'
-import { CardEmptyText } from '@/components/common/list-card'
+import { CardEmptyText } from '@/components/common/card-empty-text'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
