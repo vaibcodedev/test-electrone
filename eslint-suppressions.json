@@ -1,9 +1,4 @@
 {
-  "src/renderer/src/components/layouts/app-shell/app-shell.tsx": {
-    "vault/core-no-domain": {
-      "count": 5
-    }
-  },
   "src/renderer/src/domains/boards/components/calendar-view.tsx": {
     "vault/no-cross-domain": {
       "count": 2
