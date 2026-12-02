@@ -2,8 +2,8 @@ import * as React from 'react'
 import { EditableScope } from '@/components/common/detail-mode-context'
 import { cn } from '@/lib/utils'
 import { Popover as PopoverPrimitive } from 'radix-ui'
-import { OverlayOpenContext, useHeldWhileClosing } from '@/components/ui/overlay-hold'
-import { OVERLAY_COLLISION } from './collision'
+import { OverlayOpenContext, useHeldWhileClosing } from '@/hooks/ui/use-overlay-hold'
+import { OVERLAY_COLLISION } from '../../lib/ui/collision'
 
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return (

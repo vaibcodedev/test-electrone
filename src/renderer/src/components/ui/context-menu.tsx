@@ -12,7 +12,7 @@ import {
   MENU_SUB_TRIGGER,
   MENU_SURFACE,
   SUBMENU_OFFSET
-} from './menu-styles'
+} from '../../lib/ui/menu-styles'
 
 function ContextMenu({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />

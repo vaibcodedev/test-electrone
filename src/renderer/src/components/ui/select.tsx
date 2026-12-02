@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { useReadOnly } from '@/components/common/detail-mode-context'
-import { useFieldControl } from '@/components/ui/field-control'
+import { useFieldControl } from '@/hooks/form/use-field-control'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 

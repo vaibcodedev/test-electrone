@@ -3,12 +3,12 @@
 import * as React from 'react'
 import { EditableScope } from '@/components/common/detail-mode-context'
 import { cn } from '@/lib/utils'
-import { DIALOG_MAX_HEIGHT } from '@/components/ui/dialog-styles'
+import { DIALOG_MAX_HEIGHT } from '@/lib/ui/dialog-styles'
 import { XIcon } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 
 import { Button } from '@/components/ui/button'
-import { OverlayOpenContext, useHeldWhileClosing } from '@/components/ui/overlay-hold'
+import { OverlayOpenContext, useHeldWhileClosing } from '@/hooks/ui/use-overlay-hold'
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return (

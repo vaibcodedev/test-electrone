@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 import { PanelLeftIcon } from 'lucide-react'
 import { Slot } from 'radix-ui'
-import { sidebarToggleLabel } from './sidebar-label'
+import { sidebarToggleLabel } from '../../lib/ui/sidebar-label'
 
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Button } from '@/components/ui/button'

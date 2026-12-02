@@ -17,8 +17,8 @@ import {
   MENU_TOGGLE_ITEM,
   MENU_TOGGLE_MARK,
   SUBMENU_OFFSET
-} from './menu-styles'
-import { OVERLAY_COLLISION } from './collision'
+} from '../../lib/ui/menu-styles'
+import { OVERLAY_COLLISION } from '../../lib/ui/collision'
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />

@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
-import { OVERLAY_COLLISION } from './collision'
+import { OVERLAY_COLLISION } from '../../lib/ui/collision'
 
 function TooltipProvider({
   delayDuration = 0,
