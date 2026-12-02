@@ -6,7 +6,7 @@ import { templateVersions, type Proposal, type ProposalPatch } from '@shared/dom
 import { useApi, useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/common/field'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { Choice } from '@/components/common/choice'
 import { DisabledHint } from '@/components/common/disabled-hint'
 import { TemplateFillDialog } from './template-fill-dialog'

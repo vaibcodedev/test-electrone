@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { RefreshCw, TriangleAlert } from 'lucide-react'
-import { EmptyState } from '@/components/common/empty-state'
+import { EmptyState } from '@/components/common/feedback/empty-state'
 
 /** A GitHub tab that failed to load: what happened and «Повторити», in the language of LoadError. */
 export function GithubLoadError({

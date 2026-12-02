@@ -5,7 +5,7 @@ import type { Credential, CredentialPayment as Payment } from '@shared/domain/cr
 import { useApi, useApiMutation } from '@/api/query'
 import { fmtDayFull, fmtMoney } from '@/lib/format/format'
 import { Choice } from '@/components/common/choice'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { FormDialog } from '@/components/common/form-dialog'
 import { IconAction } from '@/components/common/icon-action'
 import { Field } from '@/components/common/field'

@@ -24,7 +24,6 @@ export const LAYOUT = {
     members: {
       'features/record-menu': CORE,
       'features/text-menu': CORE,
-      'features/route-error': CORE,
       'features/settings-page': 'settings',
       'features/extension-pair-dialog': 'settings',
       'features/command-palette': 'search',

@@ -7,7 +7,7 @@ import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
 import { Combobox } from '@/components/common/combobox'
 import { EditHintText } from '@/components/common/detail-mode'
-import { toastTrashed } from '@/components/common/trash-toast'
+import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
 import { LIMITS } from '../model/constants'
 

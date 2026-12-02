@@ -12,7 +12,7 @@ import { RecordMode } from '@/components/common/record-mode'
 import { PinButtons } from '@/components/common/pin-buttons'
 import { EditToggle } from '@/components/common/detail-mode'
 import { useRecordMode } from '@/components/common/use-record-mode'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {

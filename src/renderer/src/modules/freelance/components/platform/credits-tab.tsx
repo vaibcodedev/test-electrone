@@ -26,10 +26,10 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { DatePicker } from '@/components/common/date-picker'
-import { EmptyState } from '@/components/common/empty-state'
+import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Field } from '@/components/common/field'
 import { Segmented } from '@/components/common/segmented'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { EmptyValue } from '@/components/common/empty-value'
 

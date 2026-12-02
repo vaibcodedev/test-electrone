@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { RowSkeleton } from './row-skeleton'
-import { CardSkeleton } from './card-skeleton'
+import { RowSkeleton } from '../row-skeleton'
+import { CardSkeleton } from '../card-skeleton'
 import type { SkeletonKind, SkeletonLayoutProps as LayoutProps } from './page-skeleton-model'
 
 /**

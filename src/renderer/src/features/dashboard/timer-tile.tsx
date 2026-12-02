@@ -4,7 +4,7 @@ import { ArrowRight, Pause } from 'lucide-react'
 import { useApiMutation } from '@/api/query'
 import { fmtMinutes } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
-import { CardEmptyText } from '@/components/common/card-empty-text'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 

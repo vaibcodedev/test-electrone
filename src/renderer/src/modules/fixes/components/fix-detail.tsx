@@ -9,7 +9,7 @@ import { EntityAside } from '@/components/common/entity-aside'
 import { EditHintText } from '@/components/common/detail-mode'
 import { TextField } from '@/components/common/text-field'
 import { ShowMore } from '@/components/common/show-more'
-import { toastTrashed } from '@/components/common/trash-toast'
+import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { AutoCode, AutoMarkdown, AutoTitle, Block, EditorStack } from '../../claude/editor-kit'
 import { LIMITS } from '../model/constants'
 

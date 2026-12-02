@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { StickyNote } from 'lucide-react'
 import { useInPlaceApi } from '@/api/query'
-import { LoadError } from '@/components/common/load-error'
-import { EmptyState } from '@/components/common/empty-state'
-import { PageSkeleton } from '@/components/common/page-skeleton'
+import { LoadError } from '@/components/common/feedback/load-error'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 
 /** /cards/:id (from search, links, notifications) → the card's board with the card sheet open. */
 export function CardRedirect(): ReactElement {

@@ -6,7 +6,7 @@ import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { Badge } from '@/components/ui/badge'
 import { CopyButton } from '@/components/common/copy-button'
 import { EditHintText } from '@/components/common/detail-mode'
-import { toastTrashed } from '@/components/common/trash-toast'
+import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
 import {

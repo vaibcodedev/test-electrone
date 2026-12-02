@@ -3,7 +3,7 @@ import type { CaptureInfo } from '@shared/domain/dev'
 import { useApiMutation } from '@/api/query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { SettingsRow } from './settings-section'
 import { clientLine } from '../../model/extension'
 

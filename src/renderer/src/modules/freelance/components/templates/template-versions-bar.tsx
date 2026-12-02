@@ -13,7 +13,7 @@ import { Segmented } from '@/components/common/segmented'
 import { EditableScope } from '@/components/common/editable-scope'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { Combobox } from '@/components/common/combobox'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { DisabledHint } from '@/components/common/disabled-hint'
 import { IconAction } from '@/components/common/icon-action'
 

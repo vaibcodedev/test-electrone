@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { EditToggle } from './detail-mode'
 import type { DetailMode } from './detail-mode-model'
 import { PinButtons } from './pin-buttons'
-import { Confirm } from './confirm'
+import { Confirm } from './feedback/confirm'
 import { IconAction } from './icon-action'
 
 /**

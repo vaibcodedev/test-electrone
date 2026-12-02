@@ -12,7 +12,7 @@ import {
   EmptyMedia,
   EmptyTitle
 } from '@/components/ui/empty'
-import { NotFoundPage } from '@/components/common/not-found-page'
+import { NotFoundPage } from '@/components/common/feedback/not-found-page'
 
 /** Route-level error screen (React Router errorElement). Logs the error to the main log file. */
 export function RouteError(): ReactElement {

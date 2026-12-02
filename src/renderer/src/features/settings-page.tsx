@@ -9,7 +9,7 @@ import {
 } from '@shared/domain/system'
 import { useApi, useApiMutation } from '@/api/query'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
-import { PageSkeleton } from '@/components/common/page-skeleton'
+import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { ExtensionSettingsCard, GithubSettingsCard } from '@/modules/dev/components/settings'
 import { SettingsSection } from './settings/section'
 import { EditableSetting } from './settings/editable-setting'
@@ -24,7 +24,7 @@ import { UpdatesSection } from './settings/updates-section'
 import { SandboxSection } from './settings/sandbox-section'
 import { isSandbox } from '@/lib/platform/profile'
 import { AiSection } from './settings/ai-section'
-import { LoadError } from '@/components/common/load-error'
+import { LoadError } from '@/components/common/feedback/load-error'
 
 export function SettingsPage(): ReactElement {
   const { data: settings, isError, refetch } = useApi('settings', 'get')

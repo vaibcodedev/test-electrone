@@ -14,7 +14,7 @@ import { Segmented } from '@/components/common/segmented'
 import { InlineTitle } from '@/components/common/inline-title'
 import { SectionLabel } from '@/components/common/section-label'
 import { MarkdownField } from '@/components/common/markdown'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {

@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { useApi } from '@/api/query'
 import { useUi } from '@/stores/ui-store'

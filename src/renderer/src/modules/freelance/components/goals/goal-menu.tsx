@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { goalTitle } from '../../model/goal-format'
 import { GoalDialog } from './goal-dialog'

@@ -18,9 +18,9 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
-import { EmptyState } from '@/components/common/empty-state'
-import { Delayed } from '@/components/common/delayed'
-import { RowSkeleton } from '@/components/common/row-skeleton'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { Delayed } from '@/components/common/feedback/delayed'
+import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { askToSchedule, needsSchedule } from '../model/schedule-stage'
 import { ScheduleStageHost } from '../components/applications/schedule-stage'
 import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'

@@ -1,6 +1,6 @@
 import { type Platform } from '@shared/domain/freelance'
 import { useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { guardSheet, useModeRef } from '@/components/common/sheet-mode'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { ProposalEditor } from './proposal-editor'

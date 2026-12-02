@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ArrowLeft, LayoutGrid } from 'lucide-react'
 import { useInPlaceApi } from '@/api/query'
-import { LoadError } from '@/components/common/load-error'
-import { EmptyState } from '@/components/common/empty-state'
-import { PageSkeleton } from '@/components/common/page-skeleton'
+import { LoadError } from '@/components/common/feedback/load-error'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { MoodboardBoard } from './moodboard-board'
 
 export function MoodboardPage(): ReactElement {

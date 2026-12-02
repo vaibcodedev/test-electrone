@@ -21,7 +21,7 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Confirm } from './confirm'
+import { Confirm } from './feedback/confirm'
 import { IconAction } from './icon-action'
 import { SectionLabel } from './section-label'
 import { useFold } from '@/hooks/ui/use-fold'

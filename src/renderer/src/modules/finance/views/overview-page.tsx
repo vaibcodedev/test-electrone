@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { CircleAlert } from 'lucide-react'
 import { KEEP_PERIOD, useInPlaceApi } from '@/api/query'
-import { LoadError } from '@/components/common/load-error'
+import { LoadError } from '@/components/common/feedback/load-error'
 import { fmtMoney, plural } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { cn } from '@/lib/utils'

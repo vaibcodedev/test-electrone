@@ -7,7 +7,7 @@ import { useApi, useApiMutation } from '@/api/query'
 import { reportError } from '@/api/errors'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/common/field'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { Choice } from '@/components/common/choice'
 
 export function CoverTemplatePicker({

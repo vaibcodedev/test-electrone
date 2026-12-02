@@ -4,7 +4,7 @@ import { incomeInputSchema, type RegularIncomeMonthRow } from '@shared/domain/fi
 import { rangesOf } from '@/lib/form/limits'
 import { useApiMutation } from '@/api/query'
 import { fmtDayFull, fmtMoney } from '@/lib/format/format'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'

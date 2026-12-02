@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { type LivingRow } from '@shared/domain/finance'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { Item, ItemActions, ItemContent, ItemTitle } from '@/components/ui/item'
 import { RecordMenu } from '@/features/record-menu/record-menu'

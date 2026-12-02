@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { type Subscription } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation } from '@/api/query'
 import { MoneyLines } from '@/components/common/money-value'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { Button } from '@/components/ui/button'
 import {

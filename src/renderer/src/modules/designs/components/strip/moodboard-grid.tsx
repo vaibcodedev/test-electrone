@@ -4,7 +4,7 @@ import type { Moodboard } from '@shared/domain/designs'
 import { useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/virtual-grid'
-import { NoResults } from '@/components/common/no-results'
+import { NoResults } from '@/components/common/feedback/no-results'
 import { noResultsHint } from '@/components/common/filter-helpers'
 import { MoodboardTile } from './moodboard-tile'
 

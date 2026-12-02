@@ -7,7 +7,7 @@ import { IconAction } from '@/components/common/icon-action'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 
 /** The old way, kept as a fallback: key and port pasted into the extension's settings by hand. */
 export function ExtensionManualKey({ info }: { info: CaptureInfo }): ReactElement {

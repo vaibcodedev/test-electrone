@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Delayed } from './delayed'
+import { Delayed } from '../delayed'
 import { SkeletonLayout } from './skeleton-layouts'
 import { SKELETON_DELAY, type SkeletonFilters, type SkeletonKind } from './page-skeleton-model'
 

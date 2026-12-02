@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { parseISO } from 'date-fns'
 import { Bar, BarChart, XAxis } from 'recharts'
 import { fmtDayFull } from '@/lib/format/format'
-import { CardEmptyText } from '@/components/common/card-empty-text'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/list-card'
 import {
   ChartContainer,

@@ -21,7 +21,7 @@ import { reportError } from '@/api/errors'
 import { useUi } from '@/stores/ui-store'
 import { copyText } from '@/components/common/copy-text'
 import { toastPinToggled } from '@/components/common/pin-toast'
-import { toastTrashed } from '@/components/common/trash-toast'
+import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import type { Entry, MenuItemSpec, SubmenuSpec } from './model'
 
 /** The open menu: where it was opened from (focus goes there, or next to it once the record is gone). */

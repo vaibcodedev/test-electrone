@@ -14,7 +14,7 @@ import { useReadOnly } from '@/components/common/detail-mode-model'
 import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
 import { EditHintText } from '@/components/common/detail-mode'
-import { toastTrashed } from '@/components/common/trash-toast'
+import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import {
   AutoMarkdown,
   AutoTitle,

@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { CircleDot } from 'lucide-react'
 import { useApi } from '@/api/query'
-import { EmptyState } from '@/components/common/empty-state'
+import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterChips } from '@/components/common/filter-chips'
 import { ItemGroup } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'

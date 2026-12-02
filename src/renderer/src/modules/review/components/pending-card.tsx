@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import type { WeekSnapshot } from '@shared/domain/review'
 import { EntityRow } from '@/components/common/entity-link'
 import { Badge } from '@/components/ui/badge'
-import { CardEmptyText } from '@/components/common/card-empty-text'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/list-card'
 
 /** «Висить»: unanswered proposals, overdue tasks and the like, by group. */

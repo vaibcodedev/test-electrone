@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { WeekSnapshot } from '@shared/domain/review'
 import { EntityRow } from '@/components/common/entity-link'
-import { CardEmptyText } from '@/components/common/card-empty-text'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/list-card'
 
 /** «Зроблено»: the week's closed tasks. */

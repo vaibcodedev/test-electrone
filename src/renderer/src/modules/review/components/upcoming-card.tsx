@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import type { WeekSnapshot } from '@shared/domain/review'
 import { Item, ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
-import { CardEmptyText } from '@/components/common/card-empty-text'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/list-card'
 import { EventDate } from '@/components/common/event-date'
 

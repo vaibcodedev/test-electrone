@@ -14,7 +14,7 @@ import {
   ItemGroup,
   ItemTitle
 } from '@/components/ui/item'
-import { EmptyState } from '@/components/common/empty-state'
+import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FormDialog } from '@/components/common/form-dialog'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
 
