@@ -397,7 +397,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/libraries/index.tsx": {
+  "src/renderer/src/modules/libraries/components/library-detail.tsx": {
     "max-lines": {
       "count": 1
     },
