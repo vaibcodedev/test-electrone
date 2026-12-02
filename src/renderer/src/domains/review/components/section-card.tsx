@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { WeekSection, WeekSeries } from '@shared/domain/review'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { hasTrend } from '@/components/common/data/mini-bars'
 import { fmtValue, keepHyphenated, metricLayout } from '../model/metrics'
 import { metricTrend } from '../model/series'
 import { Delta } from './delta'
@@ -20,6 +21,9 @@ export function SectionCard({
   week?: string
 }): ReactElement {
   const layout = metricLayout(section.metrics.length)
+  const trends = section.metrics.map((m) => metricTrend(m, series, week ?? ''))
+  // Every metric has a series but none has two weeks with data yet: say it once instead of on every tile.
+  const noTrendYet = trends.some(Boolean) && !trends.some((t) => t && hasTrend(t.points))
   return (
     <Card className={cn(wide && 'col-span-2')}>
       <CardHeader>
@@ -28,7 +32,7 @@ export function SectionCard({
       <CardContent className="@container">
         <div className={cn('grid gap-3', layout.grid)}>
           {section.metrics.map((m, i) => {
-            const trend = metricTrend(m, series, week ?? '')
+            const trend = trends[i]
             return (
               <div
                 key={m.key}
@@ -52,6 +56,11 @@ export function SectionCard({
             )
           })}
         </div>
+        {noTrendYet && (
+          <p className="mt-3 text-meta text-muted-foreground">
+            Динаміка з’явиться, коли за кілька тижнів набереться більше даних.
+          </p>
+        )}
       </CardContent>
     </Card>
   )
