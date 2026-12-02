@@ -23,17 +23,17 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { CardSheet } from '@/modules/boards/card-sheet'
 import { useCardParam } from '@/modules/boards/use-card-param'
-import { EventDialog } from './event-dialog'
-import { ExportIcsDialog } from './export-dialog'
-import { groupByDay, itemColor, SOURCE_LABEL } from './items'
-import { MonthView, WeekView } from './views'
-
-type View = 'month' | 'week'
-const WEEK = { weekStartsOn: 1 as const, locale: LOCALE }
+import { EventDialog } from '../components/event-dialog'
+import { ExportIcsDialog } from '../components/export-ics-dialog'
+import { CalendarLegend } from '../components/calendar-legend'
+import { MonthView } from '../components/month-view'
+import { WeekView } from '../components/week-view'
+import { groupByDay } from '../model/items'
+import { VIEW_OPTIONS, WEEK, type CalendarView } from '../model/constants'
 
 export function CalendarPage(): ReactElement {
   const navigate = useNavigate()
-  const view = (useUi((s) => s.views.calendar) as View | undefined) ?? 'month'
+  const view = (useUi((s) => s.views.calendar) as CalendarView | undefined) ?? 'month'
   const setView = useUi((s) => s.setView)
   const [cursor, setCursor] = useState(() => new Date())
   const [open, setOpen] = useOpenParam()
@@ -78,14 +78,6 @@ export function CalendarPage(): ReactElement {
       ? fmtWeekRange(from, to, { year: true })
       : capitalize(format(cursor, 'LLLL yyyy', { locale: LOCALE }))
 
-  // The legend shows the colour the grid actually uses; events vary by the user's choice, so they keep the default.
-  const legend = (Object.keys(SOURCE_LABEL) as CalendarItem['source'][]).flatMap((s) => {
-    const sample = items.find((i) => i.source === s)
-    return sample
-      ? [{ source: s, color: itemColor(s === 'event' ? { ...sample, color: null } : sample) }]
-      : []
-  })
-
   return (
     <Page>
       {/* data-slot: the global N presses the lime «Подія» here, like in any PageHeader. */}
@@ -97,31 +89,11 @@ export function CalendarPage(): ReactElement {
       >
         <div>
           <h1 className="font-display text-title">{title}</h1>
-          {legend.length ? (
-            // A plain legend, not badges: it explains colours and isn't a filter.
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-meta text-muted-foreground">
-              {legend.map((l) => (
-                <span key={l.source} className="inline-flex items-center gap-1.5">
-                  <span
-                    className="size-2 rounded-full ring-1 ring-foreground/20"
-                    style={{ background: l.color }}
-                  />
-                  {SOURCE_LABEL[l.source]}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-2 text-caption text-muted-foreground">
-              Події, дедлайни, оплати, регулярні платежі та співбесіди — в одному місці.
-            </p>
-          )}
+          <CalendarLegend items={items} />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Segmented<View>
-            options={[
-              { value: 'month', label: 'Місяць' },
-              { value: 'week', label: 'Тиждень' }
-            ]}
+          <Segmented<CalendarView>
+            options={VIEW_OPTIONS}
             value={view}
             onChange={(v) => setView('calendar', v)}
           />

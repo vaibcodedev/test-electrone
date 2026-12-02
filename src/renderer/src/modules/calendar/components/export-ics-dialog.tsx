@@ -24,18 +24,7 @@ import {
 } from '@/components/ui/field'
 import { SubmitButton } from '@/components/common/submit-button'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
-
-const SOURCES: Record<IcsSource, { label: string; hint: string }> = {
-  event: { label: 'Мої події', hint: 'Усі, з повторенням і нагадуваннями' },
-  card: { label: 'Дедлайни карток', hint: 'Картки дошок, які ще не в «Готово»' },
-  money: { label: 'Оплати й платежі', hint: 'Очікувані оплати проєктів і регулярні платежі' },
-  project: { label: 'Дедлайни проєктів', hint: 'Незавершені проєкти клієнтів' },
-  jobs: { label: 'Співбесіди й «Нагадати про себе»', hint: 'Етапи вакансій і дати нагадувань' },
-  credential: {
-    label: 'Терміни доступів',
-    hint: 'Коли спливає API-ключ і коли продовжити домен — без паролів'
-  }
-}
+import { ICS_SOURCE_TEXT } from '../model/constants'
 
 function ExportIcsDialogForm({
   open,
@@ -93,9 +82,9 @@ function ExportIcsDialogForm({
                   />
                   <FieldContent>
                     <FieldLabel htmlFor={`${id}-${s}`} className="font-normal">
-                      {SOURCES[s].label}
+                      {ICS_SOURCE_TEXT[s].label}
                     </FieldLabel>
-                    <FieldDescription>{SOURCES[s].hint}</FieldDescription>
+                    <FieldDescription>{ICS_SOURCE_TEXT[s].hint}</FieldDescription>
                   </FieldContent>
                 </Field>
               ))}

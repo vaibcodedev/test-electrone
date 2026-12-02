@@ -202,17 +202,17 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/calendar/calendar-page.tsx": {
+  "src/renderer/src/modules/calendar/views/calendar-page.tsx": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/calendar/event-dialog.tsx": {
+  "src/renderer/src/modules/calendar/components/event-dialog.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/calendar/views.tsx": {
+  "src/renderer/src/modules/calendar/components/month-view.tsx": {
     "max-lines": {
       "count": 1
     },

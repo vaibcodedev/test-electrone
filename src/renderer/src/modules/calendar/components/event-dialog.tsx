@@ -1,13 +1,11 @@
 import { type ReactElement, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import {
-  eventInputSchema,
   RECURRENCES,
   type CalendarEvent,
   type EventInput,
   type Recurrence
 } from '@shared/domain/calendar'
-import { limitsOf, requiredOf } from '@/lib/limits'
 import { useApiMutation } from '@/lib/query'
 import {
   Dialog,
@@ -18,12 +16,9 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Field } from '@/components/common/page'
-import { DatePicker } from '@/components/common/date-picker'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -38,93 +33,18 @@ import { useFormGate } from '@/hooks/use-form-gate'
 import { FormAttemptContext } from '@/components/ui/field-control'
 import { PALETTE } from '@shared/colors'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
-
-const LIMITS = limitsOf(eventInputSchema)
-const REQUIRED = requiredOf(eventInputSchema)
-
-const REMINDERS: { value: string; label: string }[] = [
-  { value: 'none', label: 'Без нагадування' },
-  { value: '0', label: 'У момент початку' },
-  { value: '5', label: 'За 5 хвилин' },
-  { value: '15', label: 'За 15 хвилин' },
-  { value: '30', label: 'За 30 хвилин' },
-  { value: '60', label: 'За годину' },
-  { value: '1440', label: 'За день' }
-]
-
-const SECOND_REMINDERS: { value: string; label: string }[] = [
-  { value: 'none', label: 'Без другого нагадування' },
-  { value: '60', label: 'За годину' },
-  { value: '180', label: 'За 3 години' },
-  { value: '1440', label: 'За день' },
-  { value: '2880', label: 'За 2 дні' }
-]
-
-const RECURRENCE_LABEL: Record<Recurrence, string> = {
-  none: 'Не повторювати',
-  daily: 'Щодня',
-  weekly: 'Щотижня',
-  monthly: 'Щомісяця',
-  yearly: 'Щороку'
-}
-
-/** The palette's lime (first) is an event's default colour: it stands for `null` in the API, not a value. */
-const DEFAULT_COLOR = PALETTE[0]
-const SWATCH_NAMES = { [DEFAULT_COLOR]: 'Лаймовий (типовий)' }
-
-interface FormState {
-  title: string
-  description: string
-  allDay: boolean
-  startAt: number | null
-  endAt: number | null
-  remind: string
-  remind2: string
-  recurrence: Recurrence
-  color: string | null
-}
-
-function fromEvent(e: CalendarEvent): FormState {
-  return {
-    title: e.title,
-    description: e.description,
-    allDay: e.allDay,
-    startAt: e.startAt,
-    endAt: e.endAt,
-    remind: e.remindMinutes === null ? 'none' : String(e.remindMinutes),
-    remind2: e.remind2Minutes === null ? 'none' : String(e.remind2Minutes),
-    recurrence: e.recurrence,
-    color: e.color
-  }
-}
-
-function blank(date: Date): FormState {
-  const start = new Date(date)
-  // A day picked in the grid comes as midnight → 10:00. «Подія» in the header passes «now»: round up to the
-  // next half hour, so the event and its «за 15 хвилин» reminder aren't already in the past.
-  if (start.getHours() === 0 && start.getMinutes() === 0) start.setHours(10, 0, 0, 0)
-  else start.setMinutes(Math.ceil(start.getMinutes() / 30) * 30, 0, 0)
-  return {
-    title: '',
-    description: '',
-    allDay: false,
-    startAt: start.getTime(),
-    endAt: null,
-    remind: '15',
-    remind2: 'none',
-    recurrence: 'none',
-    color: null
-  }
-}
-
-/** Switching to all-day drops the time part (midnight); switching back restores 10:00. */
-function convert(ts: number | null, toAllDay: boolean): number | null {
-  if (ts === null) return null
-  const d = new Date(ts)
-  if (toAllDay) d.setHours(0, 0, 0, 0)
-  else if (d.getHours() === 0 && d.getMinutes() === 0) d.setHours(10, 0, 0, 0)
-  return d.getTime()
-}
+import {
+  blank,
+  DEFAULT_COLOR,
+  fromEvent,
+  LIMITS,
+  RECURRENCE_LABEL,
+  REQUIRED,
+  SWATCH_NAMES,
+  type FormState
+} from '../model/event-form'
+import { EventTimeFields } from './event-time-fields'
+import { ReminderFields } from './reminder-fields'
 
 /**
  * Create/edit dialog for calendar events.
@@ -226,99 +146,8 @@ function EventDialogForm({
                   Створено з вакансії — час синхронізується з етапом співбесіди.
                 </p>
               )}
-              <div className="flex items-center justify-between rounded-2xl bg-surface px-4 py-2.5">
-                <Label htmlFor="event-all-day" className="text-body text-foreground">
-                  Увесь день
-                </Label>
-                <Switch
-                  id="event-all-day"
-                  checked={form.allDay}
-                  onCheckedChange={(allDay) =>
-                    setForm((f) => ({
-                      ...f,
-                      allDay,
-                      startAt: convert(f.startAt, allDay),
-                      endAt: convert(f.endAt, allDay)
-                    }))
-                  }
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Початок">
-                  <DatePicker
-                    value={startAt}
-                    // Moving the start moves the end too, so the event keeps its length (like any calendar).
-                    onChange={(v) =>
-                      setForm((f) => ({
-                        ...f,
-                        startAt: v,
-                        endAt:
-                          f.endAt !== null && f.startAt !== null && v !== null
-                            ? f.endAt + (v - f.startAt)
-                            : f.endAt
-                      }))
-                    }
-                    withTime={!form.allDay}
-                    clearable={false}
-                  />
-                </Field>
-                <Field
-                  label="Кінець (необов’язково)"
-                  error={endBeforeStart ? 'Кінець раніше за початок — виправте дату' : undefined}
-                >
-                  <DatePicker
-                    value={endAt}
-                    onChange={(v) => set('endAt', v)}
-                    min={startAt}
-                    invalid={endBeforeStart}
-                    withTime={!form.allDay}
-                    placeholder="Не задано"
-                  />
-                </Field>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Нагадування">
-                  {/* No first reminder → no second one either. */}
-                  <Select
-                    value={form.remind}
-                    onValueChange={(v) =>
-                      setForm((f) => ({
-                        ...f,
-                        remind: v,
-                        remind2: v === 'none' ? 'none' : f.remind2
-                      }))
-                    }
-                  >
-                    <SelectTrigger className="w-full rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {REMINDERS.map((r) => (
-                        <SelectItem key={r.value} value={r.value}>
-                          {r.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                {/* An old event may hold a second reminder without a first one: it stays visible until cleared. */}
-                {(form.remind !== 'none' || form.remind2 !== 'none') && (
-                  <Field label="Друге нагадування">
-                    <Select value={form.remind2} onValueChange={(v) => set('remind2', v)}>
-                      <SelectTrigger className="w-full rounded-xl">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SECOND_REMINDERS.map((r) => (
-                          <SelectItem key={r.value} value={r.value}>
-                            {r.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                )}
-              </div>
+              <EventTimeFields form={form} setForm={setForm} endBeforeStart={endBeforeStart} />
+              <ReminderFields form={form} setForm={setForm} />
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Повтор">
                   <Select
