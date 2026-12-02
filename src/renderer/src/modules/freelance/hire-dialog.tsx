@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { projectInputSchema } from '@shared/domain/crm'
 import type { Platform, Proposal } from '@shared/domain/freelance'
@@ -28,7 +28,7 @@ export function HireDialog({
   onOpenChange: (open: boolean) => void
   proposal: Proposal
   platform: Platform
-}) {
+}): ReactElement {
   const navigate = useNavigate()
   const numbers = useInvalidFields()
   const [title, setTitle] = useState(proposal.jobTitle)

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { type ReactElement, useRef, useState } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { Check, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import type { BoardColumn } from '@shared/domain/boards'
@@ -42,7 +42,7 @@ export function ColumnHeader({
   column: BoardColumn
   count: number
   columns: BoardColumn[]
-}) {
+}): ReactElement {
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(column.title)
   const [deleting, setDeleting] = useState(false)

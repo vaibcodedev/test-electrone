@@ -1,4 +1,5 @@
-import { useId, type ReactElement } from 'react'
+import { useId, useState, type ReactElement } from 'react'
+import { CURRENCY_SIGN } from './debt-currency'
 import {
   DEBT_KIND_FIELDS,
   DEBT_KINDS,
@@ -10,7 +11,6 @@ import {
   type DebtKind,
   type RatePeriod
 } from '@shared/domain/debts'
-import type { Currency } from '@shared/domain/crm'
 import { rangesOf, requiredOf } from '@/lib/limits'
 import { fmtDay, fmtMoney, fmtNumber } from '@/lib/format'
 import { Field, Segmented } from '@/components/common/page'
@@ -62,14 +62,6 @@ const MIN_PAYMENT_LABEL: Record<DebtKind, string> = {
   other: 'Мін. платіж на місяць'
 }
 
-export const CURRENCY_SIGN: Record<Currency, string> = {
-  UAH: '₴',
-  USD: '$',
-  EUR: '€',
-  PLN: 'zł',
-  GBP: '£'
-}
-
 /**
  * The terms of a debt: who owes whom, kind, currency, balance now and the fields of the chosen kind only. The same
  * fields for the «Новий борг» dialog (`live`: commits while typing) and for the record in «Редагувати» (each commit is
@@ -95,6 +87,7 @@ export function DebtTermsFields({
   const locked = firstEntryAt !== null
   const LOCKED_HINT = 'Не змінюється, коли є історія: створіть новий борг'
   const id = useId()
+  const [now] = useState(() => Date.now())
   const shows = (f: keyof DebtTermsValue): boolean =>
     (DEBT_KIND_FIELDS[v.kind] as readonly string[]).includes(f)
   const kinds = v.direction === 'owed' ? OWED_KINDS : DEBT_KINDS
@@ -103,7 +96,7 @@ export function DebtTermsFields({
     key: keyof DebtTermsValue,
     label: string,
     extra: Partial<Parameters<typeof NumberField>[0]> = {}
-  ) => (
+  ): ReactElement => (
     <NumberField
       id={`${id}-${key}`}
       label={label}
@@ -255,26 +248,24 @@ export function DebtTermsFields({
           рахуються: невідомо, скільки віддавати щомісяця.
         </p>
       )}
-      {v.direction === 'owe' &&
-        hasMonthly(v) &&
-        monthOfDay(v.startAt) === monthOfDay(Date.now()) && (
-          <div className="flex items-start gap-3">
-            <Switch
-              id={`${id}-start-paid`}
-              checked={v.startPaid}
-              onCheckedChange={(startPaid) => onChange({ startPaid })}
-            />
-            <Label
-              htmlFor={`${id}-start-paid`}
-              className="flex flex-col items-start gap-0.5 text-body font-normal text-foreground"
-            >
-              Платіж цього місяця вже сплачено — він у залишку
-              <span className="text-caption text-muted-foreground">
-                Тоді цього місяця платіж не проситиметься вдруге. Не сплачено — лишіть вимкненим.
-              </span>
-            </Label>
-          </div>
-        )}
+      {v.direction === 'owe' && hasMonthly(v) && monthOfDay(v.startAt) === monthOfDay(now) && (
+        <div className="flex items-start gap-3">
+          <Switch
+            id={`${id}-start-paid`}
+            checked={v.startPaid}
+            onCheckedChange={(startPaid) => onChange({ startPaid })}
+          />
+          <Label
+            htmlFor={`${id}-start-paid`}
+            className="flex flex-col items-start gap-0.5 text-body font-normal text-foreground"
+          >
+            Платіж цього місяця вже сплачено — він у залишку
+            <span className="text-caption text-muted-foreground">
+              Тоді цього місяця платіж не проситиметься вдруге. Не сплачено — лишіть вимкненим.
+            </span>
+          </Label>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useState, type ReactElement } from 'react'
 import type { CardRepeat, RepeatFreq } from '@shared/domain/boards'
 import { WEEKDAYS } from '@shared/domain/boards'
 import {
@@ -35,12 +36,13 @@ export function RepeatField({
   value: CardRepeat | null
   dueAt: number | null
   onChange: (rule: CardRepeat | null) => void
-}) {
+}): ReactElement {
   const readOnly = useReadOnly()
+  const [now] = useState(() => Date.now())
   // While reading, only what isn't visible from the value: the day of a monthly rule.
   const hint =
     value?.freq === 'monthly'
-      ? `${value.day ?? new Date(dueAt ?? Date.now()).getDate()}-го числа; у коротший місяць — в останній день.`
+      ? `${value.day ?? new Date(dueAt ?? now).getDate()}-го числа; у коротший місяць — в останній день.`
       : value && !readOnly
         ? 'Коли картка потрапить у «Готово», у першій колонці з’явиться наступна з новим дедлайном.'
         : undefined

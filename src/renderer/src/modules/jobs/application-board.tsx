@@ -24,7 +24,7 @@ import { ACTIVE_APP_STATUSES, APP_STATUS_LABEL, CLOSED_APP_STATUSES } from './la
 import { ApplicationCard } from './application-card'
 import { applicationMenu } from './application-menu'
 import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
-import { promptAfterStatusChange } from './schedule-stage'
+import { promptAfterStatusChange } from './schedule-stage-model'
 import { dropAnimation } from '@/lib/motion'
 
 function DraggableApplication({

@@ -1,16 +1,9 @@
 import type { ReactElement } from 'react'
-import { PALETTE } from '@shared/colors'
 import { PURPOSE_LABEL, type TemplatePurpose } from '@shared/domain/freelance'
 import { Badge } from '@/components/ui/badge'
 import { TagDot } from '@/components/common/tags'
 import { cn } from '@/lib/utils'
-
-/** «Для чого» colours: swatches of the shared palette, never lime (the screen's one accent). */
-export const PURPOSE_COLOR: Record<TemplatePurpose, string> = {
-  freelance: PALETTE[1],
-  jobs: PALETTE[2],
-  any: PALETTE[7]
-}
+import { PURPOSE_COLOR } from './purpose-colors'
 
 /**
  * A template's «Для чого» as a label: a palette dot and the name, like a tag (TagChip). On the active ink row the

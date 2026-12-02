@@ -4,57 +4,17 @@ import {
   DEFAULT_VERSION_NAME,
   TEMPLATE_VERSIONS_MAX,
   VERSION_NAME_PRESETS,
-  versionLabel,
-  type TemplatePatch
+  versionLabel
 } from '@shared/domain/freelance'
 import { MAX } from '@shared/domain/limits'
+import { same, type VersionView } from './template-versions-model'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/common/page'
-import { plural } from '@/lib/format'
 import { Combobox } from '@/components/common/combobox'
 import { Confirm } from '@/components/common/confirm'
 import { DisabledHint } from '@/components/common/disabled-hint'
 import { IconAction } from '@/components/common/icon-action'
 import { EditableScope, useReadOnly } from '@/components/common/detail-mode-context'
-
-export interface VersionView {
-  name: string
-  body: string
-}
-
-const same = (a: string, b: string): boolean =>
-  versionLabel(a).toLocaleLowerCase('uk') === versionLabel(b).toLocaleLowerCase('uk')
-
-/** Name of a new version: the first preset not used yet, else «Версія N». */
-export function nextVersionName(versions: VersionView[]): string {
-  const free = VERSION_NAME_PRESETS.find((p) => !versions.some((v) => same(v.name, p)))
-  if (free) return free
-  for (let n = versions.length + 1; ; n++) {
-    const name = `Версія ${n}`
-    if (!versions.some((v) => same(v.name, name))) return name
-  }
-}
-
-/**
- * The patch that removes version `i` of a template. The first one is the template's `body`: the second takes its
- * place (text and name), so old data keeps its shape.
- */
-export function removeVersionPatch(all: VersionView[], i: number): TemplatePatch {
-  const rest = all.filter((_, k) => k !== i)
-  return { body: rest[0].body, bodyName: rest[0].name, versions: rest.slice(1) }
-}
-
-/** The version names of a template in a row («Українська · English»); null while there is only one. */
-export function versionNames(all: VersionView[]): string | null {
-  return all.length > 1 ? all.map((v) => versionLabel(v.name)).join(' · ') : null
-}
-
-/** The same for a list row: names while they are few, then the count, so they don't squeeze out the situation. */
-export function versionSummary(all: VersionView[]): string | null {
-  return all.length > 3
-    ? `${all.length} ${plural(all.length, ['версія', 'версії', 'версій'])}`
-    : versionNames(all)
-}
 
 /**
  * The name of a version: a preset («Українська», «Русский», «English»), or an own one through «Створити «…»» — the

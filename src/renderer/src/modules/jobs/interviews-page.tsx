@@ -28,7 +28,8 @@ import {
   stageDate,
   stageRowText
 } from './labels'
-import { askToSchedule, needsSchedule, ScheduleStageHost } from './schedule-stage'
+import { askToSchedule, needsSchedule } from './schedule-stage-model'
+import { ScheduleStageHost } from './schedule-stage'
 import { Delayed, RowSkeleton } from '@/components/common/page-skeleton'
 import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
 

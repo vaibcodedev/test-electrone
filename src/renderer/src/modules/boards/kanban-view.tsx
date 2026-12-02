@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactElement, useMemo, useState } from 'react'
 import { MAX } from '@shared/domain/limits'
 import {
   closestCorners,
@@ -63,7 +63,7 @@ function SortableCard({
   done: boolean
   onOpen: () => void
   columns: BoardColumn[]
-}) {
+}): ReactElement {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
     transition: SORTABLE_TRANSITION
@@ -111,7 +111,7 @@ function QuickAddCard({
   columnId: string
   open: boolean
   onOpenChange: (open: boolean) => void
-}) {
+}): ReactElement {
   const [title, setTitle] = useState('')
   const create = useApiMutation('cards', 'create')
   if (!open) {
@@ -205,7 +205,7 @@ function Column({
   onOpen: (id: string) => void
   adding: boolean
   onAddingChange: (open: boolean) => void
-}) {
+}): ReactElement {
   // Big columns render in pages of 30 (the column scrolls on its own); «Ще N» shows the next page.
   const [limit, setLimit] = useState(COLUMN_PAGE)
   const shownIds = cardIds.length > limit ? cardIds.slice(0, limit) : cardIds
@@ -262,7 +262,7 @@ function Column({
   )
 }
 
-function AddColumn({ boardId }: { boardId: string }) {
+function AddColumn({ boardId }: { boardId: string }): ReactElement {
   const [title, setTitle] = useState('')
   const add = useApiMutation('boards', 'addColumn')
   return (
@@ -309,7 +309,7 @@ export function KanbanView({
 }: {
   details: BoardDetails
   onOpenCard: (id: string) => void
-}) {
+}): ReactElement {
   const [layout, setLayout] = useState<Layout>(() => buildLayout(details))
   const [activeId, setActiveId] = useState<string | null>(null)
   // Column whose «Додати картку» field is open; N opens the first one (the board has no lime header button).

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactElement, useMemo, useState } from 'react'
 import { addMonths, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { CalendarItem } from '@shared/domain/calendar'
@@ -18,7 +18,7 @@ export function CalendarView({
 }: {
   boardId: string
   onOpenCard: (id: string) => void
-}) {
+}): ReactElement {
   const [month, setMonth] = useState(() => startOfMonth(new Date()))
   const gridStart = startOfWeek(month, { weekStartsOn: 1 })
   const gridEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 })

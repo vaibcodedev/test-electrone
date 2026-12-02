@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Plus } from 'lucide-react'
 import { boardInputSchema, type BoardSummary } from '@shared/domain/boards'
@@ -31,7 +31,7 @@ function CreateBoardDialogForm({
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
-}) {
+}): ReactElement {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -82,7 +82,7 @@ function CreateBoardDialogForm({
 /** Opens clean every time: created anew on each opening (freshOnOpen). */
 const CreateBoardDialog = freshOnOpen(CreateBoardDialogForm)
 
-function BoardTile({ board }: { board: BoardSummary }) {
+function BoardTile({ board }: { board: BoardSummary }): ReactElement {
   const marked = board.overdueCount > 0 || board.archived || board.tags.length > 0
   return (
     <RecordMenuTile menu={bindMenu(boardMenu, board)} buttonClassName="absolute top-4 right-4">
@@ -146,7 +146,7 @@ function BoardTile({ board }: { board: BoardSummary }) {
   )
 }
 
-export function BoardsPage() {
+export function BoardsPage(): ReactElement {
   const page = useInfiniteApi('boards', 'list')
   const [creating, setCreating] = useState(false)
   return (

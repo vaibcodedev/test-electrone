@@ -14,8 +14,9 @@ import { useInvalidFields } from '@/components/common/number-field'
 import { Input } from '@/components/ui/input'
 import { currentMonth } from '../month'
 import { PlanFields, type PlanFieldsValue } from './plan-fields'
-import { defaultDeadline } from './month-field'
-import { PlanDraftField, usePlanAiReady } from './plan-ai'
+import { defaultDeadline } from './month-field-model'
+import { PlanDraftField } from './plan-ai'
+import { usePlanAiReady } from './use-plan-ai-ready'
 
 const L = limitsOf(planInputSchema)
 const REQ = requiredOf(planInputSchema)

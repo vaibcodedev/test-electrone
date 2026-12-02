@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type ReactElement, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   addMonths,
@@ -31,7 +31,7 @@ import { MonthView, WeekView } from './views'
 type View = 'month' | 'week'
 const WEEK = { weekStartsOn: 1 as const, locale: LOCALE }
 
-export function CalendarPage() {
+export function CalendarPage(): ReactElement {
   const navigate = useNavigate()
   const view = (useUi((s) => s.views.calendar) as View | undefined) ?? 'month'
   const setView = useUi((s) => s.setView)

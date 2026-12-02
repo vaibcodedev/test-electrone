@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactElement, useEffect, useState } from 'react'
 import { NumberField } from '@/components/common/number-field'
 import { calculateRate, type RateCalcInput } from '@shared/domain/finance'
 import { useApi } from '@/lib/query'
@@ -16,7 +16,7 @@ const load = loadRateCalc
 /** Stored numbers may come from an older version: anything broken shows as an empty field. */
 const shown = (n: number): number | null => (Number.isFinite(n) ? n : null)
 
-export function CalculatorPage() {
+export function CalculatorPage(): ReactElement {
   const [{ input: initial, saved }] = useState(load)
   const [input, setInput] = useState<RateCalcInput>(initial)
   const [fixedHours, setFixedHours] = useState(20)

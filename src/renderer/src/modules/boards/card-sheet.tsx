@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type RefObject } from 'react'
+import { type ReactElement, useId, useMemo, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { Plus, SquareKanban, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -62,7 +62,7 @@ import { useRepeatToast } from './repeat'
 const LIMITS = limitsOf(cardInputSchema)
 const ENTRY_MAX = limitsOf(cardCheckInputSchema).text
 
-function ChecklistRow({ entry }: { entry: ChecklistEntry }) {
+function ChecklistRow({ entry }: { entry: ChecklistEntry }): ReactElement {
   const update = useApiMutation('cards', 'updateCheck')
   const remove = useApiMutation('cards', 'removeCheck')
   const [text, setText] = useAutosave(
@@ -113,7 +113,7 @@ function ChecklistRow({ entry }: { entry: ChecklistEntry }) {
   )
 }
 
-function Checklist({ card }: { card: CardDetails }) {
+function Checklist({ card }: { card: CardDetails }): ReactElement | null {
   const [text, setText] = useState('')
   const add = useApiMutation('cards', 'addCheck')
   const readOnly = useReadOnly()
@@ -175,7 +175,7 @@ function CardEditor({
   boardLink: boolean
   onClose: () => void
   modeRef?: RefObject<DetailMode | null>
-}) {
+}): ReactElement {
   const notifyRepeat = useRepeatToast()
   // A change of column into «Готово» may create the next card of a repeating series: said in a toast.
   const update = useApiMutation('cards', 'update', {
@@ -354,7 +354,7 @@ export function CardSheet({
   cardId: string | null
   columns?: BoardColumn[]
   onClose: () => void
-}) {
+}): ReactElement {
   const record = useInPlaceApi('cards', 'get', cardId ?? '', { enabled: !!cardId })
   const { data: card } = record
   const board = useInPlaceApi('boards', 'details', card?.boardId ?? '', {

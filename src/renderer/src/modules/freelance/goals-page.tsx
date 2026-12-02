@@ -254,7 +254,7 @@ function GoalMenu({ goal }: { goal: Goal }): ReactElement {
   )
 }
 
-export function GoalsPage() {
+export function GoalsPage(): ReactElement {
   const { data: progress = [], isLoading: progressLoading } = useApi('goals', 'progress')
   const query = useInPlaceApi('goals', 'list')
   const { data: goals = [], isLoading } = query

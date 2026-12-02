@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { monthKey, monthLabel, shiftMonth } from '../month'
-import { CURRENCY_SIGN } from './debt-terms'
+import { CURRENCY_SIGN } from './debt-currency'
 import { entryTitle } from './labels'
 
 const L = limitsOf(debtEntryInputSchema)

@@ -128,7 +128,7 @@ function SeverityField({
   )
 }
 
-function FlagDetail({ flag, onClose }: { flag: RedFlag; onClose: () => void }) {
+function FlagDetail({ flag, onClose }: { flag: RedFlag; onClose: () => void }): ReactElement {
   const update = useApiMutation('redflags', 'update')
   const remove = useApiMutation('redflags', 'remove', {
     successMessage: 'Прапорець переміщено в кошик'
@@ -192,7 +192,7 @@ function FlagDetail({ flag, onClose }: { flag: RedFlag; onClose: () => void }) {
   )
 }
 
-export function RedFlagsPage() {
+export function RedFlagsPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim())

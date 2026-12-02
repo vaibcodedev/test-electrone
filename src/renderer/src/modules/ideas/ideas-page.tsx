@@ -39,7 +39,7 @@ import { ideaMenu } from './menu'
 import { bindMenu } from '@/features/record-menu/model'
 import { noResultsHint, presentChips } from '../claude/chips'
 
-function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void }) {
+function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void }): ReactElement {
   const [title, setTitle] = useState('')
   // Enter here creates the idea: it opens for reading with a «Ідею додано» toast, not in «Редагувати» asking
   // «Зберегти» as if it were still a draft.
@@ -153,7 +153,7 @@ function IdeaRowBody({ idea, active }: { idea: Idea; active: boolean }): ReactEl
   )
 }
 
-export function IdeasPage() {
+export function IdeasPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
   const [search, setSearch] = useState('')
   const [tagId, setTagId] = useState<string | undefined>()

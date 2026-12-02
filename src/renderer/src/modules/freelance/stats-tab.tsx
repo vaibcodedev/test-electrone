@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { format, parseISO, startOfDay, subDays } from 'date-fns'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { FunnelRow, Platform } from '@shared/domain/freelance'
@@ -44,7 +44,7 @@ function columns(creditsName: string): FunnelColumn<FunnelRow>[] {
 }
 
 /** Funnel, conversion by task type and template, weekly activity for one platform. */
-export function StatsTab({ platform }: { platform: Platform }) {
+export function StatsTab({ platform }: { platform: Platform }): ReactElement {
   const [range, setRange] = useState<Range>('90')
   // No `to`: the server counts up to "now" on every refetch, so new proposals show up without reopening.
   // `from` is a local midnight — the query key stays stable within a day.

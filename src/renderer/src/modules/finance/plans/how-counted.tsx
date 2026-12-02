@@ -29,7 +29,7 @@ import { approx, CURRENCY_SIGN, INCOME_MODE_LABEL, money, monthGen } from './lab
 const R = rangesOf(planSettingsSchema)
 
 /** Settings are shared by every plan: changing one changes every answer, so it says so. */
-function useSetAssumptions() {
+function useSetAssumptions(): ReturnType<typeof useApiMutation<'plans', 'setAssumptions'>> {
   return useApiMutation('plans', 'setAssumptions', { successMessage: 'Збережено для всіх планів' })
 }
 
