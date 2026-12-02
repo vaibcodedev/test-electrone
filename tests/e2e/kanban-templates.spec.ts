@@ -100,11 +100,12 @@ test('WIP limit: «N / M», the column lights up over it, clear', async ({ vault
 
   // «Готово» has no limit control.
   const done = columns.find((c: { isDone: boolean }) => c.isDone)
-  await win.keyboard.press('Escape')
+  await win.mouse.move(0, 0)
   await win
     .locator(`[data-column="${done.title}"]`)
     .getByRole('button', { name: 'Меню колонки' })
     .click()
+  await expect(win.getByRole('menuitem', { name: 'Перейменувати' })).toBeVisible()
   await expect(win.getByRole('menuitem', { name: 'Ліміт карток…' })).toHaveCount(0)
   await win.keyboard.press('Escape')
 
