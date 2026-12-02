@@ -334,7 +334,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/fixes/index.tsx": {
+  "src/renderer/src/modules/fixes/components/fix-detail.tsx": {
     "max-lines": {
       "count": 1
     },

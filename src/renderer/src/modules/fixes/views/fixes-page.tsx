@@ -1,0 +1,160 @@
+import { useState, type ReactElement } from 'react'
+import { Bug, Plus } from 'lucide-react'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { RecordLoadError } from '@/components/common/record-load-error'
+import { useDebounced } from '@/hooks/use-debounced'
+import { VirtualList } from '@/components/common/virtual-list'
+import { Button } from '@/components/ui/button'
+import {
+  EmptyState,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
+import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
+import { TagFilter } from '@/components/common/tags'
+import { FavoriteFilter } from '@/components/common/favorite-filter'
+import { MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { bindMenu } from '@/features/record-menu/model'
+import { fixMenu } from '../model/menu'
+import { RESOLVED_FILTER_LABEL, RESOLVED_FILTERS, type ResolvedFilter } from '../model/constants'
+import { FixDetail } from '../components/fix-detail'
+import { FixRow } from '../components/fix-row'
+
+export function FixesPage(): ReactElement {
+  const [search, setSearch] = useState('')
+  const [tagId, setTagId] = useState<string | undefined>()
+  const [favorite, setFavorite] = useState(false)
+  const [resolved, setResolved] = useState<ResolvedFilter | undefined>()
+  const [openId, setOpen] = useOpenParam()
+  const q = useDebounced(search.trim())
+  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
+  const { data: stateCounts } = useApi('fixes', 'counts', base)
+  const list = useInfiniteApi('fixes', 'list', {
+    ...base,
+    resolved: resolved ? resolved === 'resolved' : undefined
+  })
+  const openRecord = useInPlaceApi('fixes', 'get', openId ?? '', { enabled: !!openId })
+  const openItem = openRecord.data
+  const create = useApiMutation('fixes', 'create')
+
+  const stateChips = presentChips(
+    RESOLVED_FILTERS,
+    { open: stateCounts?.open ?? 0, resolved: stateCounts?.resolved ?? 0 },
+    (v) => RESOLVED_FILTER_LABEL[v],
+    resolved
+  )
+  // By the debounced query the list was fetched with (see the empty state below).
+  const filtered = !!(q || tagId || resolved || favorite)
+  const resetFilters = (): void => {
+    setSearch('')
+    setTagId(undefined)
+    setFavorite(false)
+    setResolved(undefined)
+  }
+
+  const createNew = async (): Promise<void> => {
+    if (create.isPending) return
+    try {
+      const created = await create.mutateAsync({ title: 'Нова помилка', resolved: false })
+      setOpen(created.id)
+    } catch {
+      // useApiMutation has already shown the error toast; there is nothing to open.
+    }
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title="Фікси"
+        subtitle="Що зламалося і як це виправити — щоб удруге не шукати."
+        actions={
+          <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
+            <Plus /> Помилка
+          </Button>
+        }
+      >
+        <FilterBar
+          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          chips={
+            stateChips.length > 0 && (
+              <FilterChips
+                allLabel="Усі"
+                value={resolved}
+                onChange={setResolved}
+                options={stateChips}
+              />
+            )
+          }
+          trailing={
+            <>
+              <FavoriteFilter type="fix" value={favorite} onChange={setFavorite} />
+              <TagFilter value={tagId} onChange={setTagId} />
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Текст помилки або рішення"
+              />
+            </>
+          }
+        />
+      </PageHeader>
+      <PageBody className="flex min-h-0 flex-col">
+        <MasterDetail
+          list={
+            <VirtualList
+              className="-mx-1 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(x) => x.id}
+              estimateSize={76}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={Bug}
+                    hint={noResultsHint(q, !!(tagId || resolved || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="tool"
+                    title="Помилок поки немає"
+                    hint="Запишіть наступну помилку разом із рішенням, і пошук знайде її за півроку."
+                    cta={{ label: 'Записати помилку', icon: Plus, onClick: () => void createNew() }}
+                  />
+                ))
+              }
+              renderItem={(f) => (
+                <FixRow
+                  fix={f}
+                  active={f.id === openId}
+                  onOpen={() => setOpen(f.id)}
+                  menu={bindMenu(fixMenu, f, { onOpen: () => setOpen(f.id) })}
+                />
+              )}
+            />
+          }
+          detail={
+            openRecord.failed ? (
+              <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
+            ) : openId && openItem ? (
+              <FixDetail key={openItem.id} fix={openItem} onClose={() => setOpen(null)} />
+            ) : null
+          }
+        />
+      </PageBody>
+    </Page>
+  )
+}
