@@ -4,6 +4,7 @@ import { MAX } from '@shared/domain/limits'
 import { linkedPlanLength, linkPlanTasks, planTasks } from '@shared/plan-tasks'
 import {
   planCardsSchema,
+  weekSeriesSchema,
   reviewNotesSchema,
   type PlanCardsInput,
   type WeekSnapshot,
@@ -11,10 +12,10 @@ import {
 } from '@shared/domain/review'
 import { weeklyReviews } from '../db/schema'
 import { addDays, dayKey, newId, now, startOfWeek, UserError } from '../core/util'
-import { WeeklyReviewSnapshot } from './weekly-review-snapshot'
+import { WeeklyReviewSeries } from './weekly-review-series'
 
 /** Builds the weekly snapshot (with week-over-week comparison) and stores your notes per week. */
-export class WeeklyReviewService extends WeeklyReviewSnapshot {
+export class WeeklyReviewService extends WeeklyReviewSeries {
   /** Current week is always fresh; finished weeks are frozen the first time they are opened. */
   async get(weekStartKey?: string): Promise<WeeklyReview> {
     const start = weekStartKey ? new Date(`${weekStartKey}T00:00:00`).getTime() : startOfWeek(now())
@@ -134,7 +135,8 @@ export class WeeklyReviewService extends WeeklyReviewSnapshot {
         this.saveNotes(weekStart, { summary, plan })
       },
       createCards: async (input) => this.createCards(input),
-      list: async () => this.list()
+      list: async () => this.list(),
+      series: async (args) => this.series(weekSeriesSchema.parse(args ?? {}).weeks)
     }
   }
 }

@@ -73,3 +73,20 @@ export const planCardsSchema = z.object({
     .max(100)
 })
 export type PlanCardsInput = z.input<typeof planCardsSchema>
+
+/** Metrics that have a weekly series (keys of `WeekMetric`); new ones are added in main only. */
+export const SERIES_KEYS = ['cardsDone', 'checksDone', 'minutes', 'ideas', 'notes'] as const
+export type SeriesKey = (typeof SERIES_KEYS)[number]
+
+export const WEEK_SERIES_DEFAULT = 8
+export const weekSeriesSchema = z.object({
+  /** How many weeks, ending with the current one. */
+  weeks: z.number().int().min(2).max(12).optional()
+})
+export type WeekSeriesInput = z.input<typeof weekSeriesSchema>
+
+/** Numbers per week for the mini-graphs: `weeks` are Mondays (yyyy-mm-dd), oldest first; each series has one value per week. */
+export interface WeekSeries {
+  weeks: string[]
+  series: Record<string, number[]>
+}
