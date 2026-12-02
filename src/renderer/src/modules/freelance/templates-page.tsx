@@ -56,16 +56,17 @@ import { FavoriteMark } from '@/components/common/favorite-mark'
 import { bindMenu } from '@/features/record-menu/model'
 import { templateMenu } from './template-menu'
 import { TagDot } from '@/components/common/tags'
-import { PURPOSE_COLOR, PurposeBadge } from './purpose-badge'
+import { PurposeBadge } from './purpose-badge'
+import { PURPOSE_COLOR } from './purpose-colors'
 import { SituationFilter } from './situation-filter'
 import { SituationCombobox } from './situation-combobox'
+import { TemplateVersionsBar } from './template-versions'
 import {
   nextVersionName,
   removeVersionPatch,
-  TemplateVersionsBar,
   versionNames,
   versionSummary
-} from './template-versions'
+} from './template-versions-model'
 
 const TPL_L = limitsOf(templateInputSchema)
 const PURPOSE_OPTIONS = TEMPLATE_PURPOSES.map((p) => ({ value: p, label: PURPOSE_LABEL[p] }))

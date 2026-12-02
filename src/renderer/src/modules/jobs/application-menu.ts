@@ -14,7 +14,7 @@ import {
   useTagsSubmenu,
   useTrashItem
 } from '@/features/record-menu/actions'
-import { promptAfterStatusChange } from './schedule-stage'
+import { promptAfterStatusChange } from './schedule-stage-model'
 
 /** A vacancy's right click (list rows; the kanban, with «⋯»): the post, the status. */
 export const applicationMenu = defineRecordMenu<Application, { onOpen: () => void }>({

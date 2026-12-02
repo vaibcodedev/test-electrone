@@ -1,4 +1,5 @@
 import { useId, type ReactElement } from 'react'
+import { CURRENCY_SIGN } from './debt-currency'
 import {
   DEBT_KIND_FIELDS,
   DEBT_KINDS,
@@ -10,7 +11,6 @@ import {
   type DebtKind,
   type RatePeriod
 } from '@shared/domain/debts'
-import type { Currency } from '@shared/domain/crm'
 import { rangesOf, requiredOf } from '@/lib/limits'
 import { fmtDay, fmtMoney, fmtNumber } from '@/lib/format'
 import { Field, Segmented } from '@/components/common/page'
@@ -60,14 +60,6 @@ const MIN_PAYMENT_LABEL: Record<DebtKind, string> = {
   card: 'Мін. платіж',
   installment: 'Щомісячний платіж',
   other: 'Мін. платіж на місяць'
-}
-
-export const CURRENCY_SIGN: Record<Currency, string> = {
-  UAH: '₴',
-  USD: '$',
-  EUR: '€',
-  PLN: 'zł',
-  GBP: '£'
 }
 
 /**

@@ -9,7 +9,7 @@ import {
   type TemplatePatch
 } from '@shared/domain/freelance'
 import { useApiMutation } from '@/lib/query'
-import { useOwnSituations } from './situation-combobox'
+import { useOwnSituations } from './use-own-situations'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

@@ -1,5 +1,4 @@
 import type { ReactElement } from 'react'
-import { addMonths } from '@shared/domain/plans'
 import { Choice } from '@/components/common/choice'
 import { MONTH_NAMES } from '../month'
 
@@ -61,6 +60,3 @@ export function MonthField({
     </div>
   )
 }
-
-/** The default deadline of a new plan: a year from its start. */
-export const defaultDeadline = (start: string): string => addMonths(start, 11)

@@ -9,7 +9,7 @@ import { EditableScope } from '@/components/common/detail-mode'
 import { NumberField } from '@/components/common/number-field'
 import { DatePicker } from '@/components/common/date-picker'
 import { monthLabel, monthKey } from '../month'
-import { CURRENCY_SIGN } from './debt-terms'
+import { CURRENCY_SIGN } from './debt-currency'
 
 const R = rangesOf(debtInputSchema)
 

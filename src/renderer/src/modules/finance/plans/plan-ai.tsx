@@ -3,7 +3,7 @@ import { ChevronDown, CircleAlert, Sparkles, X } from 'lucide-react'
 import { PLAN_AI_PHRASE_MAX, type PlanAiPreview, type PlanDraft } from '@shared/domain/plan-ai'
 import type { PlanResult } from '@shared/domain/plan-engine'
 import { api } from '@/lib/api'
-import { useApi } from '@/lib/query'
+import { usePlanAiReady } from './use-plan-ai-ready'
 import { cn } from '@/lib/utils'
 import { Field } from '@/components/common/page'
 import { Markdown } from '@/components/common/markdown'
@@ -28,12 +28,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-
-/** AI is on and set up: only then the buttons show (like «Запропонувати мітки»). */
-export function usePlanAiReady(): boolean {
-  const { data } = useApi('ai', 'status')
-  return !!data?.ready
-}
 
 interface Request {
   open: boolean

@@ -1,19 +1,7 @@
 import type { ReactElement } from 'react'
 import { TEMPLATE_SITUATIONS, situationLabel } from '@shared/domain/freelance'
-import { useApi } from '@/lib/query'
+import { useOwnSituations } from './use-own-situations'
 import { Combobox } from '@/components/common/combobox'
-
-/**
- * The person's own situations that templates use. Only suggestions: if they fail to load (a main from before the
- * method, until dev restarts) the built-in ones are still offered — logged, no toast.
- */
-export function useOwnSituations(): string[] {
-  const { data = NO_SITUATIONS } = useApi('templates', 'situations', undefined, {
-    meta: { inlineError: true }
-  })
-  return data
-}
-const NO_SITUATIONS: string[] = []
 
 /**
  * A template's situation: the common Combobox (as NicheCombobox) with the built-in situations first, then the
