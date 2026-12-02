@@ -143,7 +143,7 @@ export function shortcutGroups(quickAddGlobal: string): ShortcutGroup[] {
       ]
     },
     {
-      // Every Markdown field (components/common/markdown-editor.tsx, keys in lib/md-editor/setup.ts).
+      // Every Markdown field (components/common/editor/markdown-editor, keys in lib/md-editor/setup.ts).
       title: 'Текст у Markdown',
       items: [
         {

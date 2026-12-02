@@ -22,7 +22,7 @@ import { ClientCard } from '../components/client/client-card'
 import { CrmOverview } from '../components/crm-overview'
 import { ProjectRow } from '../components/project/project-row'
 import { usePlatforms } from '../hooks/use-platforms'
-import { noResultsHint } from '../../claude/chips'
+import { noResultsHint } from '@/components/common/data/filter-helpers'
 
 type Tab = 'clients' | 'projects'
 

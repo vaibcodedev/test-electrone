@@ -59,11 +59,6 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/views/clients-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
   "src/renderer/src/modules/dev/components/settings/settings-section.ts": {
     "vault/no-cross-domain": {
       "count": 1

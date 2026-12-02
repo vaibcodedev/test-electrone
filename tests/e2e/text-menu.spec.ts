@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid, type Vault } from './fixtures'
 
 /**
- * Vault's own right-click menu for text (features/text-menu + main/system/text-menu.ts). What it must prove:
+ * Vault's own right-click menu for text (components/common/text-menu + main/system/text-menu.ts). What it must prove:
  * opening it and choosing a row never loses focus, caret or selection — in an input inside a sheet (Radix focus
  * trap), a textarea that closes when left, the Markdown editor and the code editor (CodeMirror) — and it never
  * shows up together with a record's own menu.
