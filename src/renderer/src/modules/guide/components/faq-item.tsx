@@ -3,10 +3,10 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { FAQ, type Faq } from './faq-data'
+import type { Faq } from '../model/types'
 
 /** One question: shadcn Collapsible with a full-width trigger; open state is controlled for deep links. */
-function FaqItem({
+export function FaqItem({
   faq,
   open,
   onOpenChange
@@ -42,26 +42,5 @@ function FaqItem({
         </p>
       </CollapsibleContent>
     </Collapsible>
-  )
-}
-
-export function FaqList({
-  openIds,
-  setOpen
-}: {
-  openIds: Set<string>
-  setOpen: (id: string, open: boolean) => void
-}): ReactElement {
-  return (
-    <div className="flex flex-col gap-1.5">
-      {FAQ.map((f) => (
-        <FaqItem
-          key={f.id}
-          faq={f}
-          open={openIds.has(f.id)}
-          onOpenChange={(o) => setOpen(f.id, o)}
-        />
-      ))}
-    </div>
   )
 }
