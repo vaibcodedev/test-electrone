@@ -11,8 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { CardState } from '../card-state'
-import { CATEGORY_LABEL } from '../../model/money'
-import { noneInMonth } from '../../model/month'
+import { EXPENSE_CATEGORY_LABEL } from '@shared/domain/finance'
+import { noneInMonth } from '../../model/month-texts'
 import { RowsSkeleton } from './rows-skeleton'
 
 type CategoryRow = { label: string; amount: number; share: number; rest?: boolean }
@@ -38,7 +38,7 @@ export function ExpensesByCategory({
     const byCurrency = new Map<Currency, { label: string; amount: number }[]>()
     for (const r of rows ?? []) {
       const list = byCurrency.get(r.currency) ?? []
-      list.push({ label: CATEGORY_LABEL[r.category], amount: r.amount })
+      list.push({ label: EXPENSE_CATEGORY_LABEL[r.category], amount: r.amount })
       byCurrency.set(r.currency, list)
     }
     return [...byCurrency.entries()].map(([currency, list]) => {

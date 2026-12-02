@@ -1,7 +1,8 @@
 import { type ReactElement } from 'react'
 import { type BillingType, type Currency } from '@shared/domain/crm'
 import { NumberField } from '@/components/common/form/number-field'
-import { BILLING_AMOUNT_LABEL, CURRENCY_SIGN } from '../../model/labels'
+import { BILLING_AMOUNT_LABEL } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const AMOUNT_PLACEHOLDER: Record<BillingType, string> = {
   fixed: 'Напр.: 1 500',

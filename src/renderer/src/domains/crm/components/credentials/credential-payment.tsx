@@ -18,12 +18,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { SubscriptionDialog } from '@/domains/finance/components/dialogs/subscription-dialog'
-import { currentMonth } from '@/domains/finance/model/month'
-
-const monthOf = (ts: number): string => {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
+import { currentMonth, monthKey } from '@/lib/format/month'
 
 /** «Платить клієнт · 12 $ / міс · 3 грудня», or «12 $ / міс · наступна оплата 3 грудня» when it is mine. */
 function paymentText(p: Payment): string {
@@ -111,7 +106,7 @@ export function CredentialPayment({ item }: { item: Credential }): ReactElement 
         <Wallet className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Button variant="link" className="min-w-0 truncate text-caption" asChild>
           <Link
-            to={p.nextAt ? `/finance/expenses?month=${monthOf(p.nextAt)}` : '/finance/expenses'}
+            to={p.nextAt ? `/finance/expenses?month=${monthKey(p.nextAt)}` : '/finance/expenses'}
             title={p.title}
           >
             {paymentText(p)}

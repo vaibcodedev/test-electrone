@@ -14,12 +14,8 @@ import { NumberField } from '@/components/common/form/number-field'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { InfoList, InfoRow } from '@/components/common/data/info-list'
 import { DatePicker } from '@/components/common/form/date-picker'
-import {
-  BILLING_AMOUNT_LABEL,
-  BILLING_LABEL,
-  CURRENCY_SIGN,
-  DUE_BEFORE_START
-} from '../../model/labels'
+import { BILLING_AMOUNT_LABEL, BILLING_LABEL, DUE_BEFORE_START } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 import { BillingPicker } from '../billing-picker'
 import { amountPatch } from '../../model/money'
 import { FeeField } from '../platform/fee-field'

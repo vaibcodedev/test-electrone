@@ -5,7 +5,7 @@ import { ProgressLine } from '@/components/common/data/progress-line'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { monthName } from '../../model/month'
+import { monthName } from '@/lib/format/month'
 import { KIND_LABEL, money, monthText, STATUS } from '../model/labels'
 import { useForecast } from '../hooks/use-forecast'
 

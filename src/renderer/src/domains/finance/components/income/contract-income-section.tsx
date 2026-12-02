@@ -20,8 +20,9 @@ import {
 } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CardState } from '../card-state'
-import { sumByCurrency } from '../../model/money'
-import { monthRange, noneInMonth } from '../../model/month'
+import { sumByCurrency } from '@/lib/format/money'
+import { monthRange } from '@/lib/format/month'
+import { noneInMonth } from '../../model/month-texts'
 import { CARD_TITLE } from '../../model/constants'
 
 /**

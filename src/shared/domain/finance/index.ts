@@ -20,6 +20,7 @@ export type {
 } from './expenses'
 export {
   INCOME_KINDS,
+  INCOME_KIND_LABEL,
   incomeInputSchema,
   incomePatchSchema,
   regularIncomeInputSchema,

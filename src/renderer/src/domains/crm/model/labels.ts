@@ -2,7 +2,6 @@ import { fmtPercent, plural } from '@/lib/format/format'
 import type {
   BillingType,
   ClientStatus,
-  Currency,
   PaymentStatus,
   ProjectStatus,
   ProjectSummary
@@ -65,14 +64,6 @@ export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   invoiced: 'Рахунок виставлено',
   paid: 'Оплачено',
   cancelled: 'Скасовано'
-}
-
-export const CURRENCY_SIGN: Record<Currency, string> = {
-  USD: '$',
-  EUR: '€',
-  UAH: '₴',
-  PLN: 'zł',
-  GBP: '£'
 }
 
 /** «No platform» in filters, selects and the record view. */

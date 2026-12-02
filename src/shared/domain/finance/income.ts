@@ -11,6 +11,15 @@ export const INCOME_KINDS = ['salary', 'side', 'gift', 'sale', 'other'] as const
 
 export type IncomeKind = (typeof INCOME_KINDS)[number]
 
+/** The kind's name in the interface. */
+export const INCOME_KIND_LABEL: Record<IncomeKind, string> = {
+  salary: 'Зарплата',
+  side: 'Підробіток',
+  gift: 'Подарунок',
+  sale: 'Продаж',
+  other: 'Інше'
+}
+
 /** One-off income besides contracts. Same ceiling as an expense; never a contract payment (those stay in CRM). */
 export const incomeInputSchema = z.object({
   title: z.string().trim().min(1).max(MAX.title),

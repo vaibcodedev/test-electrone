@@ -1,18 +1,17 @@
 import { type ReactElement } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
-import { type LivingRow } from '@shared/domain/finance'
+import { type LivingRow, EXPENSE_CATEGORY_LABEL } from '@shared/domain/finance'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Item, ItemActions, ItemContent, ItemTitle } from '@/components/ui/item'
 import { RecordMenu } from '@/components/common/record-menu'
-import { CATEGORY_LABEL } from '../../model/money'
 import { financeRowMenu } from '../../model/menu'
 import { LimitTitle } from './limit-title'
 import { LimitProgress } from './limit-progress'
 import { OtherCurrencies } from './other-currencies'
 
 const removeText = (r: LivingRow): string =>
-  `Ліміт «${CATEGORY_LABEL[r.category]}» у ${r.currency} буде видалено. Записані витрати залишаться.`
+  `Ліміт «${EXPENSE_CATEGORY_LABEL[r.category]}» у ${r.currency} буде видалено. Записані витрати залишаться.`
 
 export function LimitItem({
   row: r,
@@ -23,7 +22,7 @@ export function LimitItem({
   onEdit: () => void
   onRemove: () => void
 }): ReactElement {
-  const label = CATEGORY_LABEL[r.category]
+  const label = EXPENSE_CATEGORY_LABEL[r.category]
   return (
     <RecordMenu
       asChild

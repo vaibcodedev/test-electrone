@@ -17,7 +17,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { CardState } from '../card-state'
 import { LivingLimitDialog } from '../dialogs/living-limit-dialog'
-import { monthName } from '../../model/month'
+import { monthName } from '@/lib/format/month'
 import { useEditDialog } from '../../hooks/use-edit-dialog'
 import { NO_ROWS, totalsText } from '../../model/living'
 import { QuickSpend } from './quick-spend'

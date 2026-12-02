@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
-import { expenseInputSchema, type LivingRow } from '@shared/domain/finance'
+import { expenseInputSchema, type LivingRow, EXPENSE_CATEGORY_LABEL } from '@shared/domain/finance'
 import { useApiMutation } from '@/api/query'
 import { MAX } from '@shared/domain/limits'
 import { rangesOf } from '@/lib/form/limits'
@@ -10,8 +10,7 @@ import { NumberField } from '@/components/common/form/number-field'
 import { SubmitButton } from '@/components/common/form/submit-button'
 import { Input } from '@/components/ui/input'
 import { Choice } from '@/components/common/form/choice'
-import { CATEGORY_LABEL } from '../../model/money'
-import { defaultDayIn } from '../../model/month'
+import { defaultDayIn } from '@/lib/format/month'
 
 const AMOUNT_RANGE = rangesOf(expenseInputSchema).amount
 
@@ -37,8 +36,8 @@ export function QuickSpend({
     return rows.map((r) => ({
       value: r.limitId,
       label: twice.has(r.category)
-        ? `${CATEGORY_LABEL[r.category]} · ${r.currency}`
-        : CATEGORY_LABEL[r.category]
+        ? `${EXPENSE_CATEGORY_LABEL[r.category]} · ${r.currency}`
+        : EXPENSE_CATEGORY_LABEL[r.category]
     }))
   }, [rows])
   const [picked, setPicked] = useState<string | null>(null)
@@ -61,7 +60,7 @@ export function QuickSpend({
           if (create.isPending || amount === null || amount <= 0) return
           create.mutate(
             {
-              title: title.trim() || CATEGORY_LABEL[category],
+              title: title.trim() || EXPENSE_CATEGORY_LABEL[category],
               amount,
               currency,
               category,
@@ -105,7 +104,7 @@ export function QuickSpend({
           id={`${id}-title`}
           value={title}
           maxLength={MAX.title}
-          placeholder={CATEGORY_LABEL[category]}
+          placeholder={EXPENSE_CATEGORY_LABEL[category]}
           onChange={(e) => setTitle(e.target.value)}
         />
       </Field>

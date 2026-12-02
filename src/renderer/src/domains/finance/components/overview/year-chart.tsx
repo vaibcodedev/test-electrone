@@ -3,9 +3,8 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { Currency } from '@shared/domain/crm'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
-import { moneyEntries } from '@/lib/format/money'
+import { moneyEntries, CURRENCY_SIGN } from '@/lib/format/money'
 import { capitalize, fmtMoney } from '@/lib/format/format'
-import { CURRENCY_SIGN } from '../../../crm/model/labels'
 import { Segmented } from '@/components/common/form/segmented'
 import {
   Card,
@@ -25,7 +24,7 @@ import {
   type ChartConfig
 } from '@/components/ui/chart'
 import { CardState } from '../card-state'
-import { monthLabel, monthShort } from '../../model/month'
+import { monthLabel, monthShort } from '@/lib/format/month'
 
 const COMPACT = new Intl.NumberFormat('uk-UA', { notation: 'compact', maximumFractionDigits: 1 })
 

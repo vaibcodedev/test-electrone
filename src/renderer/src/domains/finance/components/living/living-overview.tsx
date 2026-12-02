@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/ui/card'
-import { monthName } from '../../model/month'
+import { monthName } from '@/lib/format/month'
 import { NO_ROWS, share, totalsText } from '../../model/living'
 import { LimitTitle } from './limit-title'
 import { LimitProgress } from './limit-progress'

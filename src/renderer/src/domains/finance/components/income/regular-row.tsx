@@ -1,6 +1,10 @@
 import type { ReactElement } from 'react'
 import { HandCoins, Pencil, Trash2 } from 'lucide-react'
-import { incomeInputSchema, type RegularIncomeMonthRow } from '@shared/domain/finance'
+import {
+  incomeInputSchema,
+  type RegularIncomeMonthRow,
+  INCOME_KIND_LABEL
+} from '@shared/domain/finance'
 import { rangesOf } from '@/lib/form/limits'
 import { useApiMutation } from '@/api/query'
 import { fmtDayFull, fmtMoney } from '@/lib/format/format'
@@ -11,8 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { RecordMenu } from '@/components/common/record-menu'
 import { MarkAmountAction } from '../mark-amount-action'
-import { INCOME_KIND_LABEL } from '../../model/money'
-import { monthName, monthRange } from '../../model/month'
+import { monthName, monthRange } from '@/lib/format/month'
 import { financeRowMenu } from '../../model/menu'
 
 const AMOUNT_RANGE = rangesOf(incomeInputSchema).amount

@@ -6,8 +6,8 @@ import { fmtDay } from '@/lib/format/format'
 import { NumberField } from '@/components/common/form/number-field'
 import { EditableScope } from '@/components/common/record/editable-scope'
 import { Button } from '@/components/ui/button'
-import { fmtRate } from '../../../model/money'
-import { approx, CURRENCY_SIGN, money } from '../../model/labels'
+import { fmtRate, CURRENCY_SIGN } from '@/lib/format/money'
+import { approx, money } from '../../model/labels'
 import { useSetAssumptions } from '../../hooks/use-set-assumptions'
 
 /** The rates of foreign currencies in use: where each comes from, editable; the risk of a rate 2 units higher. */

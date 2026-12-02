@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { currentMonth, monthLabel, shiftMonth } from '../model/month'
+import { currentMonth, monthLabel, shiftMonth } from '@/lib/format/month'
 
 /**
  * ← Листопад 2026 →; the middle button returns to the current month. Default height (h-9), as the

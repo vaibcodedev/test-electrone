@@ -9,7 +9,7 @@ import { Field } from '@/components/common/form/field'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { CURRENCY_SIGN } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const CLIENT_R = rangesOf(clientInputSchema)
 

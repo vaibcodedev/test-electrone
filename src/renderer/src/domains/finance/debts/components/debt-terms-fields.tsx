@@ -1,5 +1,5 @@
 import { useId, useState, type ReactElement } from 'react'
-import { CURRENCY_SIGN } from '../model/debt-currency'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 import {
   DEBT_KIND_FIELDS,
   DEBT_KINDS,

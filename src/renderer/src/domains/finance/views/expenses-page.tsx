@@ -7,7 +7,7 @@ import { LoadError } from '@/components/common/feedback/load-error'
 import { fmtDayFull, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MoneyLines } from '@/components/common/data/money-value'
-import { moneyEntries } from '@/lib/format/money'
+import { moneyEntries, addMoney, sumByCurrency } from '@/lib/format/money'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
@@ -29,8 +29,10 @@ import { MonthSwitcher } from '../components/month-switcher'
 import { ExpenseDialog } from '../components/dialogs/expense-dialog'
 import { SubscriptionsSection } from '../components/subscriptions/subscriptions-section'
 import { LivingSection } from '../components/living/living-section'
-import { CATEGORY_LABEL, addMoney, sumByCurrency } from '../model/money'
-import { defaultDayIn, monthName, monthRange, noneInMonth, useMonth } from '../model/month'
+import { EXPENSE_CATEGORY_LABEL } from '@shared/domain/finance'
+import { defaultDayIn, monthName, monthRange } from '@/lib/format/month'
+import { useMonth } from '@/hooks/nav/use-month-param'
+import { noneInMonth } from '../model/month-texts'
 import { useEditDialog } from '../hooks/use-edit-dialog'
 import { RecordMenu } from '@/components/common/record-menu'
 import { financeRowMenu } from '../model/menu'
@@ -48,7 +50,7 @@ function categoryTotals(
   return [...byCat].map(([cat, m]) => {
     const entries = moneyEntries(m)
     return {
-      label: CATEGORY_LABEL[cat],
+      label: EXPENSE_CATEGORY_LABEL[cat],
       short: entries.map(([c, v]) => fmtMoneyCompact(v, c)).join(' · '),
       exact: entries.map(([c, v]) => fmtMoney(v, c)).join(' · ')
     }
@@ -139,7 +141,7 @@ function ExpensesSection({
                         </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {CATEGORY_LABEL[e.category]}
+                        {EXPENSE_CATEGORY_LABEL[e.category]}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {fmtMoney(e.amount, e.currency)}
@@ -192,7 +194,7 @@ function ExpensesSection({
                           )}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {CATEGORY_LABEL[e.category]}
+                          {EXPENSE_CATEGORY_LABEL[e.category]}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {fmtMoney(e.amount, e.currency)}

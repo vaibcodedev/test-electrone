@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useEditDialog } from '../../hooks/use-edit-dialog'
-import { monthLabel } from '../../model/month'
+import { monthLabel } from '@/lib/format/month'
 import { money } from '../model/labels'
 import { type FactRow } from '../model/types'
 import { MonthBlock } from './fact/month-block'

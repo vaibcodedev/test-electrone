@@ -22,7 +22,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { IncomeKindSelect } from '../income-kind-select'
-import { defaultDayIn, monthRange } from '../../model/month'
+import { defaultDayIn, monthRange } from '@/lib/format/month'
 
 const INC_L = limitsOf(incomeInputSchema)
 const INC_R = rangesOf(incomeInputSchema)

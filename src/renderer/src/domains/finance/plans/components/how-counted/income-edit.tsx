@@ -3,7 +3,8 @@ import { INCOME_MODES, type IncomeMode, type PlanSettings } from '@shared/domain
 import type { PlanForecast } from '@shared/domain/plan-engine'
 import { Segmented } from '@/components/common/form/segmented'
 import { NumberField } from '@/components/common/form/number-field'
-import { CURRENCY_SIGN, INCOME_MODE_LABEL } from '../../model/labels'
+import { INCOME_MODE_LABEL } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 import { useSetAssumptions } from '../../hooks/use-set-assumptions'
 import { SETTINGS_R } from '../../model/limits'
 

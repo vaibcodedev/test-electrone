@@ -9,7 +9,8 @@ import { EditableScope } from '@/components/common/record/editable-scope'
 import { NumberField } from '@/components/common/form/number-field'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { approx, CURRENCY_SIGN, money, monthText } from '../model/labels'
+import { approx, money, monthText } from '../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 import { hoursFor } from '../hooks/use-forecast'
 
 function Option({ children, action }: { children: ReactNode; action?: ReactNode }): ReactElement {

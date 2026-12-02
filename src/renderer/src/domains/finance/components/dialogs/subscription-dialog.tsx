@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/select'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { CategorySelect } from '../category-select'
-import { MONTH_NAMES, monthRange } from '../../model/month'
+import { MONTH_NAMES, monthRange } from '@/lib/format/month'
 
 const SUB_L = limitsOf(subscriptionInputSchema)
 const SUB_R = rangesOf(subscriptionInputSchema)

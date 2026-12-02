@@ -51,14 +51,6 @@ export const STATUS: Record<
   'needs-terms': { label: 'Потрібен платіж розстрочки', variant: 'info' }
 }
 
-export const CURRENCY_SIGN: Record<Currency, string> = {
-  UAH: '₴',
-  USD: '$',
-  EUR: '€',
-  PLN: 'zł',
-  GBP: '£'
-}
-
 /** Whole units: every plan figure is an estimate, kopecks would only pretend to be exact. «25 000 ₴». */
 export function money(n: number, currency: Currency): string {
   try {
