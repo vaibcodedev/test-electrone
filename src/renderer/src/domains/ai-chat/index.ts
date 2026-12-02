@@ -1,1 +1,3 @@
-export const manifest = { id: 'ai-chat' }
+import { defineDomain } from '@/registry/types'
+
+export const manifest = defineDomain({ id: 'ai-chat' })

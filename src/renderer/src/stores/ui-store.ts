@@ -61,7 +61,7 @@ export interface CloseAsk {
 }
 
 /** Client-only UI state. Server data lives in TanStack Query, not here. */
-interface UiState {
+export interface UiState {
   paletteOpen: boolean
   setPaletteOpen: (open: boolean) => void
   quickAddOpen: boolean
