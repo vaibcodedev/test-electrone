@@ -1,49 +1,13 @@
 import { Fragment, useId, type ReactElement, type ReactNode } from 'react'
-import {
-  AI_ACTION_SCHEMAS,
-  AI_ACTIONS,
-  parseLocalWhen,
-  type AiAction
-} from '@shared/domain/ai-actions'
+import type { AiAction } from '@shared/domain/ai-actions'
 import type { AiActionPreview } from '@shared/domain/ai-chat'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { CodeBlock } from '@/components/common/code-block'
-import { EventDate } from '@/components/common/event-date'
 import { Markdown } from '@/components/common/markdown'
-import { Field } from '@/components/common/page'
 import { templateVariables, variableLabel } from '@/modules/freelance/g2-labels'
-import { limitsOf } from '@/lib/limits'
-import { cn } from '@/lib/utils'
-import { isList, rawOf, summaryOf, teaserOf, whenOf, type RawEdits } from './action-text'
 
-/** The card's teaser lines: code keeps its font, the rest is quiet text. */
-export function Teaser({ action }: { action: AiAction }): ReactElement | null {
-  const lines = teaserOf(action)
-  if (!lines.length) return null
-  const code = action.type === 'create_snippet' || action.type === 'create_component'
-  const list =
-    action.type === 'create_checklist' ||
-    (action.type === 'create_card' && action.checks.length > 0)
-  return (
-    <ul
-      className={cn(
-        'flex min-w-0 flex-col gap-0.5 text-caption text-muted-foreground',
-        code && 'font-mono'
-      )}
-    >
-      {lines.map((l, i) => (
-        <li key={i} className="truncate">
-          {list ? `· ${l}` : l}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/* ───────────── The full preview: the record as it will look ───────────── */
+/* ───────────── The full preview's body: the record as it will look (RecordPreview puts the title above) ───────────── */
 
 /** {variables} of a template stand out in its text, as when the template is filled in. */
 function TemplateText({ text }: { text: string }): ReactElement {
@@ -127,7 +91,7 @@ function CheckRows({
 }
 
 /** The content under the title, per record type. */
-function Body({
+export function ActionBody({
   action,
   preview
 }: {
@@ -312,104 +276,4 @@ function Body({
         </>
       )
   }
-}
-
-/**
- * The record as it will look after «Застосувати»: the module's reading view rebuilt from the action (the title
- * as on the record page, Markdown through the app's renderer, code highlighted, checklist rows, the event's date
- * block). The modules' own panes need a saved record, so the pieces are the shared ones they use.
- */
-export function RecordPreview({
-  action,
-  preview
-}: {
-  action: AiAction
-  preview: AiActionPreview
-}): ReactElement {
-  const facts = preview.fields.filter((f) => f.label !== 'Коли')
-  const title = (action as Record<string, unknown>)[AI_ACTIONS[action.type].titleKey]
-  const edit = action.type === 'append_text' || action.type === 'add_tags'
-  const date = action.type === 'create_event' ? parseLocalWhen(action.start) : null
-  return (
-    <article className="flex min-w-0 flex-col gap-5">
-      <header className="flex min-w-0 items-start gap-3">
-        {action.type === 'create_event' && (
-          <EventDate
-            when={date?.at ?? null}
-            withTime={!!date && !date.allDay}
-            title={whenOf(action)}
-          />
-        )}
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h2 className="font-display text-headline leading-tight wrap-anywhere">
-            {edit ? preview.title : typeof title === 'string' ? title : ''}
-          </h2>
-          {facts.length > 0 && (
-            <p className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-muted-foreground">
-              {facts.map((f) => (
-                <span key={f.label}>
-                  {f.label}: <span className="text-foreground">{f.value}</span>
-                </span>
-              ))}
-            </p>
-          )}
-          {action.type === 'create_checklist' && (
-            <p className="text-caption text-muted-foreground">{summaryOf(action, preview)}</p>
-          )}
-        </div>
-      </header>
-      <Body action={action} preview={preview} />
-    </article>
-  )
-}
-
-/* ───────────── «Змінити» ───────────── */
-
-/**
- * The fields «Змінити» offers for this action, with the module form's limits (maxLength from the action's own
- * schema; Field shows the counter near the limit). Edits stay raw text until «Застосувати».
- */
-export function ActionEditor({
-  action,
-  raw,
-  onChange
-}: {
-  action: AiAction
-  raw: RawEdits
-  onChange: (key: string, value: string) => void
-}): ReactElement {
-  const base = useId()
-  const limits = limitsOf(AI_ACTION_SCHEMAS[action.type]) as Record<string, number | undefined>
-  return (
-    <div className="flex flex-col gap-4">
-      {AI_ACTIONS[action.type].edit.map((f, i) => {
-        const id = `${base}-${f.key}`
-        const value = f.key in raw ? raw[f.key] : rawOf(action, f)
-        const common = {
-          id,
-          value,
-          maxLength: isList(f) ? undefined : limits[f.key],
-          placeholder: f.placeholder,
-          autoFocus: i === 0,
-          'aria-required': f.required || undefined,
-          onChange: (e: { target: { value: string } }) => onChange(f.key, e.target.value)
-        }
-        return (
-          <Field key={f.key} label={f.label} htmlFor={id}>
-            {f.input === 'line' || f.input === 'list' ? (
-              <Input {...common} />
-            ) : (
-              <Textarea
-                {...common}
-                className={cn(
-                  f.input === 'code' && 'font-mono text-caption',
-                  (f.input === 'markdown' || f.input === 'code') && 'min-h-40'
-                )}
-              />
-            )}
-          </Field>
-        )
-      })}
-    </div>
-  )
 }
