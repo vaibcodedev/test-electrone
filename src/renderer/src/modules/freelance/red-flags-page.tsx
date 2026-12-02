@@ -128,7 +128,7 @@ function SeverityField({
   )
 }
 
-function FlagDetail({ flag, onClose }: { flag: RedFlag; onClose: () => void }) {
+function FlagDetail({ flag, onClose }: { flag: RedFlag; onClose: () => void }): ReactElement {
   const update = useApiMutation('redflags', 'update')
   const remove = useApiMutation('redflags', 'remove', {
     successMessage: 'Прапорець переміщено в кошик'

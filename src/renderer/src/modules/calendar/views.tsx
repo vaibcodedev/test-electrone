@@ -2,7 +2,7 @@
  * Month grid and week agenda. The grid layout itself is custom (shadcn has no event calendar),
  * but every cell and item is composed of shadcn Card / Button / Badge.
  */
-import { useCallback, useState } from 'react'
+import { type ReactElement, useCallback, useState } from 'react'
 import { eachDayOfInterval, format, isSameMonth, isToday } from 'date-fns'
 import { Plus } from 'lucide-react'
 import type { CalendarItem } from '@shared/domain/calendar'
@@ -45,7 +45,7 @@ function ItemChip({
   day: Date
   onOpen: (item: CalendarItem) => void
   dim?: boolean
-}) {
+}): ReactElement {
   const time = timeOnDay(item, day).short
   return (
     <RecordMenu asChild def={calendarItemMenu} record={item} ctx={{ onOpen: () => onOpen(item) }}>
@@ -87,7 +87,7 @@ function MoreItems({
   items: CalendarItem[]
   count: number
   onOpen: (item: CalendarItem) => void
-}) {
+}): ReactElement {
   return (
     <Popover>
       <PopoverTrigger asChild>

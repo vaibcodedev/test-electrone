@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useApi, useApiMutation } from '@/lib/query'
 import { fmtDayFull } from '@/lib/format'
@@ -32,7 +32,7 @@ function LaunchDialogForm({
   template: { id: string; title: string } | null
   open: boolean
   onOpenChange: (open: boolean) => void
-}) {
+}): ReactElement {
   const navigate = useNavigate()
   const { data: projects = [] } = useApi('projects', 'list', undefined, { enabled: open })
   // Created anew on each opening (freshOnOpen): the run's name comes from the template it was opened for.

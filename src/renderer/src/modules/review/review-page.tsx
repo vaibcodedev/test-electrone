@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { type ReactElement, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { addDays, startOfWeek } from 'date-fns'
 import {
@@ -132,7 +132,7 @@ function headline(s: WeekSnapshot): string {
     : 'Тихий тиждень'
 }
 
-function Delta({ m }: { m: WeekMetric }) {
+function Delta({ m }: { m: WeekMetric }): ReactElement {
   const diff = m.value - m.previous
   if (diff === 0) {
     return (
@@ -180,7 +180,7 @@ function wideSections(sections: WeekSection[]): Set<string> {
   return wide
 }
 
-function SectionCard({ section, wide }: { section: WeekSection; wide: boolean }) {
+function SectionCard({ section, wide }: { section: WeekSection; wide: boolean }): ReactElement {
   const layout = metricLayout(section.metrics.length)
   return (
     <Card className={cn(wide && 'col-span-2')}>
@@ -220,7 +220,7 @@ const hasMoney = (money: WeekSnapshot['money']): boolean =>
     (v) => moneyEntries(v).length > 0
   )
 
-function MoneyCard({ money }: { money: WeekSnapshot['money'] }) {
+function MoneyCard({ money }: { money: WeekSnapshot['money'] }): ReactElement {
   // Put aside for plans and debts repaid: money moved, never an expense (absent in snapshots of older versions).
   const saved = moneyEntries(money.saved).length > 0
   const repaid = moneyEntries(money.repaid).length > 0
@@ -259,7 +259,15 @@ function MoneyCard({ money }: { money: WeekSnapshot['money'] }) {
   )
 }
 
-function Notes({ weekStart, summary, plan }: { weekStart: string; summary: string; plan: string }) {
+function Notes({
+  weekStart,
+  summary,
+  plan
+}: {
+  weekStart: string
+  summary: string
+  plan: string
+}): ReactElement {
   const save = useApiMutation('review', 'saveNotes', { silent: false })
   const [s, setS] = useAutosave(summary, (next) => save.mutate({ weekStart, summary: next }))
   const [p, setP] = useAutosave(plan, (next) => save.mutate({ weekStart, plan: next }))
@@ -316,7 +324,13 @@ function Notes({ weekStart, summary, plan }: { weekStart: string; summary: strin
   )
 }
 
-function Archive({ current, onPick }: { current: string; onPick: (key: string) => void }) {
+function Archive({
+  current,
+  onPick
+}: {
+  current: string
+  onPick: (key: string) => void
+}): ReactElement {
   const [open, setOpen] = useState(false)
   // Controlled highlight: cmdk would start on the first week, not on the one that is open.
   const [sel, setSel] = useState(current)

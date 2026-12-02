@@ -41,7 +41,7 @@ function TabLabel({ label, count }: { label: string; count?: number }): ReactEle
   )
 }
 
-function TemplateCard({ item, onLaunch }: { item: Checklist; onLaunch: () => void }) {
+function TemplateCard({ item, onLaunch }: { item: Checklist; onLaunch: () => void }): ReactElement {
   const navigate = useNavigate()
   const open = (): void => {
     void navigate(`/checklists/${item.id}`)
@@ -107,7 +107,7 @@ function TemplateCard({ item, onLaunch }: { item: Checklist; onLaunch: () => voi
   )
 }
 
-function RunCard({ item }: { item: Checklist }) {
+function RunCard({ item }: { item: Checklist }): ReactElement {
   const navigate = useNavigate()
   const open = (): void => {
     void navigate(`/checklists/${item.id}`)

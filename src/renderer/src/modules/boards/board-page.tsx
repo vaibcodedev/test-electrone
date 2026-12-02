@@ -58,7 +58,7 @@ function BoardInfoSheet({
   board: Board
   open: boolean
   onOpenChange: (o: boolean) => void
-}) {
+}): ReactElement {
   const update = useApiMutation('boards', 'update')
   const patch = (p: BoardPatch): void => update.mutate({ id: board.id, patch: p })
   const [description, setDescription] = useAutosave(board.description, (d) =>
@@ -92,7 +92,7 @@ function BoardInfoSheet({
   )
 }
 
-function BoardHeader({ board }: { board: Board }) {
+function BoardHeader({ board }: { board: Board }): ReactElement {
   const navigate = useNavigate()
   const view = (useUi((s) => s.views.board) as BoardView | undefined) ?? 'kanban'
   const setView = useUi((s) => s.setView)

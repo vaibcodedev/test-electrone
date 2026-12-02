@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import {
   eventInputSchema,
@@ -140,7 +140,7 @@ function EventDialogForm({
   onOpenChange: (open: boolean) => void
   event?: CalendarEvent | null
   date?: Date | null
-}) {
+}): ReactElement {
   const [form, setForm] = useState<FormState>(() =>
     event ? fromEvent(event) : blank(date ?? new Date())
   )

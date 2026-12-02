@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { type ReactElement, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { ICS_SOURCES, type IcsSource } from '@shared/domain/calendar'
 import { useApiMutation } from '@/lib/query'
@@ -43,7 +43,7 @@ function ExportIcsDialogForm({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-}) {
+}): ReactElement {
   const [picked, setPicked] = useState<IcsSource[]>([...ICS_SOURCES])
   const exportIcs = useApiMutation('events', 'exportIcs', {
     onSuccess: (res) => {
