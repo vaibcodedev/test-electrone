@@ -153,9 +153,6 @@
     }
   },
   "src/renderer/src/components/common/detail-mode.tsx": {
-    "max-lines": {
-      "count": 1
-    },
     "vault/one-component-per-file": {
       "count": 2
     }
