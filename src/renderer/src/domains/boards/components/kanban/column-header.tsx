@@ -133,7 +133,7 @@ export function ColumnHeader({
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-64">
           {templates && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
