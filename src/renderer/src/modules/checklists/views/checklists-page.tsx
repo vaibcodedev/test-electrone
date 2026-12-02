@@ -1,0 +1,146 @@
+import { useState, type ReactElement } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { Plus } from 'lucide-react'
+import { useApi, useApiMutation, useInfiniteApi } from '@/lib/query'
+import { useDebounced } from '@/hooks/use-debounced'
+import { VirtualGrid } from '@/components/common/virtual-list'
+import {
+  EmptyState,
+  FilterBar,
+  NoResults,
+  Page,
+  PageHeader,
+  SearchInput,
+  Segmented
+} from '@/components/common/page'
+import { TagFilter } from '@/components/common/tags'
+import { FavoriteFilter } from '@/components/common/favorite-filter'
+import { ImportButton } from '@/components/common/import-dialog'
+import { Button } from '@/components/ui/button'
+import { noResultsHint } from '@/components/common/filter-helpers'
+import { LaunchDialog } from '../components/launch-dialog'
+import type { ChecklistTab } from '../model/types'
+import { TabLabel } from '../components/list/tab-label'
+import { TemplateCard } from '../components/list/template-card'
+import { RunCard } from '../components/list/run-card'
+
+export function ChecklistsPage(): ReactElement {
+  const [params, setParams] = useSearchParams()
+  const tab: ChecklistTab = params.get('tab') === 'runs' ? 'run' : 'template'
+  const [search, setSearch] = useState('')
+  const [tagId, setTagId] = useState<string | undefined>()
+  const [favorite, setFavorite] = useState(false)
+  const [launch, setLaunch] = useState<{ id: string; title: string } | null>(null)
+  const navigate = useNavigate()
+  const q = useDebounced(search.trim())
+  const filtered = !!(q || tagId || favorite)
+  const page = useInfiniteApi('checklists', 'list', {
+    kind: tab,
+    search: q || undefined,
+    tagId,
+    favorite: favorite || undefined
+  })
+  const { data: counts } = useApi('checklists', 'counts')
+  const create = useApiMutation('checklists', 'create', {
+    onSuccess: (c) => navigate(`/checklists/${c.id}`)
+  })
+
+  return (
+    <Page>
+      <PageHeader
+        title="Чек-листи"
+        subtitle="Шаблони для повторюваних процесів: запуск магазину, деплой, SEO. Кожен запуск — окремий прогін."
+        actions={
+          <>
+            <ImportButton
+              kind="checklist"
+              onImported={(id) => id && navigate(`/checklists/${id}`)}
+            />
+            <Button
+              variant="lime"
+              disabled={create.isPending}
+              onClick={() => create.mutate({ title: 'Новий чек-лист', kind: 'template' })}
+            >
+              <Plus /> Шаблон
+            </Button>
+          </>
+        }
+      >
+        <FilterBar
+          chips={
+            <Segmented<ChecklistTab>
+              options={[
+                { value: 'template', label: <TabLabel label="Шаблони" count={counts?.template} /> },
+                { value: 'run', label: <TabLabel label="Прогони" count={counts?.run} /> }
+              ]}
+              value={tab}
+              onChange={(v) => setParams(v === 'run' ? { tab: 'runs' } : {}, { replace: true })}
+            />
+          }
+          // Nothing to search in a tab without records; the tabs themselves stay.
+          trailing={
+            (search || filtered || counts?.[tab] !== 0) && (
+              <>
+                <FavoriteFilter type="checklist" value={favorite} onChange={setFavorite} />
+                <TagFilter value={tagId} onChange={setTagId} />
+                <SearchInput value={search} onChange={setSearch} placeholder="Пошук чек-листів" />
+              </>
+            )
+          }
+        />
+      </PageHeader>
+      <div className="flex min-h-0 flex-1 flex-col px-8 pb-6">
+        <VirtualGrid
+          items={page.items}
+          loading={page.isLoading}
+          getKey={(c) => c.id}
+          minColumnWidth={260}
+          rowHeight={tab === 'template' ? 200 : 160}
+          hasMore={page.hasMore}
+          loadingMore={page.loadingMore}
+          onLoadMore={page.loadMore}
+          renderItem={(c) =>
+            tab === 'template' ? (
+              <TemplateCard item={c} onLaunch={() => setLaunch({ id: c.id, title: c.title })} />
+            ) : (
+              <RunCard item={c} />
+            )
+          }
+          empty={
+            !page.isLoading &&
+            (filtered ? (
+              <NoResults
+                hint={noResultsHint(q, !!(tagId || favorite))}
+                onReset={() => {
+                  setSearch('')
+                  setTagId(undefined)
+                  setFavorite(false)
+                }}
+              />
+            ) : tab === 'template' ? (
+              <EmptyState
+                illustration="tick"
+                title="Шаблонів поки немає"
+                hint="Створіть шаблон — список кроків, який ви повторюєте від проєкту до проєкту."
+                cta={{
+                  label: 'Створити шаблон',
+                  icon: Plus,
+                  disabled: create.isPending,
+                  onClick: () => create.mutate({ title: 'Новий чек-лист', kind: 'template' })
+                }}
+              />
+            ) : (
+              <EmptyState
+                illustration="tick"
+                title="Прогонів поки немає"
+                hint="Відкрийте шаблон і натисніть «Запустити» — з’явиться прогін, у якому можна ставити галочки."
+                cta={{ label: 'До шаблонів', onClick: () => setParams({}, { replace: true }) }}
+              />
+            ))
+          }
+        />
+      </div>
+      <LaunchDialog template={launch} open={!!launch} onOpenChange={(o) => !o && setLaunch(null)} />
+    </Page>
+  )
+}

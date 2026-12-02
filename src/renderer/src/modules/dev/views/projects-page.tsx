@@ -1,0 +1,198 @@
+import { useCallback, useMemo, useState, type ReactElement } from 'react'
+import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-react'
+import { invalidateAll, useApi, useInPlaceApi } from '@/lib/query'
+import { LoadError } from '@/features/route-error'
+import { useMainEvent } from '@/hooks/use-main-events'
+import { useDroppedFiles } from '@/hooks/use-file-drop'
+import { DropOverlay } from '@/components/common/drop-overlay'
+import {
+  EmptyState,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
+import { CardSkeleton, Delayed } from '@/components/common/page-skeleton'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
+import { ProjectCard } from '../components/project/project-card'
+import { ProjectSheet } from '../components/project/project-sheet'
+import { ScanImportDialog } from '../components/project/scan-import-dialog'
+import { LogsPanel } from '../components/project/logs-panel'
+import { useProjectImport } from '../hooks/use-project-import'
+import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
+
+const ONLY = ['favorite', 'running'] as const
+const ONLY_LABEL: Record<(typeof ONLY)[number], string> = {
+  favorite: 'Обрані',
+  running: 'Запущені'
+}
+
+/** «Мои проекты»: local repos with editor buttons, script runner and live logs. */
+export function DevProjectsPage(): ReactElement {
+  const query = useInPlaceApi('devProjects', 'list', undefined, {
+    refetchInterval: 30_000
+  })
+  const { data: projects = [], isLoading } = query
+  const { data: runs = [] } = useApi('devProjects', 'runs')
+  const [openId, setOpen] = useOpenParam()
+  const [search, setSearch] = useState('')
+  const [only, setOnly] = useState<(typeof ONLY)[number] | undefined>()
+  const { scan, closeScan, addProject, importFolder, importDropped } = useProjectImport()
+  // Folders from Explorer: a repository is added at once, a folder of repositories opens the import dialog.
+  const drop = useDroppedFiles(
+    (files) => void importDropped(files.map((f) => window.vault.pathForFile(f)).filter(Boolean))
+  )
+
+  // Process started/stopped/url detected → refresh cards and run tabs.
+  const onStatus = useCallback(() => invalidateAll(), [])
+  useMainEvent('dev:status', onStatus)
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return projects.filter(
+      (p) =>
+        (only !== 'favorite' || p.favorite) &&
+        (only !== 'running' || p.running.length > 0) &&
+        (!q ||
+          [p.name, p.path, p.framework ?? '', p.githubRepo].some((v) =>
+            v.toLowerCase().includes(q)
+          ))
+    )
+  }, [projects, search, only])
+  const onlyChips = presentChips(
+    ONLY,
+    {
+      favorite: projects.filter((p) => p.favorite).length,
+      running: projects.filter((p) => p.running.length > 0).length
+    },
+    (v) => ONLY_LABEL[v],
+    only
+  )
+
+  const resetFilters = (): void => {
+    setSearch('')
+    setOnly(undefined)
+  }
+
+  const list = (
+    <PageBody className="h-full">
+      {query.failed ? (
+        <LoadError title="Не вдалося завантажити проєкти" onRetry={query.retry} />
+      ) : isLoading ? (
+        // Cards of the real grid (the page header is already there): no blank body while loading.
+        <Delayed delay={150}>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-3">
+            {Array.from({ length: 4 }, (_, i) => (
+              <CardSkeleton key={i} height={200} />
+            ))}
+          </div>
+        </Delayed>
+      ) : projects.length === 0 ? (
+        // «Додати проєкт» (lime, N) is in the header: the empty state offers the other way in.
+        <EmptyState
+          illustration="computer"
+          title="Додайте свої проєкти"
+          hint="Вкажіть папку, де лежать усі репозиторії, або перетягніть її сюди — Vault знайде package.json і .git, покаже гілку й запустить dev-сервер."
+          cta={{ label: 'Імпорт із папки', icon: FolderSearch, onClick: () => void importFolder() }}
+        />
+      ) : filtered.length === 0 ? (
+        only === 'favorite' && !search.trim() ? (
+          <EmptyState
+            icon={Star}
+            title="Обраних поки немає"
+            hint="Натисніть зірочку на картці проєкту — він з’явиться тут."
+          />
+        ) : (
+          <NoResults
+            icon={FolderGit2}
+            hint={noResultsHint(search, !!only)}
+            onReset={resetFilters}
+          />
+        )
+      ) : (
+        <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-3">
+          {filtered.map((p) => (
+            <ProjectCard key={p.id} project={p} onOpen={() => setOpen(p.id)} />
+          ))}
+        </div>
+      )}
+    </PageBody>
+  )
+
+  return (
+    <Page className="relative">
+      <div {...drop.props} className="flex min-h-0 flex-1 flex-col">
+        <DropOverlay show={drop.isOver} icon={FolderInput} label="Відпустіть, щоб додати проєкти" />
+        <PageHeader
+          title="Локальні проєкти"
+          subtitle="Локальні репозиторії: відкрити в редакторі, запустити скрипт, переглянути лог."
+          actions={
+            <>
+              {/* On an empty page the same action is the empty state's button. */}
+              {projects.length > 0 && (
+                // Both buttons start with a folder picker: the tooltip says this one adds every repository inside.
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="soft" onClick={() => void importFolder()}>
+                      <FolderSearch /> Імпорт із папки
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Знайти всі репозиторії в папці</TooltipContent>
+                </Tooltip>
+              )}
+              {/* Named by the result: one folder becomes one project (the toast says «Додано проєкт …»). */}
+              <Button variant="lime" onClick={() => void addProject()}>
+                <FolderPlus /> Додати проєкт
+              </Button>
+            </>
+          }
+        >
+          {projects.length > 0 && (
+            <FilterBar
+              chips={
+                onlyChips.length > 0 && (
+                  <FilterChips
+                    label="Показати"
+                    allLabel="Усі"
+                    value={only}
+                    onChange={setOnly}
+                    options={onlyChips}
+                  />
+                )
+              }
+              trailing={
+                <SearchInput value={search} onChange={setSearch} placeholder="Знайти проєкт" />
+              }
+            />
+          )}
+        </PageHeader>
+
+        {runs.length > 0 ? (
+          <ResizablePanelGroup orientation="vertical" className="min-h-0 flex-1">
+            <ResizablePanel defaultSize="60%" minSize="25%" className="flex min-h-0 flex-col">
+              {list}
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize="40%" minSize="15%" className="flex min-h-0 flex-col">
+              <LogsPanel runs={runs} projects={projects} />
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ) : (
+          list
+        )}
+      </div>
+
+      <ProjectSheet
+        project={projects.find((p) => p.id === openId) ?? null}
+        onClose={() => setOpen(null)}
+      />
+      <ScanImportDialog scan={scan} onClose={closeScan} />
+    </Page>
+  )
+}

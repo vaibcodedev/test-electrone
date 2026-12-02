@@ -1,0 +1,28 @@
+import type { ReactElement } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { ArrowLeft, LayoutGrid } from 'lucide-react'
+import { useInPlaceApi } from '@/lib/query'
+import { LoadError } from '@/features/route-error'
+import { EmptyState } from '@/components/common/page'
+import { PageSkeleton } from '@/components/common/page-skeleton'
+import { MoodboardBoard } from './moodboard-board'
+
+export function MoodboardPage(): ReactElement {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const record = useInPlaceApi('moodboards', 'details', id)
+  const { data, isLoading } = record
+  if (record.failed)
+    return <LoadError title="Не вдалося завантажити добірку" onRetry={record.retry} />
+  if (isLoading) return <PageSkeleton kind="grid" />
+  if (!data)
+    return (
+      <EmptyState
+        icon={LayoutGrid}
+        title="Добірку не знайдено"
+        hint="Можливо, вона в кошику."
+        cta={{ label: 'До дизайнів', icon: ArrowLeft, onClick: () => navigate('/designs') }}
+      />
+    )
+  return <MoodboardBoard key={data.id} board={data} />
+}
