@@ -405,7 +405,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/notes/index.tsx": {
+  "src/renderer/src/modules/notes/components/note-detail.tsx": {
     "max-lines": {
       "count": 1
     },

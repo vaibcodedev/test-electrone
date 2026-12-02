@@ -1,0 +1,170 @@
+/** General notes — everything that is not Claude-specific. Optional folders + global tags. */
+import { useState, type ReactElement } from 'react'
+import { NotebookPen, Plus } from 'lucide-react'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { RecordLoadError } from '@/components/common/record-load-error'
+import { useDebounced } from '@/hooks/use-debounced'
+import { VirtualList } from '@/components/common/virtual-list'
+import { Button } from '@/components/ui/button'
+import {
+  EmptyState,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
+import { noResultsHint } from '@/components/common/filter-helpers'
+import { TagFilter } from '@/components/common/tags'
+import { FavoriteFilter } from '@/components/common/favorite-filter'
+import { MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { bindMenu } from '@/features/record-menu/model'
+import { noteMenu } from '../model/menu'
+import { NEW_TITLE, NO_FOLDER } from '../model/constants'
+import { NoteDetail } from '../components/note-detail'
+import { NoteRow } from '../components/note-row'
+
+export function NotesPage(): ReactElement {
+  const [search, setSearch] = useState('')
+  const [tagId, setTagId] = useState<string | undefined>()
+  const [favorite, setFavorite] = useState(false)
+  const [folder, setFolder] = useState<string | undefined>()
+  const [openId, setOpen] = useOpenParam()
+  const { data: folders = [] } = useApi('notes', 'folders')
+  const q = useDebounced(search.trim())
+  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const list = useInfiniteApi('notes', 'list', {
+    ...base,
+    folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
+  })
+  // Folder counters under the same search and tag, so the chips never promise notes the result lacks
+  // (notes.folderCounts takes no filters yet).
+  const { data: all = [] } = useApi('notes', 'list', base)
+  const openRecord = useInPlaceApi('notes', 'get', openId ?? '', { enabled: !!openId })
+  const openItem = openRecord.data
+  const create = useApiMutation('notes', 'create')
+
+  const countIn = (f: string): number => all.filter((n) => n.folder === f).length
+  const unfiled = countIn('')
+  // By the debounced query the list was fetched with (see the empty state below).
+  const filtered = !!(q || tagId || folder || favorite)
+  // The selected folder stays a chip even when it has just been emptied, so the active filter is visible.
+  const folderChips = [
+    ...folders.map((f) => ({ value: f, label: f, count: countIn(f) })),
+    ...(folder && folder !== NO_FOLDER && !folders.includes(folder)
+      ? [{ value: folder, label: folder, count: 0 }]
+      : []),
+    ...((folders.length && unfiled) || folder === NO_FOLDER
+      ? [{ value: NO_FOLDER, label: 'Без теки', count: unfiled }]
+      : [])
+  ]
+
+  const resetFilters = (): void => {
+    setSearch('')
+    setTagId(undefined)
+    setFavorite(false)
+    setFolder(undefined)
+  }
+
+  // The server reuses an untouched empty draft (SoftRepository.insert), so this never piles up blank notes.
+  const createNew = async (): Promise<void> => {
+    if (create.isPending) return
+    try {
+      const created = await create.mutateAsync({
+        title: NEW_TITLE,
+        folder: folder && folder !== NO_FOLDER ? folder : ''
+      })
+      setOpen(created.id)
+    } catch {
+      // useApiMutation has already shown the error toast; there is nothing to open.
+    }
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title="Нотатки"
+        subtitle="Усе, що не про ШІ: домовленості, процеси, чернетки думок."
+        actions={
+          <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
+            <Plus /> Нотатка
+          </Button>
+        }
+      >
+        <FilterBar
+          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          chips={
+            folderChips.length > 0 && (
+              <FilterChips
+                allLabel="Усі"
+                value={folder}
+                onChange={setFolder}
+                options={folderChips}
+              />
+            )
+          }
+          trailing={
+            <>
+              <FavoriteFilter type="note" value={favorite} onChange={setFavorite} />
+              <TagFilter value={tagId} onChange={setTagId} />
+              <SearchInput value={search} onChange={setSearch} placeholder="Шукати в нотатках" />
+            </>
+          }
+        />
+      </PageHeader>
+      <PageBody className="flex min-h-0 flex-col">
+        <MasterDetail
+          list={
+            <VirtualList
+              className="-mx-1 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(x) => x.id}
+              estimateSize={84}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={NotebookPen}
+                    hint={noResultsHint(q, !!(tagId || folder || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="notebook"
+                    title="Нотаток поки немає"
+                    hint="Створіть першу нотатку — розкласти по теках можна потім."
+                    cta={{ label: 'Створити нотатку', icon: Plus, onClick: () => void createNew() }}
+                  />
+                ))
+              }
+              renderItem={(n) => (
+                <NoteRow
+                  note={n}
+                  active={n.id === openId}
+                  onOpen={() => setOpen(n.id)}
+                  menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+                />
+              )}
+            />
+          }
+          detail={
+            openRecord.failed ? (
+              <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
+            ) : openItem ? (
+              <NoteDetail key={openItem.id} note={openItem} onClose={() => setOpen(null)} />
+            ) : null
+          }
+        />
+      </PageBody>
+    </Page>
+  )
+}
