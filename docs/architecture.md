@@ -126,3 +126,26 @@ shared       ↛ main, renderer
 Рамки: поведінка й вигляд **не змінюються** (збірка, unit і e2e зачеплених спеків — зелені); великі переписування логіки (не розкладка) виносимо окремим пунктом у `план.md`, а не ховаємо в перенос. **`components/ui` (дрібні блоки shadcn) не рефакторимо й не переносимо.**
 
 Етапи, статус і домовленості про перенос — [план.md](../план.md) §24. Переноси роблять через `git mv` (історія зберігається) і скрипт, що оновлює імпорти; кожен етап — окремий зелений коміт.
+
+## 10. Інструменти
+
+**Перевірка.** `npm run lint:arch` — лише правила §3 і §6, швидко; її запускає `npm run build` (після typecheck), тож порушення зупиняє збірку. Ті самі правила входять у `npm run lint` (там ще старий борг стилю). Правила — `eslint/plugin.mjs` і `eslint/architecture.mjs`:
+
+| Правило | Що забороняє |
+|---|---|
+| `vault/no-cross-domain` | домен імпортує інший домен (renderer і main); вхід чужого домену (`index`) — лише з винятком у `entryExceptions` |
+| `vault/core-no-domain` | `components/*`, `hooks`, `lib`, `stores` імпортують домен |
+| `vault/shared-isolated` | `shared` імпортує main / renderer / preload |
+| `max-lines` | файл довший за 300 рядків (рахуються всі, з порожніми й коментарями) |
+| `vault/one-component-per-file` | другий експортований компонент у файлі; сімейство з тим самим першим словом назви (`Dialog`, `DialogContent`) — можна |
+
+`components/ui` (shadcn) звільнено від розміру й правила компонентів (§9).
+
+**Де що лежить — одне місце:** `eslint/layout.mjs` (корені доменів, ядро, `members` — окремі файли, що належать іншому домену чи ядру, `entryExceptions` з причиною). Перейменували папки на етапі — правимо тільки цей файл. Аліаси `@/`, `@shared/`, `@main/` — `aliases.mjs` (electron-vite, vitest, перевірка, згодом Storybook) і `paths` у `tsconfig*.json`; збіг перевіряє `tests/unit/aliases.test.ts`.
+
+**Список винятків** — `eslint-suppressions.json` (bulk suppressions ESLint): файл → правило → кількість порушень. Він лише зменшується:
+- нове порушення (новий файл або більше, ніж записано для файла) — помилка;
+- виправили порушення, а запис лишився — ESLint завершується з кодом 2 («There are suppressions left that do not occur anymore»): `npm run lint:arch -- --prune-suppressions` і закомітити зменшений файл;
+- нових записів не додаємо: ні `--suppress-all` / `--suppress-rule`, ні `eslint-disable` у коді. Постійний виняток — лише рішенням, з причиною в `eslint/layout.mjs`.
+
+**Перенос файлів:** `npm run move -- [--dry-run] <звідки> <куди> [<звідки> <куди> …]` (`scripts/move.mjs`, логіка — `scripts/move-lib.mjs`). Робить `git mv` (файл або папку) і переписує всі посилання: відносні й аліасні імпорти, `export … from`, `import()`, `import type`, `vi.mock`, `import.meta.glob`, `new URL(…, import.meta.url)`, рядки `'src/…'` у `src/`, `tests/`, `scripts/`, `eslint/` і кореневих конфігах; шляхи в `tsconfig*.json`, `components.json`, `package.json`, `electron-builder.yml`; ключі `eslint-suppressions.json`. Аліас лишається, якщо ціль під ним, інакше — відносний шлях. Згадки в `.md`, `.css`, `.html` лише перелічує. Файл, де рядки `'src/…'` — дані, а не посилання (фікстури тестів про шляхи), позначається коментарем `move.mjs: keep-paths`: імпорти в ньому оновлюються, рядки — ні. Ціль уже існує — відмовляє. Порядок: спершу `--dry-run`, потім перенос, далі `npm run typecheck`, `npm run lint:arch` і unit-тести, що імпортують перенесене; якщо зникла папка з `eslint/layout.mjs` — оновити її там.
