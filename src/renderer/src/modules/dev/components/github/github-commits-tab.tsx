@@ -15,7 +15,7 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RepoSelect } from './github-connect'
+import { RepoSelect } from './repo-select'
 import { GithubLoadError } from './github-load-error'
 
 /** Recent commits grouped by local day. */

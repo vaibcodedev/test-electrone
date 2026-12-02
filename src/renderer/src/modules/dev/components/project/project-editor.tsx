@@ -36,21 +36,14 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle
-} from '@/components/ui/sheet'
-import { defaultScript } from './dev-shared'
+import { defaultScript } from '../../model/project'
+import { repoOk } from '../../model/project-form'
 
 const AUTO = '__auto'
-const LIMITS = limitsOf(devProjectInputSchema)
-/** Empty or owner/repo; invalid values are shown with an error and not saved. */
-const repoOk = (v: string): boolean => !v.trim() || /^[\w.-]+\/[\w.-]+$/.test(v.trim())
 
-function Editor({
+const LIMITS = limitsOf(devProjectInputSchema)
+
+export function ProjectEditor({
   project: p,
   onClose
 }: {
@@ -244,28 +237,5 @@ function Editor({
         </Button>
       </Confirm>
     </div>
-  )
-}
-
-/** Project details in a right sheet (?open=id). */
-export function ProjectSheet({
-  project,
-  onClose
-}: {
-  project: DevProject | null
-  onClose: () => void
-}): ReactElement {
-  return (
-    <Sheet open={!!project} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-130 overflow-y-auto sm:max-w-130">
-        <SheetHeader className="px-6 pb-0">
-          <SheetTitle className="sr-only">Проєкт</SheetTitle>
-          <SheetDescription className="sr-only">Налаштування локального проєкту</SheetDescription>
-        </SheetHeader>
-        <div className="px-6 pb-6">
-          {project && <Editor key={project.id} project={project} onClose={onClose} />}
-        </div>
-      </SheetContent>
-    </Sheet>
   )
 }

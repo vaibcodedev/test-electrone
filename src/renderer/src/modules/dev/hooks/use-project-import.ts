@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { api } from '@/lib/api'
 import { invalidateAll } from '@/lib/query'
-import { folderName } from './dev-shared'
-import type { ScanResult } from './scan-import-dialog'
+import { folderName } from '../model/project'
+import type { ScanResult } from '../components/project/scan-import-dialog'
 
 type Found = ScanResult['items'][number]
 

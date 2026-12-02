@@ -10,7 +10,7 @@ import {
 import { useApi, useApiMutation } from '@/lib/query'
 import { Page, PageBody, PageHeader } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'
-import { ExtensionSettingsCard, GithubSettingsCard } from '@/modules/dev/settings-cards'
+import { ExtensionSettingsCard, GithubSettingsCard } from '@/modules/dev/components/settings'
 import { SettingsSection } from './settings/section'
 import { EditableSetting } from './settings/editable-setting'
 import { ThemePicker } from './settings/theme-picker'

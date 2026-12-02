@@ -13,10 +13,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { GithubDisconnectButton, GithubGuide } from './github-connect'
-import { ReposTab } from './github-repos-tab'
-import { IssuesTab } from './github-issues-tab'
-import { CommitsTab } from './github-commits-tab'
+import { GithubDisconnectButton } from '../components/github/github-disconnect-button'
+import { GithubGuide } from '../components/github/github-guide'
+import { ReposTab } from '../components/github/github-repos-tab'
+import { IssuesTab } from '../components/github/github-issues-tab'
+import { CommitsTab } from '../components/github/github-commits-tab'
 
 /** GitHub: repos, open issues/PRs and recent commits (read-only token). */
 export function GithubPage(): ReactElement {

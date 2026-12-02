@@ -283,12 +283,12 @@
       "count": 6
     }
   },
-  "src/renderer/src/modules/dev/github-connect.tsx": {
+  "src/renderer/src/modules/dev/components/github/github-token-field.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/dev/settings-cards.tsx": {
+  "src/renderer/src/modules/dev/components/settings/settings-section.ts": {
     "vault/no-cross-domain": {
       "count": 1
     },

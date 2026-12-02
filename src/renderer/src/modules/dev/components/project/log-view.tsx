@@ -4,7 +4,7 @@ import { api } from '@/lib/api'
 import { reportError } from '@/lib/error-reporting'
 import { useMainEvent } from '@/hooks/use-main-events'
 import { cn } from '@/lib/utils'
-import { useFixedRows } from './use-fixed-rows'
+import { useFixedRows } from '../../hooks/use-fixed-rows'
 
 const MAX_ROWS = 3000
 const ROW_HEIGHT = 18
