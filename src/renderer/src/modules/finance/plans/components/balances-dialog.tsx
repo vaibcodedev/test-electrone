@@ -12,7 +12,7 @@ import { CurrencySelect } from '@/components/common/currency-select'
 import { IconAction } from '@/components/common/icon-action'
 import { Confirm } from '@/components/common/confirm'
 import { SubmitButton } from '@/components/common/submit-button'
-import { FormAttemptContext } from '@/components/ui/field-control'
+import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import {
   Dialog,
   DialogBody,

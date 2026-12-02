@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { NO_CHANGES } from '@/lib/edit-session'
 import { FILL_REQUIRED } from '@/lib/form-validity'
 import { useFormGate } from '@/hooks/use-form-gate'
-import { FormAttemptContext } from '@/components/ui/field-control'
+import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import {
   Dialog,
   DialogBody,
