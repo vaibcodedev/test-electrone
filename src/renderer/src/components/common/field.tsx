@@ -5,7 +5,7 @@ import { useReadOnly } from './detail-mode-model'
 import { CharCount } from './char-count'
 import { useReportedCount, useRequiredMissing } from './use-field-state'
 import { Field as UiField, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
-import { FieldControlProvider } from '@/components/ui/field-control'
+import { FieldControlProvider } from '@/hooks/form/use-field-control'
 
 /**
  * Labelled form field (shadcn Field + FieldLabel). With `htmlFor` the message under the control has an id the

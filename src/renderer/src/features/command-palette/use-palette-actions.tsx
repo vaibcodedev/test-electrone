@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useApiMutation } from '@/lib/query'
 import { useUi } from '@/stores/ui-store'
-import { sidebarToggleLabel } from '@/components/ui/sidebar-label'
+import { sidebarToggleLabel } from '@/lib/ui/sidebar-label'
 import { useResolvedTheme } from '@/hooks/use-theme'
 import type { PaletteAction } from './model'
 

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { SIDEBAR_SHORTCUT } from '@/app/shortcuts'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
-import { sidebarToggleLabel } from '@/components/ui/sidebar-label'
+import { sidebarToggleLabel } from '@/lib/ui/sidebar-label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 /**
