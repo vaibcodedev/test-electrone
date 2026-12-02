@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillTemplate, templateVariables, variableLabel } from '@/modules/freelance/model/labels'
+import { fillTemplate, templateVariables, variableLabel } from '@/domains/freelance/model/labels'
 
 describe('templateVariables', () => {
   it('returns {variables} in order of first appearance, without duplicates', () => {
