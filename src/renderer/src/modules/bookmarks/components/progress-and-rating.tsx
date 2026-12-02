@@ -1,0 +1,64 @@
+import type { ReactElement } from 'react'
+import type { Bookmark, BookmarkPatch } from '@shared/domain/bookmarks'
+import { Progress } from '@/components/ui/progress'
+import { Field } from '@/components/common/page'
+import { StarRating } from '@/components/common/star-rating'
+import { useReadOnly } from '@/components/common/detail-mode-context'
+import { ProgressSlider } from './progress-slider'
+
+/**
+ * Progress and rating. Editing: slider and stars. Reading: a bar with «Готово N%» and static stars; a value
+ * that isn't there yet (0) is not shown, and neither is the row when both are empty.
+ */
+export function ProgressAndRating({
+  item,
+  onSave
+}: {
+  item: Pick<Bookmark, 'progress' | 'rating' | 'status'>
+  onSave: (patch: BookmarkPatch) => void
+}): ReactElement | null {
+  const readOnly = useReadOnly()
+  if (readOnly) {
+    if (!item.progress && !item.rating) return null
+    return (
+      <div className="grid grid-cols-2 gap-6">
+        {item.progress > 0 && (
+          <Field label="Прогрес">
+            <div className="flex h-9 items-center gap-3">
+              <Progress value={item.progress} aria-label="Прогрес" className="h-1.5 flex-1" />
+              <span className="shrink-0 text-caption text-muted-foreground tabular-nums">
+                Готово {item.progress}%
+              </span>
+            </div>
+          </Field>
+        )}
+        {item.rating > 0 && (
+          <Field label="Оцінка">
+            <div className="flex h-9 items-center">
+              <StarRating value={item.rating} onChange={(rating) => onSave({ rating })} />
+            </div>
+          </Field>
+        )}
+      </div>
+    )
+  }
+  return (
+    <div className="grid grid-cols-2 gap-6">
+      <Field label="Прогрес">
+        <ProgressSlider
+          value={item.progress}
+          onSave={(progress) =>
+            onSave(
+              progress > 0 && item.status === 'queue'
+                ? { progress, status: 'in_progress' }
+                : { progress }
+            )
+          }
+        />
+      </Field>
+      <Field label="Оцінка">
+        <StarRating value={item.rating} onChange={(rating) => onSave({ rating })} />
+      </Field>
+    </div>
+  )
+}

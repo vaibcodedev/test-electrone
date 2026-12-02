@@ -197,7 +197,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/bookmarks/bookmark-detail.tsx": {
+  "src/renderer/src/modules/bookmarks/components/bookmark-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
