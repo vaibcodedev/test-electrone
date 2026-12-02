@@ -4,7 +4,22 @@
       "count": 5
     }
   },
-  "src/renderer/src/domains/ai-chat/components/action-view.tsx": {
+  "src/renderer/src/domains/boards/components/calendar-view.tsx": {
+    "vault/no-cross-domain": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/domains/calendar/views/calendar-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/domains/crm/components/credentials/credential-payment.tsx": {
+    "vault/no-cross-domain": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/domains/crm/components/platform/client-platform-fields.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
@@ -19,62 +34,7 @@
       "count": 2
     }
   },
-  "src/renderer/src/domains/dashboard/components/today-card.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/settings/views/settings-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/boards/components/calendar-view.tsx": {
-    "vault/no-cross-domain": {
-      "count": 2
-    }
-  },
-  "src/renderer/src/domains/bookmarks/components/bookmark-detail.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/calendar/views/calendar-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 2
-    }
-  },
-  "src/renderer/src/domains/components/components/component-editor.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/crm/components/credentials/credential-payment.tsx": {
-    "vault/no-cross-domain": {
-      "count": 2
-    }
-  },
-  "src/renderer/src/domains/crm/components/platform/client-platform-fields.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/dev/components/settings/settings-section.ts": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
   "src/renderer/src/domains/finance/components/overview/year-chart.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/finance/debts/components/debt-detail.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/finance/plans/components/plan-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
@@ -84,27 +44,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/domains/fixes/components/fix-detail.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/freelance/components/portfolio/case-detail.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/freelance/components/templates/template-detail.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
   "src/renderer/src/domains/freelance/views/platform-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/freelance/views/red-flags-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
@@ -119,17 +59,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/domains/libraries/components/library-detail.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/notes/components/note-detail.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/snippets/components/snippet-detail.tsx": {
+  "src/renderer/src/domains/settings/views/settings-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
