@@ -35,4 +35,4 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const WithDeadlines: Story = { decorators: [withSeed([[['cards', 'due', range], due]])] }
-export const NoDeadlines: Story = {}
+export const NoDeadlines: Story = { decorators: [withSeed([[['cards', 'due', range], []]])] }

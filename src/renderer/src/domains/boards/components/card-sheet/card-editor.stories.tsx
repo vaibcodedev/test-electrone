@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { CARD_DETAILS, COLUMNS } from '../boards.fixtures'
 import { CardEditor } from './card-editor'
 
@@ -9,9 +10,15 @@ const meta = {
   args: { card: CARD_DETAILS, columns: COLUMNS, boardLink: false, onClose: () => undefined },
   decorators: [
     (Story): ReactElement => (
-      <div className="h-170 w-140 overflow-hidden rounded-3xl bg-card ring-1 ring-border">
-        <Story />
-      </div>
+      <Sheet open>
+        <SheetContent
+          side="right"
+          showCloseButton={false}
+          className="w-full gap-0 p-0 sm:max-w-140"
+        >
+          <Story />
+        </SheetContent>
+      </Sheet>
     )
   ]
 } satisfies Meta<typeof CardEditor>
