@@ -15,11 +15,14 @@ import type {
   CardInput,
   CardMove,
   CardPatch,
+  CardFromTemplate,
   CardRepeatOutcome,
+  CardTemplate,
   ChecklistEntry,
   ColumnInput,
   ColumnPatch,
-  DueCard
+  DueCard,
+  SaveCardTemplate
 } from '../domain/boards'
 import type {
   Checklist,
@@ -60,6 +63,11 @@ export interface BoardsApi extends CrudApi<BoardSummary, BoardInput, BoardPatch,
    */
   removeColumn(args: { id: string; moveCardsTo: string | null }): Promise<CardRepeatOutcome | void>
   reorderColumns(args: { boardId: string; ids: string[] }): Promise<void>
+  /** Creates a card template of the board (no `id`) or replaces one as a whole. */
+  saveTemplate(args: SaveCardTemplate): Promise<CardTemplate>
+  removeTemplate(args: { boardId: string; id: string }): Promise<void>
+  /** «Зберегти як шаблон»: a new template of the card's board from its fields, sub-tasks and tags. */
+  templateFromCard(cardId: string): Promise<CardTemplate>
 }
 
 export interface CardsApi {
@@ -79,6 +87,8 @@ export interface CardsApi {
   updateCheck(args: { id: string; text?: string; done?: boolean }): Promise<ChecklistEntry>
   removeCheck(id: string): Promise<void>
   reorderChecks(args: { cardId: string; ids: string[] }): Promise<void>
+  /** «Нова картка з шаблону»: at the end of the column, with the template's sub-tasks and tags. */
+  fromTemplate(args: CardFromTemplate): Promise<Card>
 }
 
 export interface ChecklistsApi {

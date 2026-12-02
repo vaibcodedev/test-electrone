@@ -148,6 +148,13 @@
       "when": 1796064584336,
       "tag": "0020_plan_saved_auto",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796240116901,
+      "tag": "0021_kanban_templates_wip",
+      "breakpoints": true
     }
   ]
 }

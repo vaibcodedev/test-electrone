@@ -28,6 +28,7 @@ export const BOARD: Board = {
   projectId: null,
   ideaId: null,
   archived: false,
+  cardTemplates: [],
   tags: TAGS.slice(0, 2)
 }
 
@@ -63,7 +64,8 @@ const column = (id: string, title: string, position: number, isDone = false): Bo
   title,
   color: null,
   isDone,
-  position
+  position,
+  wipLimit: null
 })
 
 export const COLUMNS: BoardColumn[] = [

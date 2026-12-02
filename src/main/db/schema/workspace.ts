@@ -1,7 +1,7 @@
 /** Ideas, boards, checklists, calendar, notes, local projects and weekly reviews. */
 
 import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import type { CardRepeat } from '../../../shared/domain/boards'
+import type { CardRepeat, CardTemplate } from '../../../shared/domain/boards'
 import { base } from './base'
 
 /* ───────────── Ideas & boards ───────────── */
@@ -26,7 +26,9 @@ export const boards = sqliteTable('boards', {
   color: text(),
   projectId: text(),
   ideaId: text(),
-  archived: integer({ mode: 'boolean' }).notNull().default(false)
+  archived: integer({ mode: 'boolean' }).notNull().default(false),
+  /** «Нова картка з шаблону»: the board's card templates (CardTemplate[]). */
+  cardTemplates: text({ mode: 'json' }).$type<CardTemplate[]>().notNull().default([])
 })
 
 export const boardColumns = sqliteTable(
@@ -39,7 +41,9 @@ export const boardColumns = sqliteTable(
     title: text().notNull(),
     color: text(),
     isDone: integer({ mode: 'boolean' }).notNull().default(false),
-    position: real().notNull()
+    position: real().notNull(),
+    /** WIP limit: more live cards than this highlights the column; null — no limit. */
+    wipLimit: integer()
   },
   (t) => [index('board_columns_board_idx').on(t.boardId)]
 )

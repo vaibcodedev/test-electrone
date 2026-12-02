@@ -2,10 +2,12 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import {
   boardInputSchema,
   cardInputSchema,
+  parseCardTemplates,
   type Board,
   type BoardColumn,
   type BoardSummary,
-  type Card
+  type Card,
+  type CardTemplate
 } from '@shared/domain/boards'
 import { z } from 'zod'
 import { fieldMax } from '@shared/domain/limits'
@@ -45,7 +47,10 @@ export abstract class BoardsStore {
           .where(eq(cards.boardId, id))
           .all()
           .map((c) => ({ type: 'card' as const, id: c.id })),
-      exportBody: (r) => this.exportBody(r.id)
+      exportBody: (r) => this.exportBody(r.id, parseCardTemplates(r.cardTemplates)),
+      // Templates are managed from the board, not in its «Редагувати» mode: «Скасувати» there never drops
+      // a template saved from a card meanwhile. The JSON export still has them; Markdown — in exportBody.
+      systemFields: ['cardTemplates']
     }
     const cardDescriptor: EntityDescriptor = {
       type: 'card',
@@ -64,6 +69,7 @@ export abstract class BoardsStore {
     this.descriptors = [boardDescriptor, cardDescriptor]
     this.boardRepo = new SoftRepository<BoardRow, Board>(m.repo, boardDescriptor, (r, tags) => ({
       ...r,
+      cardTemplates: parseCardTemplates(r.cardTemplates),
       tags
     }))
     this.cardRepo = new SoftRepository<CardRow, Card>(m.repo, cardDescriptor, (r, tags) => ({
@@ -86,7 +92,7 @@ export abstract class BoardsStore {
     const [data, tagIds] = splitTags(boardInputSchema.parse(input))
     return this.m.db.tx(() => {
       const board = this.boardRepo.insert(
-        { ...data, ideaId: extra.ideaId ?? null, archived: false },
+        { ...data, ideaId: extra.ideaId ?? null, archived: false, cardTemplates: [] },
         tagIds
       )
       DEFAULT_COLUMNS.forEach((c, i) => {
@@ -238,20 +244,26 @@ export abstract class BoardsStore {
   }
 
   /** Markdown export: the board's columns with their cards as a task list. */
-  private exportBody(boardId: string): string[] {
+  private exportBody(boardId: string, templates: CardTemplate[]): string[] {
     const list = this.db
       .select({ title: cards.title, columnId: cards.columnId })
       .from(cards)
       .where(and(eq(cards.boardId, boardId), isNull(cards.deletedAt)))
       .orderBy(asc(cards.position))
       .all()
-    return this.columns(boardId).flatMap((col) => [
-      `## ${col.title}`,
-      '',
-      ...list
-        .filter((c) => c.columnId === col.id)
-        .map((c) => `- [${col.isDone ? 'x' : ' '}] ${c.title}`),
-      ''
-    ])
+    return this.columns(boardId)
+      .flatMap((col) => [
+        `## ${col.title}`,
+        '',
+        ...list
+          .filter((c) => c.columnId === col.id)
+          .map((c) => `- [${col.isDone ? 'x' : ' '}] ${c.title}`),
+        ''
+      ])
+      .concat(
+        templates.length
+          ? ['## Шаблони карток', '', ...templates.map((t) => `- ${t.title}`), '']
+          : []
+      )
   }
 }

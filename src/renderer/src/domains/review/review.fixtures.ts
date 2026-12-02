@@ -86,13 +86,38 @@ export const BOARD: Board = {
   projectId: null,
   ideaId: null,
   archived: false,
+  cardTemplates: [],
   tags: []
 }
 
 export const COLUMNS: BoardColumn[] = [
-  { id: 'col1', boardId: 'b1', title: 'Беклог', color: null, isDone: false, position: 0 },
-  { id: 'col2', boardId: 'b1', title: 'В роботі', color: null, isDone: false, position: 1 },
-  { id: 'col3', boardId: 'b1', title: 'Готово', color: null, isDone: true, position: 2 }
+  {
+    id: 'col1',
+    boardId: 'b1',
+    title: 'Беклог',
+    color: null,
+    isDone: false,
+    position: 0,
+    wipLimit: null
+  },
+  {
+    id: 'col2',
+    boardId: 'b1',
+    title: 'В роботі',
+    color: null,
+    isDone: false,
+    position: 1,
+    wipLimit: null
+  },
+  {
+    id: 'col3',
+    boardId: 'b1',
+    title: 'Готово',
+    color: null,
+    isDone: true,
+    position: 2,
+    wipLimit: null
+  }
 ]
 
 export const PLAN =

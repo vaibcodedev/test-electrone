@@ -40,6 +40,8 @@ export interface Board extends EntityBase, WithTags {
   projectId: string | null
   ideaId: string | null
   archived: boolean
+  /** «Нова картка з шаблону»: the board's own card templates, in the order they were made. */
+  cardTemplates: CardTemplate[]
 }
 
 export interface BoardSummary extends Board {
@@ -48,10 +50,15 @@ export interface BoardSummary extends Board {
   overdueCount: number
 }
 
+/** WIP limit of a column: the column is highlighted once it holds more live cards; a drop is never blocked. */
+export const WIP_LIMIT_MAX = 999
+
 export const columnInputSchema = z.object({
   title: z.string().trim().min(1).max(MAX.label),
   color: hexColorSchema.default(null),
-  isDone: z.boolean().default(false)
+  isDone: z.boolean().default(false),
+  /** null — no limit. A «Готово» column has none: main clears it when the column becomes one. */
+  wipLimit: z.number().int().min(1).max(WIP_LIMIT_MAX).nullable().default(null)
 })
 export const columnPatchSchema = patchOf(columnInputSchema)
 export type ColumnInput = z.input<typeof columnInputSchema>
@@ -64,6 +71,15 @@ export interface BoardColumn {
   color: string | null
   isDone: boolean
   position: number
+  wipLimit: number | null
+}
+
+/** True when a column with a limit holds more cards than it allows (a «Готово» column never does). */
+export function wipExceeded(
+  column: Pick<BoardColumn, 'isDone' | 'wipLimit'>,
+  count: number
+): boolean {
+  return !column.isDone && column.wipLimit !== null && count > column.wipLimit
 }
 
 /** ISO weekdays of a weekly repeat: 1 = понеділок … 7 = неділя. */
@@ -159,6 +175,48 @@ export type CardMove = z.infer<typeof cardMoveSchema>
 
 /** A sub-task line of a card (both processes: main validates, the card sheet limits the input). */
 export const cardCheckInputSchema = z.object({ text: z.string().trim().min(1).max(1000) })
+
+/** At most this many templates on one board and sub-tasks in one template. */
+export const CARD_TEMPLATES_MAX = 50
+export const TEMPLATE_CHECKS_MAX = 100
+
+/**
+ * A card template of a board: what a new card from it gets. Stored as a JSON list on the board row, so export,
+ * backup and the trash carry it with the board. Tags that were deleted since are skipped when a card is made.
+ */
+export const cardTemplateInputSchema = z.object({
+  title: z.string().trim().min(1).max(MAX.title),
+  description: z.string().max(MAX.article).default(''),
+  priority: z.enum(PRIORITIES).default('none'),
+  checklist: z.array(cardCheckInputSchema.shape.text).max(TEMPLATE_CHECKS_MAX).default([]),
+  tagIds: z.array(idSchema).max(50).default([])
+})
+export type CardTemplateInput = z.input<typeof cardTemplateInputSchema>
+export const cardTemplateSchema = cardTemplateInputSchema.extend({ id: idSchema })
+export type CardTemplate = z.output<typeof cardTemplateSchema>
+
+/** A stored list: whatever doesn't parse (a hand-edited database, an older shape) is dropped, not thrown. */
+export function parseCardTemplates(value: unknown): CardTemplate[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((t) => {
+    const r = cardTemplateSchema.safeParse(t)
+    return r.success ? [r.data] : []
+  })
+}
+
+export const saveCardTemplateSchema = z.object({
+  boardId: idSchema,
+  /** Absent — a new template; otherwise the template replaced as a whole. */
+  id: idSchema.optional(),
+  input: cardTemplateInputSchema
+})
+export type SaveCardTemplate = z.input<typeof saveCardTemplateSchema>
+
+export const cardFromTemplateSchema = z.object({
+  columnId: idSchema,
+  templateId: idSchema
+})
+export type CardFromTemplate = z.input<typeof cardFromTemplateSchema>
 
 export interface DueCard extends Card {
   boardTitle: string
