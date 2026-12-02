@@ -14,16 +14,6 @@
       "count": 1
     }
   },
-  "src/renderer/src/domains/dashboard/components/agenda.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/domains/dashboard/model/home-lists.ts": {
-    "vault/no-cross-domain": {
-      "count": 2
-    }
-  },
   "src/renderer/src/domains/settings/views/settings-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
