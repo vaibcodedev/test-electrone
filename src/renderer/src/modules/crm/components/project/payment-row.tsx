@@ -7,7 +7,7 @@ import {
   type PaymentStatus
 } from '@shared/domain/crm'
 import { useApiMutation } from '@/api/query'
-import { fmtDay, fmtMoney } from '@/lib/format'
+import { fmtDay, fmtMoney } from '@/lib/format/format'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { Choice } from '@/components/common/choice'
 import { Confirm } from '@/components/common/confirm'

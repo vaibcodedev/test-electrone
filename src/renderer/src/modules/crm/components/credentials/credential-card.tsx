@@ -8,8 +8,8 @@ import {
   type Credential
 } from '@shared/domain/credentials'
 import { useApiMutation } from '@/api/query'
-import { hostOf } from '@/lib/format'
-import { openUrl } from '@/lib/open-url'
+import { hostOf } from '@/lib/format/format'
+import { openUrl } from '@/lib/platform/open-url'
 import { copyText } from '@/components/common/copy-text'
 import { Confirm } from '@/components/common/confirm'
 import { IconAction } from '@/components/common/icon-action'

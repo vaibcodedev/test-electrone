@@ -9,7 +9,7 @@ import {
 import { useApiMutation } from '@/api/query'
 import { api } from '@/api/client'
 import { reportError } from '@/api/errors'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane, EntityAside } from '@/components/common/master-detail'
 import { toastTrashed } from '@/components/common/trash-toast'
 import { Field, Segmented } from '@/components/common/page'

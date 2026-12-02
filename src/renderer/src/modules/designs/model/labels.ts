@@ -1,6 +1,6 @@
 import type { Design, DesignKind } from '@shared/domain/designs'
 import { designTitleOf } from '@shared/design-title'
-import { fmtBytes, plural } from '@/lib/format'
+import { fmtBytes, plural } from '@/lib/format/format'
 
 export const KIND_LABEL: Record<DesignKind, string> = {
   site: 'Сайт',

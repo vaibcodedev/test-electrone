@@ -5,8 +5,8 @@ import { ideaInputSchema } from '@shared/domain/ideas'
 import { proposalInputSchema } from '@shared/domain/freelance'
 import { withdrawalInputSchema } from '@shared/domain/finance'
 import type { KeyboardEvent } from 'react'
-import { acceptNumberText, isLikelyUrl, limitsOf, parseNumberText, rangesOf } from '@/lib/limits'
-import { clickableProps } from '@/lib/clickable'
+import { acceptNumberText, isLikelyUrl, limitsOf, parseNumberText, rangesOf } from '@/lib/form/limits'
+import { clickableProps } from '@/lib/platform/clickable'
 
 describe('limitsOf', () => {
   it('reads max lengths through default / optional / nullable wrappers', () => {

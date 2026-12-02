@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { applicationInputSchema, type Application } from '@shared/domain/jobs'
-import { isLikelyUrl, limitsOf, requiredOf, URL_ERROR } from '@/lib/limits'
-import { normalizeUrl } from '@/lib/open-url'
+import { isLikelyUrl, limitsOf, requiredOf, URL_ERROR } from '@/lib/form/limits'
+import { normalizeUrl } from '@/lib/platform/open-url'
 import { useApi, useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,8 +10,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Field } from '@/components/common/page'
 import { Choice } from '@/components/common/choice'
 import { SubmitButton } from '@/components/common/submit-button'
-import { useFormGate } from '@/hooks/use-form-gate'
-import { useResetOnOpen } from '@/hooks/use-open-session'
+import { useFormGate } from '@/hooks/form/use-form-gate'
+import { useResetOnOpen } from '@/hooks/form/use-open-session'
 import { CompanyCombobox, type CompanyValue } from '../company-combobox'
 
 const LIMITS = limitsOf(applicationInputSchema)

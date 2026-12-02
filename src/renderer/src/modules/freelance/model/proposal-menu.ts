@@ -7,7 +7,7 @@ import {
   type ProposalPatch
 } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

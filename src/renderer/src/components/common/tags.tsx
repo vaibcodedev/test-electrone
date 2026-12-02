@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { EntityRef, Tag } from '@shared/domain/common'
 import { cn } from '@/lib/utils'
-import { useTagSuggestions } from '@/hooks/use-tag-suggestions'
+import { useTagSuggestions } from '@/hooks/record/use-tag-suggestions'
 import { useReadOnly } from './detail-mode-context'
 import { SectionLabel } from './section-label'
 import { SuggestTagsButton } from './suggest-tags-button'

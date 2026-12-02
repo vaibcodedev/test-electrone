@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { fmtNumber } from '@/lib/format'
+import { fmtNumber } from '@/lib/format/format'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 export function Total({

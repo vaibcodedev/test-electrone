@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { BriefcaseBusiness } from 'lucide-react'
 import { type PortfolioCase } from '@shared/domain/freelance'
-import { mdPreview } from '@/lib/format'
+import { mdPreview } from '@/lib/format/format'
 
 export function CoverlessPreview({ c }: { c: PortfolioCase }): ReactElement {
   const text = mdPreview(c.result || c.problem || c.whatDone)

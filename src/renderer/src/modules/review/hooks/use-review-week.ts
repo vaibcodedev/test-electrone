@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { addDays } from 'date-fns'
-import { dayKey } from '@/lib/format'
-import { useHotkey } from '@/hooks/use-hotkey'
+import { dayKey } from '@/lib/format/format'
+import { useHotkey } from '@/hooks/nav/use-hotkey'
 import { currentWeekKey, parseKey } from '../model/week'
 
 /**

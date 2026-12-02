@@ -3,7 +3,7 @@ import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-
 import { invalidateAll, useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
 import { useMainEvent } from '@/api/events'
-import { useDroppedFiles } from '@/hooks/use-file-drop'
+import { useDroppedFiles } from '@/hooks/ui/use-file-drop'
 import { DropOverlay } from '@/components/common/drop-overlay'
 import {
   EmptyState,

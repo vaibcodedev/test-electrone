@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { EASE_SOFT, reducedMotion } from '@/lib/motion'
+import { EASE_SOFT, reducedMotion } from '@/lib/motion/motion'
 import { Button } from '@/components/ui/button'
 
 /** The fade at the bottom of folded text: says «there is more» without a hard cut. */

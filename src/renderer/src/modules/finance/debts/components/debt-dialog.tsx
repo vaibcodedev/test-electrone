@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from 'react'
 import { DEBT_KIND_FIELDS, debtInputSchema, type Debt } from '@shared/domain/debts'
 import { useApiMutation } from '@/api/query'
-import { limitsOf, requiredOf } from '@/lib/limits'
+import { limitsOf, requiredOf } from '@/lib/form/limits'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'

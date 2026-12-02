@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { FolderOpen } from 'lucide-react'
 import type { StorageFolder } from '@shared/domain/system'
-import { fmtBytes } from '@/lib/format'
+import { fmtBytes } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { IconAction } from '@/components/common/icon-action'
 import type { StoragePart } from './storage-model'

@@ -3,10 +3,10 @@ import { Plus } from 'lucide-react'
 import type { Debt, DebtDirection } from '@shared/domain/debts'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { useDebounced } from '@/hooks/use-debounced'
-import { fmtMoney, fmtMoneyCompact, fmtDay } from '@/lib/format'
+import { useDebounced } from '@/hooks/ui/use-debounced'
+import { fmtMoney, fmtMoneyCompact, fmtDay } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
-import { moneyEntries } from '@/lib/money'
+import { moneyEntries } from '@/lib/format/money'
 import {
   EmptyState,
   FilterBar,

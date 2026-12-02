@@ -4,9 +4,9 @@
  */
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { requiredOf } from '@/lib/limits'
-import { blockReason, FILL_REQUIRED, type ControlState } from '@/lib/form-validity'
-import { FIX_ERRORS } from '@/lib/edit-session'
+import { requiredOf } from '@/lib/form/limits'
+import { blockReason, FILL_REQUIRED, type ControlState } from '@/lib/form/form-validity'
+import { FIX_ERRORS } from '@/lib/form/edit-session'
 import { boardInputSchema } from '@shared/domain/boards'
 import { eventInputSchema } from '@shared/domain/calendar'
 import { checklistInputSchema } from '@shared/domain/checklists'

@@ -6,11 +6,11 @@ import CodeMirror, {
   type ReactCodeMirrorRef
 } from '@uiw/react-codemirror'
 import { Wand2 } from 'lucide-react'
-import { canFormat } from '@/lib/format-code'
+import { canFormat } from '@/lib/format/format-code'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import type { CodeLanguage } from '@/lib/code-language'
+import type { CodeLanguage } from '@/lib/format/code-language'
 import { useReadOnly } from './detail-mode-context'
 import { baseTheme, languageExtension, lengthFilter, vaultTheme } from './code-editor-setup'
 import { useCodeFormat } from './use-code-format'

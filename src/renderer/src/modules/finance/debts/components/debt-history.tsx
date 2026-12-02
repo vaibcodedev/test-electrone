@@ -4,7 +4,7 @@ import { type Debt, type DebtEntryKind, type DebtEntryRow } from '@shared/domain
 import { useApiMutation, useInPlaceApi } from '@/api/query'
 import { SectionLabel } from '@/components/common/master-detail'
 import { EditableScope } from '@/components/common/detail-mode-context'
-import { useFold } from '@/hooks/use-fold'
+import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '@/components/common/fold-button'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'

@@ -1,6 +1,6 @@
 /** Dialogs open clean (freshOnOpen, useResetOnOpen): a new session on every opening, none on closing. */
 import { describe, expect, it } from 'vitest'
-import { nextOpenSession, type OpenSession } from '@/hooks/use-open-session'
+import { nextOpenSession, type OpenSession } from '@/hooks/form/use-open-session'
 
 describe('nextOpenSession', () => {
   it('counts openings, not closings', () => {

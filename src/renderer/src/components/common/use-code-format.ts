@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
 import type { EditorView } from '@uiw/react-codemirror'
 import { toast } from 'sonner'
-import { canFormat, formatCode } from '@/lib/format-code'
-import { fmtNumber } from '@/lib/format'
+import { canFormat, formatCode } from '@/lib/format/format-code'
+import { fmtNumber } from '@/lib/format/format'
 import { reportError } from '@/api/errors'
-import type { CodeLanguage } from '@/lib/code-language'
+import type { CodeLanguage } from '@/lib/format/code-language'
 
 /**
  * Prettier for a code field: replaces the whole doc in one transaction, so Ctrl+Z restores the original; onChange

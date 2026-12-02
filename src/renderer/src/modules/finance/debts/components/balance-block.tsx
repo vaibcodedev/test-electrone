@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { type Debt } from '@shared/domain/debts'
-import { fmtDay, fmtMoney } from '@/lib/format'
+import { fmtDay, fmtMoney } from '@/lib/format/format'
 import { ProgressLine } from '@/components/common/progress-line'
 import { monthName, currentMonth } from '../../model/month'
 

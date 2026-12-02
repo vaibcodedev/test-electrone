@@ -5,7 +5,7 @@ import {
   type ApplicationPatch
 } from '@shared/domain/jobs'
 import { useApiMutation } from '@/api/query'
-import { useStillCurrent } from '@/hooks/use-still-current'
+import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { Label } from '@/components/ui/label'
 import { RecordActions } from '@/components/common/master-detail'
 import { type DetailMode } from '@/components/common/detail-mode-context'

@@ -1,5 +1,5 @@
 import { ideaInputSchema } from '@shared/domain/ideas'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(ideaInputSchema)
 

@@ -1,6 +1,6 @@
 import type { MoodboardDetails, MoodboardPatch } from '@shared/domain/designs'
 import { useApiMutation } from '@/api/query'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 
 export interface BoardFields {
   title: string

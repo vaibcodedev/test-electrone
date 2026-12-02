@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { EntityRef, Tag } from '@shared/domain/common'
-import { fmtDateTime } from '@/lib/format'
+import { fmtDateTime } from '@/lib/format/format'
 import { TagsSection } from './tags'
 import { LinksPanel } from './links-panel'
 import { MentionsPanel } from './mentions-panel'

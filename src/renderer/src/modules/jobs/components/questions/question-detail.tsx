@@ -1,7 +1,7 @@
 import { useMemo, type ReactElement } from 'react'
 import { type InterviewQuestion, type QuestionPatch } from '@shared/domain/jobs'
 import { useApiMutation } from '@/api/query'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Field, Segmented } from '@/components/common/page'
 import { DetailPane, EntityAside } from '@/components/common/master-detail'
 import { Combobox } from '@/components/common/combobox'

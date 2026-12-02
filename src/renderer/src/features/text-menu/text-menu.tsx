@@ -15,7 +15,7 @@ import {
 import { toast } from 'sonner'
 import type { TextMenuRequest } from '@shared/domain/text-menu'
 import { ApiError, api } from '@/api/client'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { reportError } from '@/api/errors'
 import { useMainEvent } from '@/api/events'
 import { copyText } from '@/components/common/copy-text'

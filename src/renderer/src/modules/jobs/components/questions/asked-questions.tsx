@@ -7,7 +7,7 @@ import {
   type InterviewQuestion,
   type QuestionCategory
 } from '@shared/domain/jobs'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { useApiMutation } from '@/api/query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -25,7 +25,7 @@ import {
 import { SectionLabel } from '@/components/common/master-detail'
 import { Field, Kbd } from '@/components/common/page'
 import { useReadOnly } from '@/components/common/detail-mode-context'
-import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
+import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
 import { Choice } from '@/components/common/choice'
 import { QUESTION_CATEGORY_LABEL } from '../../model/labels'
 

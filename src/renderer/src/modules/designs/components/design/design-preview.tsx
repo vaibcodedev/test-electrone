@@ -1,7 +1,7 @@
 import { useRef, type ReactElement } from 'react'
 import { FolderOpen, Maximize2, Replace } from 'lucide-react'
 import type { Design, FileSource } from '@shared/domain/designs'
-import { revealStoredFile, toFileSources } from '@/lib/files'
+import { revealStoredFile, toFileSources } from '@/lib/platform/files'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'

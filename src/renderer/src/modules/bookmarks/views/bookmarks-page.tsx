@@ -8,7 +8,7 @@ import {
 } from '@shared/domain/bookmarks'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { accelToKeys, DEFAULT_QUICK_ADD } from '@/app/shortcuts'
 import { VirtualList } from '@/components/common/virtual-list'
 import { Button } from '@/components/ui/button'

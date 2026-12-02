@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import type { EntityType } from '@shared/entity-types'
 import { quickAddSchema, searchQuerySchema, type SearchHit } from '@shared/domain/system'
 import type { NavItem } from '@/app/navigation'
-import { mdPreview } from '@/lib/format'
-import { limitsOf } from '@/lib/limits'
-import { SEARCH_PREFIX, suggestPrefixes } from '@/lib/search-prefix'
+import { mdPreview } from '@/lib/format/format'
+import { limitsOf } from '@/lib/form/limits'
+import { SEARCH_PREFIX, suggestPrefixes } from '@/lib/platform/search-prefix'
 
 export const SEARCH_LIMITS = limitsOf(searchQuerySchema)
 export const QUICK_LIMITS = limitsOf(quickAddSchema)

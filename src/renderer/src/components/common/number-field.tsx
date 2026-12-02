@@ -6,8 +6,8 @@ import {
   parseNumberText,
   precisionOf,
   precisionText
-} from '@/lib/limits'
-import { fmtNumber } from '@/lib/format'
+} from '@/lib/form/limits'
+import { fmtNumber } from '@/lib/format/format'
 import { Field } from '@/components/common/page'
 import { useReadOnly } from '@/components/common/detail-mode-context'
 import {

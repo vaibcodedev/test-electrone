@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { type ApplicationDetails, type ApplicationPatch } from '@shared/domain/jobs'
 import { useApi } from '@/api/query'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Textarea } from '@/components/ui/textarea'
 import { Field } from '@/components/common/page'
 import { SectionLabel } from '@/components/common/master-detail'

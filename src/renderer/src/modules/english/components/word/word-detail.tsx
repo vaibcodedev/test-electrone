@@ -1,7 +1,7 @@
 import { useId, useMemo, type ReactElement } from 'react'
 import type { Word, WordPatch } from '@shared/domain/english'
 import { useApiMutation } from '@/api/query'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane, EntityAside, InlineTitle } from '@/components/common/master-detail'
 import { Field } from '@/components/common/page'
 import { EditHintText } from '@/components/common/detail-mode'

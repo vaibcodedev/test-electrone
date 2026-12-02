@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { FunnelRow, Platform } from '@shared/domain/freelance'
 import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
-import { LOCALE, fmtReplyTime, fmtPercent } from '@/lib/format'
+import { LOCALE, fmtReplyTime, fmtPercent } from '@/lib/format/format'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {

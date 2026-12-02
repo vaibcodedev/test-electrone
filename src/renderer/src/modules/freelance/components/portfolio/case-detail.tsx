@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ClipboardCopy } from 'lucide-react'
 import { caseInputSchema, type CasePatch, type PortfolioCase } from '@shared/domain/freelance'
 import { useApi, useApiMutation } from '@/api/query'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { Button } from '@/components/ui/button'
 import {
   Select,

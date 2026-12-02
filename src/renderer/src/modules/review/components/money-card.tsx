@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { WeekSnapshot } from '@shared/domain/review'
-import { moneyEntries } from '@/lib/money'
+import { moneyEntries } from '@/lib/format/money'
 import { MoneyLines } from '@/components/common/money-value'
 import { StatTile } from '@/components/common/stat-tile'
 

@@ -4,7 +4,7 @@ import { ChevronDown, SquareKanban } from 'lucide-react'
 import type { BoardSummary } from '@shared/domain/boards'
 import { ENTITY_META } from '@shared/entity-types'
 import { useApi, useApiMutation } from '@/api/query'
-import { fmtTitle } from '@/lib/format'
+import { fmtTitle } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,

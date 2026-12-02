@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import type { SandboxInfo } from '@shared/domain/sandbox'
 import { flushAndSettle, useApi, useApiMutation } from '@/api/query'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 
 const RECORD_FORMS: [string, string, string] = ['запис', 'записи', 'записів']
 

@@ -1,8 +1,8 @@
 import { useState, type ReactElement } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { preCheckSchema, type PreCheck } from '@shared/domain/freelance'
-import { limitsOf } from '@/lib/limits'
-import { useAutosave } from '@/hooks/use-autosave'
+import { limitsOf } from '@/lib/form/limits'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Input } from '@/components/ui/input'
 import { FieldError } from '@/components/ui/field'
 import {

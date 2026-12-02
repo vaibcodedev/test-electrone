@@ -4,7 +4,7 @@ import { Archive, ChevronRight, Plus } from 'lucide-react'
 import type { NavHub } from '@/app/navigation'
 import { cn } from '@/lib/utils'
 import { useUi } from '@/stores/ui-store'
-import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
+import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   SidebarMenuAction,

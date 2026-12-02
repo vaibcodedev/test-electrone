@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { type ProjectSummary } from '@shared/domain/crm'
-import { fmtMoney, fmtPercent } from '@/lib/format'
+import { fmtMoney, fmtPercent } from '@/lib/format/format'
 
 /** "на руки 540 $ (−10%)" — paid amount after the platform fee. */
 export function NetPaid({ project: p }: { project: ProjectSummary }): ReactElement | null {

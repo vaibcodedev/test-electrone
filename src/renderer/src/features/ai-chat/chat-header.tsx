@@ -18,7 +18,7 @@ import { Confirm } from '@/components/common/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { useApi } from '@/api/query'
 import { useUi } from '@/stores/ui-store'
-import { fmtNumber, fmtRelative, fmtTitle } from '@/lib/format'
+import { fmtNumber, fmtRelative, fmtTitle } from '@/lib/format/format'
 import { newChat, openChat, removeChat, useChatSession } from './session'
 
 /** «Claude · claude-haiku-5-5 · Використано 3 з 100». */

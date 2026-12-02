@@ -4,7 +4,7 @@ import {
   type Credential,
   type CredentialKind
 } from '@shared/domain/credentials'
-import { normalizeUrl } from '@/lib/open-url'
+import { normalizeUrl } from '@/lib/platform/open-url'
 import { KIND_START, type FormValues } from './credential-kinds'
 
 export const WHOLE_CLIENT = 'client'

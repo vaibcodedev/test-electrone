@@ -8,8 +8,8 @@ import {
   type DebtEntryRow
 } from '@shared/domain/debts'
 import { useApiMutation } from '@/api/query'
-import { limitsOf, rangesOf } from '@/lib/limits'
-import { fmtDayFull, fmtMoney } from '@/lib/format'
+import { limitsOf, rangesOf } from '@/lib/form/limits'
+import { fmtDayFull, fmtMoney } from '@/lib/format/format'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'
 import { NumberField } from '@/components/common/number-field'

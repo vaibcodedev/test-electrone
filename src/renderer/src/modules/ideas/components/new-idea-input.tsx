@@ -3,7 +3,7 @@ import { MAX } from '@shared/domain/limits'
 import { Plus } from 'lucide-react'
 import { useApiMutation } from '@/api/query'
 import { DisabledHint } from '@/components/common/disabled-hint'
-import { useFormGate } from '@/hooks/use-form-gate'
+import { useFormGate } from '@/hooks/form/use-form-gate'
 import {
   InputGroup,
   InputGroupAddon,

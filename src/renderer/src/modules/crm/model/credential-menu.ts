@@ -12,7 +12,7 @@ import {
 import { sshCommand, type Credential } from '@shared/domain/credentials'
 import { api } from '@/api/client'
 import { useApiMutation } from '@/api/query'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { reportError } from '@/api/errors'
 import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'

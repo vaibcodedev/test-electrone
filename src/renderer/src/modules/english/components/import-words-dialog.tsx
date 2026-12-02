@@ -10,12 +10,12 @@ import {
   type ImportRow,
   type WordTable
 } from '@shared/english-import'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { api } from '@/api/client'
 import { invalidateAll } from '@/api/query'
 import { reportError } from '@/api/errors'
-import { useDroppedFiles } from '@/hooks/use-file-drop'
-import { fmtNumber, plural } from '@/lib/format'
+import { useDroppedFiles } from '@/hooks/ui/use-file-drop'
+import { fmtNumber, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
 import { FormDialog } from '@/components/common/form-dialog'

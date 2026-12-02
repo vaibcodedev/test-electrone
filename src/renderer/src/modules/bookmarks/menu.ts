@@ -1,7 +1,7 @@
 import { CircleDot, Copy, ExternalLink } from 'lucide-react'
 import { BOOKMARK_STATUSES, type Bookmark, type BookmarkPatch } from '@shared/domain/bookmarks'
 import { useApiMutation } from '@/api/query'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {

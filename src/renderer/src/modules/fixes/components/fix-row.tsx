@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Fix } from '@shared/domain/fixes'
-import { fmtRelative } from '@/lib/format'
+import { fmtRelative } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/tags'

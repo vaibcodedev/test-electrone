@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from 'react'
 import { clientInputSchema, type Client, type ClientPatch } from '@shared/domain/crm'
 import { EMAIL_ERROR, isLikelyEmail, isLikelyPhone, PHONE_ERROR } from '@shared/domain/common'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { LinkInput } from '@/components/common/text-field'
 import { Field } from '@/components/common/page'
 import { Input } from '@/components/ui/input'

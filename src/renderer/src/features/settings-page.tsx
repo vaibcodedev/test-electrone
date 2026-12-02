@@ -22,7 +22,7 @@ import { BackupSection } from './settings/backup-section'
 import { StorageSection } from './settings/storage-section'
 import { UpdatesSection } from './settings/updates-section'
 import { SandboxSection } from './settings/sandbox-section'
-import { isSandbox } from '@/lib/profile'
+import { isSandbox } from '@/lib/platform/profile'
 import { AiSection } from './settings/ai-section'
 import { LoadError } from '@/components/common/load-error'
 

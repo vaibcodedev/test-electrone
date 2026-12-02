@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { clickableProps } from '@/lib/clickable'
+import { clickableProps } from '@/lib/platform/clickable'
 import { cn } from '@/lib/utils'
 import { useUi } from '@/stores/ui-store'
 import { ENTITY_ICON } from '@/app/navigation'

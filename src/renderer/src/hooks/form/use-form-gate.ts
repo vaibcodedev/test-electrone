@@ -6,7 +6,7 @@ import {
   useSyncExternalStore,
   type FormEvent
 } from 'react'
-import { firstToFix, formBlockReason, isText } from '@/lib/form-validity'
+import { firstToFix, formBlockReason, isText } from '@/lib/form/form-validity'
 
 export interface FormGate {
   /** The <form>'s ref callback (`ref={gate.attach}`). */

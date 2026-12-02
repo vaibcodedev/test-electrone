@@ -9,8 +9,8 @@ import {
   type AiPresetId
 } from '@shared/domain/ai'
 import { useApi, useApiMutation } from '@/api/query'
-import { fmtNumber, plural } from '@/lib/format'
-import { openUrl } from '@/lib/open-url'
+import { fmtNumber, plural } from '@/lib/format/format'
+import { openUrl } from '@/lib/platform/open-url'
 import { Button } from '@/components/ui/button'
 import {
   Select,

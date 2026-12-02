@@ -8,11 +8,11 @@ import {
   type Platform
 } from '@shared/domain/freelance'
 import { useApi, useApiMutation } from '@/api/query'
-import { limitsOf, rangesOf } from '@/lib/limits'
+import { limitsOf, rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/number-field'
 import { StatTile } from '@/components/common/stat-tile'
 import { MoneyValue } from '@/components/common/money-value'
-import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format'
+import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'

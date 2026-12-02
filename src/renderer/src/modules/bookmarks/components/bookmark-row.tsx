@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Star } from 'lucide-react'
 import type { Bookmark } from '@shared/domain/bookmarks'
-import { fmtRelative, hostOf, mdPreview } from '@/lib/format'
+import { fmtRelative, hostOf, mdPreview } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { ItemMedia } from '@/components/ui/item'

@@ -11,7 +11,7 @@ import {
 import { api } from '@/api/client'
 import { invalidateAll, useApiMutation } from '@/api/query'
 import { reportError } from '@/api/errors'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Segmented } from '@/components/common/page'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription } from '@/components/ui/empty'

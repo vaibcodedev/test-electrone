@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { type LivingRow } from '@shared/domain/finance'
-import { fmtMoney } from '@/lib/format'
+import { fmtMoney } from '@/lib/format/format'
 import { ProgressLine } from '@/components/common/progress-line'
 
 /** «Витрачено X з Y»; over the limit the full bar turns warn (the caption already shows X > Y). */

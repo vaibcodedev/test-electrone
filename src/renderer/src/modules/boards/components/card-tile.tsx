@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 import { ListChecks } from 'lucide-react'
 import type { Card } from '@shared/domain/boards'
-import { mdPreview } from '@/lib/format'
+import { mdPreview } from '@/lib/format/format'
 import { TagList } from '@/components/common/tags'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'

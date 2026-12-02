@@ -1,4 +1,4 @@
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { useApi } from '@/api/query'
 
 export interface TodayProgress {

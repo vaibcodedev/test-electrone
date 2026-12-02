@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '@/lib/utils'
-import { fmtNumber } from '@/lib/format'
+import { fmtNumber } from '@/lib/format/format'
 
 /**
  * Character counter of a long field (docs/design-system.md → Формы): appears after 80% of the limit and

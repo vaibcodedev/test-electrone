@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from 'react'
-import { useResetOnOpen } from '@/hooks/use-open-session'
+import { useResetOnOpen } from '@/hooks/form/use-open-session'
 import { Plus } from 'lucide-react'
 import { proposalInputSchema, type Platform, type Proposal } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {

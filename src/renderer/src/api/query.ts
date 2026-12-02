@@ -19,8 +19,8 @@ import type { ApiNamespace } from '@shared/api'
 import { call, type ArgOf, type MethodOf, type ResultOf } from './client'
 import { useUi } from '@/stores/ui-store'
 import { reportError } from './errors'
-import { flushAllAutosaves, isAutosaving, noteAutosaveSent } from '@/hooks/use-autosave'
-import { editSignal } from '../lib/edit-session'
+import { flushAllAutosaves, isAutosaving, noteAutosaveSent } from '@/hooks/form/use-autosave'
+import { editSignal } from '../lib/form/edit-session'
 
 /**
  * A failed read used to look like an empty list («Нічого немає»). Now every failed query says so once,

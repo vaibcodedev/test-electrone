@@ -1,5 +1,5 @@
 import type { BidType, PlatformKind, ProposalStatus } from '@shared/domain/freelance'
-import { daysSince, fmtDayFull, plural } from '@/lib/format'
+import { daysSince, fmtDayFull, plural } from '@/lib/format/format'
 import type { badgeVariants } from '@/components/ui/badge'
 import type { VariantProps } from 'class-variance-authority'
 

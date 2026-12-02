@@ -3,7 +3,7 @@ import { addMonths, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } f
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { CalendarItem } from '@shared/domain/calendar'
 import { useApi } from '@/api/query'
-import { LOCALE, capitalize } from '@/lib/format'
+import { LOCALE, capitalize } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

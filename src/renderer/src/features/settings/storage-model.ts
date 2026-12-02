@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { StorageFolder, StorageUsage } from '@shared/domain/system'
-import { fmtNumber, plural } from '@/lib/format'
+import { fmtNumber, plural } from '@/lib/format/format'
 
 export const FILE_FORMS: [string, string, string] = ['файл', 'файли', 'файлів']
 export const files = (n: number): string => `${n} ${plural(n, FILE_FORMS)}`

@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { useApi, useApiMutation } from '@/api/query'
-import { fmtBytes } from '@/lib/format'
+import { fmtBytes } from '@/lib/format/format'
 import type { MethodOf } from '@/api/client'
 
 /** Below this the cache is effectively empty: a fresh session already writes a few index files. */

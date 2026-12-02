@@ -8,7 +8,7 @@ import {
   type ProjectInput
 } from '@shared/domain/crm'
 import { useApi, useApiMutation } from '@/api/query'
-import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
+import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/common/page'

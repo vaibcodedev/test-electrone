@@ -14,7 +14,7 @@ import {
   requiredOf,
   URL_ERROR,
   type NumberRange
-} from '@/lib/limits'
+} from '@/lib/form/limits'
 import { type FormField, type FormValues } from '../model/credential-kinds'
 import { type OwnerChoice } from '../model/types'
 import {

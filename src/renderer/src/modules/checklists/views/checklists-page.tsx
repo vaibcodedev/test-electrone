@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/virtual-list'
 import {
   EmptyState,

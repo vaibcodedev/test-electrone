@@ -1,5 +1,5 @@
 import { checklistItemInputSchema, type ChecklistItem } from '@shared/domain/checklists'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const ITEM_LIMITS = limitsOf(checklistItemInputSchema)
 

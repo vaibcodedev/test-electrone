@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Word } from '@shared/domain/english'
-import { fmtDateTime, fmtDay, easeLabel, plural } from '@/lib/format'
+import { fmtDateTime, fmtDay, easeLabel, plural } from '@/lib/format/format'
 import { SectionLabel } from '@/components/common/master-detail'
 import { StatCell } from '@/components/common/stat-tile'
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { reducedMotion } from '@/lib/motion'
+import { reducedMotion } from '@/lib/motion/motion'
 
 /** How long a switch A → B keeps A on screen while B loads; a record that never arrives (deleted) lets go. */
 export const HOLD_MS = 1000

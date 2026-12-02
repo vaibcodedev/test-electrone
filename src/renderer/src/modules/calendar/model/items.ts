@@ -1,5 +1,5 @@
 import { CALENDAR_SOURCE_LABEL, type CalendarItem } from '@shared/domain/calendar'
-import { dayKey } from '@/lib/format'
+import { dayKey } from '@/lib/format/format'
 
 export const SOURCE_LABEL = CALENDAR_SOURCE_LABEL
 

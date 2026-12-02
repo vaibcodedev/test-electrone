@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import { ITEM_LIMITS } from '../model/checklist'
-import { SORTABLE_TRANSITION } from '@/lib/motion'
+import { SORTABLE_TRANSITION } from '@/lib/motion/motion'
 import { RecordMenu } from '@/features/record-menu/record-menu'
 import { checklistItemMenu } from '../model/menu'
 

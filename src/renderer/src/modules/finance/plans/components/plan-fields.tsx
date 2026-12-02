@@ -8,7 +8,7 @@ import {
   type PlanKind
 } from '@shared/domain/plans'
 import type { Currency } from '@shared/domain/crm'
-import { rangesOf } from '@/lib/limits'
+import { rangesOf } from '@/lib/form/limits'
 import { Field, Segmented } from '@/components/common/page'
 import { NumberField } from '@/components/common/number-field'
 import { CurrencySelect } from '@/components/common/currency-select'

@@ -2,9 +2,9 @@ import { useMemo, useState, type ReactElement } from 'react'
 import { Award, Kanban, List, Plus } from 'lucide-react'
 import { type Platform } from '@shared/domain/freelance'
 import { useApi, useInfiniteApi } from '@/api/query'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
-import { capitalize } from '@/lib/format'
+import { capitalize } from '@/lib/format/format'
 import { Toggle } from '@/components/ui/toggle'
 import {
   EmptyState,

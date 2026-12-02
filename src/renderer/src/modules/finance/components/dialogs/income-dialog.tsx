@@ -8,8 +8,8 @@ import {
   type RegularIncome
 } from '@shared/domain/finance'
 import { useApiMutation } from '@/api/query'
-import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
-import { afterPress } from '@/lib/after-press'
+import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
+import { afterPress } from '@/lib/motion/after-press'
 import { Field, Segmented } from '@/components/common/page'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'

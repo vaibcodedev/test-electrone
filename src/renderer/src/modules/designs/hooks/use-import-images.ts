@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import type { Design, FileSource } from '@shared/domain/designs'
 import { api } from '@/api/client'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { reportError } from '@/api/errors'
 import { fillPalette, paletteTried } from '../model/media'
 

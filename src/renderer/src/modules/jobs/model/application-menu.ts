@@ -6,7 +6,7 @@ import {
   type ApplicationPatch
 } from '@shared/domain/jobs'
 import { useApiMutation } from '@/api/query'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

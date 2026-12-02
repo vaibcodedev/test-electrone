@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { fmtBytes } from '@/lib/format'
+import { fmtBytes } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { share, type StoragePart } from './storage-model'

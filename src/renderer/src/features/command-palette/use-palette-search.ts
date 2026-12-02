@@ -3,7 +3,7 @@ import type { EntitySummary } from '@shared/domain/common'
 import type { SearchHit } from '@shared/domain/system'
 import type { EntityType } from '@shared/entity-types'
 import { useApi } from '@/api/query'
-import { PREFIX_HELP, parseSearch } from '@/lib/search-prefix'
+import { PREFIX_HELP, parseSearch } from '@/lib/platform/search-prefix'
 import { FAV_LIMIT, FILTERED_RECENT_LIMIT, NO_HITS } from './model'
 
 export interface PaletteSearch {

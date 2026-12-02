@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 

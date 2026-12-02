@@ -4,7 +4,7 @@ import { Archive, ArchiveRestore, Info, MoreHorizontal, Trash2 } from 'lucide-re
 import { toast } from 'sonner'
 import type { Board } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { useUi } from '@/stores/ui-store'
 import { Segmented } from '@/components/common/page'
 import { InlineTitle } from '@/components/common/master-detail'

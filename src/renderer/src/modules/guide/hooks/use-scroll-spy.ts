@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useLocation } from 'react-router'
-import { scrollBehavior } from '@/lib/dom'
+import { scrollBehavior } from '@/lib/platform/dom'
 
 /**
  * Table-of-contents state for a long scrolling page: the section in view is `active` (IntersectionObserver

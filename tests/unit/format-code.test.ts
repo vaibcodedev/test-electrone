@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canFormat, formatCode } from '@/lib/format-code'
+import { canFormat, formatCode } from '@/lib/format/format-code'
 
 describe('formatCode (Prettier standalone)', () => {
   it('formats JSON', async () => {

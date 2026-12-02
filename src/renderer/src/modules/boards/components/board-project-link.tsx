@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { Link } from 'react-router'
 import { Briefcase } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
-import { fmtTitle } from '@/lib/format'
+import { fmtTitle } from '@/lib/format/format'
 import { useApi } from '@/api/query'
 import { Button } from '@/components/ui/button'
 

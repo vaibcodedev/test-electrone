@@ -8,7 +8,7 @@ import {
 import type { PlanStatus } from '@shared/domain/plan-engine'
 import { format } from 'date-fns'
 import { fmtMonth } from '@shared/dates'
-import { LOCALE } from '@/lib/format'
+import { LOCALE } from '@/lib/format/format'
 
 export const KIND_LABEL: Record<PlanKind, string> = PLAN_KIND_LABEL
 

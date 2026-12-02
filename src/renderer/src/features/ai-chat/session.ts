@@ -8,7 +8,7 @@ import type { EntityType } from '@shared/entity-types'
 import { api, ApiError } from '@/api/client'
 import { invalidateAll, queryClient } from '@/api/query'
 import { reportError } from '@/api/errors'
-import { fmtTitle } from '@/lib/format'
+import { fmtTitle } from '@/lib/format/format'
 
 /** One question on its way: shown in the thread until the answer replaces it. */
 export interface Outgoing {

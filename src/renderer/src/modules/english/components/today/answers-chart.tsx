@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { parseISO } from 'date-fns'
 import { Bar, BarChart, XAxis } from 'recharts'
 import type { EnglishStats } from '@shared/domain/english'
-import { fmtDayFull } from '@/lib/format'
+import { fmtDayFull } from '@/lib/format/format'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { barsConfig } from '../../model/today'
 

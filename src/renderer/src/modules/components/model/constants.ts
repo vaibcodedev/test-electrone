@@ -1,6 +1,6 @@
 import { Code2, Columns2, Monitor, type LucideIcon } from 'lucide-react'
 import { componentInputSchema, type PreviewBackground } from '@shared/domain/components'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(componentInputSchema)
 

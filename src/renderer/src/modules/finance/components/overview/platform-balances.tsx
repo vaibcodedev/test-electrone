@@ -20,7 +20,7 @@ import {
   ItemMedia,
   ItemTitle
 } from '@/components/ui/item'
-import { moneyEntries } from '@/lib/money'
+import { moneyEntries } from '@/lib/format/money'
 import { CardState } from '../card-state'
 import { RowsSkeleton } from './rows-skeleton'
 

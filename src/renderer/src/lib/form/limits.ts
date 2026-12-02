@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { fmtNumber } from '@/lib/format'
+import { fmtNumber } from '@/lib/format/format'
 
 type AnySchema = {
   def?: {

@@ -4,9 +4,9 @@ import { SNIPPET_LANGUAGES, type SnippetLanguage } from '@shared/domain/snippets
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/virtual-list'
-import { LANGUAGE_LABEL } from '@/lib/code-language'
+import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { Button } from '@/components/ui/button'
 import {
   EmptyState,

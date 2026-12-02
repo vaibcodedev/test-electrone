@@ -9,7 +9,7 @@ import {
   type GoalPeriod
 } from '@shared/domain/freelance'
 import { useApi, useApiMutation } from '@/api/query'
-import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
+import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { Input } from '@/components/ui/input'
 import {
   Select,

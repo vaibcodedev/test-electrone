@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { format, startOfDay } from 'date-fns'
 import type { BoardDay, DailyBoard } from '@shared/domain/jobs'
-import { LOCALE } from '@/lib/format'
+import { LOCALE } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { BoardDot } from '../board-label'

@@ -5,8 +5,8 @@ import {
   type ProjectPatch,
   type ProjectSummary
 } from '@shared/domain/crm'
-import { rangesOf } from '@/lib/limits'
-import { fmtDay, fmtHours, fmtPercent } from '@/lib/format'
+import { rangesOf } from '@/lib/form/limits'
+import { fmtDay, fmtHours, fmtPercent } from '@/lib/format/format'
 import { useReadOnly } from '@/components/common/detail-mode-context'
 import { SectionLabel } from '@/components/common/master-detail'
 import { NumberField } from '@/components/common/number-field'

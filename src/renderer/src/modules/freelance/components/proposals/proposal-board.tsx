@@ -16,7 +16,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Proposal, ProposalStatus } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'
 import { useApiMutation } from '@/api/query'
-import { useStatusOverrides } from '@/hooks/use-status-overrides'
+import { useStatusOverrides } from '@/hooks/record/use-status-overrides'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,7 +29,7 @@ import {
 import { ProposalCard } from './proposal-card'
 import { proposalMenu } from '../../model/proposal-menu'
 import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
-import { dropAnimation } from '@/lib/motion'
+import { dropAnimation } from '@/lib/motion/motion'
 
 const PAGE = 30
 

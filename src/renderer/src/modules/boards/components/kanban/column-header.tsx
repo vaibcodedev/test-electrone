@@ -29,7 +29,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { Field } from '@/components/common/page'
 import { useRepeatToast } from '../../hooks/use-repeat-toast'
 

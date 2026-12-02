@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { ExternalLink, Square, Trash2 } from 'lucide-react'
 import type { DevProject, RunningScript } from '@shared/domain/dev'
 import { useApiMutation } from '@/api/query'

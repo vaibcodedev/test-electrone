@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Card } from '@/components/ui/card'
-import { clickableProps } from '@/lib/clickable'
+import { clickableProps } from '@/lib/platform/clickable'
 
 /** Last tile of the row when there are more boards than fit: «+N», opens «Усі добірки». */
 export function MoreMoodboardsTile({

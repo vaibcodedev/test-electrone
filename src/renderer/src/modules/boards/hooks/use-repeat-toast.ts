@@ -4,7 +4,7 @@ import { format } from 'date-fns'
 import { toast } from 'sonner'
 import { ENTITY_META } from '@shared/entity-types'
 import type { CardRepeatOutcome } from '@shared/domain/boards'
-import { fmtDay, fmtTitle, plural } from '@/lib/format'
+import { fmtDay, fmtTitle, plural } from '@/lib/format/format'
 import { hasTime } from '../model/due'
 
 const dueText = (ts: number): string =>

@@ -14,7 +14,7 @@ import { FinanceModule, monthKey } from '@main/modules/finance'
 import { FreelanceModule } from '@main/modules/freelance'
 import { hotp, totp } from '@main/core/totp'
 import { addDays, dayKey } from '@main/core/util'
-import { requiredOf } from '@/lib/limits'
+import { requiredOf } from '@/lib/form/limits'
 import {
   connectionString,
   credentialInputSchema,

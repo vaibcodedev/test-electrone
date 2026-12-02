@@ -15,7 +15,7 @@ import { DropZone } from '@/components/common/drop-zone'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Application, ApplicationStatus, JobBoard } from '@shared/domain/jobs'
 import { useApiMutation } from '@/api/query'
-import { useStatusOverrides } from '@/hooks/use-status-overrides'
+import { useStatusOverrides } from '@/hooks/record/use-status-overrides'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -25,7 +25,7 @@ import { ApplicationCard } from './application-card'
 import { applicationMenu } from '../../model/application-menu'
 import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
 import { promptAfterStatusChange } from '../../model/schedule-stage'
-import { dropAnimation } from '@/lib/motion'
+import { dropAnimation } from '@/lib/motion/motion'
 
 function DraggableApplication({
   application,

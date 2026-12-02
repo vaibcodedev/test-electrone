@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { debtInputSchema, type Debt, type DebtPatch } from '@shared/domain/debts'
 import { useApiMutation } from '@/api/query'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { DetailPane, EntityAside } from '@/components/common/master-detail'
 import { toastTrashed } from '@/components/common/trash-toast'
 import { Badge } from '@/components/ui/badge'

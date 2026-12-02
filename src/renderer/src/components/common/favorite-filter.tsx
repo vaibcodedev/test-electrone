@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Star } from 'lucide-react'
 import type { EntityType } from '@shared/entity-types'
-import { useFavorites } from '@/hooks/use-favorites'
+import { useFavorites } from '@/hooks/record/use-favorites'
 import { Toggle } from '@/components/ui/toggle'
 
 /**

@@ -2,7 +2,7 @@ import { addDays } from 'date-fns'
 import { ArrowRight, CalendarClock, Flag } from 'lucide-react'
 import { PRIORITIES, type BoardColumn, type Card, type CardPatch } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
-import { dayKey } from '@/lib/format'
+import { dayKey } from '@/lib/format/format'
 import { defineRecordMenu, type MenuItemSpec } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

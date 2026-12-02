@@ -14,7 +14,7 @@ import {
 import { useApiMutation } from '@/api/query'
 import { useUi } from '@/stores/ui-store'
 import { sidebarToggleLabel } from '@/components/ui/sidebar-label'
-import { useResolvedTheme } from '@/hooks/use-theme'
+import { useResolvedTheme } from '@/hooks/ui/use-theme'
 import type { PaletteAction } from './model'
 
 /** The palette's «Дії»: quick add, theme, shortcuts, sidebar and the app's own places. */

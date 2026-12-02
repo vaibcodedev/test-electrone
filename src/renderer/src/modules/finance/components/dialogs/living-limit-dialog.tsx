@@ -8,8 +8,8 @@ import {
   type LivingLimit
 } from '@shared/domain/finance'
 import { useApi, useApiMutation } from '@/api/query'
-import { rangesOf, requiredOf } from '@/lib/limits'
-import { afterPress } from '@/lib/after-press'
+import { rangesOf, requiredOf } from '@/lib/form/limits'
+import { afterPress } from '@/lib/motion/after-press'
 import { Field } from '@/components/common/page'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'

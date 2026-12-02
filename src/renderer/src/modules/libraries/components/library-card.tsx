@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Library } from '@shared/domain/libraries'
-import { clickableProps } from '@/lib/clickable'
+import { clickableProps } from '@/lib/platform/clickable'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { TagList } from '@/components/common/tags'

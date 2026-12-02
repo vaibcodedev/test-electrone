@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert } from 'lucide-react'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
-import { useResolvedTheme } from '@/hooks/use-theme'
+import { useResolvedTheme } from '@/hooks/ui/use-theme'
 import { useUi } from '@/stores/ui-store'
 
 const Toaster = (props: ToasterProps): ReactElement => {

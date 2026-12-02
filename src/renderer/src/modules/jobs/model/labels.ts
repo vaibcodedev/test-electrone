@@ -7,7 +7,7 @@ import {
   type StageWithApplication,
   type WorkFormat
 } from '@shared/domain/jobs'
-import { COMPACT_FROM, fmtDayTime, fmtMoney, fmtMoneyCompact, plural } from '@/lib/format'
+import { COMPACT_FROM, fmtDayTime, fmtMoney, fmtMoneyCompact, plural } from '@/lib/format/format'
 
 /** One wording with main (search, pins, trash): the map lives in shared. */
 export { APPLICATION_STATUS_LABEL as APP_STATUS_LABEL } from '@shared/domain/jobs'

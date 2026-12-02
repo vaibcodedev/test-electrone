@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { guardSheet, useModeRef } from '@/components/common/sheet-mode'
-import { isEditableTarget } from '@/lib/dom'
+import { isEditableTarget } from '@/lib/platform/dom'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import type { DesignNav } from '../model/types'
 import { DesignDetail } from './design/design-detail'

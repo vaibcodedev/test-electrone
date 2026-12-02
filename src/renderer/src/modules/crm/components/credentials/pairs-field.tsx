@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { Lock, LockOpen, Plus, Trash2 } from 'lucide-react'
 import { credentialPairSchema } from '@shared/domain/credentials'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { Field } from '@/components/common/page'
 import { IconAction } from '@/components/common/icon-action'
 import { Button } from '@/components/ui/button'

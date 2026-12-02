@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import { api } from '../api/client'
+import { api } from '../../api/client'
 
 /** «djinni.co» → «https://djinni.co»: links typed without a scheme still open. mailto: is kept. */
 export function normalizeUrl(url: string): string {
