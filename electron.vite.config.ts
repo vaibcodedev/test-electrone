@@ -3,8 +3,7 @@ import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import type { Plugin } from 'vite'
-
-const shared = resolve('src/shared')
+import { aliases } from './aliases.mjs'
 
 /** The CSP allows the dev server's HMR origins only while developing: the packaged window talks to itself alone. */
 const stripDevCsp: Plugin = {
@@ -17,12 +16,12 @@ const stripDevCsp: Plugin = {
 export default defineConfig({
   main: {
     resolve: {
-      alias: { '@shared': shared, '@main': resolve('src/main') }
+      alias: aliases('@shared', '@main')
     }
   },
   preload: {
     resolve: {
-      alias: { '@shared': shared }
+      alias: aliases('@shared')
     },
     build: {
       // Sandboxed preload must be a single self-contained bundle.
@@ -31,10 +30,7 @@ export default defineConfig({
   },
   renderer: {
     resolve: {
-      alias: {
-        '@': resolve('src/renderer/src'),
-        '@shared': shared
-      }
+      alias: aliases('@', '@shared')
     },
     plugins: [react(), tailwindcss(), stripDevCsp],
     // Workers (finance plan options) as ES modules: they import the shared engine like the page does.

@@ -1,0 +1,843 @@
+{
+  "src/main/container.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/core/config-store.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/db/schema/index.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/boards.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/checklists.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/crm/credentials.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/dev-projects.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/english.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/finance/debts.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/finance/index.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/main/modules/finance/plans.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/freelance/index.ts": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/main/modules/freelance/proposals.ts": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/main/modules/ideas.ts": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/main/modules/jobs/applications.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/jobs/index.ts": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/main/modules/jobs/stage-calendar-sync.ts": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/main/modules/knowledge.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/modules/media.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/ai/actions.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/ai/chat-prompt.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/ai/chat.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/ai/index.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/ai/plan-prompt.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/backup-service.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/capture-server.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/demo-seed.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/services/weekly-review-service.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/main/system/ssh-terminal.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/code.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/detail-mode.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/components/common/funnel.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/import-dialog.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/list-card.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/markdown-editor.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/markdown-menus.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/master-detail.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 5
+    }
+  },
+  "src/renderer/src/components/common/page-skeleton.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 4
+    }
+  },
+  "src/renderer/src/components/common/page.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 10
+    }
+  },
+  "src/renderer/src/components/common/tag-suggestions.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/tags.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/text-field.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/virtual-list.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/layout/app-shell.tsx": {
+    "vault/core-no-domain": {
+      "count": 5
+    }
+  },
+  "src/renderer/src/components/layout/sidebar-hub.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/ai-chat/action-view.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/features/ai-chat/chat-layout.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/ai-chat/chat-thread.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/command-palette.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/dashboard/agenda.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/dashboard/home-lists.tsx": {
+    "vault/no-cross-domain": {
+      "count": 2
+    },
+    "vault/one-component-per-file": {
+      "count": 3
+    }
+  },
+  "src/renderer/src/features/dashboard/home-tiles.tsx": {
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/features/dashboard/today-card.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/route-error.tsx": {
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/features/settings-page.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/settings/ai-section.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/features/settings/storage-section.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/lib/md-editor/smart-keys.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/boards/calendar-view.tsx": {
+    "vault/no-cross-domain": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/boards/card-sheet.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/boards/card-tile.tsx": {
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/boards/kanban-view.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/bookmarks/bookmark-detail.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/calendar/calendar-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/calendar/event-dialog.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/calendar/views.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/checklists/checklist-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/checklists/checklists-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/claude/editor-kit.tsx": {
+    "vault/one-component-per-file": {
+      "count": 5
+    }
+  },
+  "src/renderer/src/modules/claude/index.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/components/component-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/crm/client-aside.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 5
+    }
+  },
+  "src/renderer/src/modules/crm/clients-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/crm/credential-card.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/crm/credential-form.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/crm/credential-payment.tsx": {
+    "vault/no-cross-domain": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/crm/dialogs.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/crm/parts.tsx": {
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/crm/payments-section.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/crm/platform-fields.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 4
+    }
+  },
+  "src/renderer/src/modules/crm/project-terms.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/crm/timer-bar.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/designs/design-detail.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/designs/designs-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/designs/moodboard-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/designs/shared.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 6
+    }
+  },
+  "src/renderer/src/modules/dev/github-connect.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/dev/settings-cards.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/english/english-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/english/review-parts.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 4
+    }
+  },
+  "src/renderer/src/modules/english/word-detail.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/debts/debt-detail.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/debts/debt-terms.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/debts/entry-dialog.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/finance-fields.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/income-sections.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/finance/living.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/overview-cards.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/finance/parts.tsx": {
+    "vault/one-component-per-file": {
+      "count": 3
+    }
+  },
+  "src/renderer/src/modules/finance/plans/how-counted.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 2
+    }
+  },
+  "src/renderer/src/modules/finance/plans/plan-ai.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/plans/plan-detail.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/plans/plan-fact.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/plans/plan-fields.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/plans/use-forecast.ts": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/subscriptions-section.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/finance/year-chart.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/fixes/index.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/credits-tab.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/goals-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/overview-page.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/platform-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/portfolio-page.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/proposal-client-section.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/proposal-editor.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/proposal-tab.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/red-flags-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/templates-page.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/guide/blocks.tsx": {
+    "vault/one-component-per-file": {
+      "count": 12
+    }
+  },
+  "src/renderer/src/modules/guide/faq-data.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/guide/sections.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/ideas/ideas-page.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/add-stage-dialog.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/application-editor.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/applications-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/boards-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/companies-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/j1-fields.tsx": {
+    "vault/one-component-per-file": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/overview-cards.tsx": {
+    "vault/one-component-per-file": {
+      "count": 3
+    }
+  },
+  "src/renderer/src/modules/jobs/practice-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/questions-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/resumes-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/jobs/stage-section.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/knowledge/index.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/libraries/index.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/notes/index.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/review/review-page.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/snippets/index.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/shared/api.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/ai-actions.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/ai.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/credentials.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/debts.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/finance.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/freelance.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/jobs.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/plan-engine.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/plans.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/system.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  }
+}

@@ -5,6 +5,7 @@ import eslintPluginReact from 'eslint-plugin-react'
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
+import { architecture } from './eslint/architecture.mjs'
 
 export default defineConfig(
   { ignores: ['**/node_modules', '**/dist', '**/out', '.agents', '.claude'] },
@@ -40,5 +41,12 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.browser, ...globals.webextensions } },
     rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
   },
+  {
+    // Lint tooling and the move script: plain JavaScript modules.
+    files: ['eslint/**/*.mjs', 'scripts/move*.mjs'],
+    rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
+  },
+  // Layer dependencies, file size, one component per file (docs/architecture.md §3, §6).
+  architecture,
   eslintConfigPrettier
 )

@@ -1,14 +1,10 @@
-import { resolve } from 'path'
 import { defineConfig } from 'vitest/config'
+import { aliases } from './aliases.mjs'
 
 /** Unit tests: pure logic of main, shared and renderer (no Electron, no DOM). E2E lives in tests/e2e (Playwright). */
 export default defineConfig({
   resolve: {
-    alias: {
-      '@shared': resolve('src/shared'),
-      '@main': resolve('src/main'),
-      '@': resolve('src/renderer/src')
-    }
+    alias: aliases('@shared', '@main', '@')
   },
   test: {
     environment: 'node',
