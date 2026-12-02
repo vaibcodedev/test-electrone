@@ -1,0 +1,34 @@
+import type { ReactElement } from 'react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { GoalCard } from './goal-card'
+import { GoalMenu } from './goal-menu'
+import { GOAL, GOAL_DONE, GOAL_PROGRESS } from '../freelance.fixtures'
+
+const meta = {
+  title: 'Domains/Freelance/Goals/GoalCard',
+  component: GoalCard,
+  args: { g: GOAL_PROGRESS, platformName: 'Upwork' },
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-96">
+        <Story />
+      </div>
+    )
+  ]
+} satisfies Meta<typeof GoalCard>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const InProgress: Story = {}
+export const Done: Story = { args: { g: GOAL_DONE } }
+export const Behind: Story = {
+  args: {
+    g: { ...GOAL_PROGRESS, current: 1, ratio: 1 / 15, periodStart: Date.now() - 6 * 86_400_000 }
+  }
+}
+export const Paused: Story = { args: { g: { ...GOAL_PROGRESS, active: false } } }
+export const AllPlatforms: Story = { args: { platformName: undefined } }
+export const WithMenu: Story = {
+  args: { actions: <GoalMenu goal={{ ...GOAL, active: true }} /> }
+}
