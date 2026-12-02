@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type ReactElement } from 'react'
 import {
   acceptNumberText,
   decimalsIn,
@@ -98,7 +98,7 @@ export function NumberField({
   live?: boolean
   /** Must be filled (`requiredOf(schema)`): the form's submit stays off while it is empty (Field required). */
   required?: boolean
-}) {
+}): ReactElement | null {
   const readOnly = useReadOnly()
   const autoId = useId()
   const inputId = id ?? autoId

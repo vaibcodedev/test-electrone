@@ -28,7 +28,7 @@ const ENTER_WINDOW_MS = 600
 /** Lists shorter than this don't need an "end of list" note. */
 const END_NOTE_FROM = 20
 
-function ListEnd({ loading, total }: { loading: boolean; total: number }) {
+function ListEnd({ loading, total }: { loading: boolean; total: number }): ReactElement {
   return (
     <div className="col-span-full flex items-center justify-center gap-2 py-4 text-caption text-muted-foreground">
       {loading ? (
@@ -155,7 +155,7 @@ export function VirtualList<T>({
   empty?: ReactNode
   /** First page is loading: skeleton rows/cards of the real size instead of an empty state. */
   loading?: boolean
-} & InfiniteProps) {
+} & InfiniteProps): ReactElement {
   const parentRef = useRef<HTMLDivElement>(null)
   // Last row: "loading more" while pages remain, «Це всі N записів» once a long list is complete.
   const showEnd = !hasMore && items.length >= END_NOTE_FROM
@@ -277,7 +277,7 @@ export function VirtualGrid<T>({
   empty?: ReactNode
   /** First page is loading: skeleton rows/cards of the real size instead of an empty state. */
   loading?: boolean
-} & InfiniteProps) {
+} & InfiniteProps): ReactElement {
   const parentRef = useRef<HTMLDivElement | null>(null)
   // The scroll container appears only after the first page (a skeleton is shown before): a plain ref +
   // effect ran while it was missing and never observed it, so every grid stayed at the initial 3 columns.

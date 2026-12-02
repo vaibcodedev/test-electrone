@@ -307,7 +307,13 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
 }
 
 /** Wrap a custom record editor (sheet, page) so its fields follow the view/edit mode. */
-export function RecordMode({ mode, children }: { mode: DetailMode; children: ReactNode }) {
+export function RecordMode({
+  mode,
+  children
+}: {
+  mode: DetailMode
+  children: ReactNode
+}): ReactElement {
   // A record page (checklist, board, moodboard, vacancy…) is the «current record» like a DetailPane: the «[[»
   // menu leaves it out, so a text can't link to the record it belongs to (a link that opened nothing).
   const current = useMemo(
@@ -334,7 +340,13 @@ export function RecordMode({ mode, children }: { mode: DetailMode; children: Rea
  * «Зберегти» is off — with the reason in its tooltip (DisabledHint) — until something changed, while a field shows
  * an error and while an inline form is open.
  */
-export function EditToggle({ mode, onClose }: { mode: DetailMode; onClose?: () => void }) {
+export function EditToggle({
+  mode,
+  onClose
+}: {
+  mode: DetailMode
+  onClose?: () => void
+}): ReactElement {
   if (!mode.editing)
     return (
       <Tooltip>
@@ -432,7 +444,7 @@ export function EditHint({
  * «Зберегти зміни?» dialog for exit / confirmClose; mounted once in AppShell. Esc = keep editing. While a field shows
  * an error (or an inline form is open) «Зберегти» is off with the reason, and the text says Esc goes back to fix it.
  */
-export function CloseConfirmHost() {
+export function CloseConfirmHost(): ReactElement {
   const ask = useUi((s) => s.closeAsk)
   const clear = useUi((s) => s.askClose)
   // A record created a moment ago isn't reverted by «Не зберігати» but not created at all (exit / confirmClose).
@@ -510,7 +522,10 @@ export function usePublishMode(
 }
 
 /** `onOpenChange` for <Sheet> and `onEscapeKeyDown` for <SheetContent> of a record editor. */
-export function guardSheet(ref: RefObject<DetailMode | null>, close: () => void) {
+export function guardSheet(
+  ref: RefObject<DetailMode | null>,
+  close: () => void
+): { onOpenChange: (open: boolean) => void; onEscapeKeyDown: (e: KeyboardEvent) => void } {
   return {
     onOpenChange: (open: boolean): void => {
       if (open) return

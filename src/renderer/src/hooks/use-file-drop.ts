@@ -10,7 +10,7 @@ import { isEditableTarget } from '@/lib/dom'
 export function useFileDrop(
   onFiles: (sources: FileSource[]) => void,
   opts: { accept?: (f: File) => boolean } = {}
-) {
+): ReturnType<typeof useDroppedFiles> {
   return useDroppedFiles(async (files) => onFiles(await toFileSources(files)), opts)
 }
 

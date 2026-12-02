@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { EditorState } from '@codemirror/state'
 import CodeMirror, {
   EditorView,
@@ -155,7 +155,7 @@ export function CodeEditor({
   autoFocus?: boolean
   /** Same as an input's maxLength: edits that would exceed it are dropped (the server would reject them). */
   maxLength?: number
-}) {
+}): ReactElement {
   const viewMode = useReadOnly()
   const readOnly = readOnlyProp || viewMode
   const cm = useRef<ReactCodeMirrorRef>(null)
@@ -308,7 +308,7 @@ export function CodeBlock({
    * soft fade when clipped; not interactive, so the surrounding card stays clickable.
    */
   preview?: boolean
-}) {
+}): ReactElement {
   const limit = preview ? (maxLines ?? 6) : maxLines
   const lines = code.split('\n')
   const clipped = !!limit && lines.length > limit

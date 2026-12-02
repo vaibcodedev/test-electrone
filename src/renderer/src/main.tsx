@@ -1,5 +1,5 @@
 import './styles/globals.css'
-import { StrictMode } from 'react'
+import { StrictMode, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -23,7 +23,7 @@ applyProfileMarker()
 // Scrollbars stay hidden until an area actually scrolls.
 installScrollActivity()
 
-function Root() {
+function Root(): ReactElement {
   useApplyTheme()
   return (
     <TooltipProvider delayDuration={350}>

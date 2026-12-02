@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode, type ReactElement } from 'react'
 import { Trash2 } from 'lucide-react'
 import {
   AlertDialog,
@@ -49,7 +49,7 @@ export function Confirm({
   open,
   onOpenChange,
   onCloseAutoFocus
-}: ConfirmProps) {
+}: ConfirmProps): ReactElement {
   const [inner, setInner] = useState(false)
   const isOpen = open ?? inner
   const setOpen = onOpenChange ?? setInner

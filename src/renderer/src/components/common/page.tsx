@@ -57,7 +57,7 @@ export function PageHeader({
   actions?: ReactNode
   className?: string
   children?: ReactNode
-}) {
+}): ReactElement {
   return (
     // shrink-0: in a short window the Page column must not squeeze the header (the filters drew over the list).
     <header
@@ -91,7 +91,13 @@ export function PageHeader({
  * Scrollable page body inside the main panel. With an empty state as its child it becomes a flex column, so the
  * state takes the free height and is centred in it (docs/design-system.md → Пустые состояния).
  */
-export function PageBody({ children, className }: { children: ReactNode; className?: string }) {
+export function PageBody({
+  children,
+  className
+}: {
+  children: ReactNode
+  className?: string
+}): ReactElement {
   return (
     <div
       className={cn(
@@ -104,7 +110,13 @@ export function PageBody({ children, className }: { children: ReactNode; classNa
   )
 }
 
-export function Page({ children, className }: { children: ReactNode; className?: string }) {
+export function Page({
+  children,
+  className
+}: {
+  children: ReactNode
+  className?: string
+}): ReactElement {
   return <div className={cn('flex h-full min-h-0 flex-col', className)}>{children}</div>
 }
 
@@ -141,7 +153,7 @@ export function EmptyState({
     variant?: 'soft' | 'lime'
   }
   className?: string
-}) {
+}): ReactElement {
   const CtaIcon = cta?.icon
   const CtaIconEnd = cta?.iconEnd
   return (
@@ -215,7 +227,7 @@ export function SearchInput({
   placeholder?: string
   className?: string
   autoFocus?: boolean
-}) {
+}): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null)
   return (
     // Same height as chips and sm buttons in the filter row and one width on every screen
@@ -309,7 +321,7 @@ export function FilterChips<T extends string>({
   tone?: 'accent' | 'neutral'
   /** Name of the group for screen readers («Сайт», «Стадія»). */
   label?: string
-}) {
+}): ReactElement | null {
   const itemClass = tone === 'neutral' ? NEUTRAL_CHIP : undefined
   const visible = options.filter((o) => o.count === undefined || o.count > 0 || o.value === value)
   if (value === undefined && visible.length < (allLabel ? 2 : 1)) return null
@@ -405,7 +417,7 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'xs' | 'default'
   /** Name of the group for screen readers («Для чого»). */
   label?: string
-}) {
+}): ReactElement {
   return (
     <ToggleGroup
       type="single"
@@ -471,7 +483,7 @@ export function SegmentBar({
   states?: boolean[]
   /** Name of the bar for screen readers («Готово 3 з 5»). */
   label?: string
-}) {
+}): ReactElement {
   const ratio = total ? Math.min(1, value / total) : 0
   const fill = SEGMENT_FILL[tone]
   if (states && states.length > SEGMENTS_MAX) {
@@ -591,7 +603,7 @@ export function Field({
    * `htmlFor` reports its length itself (FieldControl). Shown while the field has focus and from 80% of the limit.
    */
   count?: { length: number; max?: number }
-}) {
+}): ReactElement {
   // View mode shows values, not validation: an error appears only while editing.
   const viewMode = useReadOnly()
   // A control without an id to point at still gets a name: the group is labelled instead. With htmlFor the
@@ -690,6 +702,12 @@ export function Field({
   )
 }
 
-export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
+export function Kbd({
+  children,
+  className
+}: {
+  children: ReactNode
+  className?: string
+}): ReactElement {
   return <UiKbd className={className}>{children}</UiKbd>
 }

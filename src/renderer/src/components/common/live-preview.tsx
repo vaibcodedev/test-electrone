@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -32,7 +32,7 @@ export function LivePreview({
   quiet?: boolean
   /** Render result for the parent: ok / error message. */
   onStatus?: (status: { ok: boolean; error?: string }) => void
-}) {
+}): ReactElement {
   const onStatusRef = useRef(onStatus)
   useEffect(() => {
     onStatusRef.current = onStatus

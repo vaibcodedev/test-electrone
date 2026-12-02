@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '@/lib/api'
@@ -39,7 +39,7 @@ export function CopyButton({
   className?: string
   variant?: 'soft' | 'subtle' | 'lime' | 'default' | 'ghost' | 'code'
   size?: 'sm' | 'icon-sm' | 'xs' | 'default'
-}) {
+}): ReactElement {
   const [done, setDone] = useState(false)
   const button = (
     <Button

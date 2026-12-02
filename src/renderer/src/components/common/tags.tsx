@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { Check, Plus, Tag as TagIcon, X } from 'lucide-react'
 import type { EntityRef, Tag } from '@shared/domain/common'
 import { useApi, useApiMutation } from '@/lib/query'
@@ -32,7 +32,13 @@ const TAG_NAME_MAX = limitsOf(tagInputSchema).name
 export const TAG_COLORS: string[] = [...PALETTE]
 
 /** A tag's colour. An outline like the legend dots (DS §11): a lime dot on a light chip was all but invisible. */
-export function TagDot({ color, className }: { color: string | null; className?: string }) {
+export function TagDot({
+  color,
+  className
+}: {
+  color: string | null
+  className?: string
+}): ReactElement {
   return (
     <span
       aria-hidden
@@ -55,7 +61,7 @@ export function TagChip({
   onRemove?: () => void
   onClick?: () => void
   className?: string
-}) {
+}): ReactElement {
   return (
     <Badge
       variant="soft"
@@ -91,7 +97,7 @@ export function TagChip({
 }
 
 /** Colour dot + name of a tag in a picker list; a long name ends with «…» inside the popover. */
-function TagOptionName({ tag }: { tag: Pick<Tag, 'name' | 'color'> }) {
+function TagOptionName({ tag }: { tag: Pick<Tag, 'name' | 'color'> }): ReactElement {
   return (
     <>
       <span
@@ -113,7 +119,7 @@ export function TagList({
   tags: Tag[]
   max?: number
   className?: string
-}) {
+}): ReactElement | null {
   if (!tags.length) return null
   return (
     <div className={cn('flex min-w-0 max-w-full flex-wrap items-center gap-1', className)}>
@@ -144,7 +150,7 @@ export function TagPicker({
   value: Tag[]
   onChange: (tagIds: string[]) => void
   className?: string
-}) {
+}): ReactElement {
   const viewMode = useReadOnly()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -248,7 +254,7 @@ export function TagsSection({
   entity?: EntityRef
   /** Spacing from the section above (a sheet's mt-5); the empty-in-view rule stays the component's own. */
   className?: string
-}) {
+}): ReactElement | null {
   const viewMode = useReadOnly()
   const suggestions = useTagSuggestions(entity, value, onChange, !viewMode)
   if (viewMode && !value.length) return null
@@ -273,7 +279,7 @@ export function TagFilter({
   value: string | undefined
   onChange: (id: string | undefined) => void
   tone?: 'accent' | 'neutral'
-}) {
+}): ReactElement | null {
   const { data: all = [] } = useApi('tags', 'list')
   const [open, setOpen] = useState(false)
   const current = all.find((t) => t.id === value)

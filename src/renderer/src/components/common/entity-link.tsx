@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
@@ -40,7 +40,7 @@ export function EntityRow({
   className?: string
   onOpen?: () => void
   menu?: EntityMenuContext | false
-}) {
+}): ReactElement {
   const open = useOpenEntity()
   const Icon = ENTITY_ICON[item.type]
   const meta = [ENTITY_META[item.type].label, item.subtitle].filter(Boolean).join(' · ')

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type ReactElement } from 'react'
 import { useResetOnOpen } from '@/hooks/use-open-session'
 import { describeZodError } from '@shared/zod-locale'
 import { toast } from 'sonner'
@@ -80,7 +80,7 @@ export function ImportDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   onImported?: (firstId: string | undefined) => void
-}) {
+}): ReactElement {
   const def = IMPORT_DEFS[kind]
   const [raw, setRaw] = useState('')
   const [tab, setTab] = useState<'text' | 'file'>('text')
@@ -288,7 +288,7 @@ export function ImportButton({
 }: {
   kind: ImportKind
   onImported?: (firstId: string | undefined) => void
-}) {
+}): ReactElement {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -312,7 +312,7 @@ export function CopyJsonButton({
   getData: () => unknown | Promise<unknown>
   what: string
   disabled?: boolean
-}) {
+}): ReactElement | null {
   // A full list is fetched first: while it loads a second click must not start a second request and toast.
   const [busy, setBusy] = useState(false)
   // Nothing to copy: no button rather than a disabled icon whose tooltip can't open.

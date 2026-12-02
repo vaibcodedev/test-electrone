@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps } from 'react'
+import { useEffect, useState, type ComponentProps, type ReactElement } from 'react'
 import { Input } from '@/components/ui/input'
 import { useReadOnly } from './detail-mode-context'
 import { acceptNumberText, isTypingEvent, parseNumberText, precisionOf } from '@/lib/limits'
@@ -35,7 +35,10 @@ export function NumberInput({
   precision?: number
   /** Empty input commits `null` instead of falling back to `min ?? 0`. */
   allowEmpty?: boolean
-} & Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'type' | 'min' | 'max' | 'step'>) {
+} & Omit<
+  ComponentProps<typeof Input>,
+  'value' | 'onChange' | 'type' | 'min' | 'max' | 'step'
+>): ReactElement {
   const readOnly = useReadOnly()
   // Decimal comma, as in NumberField and everywhere in the interface.
   const show = (v: number | null): string =>
