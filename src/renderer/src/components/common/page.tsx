@@ -623,6 +623,11 @@ export function Field({
   useLayoutEffect(() => {
     if (attempted) checkBlank()
   }, [attempted, checkBlank])
+  // A value set by the program, not typed (a form filled by ШІ, a reset): no input event comes, so the shown error is
+  // checked again after each render once it can show — otherwise a filled field kept saying «Заповніть це поле».
+  useLayoutEffect(() => {
+    if (required && (touched || attempted)) checkBlank()
+  })
   const missing = (touched || attempted) && blank ? 'Заповніть це поле' : undefined
   // `||`: a caller's `cond && 'текст'` gives false, which is no error.
   const error = viewMode ? undefined : errorProp || over || missing
