@@ -1,7 +1,7 @@
 import { useCallback, useContext, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { afterPress } from '@/lib/motion/after-press'
 import { isBlankRequired } from '@/lib/form/form-validity'
-import { FormAttemptContext } from '@/components/ui/field-control'
+import { FormAttemptContext } from '@/hooks/form/use-field-control'
 
 type Counted = { length: number; max?: number }
 

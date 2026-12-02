@@ -16,7 +16,7 @@ import { closeMenu, dismissMenu, openMenu, type MenuTrigger } from '@/lib/md-edi
 import { setLinkTargets } from '@/lib/md-editor/link-chips'
 import { filterSlashCommands } from '@/lib/md-editor/slash-commands'
 import { diffText, lengthLimit, markdownEditorSetup, type MenuKey } from '@/lib/md-editor/setup'
-import { useFieldControl, useFieldCount } from '@/components/ui/field-control'
+import { useFieldControl, useFieldCount } from '@/hooks/form/use-field-control'
 import type { MarkdownEditorHandle } from './markdown-editor-model'
 
 /** A value set from outside (the record reverted, another window): not echoed back through onChange. */
