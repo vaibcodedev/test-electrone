@@ -300,7 +300,9 @@ export function FreelanceOverviewPage(): React.ReactElement {
                             · {fmtPercent(totals.replyRate)}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">{totals.interview}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {totals.interview}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {totals.hired}{' '}
                           <span className="font-normal text-muted-foreground">

@@ -6,7 +6,14 @@ import { plural } from '@/lib/format'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle
+} from '@/components/ui/item'
 import { EmptyState } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
@@ -17,7 +24,13 @@ export interface ScanResult {
 }
 
 /** «Імпорт із папки»: folders found under a root, the checked ones become projects. */
-function ScanImportDialogForm({ scan, onClose }: { scan: ScanResult | null; onClose: () => void }): ReactElement {
+function ScanImportDialogForm({
+  scan,
+  onClose
+}: {
+  scan: ScanResult | null
+  onClose: () => void
+}): ReactElement {
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const items = scan?.items ?? []
@@ -68,7 +81,11 @@ function ScanImportDialogForm({ scan, onClose }: { scan: ScanResult | null; onCl
       className="sm:max-w-140"
     >
       {items.length === 0 ? (
-        <EmptyState title="Нових проєктів не знайдено" hint="Шукаємо папки з package.json або .git — сама папка й один рівень вкладеності." className="py-8" />
+        <EmptyState
+          title="Нових проєктів не знайдено"
+          hint="Шукаємо папки з package.json або .git — сама папка й один рівень вкладеності."
+          className="py-8"
+        />
       ) : (
         <>
           <div className="flex justify-end">
@@ -76,7 +93,11 @@ function ScanImportDialogForm({ scan, onClose }: { scan: ScanResult | null; onCl
               type="button"
               variant="ghost"
               size="xs"
-              onClick={() => setPicked(picked.size === items.length ? new Set() : new Set(items.map((i) => i.path)))}
+              onClick={() =>
+                setPicked(
+                  picked.size === items.length ? new Set() : new Set(items.map((i) => i.path))
+                )
+              }
             >
               {picked.size === items.length ? 'Зняти всі' : 'Вибрати всі'}
             </Button>
@@ -85,7 +106,11 @@ function ScanImportDialogForm({ scan, onClose }: { scan: ScanResult | null; onCl
             {items.map((it) => (
               <Item key={it.path} size="xs" variant="muted" asChild>
                 <label htmlFor={`imp-${it.path}`} className="cursor-pointer">
-                  <Checkbox id={`imp-${it.path}`} checked={picked.has(it.path)} onCheckedChange={(v) => toggle(it.path, v === true)} />
+                  <Checkbox
+                    id={`imp-${it.path}`}
+                    checked={picked.has(it.path)}
+                    onCheckedChange={(v) => toggle(it.path, v === true)}
+                  />
                   <ItemContent className="min-w-0 gap-0">
                     <ItemTitle className="text-body">{it.name}</ItemTitle>
                     <ItemDescription className="truncate text-meta">{it.path}</ItemDescription>

@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import { MAX } from './limits'
-import { favoriteFilter, idSchema, urlSchema, withTagIds, type EntityBase, type WithTags, patchOf } from './common'
+import {
+  favoriteFilter,
+  idSchema,
+  urlSchema,
+  withTagIds,
+  type EntityBase,
+  type WithTags,
+  patchOf
+} from './common'
 
 export const BOOKMARK_KINDS = ['article', 'video', 'course', 'docs', 'repo', 'other'] as const
 export type BookmarkKind = (typeof BOOKMARK_KINDS)[number]

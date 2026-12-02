@@ -181,7 +181,8 @@ export class WeeklyReviewService {
     const net: MoneyByCurrency = {}
     for (const i of this.mods.finance.income(from, to)) add(net, i.currency, i.net)
     // Other income (salary, a gift…) is money in hand too; regular ones count once marked «Отримано».
-    for (const i of this.mods.finance.otherIncome.incomesIn(from, to)) add(net, i.currency, i.amount)
+    for (const i of this.mods.finance.otherIncome.incomesIn(from, to))
+      add(net, i.currency, i.amount)
     const exp: MoneyByCurrency = {}
     // Finance's own list: a subscription the client pays is never counted as my expense.
     for (const e of this.mods.finance.expensesIn(from, to)) add(exp, e.currency, e.amount)

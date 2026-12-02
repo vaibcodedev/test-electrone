@@ -11,8 +11,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -21,7 +34,15 @@ import { Field } from '@/components/common/page'
 import { useRepeatToast } from './repeat'
 
 /** Column title with rename / "done column" toggle / delete (with choice where cards go). */
-export function ColumnHeader({ column, count, columns }: { column: BoardColumn; count: number; columns: BoardColumn[] }) {
+export function ColumnHeader({
+  column,
+  count,
+  columns
+}: {
+  column: BoardColumn
+  count: number
+  columns: BoardColumn[]
+}) {
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(column.title)
   const [deleting, setDeleting] = useState(false)
@@ -44,7 +65,8 @@ export function ColumnHeader({ column, count, columns }: { column: BoardColumn; 
 
   const commit = (): void => {
     setEditing(false)
-    if (title.trim() && title.trim() !== column.title) update.mutate({ id: column.id, patch: { title: title.trim() } })
+    if (title.trim() && title.trim() !== column.title)
+      update.mutate({ id: column.id, patch: { title: title.trim() } })
     else setTitle(column.title)
   }
 
@@ -81,7 +103,9 @@ export function ColumnHeader({ column, count, columns }: { column: BoardColumn; 
             </Badge>
           )}
           <span className="truncate">{column.title}</span>
-          <span className="text-caption font-normal text-muted-foreground tabular-nums">{count}</span>
+          <span className="text-caption font-normal text-muted-foreground tabular-nums">
+            {count}
+          </span>
         </Button>
       )}
       <DropdownMenu>
@@ -101,7 +125,9 @@ export function ColumnHeader({ column, count, columns }: { column: BoardColumn; 
           </DropdownMenuItem>
           <DropdownMenuCheckboxItem
             checked={column.isDone}
-            onCheckedChange={(isDone) => update.mutate({ id: column.id, patch: { isDone: !!isDone } })}
+            onCheckedChange={(isDone) =>
+              update.mutate({ id: column.id, patch: { isDone: !!isDone } })
+            }
           >
             Картки тут — виконані
           </DropdownMenuCheckboxItem>

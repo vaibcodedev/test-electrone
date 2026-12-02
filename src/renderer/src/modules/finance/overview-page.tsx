@@ -48,8 +48,7 @@ export function FinanceOverviewPage(): ReactElement {
   const credits = moneyEntries(report?.creditPurchases)
   const spent = addMoney(report?.expenses, report?.creditPurchases)
   // Profit exactly 0 while money moved: say «у нуль», not «no payments» next to tiles that show sums.
-  const anyMoney =
-    moneyEntries(report?.incomeTotal).length > 0 || moneyEntries(spent).length > 0
+  const anyMoney = moneyEntries(report?.incomeTotal).length > 0 || moneyEntries(spent).length > 0
 
   return (
     <Page>

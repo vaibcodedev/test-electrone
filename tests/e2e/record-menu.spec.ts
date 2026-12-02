@@ -263,7 +263,9 @@ test('fixes: «Вирішено» is an on/off item with ✓; entity rows: «З�
 
 // The menu opened at the same instant as a save: once the list has the new state, so does the open menu — its
 // name, its ✓ and what its action does (it used to keep the record as the row showed it on the right click).
-test('an open menu follows a save that lands meanwhile: name, ✓ and the action', async ({ vault }) => {
+test('an open menu follows a save that lands meanwhile: name, ✓ and the action', async ({
+  vault
+}) => {
   const { win, rpc, go } = vault
   const title = `Свіже ${uid()}`
   const fix = await rpc('fixes.create', { title, resolved: false })
@@ -501,7 +503,9 @@ test('only one submenu is open: moving to a sibling row or a plain row closes th
   await expect(submenus).toHaveCount(0)
 })
 
-test('pipeline kanbans: proposals and vacancies have «⋯» and the right click', async ({ vault }) => {
+test('pipeline kanbans: proposals and vacancies have «⋯» and the right click', async ({
+  vault
+}) => {
   const { win, rpc, go } = vault
   const job = `Відгук дошки ${uid()}`
   const platform = (await rpc('platforms.list'))[0]
@@ -554,7 +558,10 @@ test('client menu «Новий проєкт», then a payment row’s menu on th
   expect(await labels(win)).toEqual(['Змінити', '—', 'Статус', '—', 'Видалити…'])
   // «Змінити» from reading: the record goes to editing with the row's form open.
   await item(win, 'Змінити').click()
-  await expect(win.locator('[data-detail-mode]').first()).toHaveAttribute('data-detail-mode', 'edit')
+  await expect(win.locator('[data-detail-mode]').first()).toHaveAttribute(
+    'data-detail-mode',
+    'edit'
+  )
   await expect(win.getByRole('button', { name: 'Зберегти', exact: true }).first()).toBeVisible()
   await expect(win.getByPlaceholder('Напр.: Передоплата 50%')).toHaveValue(note)
 })

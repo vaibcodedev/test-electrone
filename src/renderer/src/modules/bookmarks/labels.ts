@@ -1,4 +1,12 @@
-import { BookOpen, Bookmark as BookmarkIcon, FileText, GitBranch, GraduationCap, Video, type LucideIcon } from 'lucide-react'
+import {
+  BookOpen,
+  Bookmark as BookmarkIcon,
+  FileText,
+  GitBranch,
+  GraduationCap,
+  Video,
+  type LucideIcon
+} from 'lucide-react'
 import type { BookmarkKind, BookmarkStatus } from '@shared/domain/bookmarks'
 
 export const STATUS_LABEL: Record<BookmarkStatus, string> = {

@@ -19,7 +19,9 @@ type AnySchema = {
  * Forms pass them to `maxLength` and to `Field count`, so the UI stops exactly where the server
  * validation would reject — one source of truth (docs/design-system.md → Ограничения ввода).
  */
-export function limitsOf<S extends z.ZodObject>(schema: S): Partial<Record<keyof z.infer<S>, number>> {
+export function limitsOf<S extends z.ZodObject>(
+  schema: S
+): Partial<Record<keyof z.infer<S>, number>> {
   const out: Record<string, number> = {}
   for (const [key, field] of Object.entries(schema.shape)) {
     let t = field as AnySchema
@@ -70,13 +72,17 @@ export type NumberRange = { min?: number; max?: number; integer?: true; step?: n
  * Number rules of a zod object schema (zod 4 `.minValue` / `.maxValue` / `.isInt`, `.multipleOf()` checks), spread
  * into NumberField / NumberInput: a 0–15% commission field can't take 4242, a rating of step 0,1 can't take 4,99.
  */
-export function rangesOf<S extends z.ZodObject>(schema: S): Partial<Record<keyof z.infer<S>, NumberRange>> {
+export function rangesOf<S extends z.ZodObject>(
+  schema: S
+): Partial<Record<keyof z.infer<S>, NumberRange>> {
   const out: Record<string, NumberRange> = {}
   for (const [key, field] of Object.entries(schema.shape)) {
     let t = field as AnySchema
     while (t.def?.innerType) t = t.def.innerType
-    const min = typeof t.minValue === 'number' && Number.isFinite(t.minValue) ? t.minValue : undefined
-    const max = typeof t.maxValue === 'number' && Number.isFinite(t.maxValue) ? t.maxValue : undefined
+    const min =
+      typeof t.minValue === 'number' && Number.isFinite(t.minValue) ? t.minValue : undefined
+    const max =
+      typeof t.maxValue === 'number' && Number.isFinite(t.maxValue) ? t.maxValue : undefined
     if (min === undefined && max === undefined) continue
     const range: NumberRange = { min, max }
     if (t.isInt) range.integer = true
@@ -229,7 +235,11 @@ export function isLikelyUrl(value: string): boolean {
   const host = /^(?:(?:https?|ftp):\/\/)?([^/?#:\s]+)(?::\d+)?(?:[/?#].*)?$/i.exec(v)?.[1]
   if (!host) return false
   // Letters of any script: приклад.укр is a link too.
-  return /^([\p{L}\p{N}_-]+\.)+\p{L}{2,}$/u.test(host) || host === 'localhost' || /^\d{1,3}(\.\d{1,3}){3}$/.test(host)
+  return (
+    /^([\p{L}\p{N}_-]+\.)+\p{L}{2,}$/u.test(host) ||
+    host === 'localhost' ||
+    /^\d{1,3}(\.\d{1,3}){3}$/.test(host)
+  )
 }
 
 export const URL_ERROR = 'Не схоже на посилання — наприклад, https://example.com'

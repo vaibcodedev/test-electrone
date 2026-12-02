@@ -1,7 +1,12 @@
 import { eq, isNull, sql } from 'drizzle-orm'
 import type { ClientsApi } from '@shared/api'
 import { pageSchema } from '@shared/domain/common'
-import { clientInputSchema, clientListQuerySchema, clientPatchSchema, type ClientSummary } from '@shared/domain/crm'
+import {
+  clientInputSchema,
+  clientListQuerySchema,
+  clientPatchSchema,
+  type ClientSummary
+} from '@shared/domain/crm'
 import { clients, projects } from '../../db/schema'
 import { idArg, splitTags, updateArgs } from '../context'
 import type { Credentials } from './credentials'
@@ -29,8 +34,17 @@ export class Clients {
         return this.summaries.clients(
           repo.listFavoritesFirst(
             [
-              repo.matches(q.search, [clients.name, clients.company, clients.email, clients.country]),
-              q.platformId === 'direct' ? isNull(clients.platformId) : q.platformId ? eq(clients.platformId, q.platformId) : undefined
+              repo.matches(q.search, [
+                clients.name,
+                clients.company,
+                clients.email,
+                clients.country
+              ]),
+              q.platformId === 'direct'
+                ? isNull(clients.platformId)
+                : q.platformId
+                  ? eq(clients.platformId, q.platformId)
+                  : undefined
             ],
             // Working clients first, «Не працювати» last; the status codes themselves sort in English.
             [

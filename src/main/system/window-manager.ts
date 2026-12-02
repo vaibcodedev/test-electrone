@@ -81,7 +81,9 @@ export class WindowManager {
       return { action: 'deny' }
     })
     win.webContents.on('will-navigate', (event, url) => {
-      const allowed = url.startsWith('app://renderer/') || (is.dev && url.startsWith(process.env['ELECTRON_RENDERER_URL'] ?? '\0'))
+      const allowed =
+        url.startsWith('app://renderer/') ||
+        (is.dev && url.startsWith(process.env['ELECTRON_RENDERER_URL'] ?? '\0'))
       if (!allowed) {
         event.preventDefault()
         if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
@@ -109,7 +111,8 @@ export class WindowManager {
   applyOverlay(theme?: 'light' | 'dark'): void {
     if (theme) this.shownTheme = theme
     if (!this.main || this.main.isDestroyed() || process.platform === 'darwin') return
-    const dark = (this.shownTheme ?? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')) === 'dark'
+    const dark =
+      (this.shownTheme ?? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')) === 'dark'
     const palette = dark ? this.overlay.dark : this.overlay.light
     try {
       this.main.setTitleBarOverlay({ ...palette, height: 44 })
@@ -232,10 +235,16 @@ export class WindowManager {
 
   /** Shows the quick-add popup on the display under the cursor. Works while the main window is hidden. */
   showQuickAdd(target?: string): void {
-    const win = this.quickAdd && !this.quickAdd.isDestroyed() ? this.quickAdd : (this.quickAdd = this.createQuickAdd())
+    const win =
+      this.quickAdd && !this.quickAdd.isDestroyed()
+        ? this.quickAdd
+        : (this.quickAdd = this.createQuickAdd())
     const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
     const [w] = win.getSize()
-    win.setPosition(Math.round(workArea.x + (workArea.width - w) / 2), Math.round(workArea.y + workArea.height * 0.22))
+    win.setPosition(
+      Math.round(workArea.x + (workArea.width - w) / 2),
+      Math.round(workArea.y + workArea.height * 0.22)
+    )
     const reveal = (): void => {
       win.show()
       win.focus()

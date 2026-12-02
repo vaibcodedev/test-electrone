@@ -34,7 +34,9 @@ describe('0011: «Для чого» for the templates from before the field', ()
       const oldMigrations = join(dir, 'migrations')
       cpSync(MIGRATIONS, oldMigrations, { recursive: true })
       const journalFile = join(oldMigrations, 'meta', '_journal.json')
-      const journal = JSON.parse(readFileSync(journalFile, 'utf8')) as { entries: { tag: string }[] }
+      const journal = JSON.parse(readFileSync(journalFile, 'utf8')) as {
+        entries: { tag: string }[]
+      }
       journal.entries = journal.entries.filter((e) => e.tag < '0011')
       writeFileSync(journalFile, JSON.stringify(journal))
 
@@ -53,7 +55,10 @@ describe('0011: «Для чого» for the templates from before the field', ()
       const db = new DbContext(file, MIGRATIONS)
       db.open()
       const rows = () =>
-        db.sqlite.prepare('SELECT * FROM message_templates ORDER BY id').all() as Record<string, unknown>[]
+        db.sqlite.prepare('SELECT * FROM message_templates ORDER BY id').all() as Record<
+          string,
+          unknown
+        >[]
       try {
         const after = rows()
         expect(after).toHaveLength(TEMPLATE_SITUATIONS.length + 1)
@@ -70,9 +75,13 @@ describe('0011: «Для чого» for the templates from before the field', ()
             created_at: t
           })
         }
-        expect(after.find((x) => x.id === 't-trash')).toMatchObject({ purpose: 'jobs', deleted_at: t + 5 })
+        expect(after.find((x) => x.id === 't-trash')).toMatchObject({
+          purpose: 'jobs',
+          deleted_at: t + 5
+        })
         // 0012: the text stays the first version, unnamed, with no further ones.
-        for (const r of after) expect(r).toMatchObject({ body: 'Hi {client}', body_name: '', versions: '[]' })
+        for (const r of after)
+          expect(r).toMatchObject({ body: 'Hi {client}', body_name: '', versions: '[]' })
         // The exact mapping the person approved.
         expect(Object.fromEntries(after.map((r) => [r.situation, r.purpose]))).toMatchObject({
           cover_letter: 'jobs',
@@ -90,8 +99,12 @@ describe('0011: «Для чого» for the templates from before the field', ()
         })
 
         // The person changes it; a restart does not run the fill again.
-        db.sqlite.prepare("UPDATE message_templates SET purpose = 'any' WHERE id = 't-cover_letter'").run()
-        db.sqlite.prepare("UPDATE message_templates SET purpose = 'jobs' WHERE id = 't-proposal'").run()
+        db.sqlite
+          .prepare("UPDATE message_templates SET purpose = 'any' WHERE id = 't-cover_letter'")
+          .run()
+        db.sqlite
+          .prepare("UPDATE message_templates SET purpose = 'jobs' WHERE id = 't-proposal'")
+          .run()
       } finally {
         db.close()
       }
@@ -100,7 +113,9 @@ describe('0011: «Для чого» for the templates from before the field', ()
       try {
         expect(again.migratedOnOpen).toBe(0)
         const r = again.sqlite
-          .prepare("SELECT id, purpose FROM message_templates WHERE id IN ('t-cover_letter', 't-proposal') ORDER BY id")
+          .prepare(
+            "SELECT id, purpose FROM message_templates WHERE id IN ('t-cover_letter', 't-proposal') ORDER BY id"
+          )
           .all()
         expect(r).toEqual([
           { id: 't-cover_letter', purpose: 'any' },
@@ -134,7 +149,11 @@ describe('templates: «Для чого»', () => {
     const letter = await v.api.templates.create({ title: 'Лист', situation: 'cover_letter' })
     const bid = await v.api.templates.create({ title: 'Відгук' })
     const hello = await v.api.templates.create({ title: 'Привіт', situation: 'first_message' })
-    const mine = await v.api.templates.create({ title: 'Свій', situation: 'proposal', purpose: 'jobs' })
+    const mine = await v.api.templates.create({
+      title: 'Свій',
+      situation: 'proposal',
+      purpose: 'jobs'
+    })
     expect([letter.purpose, bid.purpose, hello.purpose, mine.purpose]).toEqual([
       'jobs',
       'freelance',
@@ -144,7 +163,11 @@ describe('templates: «Для чого»', () => {
   })
 
   it('a patch never resets it — not by another field, not by a new situation', async () => {
-    const t = await v.api.templates.create({ title: 'Лист', situation: 'cover_letter', purpose: 'any' })
+    const t = await v.api.templates.create({
+      title: 'Лист',
+      situation: 'cover_letter',
+      purpose: 'any'
+    })
     expect(templatePatchSchema.parse({ title: 'X' })).not.toHaveProperty('purpose')
     await v.api.templates.update({ id: t.id, patch: { title: 'Інший' } })
     expect((await v.api.templates.get(t.id))?.purpose).toBe('any')
@@ -205,14 +228,20 @@ describe('templates: «Для чого»', () => {
     expect(await ids()).toEqual(['a', 'b', 'c', 'd', 'e'])
     expect(await ids('freelance')).toEqual(['a', 'c', 'e'])
     expect(await ids('jobs')).toEqual(['b', 'c', 'd'])
-    expect((await v.api.templates.list({ purpose: 'jobs', situation: 'follow_up' })).map((t) => t.id)).toEqual(['c'])
+    expect(
+      (await v.api.templates.list({ purpose: 'jobs', situation: 'follow_up' })).map((t) => t.id)
+    ).toEqual(['c'])
     // Every row carries its value (the page counts and labels from it).
     expect((await v.api.templates.list({})).every((t) => !!t.purpose)).toBe(true)
   })
 
   it('«Зробити шаблоном» from a proposal is a freelance template', async () => {
     const platform = await v.api.platforms.create({ name: 'Upwork' })
-    const p = await v.api.proposals.create({ platformId: platform.id, jobTitle: 'Лендинг', coverLetter: 'Hi' })
+    const p = await v.api.proposals.create({
+      platformId: platform.id,
+      jobTitle: 'Лендинг',
+      coverLetter: 'Hi'
+    })
     expect((await v.api.proposals.toTemplate(p.id)).purpose).toBe('freelance')
   })
 })
@@ -221,14 +250,22 @@ describe('templates: own situations', () => {
   it('own text is stored as typed, with «Будь-де» unless a purpose is given', async () => {
     const hr = await v.api.templates.create({ title: 'HR', situation: '  Привітання HR ' })
     expect(hr).toMatchObject({ situation: 'Привітання HR', purpose: 'any' })
-    const jobs = await v.api.templates.create({ title: 'Відмова', situation: 'Відповідь на відмову', purpose: 'jobs' })
+    const jobs = await v.api.templates.create({
+      title: 'Відмова',
+      situation: 'Відповідь на відмову',
+      purpose: 'jobs'
+    })
     expect(jobs.purpose).toBe('jobs')
     expect(await v.api.templates.situations()).toEqual(['Відповідь на відмову', 'Привітання HR'])
   })
 
   it('a built-in label in any case is its key; a case-only variant of an own one takes its spelling', async () => {
-    expect((await v.api.templates.create({ title: 'a', situation: 'ВІДГУК' })).situation).toBe('proposal')
-    expect((await v.api.templates.create({ title: 'b', situation: 'Cover_Letter' })).situation).toBe('cover_letter')
+    expect((await v.api.templates.create({ title: 'a', situation: 'ВІДГУК' })).situation).toBe(
+      'proposal'
+    )
+    expect(
+      (await v.api.templates.create({ title: 'b', situation: 'Cover_Letter' })).situation
+    ).toBe('cover_letter')
     await v.api.templates.create({ title: 'c', situation: 'Привітання HR' })
     const d = await v.api.templates.create({ title: 'd', situation: 'привітання hr' })
     expect(d.situation).toBe('Привітання HR')
@@ -242,11 +279,17 @@ describe('templates: own situations', () => {
 
   it('empty and too long are rejected; the filter and the list order take own situations', async () => {
     await expect(v.api.templates.create({ title: 'x', situation: '   ' })).rejects.toThrow()
-    await expect(v.api.templates.create({ title: 'x', situation: 'я'.repeat(101) })).rejects.toThrow()
+    await expect(
+      v.api.templates.create({ title: 'x', situation: 'я'.repeat(101) })
+    ).rejects.toThrow()
     await v.api.templates.create({ title: 'own', situation: 'Затримався з відповіддю на 3 дні' })
     await v.api.templates.create({ title: 'bid', situation: 'proposal' })
     await v.api.templates.create({ title: 'other', situation: 'other' })
-    expect((await v.api.templates.list({ situation: 'Затримався з відповіддю на 3 дні' })).map((t) => t.title)).toEqual(['own'])
+    expect(
+      (await v.api.templates.list({ situation: 'Затримався з відповіддю на 3 дні' })).map(
+        (t) => t.title
+      )
+    ).toEqual(['own'])
     // Built-in groups in the chip order, own ones after them.
     expect((await v.api.templates.list({})).map((t) => t.title)).toEqual(['bid', 'other', 'own'])
   })
@@ -296,7 +339,12 @@ describe('situation helpers and the chat action', () => {
       purpose: 'jobs'
     })
     expect(own).toMatchObject({ situation: 'Привітання HR', purpose: 'jobs' })
-    const bad = aiActionSchema.parse({ type: 'create_template', title: 'X', situation: '', purpose: 'mars' })
+    const bad = aiActionSchema.parse({
+      type: 'create_template',
+      title: 'X',
+      situation: '',
+      purpose: 'mars'
+    })
     expect(bad).toMatchObject({ situation: 'other' })
     expect((bad as { purpose?: string }).purpose).toBeUndefined()
   })
@@ -315,31 +363,39 @@ describe('templates: text versions', () => {
     })
     expect(t).toMatchObject({ body: 'Привет, {name}!', bodyName: 'Русский', versions: [ua, en] })
     expect(templatePatchSchema.parse({ title: 'X' })).toEqual({ title: 'X' })
-    await v.api.templates.update({ id: t.id, patch: { title: 'Інша', body: 'Привет!', purpose: 'jobs' } })
+    await v.api.templates.update({
+      id: t.id,
+      patch: { title: 'Інша', body: 'Привет!', purpose: 'jobs' }
+    })
     expect((await v.api.templates.get(t.id))?.versions).toEqual([ua, en])
     await v.api.templates.update({ id: t.id, patch: { versions: [en] } })
     expect(await v.api.templates.get(t.id)).toMatchObject({ bodyName: 'Русский', versions: [en] })
   })
 
   it('names are unique in a template, in any case; an unnamed first one is «Основна»', async () => {
-    await expect(v.api.templates.create({ title: 'x', bodyName: 'english', versions: [en] })).rejects.toThrow(
-      /English|english/
-    )
+    await expect(
+      v.api.templates.create({ title: 'x', bodyName: 'english', versions: [en] })
+    ).rejects.toThrow(/English|english/)
     await expect(
       v.api.templates.create({ title: 'x', versions: [{ name: 'ОСНОВНА', body: '' }] })
     ).rejects.toThrow(/ОСНОВНА|Основна/)
     const t = await v.api.templates.create({ title: 'x', versions: [ua] })
-    await expect(v.api.templates.update({ id: t.id, patch: { bodyName: 'українська' } })).rejects.toThrow(
-      /українська|Українська/
-    )
+    await expect(
+      v.api.templates.update({ id: t.id, patch: { bodyName: 'українська' } })
+    ).rejects.toThrow(/українська|Українська/)
     expect((await v.api.templates.get(t.id))?.bodyName).toBe('')
     // The same name in another template is fine.
     await v.api.templates.create({ title: 'y', versions: [ua] })
   })
 
   it('limits: an empty name, too many versions', async () => {
-    await expect(v.api.templates.create({ title: 'x', versions: [{ name: ' ', body: '' }] })).rejects.toThrow()
-    const many = Array.from({ length: TEMPLATE_VERSIONS_MAX }, (_, i) => ({ name: `V${i}`, body: '' }))
+    await expect(
+      v.api.templates.create({ title: 'x', versions: [{ name: ' ', body: '' }] })
+    ).rejects.toThrow()
+    const many = Array.from({ length: TEMPLATE_VERSIONS_MAX }, (_, i) => ({
+      name: `V${i}`,
+      body: ''
+    }))
     await expect(v.api.templates.create({ title: 'x', versions: many })).rejects.toThrow()
     await v.api.templates.create({ title: 'x', versions: many.slice(1) })
   })
@@ -351,7 +407,9 @@ describe('templates: text versions', () => {
       versions: [{ name: 'Українська', body: 'Унікальнеслово тут' }]
     })
     expect(v.search.query({ text: 'Унікальнеслово' }).map((h) => h.id)).toEqual([t.id])
-    expect((await v.api.templates.list({ search: 'унікальнеслово' })).map((x) => x.id)).toEqual([t.id])
+    expect((await v.api.templates.list({ search: 'унікальнеслово' })).map((x) => x.id)).toEqual([
+      t.id
+    ])
     const ref = { type: 'template' as const, id: t.id }
     const snap = v.revisions.snapshot(ref)
     await v.api.templates.update({ id: t.id, patch: { versions: [], bodyName: 'English' } })
@@ -369,11 +427,18 @@ describe('templates: text versions', () => {
     const row = v.registry.findRow({ type: 'template', id: t.id })!
     expect(isDraft(v.registry.get('template'), row)).toBe(true)
     await v.api.templates.update({ id: t.id, patch: { versions: [en] } })
-    expect(isDraft(v.registry.get('template'), v.registry.findRow({ type: 'template', id: t.id })!)).toBe(false)
+    expect(
+      isDraft(v.registry.get('template'), v.registry.findRow({ type: 'template', id: t.id })!)
+    ).toBe(false)
   })
 
   it('export: the versions as readable sections; JSON import with and without them, old «niche» ignored', async () => {
-    const t = await v.api.templates.create({ title: 'E', body: 'Hi', bodyName: 'English', versions: [ua] })
+    const t = await v.api.templates.create({
+      title: 'E',
+      body: 'Hi',
+      bodyName: 'English',
+      versions: [ua]
+    })
     const row = v.registry.findRow({ type: 'template', id: t.id })!
     expect(v.registry.get('template').exportBody?.(row)).toEqual([
       '## Версія: English',
@@ -397,7 +462,10 @@ describe('templates: text versions', () => {
     const old = all.find((x) => x.title === 'Старий')!
     expect(old).toMatchObject({ bodyName: '', versions: [] })
     expect(v.registry.findRow({ type: 'template', id: old.id })?.niche).toBe('')
-    expect(all.find((x) => x.title === 'Новий')).toMatchObject({ bodyName: 'English', versions: [ua] })
+    expect(all.find((x) => x.title === 'Новий')).toMatchObject({
+      bodyName: 'English',
+      versions: [ua]
+    })
   })
 })
 
@@ -406,7 +474,10 @@ describe('templates: «Тип завдання» is gone from the UI, its old va
     const t = await v.api.templates.create({ title: 'Старий шаблон', body: 'x' })
     v.db.sqlite.prepare("UPDATE message_templates SET niche = 'Вебфлоу' WHERE id = ?").run(t.id)
     v.search.indexRow('template', v.registry.findRow({ type: 'template', id: t.id })!)
-    await v.api.templates.update({ id: t.id, patch: { title: 'Новий заголовок', niche: 'інше' } as never })
+    await v.api.templates.update({
+      id: t.id,
+      patch: { title: 'Новий заголовок', niche: 'інше' } as never
+    })
     expect(v.registry.findRow({ type: 'template', id: t.id })?.niche).toBe('Вебфлоу')
     expect(v.search.query({ text: 'Вебфлоу' }).map((h) => h.id)).toEqual([t.id])
   })

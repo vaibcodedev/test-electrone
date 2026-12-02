@@ -1,7 +1,12 @@
 import { z } from 'zod'
 import { MAX } from './limits'
 import { CHECKLIST_IMPORT_EXAMPLE, checklistImportSchema } from './checklists'
-import { NON_TECH_CATEGORIES, QUESTION_CATEGORIES, QUESTION_GROUPS, questionInputSchema } from './jobs'
+import {
+  NON_TECH_CATEGORIES,
+  QUESTION_CATEGORIES,
+  QUESTION_GROUPS,
+  questionInputSchema
+} from './jobs'
 import { wordInputSchema } from './english'
 import { snippetInputSchema } from './snippets'
 import { redFlagInputSchema, templateInputSchema } from './freelance'
@@ -15,15 +20,29 @@ import { libraryInputSchema } from './libraries'
  * server), an example, rules for the AI prompt and a preview. Adding a kind = one entry here + one handler
  * registered in main (ImportService) — no switch statements anywhere (docs/design-system.md → Импорт из JSON).
  */
-export const IMPORT_KINDS = ['checklist', 'question', 'word', 'snippet', 'template', 'redflag', 'idea', 'bookmark', 'library'] as const
+export const IMPORT_KINDS = [
+  'checklist',
+  'question',
+  'word',
+  'snippet',
+  'template',
+  'redflag',
+  'idea',
+  'bookmark',
+  'library'
+] as const
 export type ImportKind = (typeof IMPORT_KINDS)[number]
 
 export const IMPORT_MAX_ITEMS = 500
 
 /** `[…]` or `{ "items": […] }` → the array, 1…500 items. */
-function arrayPayload<T extends z.ZodType>(item: T): z.ZodType<z.output<T>[], z.input<T>[] | { items: z.input<T>[] }> {
+function arrayPayload<T extends z.ZodType>(
+  item: T
+): z.ZodType<z.output<T>[], z.input<T>[] | { items: z.input<T>[] }> {
   const list = z.array(item).min(1).max(IMPORT_MAX_ITEMS)
-  return z.union([list, z.object({ items: list })]).transform((v) => (Array.isArray(v) ? v : v.items))
+  return z
+    .union([list, z.object({ items: list })])
+    .transform((v) => (Array.isArray(v) ? v : v.items))
 }
 
 const questionItem = questionInputSchema
@@ -58,7 +77,10 @@ export interface ImportKindDef {
   preview: (data: unknown) => string[]
 }
 
-const titles = <T>(pick: (item: T) => string) => (data: unknown): string[] => (data as T[]).map(pick)
+const titles =
+  <T>(pick: (item: T) => string) =>
+  (data: unknown): string[] =>
+    (data as T[]).map(pick)
 
 export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
   checklist: {
@@ -67,7 +89,10 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     hint: 'Один шаблон із розділами й пунктами.',
     schema: checklistImportSchema,
     example: CHECKLIST_IMPORT_EXAMPLE,
-    rules: ['3–8 розділів (sections), у кожному 3–12 коротких пунктів-дій', 'пункт — рядок або об’єкт { "text", "hint" }'],
+    rules: [
+      '3–8 розділів (sections), у кожному 3–12 коротких пунктів-дій',
+      'пункт — рядок або об’єкт { "text", "hint" }'
+    ],
     preview: (data) => {
       const d = data as z.output<typeof checklistImportSchema>
       return d.sections.map((s) => `${s.title || 'Без розділу'} · ${s.items.length}`)
@@ -79,8 +104,21 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     hint: 'Питання з вашими відповідями; категорія — technical або група nontechnical.',
     schema: arrayPayload(questionItem),
     example: [
-      { question: 'Чим useMemo відрізняється від useCallback?', answer: 'useMemo кешує значення, useCallback — функцію…', group: 'technical', topic: 'React', difficulty: 2, lang: 'uk' },
-      { question: 'Розкажіть про складний проєкт', answer: 'Ситуація → дія → результат…', group: 'nontechnical', category: 'behavioral', lang: 'uk' }
+      {
+        question: 'Чим useMemo відрізняється від useCallback?',
+        answer: 'useMemo кешує значення, useCallback — функцію…',
+        group: 'technical',
+        topic: 'React',
+        difficulty: 2,
+        lang: 'uk'
+      },
+      {
+        question: 'Розкажіть про складний проєкт',
+        answer: 'Ситуація → дія → результат…',
+        group: 'nontechnical',
+        category: 'behavioral',
+        lang: 'uk'
+      }
     ],
     rules: [
       'group: "technical" або "nontechnical"; для нетехнічних можна category: behavioral | company | salary | other',
@@ -93,30 +131,84 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     forms: ['слово', 'слова', 'слів'],
     hint: 'Слова й фрази з робочої переписки — одразу потраплять у повторення.',
     schema: arrayPayload(
-      wordInputSchema.pick({ term: true, translation: true, kind: true, transcription: true, example: true, exampleTranslation: true, context: true, notes: true })
+      wordInputSchema.pick({
+        term: true,
+        translation: true,
+        kind: true,
+        transcription: true,
+        example: true,
+        exampleTranslation: true,
+        context: true,
+        notes: true
+      })
     ),
     example: [
-      { term: 'rollout', translation: 'викатка', kind: 'word', example: "We'll do a staged rollout", exampleTranslation: 'Зробимо поетапну викатку', context: 'Slack' },
+      {
+        term: 'rollout',
+        translation: 'викатка',
+        kind: 'word',
+        example: "We'll do a staged rollout",
+        exampleTranslation: 'Зробимо поетапну викатку',
+        context: 'Slack'
+      },
       { term: 'on the same page', translation: 'однаково розуміти', kind: 'idiom' }
     ],
-    rules: ['kind: word | phrase | idiom | term', 'example — речення англійською, exampleTranslation — його переклад'],
-    preview: titles<{ term: string; translation: string }>((w) => (w.translation ? `${w.term} — ${w.translation}` : w.term))
+    rules: [
+      'kind: word | phrase | idiom | term',
+      'example — речення англійською, exampleTranslation — його переклад'
+    ],
+    preview: titles<{ term: string; translation: string }>((w) =>
+      w.translation ? `${w.term} — ${w.translation}` : w.term
+    )
   },
   snippet: {
     label: 'сніпети',
     forms: ['сніпет', 'сніпети', 'сніпетів'],
     hint: 'Шматки коду з назвою, мовою й описом.',
-    schema: arrayPayload(snippetInputSchema.pick({ title: true, description: true, code: true, language: true })),
-    example: [{ title: 'Debounce хук', language: 'typescript', description: 'Затримка для пошуку', code: 'export function useDebounced<T>(value: T, ms = 300) { /* … */ }' }],
-    rules: ['language: typescript | javascript | tsx | graphql | liquid | css | html | json | bash | sql | markdown | text'],
+    schema: arrayPayload(
+      snippetInputSchema.pick({ title: true, description: true, code: true, language: true })
+    ),
+    example: [
+      {
+        title: 'Debounce хук',
+        language: 'typescript',
+        description: 'Затримка для пошуку',
+        code: 'export function useDebounced<T>(value: T, ms = 300) { /* … */ }'
+      }
+    ],
+    rules: [
+      'language: typescript | javascript | tsx | graphql | liquid | css | html | json | bash | sql | markdown | text'
+    ],
     preview: titles<{ title: string }>((s) => s.title)
   },
   template: {
     label: 'шаблони повідомлень',
     forms: ['шаблон', 'шаблони', 'шаблонів'],
     hint: 'Шаблони відгуків і відповідей клієнтам; {змінні} заповнюються під час копіювання.',
-    schema: arrayPayload(templateInputSchema.pick({ situation: true, purpose: true, title: true, trigger: true, body: true, bodyName: true, versions: true, note: true })),
-    example: [{ situation: 'follow_up', purpose: 'freelance', title: 'Нагадування через 3 дні', trigger: 'Клієнт мовчить після відгуку', body: 'Hi {name}, just following up on my proposal…', bodyName: 'English', versions: [{ name: 'Українська', body: 'Вітаю, {name}! Нагадую про мій відгук…' }], note: 'Не частіше раз на тиждень' }],
+    schema: arrayPayload(
+      templateInputSchema.pick({
+        situation: true,
+        purpose: true,
+        title: true,
+        trigger: true,
+        body: true,
+        bodyName: true,
+        versions: true,
+        note: true
+      })
+    ),
+    example: [
+      {
+        situation: 'follow_up',
+        purpose: 'freelance',
+        title: 'Нагадування через 3 дні',
+        trigger: 'Клієнт мовчить після відгуку',
+        body: 'Hi {name}, just following up on my proposal…',
+        bodyName: 'English',
+        versions: [{ name: 'Українська', body: 'Вітаю, {name}! Нагадую про мій відгук…' }],
+        note: 'Не частіше раз на тиждень'
+      }
+    ],
     rules: [
       'situation: proposal | first_message | estimate | tz_questions | revisions | follow_up | small_talk | closing | cover_letter | recruiter | thank_you | other — або своя коротка ситуація українською («Привітання HR»)',
       'purpose (для чого): freelance | jobs | any; без нього — за ситуацією (свої ситуації — any)',
@@ -129,8 +221,17 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     label: 'червоні прапорці',
     forms: ['прапорець', 'прапорці', 'прапорців'],
     hint: 'Ознаки поганих вакансій і що з ними робити.',
-    schema: arrayPayload(redFlagInputSchema.pick({ title: true, signs: true, action: true, severity: true })),
-    example: [{ title: 'Тестове без оплати на тиждень', signs: '«Зробіть невеликий проєкт, щоб ми оцінили»', action: 'Запропонувати платне тестове або пропустити', severity: 3 }],
+    schema: arrayPayload(
+      redFlagInputSchema.pick({ title: true, signs: true, action: true, severity: true })
+    ),
+    example: [
+      {
+        title: 'Тестове без оплати на тиждень',
+        signs: '«Зробіть невеликий проєкт, щоб ми оцінили»',
+        action: 'Запропонувати платне тестове або пропустити',
+        severity: 3
+      }
+    ],
     rules: ['severity: 1 — обережно, 2 — серйозно, 3 — критично'],
     preview: titles<{ title: string }>((r) => r.title)
   },
@@ -139,17 +240,39 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     forms: ['ідея', 'ідеї', 'ідей'],
     hint: 'Список ідей з описом.',
     schema: arrayPayload(ideaItem),
-    example: [{ title: 'Плагін для Shopify: швидкі прев’ю колекцій', body: 'Кеш у KV, маршрут Hydrogen', status: 'inbox', impact: 2 }],
-    rules: ['status: inbox | thinking | planned | in_progress | done | dropped', 'impact: 0–3, body (або description) — markdown'],
+    example: [
+      {
+        title: 'Плагін для Shopify: швидкі прев’ю колекцій',
+        body: 'Кеш у KV, маршрут Hydrogen',
+        status: 'inbox',
+        impact: 2
+      }
+    ],
+    rules: [
+      'status: inbox | thinking | planned | in_progress | done | dropped',
+      'impact: 0–3, body (або description) — markdown'
+    ],
     preview: titles<{ title: string }>((i) => i.title)
   },
   bookmark: {
     label: 'закладки',
     forms: ['закладка', 'закладки', 'закладок'],
     hint: 'Статті, відео, курси й документація для читання.',
-    schema: arrayPayload(bookmarkInputSchema.pick({ url: true, title: true, kind: true, status: true, notes: true })),
-    example: [{ title: 'Electron Security Checklist', url: 'https://www.electronjs.org/docs/latest/tutorial/security', kind: 'docs', notes: 'Перевірити CSP' }],
-    rules: ['kind: article | video | course | docs | repo | other', 'url — повне посилання з https://'],
+    schema: arrayPayload(
+      bookmarkInputSchema.pick({ url: true, title: true, kind: true, status: true, notes: true })
+    ),
+    example: [
+      {
+        title: 'Electron Security Checklist',
+        url: 'https://www.electronjs.org/docs/latest/tutorial/security',
+        kind: 'docs',
+        notes: 'Перевірити CSP'
+      }
+    ],
+    rules: [
+      'kind: article | video | course | docs | repo | other',
+      'url — повне посилання з https://'
+    ],
     preview: titles<{ title: string }>((b) => b.title)
   },
   library: {
@@ -157,9 +280,27 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     forms: ['бібліотека', 'бібліотеки', 'бібліотек'],
     hint: 'Бібліотеки з призначенням, командою встановлення й посиланнями.',
     schema: arrayPayload(
-      libraryInputSchema.pick({ name: true, purpose: true, notes: true, npmUrl: true, githubUrl: true, docsUrl: true, installCmd: true, status: true })
+      libraryInputSchema.pick({
+        name: true,
+        purpose: true,
+        notes: true,
+        npmUrl: true,
+        githubUrl: true,
+        docsUrl: true,
+        installCmd: true,
+        status: true
+      })
     ),
-    example: [{ name: 'motion', purpose: 'Анімації для React', installCmd: 'npm i motion', npmUrl: 'https://www.npmjs.com/package/motion', githubUrl: 'https://github.com/motiondivision/motion', status: 'want' }],
+    example: [
+      {
+        name: 'motion',
+        purpose: 'Анімації для React',
+        installCmd: 'npm i motion',
+        npmUrl: 'https://www.npmjs.com/package/motion',
+        githubUrl: 'https://github.com/motiondivision/motion',
+        status: 'want'
+      }
+    ],
     rules: ['status: used | favorite | want | testing | dropped', 'посилання — повні, з https://'],
     preview: titles<{ name: string }>((l) => l.name)
   }

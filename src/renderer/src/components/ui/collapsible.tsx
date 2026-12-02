@@ -1,21 +1,14 @@
-import { Collapsible as CollapsiblePrimitive } from "radix-ui"
-import { cn } from "@/lib/utils"
+import { Collapsible as CollapsiblePrimitive } from 'radix-ui'
+import { cn } from '@/lib/utils'
 
-function Collapsible({
-  ...props
-}: React.ComponentProps<typeof CollapsiblePrimitive.Root>) {
+function Collapsible({ ...props }: React.ComponentProps<typeof CollapsiblePrimitive.Root>) {
   return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />
 }
 
 function CollapsibleTrigger({
   ...props
 }: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>) {
-  return (
-    <CollapsiblePrimitive.CollapsibleTrigger
-      data-slot="collapsible-trigger"
-      {...props}
-    />
-  )
+  return <CollapsiblePrimitive.CollapsibleTrigger data-slot="collapsible-trigger" {...props} />
 }
 
 /**
@@ -33,7 +26,7 @@ function CollapsibleContent({
     <CollapsiblePrimitive.CollapsibleContent
       data-slot="collapsible-content"
       className={cn(
-        "overflow-clip [overflow-clip-margin:6px] ease-soft data-[state=closed]:animate-collapsible-up data-[state=closed]:duration-150 data-[state=open]:animate-collapsible-down",
+        'overflow-clip [overflow-clip-margin:6px] ease-soft data-[state=closed]:animate-collapsible-up data-[state=closed]:duration-150 data-[state=open]:animate-collapsible-down',
         className
       )}
       {...props}

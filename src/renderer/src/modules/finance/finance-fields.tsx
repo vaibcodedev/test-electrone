@@ -9,7 +9,10 @@ import {
 import { Choice } from '@/components/common/choice'
 import { CATEGORY_LABEL, INCOME_KIND_LABEL } from './money'
 
-const CATEGORY_OPTIONS = EXPENSE_INPUT_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))
+const CATEGORY_OPTIONS = EXPENSE_INPUT_CATEGORIES.map((c) => ({
+  value: c,
+  label: CATEGORY_LABEL[c]
+}))
 const KIND_OPTIONS = INCOME_KINDS.map((k) => ({ value: k, label: INCOME_KIND_LABEL[k] }))
 
 /** Category of an expense or a subscription: the same Choice as the currency next to it (a value is always set). */

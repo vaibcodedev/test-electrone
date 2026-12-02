@@ -58,7 +58,13 @@ const code = (e: unknown): string => (e as NodeJS.ErrnoException | undefined)?.c
 export function folderErrorMessage(e: unknown, dir: string): string {
   if (e instanceof UserError) return e.message
   const c = code(e)
-  if (c === 'ENOENT' || c === 'ENOTDIR' || c === 'ENODEV' || c === 'EHOSTUNREACH' || c === 'ENOTCONN')
+  if (
+    c === 'ENOENT' ||
+    c === 'ENOTDIR' ||
+    c === 'ENODEV' ||
+    c === 'EHOSTUNREACH' ||
+    c === 'ENOTCONN'
+  )
     return unavailableMessage(dir)
   if (c === 'ENOSPC') return `На диску з папкою ${dir} закінчилося місце.`
   if (c === 'EACCES' || c === 'EPERM' || c === 'EROFS')

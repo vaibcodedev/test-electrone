@@ -91,7 +91,11 @@ export function SituationFilter({
           <CommandList>
             <CommandEmpty>Нічого не знайдено</CommandEmpty>
             <CommandGroup>
-              <CommandItem value="__all__" keywords={['Усі ситуації']} onSelect={() => pick(undefined)}>
+              <CommandItem
+                value="__all__"
+                keywords={['Усі ситуації']}
+                onSelect={() => pick(undefined)}
+              >
                 <span className="flex-1">Усі ситуації</span>
                 {!value && <Check />}
               </CommandItem>

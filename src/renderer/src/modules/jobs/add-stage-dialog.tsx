@@ -54,7 +54,9 @@ function AddStageDialogForm({
 }): ReactElement {
   const [kind, setKind] = useState<StageKind>(defaultKind)
   const [at, setAt] = useState<number | null>(() => startOf(defaultKind))
-  const [deadlineAt, setDeadlineAt] = useState<number | null>(() => (defaultKind === 'test_task' ? defaultDeadline() : null))
+  const [deadlineAt, setDeadlineAt] = useState<number | null>(() =>
+    defaultKind === 'test_task' ? defaultDeadline() : null
+  )
   const [durationMin, setDurationMin] = useState<number | null>(60)
   const [notes, setNotes] = useState('')
   const [location, setLocation] = useState('')
@@ -112,16 +114,38 @@ function AddStageDialogForm({
         />
       </Field>
       <div className="grid grid-cols-2 gap-4">
-        <Field label={isTest ? 'Завдання отримано' : 'Дата й час'} error={!isTest && !at ? 'Вкажіть дату й час' : undefined}>
+        <Field
+          label={isTest ? 'Завдання отримано' : 'Дата й час'}
+          error={!isTest && !at ? 'Вкажіть дату й час' : undefined}
+        >
           <DatePicker withTime value={at} onChange={setAt} clearable={isTest} />
         </Field>
         {isTest ? (
-          <Field label="Здати до" error={!deadlineAt ? 'Вкажіть термін здачі' : deadlineEarly ? DUE_BEFORE_START : undefined}>
-            <DatePicker withTime value={deadlineAt} onChange={setDeadlineAt} placeholder="Оберіть термін" min={at} invalid={deadlineEarly} />
+          <Field
+            label="Здати до"
+            error={
+              !deadlineAt ? 'Вкажіть термін здачі' : deadlineEarly ? DUE_BEFORE_START : undefined
+            }
+          >
+            <DatePicker
+              withTime
+              value={deadlineAt}
+              onChange={setDeadlineAt}
+              placeholder="Оберіть термін"
+              min={at}
+              invalid={deadlineEarly}
+            />
           </Field>
         ) : (
           <Field label="Тривалість, хв">
-            <NumberInput integer allowEmpty {...RANGES.durationMin} value={durationMin} onChange={setDurationMin} placeholder="60" />
+            <NumberInput
+              integer
+              allowEmpty
+              {...RANGES.durationMin}
+              value={durationMin}
+              onChange={setDurationMin}
+              placeholder="60"
+            />
           </Field>
         )}
       </div>
@@ -150,4 +174,6 @@ function AddStageDialogForm({
 }
 
 /** A fresh, prefilled form on each opening (kind from the status the vacancy moved to) — freshOnOpen. */
-export const AddStageDialog = freshOnOpen(AddStageDialogForm, { identity: (p) => `${p.applicationId}:${p.defaultKind ?? ''}` })
+export const AddStageDialog = freshOnOpen(AddStageDialogForm, {
+  identity: (p) => `${p.applicationId}:${p.defaultKind ?? ''}`
+})

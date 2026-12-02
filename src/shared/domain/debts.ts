@@ -267,7 +267,9 @@ export function debtLedger<T extends LedgerInput>(
 }
 
 /** This month's required payment still to pay; null — the debt has no monthly payment. */
-export function dueLeft(d: Pick<Debt, 'required' | 'paidThisMonth' | 'paidByStart'>): number | null {
+export function dueLeft(
+  d: Pick<Debt, 'required' | 'paidThisMonth' | 'paidByStart'>
+): number | null {
   if (d.required === null) return null
   return d.paidByStart ? 0 : Math.max(0, r2(d.required - d.paidThisMonth))
 }

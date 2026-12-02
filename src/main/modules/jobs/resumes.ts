@@ -10,7 +10,12 @@ import { idArg, updateArgs, type ModuleContext } from '../context'
 
 type ResumesApi = Pick<
   JobsApi,
-  'resumes' | 'createResume' | 'updateResume' | 'replaceResumeFile' | 'removeResume' | 'setResumeUploaded'
+  | 'resumes'
+  | 'createResume'
+  | 'updateResume'
+  | 'replaceResumeFile'
+  | 'removeResume'
+  | 'setResumeUploaded'
 >
 
 /** Resume versions (file + where it's uploaded) with the reply rate of the applications sent with each. */
@@ -124,7 +129,11 @@ export class Resumes {
         if (!cur) return
         // applications.resumeId has no foreign key: without this the stats got a second «Без резюме» row.
         this.m.db.tx(() => {
-          this.db.update(applications).set({ resumeId: null }).where(eq(applications.resumeId, cur.id)).run()
+          this.db
+            .update(applications)
+            .set({ resumeId: null })
+            .where(eq(applications.resumeId, cur.id))
+            .run()
           this.db.delete(resumeBoards).where(eq(resumeBoards.resumeId, cur.id)).run()
           this.db.delete(resumes).where(eq(resumes.id, cur.id)).run()
         })
@@ -138,7 +147,8 @@ export class Resumes {
           .delete(resumeBoards)
           .where(and(eq(resumeBoards.resumeId, resumeId), eq(resumeBoards.boardId, boardId)))
           .run()
-        if (uploaded) this.db.insert(resumeBoards).values({ resumeId, boardId, uploadedAt: now() }).run()
+        if (uploaded)
+          this.db.insert(resumeBoards).values({ resumeId, boardId, uploadedAt: now() }).run()
       }
     }
   }

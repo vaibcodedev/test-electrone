@@ -1,13 +1,11 @@
-import * as React from "react"
-import { EditableScope } from "@/components/common/detail-mode-context"
-import { cn } from "@/lib/utils"
-import { Popover as PopoverPrimitive } from "radix-ui"
-import { OverlayOpenContext, useHeldWhileClosing } from "@/components/ui/overlay-hold"
-import { OVERLAY_COLLISION } from "./collision"
+import * as React from 'react'
+import { EditableScope } from '@/components/common/detail-mode-context'
+import { cn } from '@/lib/utils'
+import { Popover as PopoverPrimitive } from 'radix-ui'
+import { OverlayOpenContext, useHeldWhileClosing } from '@/components/ui/overlay-hold'
+import { OVERLAY_COLLISION } from './collision'
 
-function Popover({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return (
     <OverlayOpenContext.Provider value={props.open}>
       <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -15,15 +13,13 @@ function Popover({
   )
 }
 
-function PopoverTrigger({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
+function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
 function PopoverContent({
   className,
-  align = "center",
+  align = 'center',
   sideOffset = 4,
   // Keep a gap to the window edge: with 0 the content touched it and its border got clipped.
   collisionPadding = OVERLAY_COLLISION,
@@ -44,7 +40,7 @@ function PopoverContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          "z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border has-data-[slot=command]:rounded-xl bg-popover p-4 text-popover-foreground shadow-md outline-hidden ease-soft data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          'z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border has-data-[slot=command]:rounded-xl bg-popover p-4 text-popover-foreground shadow-md outline-hidden ease-soft data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className
         )}
         {...props}
@@ -55,40 +51,29 @@ function PopoverContent({
   )
 }
 
-function PopoverAnchor({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
+function PopoverAnchor({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
   return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />
 }
 
-function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+function PopoverHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="popover-header"
-      className={cn("flex flex-col gap-1 text-body", className)}
+      className={cn('flex flex-col gap-1 text-body', className)}
       {...props}
     />
   )
 }
 
-function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
-  return (
-    <div
-      data-slot="popover-title"
-      className={cn("font-medium", className)}
-      {...props}
-    />
-  )
+function PopoverTitle({ className, ...props }: React.ComponentProps<'h2'>) {
+  return <div data-slot="popover-title" className={cn('font-medium', className)} {...props} />
 }
 
-function PopoverDescription({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
+function PopoverDescription({ className, ...props }: React.ComponentProps<'p'>) {
   return (
     <p
       data-slot="popover-description"
-      className={cn("text-muted-foreground", className)}
+      className={cn('text-muted-foreground', className)}
       {...props}
     />
   )
@@ -101,5 +86,5 @@ export {
   PopoverAnchor,
   PopoverHeader,
   PopoverTitle,
-  PopoverDescription,
+  PopoverDescription
 }

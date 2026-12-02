@@ -10,15 +10,41 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { FollowUpsCard, HabitCard, TodayCard, UpcomingCard } from './overview-cards'
 
-function Counter({ label, value, hint, onClick, accent }: { label: string; value: number; hint?: string; onClick?: () => void; accent?: boolean }): ReactElement {
+function Counter({
+  label,
+  value,
+  hint,
+  onClick,
+  accent
+}: {
+  label: string
+  value: number
+  hint?: string
+  onClick?: () => void
+  accent?: boolean
+}): ReactElement {
   return (
     <Card className={cn('gap-3 py-4', accent && 'bg-ink text-ink-foreground')}>
       <CardContent className="flex flex-col gap-2">
-        <span className={cn('text-body font-medium', accent ? 'text-ink-muted' : 'text-muted-foreground')}>{label}</span>
+        <span
+          className={cn(
+            'text-body font-medium',
+            accent ? 'text-ink-muted' : 'text-muted-foreground'
+          )}
+        >
+          {label}
+        </span>
         <div className="flex items-end justify-between gap-3">
           <span className="font-display text-stat leading-none tabular-nums">{value}</span>
           {hint && onClick && (
-            <Button variant="subtle" size="xs" className={cn(accent && 'bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/15')} onClick={onClick}>
+            <Button
+              variant="subtle"
+              size="xs"
+              className={cn(
+                accent && 'bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/15'
+              )}
+              onClick={onClick}
+            >
               {hint} <ArrowRight />
             </Button>
           )}
@@ -60,7 +86,12 @@ export function JobsOverviewPage(): ReactElement {
           <HabitCard today={data.today} />
 
           <div className="col-span-12 grid grid-cols-3 gap-3">
-            <Counter label="Активних вакансій" value={data.activeCount} hint="Відкрити вакансії" onClick={() => navigate('/jobs/applications')} />
+            <Counter
+              label="Активних вакансій"
+              value={data.activeCount}
+              hint="Відкрити вакансії"
+              onClick={() => navigate('/jobs/applications')}
+            />
             {/* With no offers there is nothing to look at, and the move would repeat «Відкрити вакансії». */}
             <Counter
               label="Оферів"
@@ -73,7 +104,9 @@ export function JobsOverviewPage(): ReactElement {
               label="Питань до повторення"
               value={data.questionsDue}
               hint={data.questionsDue ? 'Почати тренування' : 'Усі питання'}
-              onClick={() => navigate(data.questionsDue ? '/jobs/questions/practice' : '/jobs/questions')}
+              onClick={() =>
+                navigate(data.questionsDue ? '/jobs/questions/practice' : '/jobs/questions')
+              }
             />
           </div>
 

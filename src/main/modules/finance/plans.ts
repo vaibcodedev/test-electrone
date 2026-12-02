@@ -145,8 +145,7 @@ export class Plans {
         const after = toPlan(row as PlanRow)
         const prev = toPlan(before as PlanRow)
         const sameDebts =
-          after.kind === prev.kind &&
-          JSON.stringify(after.debtIds) === JSON.stringify(prev.debtIds)
+          after.kind === prev.kind && JSON.stringify(after.debtIds) === JSON.stringify(prev.debtIds)
         const sameFigure =
           after.saved === prev.saved &&
           after.savedAt === prev.savedAt &&
@@ -353,7 +352,9 @@ export class Plans {
     const p = this.repo.get(planId)
     if (!p) throw new NotFoundError('finplan', planId)
     if (adding && p.kind === 'payoff')
-      throw new UserError('У плані «Закрити борги» гроші вносяться платежем у борг: «Внести платіж»')
+      throw new UserError(
+        'У плані «Закрити борги» гроші вносяться платежем у борг: «Внести платіж»'
+      )
     if (at > new Date(new Date(now()).setHours(23, 59, 59, 999)).getTime())
       throw new UserError('Дата внеску — не пізніше сьогодні')
   }
@@ -531,7 +532,10 @@ export class Plans {
         throw new UserError(
           'Спершу вкажіть курси в плані: без них не видно, скільки лишилось грошей на витрати'
         )
-      return { currency: h.currency, amount: left.find((x) => x.currency === h.currency)?.amount ?? 0 }
+      return {
+        currency: h.currency,
+        amount: left.find((x) => x.currency === h.currency)?.amount ?? 0
+      }
     })
   }
 
@@ -844,7 +848,11 @@ export class Plans {
       },
       updateContribution: async (args) => {
         const { id, patch } = updateArgs(planContributionPatchSchema).parse(args)
-        const cur = this.db.select().from(planContributions).where(eq(planContributions.id, id)).get()
+        const cur = this.db
+          .select()
+          .from(planContributions)
+          .where(eq(planContributions.id, id))
+          .get()
         if (!cur) throw new NotFoundError('Внесок', id)
         this.checkContribution(cur.planId, patch.at ?? cur.at, false)
         this.checkNotInSaved(cur)

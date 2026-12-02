@@ -309,14 +309,28 @@ describe('currencies of what is put aside (flaw 2)', () => {
 
 describe('payoff: «Уже відкладено» less the repayments after it (flaw 1)', () => {
   const pay = (over: Partial<Plan> = {}): Plan =>
-    plan({ id: 'pay', kind: 'payoff', saved: 30000, debtIds: ['card'], deadline: '2027-06', ...over })
+    plan({
+      id: 'pay',
+      kind: 'payoff',
+      saved: 30000,
+      debtIds: ['card'],
+      deadline: '2027-06',
+      ...over
+    })
 
   it('paid 30 000 of it into the debt: nothing is left to pay with — no closing «at once»', () => {
     // The debt was 50 000; after the payment it is 20 000.
     const c = ctx({
       debts: [debt({ id: 'card', balance: 20000 })],
       plans: [pay()],
-      repayments: [repayment({ debtId: 'card', amount: 30000, at: day(2026, 11, 28), createdAt: day(2026, 11, 28) })]
+      repayments: [
+        repayment({
+          debtId: 'card',
+          amount: 30000,
+          at: day(2026, 11, 28),
+          createdAt: day(2026, 11, 28)
+        })
+      ]
     })
     const r = forecastPlans(c).plans[0]
     expect(r.saved).toBe(0)
@@ -336,10 +350,24 @@ describe('payoff: «Уже відкладено» less the repayments after it (
   })
 
   it('a payment made in Борги counts the same; one recorded before the statement does not', () => {
-    const before = repayment({ debtId: 'card', amount: 5000, at: day(2026, 11, 20), createdAt: STATED - 1 })
-    const after = repayment({ debtId: 'card', amount: 2000, at: day(2026, 11, 26), createdAt: STATED + 1 })
+    const before = repayment({
+      debtId: 'card',
+      amount: 5000,
+      at: day(2026, 11, 20),
+      createdAt: STATED - 1
+    })
+    const after = repayment({
+      debtId: 'card',
+      amount: 2000,
+      at: day(2026, 11, 26),
+      createdAt: STATED + 1
+    })
     const r = forecastPlans(
-      ctx({ debts: [debt({ id: 'card', balance: 43000 })], plans: [pay()], repayments: [before, after] })
+      ctx({
+        debts: [debt({ id: 'card', balance: 43000 })],
+        plans: [pay()],
+        repayments: [before, after]
+      })
     ).plans[0]
     expect(r.savedSpent).toBe(2000)
     expect(r.saved).toBe(28000)
@@ -438,12 +466,27 @@ describe('payoff: extra already sent this month is not asked again', () => {
 describe('a debt with a due date: this month’s part is counted from the month’s start', () => {
   it('a part already paid this month is not asked again', () => {
     // 4 000 to give back by March, nothing monthly: 1 000 a month. Paid 1 000 in December already.
-    const friend = debt({ id: 'f', kind: 'plain', balance: 3000, payDay: null, dueAt: day(2027, 3, 15), paidThisMonth: 1000 })
+    const friend = debt({
+      id: 'f',
+      kind: 'plain',
+      balance: 3000,
+      payDay: null,
+      dueAt: day(2027, 3, 15),
+      paidThisMonth: 1000
+    })
     const f = forecastPlans(ctx({ debts: [ctx().debts[0], friend] }))
     expect(f.months[0].debtPayments.find((x) => x.id === 'f')!.required).toBe(0)
-    const fresh = debt({ id: 'f', kind: 'plain', balance: 4000, payDay: null, dueAt: day(2027, 3, 15) })
+    const fresh = debt({
+      id: 'f',
+      kind: 'plain',
+      balance: 4000,
+      payDay: null,
+      dueAt: day(2027, 3, 15)
+    })
     expect(
-      forecastPlans(ctx({ debts: [ctx().debts[0], fresh] })).months[0].debtPayments.find((x) => x.id === 'f')!.required
+      forecastPlans(ctx({ debts: [ctx().debts[0], fresh] })).months[0].debtPayments.find(
+        (x) => x.id === 'f'
+      )!.required
     ).toBe(1000)
   })
 })
@@ -472,13 +515,22 @@ describe('review: an installment entered after paying early (startPaid)', () => 
 })
 
 describe('review: what is put aside is unknown without its rate (never the raw figure)', () => {
-  const pay = plan({ id: 'pay', kind: 'payoff', saved: 30000, debtIds: ['card'], deadline: '2027-06' })
+  const pay = plan({
+    id: 'pay',
+    kind: 'payoff',
+    saved: 30000,
+    debtIds: ['card'],
+    deadline: '2027-06'
+  })
   const paidAll = [repayment({ debtId: 'card', amount: 30000, createdAt: STATED + 1 })]
 
   it('the plan needs a rate elsewhere: the pot is still counted — 30 000 paid, nothing left', () => {
     const r = forecastPlans(
       ctx({
-        debts: [debt({ id: 'card', balance: 20000 }), debt({ id: 'usd', currency: 'USD', balance: 100 })],
+        debts: [
+          debt({ id: 'card', balance: 20000 }),
+          debt({ id: 'usd', currency: 'USD', balance: 100 })
+        ],
         plans: [pay],
         repayments: paidAll
       })
@@ -493,7 +545,9 @@ describe('review: what is put aside is unknown without its rate (never the raw f
       ctx({
         debts: [debt({ id: 'card', balance: 20000 })],
         plans: [{ ...pay, debtIds: ['card', 'usd'] }],
-        repayments: [repayment({ debtId: 'usd', currency: 'USD', amount: 100, createdAt: STATED + 1 })]
+        repayments: [
+          repayment({ debtId: 'usd', currency: 'USD', amount: 100, createdAt: STATED + 1 })
+        ]
       })
     ).plans[0]
     expect(r.status).toBe('needs-rate')
@@ -503,7 +557,10 @@ describe('review: what is put aside is unknown without its rate (never the raw f
   it('an installment without terms blocks the plans, but the pot is known', () => {
     const r = forecastPlans(
       ctx({
-        debts: [debt({ id: 'card', balance: 20000 }), debt({ id: 'i', kind: 'installment', balance: 900 })],
+        debts: [
+          debt({ id: 'card', balance: 20000 }),
+          debt({ id: 'i', kind: 'installment', balance: 900 })
+        ],
         plans: [pay],
         repayments: paidAll
       })
@@ -514,11 +571,19 @@ describe('review: what is put aside is unknown without its rate (never the raw f
 })
 
 describe('review: «Гроші на витрати до кінця місяця» less what is put aside after them', () => {
-  const settings = { inHand: [{ currency: 'UAH' as const, amount: 20000 }], inHandMonth: '2026-12', inHandAt: NOW - 1000 }
+  const settings = {
+    inHand: [{ currency: 'UAH' as const, amount: 20000 }],
+    inHandMonth: '2026-12',
+    inHandAt: NOW - 1000
+  }
 
   it('a contribution recorded after them comes off; one recorded before does not', () => {
     const after = forecastPlans(
-      ctx({ settings, plans: [plan({ id: 'p', amount: 45000 })], contributions: [contribution({ planId: 'p', amount: 5000 })] })
+      ctx({
+        settings,
+        plans: [plan({ id: 'p', amount: 45000 })],
+        contributions: [contribution({ planId: 'p', amount: 5000 })]
+      })
     )
     expect(after.inHand).toEqual([{ currency: 'UAH', amount: 20000 }])
     expect(after.inHandLeft).toEqual([{ currency: 'UAH', amount: 15000 }])
@@ -538,7 +603,15 @@ describe('review: «Гроші на витрати до кінця місяця�
       ctx({
         settings,
         regularPayments: [
-          { id: 'rent', title: 'Оренда', amount: 30000, currency: 'UAH', period: 'monthly', essential: true, startedAt: null }
+          {
+            id: 'rent',
+            title: 'Оренда',
+            amount: 30000,
+            currency: 'UAH',
+            period: 'monthly',
+            essential: true,
+            startedAt: null
+          }
         ],
         plans: [plan({ id: 'p', amount: 45000 })],
         contributions: [contribution({ planId: 'p', amount: 15000 })]
@@ -561,7 +634,14 @@ describe('an installment without its payment and its number of payments (flaw 5)
   })
 
   it('with the number of payments it is counted as usual', () => {
-    const inst = debt({ id: 'i', kind: 'installment', balance: 24000, payDay: 5, paymentsLeft: 12, required: 2000 })
+    const inst = debt({
+      id: 'i',
+      kind: 'installment',
+      balance: 24000,
+      payDay: 5,
+      paymentsLeft: 12,
+      required: 2000
+    })
     const f = forecastPlans(ctx({ debts: [inst], plans: [plan({ id: 'p', amount: 45000 })] }))
     expect(f.missingTerms).toEqual([])
     expect(f.plans[0].status).not.toBe('needs-terms')

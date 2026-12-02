@@ -134,9 +134,19 @@ export class DevProjectsModule {
     if (!pkg || !(script in pkg.scripts))
       throw new UserError(`У package.json немає скрипту «${script}»`)
     // On Windows the script runs through a shell: only plain script names (package.json keys).
-    if (!SCRIPT_NAME.test(script)) throw new UserError(`Назва скрипта «${script}» містить недозволені символи`)
-    const run = this.scripts.start({ projectId, script, cwd: p.path, pm: detectPm(p.path) ?? 'npm' })
-    this.db.update(devProjects).set({ lastOpenedAt: now() }).where(eq(devProjects.id, projectId)).run()
+    if (!SCRIPT_NAME.test(script))
+      throw new UserError(`Назва скрипта «${script}» містить недозволені символи`)
+    const run = this.scripts.start({
+      projectId,
+      script,
+      cwd: p.path,
+      pm: detectPm(p.path) ?? 'npm'
+    })
+    this.db
+      .update(devProjects)
+      .set({ lastOpenedAt: now() })
+      .where(eq(devProjects.id, projectId))
+      .run()
     return run
   }
 
@@ -156,7 +166,9 @@ export class DevProjectsModule {
     }
     // Editors/terminals start through a shell: refuse paths a shell could interpret ($(…), %VAR%, &…).
     if (/["%^&|<>$`!\r\n]/.test(p.path))
-      throw new UserError('Шлях до папки містить спецсимволи (" % ^ & | < > $ ` !) — перейменуйте папку, щоб відкрити її звідси.')
+      throw new UserError(
+        'Шлях до папки містить спецсимволи (" % ^ & | < > $ ` !) — перейменуйте папку, щоб відкрити її звідси.'
+      )
     const quoted = `"${p.path}"`
     const launch = (cmd: string, args: string[], onFail?: () => void): void => {
       // One command string: args + shell:true is deprecated (DEP0190). The path is quoted and checked above.

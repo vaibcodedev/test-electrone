@@ -1045,7 +1045,11 @@ function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
     })),
     day: today.getDate(),
     rest: (days - today.getDate() + 1) / days,
-    inHand: handLeft(ctx, (c) => rate(c, 'sell'), (c) => rate(c, 'buy'))
+    inHand: handLeft(
+      ctx,
+      (c) => rate(c, 'sell'),
+      (c) => rate(c, 'buy')
+    )
   }
 }
 
@@ -1647,7 +1651,8 @@ function usedCurrencies(
   // Foreign money in hand may be sold for this month's needs: it needs the selling rate.
   for (const h of inHandOf(ctx.settings, ctx.month)) used.add(h.currency)
   // What left that money since (contributions, repayments beyond the required): its currency may have to be valued.
-  if (inHandOf(ctx.settings, ctx.month).length) for (const o of handOutflows(ctx)) used.add(o.currency)
+  if (inHandOf(ctx.settings, ctx.month).length)
+    for (const o of handOutflows(ctx)) used.add(o.currency)
   used.delete(ctx.settings.baseCurrency)
   buying.delete(ctx.settings.baseCurrency)
   return { used: [...used], buying }
@@ -1993,8 +1998,7 @@ function resultOf(
     savedField: st.saved.field,
     savedSpent: st.saved.spent,
     month,
-    nextMonthly:
-      st.deadlineIdx >= 1 && Number.isFinite(st.asks[1] ?? NaN) ? st.asks[1] : null,
+    nextMonthly: st.deadlineIdx >= 1 && Number.isFinite(st.asks[1] ?? NaN) ? st.asks[1] : null,
     savedUsed: st.kind === 'payoff' ? st.savedUsed : 0,
     savedExcess: st.kind === 'payoff' ? Math.max(0, r2(st.saved.now - st.savedUsed)) : 0,
     need,

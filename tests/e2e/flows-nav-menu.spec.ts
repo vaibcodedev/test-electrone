@@ -34,7 +34,9 @@ test.describe('меню: сховати розділи', () => {
     await expect.poll(() => hashPath(win)).toBe('/clients')
   })
 
-  test('пункт усередині групи: «Показано 2 з 3»; «Календар» угорі має свій перемикач', async ({ vault }) => {
+  test('пункт усередині групи: «Показано 2 з 3»; «Календар» угорі має свій перемикач', async ({
+    vault
+  }) => {
     const { win, go } = vault
     await go('/settings#menu')
     await menu(win).getByRole('button', { name: 'Показати пункти розділу «Інструменти»' }).click()
@@ -76,7 +78,9 @@ test.describe('меню: сховати розділи', () => {
     const showAll = menu(win).getByRole('button', { name: 'Показати все' })
     await showAll.click()
     await expect(showAll).toHaveCount(0)
-    await expect(sidebar(win).getByRole('button', { name: 'Пошук роботи', exact: true })).toBeVisible()
+    await expect(
+      sidebar(win).getByRole('button', { name: 'Пошук роботи', exact: true })
+    ).toBeVisible()
     await expect(menu(win).getByRole('switch', { name: 'Інструменти' })).toBeFocused()
     const s = await rpc('settings.get')
     expect(s.hiddenNavHubs).toEqual([])

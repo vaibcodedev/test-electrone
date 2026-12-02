@@ -36,12 +36,7 @@ import {
   type DebtSummary,
   type RatePeriod
 } from '@shared/domain/debts'
-import {
-  paymentDate,
-  requiredPayment,
-  scheduleStart,
-  termsOf
-} from '@shared/domain/debt-estimates'
+import { paymentDate, requiredPayment, scheduleStart, termsOf } from '@shared/domain/debt-estimates'
 import {
   addMonths,
   type PlanContext,
@@ -387,7 +382,12 @@ export class Debts {
       )
       for (let m = monthKey(from); ; m = addMonths(m, 1)) {
         const [y, mm] = m.split('-').map(Number)
-        const day = new Date(y, mm - 1, Math.min(payDay, new Date(y, mm, 0).getDate()), 12).getTime()
+        const day = new Date(
+          y,
+          mm - 1,
+          Math.min(payDay, new Date(y, mm, 0).getDate()),
+          12
+        ).getTime()
         if (day > to) break
         if (day < from || m < startMonth || (lastPay !== null && day > addDays(lastPay, 1)))
           continue

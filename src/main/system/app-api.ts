@@ -39,7 +39,10 @@ export class AppApiFactory {
         if (p.hiddenNavHubs !== undefined && hidesEveryHub(p.hiddenNavHubs))
           throw new UserError('Залиште в меню хоча б один розділ.')
         // A busy/invalid hotkey is refused before saving: config.json keeps the working one.
-        if (p.quickAddShortcut !== undefined && p.quickAddShortcut !== config.settings.quickAddShortcut) {
+        if (
+          p.quickAddShortcut !== undefined &&
+          p.quickAddShortcut !== config.settings.quickAddShortcut
+        ) {
           const err = shortcuts.apply(p.quickAddShortcut)
           if (err) throw new UserError(err)
         }
@@ -61,8 +64,10 @@ export class AppApiFactory {
           }
         })()
       }),
-      openDataDir: () => openPathOrThrow(paths.dataDir, 'Не вдалося відкрити папку — можливо, її видалено'),
-      openLogs: () => openPathOrThrow(dirname(logFilePath()), 'Не вдалося відкрити папку — можливо, її видалено')
+      openDataDir: () =>
+        openPathOrThrow(paths.dataDir, 'Не вдалося відкрити папку — можливо, її видалено'),
+      openLogs: () =>
+        openPathOrThrow(dirname(logFilePath()), 'Не вдалося відкрити папку — можливо, її видалено')
     }
   }
 
@@ -87,15 +92,22 @@ export class AppApiFactory {
       },
       openExternal: async (url) => {
         const u = z.string().url().parse(url)
-        if (!/^(https?|mailto):/i.test(u)) throw new UserError('Відкривати можна лише посилання http(s) і mailto')
+        if (!/^(https?|mailto):/i.test(u))
+          throw new UserError('Відкривати можна лише посилання http(s) і mailto')
         await shell.openExternal(u)
       },
       copyText: async (text) => clipboard.writeText(z.string().max(5_000_000).parse(text)),
       logError: async (args) => {
         const e = z
-          .object({ message: z.string().max(5000), stack: z.string().max(20_000).optional(), source: z.string().max(200).optional() })
+          .object({
+            message: z.string().max(5000),
+            stack: z.string().max(20_000).optional(),
+            source: z.string().max(200).optional()
+          })
           .parse(args)
-        log.error(`[renderer${e.source ? `:${e.source}` : ''}] ${e.message}${e.stack ? `\n${e.stack}` : ''}`)
+        log.error(
+          `[renderer${e.source ? `:${e.source}` : ''}] ${e.message}${e.stack ? `\n${e.stack}` : ''}`
+        )
       },
       setWindowTheme: async (theme) => windows.applyOverlay(z.enum(['light', 'dark']).parse(theme))
     }

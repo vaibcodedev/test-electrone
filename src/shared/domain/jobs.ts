@@ -77,7 +77,15 @@ export type CheckinInput = z.input<typeof checkinSchema>
 /* ───────────── Companies ───────────── */
 
 /** Company size as LinkedIn groups it (people), stored as these short strings. */
-export const COMPANY_SIZES = ['1–10', '11–50', '51–200', '201–500', '501–1000', '1001–5000', '5000+'] as const
+export const COMPANY_SIZES = [
+  '1–10',
+  '11–50',
+  '51–200',
+  '201–500',
+  '501–1000',
+  '1001–5000',
+  '5000+'
+] as const
 export type CompanySize = (typeof COMPANY_SIZES)[number]
 
 export const COMPANY_SIZE_LABEL: Record<CompanySize, string> = {
@@ -282,7 +290,12 @@ export const stageInputSchema = z.object({
   title: z.string().max(MAX.title).default(''),
   /** Interview start; for test tasks — when it was received. */
   at: timestampSchema.nullable().default(null),
-  durationMin: z.number().int().min(0).max(24 * 60).default(60),
+  durationMin: z
+    .number()
+    .int()
+    .min(0)
+    .max(24 * 60)
+    .default(60),
   /** Test task deadline. */
   deadlineAt: timestampSchema.nullable().default(null),
   status: z.enum(STAGE_STATUSES).default('planned'),
@@ -328,13 +341,25 @@ export interface ApplicationDetails extends Application {
 
 /* ───────────── Interview question bank ───────────── */
 
-export const QUESTION_CATEGORIES = ['technical', 'behavioral', 'company', 'salary', 'other'] as const
+export const QUESTION_CATEGORIES = [
+  'technical',
+  'behavioral',
+  'company',
+  'salary',
+  'other'
+] as const
 export type QuestionCategory = (typeof QUESTION_CATEGORIES)[number]
 /** Main split shown in the UI: technical vs everything else (stored categories stay as they are). */
 export const QUESTION_GROUPS = ['technical', 'nontechnical'] as const
 export type QuestionGroup = (typeof QUESTION_GROUPS)[number]
-export const NON_TECH_CATEGORIES = ['behavioral', 'company', 'salary', 'other'] as const satisfies readonly QuestionCategory[]
-export const groupOf = (c: QuestionCategory): QuestionGroup => (c === 'technical' ? 'technical' : 'nontechnical')
+export const NON_TECH_CATEGORIES = [
+  'behavioral',
+  'company',
+  'salary',
+  'other'
+] as const satisfies readonly QuestionCategory[]
+export const groupOf = (c: QuestionCategory): QuestionGroup =>
+  c === 'technical' ? 'technical' : 'nontechnical'
 
 export const questionInputSchema = z.object({
   category: z.enum(QUESTION_CATEGORIES).default('technical'),

@@ -15,14 +15,22 @@ import { FavoriteMark } from '@/components/common/favorite-mark'
 /** Compact vacancy tile for the kanban (shadcn Card + Badge). */
 export const ApplicationCard = forwardRef<
   HTMLDivElement,
-  ComponentProps<'div'> & { application: Application; board?: JobBoard; now: number; dragging?: boolean }
+  ComponentProps<'div'> & {
+    application: Application
+    board?: JobBoard
+    now: number
+    dragging?: boolean
+  }
 >(function ApplicationCard({ application: a, board, now, dragging, className, ...rest }, ref) {
   const salary = salaryLabel(a.salaryMin, a.salaryMax, a.currency)
   const salaryShort = salaryLabel(a.salaryMin, a.salaryMax, a.currency, true)
   const days = daysSince(a.appliedAt, now)
   const unscheduled = needsSchedule(a, a.status)
-  const nextSoon = a.nextStage?.at && a.nextStage.at - now < 2 * 86_400_000 && a.nextStage.at > now - 3 * 3600_000
-  const nextLabel = a.nextStage ? `${STAGE_KIND_SHORT[a.nextStage.kind]}, ${whenLabel(a.nextStage.at)}` : ''
+  const nextSoon =
+    a.nextStage?.at && a.nextStage.at - now < 2 * 86_400_000 && a.nextStage.at > now - 3 * 3600_000
+  const nextLabel = a.nextStage
+    ? `${STAGE_KIND_SHORT[a.nextStage.kind]}, ${whenLabel(a.nextStage.at)}`
+    : ''
   return (
     <Card
       ref={ref}
@@ -40,7 +48,9 @@ export const ApplicationCard = forwardRef<
           <span className="line-clamp-2 min-w-0 text-body leading-snug font-medium">{a.title}</span>
           <FavoriteMark entity={{ type: 'application', id: a.id }} className="mt-0.5" />
         </span>
-        {a.company && <span className="truncate text-caption text-muted-foreground">{a.company}</span>}
+        {a.company && (
+          <span className="truncate text-caption text-muted-foreground">{a.company}</span>
+        )}
       </div>
       {unscheduled && (
         // Interview / test status but nothing in the calendar yet.
@@ -61,7 +71,9 @@ export const ApplicationCard = forwardRef<
                 <CalendarPlus />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{a.status === 'test' ? 'Додати тестове з терміном' : 'Запланувати співбесіду'}</TooltipContent>
+            <TooltipContent>
+              {a.status === 'test' ? 'Додати тестове з терміном' : 'Запланувати співбесіду'}
+            </TooltipContent>
           </Tooltip>
         </div>
       )}
@@ -88,7 +100,9 @@ export const ApplicationCard = forwardRef<
       )}
       <div className="flex items-center gap-2 text-meta text-muted-foreground">
         {board && <BoardLabel board={board} />}
-        <span className="ml-auto shrink-0">{a.status === 'saved' ? 'не надіслано' : agoLabel(days)}</span>
+        <span className="ml-auto shrink-0">
+          {a.status === 'saved' ? 'не надіслано' : agoLabel(days)}
+        </span>
       </div>
     </Card>
   )

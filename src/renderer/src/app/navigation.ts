@@ -118,7 +118,12 @@ export const HUBS: NavHub[] = [
     items: [
       { path: '/boards', label: 'Дошки', icon: SquareKanban, countOf: 'board' },
       { path: '/checklists', label: 'Чек-листи', icon: ListChecks, countOf: 'checklist' },
-      { path: '/freelance/templates', label: 'Шаблони', icon: MessageSquareQuote, countOf: 'template' }
+      {
+        path: '/freelance/templates',
+        label: 'Шаблони',
+        icon: MessageSquareQuote,
+        countOf: 'template'
+      }
     ]
   },
   {
@@ -129,7 +134,12 @@ export const HUBS: NavHub[] = [
     platforms: true,
     items: [
       { path: '/clients', label: 'Клієнти й проєкти', icon: Users, countOf: 'client' },
-      { path: '/freelance/portfolio', label: 'Портфоліо', icon: BriefcaseBusiness, countOf: 'case' },
+      {
+        path: '/freelance/portfolio',
+        label: 'Портфоліо',
+        icon: BriefcaseBusiness,
+        countOf: 'case'
+      },
       { path: '/freelance/flags', label: 'Червоні прапорці', icon: Flag, countOf: 'redflag' },
       { path: '/freelance/goals', label: 'Цілі', icon: Target },
       { path: '/freelance/calculator', label: 'Калькулятор ставки', icon: Calculator }
@@ -194,7 +204,12 @@ export const HUBS: NavHub[] = [
     icon: GraduationCap,
     items: [
       { path: '/english', label: 'Англійська', icon: Languages, countOf: 'word' },
-      { path: '/jobs/questions', label: 'До співбесід', icon: MessageCircleQuestion, countOf: 'question' }
+      {
+        path: '/jobs/questions',
+        label: 'До співбесід',
+        icon: MessageCircleQuestion,
+        countOf: 'question'
+      }
     ]
   }
 ]

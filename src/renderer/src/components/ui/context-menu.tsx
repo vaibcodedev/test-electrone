@@ -204,11 +204,7 @@ function ContextMenuSeparator({
 
 function ContextMenuShortcut({ className, ...props }: React.ComponentProps<'span'>) {
   return (
-    <span
-      data-slot="context-menu-shortcut"
-      className={cn(MENU_SHORTCUT, className)}
-      {...props}
-    />
+    <span data-slot="context-menu-shortcut" className={cn(MENU_SHORTCUT, className)} {...props} />
   )
 }
 

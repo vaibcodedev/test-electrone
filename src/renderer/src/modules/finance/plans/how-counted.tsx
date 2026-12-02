@@ -240,10 +240,7 @@ function MarginEdit({ f, settings }: { f: PlanForecast; settings: PlanSettings }
  * «Скільки є зараз» less every plan's «Уже відкладено», per currency: what may be left for the rest of the month. Offered
  * on a click only — the person knows what of it is really for this month.
  */
-function fromBalances(
-  ctx: PlanContext,
-  f: PlanForecast
-): { currency: Currency; amount: number }[] {
+function fromBalances(ctx: PlanContext, f: PlanForecast): { currency: Currency; amount: number }[] {
   const by = new Map<Currency, number>()
   for (const b of ctx.balances) by.set(b.currency, (by.get(b.currency) ?? 0) + b.amount)
   // What each plan has put aside now (its «Уже відкладено» with the contributions), in its own currency.

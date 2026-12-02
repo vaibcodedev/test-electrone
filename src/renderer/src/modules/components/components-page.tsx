@@ -82,58 +82,64 @@ function ComponentTile({ item, onOpen }: { item: UiComponent; onOpen: () => void
   const hasCode = !!item.code.trim()
   return (
     // «⋯» on the tags line at the bottom: the preview and the title line stay uncovered.
-    <RecordMenuTile menu={bindMenu(componentMenu, item, { onOpen })} buttonClassName="absolute right-3 bottom-3">
-    <Card
-      {...clickableProps(onOpen)}
-      // rounded-2xl (24) = the preview's 18 + the 6px frame: with Card's own 28 the preview's corner looked off.
-      className="group tile h-full min-w-0 gap-0 overflow-hidden rounded-2xl p-1.5 text-left"
+    <RecordMenuTile
+      menu={bindMenu(componentMenu, item, { onOpen })}
+      buttonClassName="absolute right-3 bottom-3"
     >
-      <div className="relative aspect-16/10 overflow-hidden rounded-xl bg-card bg-[conic-gradient(var(--surface)_25%,transparent_0_50%,var(--surface)_0_75%,transparent_0)] bg-size-[16px_16px]">
-        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]">
-          {hasCode ? (
-            <ScaledPreview item={item} onStatus={setStatus} />
-          ) : item.coverPath ? (
-            <img
-              src={fileUrl(item.coverPath)}
-              alt=""
-              className="size-full object-cover"
-              loading="lazy"
-            />
-          ) : (
-            <div className="grid size-full place-items-center text-muted-foreground">
-              <Component className="size-8" />
-            </div>
+      <Card
+        {...clickableProps(onOpen)}
+        // rounded-2xl (24) = the preview's 18 + the 6px frame: with Card's own 28 the preview's corner looked off.
+        className="group tile h-full min-w-0 gap-0 overflow-hidden rounded-2xl p-1.5 text-left"
+      >
+        <div className="relative aspect-16/10 overflow-hidden rounded-xl bg-card bg-[conic-gradient(var(--surface)_25%,transparent_0_50%,var(--surface)_0_75%,transparent_0)] bg-size-[16px_16px]">
+          <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]">
+            {hasCode ? (
+              <ScaledPreview item={item} onStatus={setStatus} />
+            ) : item.coverPath ? (
+              <img
+                src={fileUrl(item.coverPath)}
+                alt=""
+                className="size-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <div className="grid size-full place-items-center text-muted-foreground">
+                <Component className="size-8" />
+              </div>
+            )}
+          </div>
+          {hasCode && status && !status.ok && (
+            // Like LivePreview's own status: soft on card, colour only in the icon — readable over any preview.
+            <Badge
+              variant="soft"
+              className="absolute top-2.5 left-2.5 bg-card text-foreground shadow-sm"
+              title={status.error}
+            >
+              <AlertTriangle className="text-destructive" /> Помилка в коді
+            </Badge>
           )}
         </div>
-        {hasCode && status && !status.ok && (
-          // Like LivePreview's own status: soft on card, colour only in the icon — readable over any preview.
-          <Badge
-            variant="soft"
-            className="absolute top-2.5 left-2.5 bg-card text-foreground shadow-sm"
-            title={status.error}
-          >
-            <AlertTriangle className="text-destructive" /> Помилка в коді
-          </Badge>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 px-2.5 pt-3 pb-1.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="flex min-w-0 flex-1 items-center gap-1.5">
-            <span className="truncate text-body font-semibold">{item.title}</span>
-            <FavoriteMark entity={{ type: 'component', id: item.id }} />
-          </span>
-          <Badge variant="outline" className="shrink-0 font-normal text-muted-foreground uppercase">
-            {item.language}
-          </Badge>
+        <div className="flex min-w-0 flex-1 flex-col gap-1 px-2.5 pt-3 pb-1.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 flex-1 items-center gap-1.5">
+              <span className="truncate text-body font-semibold">{item.title}</span>
+              <FavoriteMark entity={{ type: 'component', id: item.id }} />
+            </span>
+            <Badge
+              variant="outline"
+              className="shrink-0 font-normal text-muted-foreground uppercase"
+            >
+              {item.language}
+            </Badge>
+          </div>
+          <div className="min-h-5 truncate text-caption text-muted-foreground">
+            {item.description ? mdPreview(item.description) : ' '}
+          </div>
+          <div className="mt-auto flex min-h-6 min-w-0 items-center overflow-hidden pt-1 pr-8">
+            <TagList tags={item.tags} max={3} className="flex-nowrap" />
+          </div>
         </div>
-        <div className="min-h-5 truncate text-caption text-muted-foreground">
-          {item.description ? mdPreview(item.description) : ' '}
-        </div>
-        <div className="mt-auto flex min-h-6 min-w-0 items-center overflow-hidden pt-1 pr-8">
-          <TagList tags={item.tags} max={3} className="flex-nowrap" />
-        </div>
-      </div>
-    </Card>
+      </Card>
     </RecordMenuTile>
   )
 }
@@ -219,7 +225,11 @@ export function ComponentsPage(): ReactElement {
             !list.isLoading &&
             !list.isPlaceholderData &&
             (filtered ? (
-              <NoResults icon={Component} hint={noResultsHint(q, !!(tagId || favorite))} onReset={resetFilters} />
+              <NoResults
+                icon={Component}
+                hint={noResultsHint(q, !!(tagId || favorite))}
+                onReset={resetFilters}
+              />
             ) : (
               <EmptyState
                 illustration="puzzle"

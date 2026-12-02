@@ -28,7 +28,8 @@ export function configureZod(): void {
   z.config(uk())
   z.config({
     customError: (issue) => {
-      const fmt = (n: unknown): string => (typeof n === 'number' ? n.toLocaleString('uk-UA') : String(n))
+      const fmt = (n: unknown): string =>
+        typeof n === 'number' ? n.toLocaleString('uk-UA') : String(n)
       if (issue.code === 'too_big')
         return issue.origin === 'string'
           ? `занадто довго — максимум ${fmt(issue.maximum)} символів`

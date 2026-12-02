@@ -264,7 +264,11 @@ export function RedFlagsPage() {
                     <div className="min-w-0">
                       <div className="flex min-w-0 items-start gap-1.5">
                         <div className="line-clamp-2 min-w-0 text-body font-medium">{f.title}</div>
-                        <FavoriteMark entity={{ type: 'redflag', id: f.id }} onInk={f.id === open} className="mt-0.5" />
+                        <FavoriteMark
+                          entity={{ type: 'redflag', id: f.id }}
+                          onInk={f.id === open}
+                          className="mt-0.5"
+                        />
                       </div>
                       {f.signs && (
                         <ItemDescription className="mt-1 line-clamp-2 text-caption">

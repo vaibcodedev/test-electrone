@@ -15,7 +15,12 @@ export const fixMenu = defineRecordMenu<Fix, { onOpen: () => void }>({
     return {
       open: [useOpenItem(ref, onOpen)],
       state: [
-        { label: 'Вирішено', icon: CircleCheck, on: f.resolved, run: () => save({ resolved: !f.resolved }) },
+        {
+          label: 'Вирішено',
+          icon: CircleCheck,
+          on: f.resolved,
+          run: () => save({ resolved: !f.resolved })
+        },
         useTagsSubmenu(f.tags, (tagIds) => save({ tagIds }))
       ],
       danger: [useTrashItem('fixes', ref, 'Помилку переміщено в кошик')]

@@ -6,13 +6,7 @@ import type { ProfileKind, SandboxInfo } from '@shared/domain/sandbox'
 import type { SeedLedger } from '../core/config-store'
 import type { EventBus } from '../core/event-bus'
 import { log } from '../core/logger'
-import {
-  canRelaunch,
-  dirSize,
-  relaunchArgs,
-  removeSandbox,
-  type Profile
-} from '../core/profile'
+import { canRelaunch, dirSize, relaunchArgs, removeSandbox, type Profile } from '../core/profile'
 import { UserError } from '../core/util'
 import { DEMO_SEED_KEY, type DemoSeedService } from '../services/demo-seed'
 

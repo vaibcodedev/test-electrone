@@ -6,7 +6,14 @@ import { useApi } from '@/lib/query'
 import { fmtRelative } from '@/lib/format'
 import { EmptyState, FilterChips } from '@/components/common/page'
 import { Badge } from '@/components/ui/badge'
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle
+} from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RepoSelect } from './github-connect'
 import { GithubLoadError } from './github-load-error'
@@ -48,9 +55,20 @@ function IssueRow({ issue: i }: { issue: GithubIssue }): ReactElement {
 }
 
 /** Open issues and pull requests where you are the author, assignee or mentioned. */
-export function IssuesTab({ repo, onRepoChange }: { repo: string | undefined; onRepoChange: (repo: string | undefined) => void }): ReactElement {
+export function IssuesTab({
+  repo,
+  onRepoChange
+}: {
+  repo: string | undefined
+  onRepoChange: (repo: string | undefined) => void
+}): ReactElement {
   const [kind, setKind] = useState<IssueKind | undefined>()
-  const { data: issues, error, isLoading, refetch } = useApi('github', 'issues', { repo, force: false })
+  const {
+    data: issues,
+    error,
+    isLoading,
+    refetch
+  } = useApi('github', 'issues', { repo, force: false })
   const list = (issues ?? []).filter((i) => !kind || (kind === 'pr') === i.isPullRequest)
   return (
     <div className="flex flex-col gap-3">
@@ -60,8 +78,16 @@ export function IssuesTab({ repo, onRepoChange }: { repo: string | undefined; on
           value={kind}
           onChange={setKind}
           options={[
-            { value: 'issue', label: 'Issues', count: (issues ?? []).filter((i) => !i.isPullRequest).length },
-            { value: 'pr', label: 'Pull requests', count: (issues ?? []).filter((i) => i.isPullRequest).length }
+            {
+              value: 'issue',
+              label: 'Issues',
+              count: (issues ?? []).filter((i) => !i.isPullRequest).length
+            },
+            {
+              value: 'pr',
+              label: 'Pull requests',
+              count: (issues ?? []).filter((i) => i.isPullRequest).length
+            }
           ]}
         />
         <RepoSelect value={repo} onChange={onRepoChange} allLabel="Усі репозиторії" />
@@ -77,7 +103,11 @@ export function IssuesTab({ repo, onRepoChange }: { repo: string | undefined; on
           ))}
         </ItemGroup>
       ) : (
-        <EmptyState icon={CircleDot} title="Відкритих задач немає" hint="Тут з’являться відкриті issues і pull requests, де ви автор, виконавець або вас згадано." />
+        <EmptyState
+          icon={CircleDot}
+          title="Відкритих задач немає"
+          hint="Тут з’являться відкриті issues і pull requests, де ви автор, виконавець або вас згадано."
+        />
       )}
     </div>
   )

@@ -5,10 +5,23 @@ import { reportError } from '@/lib/error-reporting'
 import { api } from '@/lib/api'
 import { EmptyState } from '@/components/common/page'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle
+} from '@/components/ui/empty'
 
 /** A page whose main query failed: says so and retries (the global toast also logs it). */
-export function LoadError({ title, onRetry }: { title: string; onRetry: () => void }): ReactElement {
+export function LoadError({
+  title,
+  onRetry
+}: {
+  title: string
+  onRetry: () => void
+}): ReactElement {
   return (
     <EmptyState
       icon={TriangleAlert}
@@ -30,7 +43,8 @@ export function NotFoundPage(): ReactElement {
   return (
     <div className="grid h-full place-items-center p-8">
       <EmptyState
-        illustration="map-pin" illustrationSize="lg"
+        illustration="map-pin"
+        illustrationSize="lg"
         title="Такої сторінки немає"
         hint="Можливо, посилання застаріло або запис видалено."
         action={
@@ -50,14 +64,17 @@ export function RouteError(): ReactElement {
   const notFound = isRouteErrorResponse(error) && error.status === 404
   // After an update or a rebuild the old window asks for screen files that no longer exist: just reload.
   const stale =
-    error instanceof Error && /dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(error.message)
+    error instanceof Error &&
+    /dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(
+      error.message
+    )
   const message = stale
     ? 'Vault оновився, а вікно ще зі старою версією. Перезавантажте його'
     : isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
-    : error instanceof Error
-      ? error.message
-      : String(error)
+      ? `${error.status} ${error.statusText}`
+      : error instanceof Error
+        ? error.message
+        : String(error)
 
   useEffect(() => {
     if (stale || notFound) return
@@ -71,12 +88,19 @@ export function RouteError(): ReactElement {
     <div data-route-error className="grid h-full place-items-center p-8">
       <Empty className="max-w-md">
         <EmptyHeader>
-          <EmptyMedia variant="icon" className="size-14 rounded-full bg-destructive/10 text-destructive">
+          <EmptyMedia
+            variant="icon"
+            className="size-14 rounded-full bg-destructive/10 text-destructive"
+          >
             <TriangleAlert className="size-6" />
           </EmptyMedia>
-          <EmptyTitle className="text-lead font-medium">{stale ? 'Потрібне перезавантаження' : 'Екран не відкрився'}</EmptyTitle>
+          <EmptyTitle className="text-lead font-medium">
+            {stale ? 'Потрібне перезавантаження' : 'Екран не відкрився'}
+          </EmptyTitle>
           <EmptyDescription className="text-body wrap-break-word">
-            {stale ? `${message} — дані не постраждали.` : `${message}. Помилку записано в журнал — дані не постраждали.`}
+            {stale
+              ? `${message} — дані не постраждали.`
+              : `${message}. Помилку записано в журнал — дані не постраждали.`}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent className="flex-row justify-center gap-2">

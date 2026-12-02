@@ -7,7 +7,11 @@ export const HOUR = 3600_000
 
 export async function vacancyWithInterview(v: Vault): Promise<{ appId: string; stageId: string }> {
   const app = await v.api.jobs.create({ title: 'Frontend', companyName: 'Acme' })
-  const stage = await v.api.jobs.addStage({ applicationId: app.id, kind: 'technical', at: Date.now() + 48 * HOUR })
+  const stage = await v.api.jobs.addStage({
+    applicationId: app.id,
+    kind: 'technical',
+    at: Date.now() + 48 * HOUR
+  })
   return { appId: app.id, stageId: stage.id }
 }
 

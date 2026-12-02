@@ -6,14 +6,32 @@ import { useApi } from '@/lib/query'
 import { LOCALE, dayKey } from '@/lib/format'
 import { EmptyState } from '@/components/common/page'
 import { Badge } from '@/components/ui/badge'
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle
+} from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RepoSelect } from './github-connect'
 import { GithubLoadError } from './github-load-error'
 
 /** Recent commits grouped by local day. */
-export function CommitsTab({ repo, onRepoChange }: { repo: string | undefined; onRepoChange: (repo: string | undefined) => void }): ReactElement {
-  const { data: commits, error, isLoading, refetch } = useApi('github', 'commits', { repo, force: false })
+export function CommitsTab({
+  repo,
+  onRepoChange
+}: {
+  repo: string | undefined
+  onRepoChange: (repo: string | undefined) => void
+}): ReactElement {
+  const {
+    data: commits,
+    error,
+    isLoading,
+    refetch
+  } = useApi('github', 'commits', { repo, force: false })
   const days = useMemo(() => {
     const map = new Map<string, NonNullable<typeof commits>>()
     for (const c of commits ?? []) {
@@ -38,7 +56,13 @@ export function CommitsTab({ repo, onRepoChange }: { repo: string | undefined; o
             </h3>
             <ItemGroup className="gap-1">
               {list.map((c) => (
-                <Item key={`${c.repo}:${c.sha}`} asChild size="xs" variant="muted" className="cursor-pointer">
+                <Item
+                  key={`${c.repo}:${c.sha}`}
+                  asChild
+                  size="xs"
+                  variant="muted"
+                  className="cursor-pointer"
+                >
                   <button type="button" className="w-full text-left" onClick={() => openUrl(c.url)}>
                     <ItemMedia>
                       <GitCommitHorizontal className="size-4 text-muted-foreground" />
@@ -46,7 +70,8 @@ export function CommitsTab({ repo, onRepoChange }: { repo: string | undefined; o
                     <ItemContent className="min-w-0 gap-0">
                       <ItemTitle className="w-full truncate font-normal">{c.message}</ItemTitle>
                       <ItemDescription className="text-meta">
-                        {c.author} · {format(c.at, 'HH:mm', { locale: LOCALE })} · <span className="font-mono">{c.sha.slice(0, 7)}</span>
+                        {c.author} · {format(c.at, 'HH:mm', { locale: LOCALE })} ·{' '}
+                        <span className="font-mono">{c.sha.slice(0, 7)}</span>
                       </ItemDescription>
                     </ItemContent>
                     <Badge variant="outline">{c.repo}</Badge>

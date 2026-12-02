@@ -165,54 +165,59 @@ export function ProjectRow({
   const overdue = live && daysLeft !== null && daysLeft < 0
   const soon = live && daysLeft !== null && daysLeft >= 0 && daysLeft <= 3
   return (
-    <RecordMenuTile menu={bindMenu(projectMenu, project)} onHover className="" buttonClassName="absolute top-1/2 right-4 -mt-3">
-    <Item asChild variant="muted" size="sm" className="group-hover/record-menu:bg-(--tile-hover)">
-      <button
-        type="button"
-        onClick={() => navigate(`/projects/${project.id}`)}
-        className="grid min-h-19 w-full grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_150px] items-center gap-6 py-4 pr-14 pl-5 text-left"
-      >
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="truncate text-body font-semibold" title={project.title}>
-              {project.title}
-            </span>
-            <FavoriteMark entity={{ type: 'project', id: project.id }} />
-            <Badge variant={PROJECT_STATUS_BADGE[project.status]} className="shrink-0">
-              {PROJECT_STATUS_LABEL[project.status]}
-            </Badge>
+    <RecordMenuTile
+      menu={bindMenu(projectMenu, project)}
+      onHover
+      className=""
+      buttonClassName="absolute top-1/2 right-4 -mt-3"
+    >
+      <Item asChild variant="muted" size="sm" className="group-hover/record-menu:bg-(--tile-hover)">
+        <button
+          type="button"
+          onClick={() => navigate(`/projects/${project.id}`)}
+          className="grid min-h-19 w-full grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_150px] items-center gap-6 py-4 pr-14 pl-5 text-left"
+        >
+          <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="truncate text-body font-semibold" title={project.title}>
+                {project.title}
+              </span>
+              <FavoriteMark entity={{ type: 'project', id: project.id }} />
+              <Badge variant={PROJECT_STATUS_BADGE[project.status]} className="shrink-0">
+                {PROJECT_STATUS_LABEL[project.status]}
+              </Badge>
+            </div>
+            {/* The platform's colour dot is its separator: no «·» before it. */}
+            <div className="mt-1 flex min-w-0 items-center gap-2.5 text-caption text-muted-foreground">
+              <span className="truncate">
+                {showClient && `${project.clientName ?? 'Без клієнта'} · `}
+                {BILLING_LABEL[project.billing]}
+              </span>
+              {project.platformId && (
+                <PlatformName
+                  platformId={project.platformId}
+                  name={project.platformName}
+                  className="shrink-0"
+                />
+              )}
+            </div>
           </div>
-          {/* The platform's colour dot is its separator: no «·» before it. */}
-          <div className="mt-1 flex min-w-0 items-center gap-2.5 text-caption text-muted-foreground">
-            <span className="truncate">
-              {showClient && `${project.clientName ?? 'Без клієнта'} · `}
-              {BILLING_LABEL[project.billing]}
-            </span>
-            {project.platformId && (
-              <PlatformName
-                platformId={project.platformId}
-                name={project.platformName}
-                className="shrink-0"
-              />
+          <ProjectMoney p={project} />
+          <div
+            className={cn(
+              'flex items-center justify-end gap-1.5 text-caption whitespace-nowrap',
+              overdue ? 'text-destructive' : soon ? 'text-warn' : 'text-muted-foreground'
+            )}
+          >
+            {project.dueAt && (
+              <>
+                <CalendarDays className="size-3.5" />
+                до {fmtDay(project.dueAt)}
+              </>
             )}
           </div>
-        </div>
-        <ProjectMoney p={project} />
-        <div
-          className={cn(
-            'flex items-center justify-end gap-1.5 text-caption whitespace-nowrap',
-            overdue ? 'text-destructive' : soon ? 'text-warn' : 'text-muted-foreground'
-          )}
-        >
-          {project.dueAt && (
-            <>
-              <CalendarDays className="size-3.5" />
-              до {fmtDay(project.dueAt)}
-            </>
-          )}
-        </div>
-      </button>
-    </Item>
+        </button>
+      </Item>
     </RecordMenuTile>
   )
 }

@@ -12,7 +12,8 @@ const UNFOLD = { duration: 220, easing: EASE_SOFT }
 function scrollParent(el: Element): Element | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
     const { overflowY } = getComputedStyle(p)
-    if ((overflowY === 'auto' || overflowY === 'scroll') && p.scrollHeight > p.clientHeight) return p
+    if ((overflowY === 'auto' || overflowY === 'scroll') && p.scrollHeight > p.clientHeight)
+      return p
   }
   return null
 }
@@ -99,7 +100,11 @@ export function ShowMore({
             const el = box.current
             const scroller = el ? scrollParent(el) : null
             from.current = el
-              ? { height: el.getBoundingClientRect().height, scroller, top: scroller?.scrollTop ?? 0 }
+              ? {
+                  height: el.getBoundingClientRect().height,
+                  scroller,
+                  top: scroller?.scrollTop ?? 0
+                }
               : null
             setOpen(!open)
           }}

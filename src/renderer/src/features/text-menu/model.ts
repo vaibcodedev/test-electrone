@@ -65,7 +65,12 @@ export function textMenuGroups(req: TextMenuRequest, place: TextMenuPlace): Text
       suggestion: true
     }))
     if (!words.length)
-      words.push({ key: 'no-words', label: 'Варіантів немає', action: { kind: 'none' }, disabled: true })
+      words.push({
+        key: 'no-words',
+        label: 'Варіантів немає',
+        action: { kind: 'none' },
+        disabled: true
+      })
     words.push({ key: 'add-word', label: 'Додати в словник', action: { kind: 'addWord' } })
     groups.push(words)
   }

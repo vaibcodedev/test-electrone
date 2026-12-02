@@ -34,9 +34,7 @@ export function HireDialog({
   const [title, setTitle] = useState(proposal.jobTitle)
   const [billing, setBilling] = useState<'fixed' | 'hourly'>(proposal.bidType)
   const [amount, setAmount] = useState<number | null>(proposal.bidAmount || null)
-  const [fee, setFee] = useState<number | null>(
-    proposal.feePercent ?? platform.defaultFeePercent
-  )
+  const [fee, setFee] = useState<number | null>(proposal.feePercent ?? platform.defaultFeePercent)
   const hire = useApiMutation('proposals', 'hire', {
     successMessage: 'Контракт створено',
     onSuccess: ({ projectId }) => {

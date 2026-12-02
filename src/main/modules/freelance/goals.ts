@@ -76,8 +76,8 @@ export class Goals {
           .where(eq(platforms.id, platformId))
           .get()?.currency
       : undefined
-    const currency = ((platformCurrency ??
-      [...byCurrency.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]) ??
+    const currency = (platformCurrency ??
+      [...byCurrency.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ??
       'USD') as Currency
     return { value: Math.round((byCurrency.get(currency) ?? 0) * 100) / 100, currency }
   }

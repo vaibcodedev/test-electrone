@@ -151,7 +151,9 @@ export class Templates {
         }
         // A new situation never changes «Для чого»: the person may have set it.
         const [data, tagIds] = splitTags(
-          patch.situation === undefined ? patch : { ...patch, situation: this.situationOf(patch.situation) }
+          patch.situation === undefined
+            ? patch
+            : { ...patch, situation: this.situationOf(patch.situation) }
         )
         repo.patch(id, data, tagIds)
         return one(id)

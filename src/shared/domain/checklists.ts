@@ -76,7 +76,10 @@ export const checklistImportSchema = z.object({
           .array(
             z.union([
               z.string().trim().min(1).max(1000),
-              z.object({ text: z.string().trim().min(1).max(1000), hint: z.string().max(MAX.short).optional().default('') })
+              z.object({
+                text: z.string().trim().min(1).max(1000),
+                hint: z.string().max(MAX.short).optional().default('')
+              })
             ])
           )
           .min(1)
@@ -93,7 +96,16 @@ export const CHECKLIST_IMPORT_EXAMPLE = {
   title: 'Запуск лендингу',
   description: 'Що перевірити перед тим, як віддати сайт клієнту',
   sections: [
-    { title: 'Контент', items: ['Тексти вичитано', { text: 'Фавікон і og:image', hint: 'Перевірити прев’ю в Telegram' }] },
-    { title: 'Технічне', items: ['Lighthouse ≥ 90 на мобільному', 'Форма надсилає заявки', 'Налаштовано аналітику'] }
+    {
+      title: 'Контент',
+      items: [
+        'Тексти вичитано',
+        { text: 'Фавікон і og:image', hint: 'Перевірити прев’ю в Telegram' }
+      ]
+    },
+    {
+      title: 'Технічне',
+      items: ['Lighthouse ≥ 90 на мобільному', 'Форма надсилає заявки', 'Налаштовано аналітику']
+    }
   ]
 }

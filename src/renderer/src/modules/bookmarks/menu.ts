@@ -38,7 +38,11 @@ export const bookmarkMenu = defineRecordMenu<Bookmark, { onOpen: () => void }>({
         useTagsSubmenu(b.tags, (tagIds) => save({ tagIds }))
       ],
       share: [
-        !!url && { label: 'Копіювати адресу', icon: Copy, run: () => void copyText(url, 'Адресу скопійовано') }
+        !!url && {
+          label: 'Копіювати адресу',
+          icon: Copy,
+          run: () => void copyText(url, 'Адресу скопійовано')
+        }
       ],
       danger: [useTrashItem('bookmarks', ref, 'Закладку переміщено в кошик')]
     }

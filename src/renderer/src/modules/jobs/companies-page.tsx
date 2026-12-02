@@ -23,9 +23,29 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
-import { EmptyState, Field, FilterBar, NoResults, Page, PageHeader, SearchInput } from '@/components/common/page'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput
+} from '@/components/ui/input-group'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle
+} from '@/components/ui/item'
+import {
+  EmptyState,
+  Field,
+  FilterBar,
+  NoResults,
+  Page,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
 import {
   DetailPane,
   EntityAside,
@@ -58,7 +78,9 @@ function CompanyApplications({ companyId }: { companyId: string }): ReactElement
     <section className="flex flex-col gap-3">
       <SectionLabel>Вакансії в компанії</SectionLabel>
       {list.isLoading ? null : list.items.length === 0 ? (
-        <p className="text-body leading-relaxed text-muted-foreground">Вакансій у цій компанії поки немає.</p>
+        <p className="text-body leading-relaxed text-muted-foreground">
+          Вакансій у цій компанії поки немає.
+        </p>
       ) : (
         // The 6px between rows is inside each row (pb-1.5): a gap would stay while a row unfolds and then jump.
         <ItemGroup className="-mb-1.5">
@@ -76,7 +98,9 @@ function CompanyApplications({ companyId }: { companyId: string }): ReactElement
                     >
                       <ItemContent className="min-w-0">
                         <ItemTitle className="w-full truncate">{a.title}</ItemTitle>
-                        {salary && <ItemDescription className="text-meta">{salary}</ItemDescription>}
+                        {salary && (
+                          <ItemDescription className="text-meta">{salary}</ItemDescription>
+                        )}
                       </ItemContent>
                       <ItemActions>
                         <Badge variant={appStatusVariant(a.status)}>
@@ -92,7 +116,13 @@ function CompanyApplications({ companyId }: { companyId: string }): ReactElement
         </ItemGroup>
       )}
       {list.hasMore && (
-        <Button variant="soft" size="xs" className="self-start" disabled={list.loadingMore} onClick={list.loadMore}>
+        <Button
+          variant="soft"
+          size="xs"
+          className="self-start"
+          disabled={list.loadingMore}
+          onClick={list.loadMore}
+        >
           Показати ще
         </Button>
       )}
@@ -100,9 +130,17 @@ function CompanyApplications({ companyId }: { companyId: string }): ReactElement
   )
 }
 
-function CompanyEditor({ company: c, onClose }: { company: Company; onClose: () => void }): ReactElement {
+function CompanyEditor({
+  company: c,
+  onClose
+}: {
+  company: Company
+  onClose: () => void
+}): ReactElement {
   const update = useApiMutation('jobs', 'updateCompany')
-  const remove = useApiMutation('jobs', 'removeCompany', { successMessage: 'Компанію переміщено в кошик' })
+  const remove = useApiMutation('jobs', 'removeCompany', {
+    successMessage: 'Компанію переміщено в кошик'
+  })
   // Paged like «Вакансії в компанії»: a company can collect hundreds of questions.
   const questions = useInfiniteApi('jobs', 'questions', { companyId: c.id }, 30)
   const patch = (p: CompanyPatch): void => update.mutate({ id: c.id, patch: p })
@@ -120,7 +158,12 @@ function CompanyEditor({ company: c, onClose }: { company: Company; onClose: () 
         <>
           <Separator className="my-6" />
           <CompanyApplications companyId={c.id} />
-          <AskedQuestions questions={questions.items} more={questions} companyId={c.id} title="Питання, які тут ставили" />
+          <AskedQuestions
+            questions={questions.items}
+            more={questions}
+            companyId={c.id}
+            title="Питання, які тут ставили"
+          />
         </>
       }
       aside={
@@ -132,20 +175,40 @@ function CompanyEditor({ company: c, onClose }: { company: Company; onClose: () 
           updatedAt={c.updatedAt}
         >
           <Field label="Моє враження">
-            <StarRating value={c.rating} onChange={(rating) => patch({ rating })} label="Моє враження" />
+            <StarRating
+              value={c.rating}
+              onChange={(rating) => patch({ rating })}
+              label="Моє враження"
+            />
           </Field>
         </EntityAside>
       }
     >
-      <InlineTitle value={name} onChange={setName} placeholder="Назва компанії" maxLength={LIMITS.name} />
+      <InlineTitle
+        value={name}
+        onChange={setName}
+        placeholder="Назва компанії"
+        maxLength={LIMITS.name}
+      />
       <div className="mt-5 grid grid-cols-2 items-start gap-4">
         <Field label="Сайт">
           <LinkInput value={c.website} onSave={(website) => patch({ website })} />
         </Field>
         <Field label="Думки працівників">
-          <LinkInput value={c.reviewsUrl} onSave={(reviewsUrl) => patch({ reviewsUrl })} placeholder="Сторінка на DOU або Glassdoor" />
+          <LinkInput
+            value={c.reviewsUrl}
+            onSave={(reviewsUrl) => patch({ reviewsUrl })}
+            placeholder="Сторінка на DOU або Glassdoor"
+          />
         </Field>
-        <TextField label="Стек" value={c.stack} onSave={(stack) => patch({ stack })} placeholder="Напр.: React, Node.js, AWS" className="col-span-2" maxLength={LIMITS.stack} />
+        <TextField
+          label="Стек"
+          value={c.stack}
+          onSave={(stack) => patch({ stack })}
+          placeholder="Напр.: React, Node.js, AWS"
+          className="col-span-2"
+          maxLength={LIMITS.stack}
+        />
         <BucketField
           id={`company-size-${c.id}`}
           label="Розмір"
@@ -156,9 +219,19 @@ function CompanyEditor({ company: c, onClose }: { company: Company; onClose: () 
           placeholder="Скільки людей"
           onChange={(size) => patch({ size })}
         />
-        <TextField label="Де" value={c.location} onSave={(location) => patch({ location })} placeholder="Напр.: Київ, віддалено" maxLength={LIMITS.location} />
+        <TextField
+          label="Де"
+          value={c.location}
+          onSave={(location) => patch({ location })}
+          placeholder="Напр.: Київ, віддалено"
+          maxLength={LIMITS.location}
+        />
       </div>
-      <Field label="Контакти HR і команди" className="mt-4" count={{ length: contacts.length, max: LIMITS.contacts }}>
+      <Field
+        label="Контакти HR і команди"
+        className="mt-4"
+        count={{ length: contacts.length, max: LIMITS.contacts }}
+      >
         <Textarea
           value={contacts}
           onChange={(e) => setContacts(e.target.value)}
@@ -270,19 +343,23 @@ export function CompaniesPage(): ReactElement {
         loadingMore={list.loadingMore}
         onLoadMore={list.loadMore}
         empty={
-          !list.isLoading && (
-            search.trim() ? (
-              <NoResults icon={Building2} hint={`За запитом «${search.trim()}» компаній немає.`} onReset={() => setSearch('')} className="py-8" />
-            ) : (
-              <EmptyState
-                icon={Building2}
-                title="Компаній поки немає"
-                hint="Картка компанії збирає вакансії, контакти й усі співбесіди в одному місці."
-                cta={{ label: 'Додати компанію', icon: Plus, onClick: focusNew }}
-                className="py-8"
-              />
-            )
-          )
+          !list.isLoading &&
+          (search.trim() ? (
+            <NoResults
+              icon={Building2}
+              hint={`За запитом «${search.trim()}» компаній немає.`}
+              onReset={() => setSearch('')}
+              className="py-8"
+            />
+          ) : (
+            <EmptyState
+              icon={Building2}
+              title="Компаній поки немає"
+              hint="Картка компанії збирає вакансії, контакти й усі співбесіди в одному місці."
+              cta={{ label: 'Додати компанію', icon: Plus, onClick: focusNew }}
+              className="py-8"
+            />
+          ))
         }
         renderItem={(c) => {
           // Meta only when there is something real to say — no «Без опису» filler.
@@ -343,7 +420,12 @@ export function CompaniesPage(): ReactElement {
           </Button>
         }
       >
-        <FilterBar emptyBase={!search && !debounced && list.showEmpty && !list.items.length} trailing={<SearchInput value={search} onChange={setSearch} placeholder="Назва, стек, нотатки" />} />
+        <FilterBar
+          emptyBase={!search && !debounced && list.showEmpty && !list.items.length}
+          trailing={
+            <SearchInput value={search} onChange={setSearch} placeholder="Назва, стек, нотатки" />
+          }
+        />
       </PageHeader>
       <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail
@@ -360,4 +442,3 @@ export function CompaniesPage(): ReactElement {
     </Page>
   )
 }
-

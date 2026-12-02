@@ -45,7 +45,10 @@ export function TemplatePicker({
     return (
       <p className="text-body text-muted-foreground">
         Шаблонів відгуків ще немає.{' '}
-        <Button variant="link" onClick={() => navigate('/freelance/templates?purpose=freelance&situation=proposal')}>
+        <Button
+          variant="link"
+          onClick={() => navigate('/freelance/templates?purpose=freelance&situation=proposal')}
+        >
           Створити шаблон
         </Button>
       </p>

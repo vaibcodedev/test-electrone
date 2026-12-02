@@ -109,7 +109,11 @@ export function Illustration({
       alt=""
       draggable={false}
       data-slot="illustration"
-      className={cn('pointer-events-none shrink-0 object-contain select-none', SIZE[size], className)}
+      className={cn(
+        'pointer-events-none shrink-0 object-contain select-none',
+        SIZE[size],
+        className
+      )}
     />
   )
 }

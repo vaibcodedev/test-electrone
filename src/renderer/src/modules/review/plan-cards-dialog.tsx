@@ -136,7 +136,10 @@ export const PlanCardsDialog = freshOnOpen(function PlanCardsDialog({
                   setSkipped(next)
                 }}
               />
-              <FieldLabel htmlFor={`${id}-${t.line}`} className="font-normal break-words text-foreground">
+              <FieldLabel
+                htmlFor={`${id}-${t.line}`}
+                className="font-normal break-words text-foreground"
+              >
                 {t.title}
               </FieldLabel>
             </Field>

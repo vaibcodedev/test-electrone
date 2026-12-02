@@ -30,10 +30,18 @@ export class DbContext {
   /** Number of migrations shipped with this version vs. applied to the DB. */
   private pendingMigrations(sqlite: Database.Database): number {
     try {
-      const journal = JSON.parse(readFileSync(join(this.migrationsDir, 'meta', '_journal.json'), 'utf8')) as { entries: unknown[] }
-      const table = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='__drizzle_migrations'").get()
+      const journal = JSON.parse(
+        readFileSync(join(this.migrationsDir, 'meta', '_journal.json'), 'utf8')
+      ) as { entries: unknown[] }
+      const table = sqlite
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name='__drizzle_migrations'"
+        )
+        .get()
       if (!table) return 0 // brand-new database: nothing to protect
-      const applied = (sqlite.prepare('SELECT count(*) AS c FROM __drizzle_migrations').get() as { c: number }).c
+      const applied = (
+        sqlite.prepare('SELECT count(*) AS c FROM __drizzle_migrations').get() as { c: number }
+      ).c
       return Math.max(0, journal.entries.length - applied)
     } catch (e) {
       log.warn('[db] cannot read migration journal', e)
@@ -49,7 +57,10 @@ export class DbContext {
     const target = join(this.backupDir, `pre-update-${this.appVersion || 'dev'}-${stamp}.db`)
     sqlite.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`)
     log.info(`[db] ${pending} new migration(s): safety copy saved to ${target}`)
-    const old = readdirSync(this.backupDir).filter((f) => f.startsWith('pre-update-') && f.endsWith('.db')).sort().reverse()
+    const old = readdirSync(this.backupDir)
+      .filter((f) => f.startsWith('pre-update-') && f.endsWith('.db'))
+      .sort()
+      .reverse()
     for (const f of old.slice(5)) rmSync(join(this.backupDir, f), { force: true })
   }
 

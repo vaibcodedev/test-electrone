@@ -40,14 +40,32 @@ function describe(day: BoardDay, board: DailyBoard): string {
 }
 
 const chunk = <T,>(arr: T[], size: number): T[][] =>
-  Array.from({ length: Math.ceil(arr.length / size) }, (_, i) => arr.slice(i * size, i * size + size))
+  Array.from({ length: Math.ceil(arr.length / size) }, (_, i) =>
+    arr.slice(i * size, i * size + size)
+  )
 
 /** Mini tile; `phrase` = a sentence instead of a number when there is no data yet. */
-function Stat({ label, value, phrase }: { label: string; value: string; phrase?: boolean }): ReactElement {
+function Stat({
+  label,
+  value,
+  phrase
+}: {
+  label: string
+  value: string
+  phrase?: boolean
+}): ReactElement {
   return (
     <div className="flex flex-col gap-1 rounded-2xl bg-card px-4 py-3">
       <span className="text-caption text-muted-foreground">{label}</span>
-      <span className={phrase ? 'text-body text-muted-foreground' : 'font-display text-stat-sm leading-none tabular-nums'}>{value}</span>
+      <span
+        className={
+          phrase
+            ? 'text-body text-muted-foreground'
+            : 'font-display text-stat-sm leading-none tabular-nums'
+        }
+      >
+        {value}
+      </span>
     </div>
   )
 }
@@ -71,9 +89,17 @@ export function DailyHeatmap({ boards }: { boards: DailyBoard[] }): ReactElement
     <div className="flex flex-1 flex-col gap-5">
       <div className="grid grid-cols-3 gap-2">
         <Stat label="Відгуків" value={String(applied)} />
-        <Stat label="Днів із нормою" value={expected ? `${done} з ${expected}` : 'ще немає днів'} phrase={!expected} />
+        <Stat
+          label="Днів із нормою"
+          value={expected ? `${done} з ${expected}` : 'ще немає днів'}
+          phrase={!expected}
+        />
         {/* The longest of the streaks running now (b.streak counts back from today), not an all-time record. */}
-        <Stat label="Найдовша поточна серія" value={best ? daysWord(best) : 'ще немає серії'} phrase={!best} />
+        <Stat
+          label="Найдовша поточна серія"
+          value={best ? daysWord(best) : 'ще немає серії'}
+          phrase={!best}
+        />
       </div>
 
       <div className="flex flex-col gap-2 overflow-x-auto overflow-y-hidden">
@@ -90,7 +116,11 @@ export function DailyHeatmap({ boards }: { boards: DailyBoard[] }): ReactElement
           const boardExpected = b.history.filter((d) => d.expected).length
           const boardDone = b.history.filter((d) => d.expected && d.done).length
           return (
-            <div key={b.id} className="grid items-center gap-x-2.5" style={{ gridTemplateColumns: cols }}>
+            <div
+              key={b.id}
+              className="grid items-center gap-x-2.5"
+              style={{ gridTemplateColumns: cols }}
+            >
               {/* One Tab stop per board (not per cell): the row name carries the summary; cells keep hover tooltips. */}
               <span
                 tabIndex={0}
@@ -107,7 +137,12 @@ export function DailyHeatmap({ boards }: { boards: DailyBoard[] }): ReactElement
                   ))}
                 </div>
               ))}
-              <span className={cn('text-right text-caption tabular-nums', b.streak ? 'font-semibold' : 'text-muted-foreground')}>
+              <span
+                className={cn(
+                  'text-right text-caption tabular-nums',
+                  b.streak ? 'font-semibold' : 'text-muted-foreground'
+                )}
+              >
                 {b.streak ? daysWord(b.streak) : '—'}
               </span>
             </div>
@@ -140,7 +175,9 @@ function Cell({ board, day: d }: { board: DailyBoard; day: BoardDay }): ReactEle
         <span className={cn('h-7 w-full rounded-[5px]', cellClass(d, board))} />
       </TooltipTrigger>
       <TooltipContent>
-        <div className="font-medium">{format(parseDay(d.day), 'EEEE, d MMMM', { locale: LOCALE })}</div>
+        <div className="font-medium">
+          {format(parseDay(d.day), 'EEEE, d MMMM', { locale: LOCALE })}
+        </div>
         <div className="opacity-80">{describe(d, board)}</div>
       </TooltipContent>
     </Tooltip>

@@ -19,7 +19,10 @@ export function IconAction({
   children: ReactNode
   size?: 'icon-xs' | 'icon-sm'
   shortcut?: string
-} & Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'aria-label' | 'children'>): ReactElement {
+} & Omit<
+  ComponentProps<typeof Button>,
+  'variant' | 'size' | 'aria-label' | 'children'
+>): ReactElement {
   return (
     <Tooltip>
       <TooltipTrigger asChild>

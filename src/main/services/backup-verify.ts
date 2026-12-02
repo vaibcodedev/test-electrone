@@ -50,7 +50,9 @@ export function databaseRows(file: string): Record<string, number> {
     const ok = db.pragma('quick_check', { simple: true })
     if (ok !== 'ok') throw new BackupCheckError(`quick_check: ${String(ok)}`)
     const tables = db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+      )
       .all() as { name: string }[]
     const rows: Record<string, number> = {}
     for (const { name } of tables) {

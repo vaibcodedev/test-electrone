@@ -485,7 +485,11 @@
     position: absolute;
     width: 22px;
     height: 22px;
-    background: radial-gradient(circle at 0 100%, transparent 21.5px, var(--notch-bg, var(--frame)) 22px);
+    background: radial-gradient(
+      circle at 0 100%,
+      transparent 21.5px,
+      var(--notch-bg, var(--frame)) 22px
+    );
   }
   .notch::before {
     top: 0;
@@ -556,7 +560,9 @@
 [data-empty-hint] {
   display: none;
 }
-[data-detail-mode='view'] [data-detail-body]:not(:has([data-has-content], [data-view]:not([data-empty]), .cm-editor, img)) > [data-empty-hint] {
+[data-detail-mode='view']
+  [data-detail-body]:not(:has([data-has-content], [data-view]:not([data-empty]), .cm-editor, img))
+  > [data-empty-hint] {
   display: block;
 }
 
@@ -580,7 +586,13 @@
   ),
 [data-detail-mode='view']
   [data-slot='field']:has([data-slot='toggle-group']):not(
-    :has([data-slot='toggle-group-item']:is([data-state='on'], [aria-checked='true'], [aria-pressed='true']))
+    :has(
+      [data-slot='toggle-group-item']:is(
+        [data-state='on'],
+        [aria-checked='true'],
+        [aria-pressed='true']
+      )
+    )
   ),
 [data-detail-mode='view'] [data-slot='field']:has([data-slot='select-trigger'][data-placeholder]) {
   display: none;
@@ -590,7 +602,12 @@
   box-shadow: none;
 }
 /* Choice controls show only the chosen value and can't be changed. */
-[data-detail-mode='view'] [data-slot='toggle-group-item']:not([data-state='on'], [aria-checked='true'], [aria-pressed='true']),
+[data-detail-mode='view']
+  [data-slot='toggle-group-item']:not(
+    [data-state='on'],
+    [aria-checked='true'],
+    [aria-pressed='true']
+  ),
 [data-detail-mode='view'] [data-edit-only] {
   display: none;
 }
@@ -598,8 +615,12 @@
    button («+ Нотатка») step back to a neutral tint (N still clicks it). A tint, not var(--surface): inline forms
    sit in bg-surface cards, where a surface fill read as grey text. */
 [data-detail-mode='edit'] [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
-.dark [data-detail-mode='edit'] [data-slot='button'][data-variant='default']:not([data-save], :disabled),
-body:has([data-detail-mode='edit']) [data-slot='page-header'] [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
+.dark
+  [data-detail-mode='edit']
+  [data-slot='button'][data-variant='default']:not([data-save], :disabled),
+body:has([data-detail-mode='edit'])
+  [data-slot='page-header']
+  [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
 .dark
   body:has([data-detail-mode='edit'])
   [data-slot='page-header']
@@ -607,8 +628,11 @@ body:has([data-detail-mode='edit']) [data-slot='page-header'] [data-slot='button
   background: color-mix(in oklab, var(--foreground) 8%, transparent);
   color: var(--foreground);
 }
-[data-detail-mode='edit'] [data-slot='button'][data-variant='lime']:not([data-save], :disabled):hover,
-.dark [data-detail-mode='edit'] [data-slot='button'][data-variant='default']:not([data-save], :disabled):hover,
+[data-detail-mode='edit']
+  [data-slot='button'][data-variant='lime']:not([data-save], :disabled):hover,
+.dark
+  [data-detail-mode='edit']
+  [data-slot='button'][data-variant='default']:not([data-save], :disabled):hover,
 body:has([data-detail-mode='edit'])
   [data-slot='page-header']
   [data-slot='button'][data-variant='lime']:not([data-save], :disabled):hover,
@@ -623,7 +647,11 @@ body:has([data-detail-mode='edit'])
    --ring, since the chip's own lime-foreground ring would be dark on dark here. */
 [data-detail-mode]
   [data-slot='toggle-group'][data-variant='chip']
-  [data-slot='toggle-group-item']:is([data-state='on'], [aria-checked='true'], [aria-pressed='true']) {
+  [data-slot='toggle-group-item']:is(
+    [data-state='on'],
+    [aria-checked='true'],
+    [aria-pressed='true']
+  ) {
   background: color-mix(in oklab, var(--foreground) 14%, transparent);
   color: var(--foreground);
   font-weight: 600;
@@ -643,7 +671,9 @@ body:has([data-detail-mode='edit'])
     [data-slot='radio-group-item'],
     [data-slot='slider']
   ):is(:disabled, [data-disabled]),
-[data-detail-mode='view'] :is([data-slot='switch'], [data-slot='radio-group-item']):disabled ~ [data-slot='label'] {
+[data-detail-mode='view']
+  :is([data-slot='switch'], [data-slot='radio-group-item']):disabled
+  ~ [data-slot='label'] {
   opacity: 1;
   cursor: default;
 }
@@ -657,7 +687,9 @@ body:has([data-detail-mode='edit'])
   min-height: 0;
   padding-block: 0;
 }
-[data-detail-mode='view'] [data-slot='select-trigger']:is(:disabled, [data-disabled]) > svg:last-child {
+[data-detail-mode='view']
+  [data-slot='select-trigger']:is(:disabled, [data-disabled])
+  > svg:last-child {
   display: none;
 }
 [data-detail-mode='view'] [data-slot='toggle-group'][data-variant='segment'] {
@@ -672,7 +704,9 @@ body:has([data-detail-mode='edit'])
 }
 /* A switch of what is shown, not a value of the record (a template's text versions): it works while reading. It sits
    in EditableScope (not disabled) inside [data-view-live]; here it gets back its own look and every option. */
-[data-detail-mode='view'] [data-view-live] :is([data-slot='toggle-group'], [data-slot='toggle-group-item']) {
+[data-detail-mode='view']
+  [data-view-live]
+  :is([data-slot='toggle-group'], [data-slot='toggle-group-item']) {
   display: revert-layer;
   background: revert-layer;
   padding: revert-layer;

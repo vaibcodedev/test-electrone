@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { MAX } from './limits'
 import {
   hexColorSchema,
-  favoriteFilter, idSchema,
+  favoriteFilter,
+  idSchema,
   urlSchema,
   withTagIds,
   type EntityBase,

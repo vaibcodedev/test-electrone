@@ -14,8 +14,18 @@ afterEach(() => v.close())
 describe('proposal → contract', () => {
   it('a second «hire» (double click, retry) creates no second project or client', async () => {
     const platform = await v.api.platforms.create({ name: 'Upwork' })
-    const p = await v.api.proposals.create({ platformId: platform.id, jobTitle: 'Лендинг', clientName: 'Acme' })
-    const hire = { proposalId: p.id, title: 'Лендинг', billing: 'fixed' as const, amount: 500, feePercent: 10 }
+    const p = await v.api.proposals.create({
+      platformId: platform.id,
+      jobTitle: 'Лендинг',
+      clientName: 'Acme'
+    })
+    const hire = {
+      proposalId: p.id,
+      title: 'Лендинг',
+      billing: 'fixed' as const,
+      amount: 500,
+      feePercent: 10
+    }
     await v.api.proposals.hire(hire)
     await expect(v.api.proposals.hire(hire)).rejects.toThrow(/уже перетворено/)
     expect(await v.api.projects.list()).toHaveLength(1)
@@ -26,16 +36,34 @@ describe('proposal → contract', () => {
     const platform = await v.api.platforms.create({ name: 'Upwork' })
     const p = await v.api.proposals.create({ platformId: platform.id, jobTitle: 'Лендинг' })
     await expect(
-      v.api.proposals.hire({ proposalId: p.id, clientId: 'missing', title: 'X', billing: 'fixed', amount: 1, feePercent: 0 })
+      v.api.proposals.hire({
+        proposalId: p.id,
+        clientId: 'missing',
+        title: 'X',
+        billing: 'fixed',
+        amount: 1,
+        feePercent: 0
+      })
     ).rejects.toThrow(/не знайдено/)
   })
 
   it('a client in the trash is not reused: the contract gets a new, visible client', async () => {
     const platform = await v.api.platforms.create({ name: 'Upwork' })
     const old = await v.api.clients.create({ name: 'Acme' })
-    const p = await v.api.proposals.create({ platformId: platform.id, jobTitle: 'Лендинг', clientName: 'Acme', clientId: old.id })
+    const p = await v.api.proposals.create({
+      platformId: platform.id,
+      jobTitle: 'Лендинг',
+      clientName: 'Acme',
+      clientId: old.id
+    })
     await v.api.clients.remove(old.id)
-    const { projectId, clientId } = await v.api.proposals.hire({ proposalId: p.id, title: 'Лендинг', billing: 'fixed', amount: 500, feePercent: 10 })
+    const { projectId, clientId } = await v.api.proposals.hire({
+      proposalId: p.id,
+      title: 'Лендинг',
+      billing: 'fixed',
+      amount: 500,
+      feePercent: 10
+    })
     expect(clientId).not.toBe(old.id)
     expect((await v.api.projects.details(projectId))?.client?.id).toBe(clientId)
   })

@@ -296,10 +296,17 @@ test.describe('idea → board with long titles', () => {
 })
 
 test.describe('quick add', () => {
-  test('a link on the first line + a long multi-line text makes a bookmark, not an error', async ({ vault }) => {
+  test('a link on the first line + a long multi-line text makes a bookmark, not an error', async ({
+    vault
+  }) => {
     // ~3 000 characters: past the 200-char title limit, within quick add's own 5 000 and a bookmark's notes.
-    const long = Array.from({ length: 30 }, (_, i) => `Рядок ${i} ${'текст '.repeat(15)}`).join('\n')
-    const saved = await vault.rpc('app.quickAdd', { target: 'bookmark', text: `https://example.com/${uid()}\n${long}` })
+    const long = Array.from({ length: 30 }, (_, i) => `Рядок ${i} ${'текст '.repeat(15)}`).join(
+      '\n'
+    )
+    const saved = await vault.rpc('app.quickAdd', {
+      target: 'bookmark',
+      text: `https://example.com/${uid()}\n${long}`
+    })
     const b = await vault.rpc('bookmarks.get', saved.id)
     expect(b.url).toMatch(/^https:\/\/example\.com\//)
     expect(b.title.length).toBeLessThanOrEqual(200)
@@ -323,13 +330,18 @@ test.describe('quick add', () => {
   })
 
   test('a word longer than the term limit is clipped instead of failing', async ({ vault }) => {
-    const saved = await vault.rpcRaw('app.quickAdd', { target: 'word', text: `${'a'.repeat(400)} — переклад` })
+    const saved = await vault.rpcRaw('app.quickAdd', {
+      target: 'word',
+      text: `${'a'.repeat(400)} — переклад`
+    })
     expect(saved.ok).toBe(true)
   })
 })
 
 test.describe('validation audit: internal writes and uniqueness', () => {
-  test('an idea body at its limit converts: the board and the card get the whole text', async ({ vault }) => {
+  test('an idea body at its limit converts: the board and the card get the whole text', async ({
+    vault
+  }) => {
     const { rpc } = vault
     const body = `Опис ${uid()} `.repeat(3000).slice(0, 20_000)
     const idea = await rpc('ideas.create', { title: `Велика ідея ${uid()}`, body })
@@ -346,10 +358,16 @@ test.describe('validation audit: internal writes and uniqueness', () => {
     expect(dup.ok).toBe(false)
     expect(dup.error).toContain('вже є')
     const b = await vault.rpc('platforms.create', { name: `${name} 2` })
-    const rename = await vault.rpcRaw('platforms.update', { id: b.id, patch: { name: ` ${name.toLowerCase()} ` } })
+    const rename = await vault.rpcRaw('platforms.update', {
+      id: b.id,
+      patch: { name: ` ${name.toLowerCase()} ` }
+    })
     expect(rename.ok).toBe(false)
     // Renaming to its own name in another case is fine.
-    const self = await vault.rpcRaw('platforms.update', { id: a.id, patch: { name: name.toUpperCase() } })
+    const self = await vault.rpcRaw('platforms.update', {
+      id: a.id,
+      patch: { name: name.toUpperCase() }
+    })
     expect(self.ok).toBe(true)
   })
 
@@ -357,15 +375,24 @@ test.describe('validation audit: internal writes and uniqueness', () => {
     const name = `Компанія ${uid()}`
     await vault.rpc('jobs.createCompany', { name })
     const other = await vault.rpc('jobs.createCompany', { name: `${name} інша` })
-    const r = await vault.rpcRaw('jobs.updateCompany', { id: other.id, patch: { name: name.toLowerCase() } })
+    const r = await vault.rpcRaw('jobs.updateCompany', {
+      id: other.id,
+      patch: { name: name.toLowerCase() }
+    })
     expect(r.ok).toBe(false)
     expect(r.error).toContain('вже є')
   })
 
   test('client email: empty or email-like only', async ({ vault }) => {
-    const bad = await vault.rpcRaw('clients.create', { name: `Клієнт ${uid()}`, email: 'anna at bloom' })
+    const bad = await vault.rpcRaw('clients.create', {
+      name: `Клієнт ${uid()}`,
+      email: 'anna at bloom'
+    })
     expect(bad.ok).toBe(false)
-    const ok = await vault.rpc('clients.create', { name: `Клієнт ${uid()}`, email: ' anna@bloom.store ' })
+    const ok = await vault.rpc('clients.create', {
+      name: `Клієнт ${uid()}`,
+      email: ' anna@bloom.store '
+    })
     expect(ok.email).toBe('anna@bloom.store')
     const none = await vault.rpcRaw('clients.create', { name: `Клієнт ${uid()}` })
     expect(none.ok).toBe(true)

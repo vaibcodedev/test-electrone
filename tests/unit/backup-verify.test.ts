@@ -5,7 +5,13 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import Database from 'better-sqlite3'
 import { zipSync } from 'fflate'
-import { BackupCheckError, databaseRows, filesFacts, readBackupFacts, verifyBackup } from '@main/services/backup-verify'
+import {
+  BackupCheckError,
+  databaseRows,
+  filesFacts,
+  readBackupFacts,
+  verifyBackup
+} from '@main/services/backup-verify'
 
 let dir: string
 beforeEach(() => {
@@ -41,16 +47,27 @@ describe('backup check', () => {
   it('a copy with fewer rows, a changed file or a missing file fails', async () => {
     const expected = { rows: { notes: 3 }, files: filesFacts(pic) }
     await expect(verifyBackup(archive(database(3), pic), expected, dir)).resolves.toBeUndefined()
-    await expect(verifyBackup(archive(database(2), pic), expected, dir)).rejects.toThrow(/notes: 3 → 2/)
+    await expect(verifyBackup(archive(database(2), pic), expected, dir)).rejects.toThrow(
+      /notes: 3 → 2/
+    )
     await expect(
-      verifyBackup(archive(database(3), { 'files/a/pic.png': new Uint8Array([1, 2, 4]) }), expected, dir)
+      verifyBackup(
+        archive(database(3), { 'files/a/pic.png': new Uint8Array([1, 2, 4]) }),
+        expected,
+        dir
+      )
     ).rejects.toThrow(BackupCheckError)
     await expect(verifyBackup(archive(database(3), {}), expected, dir)).rejects.toThrow(/missing/)
   })
 
   it('garbage, a zip without a database and a broken database fail', async () => {
     await expect(readBackupFacts(new Uint8Array([1, 2, 3]), dir)).rejects.toThrow(BackupCheckError)
-    await expect(readBackupFacts(zipSync({ 'manifest.json': new TextEncoder().encode('{"format":"vault-backup"}') }), dir)).rejects.toThrow(/no vault.db/)
+    await expect(
+      readBackupFacts(
+        zipSync({ 'manifest.json': new TextEncoder().encode('{"format":"vault-backup"}') }),
+        dir
+      )
+    ).rejects.toThrow(/no vault.db/)
     const broken = database(50)
     broken.fill(7, 4096) // pages after the header overwritten
     await expect(readBackupFacts(archive(broken, {}), dir)).rejects.toThrow(BackupCheckError)
@@ -59,7 +76,7 @@ describe('backup check', () => {
   it('counts the rows of a database opened read-only', () => {
     const file = join(dir, 'x.db')
     const db = new Database(file)
-    db.exec("CREATE TABLE \"we\"\"ird\" (x); INSERT INTO \"we\"\"ird\" VALUES (1), (2)")
+    db.exec('CREATE TABLE "we""ird" (x); INSERT INTO "we""ird" VALUES (1), (2)')
     db.close()
     expect(databaseRows(file)).toEqual({ 'we"ird': 2 })
   })

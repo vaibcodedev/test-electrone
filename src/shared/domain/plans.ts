@@ -113,7 +113,9 @@ export const planContributionInputSchema = z.object({
   at: timestampSchema,
   note: z.string().max(MAX.line).default('')
 })
-export const planContributionPatchSchema = patchOf(planContributionInputSchema.omit({ planId: true }))
+export const planContributionPatchSchema = patchOf(
+  planContributionInputSchema.omit({ planId: true })
+)
 export type PlanContributionInput = z.input<typeof planContributionInputSchema>
 export type PlanContributionPatch = z.input<typeof planContributionPatchSchema>
 

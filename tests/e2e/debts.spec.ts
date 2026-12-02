@@ -70,9 +70,7 @@ test.describe('фінанси: борги', () => {
     await pay.getByRole('radio', { name: /Закрити борг/ }).click()
     await add.click()
     await expect(pay).toBeHidden()
-    await expect
-      .poll(async () => (await rpc('debts.get', debt.id)).status)
-      .toBe('closed')
+    await expect.poll(async () => (await rpc('debts.get', debt.id)).status).toBe('closed')
     expect((await rpc('debts.get', debt.id)).balance).toBe(0)
     await expect(pane.getByText('Закрито').first()).toBeVisible()
   })

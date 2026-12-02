@@ -232,7 +232,9 @@ test.describe('нотатка: повний цикл через інтерфей
 })
 
 test.describe('«У кошик» і одразу інший запис', () => {
-  test('поки панель іде, відкрита друга нотатка лишається відкритою й у фокусі', async ({ vault }) => {
+  test('поки панель іде, відкрита друга нотатка лишається відкритою й у фокусі', async ({
+    vault
+  }) => {
     const { win, rpc, go } = vault
     const token = `tr${uid()}`
     const a = await rpc('notes.create', { title: `Перша ${token}`, body: 'А' })
@@ -247,8 +249,8 @@ test.describe('«У кошик» і одразу інший запис', () => {
     await win.evaluate((title) => {
       const pane = document.querySelector('[data-detail-mode]')!
       pane.querySelector<HTMLButtonElement>('button[aria-label="У кошик"]')!.click()
-      const row = [...document.querySelectorAll<HTMLButtonElement>('[data-index] button')].find((r) =>
-        r.textContent?.includes(title)
+      const row = [...document.querySelectorAll<HTMLButtonElement>('[data-index] button')].find(
+        (r) => r.textContent?.includes(title)
       )!
       row.focus()
       row.click()
@@ -259,7 +261,9 @@ test.describe('«У кошик» і одразу інший запис', () => {
     expect(await openParam(win)).toBe(b.id)
     await expect(pane(win).getByRole('heading', { name: `Друга ${token}` })).toBeVisible()
     // The trashed pane's refocus doesn't move focus off the row that was clicked.
-    expect(await win.evaluate(() => document.activeElement?.textContent ?? '')).toContain(`Друга ${token}`)
+    expect(await win.evaluate(() => document.activeElement?.textContent ?? '')).toContain(
+      `Друга ${token}`
+    )
   })
 })
 

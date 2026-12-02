@@ -2,7 +2,10 @@
 <html lang="uk">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src http://127.0.0.1:*; style-src 'self'; script-src 'self'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; connect-src http://127.0.0.1:*; style-src 'self'; script-src 'self'"
+    />
     <title>Зберегти у Vault</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
@@ -53,11 +56,24 @@
       </div>
       <div id="note-row">
         <label class="label" for="note" id="note-label">Нотатка</label>
-        <textarea id="note" rows="1" maxlength="5000" placeholder="Чим сподобалося, де знадобиться"></textarea>
+        <textarea
+          id="note"
+          rows="1"
+          maxlength="5000"
+          placeholder="Чим сподобалося, де знадобиться"
+        ></textarea>
       </div>
       <div class="field" data-for="fix">
-        <label class="label" for="solution">Рішення <span class="hint">якщо вже знайшли</span></label>
-        <textarea id="solution" rows="1" maxlength="200000" aria-describedby="solution-error" placeholder="Що допомогло: кроки, команда, код"></textarea>
+        <label class="label" for="solution"
+          >Рішення <span class="hint">якщо вже знайшли</span></label
+        >
+        <textarea
+          id="solution"
+          rows="1"
+          maxlength="200000"
+          aria-describedby="solution-error"
+          placeholder="Що допомогло: кроки, команда, код"
+        ></textarea>
         <div class="field-error" id="solution-error"></div>
       </div>
       <div>
@@ -70,14 +86,24 @@
       <div id="shot-row">
         <span class="label" id="shot-label">Скриншот</span>
         <div class="segment" id="shot-mode" aria-labelledby="shot-label"></div>
-        <div class="hint shot-hint" id="shot-hint" hidden>Chrome не дає зробити скриншот цієї сторінки.</div>
+        <div class="hint shot-hint" id="shot-hint" hidden>
+          Chrome не дає зробити скриншот цієї сторінки.
+        </div>
       </div>
       <div class="preview" id="preview"><img id="preview-img" alt="Скриншот" /></div>
 
       <div class="error" id="error" role="alert"></div>
       <div class="actions">
         <button type="button" class="soft" id="open-options">Налаштування</button>
-        <button type="button" class="primary" id="save" title="Ctrl+Enter" aria-keyshortcuts="Control+Enter">Зберегти у Vault</button>
+        <button
+          type="button"
+          class="primary"
+          id="save"
+          title="Ctrl+Enter"
+          aria-keyshortcuts="Control+Enter"
+        >
+          Зберегти у Vault
+        </button>
       </div>
     </main>
 

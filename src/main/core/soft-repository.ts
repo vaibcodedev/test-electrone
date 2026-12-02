@@ -169,21 +169,36 @@ export class SoftRepository<TRow extends AnyRow, TEntity extends { id: string }>
 
   /* ───────── writes ───────── */
 
-  insert(values: Omit<TRow, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & { id?: string }, tagIds?: string[]): TEntity {
+  insert(
+    values: Omit<TRow, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> & { id?: string },
+    tagIds?: string[]
+  ): TEntity {
     const ts = now()
     // «+ Створити» while an untouched empty draft of this type exists → reuse it instead of piling up drafts.
     if (!tagIds?.length && this.descriptor.draft) {
-      const candidate = { ...values, id: '', createdAt: ts, updatedAt: ts, deletedAt: null } as unknown as AnyRow
+      const candidate = {
+        ...values,
+        id: '',
+        createdAt: ts,
+        updatedAt: ts,
+        deletedAt: null
+      } as unknown as AnyRow
       if (isDraft(this.descriptor, candidate)) {
         const existing = (
           this.db
             .select()
             .from(this.table)
-            .where(and(isNull(this.table.deletedAt), eq(this.table.createdAt, this.table.updatedAt)))
+            .where(
+              and(isNull(this.table.deletedAt), eq(this.table.createdAt, this.table.updatedAt))
+            )
             .orderBy(desc(this.table.createdAt))
             .limit(50)
             .all() as TRow[]
-        ).find((r) => isDraft(this.descriptor, r) && !hasTraces(this.deps.ctx.orm, { type: this.type, id: r.id }))
+        ).find(
+          (r) =>
+            isDraft(this.descriptor, r) &&
+            !hasTraces(this.deps.ctx.orm, { type: this.type, id: r.id })
+        )
         if (existing) {
           const reused = this.db
             .update(this.table)
@@ -199,7 +214,13 @@ export class SoftRepository<TRow extends AnyRow, TEntity extends { id: string }>
     const row = this.deps.ctx.tx(() => {
       const inserted = this.db
         .insert(this.table)
-        .values({ ...values, id: values.id ?? newId(), createdAt: ts, updatedAt: ts, deletedAt: null })
+        .values({
+          ...values,
+          id: values.id ?? newId(),
+          createdAt: ts,
+          updatedAt: ts,
+          deletedAt: null
+        })
         .returning()
         .get() as TRow
       if (tagIds) this.deps.tags.setFor(this.type, inserted.id, tagIds)
@@ -211,7 +232,12 @@ export class SoftRepository<TRow extends AnyRow, TEntity extends { id: string }>
 
   patch(id: string, values: Partial<TRow>, tagIds?: string[]): TEntity {
     const row = this.deps.ctx.tx(() => {
-      const clean = defined({ ...values, id: undefined, createdAt: undefined, deletedAt: undefined })
+      const clean = defined({
+        ...values,
+        id: undefined,
+        createdAt: undefined,
+        deletedAt: undefined
+      })
       const updated = this.db
         .update(this.table)
         .set({ ...clean, updatedAt: now() })
@@ -241,7 +267,8 @@ export class SoftRepository<TRow extends AnyRow, TEntity extends { id: string }>
         .run()
       if (!res.changes) throw new NotFoundError(this.type, id)
       this.deps.search.remove(this.type, id)
-      for (const dep of this.descriptor.dependents?.(id) ?? []) this.deps.search.remove(dep.type, dep.id)
+      for (const dep of this.descriptor.dependents?.(id) ?? [])
+        this.deps.search.remove(dep.type, dep.id)
     })
   }
 }

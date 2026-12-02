@@ -196,7 +196,18 @@ export function MarkdownEditor({
     viewRef.current?.dispatch({
       effects: config.attrs.reconfigure(EditorView.contentAttributes.of(attrs))
     })
-  }, [config, id, labelledBy, label, placeholder, describedByAll, field.invalid, invalid, list, option])
+  }, [
+    config,
+    id,
+    labelledBy,
+    label,
+    placeholder,
+    describedByAll,
+    field.invalid,
+    invalid,
+    list,
+    option
+  ])
 
   // Current titles of the linked records for the chips: one request per text, like rendered Markdown.
   const targets = useWikiLinkTargets(value)

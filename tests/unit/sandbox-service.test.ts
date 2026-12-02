@@ -8,9 +8,8 @@ vi.mock('electron', async () => (await import('./support/electron-mock')).electr
 vi.mock('@main/core/logger', async () => (await import('./support/electron-mock')).loggerMock)
 
 const { SandboxService } = await import('@main/system/sandbox-service')
-const { SANDBOX_ARG, SANDBOX_MARKER, SANDBOX_RESET_ARG, resolveProfile } = await import(
-  '@main/core/profile'
-)
+const { SANDBOX_ARG, SANDBOX_MARKER, SANDBOX_RESET_ARG, resolveProfile } =
+  await import('@main/core/profile')
 const { UserError } = await import('@main/core/util')
 
 let root: string
@@ -60,7 +59,9 @@ describe('guards', () => {
   it('під npm run dev перезапуску немає', () => {
     vi.stubEnv('ELECTRON_RENDERER_URL', 'http://localhost:5173')
     try {
-      expect(() => make('main', { isPackaged: false }).svc.enter()).toThrow('npm run dev -- -- --vault-sandbox')
+      expect(() => make('main', { isPackaged: false }).svc.enter()).toThrow(
+        'npm run dev -- -- --vault-sandbox'
+      )
       expect(() => make('sandbox', { isPackaged: false }).svc.exit()).toThrow(/npm run dev$/)
     } finally {
       vi.unstubAllEnvs()
@@ -116,7 +117,10 @@ describe('clear', () => {
     const dir = `${main}-sandbox`
     mkdirSync(dir)
     expect(() => svc.clear()).toThrow(UserError)
-    writeFileSync(join(dir, SANDBOX_MARKER), JSON.stringify({ format: 'vault-sandbox', mainUserData: main }))
+    writeFileSync(
+      join(dir, SANDBOX_MARKER),
+      JSON.stringify({ format: 'vault-sandbox', mainUserData: main })
+    )
     svc.clear()
     expect(existsSync(dir)).toBe(false)
     vi.advanceTimersByTime(100)
@@ -134,7 +138,12 @@ describe('info', () => {
   it('основний: розмір папки, без шляху бекапів', async () => {
     const { svc, state } = make('main')
     state.running = 2
-    expect(await svc.info()).toMatchObject({ profile: 'main', exists: false, sizeBytes: 0, runningScripts: 2 })
+    expect(await svc.info()).toMatchObject({
+      profile: 'main',
+      exists: false,
+      sizeBytes: 0,
+      runningScripts: 2
+    })
     mkdirSync(`${main}-sandbox`)
     writeFileSync(join(`${main}-sandbox`, 'a'), '12345')
     expect(await svc.info()).toMatchObject({

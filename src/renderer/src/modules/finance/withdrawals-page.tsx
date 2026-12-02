@@ -93,11 +93,7 @@ export function WithdrawalsPage(): ReactElement {
                   value={totals.amount}
                   empty={noneInTile(month, 'виплат')}
                 />
-                <MoneyStatTile
-                  label="Комісії за виплати"
-                  value={totals.fee}
-                  empty="без комісій"
-                />
+                <MoneyStatTile label="Комісії за виплати" value={totals.fee} empty="без комісій" />
                 <MoneyStatTile
                   className="col-span-2 @2xl:col-span-1"
                   tone="ink"

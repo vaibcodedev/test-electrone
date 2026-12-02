@@ -55,28 +55,28 @@ function DropdownMenuContent({
 }) {
   const own = React.useRef<HTMLDivElement | null>(null)
   const content = (
-      <DropdownMenuPrimitive.Content
-        data-slot="dropdown-menu-content"
-        ref={(node) => {
-          own.current = node
-          if (typeof ref === 'function') ref(node)
-          else if (ref) ref.current = node
-        }}
-        // A menu still fading out (data-state=closed, kept for the exit animation) took a click on its own trigger
-        // for a click outside and closed the menu that click had just reopened. Only an open menu dismisses.
-        onPointerDownOutside={(e) => {
-          if (own.current?.dataset.state === 'closed') e.preventDefault()
-          onPointerDownOutside?.(e)
-        }}
-        sideOffset={sideOffset}
-        collisionPadding={collisionPadding}
-        className={cn(
-          MENU_SURFACE,
+    <DropdownMenuPrimitive.Content
+      data-slot="dropdown-menu-content"
+      ref={(node) => {
+        own.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) ref.current = node
+      }}
+      // A menu still fading out (data-state=closed, kept for the exit animation) took a click on its own trigger
+      // for a click outside and closed the menu that click had just reopened. Only an open menu dismisses.
+      onPointerDownOutside={(e) => {
+        if (own.current?.dataset.state === 'closed') e.preventDefault()
+        onPointerDownOutside?.(e)
+      }}
+      sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
+      className={cn(
+        MENU_SURFACE,
         'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto shadow-md ease-soft data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
-          className
-        )}
-        {...props}
-      />
+        className
+      )}
+      {...props}
+    />
   )
   return (
     <DropdownMenuPrimitive.Portal>
@@ -104,9 +104,12 @@ function DropdownMenuItem({
       data-slot="dropdown-menu-item"
       data-inset={inset || undefined}
       data-variant={variant}
-      className={cn(MENU_ITEM,
+      className={cn(
+        MENU_ITEM,
         // A link to the current page (sidebar flyout): same marking as the sidebar's own current item.
-        'aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-chart-1!', className)}
+        'aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-chart-1!',
+        className
+      )}
       {...props}
     />
   )
@@ -203,11 +206,7 @@ function DropdownMenuSeparator({
 
 function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<'span'>) {
   return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      className={cn(MENU_SHORTCUT, className)}
-      {...props}
-    />
+    <span data-slot="dropdown-menu-shortcut" className={cn(MENU_SHORTCUT, className)} {...props} />
   )
 }
 
@@ -309,7 +308,7 @@ function DropdownMenuSubContent({
       data-slot="dropdown-menu-sub-content"
       className={cn(
         MENU_SURFACE,
-          'z-50 min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden shadow-lg ease-soft data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+        'z-50 min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden shadow-lg ease-soft data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
         className
       )}
       {...props}

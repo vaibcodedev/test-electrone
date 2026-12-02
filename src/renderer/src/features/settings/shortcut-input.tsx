@@ -33,7 +33,8 @@ export function ShortcutInput({
           e.altKey ? 'Alt' : null,
           e.shiftKey ? 'Shift' : null
         ].filter(Boolean)
-        if (!parts.length) return toast.error('Потрібен хоча б один модифікатор: Ctrl, Alt або Shift')
+        if (!parts.length)
+          return toast.error('Потрібен хоча б один модифікатор: Ctrl, Alt або Shift')
         const key =
           e.code === 'Space'
             ? 'Space'

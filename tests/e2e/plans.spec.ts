@@ -215,9 +215,13 @@ test.describe('фінанси: фінплани', () => {
     await dialog.getByRole('button', { name: 'Відкласти', exact: true }).click()
     await expect(dialog).toBeHidden()
     const mine = async (): Promise<{ id: string; amount: number }[]> =>
-      ((await rpc('plans.context')).contributions as { id: string; planId: string; amount: number }[]).filter(
-        (c) => c.planId === plan.id
-      )
+      (
+        (await rpc('plans.context')).contributions as {
+          id: string
+          planId: string
+          amount: number
+        }[]
+      ).filter((c) => c.planId === plan.id)
     await expect.poll(async () => (await mine()).map((c) => c.amount)).toEqual([5000])
     await expect(pane.locator('[data-plan-month]')).toContainText(/відкладено 5\s000/)
     // Never an expense and never a change of «Уже відкладено» itself.

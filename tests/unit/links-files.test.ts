@@ -19,7 +19,9 @@ describe('links and files of a record in the trash', () => {
     const a = await v.api.boards.create({ title: 'A' })
     const b = await v.api.boards.create({ title: 'B' })
     await v.api.boards.remove(b.id)
-    expect(() => v.links.create({ fromType: 'board', fromId: a.id, toType: 'board', toId: b.id })).toThrow(/не знайдено/)
+    expect(() =>
+      v.links.create({ fromType: 'board', fromId: a.id, toType: 'board', toId: b.id })
+    ).toThrow(/не знайдено/)
   })
 
   it('a file is not copied for a record in the trash', async () => {
@@ -27,7 +29,9 @@ describe('links and files of a record in the trash', () => {
     await v.api.boards.remove(b.id)
     const source = join(v.dir, 'notes.txt')
     writeFileSync(source, 'x')
-    await expect(v.m.attachments.add({ type: 'board', id: b.id }, { kind: 'path', path: source })).rejects.toThrow(NotFoundError)
+    await expect(
+      v.m.attachments.add({ type: 'board', id: b.id }, { kind: 'path', path: source })
+    ).rejects.toThrow(NotFoundError)
     const filesDir = join(v.dir, 'files')
     expect(existsSync(filesDir) ? readdirSync(filesDir) : []).toEqual([])
   })

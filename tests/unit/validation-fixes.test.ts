@@ -42,7 +42,10 @@ describe('time entry range', () => {
   it('minutes on a past day end at 18:00, on today — now', () => {
     expect(new Date(toRange(draft({ minutes: '30' }))!.endedAt).getHours()).toBe(18)
     const now = new Date(2026, 10, 20, 15, 0).getTime()
-    expect(toRange(draft({ minutes: '30' }), now)).toEqual({ startedAt: now - 30 * 60_000, endedAt: now })
+    expect(toRange(draft({ minutes: '30' }), now)).toEqual({
+      startedAt: now - 30 * 60_000,
+      endedAt: now
+    })
   })
 })
 
@@ -61,7 +64,9 @@ describe('amountPatch (billing switch)', () => {
     expect(amountPatch('fixed', 500_000)).toEqual({ rate: 0, fixedPrice: 500_000 })
     expect(amountPatch('none', 5)).toEqual({ rate: 0, fixedPrice: 0 })
     // whatever it returns must pass the project schema
-    expect(() => projectInputSchema.parse({ title: 'x', ...amountPatch('hourly', 99_999_999) })).not.toThrow()
+    expect(() =>
+      projectInputSchema.parse({ title: 'x', ...amountPatch('hourly', 99_999_999) })
+    ).not.toThrow()
   })
 })
 
@@ -90,7 +95,10 @@ describe('checklist import', () => {
     const base = { title: 'T', sections: [{ title: 's'.repeat(MAX.name), items: ['a'] }] }
     expect(checklistImportSchema.safeParse(base).success).toBe(true)
     expect(
-      checklistImportSchema.safeParse({ ...base, sections: [{ title: 's'.repeat(MAX.name + 1), items: ['a'] }] }).success
+      checklistImportSchema.safeParse({
+        ...base,
+        sections: [{ title: 's'.repeat(MAX.name + 1), items: ['a'] }]
+      }).success
     ).toBe(false)
   })
 })

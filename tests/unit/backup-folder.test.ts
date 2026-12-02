@@ -3,7 +3,16 @@
  * stale «.part» files, a missing folder is never re-created, a folder inside Vault's data is refused.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync
+} from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import {
@@ -70,9 +79,12 @@ describe('rotation', () => {
     symlinkSync(target, join(dir, copyName(me, stamp(6).replace('2026', '2025'))), 'junction')
 
     const removed = await rotateCopies(dir, me, 2)
-    expect(removed.sort()).toEqual([copyName(me, stamp(1)), copyName(me, stamp(2)), copyName(me, stamp(3))].sort())
+    expect(removed.sort()).toEqual(
+      [copyName(me, stamp(1)), copyName(me, stamp(2)), copyName(me, stamp(3))].sort()
+    )
     const left = readdirSync(dir)
-    for (const n of [...foreign, copyName(me, stamp(4)), copyName(me, stamp(5))]) expect(left).toContain(n)
+    for (const n of [...foreign, copyName(me, stamp(4)), copyName(me, stamp(5))])
+      expect(left).toContain(n)
     expect(existsSync(join(dir, copyName(me, stamp(0)), 'inside.txt'))).toBe(true)
     expect(existsSync(join(target, 'precious.txt'))).toBe(true)
     rmSync(target, { recursive: true, force: true })
@@ -129,7 +141,9 @@ describe('choosing the folder', () => {
   it('refuses a folder inside Vault’s data, also through a junction', async () => {
     const data = join(dir, 'data')
     mkdirSync(join(data, 'backups'), { recursive: true })
-    await expect(assertUsableFolder(join(data, 'backups'), [data])).rejects.toThrow(/всередині папки даних Vault/)
+    await expect(assertUsableFolder(join(data, 'backups'), [data])).rejects.toThrow(
+      /всередині папки даних Vault/
+    )
     const link = join(dir, 'looks-elsewhere')
     symlinkSync(data, link, 'junction')
     await expect(assertUsableFolder(link, [data])).rejects.toThrow(/всередині папки даних Vault/)
@@ -137,8 +151,14 @@ describe('choosing the folder', () => {
   })
 
   it('explains a full disk and a denied folder', () => {
-    expect(folderErrorMessage(Object.assign(new Error('x'), { code: 'ENOSPC' }), 'E:\\B')).toMatch(/закінчилося місце/)
-    expect(folderErrorMessage(Object.assign(new Error('x'), { code: 'EACCES' }), 'E:\\B')).toMatch(/перевірте доступ/)
-    expect(folderErrorMessage(Object.assign(new Error('x'), { code: 'ENOENT' }), 'E:\\B')).toMatch(/недоступна/)
+    expect(folderErrorMessage(Object.assign(new Error('x'), { code: 'ENOSPC' }), 'E:\\B')).toMatch(
+      /закінчилося місце/
+    )
+    expect(folderErrorMessage(Object.assign(new Error('x'), { code: 'EACCES' }), 'E:\\B')).toMatch(
+      /перевірте доступ/
+    )
+    expect(folderErrorMessage(Object.assign(new Error('x'), { code: 'ENOENT' }), 'E:\\B')).toMatch(
+      /недоступна/
+    )
   })
 })

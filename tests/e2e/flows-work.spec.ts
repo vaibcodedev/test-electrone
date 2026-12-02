@@ -271,7 +271,9 @@ test.describe('конвертації', () => {
     await expect.poll(() => hashPath(win)).toMatch(/^\/projects\/.+/)
     const projectId = (await hashPath(win)).split('/').pop()!
     // On the page, not in the proposal's sheet: its hidden title stays while the sheet animates out.
-    await expect(win.locator('main').getByRole('heading', { name: proposal.jobTitle })).toBeVisible()
+    await expect(
+      win.locator('main').getByRole('heading', { name: proposal.jobTitle })
+    ).toBeVisible()
 
     const project = await rpc('projects.get', projectId)
     expect(project).toMatchObject({ title: proposal.jobTitle, billing: 'fixed', fixedPrice: 700 })
@@ -326,7 +328,10 @@ test.describe('повторювані картки', () => {
       .poll(async () => (await rpc('cards.get', card.id)).repeat?.days?.includes(1))
       .toBe(true)
     await sheet.getByRole('button', { name: 'Зберегти' }).click()
-    await expect(sheet.locator('[data-detail-mode]').first()).toHaveAttribute('data-detail-mode', 'view')
+    await expect(sheet.locator('[data-detail-mode]').first()).toHaveAttribute(
+      'data-detail-mode',
+      'view'
+    )
     // View mode shows the rule read-only: only the chosen days stay.
     await expect(sheet.getByRole('combobox', { name: 'Повторення' })).toBeDisabled()
     await win.keyboard.press('Escape')
@@ -349,7 +354,9 @@ test.describe('повторювані картки', () => {
     expect(next.repeat.freq).toBe('weekly')
     await toast.getByRole('button', { name: 'Відкрити' }).click()
     await expect
-      .poll(() => win.evaluate(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('card')))
+      .poll(() =>
+        win.evaluate(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('card'))
+      )
       .toBe(next.id)
     await win.keyboard.press('Escape')
 
@@ -357,14 +364,18 @@ test.describe('повторювані картки', () => {
     await rpc('cards.move', { cardId: card.id, columnId: columns[1].id, index: 0 })
     await rpc('cards.move', { cardId: card.id, columnId: done.id, index: 0 })
     expect(
-      (await rpc('boards.details', board.id)).cards.filter((c: { title: string }) => c.title === title)
+      (await rpc('boards.details', board.id)).cards.filter(
+        (c: { title: string }) => c.title === title
+      )
     ).toHaveLength(2)
     await rpc('boards.remove', board.id)
   })
 })
 
 test.describe('експорт календаря', () => {
-  test('«Експорт у .ics» → вибір джерел → файл .ics з подією й без вимкнених джерел', async ({ vault }) => {
+  test('«Експорт у .ics» → вибір джерел → файл .ics з подією й без вимкнених джерел', async ({
+    vault
+  }) => {
     const { win, rpc, go, app } = vault
     const file = join(mkdtempSync(join(tmpdir(), 'vault-ics-')), 'calendar.ics')
     const token = uid()
@@ -387,7 +398,10 @@ test.describe('експорт календаря', () => {
     await app.evaluate(({ dialog }, path) => {
       const g = globalThis as unknown as { __vaultIcsSave?: unknown }
       g.__vaultIcsSave ??= dialog.showSaveDialog
-      dialog.showSaveDialog = (async () => ({ canceled: false, filePath: path })) as typeof dialog.showSaveDialog
+      dialog.showSaveDialog = (async () => ({
+        canceled: false,
+        filePath: path
+      })) as typeof dialog.showSaveDialog
     }, file)
     try {
       await go('/calendar')

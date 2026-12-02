@@ -2,7 +2,12 @@ import { asc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import type { PlatformsApi } from '@shared/api'
 import type { Currency } from '@shared/domain/crm'
-import { platformInputSchema, platformPatchSchema, type Platform, type PlatformKind } from '@shared/domain/freelance'
+import {
+  platformInputSchema,
+  platformPatchSchema,
+  type Platform,
+  type PlatformKind
+} from '@shared/domain/freelance'
 import { platforms } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { nextPosition, reorder } from '../../core/ordering'

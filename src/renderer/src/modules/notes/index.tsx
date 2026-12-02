@@ -11,7 +11,17 @@ import { fmtRelative, mdPreview } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { EmptyState, Field, FilterBar, FilterChips, NoResults, Page, PageBody, PageHeader, SearchInput } from '@/components/common/page'
+import {
+  EmptyState,
+  Field,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
 import { Combobox } from '@/components/common/combobox'
 import { EditHintText } from '@/components/common/detail-mode'
 import { toastTrashed } from '@/components/common/trash-toast'
@@ -19,7 +29,13 @@ import { noResultsHint } from '@/components/common/filter-helpers'
 import { TagFilter, TagList } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { FavoriteMark } from '@/components/common/favorite-mark'
-import { DetailPane, EntityAside, ListItem, MasterDetail, useOpenParam } from '@/components/common/master-detail'
+import {
+  DetailPane,
+  EntityAside,
+  ListItem,
+  MasterDetail,
+  useOpenParam
+} from '@/components/common/master-detail'
 import { AutoMarkdown, AutoTitle, EditorStack } from '../claude/editor-kit'
 import { bindMenu } from '@/features/record-menu/model'
 import { noteMenu } from './menu'
@@ -40,9 +56,10 @@ function NoteDetail({ note, onClose }: { note: Note; onClose: () => void }): Rea
   const entity = { type: 'note' as const, id: note.id }
   const { data: folders = [] } = useApi('notes', 'folders')
   // The note's own folder is always an option: otherwise the field could not show its name.
-  const folderOptions = [...folders, ...(note.folder && !folders.includes(note.folder) ? [note.folder] : [])].map(
-    (f) => ({ value: f, label: f })
-  )
+  const folderOptions = [
+    ...folders,
+    ...(note.folder && !folders.includes(note.folder) ? [note.folder] : [])
+  ].map((f) => ({ value: f, label: f }))
   const current = note.folder || null
   const folderId = useId()
 
@@ -86,7 +103,12 @@ function NoteDetail({ note, onClose }: { note: Note; onClose: () => void }): Rea
       }
     >
       <EditorStack>
-        <AutoTitle value={note.title} onSave={(title) => save({ title })} placeholder="Назва нотатки" maxLength={LIMITS.title} />
+        <AutoTitle
+          value={note.title}
+          onSave={(title) => save({ title })}
+          placeholder="Назва нотатки"
+          maxLength={LIMITS.title}
+        />
         <AutoMarkdown
           label="Текст"
           value={note.body}
@@ -127,8 +149,12 @@ export function NotesPage(): ReactElement {
   // The selected folder stays a chip even when it has just been emptied, so the active filter is visible.
   const folderChips = [
     ...folders.map((f) => ({ value: f, label: f, count: countIn(f) })),
-    ...(folder && folder !== NO_FOLDER && !folders.includes(folder) ? [{ value: folder, label: folder, count: 0 }] : []),
-    ...((folders.length && unfiled) || folder === NO_FOLDER ? [{ value: NO_FOLDER, label: 'Без теки', count: unfiled }] : [])
+    ...(folder && folder !== NO_FOLDER && !folders.includes(folder)
+      ? [{ value: folder, label: folder, count: 0 }]
+      : []),
+    ...((folders.length && unfiled) || folder === NO_FOLDER
+      ? [{ value: NO_FOLDER, label: 'Без теки', count: unfiled }]
+      : [])
   ]
 
   const resetFilters = (): void => {
@@ -142,7 +168,10 @@ export function NotesPage(): ReactElement {
   const createNew = async (): Promise<void> => {
     if (create.isPending) return
     try {
-      const created = await create.mutateAsync({ title: NEW_TITLE, folder: folder && folder !== NO_FOLDER ? folder : '' })
+      const created = await create.mutateAsync({
+        title: NEW_TITLE,
+        folder: folder && folder !== NO_FOLDER ? folder : ''
+      })
       setOpen(created.id)
     } catch {
       // useApiMutation has already shown the error toast; there is nothing to open.
@@ -164,7 +193,12 @@ export function NotesPage(): ReactElement {
           emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
           chips={
             folderChips.length > 0 && (
-              <FilterChips allLabel="Усі" value={folder} onChange={setFolder} options={folderChips} />
+              <FilterChips
+                allLabel="Усі"
+                value={folder}
+                onChange={setFolder}
+                options={folderChips}
+              />
             )
           }
           trailing={
@@ -193,7 +227,11 @@ export function NotesPage(): ReactElement {
                 !list.isLoading &&
                 !list.isPlaceholderData &&
                 (filtered ? (
-                  <NoResults icon={NotebookPen} hint={noResultsHint(q, !!(tagId || folder || favorite))} onReset={resetFilters} />
+                  <NoResults
+                    icon={NotebookPen}
+                    hint={noResultsHint(q, !!(tagId || folder || favorite))}
+                    onReset={resetFilters}
+                  />
                 ) : (
                   <EmptyState
                     illustration="notebook"
@@ -217,7 +255,12 @@ export function NotesPage(): ReactElement {
                       <FavoriteMark entity={{ type: 'note', id: n.id }} onInk={active} />
                     </div>
                     {text && (
-                      <div className={cn('mt-1 line-clamp-2 text-caption', active ? 'text-ink-muted' : 'text-muted-foreground')}>
+                      <div
+                        className={cn(
+                          'mt-1 line-clamp-2 text-caption',
+                          active ? 'text-ink-muted' : 'text-muted-foreground'
+                        )}
+                      >
                         {text}
                       </div>
                     )}
@@ -227,7 +270,10 @@ export function NotesPage(): ReactElement {
                         <Badge
                           variant="outline"
                           truncate
-                          className={cn('h-5 max-w-40', active && 'border-ink-foreground/20 text-ink-foreground')}
+                          className={cn(
+                            'h-5 max-w-40',
+                            active && 'border-ink-foreground/20 text-ink-foreground'
+                          )}
                         >
                           {n.folder}
                         </Badge>
@@ -235,7 +281,12 @@ export function NotesPage(): ReactElement {
                       <div className="flex min-w-0 flex-1 overflow-hidden">
                         <TagList tags={n.tags} max={2} className="flex-nowrap" />
                       </div>
-                      <span className={cn('ml-auto shrink-0 text-meta whitespace-nowrap', active ? 'text-ink-muted' : 'text-muted-foreground')}>
+                      <span
+                        className={cn(
+                          'ml-auto shrink-0 text-meta whitespace-nowrap',
+                          active ? 'text-ink-muted' : 'text-muted-foreground'
+                        )}
+                      >
                         {fmtRelative(n.updatedAt)}
                       </span>
                     </div>

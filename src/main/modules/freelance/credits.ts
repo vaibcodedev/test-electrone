@@ -2,7 +2,12 @@ import { and, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { CreditsApi } from '@shared/api'
 import type { Currency } from '@shared/domain/crm'
-import { creditTxInputSchema, type CreditKind, type CreditsSummary, type CreditTx } from '@shared/domain/freelance'
+import {
+  creditTxInputSchema,
+  type CreditKind,
+  type CreditsSummary,
+  type CreditTx
+} from '@shared/domain/freelance'
 import { creditTxs, platforms, proposals } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { newId, now, UserError } from '../../core/util'
@@ -42,7 +47,9 @@ export class Credits {
     const moneySpent = sum('purchase', 'cost')
     const spent = spentRow?.spent ?? 0
     const contracts = spentRow?.hired ?? 0
-    const avg = purchased ? moneySpent / purchased : this.platforms.get(platformId).creditPrice || null
+    const avg = purchased
+      ? moneySpent / purchased
+      : this.platforms.get(platformId).creditPrice || null
     const r2 = (n: number): number => Math.round(n * 100) / 100
     return {
       platformId,
@@ -88,8 +95,7 @@ export class Credits {
           .where(eq(creditTxs.id, idArg.parse(id)))
           .run()
       },
-      summary: async (args) =>
-        this.summary(z.object({ platformId: idArg }).parse(args).platformId)
+      summary: async (args) => this.summary(z.object({ platformId: idArg }).parse(args).platformId)
     }
   }
 

@@ -1,11 +1,11 @@
-import * as React from "react"
-import { EditableScope } from "@/components/common/detail-mode-context"
-import { cn } from "@/lib/utils"
-import { XIcon } from "lucide-react"
-import { Dialog as SheetPrimitive } from "radix-ui"
+import * as React from 'react'
+import { EditableScope } from '@/components/common/detail-mode-context'
+import { cn } from '@/lib/utils'
+import { XIcon } from 'lucide-react'
+import { Dialog as SheetPrimitive } from 'radix-ui'
 
-import { Button } from "@/components/ui/button"
-import { OverlayOpenContext, useHeldWhileClosing } from "@/components/ui/overlay-hold"
+import { Button } from '@/components/ui/button'
+import { OverlayOpenContext, useHeldWhileClosing } from '@/components/ui/overlay-hold'
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return (
@@ -15,21 +15,15 @@ function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   )
 }
 
-function SheetTrigger({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
+function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
-function SheetClose({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Close>) {
+function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
 }
 
-function SheetPortal({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
+function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
@@ -44,7 +38,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-40 bg-black/50 ease-soft data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-300",
+        'fixed inset-0 z-40 bg-black/50 ease-soft data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-300',
         className
       )}
       {...props}
@@ -55,12 +49,12 @@ function SheetOverlay({
 function SheetContent({
   className,
   children,
-  side = "right",
+  side = 'right',
   showCloseButton = true,
   onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
-  side?: "top" | "right" | "bottom" | "left"
+  side?: 'top' | 'right' | 'bottom' | 'left'
   showCloseButton?: boolean
 }) {
   // A record editor keyed by `open={!!id}` stays in the sheet while it slides out (overlay-hold).
@@ -80,18 +74,18 @@ function SheetContent({
           })
         }
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-card shadow-lg outline-none ease-soft data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-300",
-          side === "right" &&
+          'fixed z-50 flex flex-col gap-4 bg-card shadow-lg outline-none ease-soft data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-300',
+          side === 'right' &&
             // Below the window buttons (titleBarOverlay, 44px): the sheet header must never sit under them.
             // It slides its own width + the 10px gap + its shadow: by 100% a 10px strip stayed on screen at the
             // end of the exit (and the start of the entry), crept along and then vanished.
-            "top-12 bottom-2.5 right-2.5 h-auto w-3/4 overflow-hidden rounded-3xl border data-[state=closed]:slide-out-to-right-[calc(100%+1.5rem)] data-[state=open]:slide-in-from-right-[calc(100%+1.5rem)] sm:max-w-sm",
-          side === "left" &&
-            "top-12 bottom-2.5 left-2.5 h-auto w-3/4 overflow-hidden rounded-3xl border data-[state=closed]:slide-out-to-left-[calc(100%+1.5rem)] data-[state=open]:slide-in-from-left-[calc(100%+1.5rem)] sm:max-w-sm",
-          side === "top" &&
-            "inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
-          side === "bottom" &&
-            "inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+            'top-12 bottom-2.5 right-2.5 h-auto w-3/4 overflow-hidden rounded-3xl border data-[state=closed]:slide-out-to-right-[calc(100%+1.5rem)] data-[state=open]:slide-in-from-right-[calc(100%+1.5rem)] sm:max-w-sm',
+          side === 'left' &&
+            'top-12 bottom-2.5 left-2.5 h-auto w-3/4 overflow-hidden rounded-3xl border data-[state=closed]:slide-out-to-left-[calc(100%+1.5rem)] data-[state=open]:slide-in-from-left-[calc(100%+1.5rem)] sm:max-w-sm',
+          side === 'top' &&
+            'inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top',
+          side === 'bottom' &&
+            'inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
           className
         )}
         {...props}
@@ -101,7 +95,12 @@ function SheetContent({
           // A real 24×24 button with focus-visible (a bare 16px icon lit its ring on a mouse open, since Radix
           // focuses ✕ in a dialog without fields). No Tooltip on purpose: it would pop up on open for the same reason.
           <SheetPrimitive.Close asChild>
-            <Button variant="ghost" size="icon-xs" aria-label="Закрити" className="absolute top-4 right-4">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Закрити"
+              className="absolute top-4 right-4"
+            >
               <XIcon className="size-4" />
             </Button>
           </SheetPrimitive.Close>
@@ -111,34 +110,31 @@ function SheetContent({
   )
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4", className)}
+      className={cn('flex flex-col gap-1.5 p-4', className)}
       {...props}
     />
   )
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      className={cn('mt-auto flex flex-col gap-2 p-4', className)}
       {...props}
     />
   )
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
+function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-semibold text-foreground", className)}
+      className={cn('font-semibold text-foreground', className)}
       {...props}
     />
   )
@@ -151,7 +147,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-body text-muted-foreground", className)}
+      className={cn('text-body text-muted-foreground', className)}
       {...props}
     />
   )
@@ -165,5 +161,5 @@ export {
   SheetHeader,
   SheetFooter,
   SheetTitle,
-  SheetDescription,
+  SheetDescription
 }

@@ -12,7 +12,8 @@ export function ProposalRedirect() {
   if (record.failed)
     return <LoadError title="Не вдалося завантажити відгук" onRetry={record.retry} />
   if (isLoading) return null
-  if (!proposal) return <EmptyState icon={SearchX} title="Відгук не знайдено" hint="Можливо, він у кошику." />
+  if (!proposal)
+    return <EmptyState icon={SearchX} title="Відгук не знайдено" hint="Можливо, він у кошику." />
   return (
     <Navigate
       replace

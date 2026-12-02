@@ -1,5 +1,11 @@
 import type { ReactElement } from 'react'
-import { groupOf, NON_TECH_CATEGORIES, QUESTION_GROUPS, type QuestionCategory, type QuestionGroup } from '@shared/domain/jobs'
+import {
+  groupOf,
+  NON_TECH_CATEGORIES,
+  QUESTION_GROUPS,
+  type QuestionCategory,
+  type QuestionGroup
+} from '@shared/domain/jobs'
 import { FilterChips, Segmented } from '@/components/common/page'
 import { QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from './labels'
 
@@ -7,7 +13,13 @@ import { QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from './labels'
  * Category of a question as the user thinks about it: «Технічні / Нетехнічні» first,
  * then (only for non-technical) what kind — stored as the existing category enum.
  */
-export function QuestionCategoryPicker({ value, onChange }: { value: QuestionCategory; onChange: (c: QuestionCategory) => void }): ReactElement {
+export function QuestionCategoryPicker({
+  value,
+  onChange
+}: {
+  value: QuestionCategory
+  onChange: (c: QuestionCategory) => void
+}): ReactElement {
   const group = groupOf(value)
   return (
     <div className="flex flex-col gap-2">
@@ -24,7 +36,10 @@ export function QuestionCategoryPicker({ value, onChange }: { value: QuestionCat
           className="w-fit data-[variant=segment]:flex-wrap"
           value={value}
           onChange={onChange}
-          options={NON_TECH_CATEGORIES.map((c) => ({ value: c, label: QUESTION_CATEGORY_LABEL[c] }))}
+          options={NON_TECH_CATEGORIES.map((c) => ({
+            value: c,
+            label: QUESTION_CATEGORY_LABEL[c]
+          }))}
         />
       )}
     </div>
@@ -42,7 +57,10 @@ export function QuestionCategoryFilter({
 }: {
   group: QuestionGroup | undefined
   category: QuestionCategory | undefined
-  onChange: (next: { group: QuestionGroup | undefined; category: QuestionCategory | undefined }) => void
+  onChange: (next: {
+    group: QuestionGroup | undefined
+    category: QuestionCategory | undefined
+  }) => void
   /** Optional counters per stored category: a group or kind with none is hidden unless it is selected. */
   counts?: Partial<Record<QuestionCategory, number>>
   /** Without counts: whether a group has any question at all — an empty group is hidden unless selected. */
@@ -50,10 +68,20 @@ export function QuestionCategoryFilter({
   /** `neutral` on a focus screen whose one accent is elsewhere (the trainer's «Показати відповідь»). */
   tone?: 'accent' | 'neutral'
 }): ReactElement {
-  const nonTechCount = counts ? NON_TECH_CATEGORIES.reduce((n, c) => n + (counts[c] ?? 0), 0) : undefined
+  const nonTechCount = counts
+    ? NON_TECH_CATEGORIES.reduce((n, c) => n + (counts[c] ?? 0), 0)
+    : undefined
   const groups = [
-    { value: 'technical' as const, label: QUESTION_GROUP_LABEL.technical, count: counts?.technical },
-    { value: 'nontechnical' as const, label: QUESTION_GROUP_LABEL.nontechnical, count: nonTechCount }
+    {
+      value: 'technical' as const,
+      label: QUESTION_GROUP_LABEL.technical,
+      count: counts?.technical
+    },
+    {
+      value: 'nontechnical' as const,
+      label: QUESTION_GROUP_LABEL.nontechnical,
+      count: nonTechCount
+    }
   ].filter((o) => present?.[o.value] !== false || o.value === group)
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -71,7 +99,11 @@ export function QuestionCategoryFilter({
           allLabel="Усі нетехнічні"
           value={category}
           onChange={(c) => onChange({ group, category: c })}
-          options={NON_TECH_CATEGORIES.map((c) => ({ value: c, label: QUESTION_CATEGORY_LABEL[c], count: counts?.[c] }))}
+          options={NON_TECH_CATEGORIES.map((c) => ({
+            value: c,
+            label: QUESTION_CATEGORY_LABEL[c],
+            count: counts?.[c]
+          }))}
         />
       )}
     </div>

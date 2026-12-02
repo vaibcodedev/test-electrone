@@ -49,7 +49,9 @@ export function menuRequest(
   const misspelledWord =
     params.isEditable && !password && params.misspelledWord ? params.misspelledWord : null
   const suggestions = misspelledWord
-    ? params.dictionarySuggestions.filter((w) => w.length > 0 && w.length <= 100).slice(0, MAX_SUGGESTIONS)
+    ? params.dictionarySuggestions
+        .filter((w) => w.length > 0 && w.length <= 100)
+        .slice(0, MAX_SUGGESTIONS)
     : []
   const link = LINK.test(params.linkURL) && params.linkURL.length <= 4096 ? params.linkURL : null
   const scale = zoom > 0 ? zoom : 1

@@ -54,7 +54,11 @@ async function isolate(v: Vault): Promise<void> {
 }
 
 /** Opens a confirm from `trigger`, checks focus on «Скасувати» and closes it without relaunching. */
-async function confirmAndCancel(win: Page, trigger: () => Promise<void>, title: string): Promise<void> {
+async function confirmAndCancel(
+  win: Page,
+  trigger: () => Promise<void>,
+  title: string
+): Promise<void> {
   await trigger()
   const dialog = win.getByRole('alertdialog', { name: title })
   await expect(dialog).toBeVisible()
@@ -172,7 +176,9 @@ test('знову основний: тестових записів немає, �
     await clear.click()
     const dialog = win.getByRole('alertdialog', { name: 'Очистити тестові дані?' })
     await dialog.getByRole('button', { name: 'Очистити' }).click()
-    await expect(win.locator('[data-sonner-toast]').filter({ hasText: 'Тестові дані очищено' })).toBeVisible()
+    await expect(
+      win.locator('[data-sonner-toast]').filter({ hasText: 'Тестові дані очищено' })
+    ).toBeVisible()
     expect(existsSync(sandboxDir)).toBe(false)
     await expect(clear).toBeDisabled()
     await expect(section.getByText('Ще не створено')).toBeVisible()

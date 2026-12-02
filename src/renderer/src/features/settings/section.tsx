@@ -59,7 +59,10 @@ export function SettingsRow({
       <ItemContent className="min-w-0">
         <ItemTitle className="w-full truncate text-body font-normal">
           {labelled ? (
-            <Label htmlFor={id} className="block cursor-pointer truncate text-body leading-snug font-normal text-foreground">
+            <Label
+              htmlFor={id}
+              className="block cursor-pointer truncate text-body leading-snug font-normal text-foreground"
+            >
               {label}
             </Label>
           ) : (

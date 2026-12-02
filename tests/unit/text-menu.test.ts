@@ -76,7 +76,12 @@ describe('menuRequest (main)', () => {
       'https://example.com/a'
     )
     expect(menuRequest(params({ linkURL: 'mailto:a@b.c' }), 1, 1).request.link).toBe('mailto:a@b.c')
-    for (const linkURL of ['javascript:alert(1)', 'file:///C:/x', 'vault:note/1', 'app://renderer/x'])
+    for (const linkURL of [
+      'javascript:alert(1)',
+      'file:///C:/x',
+      'vault:note/1',
+      'app://renderer/x'
+    ])
       expect(menuRequest(params({ linkURL }), 1, 1).request.link).toBeNull()
   })
 
@@ -119,7 +124,10 @@ describe('textMenuGroups (renderer)', () => {
       place
     )
     expect(labels(groups)[0]).toEqual(['тест', 'текст', 'Додати в словник'])
-    expect(groups[0][0]).toMatchObject({ suggestion: true, action: { kind: 'replace', word: 'тест' } })
+    expect(groups[0][0]).toMatchObject({
+      suggestion: true,
+      action: { kind: 'replace', word: 'тест' }
+    })
     const none = textMenuGroups(req({ editable: true, spelling: { suggestions: [] } }), place)
     expect(labels(none)[0]).toEqual(['(Варіантів немає)', 'Додати в словник'])
   })
@@ -129,7 +137,10 @@ describe('textMenuGroups (renderer)', () => {
   })
 
   it('selected text: «Копіювати»; a link adds open and copy address', () => {
-    const selected = req({ hasSelection: true, can: { cut: false, copy: true, paste: false, selectAll: true } })
+    const selected = req({
+      hasSelection: true,
+      can: { cut: false, copy: true, paste: false, selectAll: true }
+    })
     expect(labels(textMenuGroups(selected, place))).toEqual([['Копіювати']])
     expect(labels(textMenuGroups({ ...selected, link: 'https://x.dev' }, place))).toEqual([
       ['Відкрити в браузері', 'Копіювати адресу'],

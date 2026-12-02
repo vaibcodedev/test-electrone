@@ -27,16 +27,53 @@ const rpc = (p, a) => win.evaluate(([p, a]) => window.vault.rpc(p, a), [p, a])
 // A free shortcut: the installed Vault may hold the default one.
 await rpc('settings.update', { theme, quickAddShortcut: 'CommandOrControl+Alt+Shift+F9' })
 
-const ROUTES = ['/', '/ideas', '/boards', '/calendar', '/checklists', '/freelance', '/freelance/templates',
-  '/freelance/portfolio', '/freelance/flags', '/freelance/goals', '/freelance/calculator', '/finance', '/finance/income',
-  '/finance/expenses', '/finance/withdrawals', '/clients', '/notes', '/claude', '/snippets', '/components', '/libraries',
-  '/fixes', '/designs', '/bookmarks', '/english', '/jobs', '/jobs/applications', '/jobs/interviews', '/jobs/companies',
-  '/jobs/resumes', '/jobs/questions', '/jobs/stats', '/jobs/boards', '/knowledge', '/review', '/tags', '/trash', '/dev']
+const ROUTES = [
+  '/',
+  '/ideas',
+  '/boards',
+  '/calendar',
+  '/checklists',
+  '/freelance',
+  '/freelance/templates',
+  '/freelance/portfolio',
+  '/freelance/flags',
+  '/freelance/goals',
+  '/freelance/calculator',
+  '/finance',
+  '/finance/income',
+  '/finance/expenses',
+  '/finance/withdrawals',
+  '/clients',
+  '/notes',
+  '/claude',
+  '/snippets',
+  '/components',
+  '/libraries',
+  '/fixes',
+  '/designs',
+  '/bookmarks',
+  '/english',
+  '/jobs',
+  '/jobs/applications',
+  '/jobs/interviews',
+  '/jobs/companies',
+  '/jobs/resumes',
+  '/jobs/questions',
+  '/jobs/stats',
+  '/jobs/boards',
+  '/knowledge',
+  '/review',
+  '/tags',
+  '/trash',
+  '/dev'
+]
 
 const problems = []
 for (const route of ROUTES) {
   errors.length = 0
-  await win.evaluate((h) => { location.hash = `#${h}` }, route)
+  await win.evaluate((h) => {
+    location.hash = `#${h}`
+  }, route)
   await win.waitForTimeout(3000)
   const state = await win.evaluate(() => {
     const main = document.querySelector('main') ?? document.body
@@ -55,7 +92,9 @@ for (const route of ROUTES) {
   const name = route.replace(/\//g, '_') || '_home'
   await win.screenshot({ path: join(out, `${name}.png`) })
   if (issues.length) problems.push([route, issues])
-  console.log(`${issues.length ? '✗' : '✓'} ${route.padEnd(24)} empty-state=${state.empty} ${issues.join('; ')}`)
+  console.log(
+    `${issues.length ? '✗' : '✓'} ${route.padEnd(24)} empty-state=${state.empty} ${issues.join('; ')}`
+  )
 }
 console.log(problems.length ? `\n${problems.length} route(s) with problems` : '\nall routes ok')
 await app.close()

@@ -70,9 +70,7 @@ export function Confirm({
           {/* A file name or title without spaces wraps instead of leaving the dialog. */}
           <AlertDialogTitle className="wrap-anywhere">{title}</AlertDialogTitle>
           {description && (
-            <AlertDialogDescription className="wrap-anywhere">
-              {description}
-            </AlertDialogDescription>
+            <AlertDialogDescription className="wrap-anywhere">{description}</AlertDialogDescription>
           )}
         </AlertDialogHeader>
         <AlertDialogFooter>

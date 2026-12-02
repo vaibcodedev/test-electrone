@@ -1,6 +1,13 @@
 import { z } from 'zod'
 import { MAX } from './limits'
-import { favoriteFilter, idSchema, withTagIds, type EntityBase, type WithTags, patchOf } from './common'
+import {
+  favoriteFilter,
+  idSchema,
+  withTagIds,
+  type EntityBase,
+  type WithTags,
+  patchOf
+} from './common'
 
 export const SNIPPET_LANGUAGES = [
   'typescript',

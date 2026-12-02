@@ -28,12 +28,14 @@ export const MENU_CHOICE_ITEM = `${ROW} pr-2.5 pl-9`
  */
 export const MENU_TOGGLE_ITEM = `${ROW} ${MUTED_ICONS} px-2.5`
 
-export const MENU_TOGGLE_MARK = 'pointer-events-none ml-auto flex size-4 items-center justify-center'
+export const MENU_TOGGLE_MARK =
+  'pointer-events-none ml-auto flex size-4 items-center justify-center'
 
 export const MENU_CHOICE_MARK =
   'pointer-events-none absolute left-2.5 flex size-4 items-center justify-center'
 
-export const MENU_LABEL = 'px-2.5 py-1.5 text-caption font-medium text-muted-foreground data-inset:pl-9'
+export const MENU_LABEL =
+  'px-2.5 py-1.5 text-caption font-medium text-muted-foreground data-inset:pl-9'
 
 export const MENU_SEPARATOR = '-mx-1.5 my-1.5 h-px bg-border'
 

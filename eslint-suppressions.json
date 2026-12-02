@@ -714,12 +714,12 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/boards-page.tsx": {
+  "src/renderer/src/modules/jobs/companies-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/companies-page.tsx": {
+  "src/renderer/src/modules/jobs/interviews-page.tsx": {
     "max-lines": {
       "count": 1
     }
@@ -768,6 +768,9 @@
     }
   },
   "src/renderer/src/modules/notes/index.tsx": {
+    "max-lines": {
+      "count": 1
+    },
     "vault/no-cross-domain": {
       "count": 1
     }
@@ -816,6 +819,11 @@
     }
   },
   "src/shared/domain/freelance.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/import.ts": {
     "max-lines": {
       "count": 1
     }

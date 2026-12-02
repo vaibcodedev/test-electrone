@@ -304,14 +304,12 @@ export function isBuiltinSituation(s: string): s is TemplateSituation {
   return (TEMPLATE_SITUATIONS as readonly string[]).includes(s)
 }
 
-
 /** The built-in situation a typed text means — its key or its label in any case — or null for an own one. */
 export function builtinSituationOf(text: string): TemplateSituation | null {
   const t = text.trim().toLocaleLowerCase('uk')
   return (
-    TEMPLATE_SITUATIONS.find(
-      (s) => s === t || SITUATION_LABEL[s].toLocaleLowerCase('uk') === t
-    ) ?? null
+    TEMPLATE_SITUATIONS.find((s) => s === t || SITUATION_LABEL[s].toLocaleLowerCase('uk') === t) ??
+    null
   )
 }
 
@@ -331,7 +329,10 @@ export function situationLabel(s: string): string {
 export const TEMPLATE_PURPOSES = ['freelance', 'jobs', 'any'] as const
 export type TemplatePurpose = (typeof TEMPLATE_PURPOSES)[number]
 /** Directions of the page filter (and of the pickers): «Будь-де» is not one, it belongs to both. */
-export const TEMPLATE_DIRECTIONS = ['freelance', 'jobs'] as const satisfies readonly TemplatePurpose[]
+export const TEMPLATE_DIRECTIONS = [
+  'freelance',
+  'jobs'
+] as const satisfies readonly TemplatePurpose[]
 export type TemplateDirection = (typeof TEMPLATE_DIRECTIONS)[number]
 
 export const PURPOSE_LABEL: Record<TemplatePurpose, string> = {
@@ -431,7 +432,10 @@ export const templateInputSchema = z.object({
   /** Name of the first version («Українська»…); empty — «Основна». */
   bodyName: z.string().trim().max(MAX.label).default(''),
   /** Further versions after the first. Names are unique per template (checked by main, `duplicateVersionName`). */
-  versions: z.array(templateVersionSchema).max(TEMPLATE_VERSIONS_MAX - 1).default([]),
+  versions: z
+    .array(templateVersionSchema)
+    .max(TEMPLATE_VERSIONS_MAX - 1)
+    .default([]),
   /** Native-language note: what it means / when not to use. */
   note: z.string().max(MAX.note).default(''),
   // No «Тип завдання» any more: the `niche` column keeps old values (search, export), nothing writes it.

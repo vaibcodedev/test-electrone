@@ -51,7 +51,9 @@ export function versionNames(all: VersionView[]): string | null {
 
 /** The same for a list row: names while they are few, then the count, so they don't squeeze out the situation. */
 export function versionSummary(all: VersionView[]): string | null {
-  return all.length > 3 ? `${all.length} ${plural(all.length, ['версія', 'версії', 'версій'])}` : versionNames(all)
+  return all.length > 3
+    ? `${all.length} ${plural(all.length, ['версія', 'версії', 'версій'])}`
+    : versionNames(all)
 }
 
 /**

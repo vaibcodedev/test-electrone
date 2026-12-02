@@ -13,8 +13,22 @@ import { IconAction } from '@/components/common/icon-action'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/card'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle
+} from '@/components/ui/item'
 import { DailyHeatmap } from './daily-heatmap'
 import { STAGE_KIND_LABEL, stageDate, stageRowText } from './labels'
 import { BoardDot } from './board-label'
@@ -33,7 +47,9 @@ function TodayRow({ board }: { board: DailyBoard }): ReactElement {
         id={`board-${board.id}`}
         checked={t.checked || t.done}
         disabled={auto}
-        onCheckedChange={(v) => checkin.mutate({ boardId: board.id, day: t.day, checked: v === true })}
+        onCheckedChange={(v) =>
+          checkin.mutate({ boardId: board.id, day: t.day, checked: v === true })
+        }
         aria-label={`Позначити ${board.name} на сьогодні`}
         className="size-5 rounded-full disabled:cursor-default disabled:opacity-100"
       />
@@ -113,7 +129,9 @@ export function TodayCard({ today }: { today: DailyBoard[] }): ReactElement {
           <p className="min-w-0 flex-1 text-caption leading-snug text-muted-foreground">
             {reminder ? (
               <>
-                Нагадаю о <span className="font-medium text-foreground tabular-nums">{reminder}</span>, якщо щось не позначено
+                Нагадаю о{' '}
+                <span className="font-medium text-foreground tabular-nums">{reminder}</span>, якщо
+                щось не позначено
               </>
             ) : (
               'Вечірнє нагадування вимкнено'
@@ -134,7 +152,9 @@ export function HabitCard({ today }: { today: DailyBoard[] }): ReactElement {
     <Card className="col-span-7">
       <CardHeader>
         <CardTitle>Останні 4 тижні</CardTitle>
-        <CardDescription>Відгук зараховується сам; позначка закриває день, якщо підхожих вакансій не було.</CardDescription>
+        <CardDescription>
+          Відгук зараховується сам; позначка закриває день, якщо підхожих вакансій не було.
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
         <DailyHeatmap boards={today} />
@@ -157,20 +177,37 @@ export function UpcomingCard({ upcoming }: { upcoming: JobsOverview['upcoming'] 
       </CardHeader>
       <CardContent>
         {upcoming.length === 0 ? (
-          <p className="text-body text-muted-foreground">Нічого не заплановано. Додайте етап у вакансії — він одразу з’явиться в календарі.</p>
+          <p className="text-body text-muted-foreground">
+            Нічого не заплановано. Додайте етап у вакансії — він одразу з’явиться в календарі.
+          </p>
         ) : (
           <ItemGroup className="gap-1.5">
             {upcoming.map((s) => {
               const text = stageRowText(s)
               return (
-                <Item key={s.id} asChild size="sm" className="cursor-pointer gap-3 bg-card p-2.5 pr-4 hover:ring-1 hover:ring-border">
-                  <button type="button" className="w-full text-left" onClick={() => navigate(ENTITY_META.application.route(s.applicationId))}>
+                <Item
+                  key={s.id}
+                  asChild
+                  size="sm"
+                  className="cursor-pointer gap-3 bg-card p-2.5 pr-4 hover:ring-1 hover:ring-border"
+                >
+                  <button
+                    type="button"
+                    className="w-full text-left"
+                    onClick={() => navigate(ENTITY_META.application.route(s.applicationId))}
+                  >
                     <EventDate when={stageDate(s)} />
                     <ItemContent className="min-w-0 gap-1">
                       <ItemTitle className="w-full truncate">{text.title}</ItemTitle>
-                      {text.description && <ItemDescription className="truncate text-caption">{text.description}</ItemDescription>}
+                      {text.description && (
+                        <ItemDescription className="truncate text-caption">
+                          {text.description}
+                        </ItemDescription>
+                      )}
                     </ItemContent>
-                    <Badge variant={s.kind === 'test_task' ? 'warn' : 'info'}>{STAGE_KIND_LABEL[s.kind]}</Badge>
+                    <Badge variant={s.kind === 'test_task' ? 'warn' : 'info'}>
+                      {STAGE_KIND_LABEL[s.kind]}
+                    </Badge>
                   </button>
                 </Item>
               )
@@ -182,7 +219,11 @@ export function UpcomingCard({ upcoming }: { upcoming: JobsOverview['upcoming'] 
   )
 }
 
-export function FollowUpsCard({ followUps }: { followUps: JobsOverview['followUps'] }): ReactElement {
+export function FollowUpsCard({
+  followUps
+}: {
+  followUps: JobsOverview['followUps']
+}): ReactElement {
   const navigate = useNavigate()
   const [now] = useState(() => Date.now())
   return (
@@ -191,7 +232,11 @@ export function FollowUpsCard({ followUps }: { followUps: JobsOverview['followUp
         <CardTitle>Нагадати про себе</CardTitle>
         <CardDescription>Настав час нагадування або немає відповіді тиждень.</CardDescription>
         <CardAction>
-          <Button variant="subtle" size="xs" onClick={() => navigate('/freelance/templates?purpose=jobs&situation=follow_up')}>
+          <Button
+            variant="subtle"
+            size="xs"
+            onClick={() => navigate('/freelance/templates?purpose=jobs&situation=follow_up')}
+          >
             Шаблони нагадувань
           </Button>
         </CardAction>
@@ -202,8 +247,17 @@ export function FollowUpsCard({ followUps }: { followUps: JobsOverview['followUp
         ) : (
           <ItemGroup className="gap-1.5">
             {followUps.slice(0, 8).map((a) => (
-              <Item key={a.id} asChild size="xs" className="cursor-pointer bg-card hover:ring-1 hover:ring-border">
-                <button type="button" className="w-full text-left" onClick={() => navigate(ENTITY_META.application.route(a.id))}>
+              <Item
+                key={a.id}
+                asChild
+                size="xs"
+                className="cursor-pointer bg-card hover:ring-1 hover:ring-border"
+              >
+                <button
+                  type="button"
+                  className="w-full text-left"
+                  onClick={() => navigate(ENTITY_META.application.route(a.id))}
+                >
                   <ItemContent className="min-w-0">
                     <ItemTitle className="w-full truncate font-normal">{a.title}</ItemTitle>
                     <ItemDescription className="truncate text-meta">
@@ -212,7 +266,11 @@ export function FollowUpsCard({ followUps }: { followUps: JobsOverview['followUp
                     </ItemDescription>
                   </ItemContent>
                   {/* Due means «act now» (warn), not success; a future reminder stays neutral. */}
-                  {a.followUpAt && <Badge variant={a.followUpAt <= now ? 'warn' : 'soft'}>{fmtDay(a.followUpAt)}</Badge>}
+                  {a.followUpAt && (
+                    <Badge variant={a.followUpAt <= now ? 'warn' : 'soft'}>
+                      {fmtDay(a.followUpAt)}
+                    </Badge>
+                  )}
                 </button>
               </Item>
             ))}

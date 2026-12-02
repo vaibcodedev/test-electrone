@@ -14,7 +14,15 @@ import { bindMenu } from '@/features/record-menu/model'
 import { bookmarkMenu } from './menu'
 
 /** One bookmark in the list: kind icon, title, site, rating, reading progress and status. */
-export function BookmarkRow({ bookmark: b, active, onOpen }: { bookmark: Bookmark; active: boolean; onOpen: () => void }): ReactElement {
+export function BookmarkRow({
+  bookmark: b,
+  active,
+  onOpen
+}: {
+  bookmark: Bookmark
+  active: boolean
+  onOpen: () => void
+}): ReactElement {
   const Icon = KIND_ICON[b.kind]
   const note = mdPreview(b.notes)
   const reading = b.status === 'in_progress' || b.status === 'done'
@@ -28,18 +36,31 @@ export function BookmarkRow({ bookmark: b, active, onOpen }: { bookmark: Bookmar
       <div className="flex items-center gap-3.5">
         <ItemMedia
           variant="icon"
-          className={cn('size-10 rounded-xl', active ? 'bg-ink-foreground/10 text-ink-foreground' : 'bg-foreground/[0.07]')}
+          className={cn(
+            'size-10 rounded-xl',
+            active ? 'bg-ink-foreground/10 text-ink-foreground' : 'bg-foreground/[0.07]'
+          )}
         >
           <Icon />
         </ItemMedia>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={cn('truncate text-body font-semibold', b.status === 'done' && !active && 'text-muted-foreground')}>
+            <span
+              className={cn(
+                'truncate text-body font-semibold',
+                b.status === 'done' && !active && 'text-muted-foreground'
+              )}
+            >
               {b.title}
             </span>
             <FavoriteMark entity={{ type: 'bookmark', id: b.id }} onInk={active} />
           </div>
-          <div className={cn('mt-0.5 flex min-w-0 items-center gap-1.5 text-caption', active ? 'text-ink-muted' : 'text-muted-foreground')}>
+          <div
+            className={cn(
+              'mt-0.5 flex min-w-0 items-center gap-1.5 text-caption',
+              active ? 'text-ink-muted' : 'text-muted-foreground'
+            )}
+          >
             <span className="shrink-0">{b.url ? hostOf(b.url) : KIND_LABEL[b.kind]}</span>
             {/* Wide list only: the note's first line. */}
             {note && <span className="hidden min-w-0 truncate @2xl:inline">— {note}</span>}
@@ -47,7 +68,12 @@ export function BookmarkRow({ bookmark: b, active, onOpen }: { bookmark: Bookmar
         </div>
         <div className="flex shrink-0 items-center gap-3">
           {b.rating > 0 && (
-            <span className={cn('hidden items-center gap-1 text-caption tabular-nums @md:flex', active ? 'text-ink-foreground' : 'text-foreground')}>
+            <span
+              className={cn(
+                'hidden items-center gap-1 text-caption tabular-nums @md:flex',
+                active ? 'text-ink-foreground' : 'text-foreground'
+              )}
+            >
               <Star className="size-3.5 fill-current text-warn" />
               {b.rating}
             </span>
@@ -65,13 +91,23 @@ export function BookmarkRow({ bookmark: b, active, onOpen }: { bookmark: Bookmar
                     : 'bg-card *:data-[slot=progress-indicator]:bg-chart-1'
                 )}
               />
-              <span className={cn('w-9 text-right text-caption tabular-nums', active ? 'text-ink-muted' : 'text-muted-foreground')}>
+              <span
+                className={cn(
+                  'w-9 text-right text-caption tabular-nums',
+                  active ? 'text-ink-muted' : 'text-muted-foreground'
+                )}
+              >
                 {b.progress}%
               </span>
             </span>
           )}
           <Badge variant={active ? 'ink' : STATUS_BADGE[b.status]}>{STATUS_LABEL[b.status]}</Badge>
-          <span className={cn('hidden w-24 text-right text-meta @3xl:inline', active ? 'text-ink-muted' : 'text-muted-foreground')}>
+          <span
+            className={cn(
+              'hidden w-24 text-right text-meta @3xl:inline',
+              active ? 'text-ink-muted' : 'text-muted-foreground'
+            )}
+          >
             {fmtRelative(b.createdAt)}
           </span>
         </div>

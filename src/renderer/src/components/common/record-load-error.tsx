@@ -20,7 +20,13 @@ export function RecordLoadError({
   const body = (
     <div role="alert" className="flex min-h-0 flex-1 flex-col">
       <div className="flex justify-end border-b border-border px-4 py-2.5">
-        <IconAction size="icon-sm" label="Закрити" shortcut="Esc" data-close-detail onClick={onClose}>
+        <IconAction
+          size="icon-sm"
+          label="Закрити"
+          shortcut="Esc"
+          data-close-detail
+          onClick={onClose}
+        >
           <X />
         </IconAction>
       </div>

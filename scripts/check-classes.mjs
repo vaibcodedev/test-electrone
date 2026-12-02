@@ -42,7 +42,9 @@ for (const root of roots.length ? roots : ['src/renderer']) {
       if (!canon || canon === candidate || !ds.candidatesToCss([canon])[0]) continue
       // Positions are JS string (UTF-16) offsets; a mismatch means the scanner saw something else there.
       if (text.slice(position, position + candidate.length) !== candidate) {
-        console.warn(`${relative(ROOT, file)}: ${candidate} at ${position} not found where expected — skipped`)
+        console.warn(
+          `${relative(ROOT, file)}: ${candidate} at ${position} not found where expected — skipped`
+        )
         continue
       }
       edits.push({ position, candidate, canon })

@@ -19,7 +19,10 @@ const EVENT_DESCRIPTION_MAX = fieldMax(eventInputSchema.shape.description)
  */
 export class QuickAddService {
   constructor(
-    private readonly api: Pick<Api, 'ideas' | 'cards' | 'claude' | 'snippets' | 'bookmarks' | 'english' | 'events'>,
+    private readonly api: Pick<
+      Api,
+      'ideas' | 'cards' | 'claude' | 'snippets' | 'bookmarks' | 'english' | 'events'
+    >,
     private readonly ctx: DbContext
   ) {}
 
@@ -66,7 +69,7 @@ export class QuickAddService {
       }
       case 'bookmark': {
         const isUrl = /^https?:\/\//i.test(title)
-        const url = isUrl ? title : rest.match(/https?:\/\/\S+/)?.[0] ?? ''
+        const url = isUrl ? title : (rest.match(/https?:\/\/\S+/)?.[0] ?? '')
         // A pasted link on the first line: the title is the first line of what follows (a long multi-line
         // text used to become the title and fail the save); the text itself goes to notes.
         const name = isUrl ? (rest.split('\n')[0].trim() || title).slice(0, MAX.title) : title

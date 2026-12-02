@@ -23,10 +23,16 @@ describe('word stage filter runs in SQL and matches stageOf', () => {
     [1, 30]
   ])('lastReviewedAt=%s, interval=%s', async (reviewed, intervalDays) => {
     const w = await v.api.english.create({ term: `w${intervalDays}`, translation: 't' })
-    v.db.orm.update(words).set({ lastReviewedAt: reviewed, intervalDays }).where(eq(words.id, w.id)).run()
+    v.db.orm
+      .update(words)
+      .set({ lastReviewedAt: reviewed, intervalDays })
+      .where(eq(words.id, w.id))
+      .run()
     const stage = stageOf({ intervalDays, lastReviewedAt: reviewed })
     expect((await v.api.english.list({ stage })).map((x) => x.id)).toEqual([w.id])
-    for (const other of (['new', 'learning', 'review', 'mastered'] as const).filter((s) => s !== stage)) {
+    for (const other of (['new', 'learning', 'review', 'mastered'] as const).filter(
+      (s) => s !== stage
+    )) {
       expect(await v.api.english.list({ stage: other })).toEqual([])
     }
   })

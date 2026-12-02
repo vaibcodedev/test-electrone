@@ -465,23 +465,23 @@ export function PlanFact({
                         row.inSaved
                           ? undefined
                           : row.contribution
-                          ? () => contributionDialog.openWith({ contribution: row.contribution! })
-                          : row.repayment && !row.repayment.trashed
-                            ? () =>
-                                paymentDialog.openWith({
-                                  debtId: row.repayment!.debtId,
-                                  entryId: row.id
-                                })
-                            : undefined
+                            ? () => contributionDialog.openWith({ contribution: row.contribution! })
+                            : row.repayment && !row.repayment.trashed
+                              ? () =>
+                                  paymentDialog.openWith({
+                                    debtId: row.repayment!.debtId,
+                                    entryId: row.id
+                                  })
+                              : undefined
                       }
                       onRemove={
                         row.inSaved
                           ? undefined
                           : row.contribution
-                          ? () => removeContribution.mutate(row.id)
-                          : row.repayment && !row.repayment.trashed
-                            ? () => removeEntry.mutate(row.id)
-                            : undefined
+                            ? () => removeContribution.mutate(row.id)
+                            : row.repayment && !row.repayment.trashed
+                              ? () => removeEntry.mutate(row.id)
+                              : undefined
                       }
                     />
                   ))}

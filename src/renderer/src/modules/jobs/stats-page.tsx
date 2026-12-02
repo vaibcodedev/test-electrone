@@ -10,7 +10,14 @@ import { EmptyState, Page, PageBody, PageHeader, Segmented } from '@/components/
 import { CardSkeleton, Delayed } from '@/components/common/page-skeleton'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig
+} from '@/components/ui/chart'
 import { Funnel, FunnelTable, WithRate, type FunnelColumn } from '@/components/common/funnel'
 import { STAGE_KIND_LABEL } from './labels'
 
@@ -43,14 +50,23 @@ export function JobStatsPage(): ReactElement {
   const from = startOfDay(subDays(new Date(), Number(range))).getTime()
   const query = useInPlaceApi('jobs', 'stats', { from })
   const { data } = query
-  const weekly = (data?.weekly ?? []).map((w) => ({ ...w, label: format(parseISO(w.week), 'd MMM', { locale: LOCALE }) }))
+  const weekly = (data?.weekly ?? []).map((w) => ({
+    ...w,
+    label: format(parseISO(w.week), 'd MMM', { locale: LOCALE })
+  }))
 
   return (
     <Page>
       <PageHeader
         title="Статистика пошуку"
         subtitle="Які сайти, версії резюме й листи дають відповіді."
-        actions={<Segmented value={range} onChange={setRange} options={RANGES.map((r) => ({ value: r.value, label: r.label }))} />}
+        actions={
+          <Segmented
+            value={range}
+            onChange={setRange}
+            options={RANGES.map((r) => ({ value: r.value, label: r.label }))}
+          />
+        }
       />
       <PageBody>
         {query.failed ? (
@@ -76,7 +92,9 @@ export function JobStatsPage(): ReactElement {
               <CardHeader>
                 <CardTitle>Воронка</CardTitle>
                 <CardDescription>
-                  {data.avgReplyDays !== null ? `У середньому відповідають ${fmtReplyTime(data.avgReplyDays * 24)}` : 'Відповідей поки не було'}
+                  {data.avgReplyDays !== null
+                    ? `У середньому відповідають ${fmtReplyTime(data.avgReplyDays * 24)}`
+                    : 'Відповідей поки не було'}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -97,9 +115,19 @@ export function JobStatsPage(): ReactElement {
               </CardHeader>
               <CardContent>
                 <ChartContainer config={weeklyConfig} className="aspect-auto h-52 w-full">
-                  <BarChart data={weekly} margin={{ top: 4, right: 4, bottom: 0, left: -20 }} barGap={2}>
+                  <BarChart
+                    data={weekly}
+                    margin={{ top: 4, right: 4, bottom: 0, left: -20 }}
+                    barGap={2}
+                  >
                     <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
+                    <XAxis
+                      dataKey="label"
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={8}
+                      minTickGap={16}
+                    />
                     <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
                     <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
                     <ChartLegend content={<ChartLegendContent />} />
@@ -109,9 +137,24 @@ export function JobStatsPage(): ReactElement {
                 </ChartContainer>
               </CardContent>
             </Card>
-            <FunnelTable title="За сайтами" description="Де відгукуватися вигідніше" rows={data.byBoard} columns={COLUMNS} />
-            <FunnelTable title="За версіями резюме" description="Яка версія частіше отримує відповідь" rows={data.byResume} columns={COLUMNS} />
-            <FunnelTable title="За шаблонами листів" description="Супровідні листи, які працюють" rows={data.byTemplate} columns={COLUMNS} />
+            <FunnelTable
+              title="За сайтами"
+              description="Де відгукуватися вигідніше"
+              rows={data.byBoard}
+              columns={COLUMNS}
+            />
+            <FunnelTable
+              title="За версіями резюме"
+              description="Яка версія частіше отримує відповідь"
+              rows={data.byResume}
+              columns={COLUMNS}
+            />
+            <FunnelTable
+              title="За шаблонами листів"
+              description="Супровідні листи, які працюють"
+              rows={data.byTemplate}
+              columns={COLUMNS}
+            />
             <Card>
               <CardHeader>
                 <CardTitle>Етапи</CardTitle>
@@ -123,7 +166,10 @@ export function JobStatsPage(): ReactElement {
                 ) : (
                   <div className="flex flex-col gap-3">
                     {data.stagesByKind.map((s) => (
-                      <div key={s.kind} className="grid grid-cols-[110px_1fr_auto] items-center gap-3">
+                      <div
+                        key={s.kind}
+                        className="grid grid-cols-[110px_1fr_auto] items-center gap-3"
+                      >
                         <span className="text-body">{STAGE_KIND_LABEL[s.kind]}</span>
                         <Progress
                           value={s.total ? (s.passed / s.total) * 100 : 0}

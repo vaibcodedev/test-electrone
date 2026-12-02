@@ -56,17 +56,22 @@ vi.mock('@main/services/backup-verify', async (importOriginal) => {
   return {
     ...real,
     databaseRows: (file: string) => {
-      if (flags.snapshotBroken) throw new real.BackupCheckError('quick_check: database disk image is malformed')
+      if (flags.snapshotBroken)
+        throw new real.BackupCheckError('quick_check: database disk image is malformed')
       return real.databaseRows(file)
     }
   }
 })
 
 /** Every read of a file under `prefix` goes through `fn` (the real fs/promises.readFile otherwise). */
-function hookReadFile(prefix: string, fn: (real: () => Promise<unknown>) => Promise<unknown>): () => void {
+function hookReadFile(
+  prefix: string,
+  fn: (real: () => Promise<unknown>) => Promise<unknown>
+): () => void {
   const realRead = fsp.readFile
   fsp.readFile = (async (p: Parameters<typeof fsp.readFile>[0], ...rest: unknown[]) => {
-    const real = (): Promise<unknown> => (realRead as (...a: unknown[]) => Promise<unknown>)(p, ...rest)
+    const real = (): Promise<unknown> =>
+      (realRead as (...a: unknown[]) => Promise<unknown>)(p, ...rest)
     return String(p).startsWith(prefix) ? fn(real) : real()
   }) as typeof fsp.readFile
   syncBuiltinESMExports()
@@ -243,11 +248,21 @@ describe('a new backup is checked before rotation', () => {
       restore()
     }
     expect(big).toMatch(/^vault-unchecked-/)
-    expect(backups.list().map((b) => b.fileName).sort()).toEqual([basename(first), big].sort())
+    expect(
+      backups
+        .list()
+        .map((b) => b.fileName)
+        .sort()
+    ).toEqual([basename(first), big].sort())
     // The next checked backup rotates only the checked group.
     await nextSecond()
     const third = (await backups.create({ saveAs: false }))!.fileName
-    expect(backups.list().map((b) => b.fileName).sort()).toEqual([big, third].sort())
+    expect(
+      backups
+        .list()
+        .map((b) => b.fileName)
+        .sort()
+    ).toEqual([big, third].sort())
   })
 
   it('leaves no «-wal» / «-shm» of the snapshot or the check in the temp folder', async () => {
@@ -267,13 +282,17 @@ describe('a corrupt live database', () => {
     await expect(backups.restore(file)).resolves.toBe(true)
     flags.snapshotBroken = false
     expect(boardTitles()).toEqual(['З бекапу'])
-    expect(backups.list().some((b) => b.fileName.startsWith('vault-pre-restore-unchecked-'))).toBe(true)
+    expect(backups.list().some((b) => b.fileName.startsWith('vault-pre-restore-unchecked-'))).toBe(
+      true
+    )
   })
 
   it('a regular backup is refused and the older ones stay', async () => {
     await backups.create({ saveAs: false })
     flags.snapshotBroken = true
-    await expect(backups.create({ saveAs: false })).rejects.toThrow(/База даних не пройшла перевірку/)
+    await expect(backups.create({ saveAs: false })).rejects.toThrow(
+      /База даних не пройшла перевірку/
+    )
     expect(backups.list()).toHaveLength(1)
   })
 
@@ -286,9 +305,14 @@ describe('a corrupt live database', () => {
       utimesSync(abs, t, t)
     }
     for (let i = 1; i <= 4; i++) put(`vault-pre-restore-2026-01-0${i}_00-00-00.vaultbak`, 10 - i)
-    for (let i = 5; i <= 6; i++) put(`vault-pre-restore-unchecked-2026-01-0${i}_00-00-00.vaultbak`, 10 - i)
+    for (let i = 5; i <= 6; i++)
+      put(`vault-pre-restore-unchecked-2026-01-0${i}_00-00-00.vaultbak`, 10 - i)
     await backups.create({ saveAs: false }) // rotates
-    const pre = backups.list().map((b) => b.fileName).filter((f) => f.startsWith('vault-pre-restore-')).sort()
+    const pre = backups
+      .list()
+      .map((b) => b.fileName)
+      .filter((f) => f.startsWith('vault-pre-restore-'))
+      .sort()
     expect(pre).toEqual([
       'vault-pre-restore-2026-01-02_00-00-00.vaultbak',
       'vault-pre-restore-2026-01-03_00-00-00.vaultbak',
@@ -309,11 +333,17 @@ describe('«Папка для копій»', () => {
     vi.spyOn(bus, 'emit').mockImplementation((event, payload) => {
       if (event === 'toast') toasts.push(payload as { kind: string; message: string })
     })
-    backups = new BackupService(v.db, paths, config, v.search, bus, { folderCopies: true, hostname: 'Test-PC' })
+    backups = new BackupService(v.db, paths, config, v.search, bus, {
+      folderCopies: true,
+      hostname: 'Test-PC'
+    })
   })
   afterEach(() => rmSync(folder, { recursive: true, force: true }))
 
-  const own = (): string[] => readdirSync(folder).filter((f) => /^vault-test-pc-[0-9a-f]{8}-/.test(f)).sort()
+  const own = (): string[] =>
+    readdirSync(folder)
+      .filter((f) => /^vault-test-pc-[0-9a-f]{8}-/.test(f))
+      .sort()
 
   it('copies the backup, reads it back as a Vault backup and records the success', async () => {
     await backups.useFolder(folder)
@@ -334,7 +364,8 @@ describe('«Папка для копій»', () => {
   it('keeps backupFolderKeep own copies; another computer’s copies and other files stay', async () => {
     await backups.useFolder(folder)
     const id = config.backupFolder.machineId!
-    for (let d = 1; d <= 4; d++) writeFileSync(join(folder, `vault-test-pc-${id}-2026-01-0${d}_10-00-00.vaultbak`), 'old')
+    for (let d = 1; d <= 4; d++)
+      writeFileSync(join(folder, `vault-test-pc-${id}-2026-01-0${d}_10-00-00.vaultbak`), 'old')
     const foreign = ['vault-laptop-0f0f0f0f-2026-01-01_10-00-00.vaultbak', 'Мої документи.docx']
     foreign.forEach((f) => writeFileSync(join(folder, f), 'theirs'))
     config.updateSettings({ backupFolderKeep: 2 })
@@ -348,7 +379,8 @@ describe('«Папка для копій»', () => {
   it('a copy that fails the check is removed and no older copy goes', async () => {
     const id = 'abcdef01'
     config.updateBackupFolder({ machineId: id })
-    for (let d = 1; d <= 3; d++) writeFileSync(join(folder, `vault-test-pc-${id}-2026-01-0${d}_10-00-00.vaultbak`), 'old')
+    for (let d = 1; d <= 3; d++)
+      writeFileSync(join(folder, `vault-test-pc-${id}-2026-01-0${d}_10-00-00.vaultbak`), 'old')
     config.updateSettings({ backupFolderKeep: 1 })
     await backups.create({ saveAs: false }) // no folder yet: nothing copied
     // The cloud client hands back something else than was written.
@@ -365,7 +397,9 @@ describe('«Папка для копій»', () => {
       fsp.readFile = realRead
       syncBuiltinESMExports()
     }
-    expect(own()).toEqual([1, 2, 3].map((d) => `vault-test-pc-${id}-2026-01-0${d}_10-00-00.vaultbak`))
+    expect(own()).toEqual(
+      [1, 2, 3].map((d) => `vault-test-pc-${id}-2026-01-0${d}_10-00-00.vaultbak`)
+    )
     expect(backups.folderInfo().lastError?.message).toMatch(/не пройшла перевірку/)
   })
 
@@ -392,7 +426,9 @@ describe('«Папка для копій»', () => {
   it('refuses a folder inside the data folder; the sandbox refuses any folder', async () => {
     await expect(backups.useFolder(paths.backupsDir)).rejects.toThrow(/всередині папки даних Vault/)
     expect(backups.folderInfo().path).toBeNull()
-    const sandbox = new BackupService(v.db, paths, config, v.search, new EventBus(), { folderCopies: false })
+    const sandbox = new BackupService(v.db, paths, config, v.search, new EventBus(), {
+      folderCopies: false
+    })
     await expect(sandbox.chooseFolder()).rejects.toThrow(/тестовому режимі/)
     expect(sandbox.folderInfo().enabled).toBe(false)
   })
@@ -449,7 +485,9 @@ describe('«Папка для копій»', () => {
     writeFileSync(join(folder, name), 'left by a quit before the check')
     await backups.useFolder(folder)
     await backups.syncFolder('auto')
-    expect((await readBackupFacts(readFileSync(join(folder, name)), paths.tmpDir)).rows).toBeTruthy()
+    expect(
+      (await readBackupFacts(readFileSync(join(folder, name)), paths.tmpDir)).rows
+    ).toBeTruthy()
     expect(backups.folderInfo().lastError).toBeNull()
   })
 

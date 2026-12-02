@@ -80,7 +80,8 @@ export class ScriptRunner {
   }
 
   killProject(projectId: string): void {
-    for (const r of this.runs.values()) if (r.projectId === projectId && r.status === 'running') this.kill(r)
+    for (const r of this.runs.values())
+      if (r.projectId === projectId && r.status === 'running') this.kill(r)
   }
 
   stop(runId: string): void {
@@ -102,7 +103,9 @@ export class ScriptRunner {
   }
 
   list(): RunningScript[] {
-    return [...this.runs.values()].map((r) => this.publicRun(r)).sort((a, b) => b.startedAt - a.startedAt)
+    return [...this.runs.values()]
+      .map((r) => this.publicRun(r))
+      .sort((a, b) => b.startedAt - a.startedAt)
   }
 
   logs(runId: string): LogChunk[] {
@@ -114,7 +117,12 @@ export class ScriptRunner {
   }
 
   /** Starts `pm run script` in `cwd`; the same script already running in the project is returned instead. */
-  start(opts: { projectId: string; script: string; cwd: string; pm: PackageManager }): RunningScript {
+  start(opts: {
+    projectId: string
+    script: string
+    cwd: string
+    pm: PackageManager
+  }): RunningScript {
     const { projectId, script, cwd, pm } = opts
     const already = [...this.runs.values()].find(
       (r) => r.projectId === projectId && r.script === script && r.status === 'running'

@@ -1,11 +1,7 @@
 import { useId, useMemo, useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import {
-  expenseInputSchema,
-  type LivingLimit,
-  type LivingRow
-} from '@shared/domain/finance'
+import { expenseInputSchema, type LivingLimit, type LivingRow } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/lib/query'
 import { MAX } from '@shared/domain/limits'
 import { LoadError } from '@/features/route-error'

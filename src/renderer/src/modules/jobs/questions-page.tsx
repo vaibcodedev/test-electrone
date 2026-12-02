@@ -1,4 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode
+} from 'react'
 import { useNavigate } from 'react-router'
 import { Dumbbell, MessageCircleQuestion, Plus } from 'lucide-react'
 import {
@@ -17,8 +25,26 @@ import { useDebounced } from '@/hooks/use-debounced'
 import { useAutosave } from '@/hooks/use-autosave'
 import { fmtDateTime, fmtDay, easeLabel } from '@/lib/format'
 import { limitsOf } from '@/lib/limits'
-import { EmptyState, Field, FilterBar, FilterChips, NoResults, Page, PageBody, PageHeader, SearchInput, Segmented } from '@/components/common/page'
-import { DetailPane, EntityAside, ListItem, MasterDetail, SectionLabel, useOpenParam } from '@/components/common/master-detail'
+import {
+  EmptyState,
+  Field,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput,
+  Segmented
+} from '@/components/common/page'
+import {
+  DetailPane,
+  EntityAside,
+  ListItem,
+  MasterDetail,
+  SectionLabel,
+  useOpenParam
+} from '@/components/common/master-detail'
 import { Combobox } from '@/components/common/combobox'
 import { MarkdownField } from '@/components/common/markdown'
 import { TagFilter } from '@/components/common/tags'
@@ -33,7 +59,13 @@ import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
 import { useDetailMode, useReadOnly } from '@/components/common/detail-mode-context'
 import { EditHintText } from '@/components/common/detail-mode'
-import { daysWord, DIFFICULTY_LABEL, LANG_LABEL, QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from './labels'
+import {
+  daysWord,
+  DIFFICULTY_LABEL,
+  LANG_LABEL,
+  QUESTION_CATEGORY_LABEL,
+  QUESTION_GROUP_LABEL
+} from './labels'
 import { QuestionCategoryFilter, QuestionCategoryPicker } from './question-category'
 import { ApplicationCombobox, CompanyCombobox } from './j1-fields'
 import { bindMenu } from '@/features/record-menu/model'
@@ -43,7 +75,17 @@ const LIMITS = limitsOf(questionInputSchema)
 /** Draft titles: an untouched new question is discarded on close; the first one is what «Питання» creates. */
 const DRAFTS: readonly string[] = DRAFT_TITLES.question ?? []
 
-type Form = Pick<InterviewQuestion, 'question' | 'answer' | 'category' | 'topic' | 'lang' | 'difficulty' | 'companyId' | 'applicationId'>
+type Form = Pick<
+  InterviewQuestion,
+  | 'question'
+  | 'answer'
+  | 'category'
+  | 'topic'
+  | 'lang'
+  | 'difficulty'
+  | 'companyId'
+  | 'applicationId'
+>
 
 const toForm = (q: InterviewQuestion): Form => ({
   question: q.question,
@@ -78,11 +120,21 @@ function ReviewStats({ question }: { question: InterviewQuestion }): ReactElemen
           />
           <StatCell
             label="Пауза"
-            value={question.intervalDays < 1 ? 'менше дня' : daysWord(Math.round(question.intervalDays))}
+            value={
+              question.intervalDays < 1 ? 'менше дня' : daysWord(Math.round(question.intervalDays))
+            }
             hint="Скільки днів між повтореннями зараз. Відповіли — пауза росте, не змогли — знову коротка."
           />
-          <StatCell label="Поспіль без помилок" value={String(question.repetitions)} hint="Скільки разів поспіль ви відповіли без помилки." />
-          <StatCell label="Помилок" value={String(question.lapses)} hint="Скільки разів відповідь не вдалася і питання повернулося на початок." />
+          <StatCell
+            label="Поспіль без помилок"
+            value={String(question.repetitions)}
+            hint="Скільки разів поспіль ви відповіли без помилки."
+          />
+          <StatCell
+            label="Помилок"
+            value={String(question.lapses)}
+            hint="Скільки разів відповідь не вдалася і питання повернулося на початок."
+          />
           <div className="col-span-2 grid">
             <StatCell
               label="Дається"
@@ -102,7 +154,13 @@ function ReviewStats({ question }: { question: InterviewQuestion }): ReactElemen
  * (with code, from a JSON import) are up to 5000 characters over several lines. Rendered inside DetailPane,
  * so it reads the pane's mode.
  */
-function QuestionText({ value, onChange }: { value: string; onChange: (value: string) => void }): ReactElement {
+function QuestionText({
+  value,
+  onChange
+}: {
+  value: string
+  onChange: (value: string) => void
+}): ReactElement {
   const readOnly = useReadOnly()
   const { fresh } = useDetailMode()
   const id = useId()
@@ -117,7 +175,11 @@ function QuestionText({ value, onChange }: { value: string; onChange: (value: st
   }, [fresh, readOnly, value])
   const empty = !value.trim()
   if (readOnly)
-    return <h2 className="font-display py-1 text-headline leading-[1.1] whitespace-pre-line wrap-anywhere">{value || 'Питання'}</h2>
+    return (
+      <h2 className="font-display py-1 text-headline leading-[1.1] whitespace-pre-line wrap-anywhere">
+        {value || 'Питання'}
+      </h2>
+    )
   return (
     <Field
       label="Питання"
@@ -154,18 +216,33 @@ function ReviewBadge({ question: q }: { question: InterviewQuestion }): ReactEle
  */
 function LangDifficultyRow({ children }: { children: ReactNode }): ReactElement {
   const readOnly = useReadOnly()
-  return <div className={readOnly ? 'grid grid-cols-2 gap-4' : 'flex flex-wrap gap-x-6 gap-y-4'}>{children}</div>
+  return (
+    <div className={readOnly ? 'grid grid-cols-2 gap-4' : 'flex flex-wrap gap-x-6 gap-y-4'}>
+      {children}
+    </div>
+  )
 }
 
-function QuestionDetail({ question, topics, onClose }: { question: InterviewQuestion; topics: string[]; onClose: () => void }): ReactElement {
+function QuestionDetail({
+  question,
+  topics,
+  onClose
+}: {
+  question: InterviewQuestion
+  topics: string[]
+  onClose: () => void
+}): ReactElement {
   const update = useApiMutation('jobs', 'updateQuestion')
-  const remove = useApiMutation('jobs', 'removeQuestion', { successMessage: 'Питання переміщено в кошик' })
+  const remove = useApiMutation('jobs', 'removeQuestion', {
+    successMessage: 'Питання переміщено в кошик'
+  })
   const initial = useMemo(() => toForm(question), [question])
   const [form, setForm] = useAutosave<Form>(initial, (next) => {
     if (!next.question.trim()) return
     update.mutate({ id: question.id, patch: next as QuestionPatch })
   })
-  const set = <K extends keyof Form>(key: K, value: Form[K]): void => setForm({ ...form, [key]: value })
+  const set = <K extends keyof Form>(key: K, value: Form[K]): void =>
+    setForm({ ...form, [key]: value })
   const entity = { type: 'question' as const, id: question.id }
 
   return (
@@ -202,7 +279,10 @@ function QuestionDetail({ question, topics, onClose }: { question: InterviewQues
             <Combobox
               value={form.topic || null}
               // The current topic too: a just-created one isn't in `topics` until the refetch.
-              options={[...new Set([...topics, form.topic].filter(Boolean))].map((t) => ({ value: t, label: t }))}
+              options={[...new Set([...topics, form.topic].filter(Boolean))].map((t) => ({
+                value: t,
+                label: t
+              }))}
               onChange={(v) => set('topic', v ?? '')}
               creatable
               onCreate={(t) => set('topic', t)}
@@ -222,7 +302,10 @@ function QuestionDetail({ question, topics, onClose }: { question: InterviewQues
               className="w-fit!"
               value={form.lang}
               onChange={(v) => set('lang', v)}
-              options={(['ru', 'uk', 'en'] as const).map((l) => ({ value: l, label: LANG_LABEL[l] }))}
+              options={(['ru', 'uk', 'en'] as const).map((l) => ({
+                value: l,
+                label: LANG_LABEL[l]
+              }))}
             />
           </Field>
           <Field label="Складність" className="w-auto">
@@ -231,7 +314,10 @@ function QuestionDetail({ question, topics, onClose }: { question: InterviewQues
               className="w-fit!"
               value={String(form.difficulty) as '1' | '2' | '3'}
               onChange={(v) => set('difficulty', Number(v))}
-              options={(['1', '2', '3'] as const).map((d) => ({ value: d, label: DIFFICULTY_LABEL[Number(d)] }))}
+              options={(['1', '2', '3'] as const).map((d) => ({
+                value: d,
+                label: DIFFICULTY_LABEL[Number(d)]
+              }))}
             />
           </Field>
         </LangDifficultyRow>
@@ -252,7 +338,10 @@ function QuestionDetail({ question, topics, onClose }: { question: InterviewQues
             />
           </Field>
           <Field label="На співбесіді за вакансією">
-            <ApplicationCombobox value={form.applicationId} onChange={(id) => set('applicationId', id)} />
+            <ApplicationCombobox
+              value={form.applicationId}
+              onChange={(id) => set('applicationId', id)}
+            />
           </Field>
         </div>
       </div>
@@ -276,7 +365,9 @@ export function QuestionsPage(): ReactElement {
   // Chip counters come from the server (GROUP BY), not from loading the whole bank.
   const { data: rawCounts, isLoading } = useApi('jobs', 'questionCounts', base)
   // A category with no questions is missing from the server's GROUP BY: 0, so its chip hides.
-  const counts = Object.fromEntries(QUESTION_CATEGORIES.map((c) => [c, rawCounts?.[c] ?? 0])) as Record<QuestionCategory, number>
+  const counts = Object.fromEntries(
+    QUESTION_CATEGORIES.map((c) => [c, rawCounts?.[c] ?? 0])
+  ) as Record<QuestionCategory, number>
   const total = QUESTION_CATEGORIES.reduce((n, c) => n + counts[c], 0)
   const list = useInfiniteApi('jobs', 'questions', { ...base, group, category, topic })
   const { data: topics = [] } = useApi('jobs', 'topics')
@@ -291,7 +382,9 @@ export function QuestionsPage(): ReactElement {
   const filters = [
     search.trim() && `за запитом «${search.trim()}»`,
     topic && `у темі «${topic}»`,
-    category ? `у категорії «${QUESTION_CATEGORY_LABEL[category]}»` : group && `у групі «${QUESTION_GROUP_LABEL[group]}»`,
+    category
+      ? `у категорії «${QUESTION_CATEGORY_LABEL[category]}»`
+      : group && `у групі «${QUESTION_GROUP_LABEL[group]}»`,
     tagId && 'з вибраною міткою',
     favorite && 'серед обраних'
   ].filter((f): f is string => !!f)
@@ -309,7 +402,11 @@ export function QuestionsPage(): ReactElement {
 
   const add = (): void => {
     create.mutate(
-      { question: DRAFTS[0], category: category ?? (group === 'nontechnical' ? 'behavioral' : 'technical'), topic: topic ?? '' },
+      {
+        question: DRAFTS[0],
+        category: category ?? (group === 'nontechnical' ? 'behavioral' : 'technical'),
+        topic: topic ?? ''
+      },
       { onSuccess: (q) => setOpen(q.id) }
     )
   }
@@ -344,7 +441,11 @@ export function QuestionsPage(): ReactElement {
               <Button
                 variant="soft"
                 disabled={!total}
-                onClick={() => navigate(due.length ? '/jobs/questions/practice' : '/jobs/questions/practice?extra=1')}
+                onClick={() =>
+                  navigate(
+                    due.length ? '/jobs/questions/practice' : '/jobs/questions/practice?extra=1'
+                  )
+                }
               >
                 <Dumbbell /> Тренування
                 {due.length > 0 && <Badge variant="soft">{due.length}</Badge>}
@@ -377,7 +478,11 @@ export function QuestionsPage(): ReactElement {
             <>
               <FavoriteFilter type="question" value={favorite} onChange={setFavorite} />
               <TagFilter value={tagId} onChange={setTagId} />
-              <SearchInput value={search} onChange={setSearch} placeholder="Питання або відповідь" />
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Питання або відповідь"
+              />
             </>
           }
           secondary={
@@ -411,7 +516,11 @@ export function QuestionsPage(): ReactElement {
                 !list.isLoading &&
                 !isLoading &&
                 (filters.length ? (
-                  <NoResults icon={MessageCircleQuestion} hint={`Питань ${filters.join(' і ')} немає.`} onReset={resetFilters} />
+                  <NoResults
+                    icon={MessageCircleQuestion}
+                    hint={`Питань ${filters.join(' і ')} немає.`}
+                    onReset={resetFilters}
+                  />
                 ) : (
                   <EmptyState
                     illustration="chat"
@@ -441,26 +550,47 @@ export function QuestionsPage(): ReactElement {
                   >
                     <div className="flex items-start gap-2">
                       <div className="flex min-w-0 flex-1 items-start gap-1.5">
-                        <div className="line-clamp-2 min-w-0 text-body font-medium">{q.question}</div>
-                        <FavoriteMark entity={{ type: 'question', id: q.id }} onInk={active} className="mt-0.5" />
+                        <div className="line-clamp-2 min-w-0 text-body font-medium">
+                          {q.question}
+                        </div>
+                        <FavoriteMark
+                          entity={{ type: 'question', id: q.id }}
+                          onInk={active}
+                          className="mt-0.5"
+                        />
                       </div>
                       {(!q.answer.trim() || isDue) && (
                         <div className="flex shrink-0 gap-1">
                           {/* On the ink row the badges take the TagList tint (docs/design-system.md → Метки). */}
                           {!q.answer.trim() && (
-                            <Badge variant={active ? 'ink' : 'warn'} className={cn(active && 'bg-ink-foreground/12')}>
+                            <Badge
+                              variant={active ? 'ink' : 'warn'}
+                              className={cn(active && 'bg-ink-foreground/12')}
+                            >
                               без відповіді
                             </Badge>
                           )}
                           {isDue && (
-                            <Badge variant={active ? 'ink' : 'info'} className={cn(active && 'bg-ink-foreground/12')}>
+                            <Badge
+                              variant={active ? 'ink' : 'info'}
+                              className={cn(active && 'bg-ink-foreground/12')}
+                            >
                               повторити
                             </Badge>
                           )}
                         </div>
                       )}
                     </div>
-                    {meta && <div className={cn('mt-1 truncate text-meta', active ? 'text-ink-muted' : 'text-muted-foreground')}>{meta}</div>}
+                    {meta && (
+                      <div
+                        className={cn(
+                          'mt-1 truncate text-meta',
+                          active ? 'text-ink-muted' : 'text-muted-foreground'
+                        )}
+                      >
+                        {meta}
+                      </div>
+                    )}
                   </ListItem>
                 )
               }}
@@ -470,7 +600,12 @@ export function QuestionsPage(): ReactElement {
             openRecord.failed ? (
               <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
             ) : current && current.id === open ? (
-              <QuestionDetail key={current.id} question={current} topics={topics} onClose={() => setOpen(null)} />
+              <QuestionDetail
+                key={current.id}
+                question={current}
+                topics={topics}
+                onClose={() => setOpen(null)}
+              />
             ) : null
           }
         />

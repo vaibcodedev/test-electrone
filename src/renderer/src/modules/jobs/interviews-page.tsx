@@ -10,11 +10,24 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle
+} from '@/components/ui/item'
 import { EmptyState, Page, PageBody, PageHeader } from '@/components/common/page'
 import { IconAction } from '@/components/common/icon-action'
 import { EventDate } from '@/components/common/event-date'
-import { STAGE_KIND_LABEL, STAGE_STATUS_LABEL, STAGE_STATUS_VARIANT, stageDate, stageRowText } from './labels'
+import {
+  STAGE_KIND_LABEL,
+  STAGE_STATUS_LABEL,
+  STAGE_STATUS_VARIANT,
+  stageDate,
+  stageRowText
+} from './labels'
 import { askToSchedule, needsSchedule, ScheduleStageHost } from './schedule-stage'
 import { Delayed, RowSkeleton } from '@/components/common/page-skeleton'
 import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
@@ -27,7 +40,15 @@ const stageKey = (s: StageWithApplication): string => s.id
 /** Upcoming stages and undated vacancies load this many; a cut list says so instead of looking complete. */
 const LIMIT = 100
 
-function CutNote({ where, label, onClick }: { where: string; label: string; onClick: () => void }): ReactElement {
+function CutNote({
+  where,
+  label,
+  onClick
+}: {
+  where: string
+  label: string
+  onClick: () => void
+}): ReactElement {
   return (
     <div className="flex items-center gap-3">
       <p className="text-caption text-muted-foreground">
@@ -41,10 +62,18 @@ function CutNote({ where, label, onClick }: { where: string; label: string; onCl
   )
 }
 
-function groupUpcoming(list: StageWithApplication[], now: number): { title: string; items: StageWithApplication[] }[] {
+function groupUpcoming(
+  list: StageWithApplication[],
+  now: number
+): { title: string; items: StageWithApplication[] }[] {
   // Calendar days, not 7 × 24 h: a DST change would shift the edge by an hour.
   const week = addDays(startOfDay(now), 7).getTime()
-  const groups: Record<string, StageWithApplication[]> = { Сьогодні: [], Завтра: [], 'Цього тижня': [], Пізніше: [] }
+  const groups: Record<string, StageWithApplication[]> = {
+    Сьогодні: [],
+    Завтра: [],
+    'Цього тижня': [],
+    Пізніше: []
+  }
   for (const s of list) {
     const t = stageDate(s)
     if (!t) groups['Пізніше'].push(s)
@@ -61,35 +90,54 @@ function groupUpcoming(list: StageWithApplication[], now: number): { title: stri
 function StageItem({ stage, past }: { stage: StageWithApplication; past?: boolean }): ReactElement {
   const navigate = useNavigate()
   const t = stageDate(stage)
-  const eventId = stage.kind === 'test_task' ? (stage.deadlineEventId ?? stage.eventId) : stage.eventId
+  const eventId =
+    stage.kind === 'test_task' ? (stage.deadlineEventId ?? stage.eventId) : stage.eventId
   const isLink = /^https?:\/\//i.test(stage.location)
   const text = stageRowText(stage)
   // Upcoming: the type is the badge. Past: the badge is the outcome, so the type leads the second line.
-  const description = past ? [STAGE_KIND_LABEL[stage.kind], text.description].filter(Boolean).join(' · ') : text.description
+  const description = past
+    ? [STAGE_KIND_LABEL[stage.kind], text.description].filter(Boolean).join(' · ')
+    : text.description
   return (
     <Item variant="muted" size="sm" className="gap-3">
       <EventDate when={t} className="bg-card" />
       <ItemContent className="min-w-0">
         <ItemTitle className="w-full truncate">{text.title}</ItemTitle>
-        {description && <ItemDescription className="truncate text-caption">{description}</ItemDescription>}
+        {description && (
+          <ItemDescription className="truncate text-caption">{description}</ItemDescription>
+        )}
       </ItemContent>
       <ItemActions className="gap-1">
         {past ? (
-          <Badge variant={STAGE_STATUS_VARIANT[stage.status]}>{STAGE_STATUS_LABEL[stage.status]}</Badge>
+          <Badge variant={STAGE_STATUS_VARIANT[stage.status]}>
+            {STAGE_STATUS_LABEL[stage.status]}
+          </Badge>
         ) : (
-          <Badge variant={stage.kind === 'test_task' ? 'warn' : 'info'}>{STAGE_KIND_LABEL[stage.kind]}</Badge>
+          <Badge variant={stage.kind === 'test_task' ? 'warn' : 'info'}>
+            {STAGE_KIND_LABEL[stage.kind]}
+          </Badge>
         )}
         {!past && isLink && (
-          <IconAction label={stage.kind === 'test_task' ? 'Відкрити завдання' : 'Підключитися'} onClick={() => void openUrl(stage.location)}>
+          <IconAction
+            label={stage.kind === 'test_task' ? 'Відкрити завдання' : 'Підключитися'}
+            onClick={() => void openUrl(stage.location)}
+          >
             <Video />
           </IconAction>
         )}
         {eventId && (
-          <IconAction label="Відкрити в календарі" onClick={() => navigate(`/calendar?open=${eventId}`)}>
+          <IconAction
+            label="Відкрити в календарі"
+            onClick={() => navigate(`/calendar?open=${eventId}`)}
+          >
             <CalendarDays />
           </IconAction>
         )}
-        <Button variant="subtle" size="xs" onClick={() => navigate(`/jobs/applications?open=${stage.applicationId}`)}>
+        <Button
+          variant="subtle"
+          size="xs"
+          onClick={() => navigate(`/jobs/applications?open=${stage.applicationId}`)}
+        >
           Вакансія <ArrowRight />
         </Button>
       </ItemActions>
@@ -164,16 +212,29 @@ export function InterviewsPage(): ReactElement {
                       <ItemContent className="min-w-0">
                         <ItemTitle className="w-full truncate">{a.company || a.title}</ItemTitle>
                         <ItemDescription className="truncate text-caption">
-                          {[a.company ? a.title : '', a.status === 'test' ? 'Тестове без терміну здачі' : 'Співбесіда без дати']
+                          {[
+                            a.company ? a.title : '',
+                            a.status === 'test'
+                              ? 'Тестове без терміну здачі'
+                              : 'Співбесіда без дати'
+                          ]
                             .filter(Boolean)
                             .join(' · ')}
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions className="gap-1.5">
-                        <Button variant="subtle" size="sm" onClick={() => askToSchedule(a, a.status)}>
+                        <Button
+                          variant="subtle"
+                          size="sm"
+                          onClick={() => askToSchedule(a, a.status)}
+                        >
                           <CalendarPlus /> Запланувати
                         </Button>
-                        <Button variant="subtle" size="sm" onClick={() => navigate(`/jobs/applications?open=${a.id}`)}>
+                        <Button
+                          variant="subtle"
+                          size="sm"
+                          onClick={() => navigate(`/jobs/applications?open=${a.id}`)}
+                        >
                           Вакансія <ArrowRight />
                         </Button>
                       </ItemActions>
@@ -181,18 +242,29 @@ export function InterviewsPage(): ReactElement {
                   ))}
                 </ItemGroup>
                 {(inInterview.length === LIMIT || inTest.length === LIMIT) && (
-                  <CutNote where="у вакансіях" label="Вакансії" onClick={() => navigate('/jobs/applications')} />
+                  <CutNote
+                    where="у вакансіях"
+                    label="Вакансії"
+                    onClick={() => navigate('/jobs/applications')}
+                  />
                 )}
               </section>
             )}
             {groups.length === 0 ? (
               <Card className="py-5">
-                <CardContent className="text-body text-muted-foreground">Найближчих етапів немає.</CardContent>
+                <CardContent className="text-body text-muted-foreground">
+                  Найближчих етапів немає.
+                </CardContent>
               </Card>
             ) : (
               groups.map((g) => (
                 <section key={g.title} className="flex flex-col gap-2">
-                  <h2 className={cn('text-body font-medium', g.title === 'Сьогодні' ? 'text-foreground' : 'text-muted-foreground')}>
+                  <h2
+                    className={cn(
+                      'text-body font-medium',
+                      g.title === 'Сьогодні' ? 'text-foreground' : 'text-muted-foreground'
+                    )}
+                  >
                     {g.title}
                     {g.title === 'Сьогодні' && ` · ${format(now, 'd MMMM', { locale: LOCALE })}`}
                   </h2>
@@ -204,7 +276,9 @@ export function InterviewsPage(): ReactElement {
                 </section>
               ))
             )}
-            {upcoming.length === LIMIT && <CutNote where="в календарі" label="Календар" onClick={() => navigate('/calendar')} />}
+            {upcoming.length === LIMIT && (
+              <CutNote where="в календарі" label="Календар" onClick={() => navigate('/calendar')} />
+            )}
 
             {past.length > 0 && (
               <section className="flex flex-col gap-2 pt-2">
@@ -212,7 +286,9 @@ export function InterviewsPage(): ReactElement {
                   {/* A cut list doesn't show its size: «Минулі · 30» would read as «all of them». */}
                   Минулі{pastCut ? '' : ` · ${past.length}`}
                   {/* Counted over the loaded part only, so a cut history doesn't pretend it is the total. */}
-                  {!pastCut && (passed > 0 || failed > 0) && ` — пройдено ${passed}, не пройдено ${failed}`}
+                  {!pastCut &&
+                    (passed > 0 || failed > 0) &&
+                    ` — пройдено ${passed}, не пройдено ${failed}`}
                 </h2>
                 {/* The 8px between rows is inside each row (pb-2): a gap would stay while a row unfolds and jump. */}
                 <ItemGroup className="-mb-2">
@@ -225,7 +301,12 @@ export function InterviewsPage(): ReactElement {
                   ))}
                 </ItemGroup>
                 {pastCut && (
-                  <Button variant="soft" size="sm" className="self-start" onClick={() => setPastLimit((n) => n + PAST_STEP)}>
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    className="self-start"
+                    onClick={() => setPastLimit((n) => n + PAST_STEP)}
+                  >
                     Показати раніші
                   </Button>
                 )}

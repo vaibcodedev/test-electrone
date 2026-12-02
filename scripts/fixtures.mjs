@@ -47,17 +47,46 @@ export async function seedSparse(rpc) {
   put('application', await rpc('jobs.create', { title: 'Вакансія без деталей' }))
   put('company', await rpc('jobs.createCompany', { name: 'Компанія без даних' }))
   put('question', await rpc('jobs.createQuestion', { question: 'Питання без відповіді?' }))
-  put('checklist', await rpc('checklists.create', { kind: 'template', title: 'Чек-лист без пунктів' }))
+  put(
+    'checklist',
+    await rpc('checklists.create', { kind: 'template', title: 'Чек-лист без пунктів' })
+  )
   put('moodboard', await rpc('moodboards.create', { title: 'Порожня добірка' }))
-  put('event', await rpc('events.create', { title: 'Подія без деталей', startAt: Date.now() + 2 * 3600_000 }))
-  put('debt', await rpc('debts.create', { title: 'Борг без деталей', startBalance: 100, startAt: Date.now() }))
-  put('finplan', await rpc('plans.create', { title: 'План без деталей', amount: 1000, startMonth: monthAhead(1), deadline: monthAhead(1) }))
-  if (plat) put('proposal', await rpc('proposals.create', { platformId: plat.id, jobTitle: 'Відгук без деталей' }))
+  put(
+    'event',
+    await rpc('events.create', { title: 'Подія без деталей', startAt: Date.now() + 2 * 3600_000 })
+  )
+  put(
+    'debt',
+    await rpc('debts.create', { title: 'Борг без деталей', startBalance: 100, startAt: Date.now() })
+  )
+  put(
+    'finplan',
+    await rpc('plans.create', {
+      title: 'План без деталей',
+      amount: 1000,
+      startMonth: monthAhead(1),
+      deadline: monthAhead(1)
+    })
+  )
+  if (plat)
+    put(
+      'proposal',
+      await rpc('proposals.create', { platformId: plat.id, jobTitle: 'Відгук без деталей' })
+    )
   const board = await rpc('boards.create', { title: 'Дошка без опису' })
   put('board', board)
   if (board) {
     const col = first((await rpc('boards.details', board.id))?.columns)
-    if (col) put('card', await rpc('cards.create', { boardId: board.id, columnId: col.id, title: 'Картка без опису' }))
+    if (col)
+      put(
+        'card',
+        await rpc('cards.create', {
+          boardId: board.id,
+          columnId: col.id,
+          title: 'Картка без опису'
+        })
+      )
   }
   return ids
 }
@@ -71,84 +100,293 @@ export async function seedMonsters(rpc) {
   const BODY = `${WORD}\n\n${'Довгий абзац тексту для перевірки переносу й обрізання. '.repeat(40)}`
   const URL = `https://example.com/${'very-long-path-segment-'.repeat(12)}?q=${'x'.repeat(60)}`
   const t = Date.now()
-  const tag = await rpc('tags.create', { name: 'дуже-довга-мітка-без-пробілів-ааааааааааааа'.slice(0, 60), color: '#7c8cf8' })
+  const tag = await rpc('tags.create', {
+    name: 'дуже-довга-мітка-без-пробілів-ааааааааааааа'.slice(0, 60),
+    color: '#7c8cf8'
+  })
   const tagIds = tag ? [tag.id] : []
   const plat = first(await rpc('platforms.list', {}))
   put('idea', await rpc('ideas.create', { title: LONG, body: BODY, tagIds }))
   const longNote = await rpc('notes.create', { title: LONG, folder: WORD.slice(0, 90), body: BODY })
   put('note', longNote)
   // ★ on the longest title: the mark must never be cut off and the row goes first in «Нотатки».
-  if (longNote) await rpc('pins.toggle', { ref: { type: 'note', id: longNote.id }, kind: 'favorite' })
+  if (longNote)
+    await rpc('pins.toggle', { ref: { type: 'note', id: longNote.id }, kind: 'favorite' })
   put('bookmark', await rpc('bookmarks.create', { title: LONG, url: URL, notes: BODY, tagIds }))
-  put('snippet', await rpc('snippets.create', { title: LONG, code: `const x = '${WORD}'\n`.repeat(30), tagIds }))
+  put(
+    'snippet',
+    await rpc('snippets.create', { title: LONG, code: `const x = '${WORD}'\n`.repeat(30), tagIds })
+  )
   put('library', await rpc('libraries.create', { name: WORD.slice(0, 190), notes: BODY, tagIds }))
   put('fix', await rpc('fixes.create', { title: LONG, errorText: BODY }))
   put('claude', await rpc('claude.create', { kind: 'note', title: LONG, content: BODY }))
-  put('case', await rpc('cases.create', { title: LONG, niche: WORD.slice(0, 90), stack: WORD.slice(0, 190), problem: BODY }))
-  put('template', await rpc('templates.create', { title: LONG, body: `${BODY} {${'variable_name_'.repeat(5)}}` }))
+  put(
+    'case',
+    await rpc('cases.create', {
+      title: LONG,
+      niche: WORD.slice(0, 90),
+      stack: WORD.slice(0, 190),
+      problem: BODY
+    })
+  )
+  put(
+    'template',
+    await rpc('templates.create', { title: LONG, body: `${BODY} {${'variable_name_'.repeat(5)}}` })
+  )
   put('redflag', await rpc('redflags.create', { title: LONG, signs: BODY }))
-  put('word', await rpc('english.create', { term: WORD.slice(0, 290), translation: BODY.slice(0, 900) }))
-  put('component', await rpc('components.create', { title: LONG, description: BODY.slice(0, 5000), code: '<div/>' }))
-  const client = await rpc('clients.create', { name: WORD.slice(0, 190), company: WORD.slice(0, 190), currency: 'USD' })
+  put(
+    'word',
+    await rpc('english.create', { term: WORD.slice(0, 290), translation: BODY.slice(0, 900) })
+  )
+  put(
+    'component',
+    await rpc('components.create', {
+      title: LONG,
+      description: BODY.slice(0, 5000),
+      code: '<div/>'
+    })
+  )
+  const client = await rpc('clients.create', {
+    name: WORD.slice(0, 190),
+    company: WORD.slice(0, 190),
+    currency: 'USD'
+  })
   put('client', client)
   const project = client
-    ? await rpc('projects.create', { clientId: client.id, title: LONG, billing: 'fixed', fixedPrice: 99_999_999, currency: 'USD' })
+    ? await rpc('projects.create', {
+        clientId: client.id,
+        title: LONG,
+        billing: 'fixed',
+        fixedPrice: 99_999_999,
+        currency: 'USD'
+      })
     : null
   put('project', project)
   if (project) {
-    await rpc('payments.create', { projectId: project.id, amount: 99_999_999, currency: 'USD', status: 'paid', paidAt: t })
-    await rpc('credentials.create', { projectId: project.id, label: WORD.slice(0, 190), url: URL, login: WORD, secret: 'x' })
-    await rpc('time.create', { projectId: project.id, startedAt: t - 7_200_000, endedAt: t - 3_600_000, description: WORD })
+    await rpc('payments.create', {
+      projectId: project.id,
+      amount: 99_999_999,
+      currency: 'USD',
+      status: 'paid',
+      paidAt: t
+    })
+    await rpc('credentials.create', {
+      projectId: project.id,
+      label: WORD.slice(0, 190),
+      url: URL,
+      login: WORD,
+      secret: 'x'
+    })
+    await rpc('time.create', {
+      projectId: project.id,
+      startedAt: t - 7_200_000,
+      endedAt: t - 3_600_000,
+      description: WORD
+    })
   }
-  if (plat) put('proposal', await rpc('proposals.create', { platformId: plat.id, jobTitle: LONG, niche: WORD.slice(0, 90), coverLetter: BODY, jobDescription: `${WORD} ${BODY}`.slice(0, 15000), credits: 16, sentAt: t }))
-  const company = await rpc('jobs.createCompany', { name: WORD.slice(0, 190), stack: WORD.slice(0, 190) })
+  if (plat)
+    put(
+      'proposal',
+      await rpc('proposals.create', {
+        platformId: plat.id,
+        jobTitle: LONG,
+        niche: WORD.slice(0, 90),
+        coverLetter: BODY,
+        jobDescription: `${WORD} ${BODY}`.slice(0, 15000),
+        credits: 16,
+        sentAt: t
+      })
+    )
+  const company = await rpc('jobs.createCompany', {
+    name: WORD.slice(0, 190),
+    stack: WORD.slice(0, 190)
+  })
   put('company', company)
-  put('application', await rpc('jobs.create', { title: LONG, companyId: company?.id, salaryMin: 9_000_000, salaryMax: 9_999_999, description: BODY }))
+  put(
+    'application',
+    await rpc('jobs.create', {
+      title: LONG,
+      companyId: company?.id,
+      salaryMin: 9_000_000,
+      salaryMax: 9_999_999,
+      description: BODY
+    })
+  )
   put('question', await rpc('jobs.createQuestion', { question: LONG, answer: BODY }))
-  put('checklist', await rpc('checklists.create', { kind: 'template', title: LONG, description: BODY.slice(0, 5000) }))
+  put(
+    'checklist',
+    await rpc('checklists.create', {
+      kind: 'template',
+      title: LONG,
+      description: BODY.slice(0, 5000)
+    })
+  )
   put('moodboard', await rpc('moodboards.create', { title: LONG }))
-  put('event', await rpc('events.create', { title: LONG, description: BODY.slice(0, 5000), startAt: t + 3_600_000 }))
+  put(
+    'event',
+    await rpc('events.create', {
+      title: LONG,
+      description: BODY.slice(0, 5000),
+      startAt: t + 3_600_000
+    })
+  )
   await rpc('finance.createSubscription', { title: LONG, amount: 999_999, billingDay: 3 })
   await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, at: t })
-  await rpc('finance.createIncome', { title: LONG, amount: 99_999_999, kind: 'gift', note: BODY.slice(0, 5000), at: t })
-  await rpc('finance.createRegularIncome', { title: LONG, amount: 99_999_999, day: 31, note: BODY.slice(0, 5000) })
+  await rpc('finance.createIncome', {
+    title: LONG,
+    amount: 99_999_999,
+    kind: 'gift',
+    note: BODY.slice(0, 5000),
+    at: t
+  })
+  await rpc('finance.createRegularIncome', {
+    title: LONG,
+    amount: 99_999_999,
+    day: 31,
+    note: BODY.slice(0, 5000)
+  })
   // «На життя» with every category limited (the longest list), one far over its limit, one in a second currency.
-  const cats = ['software', 'hardware', 'phone', 'internet', 'education', 'taxes', 'bank', 'housing', 'groceries', 'transport', 'health', 'fun', 'other']
-  for (const category of cats) await rpc('finance.createLivingLimit', { category, amount: 9_999_999 })
+  const cats = [
+    'software',
+    'hardware',
+    'phone',
+    'internet',
+    'education',
+    'taxes',
+    'bank',
+    'housing',
+    'groceries',
+    'transport',
+    'health',
+    'fun',
+    'other'
+  ]
+  for (const category of cats)
+    await rpc('finance.createLivingLimit', { category, amount: 9_999_999 })
   await rpc('finance.createLivingLimit', { category: 'groceries', amount: 10, currency: 'USD' })
-  await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, currency: 'UAH', category: 'groceries', at: t })
-  await rpc('finance.createExpense', { title: LONG, amount: 99_999_999, currency: 'EUR', category: 'fun', at: t })
+  await rpc('finance.createExpense', {
+    title: LONG,
+    amount: 99_999_999,
+    currency: 'UAH',
+    category: 'groceries',
+    at: t
+  })
+  await rpc('finance.createExpense', {
+    title: LONG,
+    amount: 99_999_999,
+    currency: 'EUR',
+    category: 'fun',
+    at: t
+  })
   // A debt at the limits: a long name and note, the biggest sums, a long history (folded in the record).
   const debt = await rpc('debts.create', {
-    title: LONG, kind: 'card', currency: 'USD', startBalance: 99_999_999, startAt: t - 400 * 86_400_000,
-    rate: 99, ratePeriod: 'month', minPayment: 99_999_999, minPercent: 100, payDay: 31, graceUntil: t + 86_400_000, note: BODY.slice(0, 5000)
+    title: LONG,
+    kind: 'card',
+    currency: 'USD',
+    startBalance: 99_999_999,
+    startAt: t - 400 * 86_400_000,
+    rate: 99,
+    ratePeriod: 'month',
+    minPayment: 99_999_999,
+    minPercent: 100,
+    payDay: 31,
+    graceUntil: t + 86_400_000,
+    note: BODY.slice(0, 5000)
   })
   put('debt', debt)
   if (debt) {
     for (let i = 0; i < 60; i++)
       await rpc('debts.addEntry', {
-        debtId: debt.id, kind: ['repay', 'borrow', 'interest', 'fee'][i % 4], at: t - (400 - i * 6) * 86_400_000,
-        amount: 99_999_999 - i, charge: i % 4 === 0 ? 1_000_000 : null, spent: i % 4 === 0 ? 4_099_999_999 : null,
-        spentCurrency: i % 4 === 0 ? 'UAH' : null, note: i % 8 === 0 ? LONG.slice(0, 500) : '', overpay: true
+        debtId: debt.id,
+        kind: ['repay', 'borrow', 'interest', 'fee'][i % 4],
+        at: t - (400 - i * 6) * 86_400_000,
+        amount: 99_999_999 - i,
+        charge: i % 4 === 0 ? 1_000_000 : null,
+        spent: i % 4 === 0 ? 4_099_999_999 : null,
+        spentCurrency: i % 4 === 0 ? 'UAH' : null,
+        note: i % 8 === 0 ? LONG.slice(0, 500) : '',
+        overpay: true
       })
-    await rpc('debts.addEntry', { debtId: debt.id, kind: 'reconcile', at: t, amount: 99_999_999, charge: 0, overpay: true })
+    await rpc('debts.addEntry', {
+      debtId: debt.id,
+      kind: 'reconcile',
+      at: t,
+      amount: 99_999_999,
+      charge: 0,
+      overpay: true
+    })
   }
-  await rpc('debts.create', { title: LONG, direction: 'owed', currency: 'UAH', startBalance: 99_999_999, startAt: t, dueAt: t + 86_400_000 })
+  await rpc('debts.create', {
+    title: LONG,
+    direction: 'owed',
+    currency: 'UAH',
+    startBalance: 99_999_999,
+    startAt: t,
+    dueAt: t + 86_400_000
+  })
   // Plans at the limits: the biggest sum over 20 years, a payoff of every debt, rates for each currency in use, long balances.
   await rpc('plans.setAssumptions', {
-    incomeMode: 'own', incomeOwn: 99_999_999, margin: 1_000_000,
-    rates: ['USD', 'EUR', 'PLN', 'GBP'].map((currency) => ({ currency, sell: 999.9999, buy: 1000 })),
-    otherSpending: [{ currency: 'UAH', amount: 99_999_999 }, { currency: 'USD', amount: 99_999_999 }]
+    incomeMode: 'own',
+    incomeOwn: 99_999_999,
+    margin: 1_000_000,
+    rates: ['USD', 'EUR', 'PLN', 'GBP'].map((currency) => ({
+      currency,
+      sell: 999.9999,
+      buy: 1000
+    })),
+    otherSpending: [
+      { currency: 'UAH', amount: 99_999_999 },
+      { currency: 'USD', amount: 99_999_999 }
+    ]
   })
-  put('finplan', await rpc('plans.create', { title: LONG, amount: 99_999_999, currency: 'USD', saved: 99_999_998, startMonth: monthAhead(0), deadline: monthAhead(239), note: BODY.slice(0, 5000) }))
-  await rpc('plans.create', { title: LONG, kind: 'payoff', startMonth: monthAhead(0), deadline: monthAhead(1), debtOrder: 'rate' })
-  await rpc('plans.create', { title: LONG, kind: 'cushion', cushionMonths: 24, startMonth: monthAhead(1), deadline: monthAhead(2) })
-  for (let i = 0; i < 5; i++) await rpc('plans.createBalance', { name: LONG.slice(0, 100), amount: 99_999_999, currency: ['UAH', 'USD', 'EUR', 'PLN', 'GBP'][i] })
+  put(
+    'finplan',
+    await rpc('plans.create', {
+      title: LONG,
+      amount: 99_999_999,
+      currency: 'USD',
+      saved: 99_999_998,
+      startMonth: monthAhead(0),
+      deadline: monthAhead(239),
+      note: BODY.slice(0, 5000)
+    })
+  )
+  await rpc('plans.create', {
+    title: LONG,
+    kind: 'payoff',
+    startMonth: monthAhead(0),
+    deadline: monthAhead(1),
+    debtOrder: 'rate'
+  })
+  await rpc('plans.create', {
+    title: LONG,
+    kind: 'cushion',
+    cushionMonths: 24,
+    startMonth: monthAhead(1),
+    deadline: monthAhead(2)
+  })
+  for (let i = 0; i < 5; i++)
+    await rpc('plans.createBalance', {
+      name: LONG.slice(0, 100),
+      amount: 99_999_999,
+      currency: ['UAH', 'USD', 'EUR', 'PLN', 'GBP'][i]
+    })
   const board = await rpc('boards.create', { title: LONG, description: BODY.slice(0, 5000) })
   put('board', board)
   if (board) {
     const col = first((await rpc('boards.details', board.id))?.columns)
-    if (col) put('card', await rpc('cards.create', { boardId: board.id, columnId: col.id, title: LONG, description: BODY.slice(0, 5000), dueAt: t, tagIds }))
+    if (col)
+      put(
+        'card',
+        await rpc('cards.create', {
+          boardId: board.id,
+          columnId: col.id,
+          title: LONG,
+          description: BODY.slice(0, 5000),
+          dueAt: t,
+          tagIds
+        })
+      )
   }
   return ids
 }
@@ -160,8 +398,12 @@ export async function seedMonsters(rpc) {
 export async function seedDesigns(page, count = 6) {
   return page.evaluate(async (n) => {
     const palettes = [
-      ['#0f1115', '#d4f542', '#2a2d33'], ['#f6f4ef', '#1f6feb', '#d9d4c7'], ['#111827', '#f472b6', '#374151'],
-      ['#fafafa', '#16a34a', '#e5e7eb'], ['#1c1917', '#f59e0b', '#44403c'], ['#eef2ff', '#6366f1', '#c7d2fe']
+      ['#0f1115', '#d4f542', '#2a2d33'],
+      ['#f6f4ef', '#1f6feb', '#d9d4c7'],
+      ['#111827', '#f472b6', '#374151'],
+      ['#fafafa', '#16a34a', '#e5e7eb'],
+      ['#1c1917', '#f59e0b', '#44403c'],
+      ['#eef2ff', '#6366f1', '#c7d2fe']
     ]
     const made = []
     for (let i = 0; i < n; i++) {
@@ -186,7 +428,10 @@ export async function seedDesigns(page, count = 6) {
       const data = new Uint8Array(await blob.arrayBuffer())
       const r = await window.vault.rpc('designs.importImage', {
         source: { kind: 'bytes', name: `mock-${i + 1}.png`, mime: 'image/png', data },
-        input: { title: i % 3 === 0 ? '' : `Макет ${i + 1}`, kind: ['site', 'landing', 'shop', 'app', 'dashboard', 'other'][i % 6] }
+        input: {
+          title: i % 3 === 0 ? '' : `Макет ${i + 1}`,
+          kind: ['site', 'landing', 'shop', 'app', 'dashboard', 'other'][i % 6]
+        }
       })
       if (r.ok) made.push(r.data.id)
     }
@@ -197,13 +442,29 @@ export async function seedDesigns(page, count = 6) {
 /** One existing record id per entity type (the demo seed's), for «normal» detail screenshots. */
 export async function demoIds(rpc, exclude = new Set()) {
   const LISTS = {
-    idea: ['ideas.list', {}], board: ['boards.list', {}], card: ['cards.due', { from: 0, to: 9e15 }],
-    claude: ['claude.list', {}], library: ['libraries.list', {}], component: ['components.list', {}],
-    design: ['designs.list', {}], moodboard: ['moodboards.list', {}], snippet: ['snippets.list', {}],
-    client: ['clients.list', {}], project: ['projects.list', {}], checklist: ['checklists.list', { kind: 'template' }],
-    fix: ['fixes.list', {}], bookmark: ['bookmarks.list', {}], word: ['english.list', {}], event: ['events.list', {}],
-    note: ['notes.list', {}], proposal: ['proposals.list', {}], template: ['templates.list', {}], case: ['cases.list', {}],
-    redflag: ['redflags.list', {}], application: ['jobs.list', {}], company: ['jobs.companies', {}],
+    idea: ['ideas.list', {}],
+    board: ['boards.list', {}],
+    card: ['cards.due', { from: 0, to: 9e15 }],
+    claude: ['claude.list', {}],
+    library: ['libraries.list', {}],
+    component: ['components.list', {}],
+    design: ['designs.list', {}],
+    moodboard: ['moodboards.list', {}],
+    snippet: ['snippets.list', {}],
+    client: ['clients.list', {}],
+    project: ['projects.list', {}],
+    checklist: ['checklists.list', { kind: 'template' }],
+    fix: ['fixes.list', {}],
+    bookmark: ['bookmarks.list', {}],
+    word: ['english.list', {}],
+    event: ['events.list', {}],
+    note: ['notes.list', {}],
+    proposal: ['proposals.list', {}],
+    template: ['templates.list', {}],
+    case: ['cases.list', {}],
+    redflag: ['redflags.list', {}],
+    application: ['jobs.list', {}],
+    company: ['jobs.companies', {}],
     question: ['jobs.questions', {}]
   }
   const ids = {}
@@ -228,9 +489,12 @@ export async function seedManyMoodboards(rpc) {
     if (!board) continue
     ids.push(board.id)
     if (i >= 25 || !designs.length) continue // the last five stay empty
-    const picked = designs.slice(i % designs.length, (i % designs.length) + 1 + (i % 4)).map((d) => d.id)
+    const picked = designs
+      .slice(i % designs.length, (i % designs.length) + 1 + (i % 4))
+      .map((d) => d.id)
     await rpc('moodboards.addDesigns', { moodboardId: board.id, designIds: picked })
-    if (i < 2) await rpc('pins.toggle', { ref: { type: 'moodboard', id: board.id }, kind: 'favorite' })
+    if (i < 2)
+      await rpc('pins.toggle', { ref: { type: 'moodboard', id: board.id }, kind: 'favorite' })
   }
   return ids
 }

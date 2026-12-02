@@ -10,7 +10,8 @@ export class EventBus {
     for (const win of BrowserWindow.getAllWindows()) {
       if (!win.isDestroyed()) win.webContents.send(event, payload)
     }
-    if (event === 'data:changed') for (const cb of this.local) cb(payload as MainEvents['data:changed'])
+    if (event === 'data:changed')
+      for (const cb of this.local) cb(payload as MainEvents['data:changed'])
   }
 
   /** Main-process listeners (tray menu…) for data changes made from any window. */

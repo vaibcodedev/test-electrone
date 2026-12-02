@@ -21,9 +21,19 @@ describe('Markdown export', () => {
     const board = await v.api.boards.create({ title: 'Реліз' })
     const col = v.boards.columns(board.id)[0]
     await v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Жива' })
-    const gone = await v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Видалена' })
+    const gone = await v.api.cards.create({
+      boardId: board.id,
+      columnId: col.id,
+      title: 'Видалена'
+    })
     await v.api.cards.remove(gone.id)
-    const exporter = new ExportService(v.db, { filesDir: join(v.dir, 'files') } as AppPaths, v.registry, v.tags, v.links)
+    const exporter = new ExportService(
+      v.db,
+      { filesDir: join(v.dir, 'files') } as AppPaths,
+      v.registry,
+      v.tags,
+      v.links
+    )
     const files = await unzipAsync(await exporter.markdownZip())
     const text = Object.entries(files)
       .filter(([name]) => name.endsWith('.md'))

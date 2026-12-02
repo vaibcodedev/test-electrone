@@ -48,7 +48,9 @@ export class PinService {
       ids.push(r.id)
       byType.set(type, ids)
     }
-    const alive = new Map([...byType].map(([type, ids]) => [type, this.registry.liveIds(type, ids)]))
+    const alive = new Map(
+      [...byType].map(([type, ids]) => [type, this.registry.liveIds(type, ids)])
+    )
     return rows
       .filter((r) => alive.get(r.type as EntityType)?.has(r.id))
       .map((r) => ({ type: r.type as EntityType, id: r.id }))

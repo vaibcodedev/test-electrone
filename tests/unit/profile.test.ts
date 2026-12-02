@@ -50,15 +50,28 @@ describe('resolveProfile', () => {
     expect(p.sandboxUserData).toBe(`${main}-sandbox`)
   })
   it('з --vault-sandbox — тестовий, reset лише з другим прапорцем', () => {
-    expect(resolveProfile(['e', SANDBOX_ARG], main)).toMatchObject({ kind: 'sandbox', reset: false })
+    expect(resolveProfile(['e', SANDBOX_ARG], main)).toMatchObject({
+      kind: 'sandbox',
+      reset: false
+    })
     expect(resolveProfile(['e', SANDBOX_ARG, SANDBOX_RESET_ARG], main).reset).toBe(true)
     // reset without the sandbox flag means nothing
-    expect(resolveProfile(['e', SANDBOX_RESET_ARG], main)).toMatchObject({ kind: 'main', reset: false })
+    expect(resolveProfile(['e', SANDBOX_RESET_ARG], main)).toMatchObject({
+      kind: 'main',
+      reset: false
+    })
   })
 })
 
 describe('relaunchArgs', () => {
-  const argv = ['electron.exe', 'app', '--user-data-dir=C:/tmp/x', '--hidden', SANDBOX_ARG, SANDBOX_RESET_ARG]
+  const argv = [
+    'electron.exe',
+    'app',
+    '--user-data-dir=C:/tmp/x',
+    '--hidden',
+    SANDBOX_ARG,
+    SANDBOX_RESET_ARG
+  ]
   it('у тестовий: без --hidden і старих прапорців, --user-data-dir лишається', () => {
     expect(relaunchArgs(argv, 'sandbox')).toEqual(['app', '--user-data-dir=C:/tmp/x', SANDBOX_ARG])
     expect(relaunchArgs(argv, 'sandbox', { reset: true })).toEqual([
@@ -89,7 +102,9 @@ describe('шляхи', () => {
     expect(() => assertSandboxDir(p, join(main, 'x-sandbox'))).toThrow()
     expect(() => assertSandboxDir(p, join(root, 'Other-sandbox'))).toThrow()
     // A profile whose main folder is the parent of the sandbox (nested both ways) is refused.
-    expect(() => assertSandboxDir({ ...p, mainUserData: root }, join(root, 'Vault-sandbox'))).toThrow()
+    expect(() =>
+      assertSandboxDir({ ...p, mainUserData: root }, join(root, 'Vault-sandbox'))
+    ).toThrow()
   })
   it('canRelaunch: не під npm run dev', () => {
     expect(canRelaunch(true, { ELECTRON_RENDERER_URL: 'http://localhost:5173' })).toBe(true)

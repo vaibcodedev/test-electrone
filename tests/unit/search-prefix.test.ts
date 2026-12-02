@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ENTITY_TYPES } from '@shared/entity-types'
-import {
-  SEARCH_PREFIX,
-  parseSearch,
-  suggestPrefixes,
-  withPrefix
-} from '@/lib/search-prefix'
+import { SEARCH_PREFIX, parseSearch, suggestPrefixes, withPrefix } from '@/lib/search-prefix'
 
 describe('search prefixes', () => {
   it('gives every entity type its own prefix', () => {

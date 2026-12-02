@@ -38,9 +38,24 @@ test('панель запису, сторінка й шторка показую
   })
 
   const cases = [
-    { method: 'notes.get', route: `/notes?open=${note.id}`, title: 'Не вдалося відкрити запис', then: `Нотатка ${tag}` },
-    { method: 'clients.details', route: `/clients/${client.id}`, title: 'Не вдалося завантажити клієнта', then: `Клієнт ${tag}` },
-    { method: 'cards.get', route: `/boards/${board.id}?card=${card.id}`, title: 'Не вдалося відкрити запис', then: `Картка ${tag}` }
+    {
+      method: 'notes.get',
+      route: `/notes?open=${note.id}`,
+      title: 'Не вдалося відкрити запис',
+      then: `Нотатка ${tag}`
+    },
+    {
+      method: 'clients.details',
+      route: `/clients/${client.id}`,
+      title: 'Не вдалося завантажити клієнта',
+      then: `Клієнт ${tag}`
+    },
+    {
+      method: 'cards.get',
+      route: `/boards/${board.id}?card=${card.id}`,
+      title: 'Не вдалося відкрити запис',
+      then: `Картка ${tag}`
+    }
   ]
   for (const c of cases) {
     const restore = await breakRpc(app, c.method)

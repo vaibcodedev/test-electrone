@@ -1,7 +1,13 @@
 import { useId, useState, type ReactElement, type RefObject } from 'react'
 import { toast } from 'sonner'
 import { FileText, FileUser, X } from 'lucide-react'
-import { APPLICATION_STATUSES, WORK_FORMATS, applicationInputSchema, type ApplicationDetails, type ApplicationPatch } from '@shared/domain/jobs'
+import {
+  APPLICATION_STATUSES,
+  WORK_FORMATS,
+  applicationInputSchema,
+  type ApplicationDetails,
+  type ApplicationPatch
+} from '@shared/domain/jobs'
 import { templateVersions, versionLabel } from '@shared/domain/freelance'
 import { limitsOf, rangesOf } from '@/lib/limits'
 import { useApi, useApiMutation, useInPlaceApi } from '@/lib/query'
@@ -18,7 +24,12 @@ import { Textarea } from '@/components/ui/textarea'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NumberInput } from '@/components/common/number-input'
 import { EmptyState, Field, Segmented } from '@/components/common/page'
-import { EntityAside, InlineTitle, RecordActions, SectionLabel } from '@/components/common/master-detail'
+import {
+  EntityAside,
+  InlineTitle,
+  RecordActions,
+  SectionLabel
+} from '@/components/common/master-detail'
 import { DatePicker } from '@/components/common/date-picker'
 import { MarkdownField } from '@/components/common/markdown'
 import { Delayed } from '@/components/common/page-skeleton'
@@ -100,9 +111,21 @@ function SalaryFields({
   )
 }
 
-function CoverTemplatePicker({ application: a, patch }: { application: ApplicationDetails; patch: (p: ApplicationPatch) => void }): ReactElement {
-  const { data: letters = [] } = useApi('templates', 'list', { situation: 'cover_letter', purpose: 'jobs' })
-  const mark = useApiMutation('templates', 'markCopied', { silent: true, onError: (e) => reportError(e) })
+function CoverTemplatePicker({
+  application: a,
+  patch
+}: {
+  application: ApplicationDetails
+  patch: (p: ApplicationPatch) => void
+}): ReactElement {
+  const { data: letters = [] } = useApi('templates', 'list', {
+    situation: 'cover_letter',
+    purpose: 'jobs'
+  })
+  const mark = useApiMutation('templates', 'markCopied', {
+    silent: true,
+    onError: (e) => reportError(e)
+  })
   const [selected, setSelected] = useState<string | null>(a.templateId)
   const tpl = letters.find((t) => t.id === selected)
   // Text versions of the chosen letter (translations…): the first unless another is picked; nothing remembered.
@@ -147,7 +170,12 @@ function CoverTemplatePicker({ application: a, patch }: { application: Applicati
         </Field>
       )}
       {a.coverLetter.trim() ? (
-        <Confirm title="Замінити текст листа?" description="Поточний текст буде замінено шаблоном." confirmLabel="Замінити" onConfirm={insert}>
+        <Confirm
+          title="Замінити текст листа?"
+          description="Поточний текст буде замінено шаблоном."
+          confirmLabel="Замінити"
+          onConfirm={insert}
+        >
           {button}
         </Confirm>
       ) : (
@@ -158,14 +186,22 @@ function CoverTemplatePicker({ application: a, patch }: { application: Applicati
 }
 
 /** «Умови»: one readable salary line in view mode, the fields while editing. */
-function ConditionsSection({ application: a, patch }: { application: ApplicationDetails; patch: (p: ApplicationPatch) => void }): ReactElement {
+function ConditionsSection({
+  application: a,
+  patch
+}: {
+  application: ApplicationDetails
+  patch: (p: ApplicationPatch) => void
+}): ReactElement {
   const readOnly = useReadOnly()
   const salary = salaryLabel(a.salaryMin, a.salaryMax, a.currency)
   return (
     <section className="flex flex-col gap-4">
       <SectionLabel>Умови</SectionLabel>
       {readOnly ? (
-        <Field label="Зарплата">{salary ? <span className="text-body tabular-nums">{salary}</span> : <span data-empty />}</Field>
+        <Field label="Зарплата">
+          {salary ? <span className="text-body tabular-nums">{salary}</span> : <span data-empty />}
+        </Field>
       ) : (
         <div className="grid grid-cols-3 gap-3">
           <SalaryFields min={a.salaryMin} max={a.salaryMax} patch={patch} />
@@ -195,7 +231,13 @@ function ConditionsSection({ application: a, patch }: { application: Application
 }
 
 /** «Що надіслано»: resume version, cover letter (template or text) and the recruiter contact. */
-function SentSection({ application: a, patch }: { application: ApplicationDetails; patch: (p: ApplicationPatch) => void }): ReactElement {
+function SentSection({
+  application: a,
+  patch
+}: {
+  application: ApplicationDetails
+  patch: (p: ApplicationPatch) => void
+}): ReactElement {
   const readOnly = useReadOnly()
   const { data: resumes = [] } = useApi('jobs', 'resumes')
   const [cover, setCover] = useAutosave(a.coverLetter, (v) => patch({ coverLetter: v }))
@@ -216,13 +258,18 @@ function SentSection({ application: a, patch }: { application: ApplicationDetail
             <span data-empty />
           )
         ) : (
-        <Choice
-          value={a.resumeId}
-          onChange={(resumeId) => patch({ resumeId })}
-          none="Не вказано"
-          placeholder={resumes.length ? 'Виберіть версію' : 'Завантажте резюме в розділі «Резюме»'}
-          options={resumes.map((r) => ({ value: r.id, label: `${r.title}${r.isCurrent ? ' (поточна)' : ''}` }))}
-        />
+          <Choice
+            value={a.resumeId}
+            onChange={(resumeId) => patch({ resumeId })}
+            none="Не вказано"
+            placeholder={
+              resumes.length ? 'Виберіть версію' : 'Завантажте резюме в розділі «Резюме»'
+            }
+            options={resumes.map((r) => ({
+              value: r.id,
+              label: `${r.title}${r.isCurrent ? ' (поточна)' : ''}`
+            }))}
+          />
         )}
       </Field>
       <CoverTemplatePicker key={a.id} application={a} patch={patch} />
@@ -293,7 +340,10 @@ function ApplicationEditorHeader({
         </>
       }
       onDelete={() => remove.mutate(a.id)}
-      deleteConfirm={{ title: 'Видалити вакансію?', description: 'Вакансія й пов’язані події календаря підуть у кошик на 30 днів.' }}
+      deleteConfirm={{
+        title: 'Видалити вакансію?',
+        description: 'Вакансія й пов’язані події календаря підуть у кошик на 30 днів.'
+      }}
       onClose={onClose}
       className="border-b border-border px-4 py-2.5"
     />
@@ -328,94 +378,122 @@ function Editor({
       <ApplicationEditorHeader application={a} mode={mode} patch={patch} onClose={onClose} />
 
       <RecordMode mode={mode}>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-        <SheetTitle className="sr-only">{a.title}</SheetTitle>
-        <SheetDescription className="sr-only">Вакансія</SheetDescription>
-        <InlineTitle value={title} onChange={setTitle} placeholder="Посада" className="text-headline" maxLength={LIMITS.title} />
-
-        <div className="mt-5 grid grid-cols-2 gap-4">
-          <Field label="Компанія" className="col-span-2">
-            <CompanyCombobox
-              value={{ companyId: a.companyId, companyName: a.companyName }}
-              onChange={({ companyId, companyName }) => patch({ companyId, companyName })}
-            />
-          </Field>
-          <Field label="Сайт">
-            {/* Editor sits outside RecordMode, so it reads the mode itself; «Не вказано» isn't shown as a value. */}
-            {mode.editing ? (
-              <Choice
-                value={a.boardId}
-                onChange={(boardId) => patch({ boardId })}
-                none="Не вказано"
-                options={boards.map((b) => ({ value: b.id, label: b.name }))}
-              />
-            ) : board ? (
-              <span className="text-body">{board.name}</span>
-            ) : (
-              <span data-empty />
-            )}
-          </Field>
-          <Field label="Посилання на вакансію">
-            <LinkInput value={a.url} onSave={(url) => patch({ url })} />
-          </Field>
-          <Field label="Надіслано">
-            <DatePicker value={a.appliedAt} onChange={(appliedAt) => patch({ appliedAt })} placeholder="Ще не надіслано" />
-          </Field>
-          <Field label="Нагадати про себе">
-            <DatePicker value={a.followUpAt} onChange={(followUpAt) => patch({ followUpAt })} placeholder="Не нагадувати" />
-          </Field>
-          {/* Set by status changes, not typed in: shown next to «Надіслано», where the reply date is looked for. */}
-          {a.repliedAt && (
-            <Field label="Відповіли">
-              <span className="text-body">{fmtDayFull(a.repliedAt)}</span>
-            </Field>
-          )}
-          {a.closedAt && (
-            <Field label="Закрито">
-              <span className="text-body">{fmtDayFull(a.closedAt)}</span>
-            </Field>
-          )}
-        </div>
-
-        <Separator className="my-6" />
-
-        <ConditionsSection application={a} patch={patch} />
-
-        <Separator className="my-6" />
-
-        <StageSection applicationId={a.id} stages={a.stages} />
-
-        {hasSent && (
-          <>
-            <Separator className="my-6" />
-            <SentSection application={a} patch={patch} />
-          </>
-        )}
-
-        {/* Brings its own separator; while reading an empty list it renders nothing. */}
-        <AskedQuestions questions={a.questions} applicationId={a.id} companyId={a.companyId} />
-
-        {hasTexts && (
-          <>
-            <Separator className="my-6" />
-            <section className="flex flex-col gap-4">
-              <MarkdownField label="Текст вакансії" value={description} onChange={setDescription} placeholder="Вставте текст вакансії" minHeight="120px" maxLength={LIMITS.description} />
-              <MarkdownField label="Нотатки" value={notes} onChange={setNotes} placeholder="Враження, домовленості, питання до оферу" minHeight="100px" maxLength={LIMITS.notes} />
-            </section>
-          </>
-        )}
-
-        {/* The standard column; tags hide while empty in view mode. */}
-        <div className="mt-6 flex flex-col gap-2">
-          <EntityAside
-            entity={{ type: 'application', id: a.id }}
-            tags={a.tags}
-            onTagsChange={(tagIds) => patch({ tagIds })}
-            createdAt={a.createdAt}
-            updatedAt={a.updatedAt}
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+          <SheetTitle className="sr-only">{a.title}</SheetTitle>
+          <SheetDescription className="sr-only">Вакансія</SheetDescription>
+          <InlineTitle
+            value={title}
+            onChange={setTitle}
+            placeholder="Посада"
+            className="text-headline"
+            maxLength={LIMITS.title}
           />
+
+          <div className="mt-5 grid grid-cols-2 gap-4">
+            <Field label="Компанія" className="col-span-2">
+              <CompanyCombobox
+                value={{ companyId: a.companyId, companyName: a.companyName }}
+                onChange={({ companyId, companyName }) => patch({ companyId, companyName })}
+              />
+            </Field>
+            <Field label="Сайт">
+              {/* Editor sits outside RecordMode, so it reads the mode itself; «Не вказано» isn't shown as a value. */}
+              {mode.editing ? (
+                <Choice
+                  value={a.boardId}
+                  onChange={(boardId) => patch({ boardId })}
+                  none="Не вказано"
+                  options={boards.map((b) => ({ value: b.id, label: b.name }))}
+                />
+              ) : board ? (
+                <span className="text-body">{board.name}</span>
+              ) : (
+                <span data-empty />
+              )}
+            </Field>
+            <Field label="Посилання на вакансію">
+              <LinkInput value={a.url} onSave={(url) => patch({ url })} />
+            </Field>
+            <Field label="Надіслано">
+              <DatePicker
+                value={a.appliedAt}
+                onChange={(appliedAt) => patch({ appliedAt })}
+                placeholder="Ще не надіслано"
+              />
+            </Field>
+            <Field label="Нагадати про себе">
+              <DatePicker
+                value={a.followUpAt}
+                onChange={(followUpAt) => patch({ followUpAt })}
+                placeholder="Не нагадувати"
+              />
+            </Field>
+            {/* Set by status changes, not typed in: shown next to «Надіслано», where the reply date is looked for. */}
+            {a.repliedAt && (
+              <Field label="Відповіли">
+                <span className="text-body">{fmtDayFull(a.repliedAt)}</span>
+              </Field>
+            )}
+            {a.closedAt && (
+              <Field label="Закрито">
+                <span className="text-body">{fmtDayFull(a.closedAt)}</span>
+              </Field>
+            )}
+          </div>
+
+          <Separator className="my-6" />
+
+          <ConditionsSection application={a} patch={patch} />
+
+          <Separator className="my-6" />
+
+          <StageSection applicationId={a.id} stages={a.stages} />
+
+          {hasSent && (
+            <>
+              <Separator className="my-6" />
+              <SentSection application={a} patch={patch} />
+            </>
+          )}
+
+          {/* Brings its own separator; while reading an empty list it renders nothing. */}
+          <AskedQuestions questions={a.questions} applicationId={a.id} companyId={a.companyId} />
+
+          {hasTexts && (
+            <>
+              <Separator className="my-6" />
+              <section className="flex flex-col gap-4">
+                <MarkdownField
+                  label="Текст вакансії"
+                  value={description}
+                  onChange={setDescription}
+                  placeholder="Вставте текст вакансії"
+                  minHeight="120px"
+                  maxLength={LIMITS.description}
+                />
+                <MarkdownField
+                  label="Нотатки"
+                  value={notes}
+                  onChange={setNotes}
+                  placeholder="Враження, домовленості, питання до оферу"
+                  minHeight="100px"
+                  maxLength={LIMITS.notes}
+                />
+              </section>
+            </>
+          )}
+
+          {/* The standard column; tags hide while empty in view mode. */}
+          <div className="mt-6 flex flex-col gap-2">
+            <EntityAside
+              entity={{ type: 'application', id: a.id }}
+              tags={a.tags}
+              onTagsChange={(tagIds) => patch({ tagIds })}
+              createdAt={a.createdAt}
+              updatedAt={a.updatedAt}
+            />
+          </div>
         </div>
-      </div>
       </RecordMode>
     </div>
   )
@@ -470,20 +548,38 @@ function MissingApplication({ onClose }: { onClose: () => void }): ReactElement 
 }
 
 /** Right-side vacancy editor, opened by ?open=<id>. */
-export function ApplicationEditorSheet({ applicationId, onClose }: { applicationId: string | null; onClose: () => void }): ReactElement {
+export function ApplicationEditorSheet({
+  applicationId,
+  onClose
+}: {
+  applicationId: string | null
+  onClose: () => void
+}): ReactElement {
   const record = useInPlaceApi('jobs', 'get', applicationId ?? '', { enabled: !!applicationId })
   const { data: application, isLoading } = record
   const modeRef = useModeRef()
   const guard = guardSheet(modeRef, onClose)
   return (
     <Sheet open={!!applicationId} onOpenChange={guard.onOpenChange}>
-      <SheetContent onEscapeKeyDown={guard.onEscapeKeyDown} side="right" showCloseButton={false} className="w-full gap-0 p-0 sm:max-w-165">
+      <SheetContent
+        onEscapeKeyDown={guard.onEscapeKeyDown}
+        side="right"
+        showCloseButton={false}
+        className="w-full gap-0 p-0 sm:max-w-165"
+      >
         {application && application.id === applicationId ? (
-          <Editor key={application.id} application={application} onClose={onClose} modeRef={modeRef} />
+          <Editor
+            key={application.id}
+            application={application}
+            onClose={onClose}
+            modeRef={modeRef}
+          />
         ) : (
           <>
             <SheetTitle className="sr-only">Вакансія</SheetTitle>
-            <SheetDescription className="sr-only">{record.failed ? 'Помилка' : isLoading ? 'Завантаження' : 'Вакансію не знайдено'}</SheetDescription>
+            <SheetDescription className="sr-only">
+              {record.failed ? 'Помилка' : isLoading ? 'Завантаження' : 'Вакансію не знайдено'}
+            </SheetDescription>
             {record.failed ? (
               <RecordLoadError onRetry={record.retry} onClose={onClose} />
             ) : isLoading ? (

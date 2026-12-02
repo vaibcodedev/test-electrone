@@ -8,7 +8,15 @@ import { useDebounced } from '@/hooks/use-debounced'
 import { accelToKeys, DEFAULT_QUICK_ADD } from '@/app/shortcuts'
 import { VirtualList } from '@/components/common/virtual-list'
 import { fmtRelative } from '@/lib/format'
-import { EmptyState, FilterBar, FilterChips, NoResults, Page, PageHeader, SearchInput } from '@/components/common/page'
+import {
+  EmptyState,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
 import { ListItem, MasterDetail, useOpenParam } from '@/components/common/master-detail'
 import { TagFilter, TagList } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
@@ -18,7 +26,12 @@ import { ImportButton } from '@/components/common/import-dialog'
 import { DisabledHint } from '@/components/common/disabled-hint'
 import { useFormGate } from '@/hooks/use-form-gate'
 import { Badge } from '@/components/ui/badge'
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput
+} from '@/components/ui/input-group'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { IDEA_STATUS_BADGE, IDEA_STATUS_LABEL, IMPACT_LABEL } from './labels'
 import { IdeaDetail } from './idea-detail'
@@ -82,9 +95,21 @@ function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void }) {
 /** Badges in the active (ink) row take an ink tint, like TagList chips. */
 const ON_INK = 'in-data-active:bg-ink-foreground/12 in-data-active:text-ink-foreground'
 
-function IdeaRow({ idea, active, onClick }: { idea: Idea; active: boolean; onClick: () => void }): ReactElement {
+function IdeaRow({
+  idea,
+  active,
+  onClick
+}: {
+  idea: Idea
+  active: boolean
+  onClick: () => void
+}): ReactElement {
   return (
-    <ListItem active={active} onClick={onClick} menu={bindMenu(ideaMenu, idea, { onOpen: onClick })}>
+    <ListItem
+      active={active}
+      onClick={onClick}
+      menu={bindMenu(ideaMenu, idea, { onOpen: onClick })}
+    >
       <IdeaRowBody idea={idea} active={active} />
     </ListItem>
   )
@@ -95,7 +120,9 @@ function IdeaRowBody({ idea, active }: { idea: Idea; active: boolean }): ReactEl
     <>
       <div className="flex items-start gap-2">
         <span className="flex min-w-0 flex-1 items-start gap-1.5">
-          <span className="line-clamp-2 min-w-0 text-body leading-snug font-medium">{idea.title}</span>
+          <span className="line-clamp-2 min-w-0 text-body leading-snug font-medium">
+            {idea.title}
+          </span>
           <FavoriteMark entity={{ type: 'idea', id: idea.id }} onInk={active} className="mt-0.5" />
         </span>
         {idea.impact > 0 && (
@@ -166,7 +193,12 @@ export function IdeasPage() {
           <FilterBar
             chips={
               statusChips.length > 0 && (
-                <FilterChips allLabel="Усі" value={status} onChange={setStatus} options={statusChips} />
+                <FilterChips
+                  allLabel="Усі"
+                  value={status}
+                  onChange={setStatus}
+                  options={statusChips}
+                />
               )
             }
             trailing={
@@ -192,29 +224,35 @@ export function IdeasPage() {
                 hasMore={list.hasMore}
                 loadingMore={list.loadingMore}
                 onLoadMore={list.loadMore}
-                renderItem={(idea) => <IdeaRow idea={idea} active={idea.id === open} onClick={() => setOpen(idea.id)} />}
+                renderItem={(idea) => (
+                  <IdeaRow idea={idea} active={idea.id === open} onClick={() => setOpen(idea.id)} />
+                )}
                 empty={
-                  !list.isLoading && (
-                    filtered ? (
-                      <NoResults hint={noResultsHint(q, !!(status || tagId || favorite))} onReset={resetFilters} />
-                    ) : (
-                      <EmptyState
-                        illustration="bulb"
-                        title="Ідей поки немає"
-                        hint={
-                          <>
-                            Напишіть першу ідею в полі вище або натисніть{' '}
-                            <KbdGroup>
-                              {accelToKeys(settings?.quickAddShortcut || DEFAULT_QUICK_ADD).map((k) => (
+                  !list.isLoading &&
+                  (filtered ? (
+                    <NoResults
+                      hint={noResultsHint(q, !!(status || tagId || favorite))}
+                      onReset={resetFilters}
+                    />
+                  ) : (
+                    <EmptyState
+                      illustration="bulb"
+                      title="Ідей поки немає"
+                      hint={
+                        <>
+                          Напишіть першу ідею в полі вище або натисніть{' '}
+                          <KbdGroup>
+                            {accelToKeys(settings?.quickAddShortcut || DEFAULT_QUICK_ADD).map(
+                              (k) => (
                                 <Kbd key={k}>{k}</Kbd>
-                              ))}
-                            </KbdGroup>{' '}
-                            у будь-якому вікні.
-                          </>
-                        }
-                      />
-                    )
-                  )
+                              )
+                            )}
+                          </KbdGroup>{' '}
+                          у будь-якому вікні.
+                        </>
+                      }
+                    />
+                  ))
                 }
               />
             </div>

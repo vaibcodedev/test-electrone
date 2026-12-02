@@ -36,7 +36,10 @@ describe('SoftRepository', () => {
   })
 
   it('an imported checklist with the default title and items is not a draft', async () => {
-    const imported = await v.api.checklists.importTemplate({ title: 'Новий чек-лист', sections: [{ items: ['Пункт'] }] })
+    const imported = await v.api.checklists.importTemplate({
+      title: 'Новий чек-лист',
+      sections: [{ items: ['Пункт'] }]
+    })
     const fresh = await v.api.checklists.create({ title: 'Новий чек-лист', kind: 'template' })
     expect(fresh.id).not.toBe(imported.id)
     expect(v.trash.discardDraft({ type: 'checklist', id: imported.id })).toBe(false)
@@ -46,7 +49,9 @@ describe('SoftRepository', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     for (let i = 0; i < 7; i++) await v.api.projects.create({ title: `P${i}` })
     vi.useRealTimers()
-    const pages = [0, 3, 6].map((offset) => v.crm.projectRepo.listWhere([], undefined, 3, offset).map((p) => p.id))
+    const pages = [0, 3, 6].map((offset) =>
+      v.crm.projectRepo.listWhere([], undefined, 3, offset).map((p) => p.id)
+    )
     const all = v.crm.projectRepo.listWhere([]).map((p) => p.id)
     expect(pages.flat()).toEqual(all)
     expect(new Set(pages.flat()).size).toBe(7)
@@ -55,7 +60,11 @@ describe('SoftRepository', () => {
   it('a board in the trash takes its cards out of search; restore brings them back', async () => {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const col = v.boards.columns(board.id)[0]
-    const card = await v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Кракозябра' })
+    const card = await v.api.cards.create({
+      boardId: board.id,
+      columnId: col.id,
+      title: 'Кракозябра'
+    })
     expect(found('кракозябра')).toContain(`card:${card.id}`)
     await v.api.boards.remove(board.id)
     expect(found('кракозябра')).toEqual([])

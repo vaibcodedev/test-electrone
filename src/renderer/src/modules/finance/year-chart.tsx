@@ -47,8 +47,7 @@ export function YearChart({ month }: { month: string }): ReactElement {
   const currencies = useMemo(() => {
     const totals = new Map<Currency, number>()
     for (const m of data?.months ?? []) {
-      for (const [c, v] of moneyEntries(m.income))
-        totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
+      for (const [c, v] of moneyEntries(m.income)) totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
       for (const [c, v] of moneyEntries(m.expenses))
         totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
     }
@@ -164,7 +163,10 @@ export function YearChart({ month }: { month: string }): ReactElement {
             </BarChart>
           </ChartContainer>
         ) : (
-          <CardState illustration="wallet" text="Графік з’явиться після першого доходу або витрати" />
+          <CardState
+            illustration="wallet"
+            text="Графік з’явиться після першого доходу або витрати"
+          />
         )}
       </CardContent>
     </Card>

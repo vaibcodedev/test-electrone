@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import { MAX } from './limits'
-import { favoriteFilter, idSchema, urlSchema, withTagIds, type EntityBase, type WithTags, patchOf } from './common'
+import {
+  favoriteFilter,
+  idSchema,
+  urlSchema,
+  withTagIds,
+  type EntityBase,
+  type WithTags,
+  patchOf
+} from './common'
 
 export const COMPONENT_LANGUAGES = ['tsx', 'jsx', 'html'] as const
 export type ComponentLanguage = (typeof COMPONENT_LANGUAGES)[number]

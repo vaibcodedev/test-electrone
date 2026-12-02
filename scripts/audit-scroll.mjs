@@ -32,11 +32,48 @@ await rpc('settings.update', { quickAddShortcut: 'CommandOrControl+Alt+Shift+F9'
 await seed(raw)
 const extreme = await seedMonsters(rpc)
 
-const LISTS = ['/', '/ideas', '/boards', '/calendar', '/checklists', '/freelance', '/freelance/templates', '/freelance/portfolio',
-  '/freelance/flags', '/freelance/goals', '/freelance/calculator', '/finance', '/finance/income', '/finance/expenses',
-  '/finance/withdrawals', '/clients', '/notes', '/claude', '/snippets', '/components', '/libraries', '/fixes', '/designs',
-  '/bookmarks', '/english', '/jobs', '/jobs/applications', '/jobs/interviews', '/jobs/companies', '/jobs/resumes',
-  '/jobs/questions', '/jobs/stats', '/jobs/boards', '/dev', '/knowledge', '/review', '/tags', '/trash', '/settings', '/guide']
+const LISTS = [
+  '/',
+  '/ideas',
+  '/boards',
+  '/calendar',
+  '/checklists',
+  '/freelance',
+  '/freelance/templates',
+  '/freelance/portfolio',
+  '/freelance/flags',
+  '/freelance/goals',
+  '/freelance/calculator',
+  '/finance',
+  '/finance/income',
+  '/finance/expenses',
+  '/finance/withdrawals',
+  '/clients',
+  '/notes',
+  '/claude',
+  '/snippets',
+  '/components',
+  '/libraries',
+  '/fixes',
+  '/designs',
+  '/bookmarks',
+  '/english',
+  '/jobs',
+  '/jobs/applications',
+  '/jobs/interviews',
+  '/jobs/companies',
+  '/jobs/resumes',
+  '/jobs/questions',
+  '/jobs/stats',
+  '/jobs/boards',
+  '/dev',
+  '/knowledge',
+  '/review',
+  '/tags',
+  '/trash',
+  '/settings',
+  '/guide'
+]
 const DETAILS = Object.entries(extreme).map(([type, id]) => ENTITY_META[type].route(id))
 
 /** Finds scrollbars that scroll (almost) nothing and every horizontal one; outlines them for the screenshot. */
@@ -48,7 +85,8 @@ const scan = () =>
     const res = []
     for (const el of document.querySelectorAll('body *')) {
       const cs = getComputedStyle(el)
-      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.scrollbarWidth === 'none') continue
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.scrollbarWidth === 'none')
+        continue
       const y = cs.overflowY === 'auto' || cs.overflowY === 'scroll'
       const x = cs.overflowX === 'auto' || cs.overflowX === 'scroll'
       if (!y && !x) continue
@@ -56,8 +94,10 @@ const scan = () =>
       if (rc.width < 8 || rc.height < 8) continue
       const px = (v) => parseFloat(v) || 0
       // The rendered scrollbar's thickness: what the box loses to it besides its borders.
-      const vBar = el.offsetWidth - el.clientWidth - px(cs.borderLeftWidth) - px(cs.borderRightWidth)
-      const hBar = el.offsetHeight - el.clientHeight - px(cs.borderTopWidth) - px(cs.borderBottomWidth)
+      const vBar =
+        el.offsetWidth - el.clientWidth - px(cs.borderLeftWidth) - px(cs.borderRightWidth)
+      const hBar =
+        el.offsetHeight - el.clientHeight - px(cs.borderTopWidth) - px(cs.borderBottomWidth)
       const overY = el.scrollHeight - el.clientHeight
       const overX = el.scrollWidth - el.clientWidth
       let kind = null
@@ -99,7 +139,10 @@ for (const r of LISTS) await visit(r, 'list')
 // N opens the page's create form (or focuses its add field): what that form looks like.
 for (const r of LISTS) {
   await visit(r, 'create', async () => {
-    await win.locator('body').click({ position: { x: 5, y: 400 } }).catch(() => undefined)
+    await win
+      .locator('body')
+      .click({ position: { x: 5, y: 400 } })
+      .catch(() => undefined)
     await win.keyboard.press('n')
   })
 }

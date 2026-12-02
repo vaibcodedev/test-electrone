@@ -13,9 +13,21 @@ import { COMPACT_FROM, fmtDayTime, fmtMoney, fmtMoneyCompact, plural } from '@/l
 export { APPLICATION_STATUS_LABEL as APP_STATUS_LABEL } from '@shared/domain/jobs'
 
 /** Kanban columns in pipeline order. */
-export const ACTIVE_APP_STATUSES: ApplicationStatus[] = ['saved', 'applied', 'replied', 'test', 'interview', 'offer']
+export const ACTIVE_APP_STATUSES: ApplicationStatus[] = [
+  'saved',
+  'applied',
+  'replied',
+  'test',
+  'interview',
+  'offer'
+]
 /** Collapsed «Закриті» lane. */
-export const CLOSED_APP_STATUSES: ApplicationStatus[] = ['accepted', 'rejected', 'no_reply', 'withdrawn']
+export const CLOSED_APP_STATUSES: ApplicationStatus[] = [
+  'accepted',
+  'rejected',
+  'no_reply',
+  'withdrawn'
+]
 
 /** Status badge in repeated rows: lime stays the screen's accent, so a good outcome is `success`. */
 export function appStatusVariant(status: ApplicationStatus): 'success' | 'outline' | 'soft' {
@@ -52,7 +64,10 @@ export const STAGE_STATUS_LABEL: Record<StageStatus, string> = {
   cancelled: 'Скасовано'
 }
 
-export const STAGE_STATUS_VARIANT: Record<StageStatus, 'soft' | 'info' | 'success' | 'destructive' | 'outline'> = {
+export const STAGE_STATUS_VARIANT: Record<
+  StageStatus,
+  'soft' | 'info' | 'success' | 'destructive' | 'outline'
+> = {
   planned: 'info',
   done: 'soft',
   passed: 'success',
@@ -111,22 +126,35 @@ export function whenLabel(ts: number | null): string {
  * The date a stage is listed by: a test task by its deadline (its `at` is when it was received, usually
  * «now»), an interview by its time.
  */
-export const stageDate = (s: Pick<StageWithApplication, 'kind' | 'at' | 'deadlineAt'>): number | null =>
-  s.kind === 'test_task' ? (s.deadlineAt ?? s.at) : s.at
+export const stageDate = (
+  s: Pick<StageWithApplication, 'kind' | 'at' | 'deadlineAt'>
+): number | null => (s.kind === 'test_task' ? (s.deadlineAt ?? s.at) : s.at)
 
 /**
  * «80 000–100 000 USD», «від 3 000 USD». `compact` shortens large amounts for badges and table cells
  * («9–10 млн USD») — the exact range goes into a tooltip or title next to it.
  */
-export function salaryLabel(min: number | null, max: number | null, currency: string, compact = false): string | null {
+export function salaryLabel(
+  min: number | null,
+  max: number | null,
+  currency: string,
+  compact = false
+): string | null {
   if (min === null && max === null) return null
   const big = compact && Math.max(min ?? 0, max ?? 0) >= COMPACT_FROM
   const whole = (n: number): string =>
-    new Intl.NumberFormat('uk-UA', { maximumFractionDigits: big ? 1 : 0, notation: big ? 'compact' : 'standard' }).format(n)
+    new Intl.NumberFormat('uk-UA', {
+      maximumFractionDigits: big ? 1 : 0,
+      notation: big ? 'compact' : 'standard'
+    }).format(n)
   const one = (n: number): string => {
     if (big) return fmtMoneyCompact(n, currency)
     try {
-      return new Intl.NumberFormat('uk-UA', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
+      return new Intl.NumberFormat('uk-UA', {
+        style: 'currency',
+        currency,
+        maximumFractionDigits: 0
+      }).format(n)
     } catch {
       return fmtMoney(n, currency)
     }

@@ -754,7 +754,9 @@ describe('the chat applies the edited action and brings a cancelled one back', (
         })
     )
     const c = await chat.send({ text: 'Додай шаблон чек-листа для лендингу', page: '/checklists' })
-    expect(request.mock.calls[0][0].system).toContain('The person is now on «Інструменти › Чек-листи»')
+    expect(request.mock.calls[0][0].system).toContain(
+      'The person is now on «Інструменти › Чек-листи»'
+    )
     const answer = c.messages[1]
     const [list, idea] = answer.actions
     const ref = { chatId: c.id, messageId: answer.id, actionId: list.id }

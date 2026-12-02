@@ -14,12 +14,19 @@ export function SandboxBadge({ className }: { className?: string }): ReactElemen
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge variant="ink" tabIndex={0} data-sandbox-badge="" className={cn('no-drag gap-1.5 px-3 py-1', className)}>
+        <Badge
+          variant="ink"
+          tabIndex={0}
+          data-sandbox-badge=""
+          className={cn('no-drag gap-1.5 px-3 py-1', className)}
+        >
           <FlaskConical className="text-ink-accent" aria-hidden />
           Тестовий режим
         </Badge>
       </TooltipTrigger>
-      <TooltipContent>Окремі тестові дані. Ваша основна база закрита й не змінюється.</TooltipContent>
+      <TooltipContent>
+        Окремі тестові дані. Ваша основна база закрита й не змінюється.
+      </TooltipContent>
     </Tooltip>
   )
 }

@@ -50,7 +50,8 @@ export function watchContextMenu(): () => void {
       return
     }
     origin = { target, x: e.clientX, y: e.clientY, at: performance.now() }
-    if (target.closest(RECORD_TRIGGER) && (editableAt(target) || onSelection(target))) e.stopPropagation()
+    if (target.closest(RECORD_TRIGGER) && (editableAt(target) || onSelection(target)))
+      e.stopPropagation()
   }
   window.addEventListener('contextmenu', onContextMenu, true)
   return () => window.removeEventListener('contextmenu', onContextMenu, true)
@@ -79,7 +80,8 @@ export async function editorAt(el: Element | null): Promise<EditorView | null> {
 export function codeBlockText(target: Element, view: EditorView | null): string | null {
   const pre = target.closest('pre')
   if (pre) return pre.textContent ?? ''
-  if (view && !view.contentDOM.isContentEditable && view.dom.contains(target)) return view.state.doc.toString()
+  if (view && !view.contentDOM.isContentEditable && view.dom.contains(target))
+    return view.state.doc.toString()
   return null
 }
 
@@ -94,7 +96,8 @@ export function focusField(target: Element, view: EditorView | null): void {
     return
   }
   const field = target.closest(EDITABLE)
-  if (field instanceof HTMLElement && document.activeElement !== field) field.focus({ preventScroll: true })
+  if (field instanceof HTMLElement && document.activeElement !== field)
+    field.focus({ preventScroll: true })
 }
 
 /** What has focus and what is selected when the menu opens, to give back when it closes. */
@@ -110,13 +113,20 @@ export function snapshotFocus(): FocusSnapshot {
   const active = document.activeElement
   const el = active instanceof HTMLElement && active !== document.body ? active : null
   const field =
-    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.selectionStart !== null
-      ? { start: el.selectionStart, end: el.selectionEnd ?? el.selectionStart, dir: el.selectionDirection ?? 'none' }
+    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
+    el.selectionStart !== null
+      ? {
+          start: el.selectionStart,
+          end: el.selectionEnd ?? el.selectionStart,
+          dir: el.selectionDirection ?? 'none'
+        }
       : null
   // A field (or CodeMirror, which restores its own) keeps its selection; only the page's text is saved.
   const sel = window.getSelection()
   const range =
-    !(el && editableAt(el)) && sel && sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null
+    !(el && editableAt(el)) && sel && sel.rangeCount && !sel.isCollapsed
+      ? sel.getRangeAt(0).cloneRange()
+      : null
   return { el, field, range }
 }
 
@@ -171,7 +181,8 @@ export function giveBackFocus(snap: FocusSnapshot, hold: FocusHold, view: Editor
   }
   if (snap.field && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) {
     const { start, end, dir } = snap.field
-    if (el.selectionStart !== start || el.selectionEnd !== end) el.setSelectionRange(start, end, dir)
+    if (el.selectionStart !== start || el.selectionEnd !== end)
+      el.setSelectionRange(start, end, dir)
   }
   if (snap.range) {
     const sel = window.getSelection()

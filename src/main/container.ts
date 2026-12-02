@@ -144,11 +144,7 @@ export class Container {
   readonly ideas = new IdeasModule(this.moduleCtx, this.boards)
   readonly knowledge = new KnowledgeModule(this.moduleCtx)
   readonly media = new MediaModule(this.moduleCtx)
-  readonly crm = new CrmModule(
-    this.moduleCtx,
-    new SecretClipboard(clipboard),
-    new SshTerminal()
-  )
+  readonly crm = new CrmModule(this.moduleCtx, new SecretClipboard(clipboard), new SshTerminal())
   readonly checklists = new ChecklistsModule(this.moduleCtx)
   readonly english = new EnglishModule(this.moduleCtx, () => ({
     newPerDay: this.config.settings.englishNewPerDay,

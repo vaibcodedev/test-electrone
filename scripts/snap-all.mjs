@@ -14,19 +14,69 @@ import { tmpdir } from 'os'
 import { join, resolve } from 'path'
 import { ENTITY_META, ENTITY_TYPES } from '../src/shared/entity-types.ts'
 import { seed } from './seed.mjs'
-import { demoIds, hideMoodboards, makeRpc, seedDesigns, seedManyMoodboards, seedMonsters, seedSparse } from './fixtures.mjs'
+import {
+  demoIds,
+  hideMoodboards,
+  makeRpc,
+  seedDesigns,
+  seedManyMoodboards,
+  seedMonsters,
+  seedSparse
+} from './fixtures.mjs'
 
 const out = resolve(process.argv[2] ?? 'snap-all')
-const opt = (name, def) => (process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? def).split(',')
+const opt = (name, def) =>
+  (process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? def).split(',')
 const THEMES = opt('themes', 'dark,light')
 const ONLY = new Set(opt('only', 'list,detail,create,edit,empty'))
 
-const LIST_ROUTES = ['/', '/review', '/ideas', '/boards', '/calendar', '/checklists', '/freelance', '/freelance/templates',
-  '/freelance/portfolio', '/freelance/flags', '/freelance/goals', '/freelance/calculator', '/finance', '/finance/income',
-  '/finance/expenses', '/finance/withdrawals', '/finance/debts', '/finance/plans', '/clients', '/notes', '/claude', '/snippets', '/components', '/libraries',
-  '/fixes', '/designs', '/bookmarks', '/english', '/english/review', '/jobs', '/jobs/applications', '/jobs/interviews',
-  '/jobs/companies', '/jobs/resumes', '/jobs/questions', '/jobs/questions/practice', '/jobs/stats', '/jobs/boards', '/knowledge',
-  '/dev', '/dev/github', '/tags', '/trash', '/settings', '/guide']
+const LIST_ROUTES = [
+  '/',
+  '/review',
+  '/ideas',
+  '/boards',
+  '/calendar',
+  '/checklists',
+  '/freelance',
+  '/freelance/templates',
+  '/freelance/portfolio',
+  '/freelance/flags',
+  '/freelance/goals',
+  '/freelance/calculator',
+  '/finance',
+  '/finance/income',
+  '/finance/expenses',
+  '/finance/withdrawals',
+  '/finance/debts',
+  '/finance/plans',
+  '/clients',
+  '/notes',
+  '/claude',
+  '/snippets',
+  '/components',
+  '/libraries',
+  '/fixes',
+  '/designs',
+  '/bookmarks',
+  '/english',
+  '/english/review',
+  '/jobs',
+  '/jobs/applications',
+  '/jobs/interviews',
+  '/jobs/companies',
+  '/jobs/resumes',
+  '/jobs/questions',
+  '/jobs/questions/practice',
+  '/jobs/stats',
+  '/jobs/boards',
+  '/knowledge',
+  '/dev',
+  '/dev/github',
+  '/tags',
+  '/trash',
+  '/settings',
+  '/guide'
+]
 
 const report = {}
 const name = (route) => route.replace(/[/?=&]+/g, '_').replace(/^_|_$/g, '') || 'home'
@@ -49,7 +99,10 @@ async function launch(theme) {
   const raw = (p, a) => win.evaluate(([p, a]) => window.vault.rpc(p, a), [p, a])
   const rpc = makeRpc(raw, 'snap-all')
   // A free global shortcut first: the installed Vault may hold the default one.
-  await rpc('settings.update', { quickAddShortcut: 'CommandOrControl+Alt+Shift+F8', capturePort: 47800 + Math.floor(Math.random() * 100) })
+  await rpc('settings.update', {
+    quickAddShortcut: 'CommandOrControl+Alt+Shift+F8',
+    capturePort: 47800 + Math.floor(Math.random() * 100)
+  })
   await rpc('settings.update', { theme })
   return { app, win, raw, rpc, errors }
 }
@@ -63,7 +116,9 @@ async function shot(ctx, dir, file, key) {
 
 async function go(ctx, route, wait = 900) {
   await ctx.win.keyboard.press('Escape').catch(() => {})
-  await ctx.win.evaluate((h) => { location.hash = `#${h}` }, route)
+  await ctx.win.evaluate((h) => {
+    location.hash = `#${h}`
+  }, route)
   await ctx.win.waitForTimeout(wait)
 }
 
@@ -93,19 +148,35 @@ for (const theme of THEMES) {
       await restore()
       const many = await seedManyMoodboards(ctx.rpc)
       await go(ctx, '/designs', 1100)
-      await shot(ctx, join(base, 'list'), 'designs_many-boards', `${theme} list /designs many boards`)
+      await shot(
+        ctx,
+        join(base, 'list'),
+        'designs_many-boards',
+        `${theme} list /designs many boards`
+      )
       for (const id of many) await ctx.rpc('moodboards.remove', id)
     }
 
     if (ONLY.has('list')) {
       // «Налаштування → Меню»: the section with a group unfolded, and home / the sidebar with sections hidden.
       await go(ctx, '/settings#menu', 1100)
-      await ctx.win.getByRole('button', { name: 'Показати пункти розділу «Інструменти»' }).click().catch(() => {})
+      await ctx.win
+        .getByRole('button', { name: 'Показати пункти розділу «Інструменти»' })
+        .click()
+        .catch(() => {})
       await ctx.win.waitForTimeout(400)
       await shot(ctx, join(base, 'list'), 'settings_menu', `${theme} list /settings#menu`)
-      await ctx.rpc('settings.update', { hiddenNavHubs: ['freelance', 'jobs', 'finance', 'knowledge'], hiddenNavItems: ['/calendar'] })
+      await ctx.rpc('settings.update', {
+        hiddenNavHubs: ['freelance', 'jobs', 'finance', 'knowledge'],
+        hiddenNavItems: ['/calendar']
+      })
       await go(ctx, '/settings#menu', 1100)
-      await shot(ctx, join(base, 'list'), 'settings_menu-hidden', `${theme} list /settings#menu hidden`)
+      await shot(
+        ctx,
+        join(base, 'list'),
+        'settings_menu-hidden',
+        `${theme} list /settings#menu hidden`
+      )
       await go(ctx, '/', 1100)
       await shot(ctx, join(base, 'list'), 'home_hidden-sections', `${theme} list / hidden sections`)
       await ctx.rpc('settings.update', { hiddenNavHubs: [], hiddenNavItems: [] })
@@ -116,19 +187,37 @@ for (const theme of THEMES) {
         await go(ctx, r, 1100)
         await shot(ctx, join(base, 'list'), `collapsed_${name(r)}`, `${theme} list ${r} collapsed`)
       }
-      await ctx.win.locator('[data-slot=app-sidebar]').getByRole('button', { name: 'Фриланс' }).click().catch(() => {})
+      await ctx.win
+        .locator('[data-slot=app-sidebar]')
+        .getByRole('button', { name: 'Фриланс' })
+        .click()
+        .catch(() => {})
       await ctx.win.waitForTimeout(400)
-      await shot(ctx, join(base, 'list'), 'collapsed_flyout-freelance', `${theme} list collapsed flyout`)
+      await shot(
+        ctx,
+        join(base, 'list'),
+        'collapsed_flyout-freelance',
+        `${theme} list collapsed flyout`
+      )
       await ctx.win.keyboard.press('Escape')
       await ctx.win.keyboard.press('Control+b')
     }
 
     if (ONLY.has('detail'))
       for (const type of ENTITY_TYPES) {
-        for (const [variant, ids] of [['demo', demo], ['sparse', sparse], ['extreme', extreme]]) {
+        for (const [variant, ids] of [
+          ['demo', demo],
+          ['sparse', sparse],
+          ['extreme', extreme]
+        ]) {
           if (!ids[type]) continue
           await go(ctx, ENTITY_META[type].route(ids[type]), 1100)
-          await shot(ctx, join(base, 'detail'), `${type}-${variant}`, `${theme} detail ${type} ${variant}`)
+          await shot(
+            ctx,
+            join(base, 'detail'),
+            `${type}-${variant}`,
+            `${theme} detail ${type} ${variant}`
+          )
         }
       }
 
@@ -170,4 +259,8 @@ for (const theme of THEMES) {
 
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1))
 const bad = Object.keys(report).length
-console.log(bad ? `[snap-all] console errors on ${bad} screen(s) — see report.json` : '[snap-all] no console errors')
+console.log(
+  bad
+    ? `[snap-all] console errors on ${bad} screen(s) — see report.json`
+    : '[snap-all] no console errors'
+)

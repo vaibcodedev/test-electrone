@@ -1,6 +1,13 @@
 import { z } from 'zod'
 import { MAX } from './limits'
-import { favoriteFilter, idSchema, withTagIds, type EntityBase, type WithTags, patchOf } from './common'
+import {
+  favoriteFilter,
+  idSchema,
+  withTagIds,
+  type EntityBase,
+  type WithTags,
+  patchOf
+} from './common'
 
 /** General notes (everything that is not Claude-specific). `folder` is an optional free-text group. */
 export const noteInputSchema = z.object({

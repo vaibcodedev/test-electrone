@@ -95,8 +95,7 @@ export function TagsPage(): ReactElement {
 
   // The name is required: «Додати» is off while it is empty, Enter adds nothing (useFormGate).
   const { attach, reason, submit: gate } = useFormGate()
-  if (query.failed)
-    return <LoadError title="Не вдалося завантажити мітки" onRetry={query.retry} />
+  if (query.failed) return <LoadError title="Не вдалося завантажити мітки" onRetry={query.retry} />
   return (
     <Page>
       <PageHeader

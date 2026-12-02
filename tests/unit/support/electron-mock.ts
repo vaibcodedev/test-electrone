@@ -8,4 +8,6 @@ export const electronMock = {
   safeStorage: { isEncryptionAvailable: () => false }
 }
 
-export const loggerMock = { log: { info: () => undefined, warn: () => undefined, error: () => undefined } }
+export const loggerMock = {
+  log: { info: () => undefined, warn: () => undefined, error: () => undefined }
+}

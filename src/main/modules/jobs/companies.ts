@@ -68,7 +68,10 @@ export class Companies {
     const cos = this.repo
     return {
       companies: async (query) => {
-        const q = z.object({ search: z.string().max(200).optional() }).extend(pageSchema.shape).parse(query ?? {})
+        const q = z
+          .object({ search: z.string().max(200).optional() })
+          .extend(pageSchema.shape)
+          .parse(query ?? {})
         return this.withCounts(
           cos.listFavoritesFirst(
             [cos.matches(q.search, [companies.name, companies.stack, companies.notes])],
@@ -98,7 +101,8 @@ export class Companies {
         const [data, tagIds] = splitTags(patch)
         // Renaming into another company's name (any case) would make two cards for one company.
         const same = data.name !== undefined ? this.byName(data.name) : null
-        if (same && same.id !== id) throw new UserError(`Компанія «${same.name}» вже є — оберіть іншу назву`)
+        if (same && same.id !== id)
+          throw new UserError(`Компанія «${same.name}» вже є — оберіть іншу назву`)
         return this.withCounts([cos.patch(id, data, tagIds)])[0]
       },
       removeCompany: async (id) => cos.softDelete(idArg.parse(id))

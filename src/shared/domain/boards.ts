@@ -78,10 +78,7 @@ export const cardRepeatSchema = z.discriminatedUnion('freq', [
   z.object({ freq: z.literal('daily') }),
   z.object({
     freq: z.literal('weekly'),
-    days: z
-      .array(z.number().int().min(1).max(7))
-      .min(1)
-      .max(7)
+    days: z.array(z.number().int().min(1).max(7)).min(1).max(7)
   }),
   z.object({ freq: z.literal('monthly'), day: z.number().int().min(1).max(31).optional() })
 ])

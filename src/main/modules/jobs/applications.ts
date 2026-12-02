@@ -133,7 +133,9 @@ export class Applications {
     return rows.map((r) => ({
       ...toStage(r.stage),
       applicationTitle: r.title,
-      company: r.companyId ? applicationTitle(this.db, r.stage.applicationId).company : r.companyName
+      company: r.companyId
+        ? applicationTitle(this.db, r.stage.applicationId).company
+        : r.companyName
     }))
   }
 
@@ -256,7 +258,11 @@ export class Applications {
         const [data, tagIds] = splitTags(patch)
         const current = apps.rowOrThrow(id)
         apps.patch(id, { ...data, ...this.stamps(data.status, current) }, tagIds)
-        if (data.title !== undefined || data.companyId !== undefined || data.companyName !== undefined) {
+        if (
+          data.title !== undefined ||
+          data.companyId !== undefined ||
+          data.companyName !== undefined
+        ) {
           this.sync.syncAll(id)
         }
         return this.one(id)
@@ -287,11 +293,17 @@ export class Applications {
         if (!CLOSED.includes(app.status as ApplicationStatus) && app.status !== 'offer') {
           apps.patch(app.id, { status: nextStatus, ...this.stamps(nextStatus, app) })
         } else apps.touch(app.id)
-        return toStage(this.db.select().from(applicationStages).where(eq(applicationStages.id, row.id)).get()!)
+        return toStage(
+          this.db.select().from(applicationStages).where(eq(applicationStages.id, row.id)).get()!
+        )
       },
       updateStage: async (args) => {
         const { id, patch } = updateArgs(stagePatchSchema).parse(args)
-        const stage = this.db.select().from(applicationStages).where(eq(applicationStages.id, id)).get()
+        const stage = this.db
+          .select()
+          .from(applicationStages)
+          .where(eq(applicationStages.id, id))
+          .get()
         if (!stage) throw new NotFoundError('Етап', id)
         // A vacancy in the trash: its hidden events must not be re-created or re-armed.
         apps.rowOrThrow(stage.applicationId)
@@ -303,7 +315,9 @@ export class Applications {
           .get()!
         this.sync.sync(row)
         apps.touch(row.applicationId)
-        return toStage(this.db.select().from(applicationStages).where(eq(applicationStages.id, id)).get()!)
+        return toStage(
+          this.db.select().from(applicationStages).where(eq(applicationStages.id, id)).get()!
+        )
       },
       removeStage: async (id) => {
         const row = this.db
@@ -317,8 +331,10 @@ export class Applications {
           this.db.delete(applicationStages).where(eq(applicationStages.id, row.id)).run()
         })
       },
-      upcoming: async (limit) => this.upcomingStages(z.number().int().min(1).max(100).optional().parse(limit)),
-      pastStages: async (limit) => this.pastStages(z.number().int().min(1).max(500).optional().parse(limit))
+      upcoming: async (limit) =>
+        this.upcomingStages(z.number().int().min(1).max(100).optional().parse(limit)),
+      pastStages: async (limit) =>
+        this.pastStages(z.number().int().min(1).max(500).optional().parse(limit))
     }
   }
 }

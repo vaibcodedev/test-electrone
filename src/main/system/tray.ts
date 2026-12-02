@@ -54,7 +54,11 @@ export class TrayController {
   private warnedFor = 0
 
   /** A timer running 12+ hours is most likely forgotten: say so once, click opens the project. */
-  private warnIfForgotten(run: { projectId: string; projectTitle: string; startedAt: number }): void {
+  private warnIfForgotten(run: {
+    projectId: string
+    projectTitle: string
+    startedAt: number
+  }): void {
     if (Date.now() - run.startedAt < 12 * 3600_000 || this.warnedFor === run.startedAt) return
     this.warnedFor = run.startedAt
     showNotification(
@@ -73,7 +77,10 @@ export class TrayController {
       return [
         { label: `⏱  ${run.projectTitle} · ${elapsed(run.startedAt)}`, enabled: false },
         { label: 'Зупинити таймер', click: () => void this.timer!.stop() },
-        { label: 'Відкрити проєкт', click: () => this.windows.showMain(`/projects/${run.projectId}`) }
+        {
+          label: 'Відкрити проєкт',
+          click: () => this.windows.showMain(`/projects/${run.projectId}`)
+        }
       ]
     }
     const list = this.timer.projects()
@@ -95,7 +102,8 @@ export class TrayController {
     this.tray.on('click', () => this.windows.toggleMain())
     // Windows shows a snapshot of the context menu: build it at the moment of opening, so the time is current.
     // Windows only: Linux trays have no right-click event (they get setContextMenu in refresh, like macOS).
-    if (process.platform === 'win32') this.tray.on('right-click', () => this.tray?.popUpContextMenu(this.menu()))
+    if (process.platform === 'win32')
+      this.tray.on('right-click', () => this.tray?.popUpContextMenu(this.menu()))
     this.refresh()
   }
 
@@ -103,7 +111,9 @@ export class TrayController {
     if (!this.tray) return
     const run = this.timer?.running()
     const short = this.profile === 'sandbox' ? 'Vault · тест' : 'Vault'
-    this.tray.setToolTip(run ? `${short} · ⏱ ${run.projectTitle} ${elapsed(run.startedAt)}` : this.name)
+    this.tray.setToolTip(
+      run ? `${short} · ⏱ ${run.projectTitle} ${elapsed(run.startedAt)}` : this.name
+    )
     if (process.platform !== 'win32') this.tray.setContextMenu(this.menu())
   }
 
@@ -132,30 +142,30 @@ export class TrayController {
     const accel = s.quickAddShortcut.replace('CommandOrControl', 'Ctrl')
     const sandbox = this.profile === 'sandbox'
     return Menu.buildFromTemplate([
-        ...this.profileItems(),
-        { label: 'Відкрити Vault', click: () => this.windows.showMain() },
-        { label: `Швидко додати    ${accel}`, click: () => this.windows.showQuickAdd() },
-        { label: 'Пошук', click: () => this.windows.showMain('/?search=1') },
-        ...(sandbox
-          ? []
-          : [{ label: 'Тестовий режим…', click: () => this.windows.showMain('/settings#sandbox') }]),
-        { type: 'separator' },
-        ...this.timerItems(),
-        ...(this.timer ? [{ type: 'separator' as const }] : []),
-        // Autostart is one login item per OS and belongs to the real Vault: not offered in the sandbox.
-        ...(sandbox
-          ? []
-          : [
-              {
-                label: 'Запускати разом із Windows',
-                type: 'checkbox' as const,
-                checked: s.launchAtLogin,
-                click: (item: Electron.MenuItem) => this.onToggleAutostart(item.checked)
-              },
-              { type: 'separator' as const }
-            ]),
-        { label: 'Вийти', click: () => app.quit() }
-      ])
+      ...this.profileItems(),
+      { label: 'Відкрити Vault', click: () => this.windows.showMain() },
+      { label: `Швидко додати    ${accel}`, click: () => this.windows.showQuickAdd() },
+      { label: 'Пошук', click: () => this.windows.showMain('/?search=1') },
+      ...(sandbox
+        ? []
+        : [{ label: 'Тестовий режим…', click: () => this.windows.showMain('/settings#sandbox') }]),
+      { type: 'separator' },
+      ...this.timerItems(),
+      ...(this.timer ? [{ type: 'separator' as const }] : []),
+      // Autostart is one login item per OS and belongs to the real Vault: not offered in the sandbox.
+      ...(sandbox
+        ? []
+        : [
+            {
+              label: 'Запускати разом із Windows',
+              type: 'checkbox' as const,
+              checked: s.launchAtLogin,
+              click: (item: Electron.MenuItem) => this.onToggleAutostart(item.checked)
+            },
+            { type: 'separator' as const }
+          ]),
+      { label: 'Вийти', click: () => app.quit() }
+    ])
   }
 
   destroy(): void {

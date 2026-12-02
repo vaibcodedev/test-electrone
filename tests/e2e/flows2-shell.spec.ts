@@ -51,7 +51,8 @@ test.describe('швидке додавання', () => {
       await expect(dialog).toBeHidden()
 
       const toast = win.locator('[data-sonner-toast]').filter({
-        hasText: t.chip === 'ШІ-база' ? `Додано в ШІ-базу: ${title}` : `Додано: ${t.label} — ${title}`
+        hasText:
+          t.chip === 'ШІ-база' ? `Додано в ШІ-базу: ${title}` : `Додано: ${t.label} — ${title}`
       })
       await expect(toast).toBeVisible()
       await toast.getByRole('button', { name: 'Відкрити' }).click()

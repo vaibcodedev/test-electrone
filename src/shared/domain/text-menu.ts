@@ -24,7 +24,13 @@ export interface TextMenuRequest {
   spelling: { suggestions: string[] } | null
 }
 
-export const TEXT_EDIT_COMMANDS = ['cut', 'copy', 'paste', 'pasteAndMatchStyle', 'selectAll'] as const
+export const TEXT_EDIT_COMMANDS = [
+  'cut',
+  'copy',
+  'paste',
+  'pasteAndMatchStyle',
+  'selectAll'
+] as const
 export type TextEditCommand = (typeof TEXT_EDIT_COMMANDS)[number]
 
 /** At most this many replacements are offered for a misspelled word. */

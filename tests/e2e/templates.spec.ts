@@ -10,7 +10,11 @@ async function openInEdit(
   vault: Vault,
   input: Record<string, unknown>
 ): Promise<{ id: string; title: string; purpose: string; situation: string }> {
-  const t = await vault.rpc('templates.create', { title: `Шаблон ${uid()}`, body: 'Hi {client}', ...input })
+  const t = await vault.rpc('templates.create', {
+    title: `Шаблон ${uid()}`,
+    body: 'Hi {client}',
+    ...input
+  })
   await vault.go(`/freelance/templates?open=${t.id}`)
   await expect(pane(vault.win)).toHaveAttribute('data-detail-mode', 'view')
   await vault.win.locator('[data-edit-detail]').click()
@@ -74,7 +78,9 @@ test.describe('template record: «Для чого» and the situation are edits 
     await expect.poll(async () => (await rpc('templates.get', t.id)).situation).toBe('proposal')
   })
 
-  test('a new own situation is saved by «Зберегти» and offered by the filter', async ({ vault }) => {
+  test('a new own situation is saved by «Зберегти» and offered by the filter', async ({
+    vault
+  }) => {
     const { win, rpc } = vault
     const t = await openInEdit(vault, { situation: 'other', purpose: 'jobs' })
     const own = `Відповідь на відмову ${uid()}`
@@ -91,7 +97,9 @@ test.describe('template record: «Для чого» and the situation are edits 
   })
 })
 
-test('the direction switch filters the list and drops a situation it has no templates for', async ({ vault }) => {
+test('the direction switch filters the list and drops a situation it has no templates for', async ({
+  vault
+}) => {
   const { win } = vault
   const tag = uid()
   await vault.rpc('templates.create', { title: `Лист ${tag}`, situation: 'cover_letter' })
@@ -117,7 +125,9 @@ test('the direction switch filters the list and drops a situation it has no temp
   await expect(list.getByText(`Відгук ${tag}`)).toHaveCount(0)
 })
 
-test('text versions: add one, save, switch while reading, copy the chosen one', async ({ vault }) => {
+test('text versions: add one, save, switch while reading, copy the chosen one', async ({
+  vault
+}) => {
   const { win, rpc } = vault
   const t = await openInEdit(vault, { situation: 'first_message', body: 'Hi {client}!' })
   await win.getByRole('button', { name: 'Версія', exact: true }).click()
@@ -145,7 +155,10 @@ test('text versions: add one, save, switch while reading, copy the chosen one', 
   const dialog = win.getByRole('dialog', { name: 'Скопіювати шаблон' })
   await dialog.locator('#var-client').fill('Анна')
   await expect(dialog.locator('#template-filled')).toHaveValue('Вітаю, Анна!')
-  await dialog.getByRole('radiogroup', { name: 'Версія' }).getByRole('radio', { name: 'Основна' }).click()
+  await dialog
+    .getByRole('radiogroup', { name: 'Версія' })
+    .getByRole('radio', { name: 'Основна' })
+    .click()
   await expect(dialog.locator('#template-filled')).toHaveValue('Hi Анна!')
   await dialog.getByRole('button', { name: 'Скопіювати текст' }).click()
   await expect(dialog).toHaveCount(0)

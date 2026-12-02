@@ -20,7 +20,10 @@ const writeClipboard = (vault: Vault, text: string): Promise<void> =>
   vault.app.evaluate(({ clipboard }, t) => clipboard.writeText(t), text)
 
 const fieldSelection = (field: Locator): Promise<[number | null, number | null]> =>
-  field.evaluate((el: HTMLInputElement | HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd])
+  field.evaluate((el: HTMLInputElement | HTMLTextAreaElement) => [
+    el.selectionStart,
+    el.selectionEnd
+  ])
 const pageSelection = (win: Page): Promise<string> =>
   win.evaluate(() => window.getSelection()?.toString() ?? '')
 
@@ -132,10 +135,14 @@ test('an input in a sheet: Shift+F10 and Esc give focus and the selection back; 
 
   // The sheet never noticed: still editing, the autosave has the pasted text.
   await expect(mode).toHaveAttribute('data-detail-mode', 'edit')
-  await expect.poll(async () => (await rpc('proposals.get', proposal.id)).jobTitle).toBe('Перший другий')
+  await expect
+    .poll(async () => (await rpc('proposals.get', proposal.id)).jobTitle)
+    .toBe('Перший другий')
 })
 
-test('a textarea that closes when left stays open; a card keeps its own menu, never both', async ({ vault }) => {
+test('a textarea that closes when left stays open; a card keeps its own menu, never both', async ({
+  vault
+}) => {
   const { win, rpc, go } = vault
   const board = await rpc('boards.create', { title: `Меню ${uid()}` })
   const { columns } = await rpc('boards.details', board.id)
@@ -199,7 +206,9 @@ test('a textarea that closes when left stays open; a card keeps its own menu, ne
   }
 })
 
-test('the Markdown editor: copy, cut, paste and select all keep its selection and focus', async ({ vault }) => {
+test('the Markdown editor: copy, cut, paste and select all keep its selection and focus', async ({
+  vault
+}) => {
   const { win, rpc, go } = vault
   const note = await rpc('notes.create', { title: `Меню ${uid()}`, body: '' })
   await go(`/notes?open=${note.id}`)
@@ -261,7 +270,9 @@ test('the code editor: paste goes in at the caret', async ({ vault }) => {
   await expect(menu(win)).toBeVisible()
   await choose(win, 'Вставити')
   await expect(code).toBeFocused()
-  await expect.poll(async () => (await rpc('snippets.get', snippet.id)).code).toBe('const a = 1\nconst b = 2')
+  await expect
+    .poll(async () => (await rpc('snippets.get', snippet.id)).code)
+    .toBe('const a = 1\nconst b = 2')
 })
 
 test('a password field offers neither cut nor copy; Esc leaves it as it was', async ({ vault }) => {
@@ -284,9 +295,12 @@ test('a password field offers neither cut nor copy; Esc leaves it as it was', as
   await key.fill('')
 })
 
-test('read-only text: a code block, a link and selected words; nothing to offer — no menu', async ({ vault }) => {
+test('read-only text: a code block, a link and selected words; nothing to offer — no menu', async ({
+  vault
+}) => {
   const { win, rpc, go } = vault
-  const body = 'Див. [документацію](https://example.com/docs) і словом.\n\n```js\nconst answer = 42\n```'
+  const body =
+    'Див. [документацію](https://example.com/docs) і словом.\n\n```js\nconst answer = 42\n```'
   const note = await rpc('notes.create', { title: `Меню ${uid()}`, body })
   await go(`/notes?open=${note.id}`)
   const prose = win.locator('[data-detail-mode] .prose-vault').first()

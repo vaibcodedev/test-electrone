@@ -30,11 +30,45 @@ await rpc('settings.update', { theme })
 const extreme = await seedMonsters(rpc)
 const plat = (await rpc('platforms.list', {}))?.[0]
 
-const LISTS = ['/', '/ideas', '/boards', '/calendar', '/checklists', '/freelance', '/freelance/templates', '/freelance/portfolio',
-  '/freelance/flags', '/freelance/goals', '/freelance/calculator', '/finance', '/finance/income', '/finance/expenses',
-  '/finance/withdrawals', '/clients', '/notes', '/claude', '/snippets', '/components', '/libraries', '/fixes', '/designs',
-  '/bookmarks', '/english', '/jobs', '/jobs/applications', '/jobs/interviews', '/jobs/companies', '/jobs/resumes',
-  '/jobs/questions', '/jobs/stats', '/knowledge', '/review', '/tags', '/trash', '/settings']
+const LISTS = [
+  '/',
+  '/ideas',
+  '/boards',
+  '/calendar',
+  '/checklists',
+  '/freelance',
+  '/freelance/templates',
+  '/freelance/portfolio',
+  '/freelance/flags',
+  '/freelance/goals',
+  '/freelance/calculator',
+  '/finance',
+  '/finance/income',
+  '/finance/expenses',
+  '/finance/withdrawals',
+  '/clients',
+  '/notes',
+  '/claude',
+  '/snippets',
+  '/components',
+  '/libraries',
+  '/fixes',
+  '/designs',
+  '/bookmarks',
+  '/english',
+  '/jobs',
+  '/jobs/applications',
+  '/jobs/interviews',
+  '/jobs/companies',
+  '/jobs/resumes',
+  '/jobs/questions',
+  '/jobs/stats',
+  '/knowledge',
+  '/review',
+  '/tags',
+  '/trash',
+  '/settings'
+]
 // Lists + the detail view of every extreme record + the platform board.
 const ROUTES = [
   ...LISTS,
@@ -45,13 +79,18 @@ const ROUTES = [
 const report = {}
 for (const r of ROUTES) {
   const route = r
-  await win.evaluate((h) => { location.hash = `#${h}` }, route)
+  await win.evaluate((h) => {
+    location.hash = `#${h}`
+  }, route)
   await win.waitForTimeout(900)
   const found = await win.evaluate(() => {
     const vw = innerWidth
     const res = []
-    const desc = (el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 4).join('.')} «${(el.textContent || '').trim().slice(0, 40)}»`
-    for (const el of document.querySelectorAll('main *, [data-slot=app-sidebar] *, [data-slot=sidebar] *, [data-slot=card] *')) {
+    const desc = (el) =>
+      `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 4).join('.')} «${(el.textContent || '').trim().slice(0, 40)}»`
+    for (const el of document.querySelectorAll(
+      'main *, [data-slot=app-sidebar] *, [data-slot=sidebar] *, [data-slot=card] *'
+    )) {
       // Hidden on purpose: screen-reader text and the labels of the folded sidebar's icon buttons.
       if (el.closest('.sr-only, [data-collapsible=icon] [data-sidebar=menu-button]')) continue
       const cs = getComputedStyle(el)
@@ -60,7 +99,8 @@ for (const r of ROUTES) {
       if (!rc.width || !rc.height) continue
       // A tile half past the edge of a horizontal scroll row (the «Добірки» row) is clipped by the row, not the window.
       const inRow = el.closest('[data-scroll-row]')
-      if (!inRow && rc.right > vw + 2 && rc.left < vw) res.push(['window', desc(el), Math.round(rc.right - vw)])
+      if (!inRow && rc.right > vw + 2 && rc.left < vw)
+        res.push(['window', desc(el), Math.round(rc.right - vw)])
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
       if (!hasText) continue
       const over = el.scrollWidth - el.clientWidth
@@ -76,8 +116,10 @@ for (const r of ROUTES) {
   // de-dupe similar entries
   const seen = new Set()
   report[route] = found.filter(([k, d]) => (seen.has(k + d) ? false : seen.add(k + d)))
-  if (report[route].length) await win.screenshot({ path: join(out, `${r.replace(/[/?=&{}]+/g, '_')}.png`) })
+  if (report[route].length)
+    await win.screenshot({ path: join(out, `${r.replace(/[/?=&{}]+/g, '_')}.png`) })
 }
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1))
-for (const [r, list] of Object.entries(report)) if (list.length) console.log(r, list.length, JSON.stringify(list.slice(0, 6)))
+for (const [r, list] of Object.entries(report))
+  if (list.length) console.log(r, list.length, JSON.stringify(list.slice(0, 6)))
 await app.close()

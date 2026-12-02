@@ -218,10 +218,7 @@ export function HubGroup({ hub, pathname, presence }: HubGroupProps): ReactEleme
  */
 export function HubFlyout({ hub, pathname }: HubProps): ReactElement {
   const setPlatformDialog = useUi((s) => s.setPlatformDialogOpen)
-  const { activeHub, atOverview, current, platforms, archivedCount } = useHubNav(
-    hub,
-    pathname
-  )
+  const { activeHub, atOverview, current, platforms, archivedCount } = useHubNav(hub, pathname)
   const [menu, setMenu] = useState(false)
   const [tip, setTip] = useState(false)
   // Focus coming back from the menu must not pop the tooltip up over the button.

@@ -81,50 +81,60 @@ export function AttachmentsPanel({ entity }: { entity: EntityRef }) {
       <div className="flex flex-col gap-1 empty:hidden">
         {fold.shown.map((f) => (
           // Right click: the same actions (they show on hover, so no «⋯»).
-          <RecordMenu asChild key={f.id} def={attachmentMenu} record={f} ctx={{ canDelete: !readOnly }}>
-          <Item size="xs" className="group hover:bg-(--tile-hover)">
-            <ItemMedia variant="image" className="size-8">
-              {f.mime.startsWith('image/') ? (
-                <img src={fileUrl(f.path)} alt="" />
-              ) : (
-                <Paperclip className="size-4" />
-              )}
-            </ItemMedia>
-            <ItemContent className="min-w-0 gap-0">
-              <ItemTitle
-                className="w-full truncate text-caption font-normal"
-                title={f.originalName}
-              >
-                {f.originalName}
-              </ItemTitle>
-              <ItemDescription className="text-meta">{fmtBytes(f.size)}</ItemDescription>
-            </ItemContent>
-            {/* Shown on hover and whenever keyboard focus is inside the row. */}
-            <ItemActions className="gap-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
-              <IconAction
-                label="Відкрити"
-                onClick={() => openFile(api.files.open(f.id), 'files:open')}
-              >
-                <ExternalLink />
-              </IconAction>
-              <IconAction
-                label="Показати в папці"
-                onClick={() => openFile(api.files.reveal(f.id), 'files:reveal')}
-              >
-                <FolderOpen />
-              </IconAction>
-              {/* Removing deletes the file from disk (no trash for attachments), so it asks first. */}
-              <Confirm
-                title={`Видалити файл «${f.originalName}»?`}
-                description="Файл буде видалено з диска без можливості відновлення."
-                onConfirm={() => remove.mutate(f.id)}
-              >
-                <IconAction label="Видалити файл" data-edit-only className="hover:text-destructive">
-                  <Trash2 />
+          <RecordMenu
+            asChild
+            key={f.id}
+            def={attachmentMenu}
+            record={f}
+            ctx={{ canDelete: !readOnly }}
+          >
+            <Item size="xs" className="group hover:bg-(--tile-hover)">
+              <ItemMedia variant="image" className="size-8">
+                {f.mime.startsWith('image/') ? (
+                  <img src={fileUrl(f.path)} alt="" />
+                ) : (
+                  <Paperclip className="size-4" />
+                )}
+              </ItemMedia>
+              <ItemContent className="min-w-0 gap-0">
+                <ItemTitle
+                  className="w-full truncate text-caption font-normal"
+                  title={f.originalName}
+                >
+                  {f.originalName}
+                </ItemTitle>
+                <ItemDescription className="text-meta">{fmtBytes(f.size)}</ItemDescription>
+              </ItemContent>
+              {/* Shown on hover and whenever keyboard focus is inside the row. */}
+              <ItemActions className="gap-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+                <IconAction
+                  label="Відкрити"
+                  onClick={() => openFile(api.files.open(f.id), 'files:open')}
+                >
+                  <ExternalLink />
                 </IconAction>
-              </Confirm>
-            </ItemActions>
-          </Item>
+                <IconAction
+                  label="Показати в папці"
+                  onClick={() => openFile(api.files.reveal(f.id), 'files:reveal')}
+                >
+                  <FolderOpen />
+                </IconAction>
+                {/* Removing deletes the file from disk (no trash for attachments), so it asks first. */}
+                <Confirm
+                  title={`Видалити файл «${f.originalName}»?`}
+                  description="Файл буде видалено з диска без можливості відновлення."
+                  onConfirm={() => remove.mutate(f.id)}
+                >
+                  <IconAction
+                    label="Видалити файл"
+                    data-edit-only
+                    className="hover:text-destructive"
+                  >
+                    <Trash2 />
+                  </IconAction>
+                </Confirm>
+              </ItemActions>
+            </Item>
           </RecordMenu>
         ))}
       </div>

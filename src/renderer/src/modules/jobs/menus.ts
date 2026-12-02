@@ -65,7 +65,11 @@ export const companyMenu = defineRecordMenu<Company, { onOpen: () => void }>({
       open: [
         useOpenItem(ref, onOpen),
         !!site &&
-          isLikelyUrl(site) && { label: 'Відкрити сайт', icon: ExternalLink, run: () => void openUrl(site) }
+          isLikelyUrl(site) && {
+            label: 'Відкрити сайт',
+            icon: ExternalLink,
+            run: () => void openUrl(site)
+          }
       ],
       state: [useTagsSubmenu(c.tags, (tagIds) => save({ tagIds }))],
       danger: [useTrashItem('jobs', ref, 'Компанію переміщено в кошик', 'removeCompany')]

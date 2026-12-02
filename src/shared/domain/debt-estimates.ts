@@ -69,7 +69,9 @@ export function paymentDate(payDay: number | null, from: number, i: number): num
 export function scheduleStart(t: Pick<DebtTerms, 'startAt' | 'startPaid'>): number {
   const s = new Date(t.startAt)
   const next = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1).getTime()
-  return t.startPaid ? Math.max(next, new Date(s.getFullYear(), s.getMonth() + 1, 1).getTime()) : next
+  return t.startPaid
+    ? Math.max(next, new Date(s.getFullYear(), s.getMonth() + 1, 1).getTime())
+    : next
 }
 
 /** Installment payments still ahead at `at`: the ones scheduled from `scheduleStart` and before `at` are gone. */

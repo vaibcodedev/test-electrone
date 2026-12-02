@@ -187,9 +187,7 @@ export function PlanFields({
           label="Перший місяць"
           value={start}
           onChange={(startMonth: string) =>
-            change(
-              startMonth > v.deadline ? { startMonth, deadline: startMonth } : { startMonth }
-            )
+            change(startMonth > v.deadline ? { startMonth, deadline: startMonth } : { startMonth })
           }
           options={startOptions}
         />

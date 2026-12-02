@@ -30,7 +30,8 @@ win.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 win.on('pageerror', (e) => errors.push(String(e.stack || e)))
 await win.setViewportSize({ width: 1440, height: 900 }).catch(() => {})
 await app.evaluate(({ BrowserWindow }) => {
-  const w = BrowserWindow.getAllWindows().find((x) => x.isVisible()) ?? BrowserWindow.getAllWindows()[0]
+  const w =
+    BrowserWindow.getAllWindows().find((x) => x.isVisible()) ?? BrowserWindow.getAllWindows()[0]
   w.setSize(1440, 900)
   w.show()
 })
@@ -93,7 +94,9 @@ for (const raw of routes.length ? routes : ['/']) {
   for (let i = 1; i <= steps; i++) {
     const scrolled = await win.evaluate((part) => {
       const all = [...document.querySelectorAll('*')].filter(
-        (el) => el.scrollHeight > el.clientHeight + 40 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)
+        (el) =>
+          el.scrollHeight > el.clientHeight + 40 &&
+          /(auto|scroll)/.test(getComputedStyle(el).overflowY)
       )
       const tallest = all.sort((a, b) => b.scrollHeight - a.scrollHeight)[0]
       if (!tallest) return false
@@ -109,4 +112,5 @@ for (const raw of routes.length ? routes : ['/']) {
 }
 if (errors.length) console.log('ERRORS:\n' + errors.join('\n'))
 await app.close()
-if (process.env.SNAP_SANDBOX) rmSync(`${userData}-sandbox`, { recursive: true, force: true, maxRetries: 3 })
+if (process.env.SNAP_SANDBOX)
+  rmSync(`${userData}-sandbox`, { recursive: true, force: true, maxRetries: 3 })

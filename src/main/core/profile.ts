@@ -88,14 +88,24 @@ export function writeMarker(p: Profile): void {
   assertSandboxDir(p, p.sandboxUserData)
   const file = join(p.sandboxUserData, SANDBOX_MARKER)
   if (existsSync(file)) return
-  const marker: Marker = { format: MARKER_FORMAT, mainUserData: p.mainUserData, createdAt: Date.now() }
+  const marker: Marker = {
+    format: MARKER_FORMAT,
+    mainUserData: p.mainUserData,
+    createdAt: Date.now()
+  }
   writeFileSync(file, JSON.stringify(marker, null, 2))
 }
 
 export function hasOwnMarker(p: Profile): boolean {
   try {
-    const m = JSON.parse(readFileSync(join(p.sandboxUserData, SANDBOX_MARKER), 'utf8')) as Partial<Marker>
-    return m.format === MARKER_FORMAT && typeof m.mainUserData === 'string' && samePath(m.mainUserData, p.mainUserData)
+    const m = JSON.parse(
+      readFileSync(join(p.sandboxUserData, SANDBOX_MARKER), 'utf8')
+    ) as Partial<Marker>
+    return (
+      m.format === MARKER_FORMAT &&
+      typeof m.mainUserData === 'string' &&
+      samePath(m.mainUserData, p.mainUserData)
+    )
   } catch {
     return false
   }
@@ -143,7 +153,9 @@ export function removeSandbox(p: Profile): void {
   if (!existsSync(dir)) return
   if (!hasOwnMarker(p)) {
     log.warn(`[sandbox] ${dir} has no own ${SANDBOX_MARKER}: not removed`)
-    throw new UserError('Цю папку створив не тестовий режим Vault — її не видалено. Перевірте її вручну.')
+    throw new UserError(
+      'Цю папку створив не тестовий режим Vault — її не видалено. Перевірте її вручну.'
+    )
   }
   try {
     retryBusy(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }))
@@ -172,7 +184,13 @@ const SETTINGS_WHITELIST = [
   'hiddenNavItems'
 ] as const
 /** Off in the sandbox by default: autostart is shared with the real Vault, the rest is background work. */
-const FORCED_OFF = ['launchAtLogin', 'startHidden', 'autoUpdate', 'autoBackup', 'captureEnabled'] as const
+const FORCED_OFF = [
+  'launchAtLogin',
+  'startHidden',
+  'autoUpdate',
+  'autoBackup',
+  'captureEnabled'
+] as const
 
 /**
  * First start of the sandbox: its config.json from the main one — whitelisted settings and the window
@@ -187,12 +205,15 @@ export function seedSandboxConfig(p: Profile): void {
   let main: Record<string, unknown> = {}
   try {
     const parsed: unknown = JSON.parse(readFileSync(join(p.mainUserData, 'config.json'), 'utf8'))
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) main = parsed as Record<string, unknown>
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+      main = parsed as Record<string, unknown>
   } catch {
     /* no or broken main config: the sandbox starts from defaults */
   }
   const src =
-    main.settings && typeof main.settings === 'object' ? (main.settings as Record<string, unknown>) : {}
+    main.settings && typeof main.settings === 'object'
+      ? (main.settings as Record<string, unknown>)
+      : {}
   const settings: Record<string, unknown> = {}
   for (const key of SETTINGS_WHITELIST) if (src[key] !== undefined) settings[key] = src[key]
   for (const key of FORCED_OFF) settings[key] = false

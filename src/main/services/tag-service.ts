@@ -145,7 +145,8 @@ export class TagService {
       )
       const has = !!this.db.select({ id: entityTags.tagId }).from(entityTags).where(where).get()
       if (has === on) return
-      if (on) this.db.insert(entityTags).values({ entityType: ref.type, entityId: ref.id, tagId }).run()
+      if (on)
+        this.db.insert(entityTags).values({ entityType: ref.type, entityId: ref.id, tagId }).run()
       else this.db.delete(entityTags).where(where).run()
       this.db.update(d.table).set({ updatedAt: now() }).where(eq(d.table.id, ref.id)).run()
     })

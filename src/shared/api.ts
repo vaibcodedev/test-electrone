@@ -347,7 +347,10 @@ export interface CardsApi {
   get(id: string): Promise<CardDetails | null>
   create(input: CardInput): Promise<Card>
   /** `repeatOutcome` — the change of column moved a repeating card into «Готово». */
-  update(args: { id: string; patch: CardPatch }): Promise<Card & { repeatOutcome?: CardRepeatOutcome }>
+  update(args: {
+    id: string
+    patch: CardPatch
+  }): Promise<Card & { repeatOutcome?: CardRepeatOutcome }>
   remove(id: string): Promise<void>
   /** Into «Готово» a repeating card gets its next one (older versions returned nothing). */
   move(input: CardMove): Promise<CardRepeatOutcome | void>
@@ -726,10 +729,7 @@ export interface PlansApi {
    * `debts.addEntry`.
    */
   contribute(input: PlanContributionInput): Promise<PlanContribution>
-  updateContribution(args: {
-    id: string
-    patch: PlanContributionPatch
-  }): Promise<PlanContribution>
+  updateContribution(args: { id: string; patch: PlanContributionPatch }): Promise<PlanContribution>
   removeContribution(id: string): Promise<void>
   /**
    * Everything the forecast needs: plans with their contributions, income history, payments, limits, debts and their
@@ -745,7 +745,8 @@ export interface PlansApi {
   removeBalance(id: string): Promise<void>
 }
 
-export interface JobsApi {  boards(args?: { includeInactive?: boolean }): Promise<JobBoard[]>
+export interface JobsApi {
+  boards(args?: { includeInactive?: boolean }): Promise<JobBoard[]>
   createBoard(input: JobBoardInput): Promise<JobBoard>
   updateBoard(args: { id: string; patch: JobBoardPatch }): Promise<JobBoard>
   /** Deletes a board with no applications or check-ins yet; otherwise a UserError (switch it off instead). */

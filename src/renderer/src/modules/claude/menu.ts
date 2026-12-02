@@ -38,7 +38,12 @@ export const claudeMenu = defineRecordMenu<ClaudeItem, { onOpen: () => void }>({
           }
       ],
       state: [
-        prompt && { label: 'Працює', icon: ThumbsUp, on: i.works, run: () => save({ works: !i.works }) },
+        prompt && {
+          label: 'Працює',
+          icon: ThumbsUp,
+          on: i.works,
+          run: () => save({ works: !i.works })
+        },
         useTagsSubmenu(i.tags, (tagIds) => save({ tagIds }))
       ],
       danger: [useTrashItem('claude', ref, `${TRASHED[i.kind]} переміщено в кошик`)]

@@ -2,7 +2,16 @@
  * The one colour palette for things the user colours (tags, events, job boards) and for the calendar feed.
  * Shared by main (seeds, feed items) and renderer (swatches), so a seeded colour is always a known swatch.
  */
-export const PALETTE = ['#d4f542', '#7c8cf8', '#f5a524', '#f06b6b', '#3fbf9b', '#c98af0', '#5aa9f0', '#9a9f93'] as const
+export const PALETTE = [
+  '#d4f542',
+  '#7c8cf8',
+  '#f5a524',
+  '#f06b6b',
+  '#3fbf9b',
+  '#c98af0',
+  '#5aa9f0',
+  '#9a9f93'
+] as const
 
 export type PaletteColor = (typeof PALETTE)[number]
 

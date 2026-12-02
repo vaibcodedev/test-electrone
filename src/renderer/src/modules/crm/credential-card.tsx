@@ -110,7 +110,6 @@ function PlainCell({ label, value }: { label: string; value: string }): ReactEle
   )
 }
 
-
 /**
  * A secret: dots, «Показати» for 10 s, «Скопіювати» (main copies it and clears the clipboard in 30 s). The value
  * is asked for only on «Показати» and forgotten when it hides.
@@ -452,90 +451,94 @@ export function CredentialCard({
   const quick = <QuickActions item={item} />
   return (
     // Right click and «⋯»: the same copies as the cells (secrets copied by main, cleared in 30 s).
-    <RecordMenu def={credentialMenu} record={item} ctx={{ editing: mode.editing, onEdit: () => setEditing(true) }}>
-    <Card className="group gap-3 bg-surface p-4" data-credential={item.kind}>
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-foreground/[0.07] text-muted-foreground">
-          <Icon className="size-4" />
-          <span className="sr-only">{CREDENTIAL_KIND_LABEL[item.kind]}</span>
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-body font-semibold" title={item.label}>
-            {item.label}
-          </div>
-          {line && (
-            <div
-              className="selectable truncate font-mono text-meta text-muted-foreground"
-              title={line}
-              data-credential-line
-            >
-              {line}
-            </div>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-0.5">
-          {line && (
-            <IconAction label="Скопіювати головний рядок" onClick={() => void copyText(line)}>
-              <Copy />
-            </IconAction>
-          )}
-          {item.url && item.kind !== 'account' && item.kind !== 'hosting' && (
-            <IconAction label={`Відкрити ${host}`} onClick={() => void openUrl(item.url)}>
-              <ExternalLink />
-            </IconAction>
-          )}
-          <RecordMenuButton />
-          <span data-edit-only className="flex items-center gap-0.5">
-            <IconAction label="Змінити доступ" onClick={() => setEditing(true)}>
-              <Pencil />
-            </IconAction>
-            <Confirm
-              title={`Видалити доступ «${item.label}»?`}
-              description="Паролі й ключі буде видалено без можливості відновлення. Регулярний платіж, якщо є, залишиться у Фінансах."
-              onConfirm={() => remove.mutate(item.id)}
-            >
-              <IconAction label="Видалити доступ" className="hover:text-destructive">
-                <Trash2 />
-              </IconAction>
-            </Confirm>
+    <RecordMenu
+      def={credentialMenu}
+      record={item}
+      ctx={{ editing: mode.editing, onEdit: () => setEditing(true) }}
+    >
+      <Card className="group gap-3 bg-surface p-4" data-credential={item.kind}>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-foreground/[0.07] text-muted-foreground">
+            <Icon className="size-4" />
+            <span className="sr-only">{CREDENTIAL_KIND_LABEL[item.kind]}</span>
           </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-body font-semibold" title={item.label}>
+              {item.label}
+            </div>
+            {line && (
+              <div
+                className="selectable truncate font-mono text-meta text-muted-foreground"
+                title={line}
+                data-credential-line
+              >
+                {line}
+              </div>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-0.5">
+            {line && (
+              <IconAction label="Скопіювати головний рядок" onClick={() => void copyText(line)}>
+                <Copy />
+              </IconAction>
+            )}
+            {item.url && item.kind !== 'account' && item.kind !== 'hosting' && (
+              <IconAction label={`Відкрити ${host}`} onClick={() => void openUrl(item.url)}>
+                <ExternalLink />
+              </IconAction>
+            )}
+            <RecordMenuButton />
+            <span data-edit-only className="flex items-center gap-0.5">
+              <IconAction label="Змінити доступ" onClick={() => setEditing(true)}>
+                <Pencil />
+              </IconAction>
+              <Confirm
+                title={`Видалити доступ «${item.label}»?`}
+                description="Паролі й ключі буде видалено без можливості відновлення. Регулярний платіж, якщо є, залишиться у Фінансах."
+                onConfirm={() => remove.mutate(item.id)}
+              >
+                <IconAction label="Видалити доступ" className="hover:text-destructive">
+                  <Trash2 />
+                </IconAction>
+              </Confirm>
+            </span>
+          </div>
         </div>
-      </div>
-      {(details.length > 0 || item.secretsSet.includes('totp')) && (
-        <div className="flex flex-wrap gap-1.5">
-          {details.map((d) => (
-            <Badge key={d}>{d}</Badge>
-          ))}
-          {item.secretsSet.includes('totp') && (
-            <Badge>
-              <ShieldCheck /> 2FA
-            </Badge>
-          )}
+        {(details.length > 0 || item.secretsSet.includes('totp')) && (
+          <div className="flex flex-wrap gap-1.5">
+            {details.map((d) => (
+              <Badge key={d}>{d}</Badge>
+            ))}
+            {item.secretsSet.includes('totp') && (
+              <Badge>
+                <ShieldCheck /> 2FA
+              </Badge>
+            )}
+          </div>
+        )}
+        {cells.length > 0 ? (
+          <div className="grid gap-2 sm:grid-cols-2">{cells}</div>
+        ) : (
+          // Editing: the row's pencil is right above, so the hint only says what is missing.
+          <p className="text-caption text-muted-foreground">
+            Логін і пароль ще не додано.
+            {!mode.editing && (
+              <>
+                {' '}
+                <EditHintText />
+              </>
+            )}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
+          {quick}
+          <TermBadge item={item} />
         </div>
-      )}
-      {cells.length > 0 ? (
-        <div className="grid gap-2 sm:grid-cols-2">{cells}</div>
-      ) : (
-        // Editing: the row's pencil is right above, so the hint only says what is missing.
-        <p className="text-caption text-muted-foreground">
-          Логін і пароль ще не додано.
-          {!mode.editing && (
-            <>
-              {' '}
-              <EditHintText />
-            </>
-          )}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-2 empty:hidden">
-        {quick}
-        <TermBadge item={item} />
-      </div>
-      <CredentialPayment item={item} />
-      {item.notes && (
-        <p className="line-clamp-2 text-caption text-muted-foreground">{item.notes}</p>
-      )}
-    </Card>
+        <CredentialPayment item={item} />
+        {item.notes && (
+          <p className="line-clamp-2 text-caption text-muted-foreground">{item.notes}</p>
+        )}
+      </Card>
     </RecordMenu>
   )
 }

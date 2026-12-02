@@ -59,8 +59,12 @@ export class Payments {
         if (!cur) throw new NotFoundError('Оплата', id)
         // Re-check the budget when the stage counts again too: un-cancelling it can push past the price.
         const status = patch.status ?? cur.status
-        const backFromCancelled = patch.status !== undefined && cur.status === 'cancelled' && status !== 'cancelled'
-        if (status !== 'cancelled' && (patch.amount !== undefined || patch.currency !== undefined || backFromCancelled)) {
+        const backFromCancelled =
+          patch.status !== undefined && cur.status === 'cancelled' && status !== 'cancelled'
+        if (
+          status !== 'cancelled' &&
+          (patch.amount !== undefined || patch.currency !== undefined || backFromCancelled)
+        ) {
           this.assertWithinPrice(
             this.projectRepo.rowOrThrow(cur.projectId),
             patch.amount ?? cur.amount,
@@ -94,12 +98,22 @@ export class Payments {
    * Fixed-price project: stages can't add up to more than the price (same currency).
    * Otherwise "left to receive" and income stats would be nonsense (5 000 $ project, 5 000 000 $ stage).
    */
-  private assertWithinPrice(project: { billing: string; fixedPrice: number; currency: string }, amount: number, currency: string, exceptId?: string): void {
+  private assertWithinPrice(
+    project: { billing: string; fixedPrice: number; currency: string },
+    amount: number,
+    currency: string,
+    exceptId?: string
+  ): void {
     if (project.billing !== 'fixed' || project.fixedPrice <= 0) return
     if (currency !== project.currency)
       throw new UserError(`Етапи фіксованого проєкту — у валюті проєкту (${project.currency}).`)
     const others = this.db
-      .select({ id: payments.id, amount: payments.amount, currency: payments.currency, status: payments.status })
+      .select({
+        id: payments.id,
+        amount: payments.amount,
+        currency: payments.currency,
+        status: payments.status
+      })
       .from(payments)
       .where(eq(payments.projectId, (project as { id?: string }).id ?? ''))
       .all()
@@ -108,7 +122,8 @@ export class Payments {
       .reduce((sum, p) => sum + p.amount, 0)
     const left = Math.round((project.fixedPrice - others) * 100) / 100
     if (amount > left + 0.005) {
-      const fmt = (n: number): string => `${n.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ${currency}`
+      const fmt = (n: number): string =>
+        `${n.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ${currency}`
       throw new UserError(
         left > 0
           ? `Етапи перевищують вартість проєкту (${fmt(project.fixedPrice)}): можна додати щонайбільше ${fmt(left)}. Змініть суму або вартість проєкту.`

@@ -51,7 +51,9 @@ export type MethodOf<N extends ApiNamespace> = {
 }[keyof Api[N]] &
   string
 
-export type ArgOf<N extends ApiNamespace, M extends MethodOf<N>> = Api[N][M] extends (arg: infer A) => Promise<unknown>
+export type ArgOf<N extends ApiNamespace, M extends MethodOf<N>> = Api[N][M] extends (
+  arg: infer A
+) => Promise<unknown>
   ? A
   : Api[N][M] extends () => Promise<unknown>
     ? void

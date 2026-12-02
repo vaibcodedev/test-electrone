@@ -152,42 +152,47 @@ export function TrashPage(): ReactElement {
             const key = rowKey(item)
             return (
               // Right click: the same two actions (the buttons stay visible, so no «⋯»).
-              <RecordMenu asChild def={trashMenu} record={item} ctx={{ restore: doRestore, purge: doPurge }}>
-              <Item variant="muted" size="sm" data-trash-row={key}>
-                <ItemMedia variant="icon" className="size-9 bg-card">
-                  <Icon />
-                </ItemMedia>
-                <ItemContent className="min-w-0">
-                  <ItemTitle className="w-full truncate text-body" title={item.title}>
-                    {item.title}
-                  </ItemTitle>
-                  <ItemDescription className="text-caption">
-                    {ENTITY_META[item.type].label} · видалено {fmtRelative(item.deletedAt)} · зникне{' '}
-                    {fmtDay(item.purgeAt)}
-                  </ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    data-restore
-                    disabled={restore.isPending}
-                    onClick={() => doRestore(item)}
-                  >
-                    <RotateCcw /> Відновити
-                  </Button>
-                  <Confirm
-                    title="Видалити назавжди?"
-                    description={`«${shortTitle(item.title)}» буде видалено без можливості відновлення.`}
-                    confirmLabel="Видалити назавжди"
-                    onConfirm={() => doPurge(item)}
-                  >
-                    <IconAction label="Видалити назавжди" className="hover:text-destructive">
-                      <Trash2 />
-                    </IconAction>
-                  </Confirm>
-                </ItemActions>
-              </Item>
+              <RecordMenu
+                asChild
+                def={trashMenu}
+                record={item}
+                ctx={{ restore: doRestore, purge: doPurge }}
+              >
+                <Item variant="muted" size="sm" data-trash-row={key}>
+                  <ItemMedia variant="icon" className="size-9 bg-card">
+                    <Icon />
+                  </ItemMedia>
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="w-full truncate text-body" title={item.title}>
+                      {item.title}
+                    </ItemTitle>
+                    <ItemDescription className="text-caption">
+                      {ENTITY_META[item.type].label} · видалено {fmtRelative(item.deletedAt)} ·
+                      зникне {fmtDay(item.purgeAt)}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      data-restore
+                      disabled={restore.isPending}
+                      onClick={() => doRestore(item)}
+                    >
+                      <RotateCcw /> Відновити
+                    </Button>
+                    <Confirm
+                      title="Видалити назавжди?"
+                      description={`«${shortTitle(item.title)}» буде видалено без можливості відновлення.`}
+                      confirmLabel="Видалити назавжди"
+                      onConfirm={() => doPurge(item)}
+                    >
+                      <IconAction label="Видалити назавжди" className="hover:text-destructive">
+                        <Trash2 />
+                      </IconAction>
+                    </Confirm>
+                  </ItemActions>
+                </Item>
               </RecordMenu>
             )
           }}

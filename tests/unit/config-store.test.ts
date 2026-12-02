@@ -1,4 +1,9 @@
-import { finishName, settingsPatchSchema, tidyName, USER_NAME_MAX } from '../../src/shared/domain/system'
+import {
+  finishName,
+  settingsPatchSchema,
+  tidyName,
+  USER_NAME_MAX
+} from '../../src/shared/domain/system'
 /** Machine-level config outside the DB: seed ledger and once-a-day reminders survive a restart. */
 import { describe, expect, it, vi } from 'vitest'
 import * as fs from 'fs'

@@ -1,7 +1,13 @@
 import { useNavigate } from 'react-router'
 import { SquareKanban, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
-import { IDEA_STATUSES, ideaInputSchema, type Idea, type IdeaPatch, type IdeaStatus } from '@shared/domain/ideas'
+import {
+  IDEA_STATUSES,
+  ideaInputSchema,
+  type Idea,
+  type IdeaPatch,
+  type IdeaStatus
+} from '@shared/domain/ideas'
 import { limitsOf } from '@/lib/limits'
 import { useApiMutation } from '@/lib/query'
 import { useAutosave } from '@/hooks/use-autosave'
@@ -9,7 +15,13 @@ import { DetailPane, EntityAside, InlineTitle } from '@/components/common/master
 import { MarkdownField } from '@/components/common/markdown'
 import { Field } from '@/components/common/page'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 import { IDEA_STATUS_LABEL, IMPACT_LABEL } from './labels'
 
 const LIMITS = limitsOf(ideaInputSchema)
@@ -44,7 +56,12 @@ export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void 
             <ArrowUpRight /> Відкрити дошку
           </Button>
         ) : (
-          <Button variant="lime" size="sm" disabled={convert.isPending} onClick={() => convert.mutate(idea.id)}>
+          <Button
+            variant="lime"
+            size="sm"
+            disabled={convert.isPending}
+            onClick={() => convert.mutate(idea.id)}
+          >
             <SquareKanban /> Перетворити на дошку
           </Button>
         )
@@ -74,7 +91,10 @@ export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void 
           {/* Words, not «•••» dots: the dots read as a «more» menu. A Select like «Статус» fits the narrow aside. */}
           <Field label="Важливість">
             {/* «Не оцінена» is a placeholder, not a value: view mode hides the field (globals.css). */}
-            <Select value={idea.impact ? String(idea.impact) : ''} onValueChange={(v) => patch({ impact: Number(v) })}>
+            <Select
+              value={idea.impact ? String(idea.impact) : ''}
+              onValueChange={(v) => patch({ impact: Number(v) })}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder={IMPACT_LABEL[0]} />
               </SelectTrigger>
@@ -90,7 +110,12 @@ export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void 
         </EntityAside>
       }
     >
-      <InlineTitle value={title} onChange={setTitle} placeholder="Назва ідеї" maxLength={LIMITS.title} />
+      <InlineTitle
+        value={title}
+        onChange={setTitle}
+        placeholder="Назва ідеї"
+        maxLength={LIMITS.title}
+      />
       <div className="mt-5">
         <MarkdownField
           value={body}

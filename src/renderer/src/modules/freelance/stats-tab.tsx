@@ -103,7 +103,8 @@ export function StatsTab({ platform }: { platform: Platform }) {
               <CardHeader>
                 <CardTitle>Воронка</CardTitle>
                 <CardDescription>
-                  Відповіли на {fmtPercent(t.replyRate)} відгуків, контракт у {fmtPercent(t.hireRate)}
+                  Відповіли на {fmtPercent(t.replyRate)} відгуків, контракт у{' '}
+                  {fmtPercent(t.hireRate)}
                 </CardDescription>
               </CardHeader>
               <CardContent>

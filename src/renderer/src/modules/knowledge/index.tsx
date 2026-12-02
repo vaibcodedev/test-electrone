@@ -290,7 +290,9 @@ export function KnowledgeOverviewPage(): ReactElement {
   const allResolved = !!fixCounts.data && fixCounts.data.open === 0 && fixCounts.data.resolved > 0
 
   if (!dash.data && dash.isError)
-    return <LoadError title="Не вдалося завантажити «Базу знань»" onRetry={() => void dash.refetch()} />
+    return (
+      <LoadError title="Не вдалося завантажити «Базу знань»" onRetry={() => void dash.refetch()} />
+    )
 
   const newNote = (): void => {
     if (createNote.isPending) return

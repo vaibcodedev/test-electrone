@@ -154,8 +154,8 @@ export function SandboxSection(): ReactElement {
         {info.mainBackupsDir && (
           <p className="text-caption text-muted-foreground wrap-anywhere">
             Перевірити на копії своїх даних: Бекап → «Відновити з файлу» і виберіть бекап у папці{' '}
-            {info.mainBackupsDir}. Паролі з «Доступів» тут не розшифруються — їхній ключ прив’язаний до
-            основного Vault.
+            {info.mainBackupsDir}. Паролі з «Доступів» тут не розшифруються — їхній ключ прив’язаний
+            до основного Vault.
           </p>
         )}
       </>

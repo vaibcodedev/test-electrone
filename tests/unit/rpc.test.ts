@@ -30,14 +30,19 @@ describe('formatError', () => {
     expect(formatError(r.error).code).toBe('VALIDATION')
   })
   it('keeps the code of our own errors', () => {
-    expect(formatError(new UserError('Так не можна'))).toEqual({ error: 'Так не можна', code: 'USER' })
+    expect(formatError(new UserError('Так не можна'))).toEqual({
+      error: 'Так не можна',
+      code: 'USER'
+    })
   })
   it('a missing record speaks Ukrainian and keeps its id out of the toast', () => {
     const e = new NotFoundError('idea', '3f2a-uuid')
     expect(formatError(e).error).toBe('Ідея: запис не знайдено — можливо, його видалено')
     expect(formatError(e).error).not.toContain('3f2a')
     expect(e.id).toBe('3f2a-uuid')
-    expect(new NotFoundError('Колонка', '1').message).toBe('Колонка: запис не знайдено — можливо, його видалено')
+    expect(new NotFoundError('Колонка', '1').message).toBe(
+      'Колонка: запис не знайдено — можливо, його видалено'
+    )
   })
   // A read taken for a write: its own answer sent data:changed, every active query was fetched again, this one
   // too, and so on without end (templates.situations re-rendered the open template dozens of times a second).

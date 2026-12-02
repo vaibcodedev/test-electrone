@@ -220,15 +220,13 @@ describe('plans: records and assumptions', () => {
 
 describe('plans: review fixes in main', () => {
   it('a legacy withdrawal at rate 1 between currencies is no rate', async () => {
-    await fin
-      .api()
-      .createWithdrawal({
-        amount: 100,
-        currency: 'USD',
-        rate: 1,
-        receivedCurrency: 'UAH',
-        at: ago(1)
-      })
+    await fin.api().createWithdrawal({
+      amount: 100,
+      currency: 'USD',
+      rate: 1,
+      receivedCurrency: 'UAH',
+      at: ago(1)
+    })
     expect((await fin.plans.api().context()).lastRates).toEqual([])
   })
 
@@ -520,9 +518,9 @@ describe('plans: fact against plan (stage 4)', () => {
     await pause()
     await api.update({ id: p.id, patch: { saved: 9000 } })
     await expect(api.removeContribution(c.id)).rejects.toThrow('уже входить')
-    await expect(
-      api.updateContribution({ id: c.id, patch: { amount: 100 } })
-    ).rejects.toThrow('уже входить')
+    await expect(api.updateContribution({ id: c.id, patch: { amount: 100 } })).rejects.toThrow(
+      'уже входить'
+    )
     expect(forecastPlans(await api.context()).plans[0].saved).toBe(9000)
   })
 

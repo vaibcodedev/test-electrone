@@ -25,7 +25,9 @@ export function useScrollSpy({
     if (!root) return
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
         if (visible[0]) setActive(visible[0].target.id)
       },
       { root, rootMargin: '0px 0px -65% 0px', threshold: 0 }
@@ -45,15 +47,23 @@ export function useScrollSpy({
       if (!faqIds.has(id)) return
       openFaq(id)
       // After the collapsible opens, bring the answer into view.
-      requestAnimationFrame(() => scroller.current?.querySelector(`#${CSS.escape(target)}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
+      requestAnimationFrame(() =>
+        scroller.current
+          ?.querySelector(`#${CSS.escape(target)}`)
+          ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+      )
     } else if (sectionIds.includes(target)) {
-      scroller.current?.querySelector(`#${CSS.escape(target)}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+      scroller.current
+        ?.querySelector(`#${CSS.escape(target)}`)
+        ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
     }
     // `active` follows by itself: the observer above sees the section scroll into view.
   }, [hash, faqIds, openFaq, sectionIds])
 
   const jump = (id: string): void => {
-    scroller.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    scroller.current
+      ?.querySelector(`#${id}`)
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
     setActive(id)
   }
 

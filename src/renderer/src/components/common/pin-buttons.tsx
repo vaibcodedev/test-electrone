@@ -31,7 +31,8 @@ function TwoLines({ title, hint }: { title: string; hint: string }): ReactElemen
  */
 export function toastPinToggled(on: boolean, kind: PinKind): void {
   if (kind === 'pin') toast.success(on ? 'Закріплено на головній' : 'Відкріплено з головної')
-  else if (on) toast.success('Додано в обране', { description: 'Тепер запис першим у своєму розділі' })
+  else if (on)
+    toast.success('Додано в обране', { description: 'Тепер запис першим у своєму розділі' })
   else toast.success('Прибрано з обраного')
 }
 

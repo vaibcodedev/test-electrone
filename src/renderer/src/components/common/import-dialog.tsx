@@ -146,94 +146,100 @@ export function ImportDialog({
         </DialogHeader>
 
         <DialogBody className="flex flex-col gap-4">
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button
-            variant="subtle"
-            size="sm"
-            onClick={() => void copyText(importPrompt(kind), 'Промт скопійовано')}
-          >
-            <Copy /> Скопіювати промт для ШІ
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setTab('text')
-              setRaw(exampleJson)
-            }}
-          >
-            <Braces /> Вставити приклад
-          </Button>
-        </div>
-
-        <Tabs value={tab} onValueChange={(v) => setTab(v as 'text' | 'file')} className="shrink-0 gap-3">
-          <TabsList className="w-fit">
-            <TabsTrigger value="text">Текст</TabsTrigger>
-            <TabsTrigger value="file">Файл</TabsTrigger>
-          </TabsList>
-          <TabsContent value="text">
-            <Textarea
-              value={raw}
-              onChange={(e) => {
-                setRaw(e.target.value)
-                setFileName(null)
-              }}
-              placeholder={exampleJson.length > 400 ? `${exampleJson.slice(0, 400)}…` : exampleJson}
-              aria-label="JSON для імпорту"
-              // The same 2 MB as a file: a pasted text is no smaller a risk.
-              maxLength={MAX_FILE_BYTES}
-              aria-invalid={parsed?.ok === false || undefined}
-              className="max-h-[max(12rem,30vh)] min-h-48 font-mono text-caption"
-            />
-          </TabsContent>
-          <TabsContent value="file">
-            <div
-              {...drop.props}
-              className={cn(
-                'flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-foreground/15 p-6 text-center transition-colors',
-                drop.isOver && 'border-chart-1 bg-foreground/4'
-              )}
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button
+              variant="subtle"
+              size="sm"
+              onClick={() => void copyText(importPrompt(kind), 'Промт скопійовано')}
             >
-              <FileJson className="size-6 text-muted-foreground" />
-              <p className="text-body">{fileName ?? 'Перетягніть сюди .json файл'}</p>
-              <p className="text-caption text-muted-foreground">
-                до 2 МБ, до {IMPORT_MAX_ITEMS} записів
-              </p>
-              <Button variant="subtle" size="sm" onClick={() => fileInput.current?.click()}>
-                <FileUp /> Вибрати файл
-              </Button>
-              <input
-                ref={fileInput}
-                type="file"
-                accept=".json,application/json,text/plain"
-                className="hidden"
-                onChange={(e) => {
-                  void readFile(e.target.files?.[0])
-                  e.target.value = ''
-                }}
-              />
-            </div>
-          </TabsContent>
-        </Tabs>
-
-        {parsed?.ok === false && <p className="text-caption text-destructive">{parsed.error}</p>}
-        {parsed?.ok && (
-          <div className="flex shrink-0 flex-col gap-2 rounded-2xl bg-surface p-3">
-            <div className="text-body font-semibold">
-              Готово до імпорту: {parsed.count} {plural(parsed.count, def.forms)}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {parsed.titles.slice(0, 8).map((t, i) => (
-                <Badge key={i} variant="soft" truncate className="max-w-64">
-                  {t}
-                </Badge>
-              ))}
-              {parsed.titles.length > 8 && (
-                <Badge variant="soft">ще {fmtNumber(parsed.titles.length - 8)}</Badge>
-              )}
-            </div>
+              <Copy /> Скопіювати промт для ШІ
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setTab('text')
+                setRaw(exampleJson)
+              }}
+            >
+              <Braces /> Вставити приклад
+            </Button>
           </div>
-        )}
+
+          <Tabs
+            value={tab}
+            onValueChange={(v) => setTab(v as 'text' | 'file')}
+            className="shrink-0 gap-3"
+          >
+            <TabsList className="w-fit">
+              <TabsTrigger value="text">Текст</TabsTrigger>
+              <TabsTrigger value="file">Файл</TabsTrigger>
+            </TabsList>
+            <TabsContent value="text">
+              <Textarea
+                value={raw}
+                onChange={(e) => {
+                  setRaw(e.target.value)
+                  setFileName(null)
+                }}
+                placeholder={
+                  exampleJson.length > 400 ? `${exampleJson.slice(0, 400)}…` : exampleJson
+                }
+                aria-label="JSON для імпорту"
+                // The same 2 MB as a file: a pasted text is no smaller a risk.
+                maxLength={MAX_FILE_BYTES}
+                aria-invalid={parsed?.ok === false || undefined}
+                className="max-h-[max(12rem,30vh)] min-h-48 font-mono text-caption"
+              />
+            </TabsContent>
+            <TabsContent value="file">
+              <div
+                {...drop.props}
+                className={cn(
+                  'flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-foreground/15 p-6 text-center transition-colors',
+                  drop.isOver && 'border-chart-1 bg-foreground/4'
+                )}
+              >
+                <FileJson className="size-6 text-muted-foreground" />
+                <p className="text-body">{fileName ?? 'Перетягніть сюди .json файл'}</p>
+                <p className="text-caption text-muted-foreground">
+                  до 2 МБ, до {IMPORT_MAX_ITEMS} записів
+                </p>
+                <Button variant="subtle" size="sm" onClick={() => fileInput.current?.click()}>
+                  <FileUp /> Вибрати файл
+                </Button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".json,application/json,text/plain"
+                  className="hidden"
+                  onChange={(e) => {
+                    void readFile(e.target.files?.[0])
+                    e.target.value = ''
+                  }}
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
+
+          {parsed?.ok === false && <p className="text-caption text-destructive">{parsed.error}</p>}
+          {parsed?.ok && (
+            <div className="flex shrink-0 flex-col gap-2 rounded-2xl bg-surface p-3">
+              <div className="text-body font-semibold">
+                Готово до імпорту: {parsed.count} {plural(parsed.count, def.forms)}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {parsed.titles.slice(0, 8).map((t, i) => (
+                  <Badge key={i} variant="soft" truncate className="max-w-64">
+                    {t}
+                  </Badge>
+                ))}
+                {parsed.titles.length > 8 && (
+                  <Badge variant="soft">ще {fmtNumber(parsed.titles.length - 8)}</Badge>
+                )}
+              </div>
+            </div>
+          )}
         </DialogBody>
 
         <DialogFooter>

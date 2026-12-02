@@ -83,7 +83,10 @@ export interface LogChunk {
 }
 
 export const runScriptSchema = z.object({ projectId: idSchema, script: z.string().min(1).max(100) })
-export const openInSchema = z.object({ projectId: idSchema, target: z.enum(['vscode', 'cursor', 'terminal', 'folder']) })
+export const openInSchema = z.object({
+  projectId: idSchema,
+  target: z.enum(['vscode', 'cursor', 'terminal', 'folder'])
+})
 
 /* ───────────── GitHub ───────────── */
 

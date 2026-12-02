@@ -80,7 +80,13 @@ export class FreelanceModule {
       // Every version is searchable; an old «Тип завдання» too (the column is kept, nothing edits it now).
       searchDoc: (r) => ({
         title: r.title,
-        body: [r.trigger, r.body, ...r.versions.flatMap((v) => [v.name, v.body]), r.note, r.niche].join('\n')
+        body: [
+          r.trigger,
+          r.body,
+          ...r.versions.flatMap((v) => [v.name, v.body]),
+          r.note,
+          r.niche
+        ].join('\n')
       }),
       summary: (r) => ({
         title: r.title,
@@ -95,7 +101,12 @@ export class FreelanceModule {
       // The versions as readable sections (the frontmatter keeps them as JSON for a re-import).
       exportBody: (r) =>
         (r as TemplateRow).versions.length
-          ? templateVersions(r as TemplateRow).flatMap((v) => [`## Версія: ${versionLabel(v.name)}`, '', v.body, ''])
+          ? templateVersions(r as TemplateRow).flatMap((v) => [
+              `## Версія: ${versionLabel(v.name)}`,
+              '',
+              v.body,
+              ''
+            ])
           : []
     }
     const portfolioCase: EntityDescriptor = {

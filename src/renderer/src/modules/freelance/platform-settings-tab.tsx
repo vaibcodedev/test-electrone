@@ -39,7 +39,10 @@ export function PlatformSettingsTab({ platform }: { platform: Platform }): React
           <CardDescription>Назва, валюта й типова комісія для нових контрактів.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Field label="Назва" error={noName ? 'Вкажіть назву — порожня не збережеться' : undefined}>
+          <Field
+            label="Назва"
+            error={noName ? 'Вкажіть назву — порожня не збережеться' : undefined}
+          >
             <Input
               value={name}
               maxLength={PLATFORM_L.name}

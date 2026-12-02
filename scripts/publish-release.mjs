@@ -20,17 +20,29 @@ const prerelease = pick('releaseType') !== 'release'
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 const tag = `v${version}`
 
-const files = [`Vault-${version}-setup.exe`, `Vault-${version}-setup.exe.blockmap`, `${channel}.yml`].map((f) => join('dist', f))
+const files = [
+  `Vault-${version}-setup.exe`,
+  `Vault-${version}-setup.exe.blockmap`,
+  `${channel}.yml`
+].map((f) => join('dist', f))
 for (const f of files) if (!existsSync(f)) throw new Error(`Missing ${f}: build first`)
 
 const api = async (method, url, body, headers = {}) => {
-  const res = await fetch(url.startsWith('http') ? url : `https://api.github.com/repos/${owner}/${repo}${url}`, {
-    method,
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...headers },
-    body
-  })
+  const res = await fetch(
+    url.startsWith('http') ? url : `https://api.github.com/repos/${owner}/${repo}${url}`,
+    {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        ...headers
+      },
+      body
+    }
+  )
   // 404/422 = "no such thing" (GitHub answers 422 for an unknown commit sha).
-  if (!res.ok && res.status !== 404 && res.status !== 422) throw new Error(`${method} ${url}: ${res.status} ${await res.text()}`)
+  if (!res.ok && res.status !== 404 && res.status !== 422)
+    throw new Error(`${method} ${url}: ${res.status} ${await res.text()}`)
   return res.status === 204 || res.status === 404 || res.status === 422 ? null : res.json()
 }
 
@@ -41,13 +53,19 @@ const api = async (method, url, body, headers = {}) => {
 const sha = (() => {
   try {
     // execFileSync, no shell: cmd.exe treats ^ as its escape character and mangled `tag^{commit}`.
-    return execFileSync('git', ['rev-parse', `${tag}^{commit}`], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    return execFileSync('git', ['rev-parse', `${tag}^{commit}`], {
+      stdio: ['ignore', 'pipe', 'ignore']
+    })
+      .toString()
+      .trim()
   } catch {
     return execSync('git rev-parse HEAD').toString().trim()
   }
 })()
 if (!(await api('GET', `/commits/${sha}`))) {
-  throw new Error(`Commit ${sha.slice(0, 7)} is not on GitHub yet: run \`git push\` first, then publish again.`)
+  throw new Error(
+    `Commit ${sha.slice(0, 7)} is not on GitHub yet: run \`git push\` first, then publish again.`
+  )
 }
 
 // One release per tag. Drafts aren't found by /releases/tags, so a retry looks through the list.
@@ -58,7 +76,13 @@ if (!release) {
   release = await api(
     'POST',
     '/releases',
-    JSON.stringify({ tag_name: tag, name: version, prerelease, draft: true, target_commitish: sha }),
+    JSON.stringify({
+      tag_name: tag,
+      name: version,
+      prerelease,
+      draft: true,
+      target_commitish: sha
+    }),
     { 'Content-Type': 'application/json' }
   )
   console.log(`created draft ${tag} at ${sha.slice(0, 7)}`)
@@ -84,13 +108,18 @@ for (const file of files) {
   }
   for (let attempt = 1; ; attempt++) {
     await removeAsset(name)
-    process.stdout.write(`uploading ${name} (${(size / 1e6).toFixed(1)} MB)${attempt > 1 ? `, try ${attempt}` : ''}… `)
+    process.stdout.write(
+      `uploading ${name} (${(size / 1e6).toFixed(1)} MB)${attempt > 1 ? `, try ${attempt}` : ''}… `
+    )
     try {
       await api(
         'POST',
         `https://uploads.github.com/repos/${owner}/${repo}/releases/${release.id}/assets?name=${encodeURIComponent(name)}`,
         readFileSync(file),
-        { 'Content-Type': name.endsWith('.yml') ? 'text/yaml' : 'application/octet-stream', 'Content-Length': String(size) }
+        {
+          'Content-Type': name.endsWith('.yml') ? 'text/yaml' : 'application/octet-stream',
+          'Content-Length': String(size)
+        }
       )
       console.log('ok')
       break
@@ -101,7 +130,10 @@ for (const file of files) {
     }
   }
 }
-if (release.draft) release = await api('PATCH', `/releases/${release.id}`, JSON.stringify({ draft: false }), { 'Content-Type': 'application/json' })
+if (release.draft)
+  release = await api('PATCH', `/releases/${release.id}`, JSON.stringify({ draft: false }), {
+    'Content-Type': 'application/json'
+  })
 console.log(`published ${release.html_url}`)
 
 // GitHub made a lightweight tag at the same commit; `npm version` left an annotated one here. Same commit, but

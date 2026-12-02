@@ -65,7 +65,9 @@ import {
 const REGULAR = new RegExp(`^vault-(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})\\.${BACKUP_EXT}$`)
 /** In the name of a backup whose read-back check could not run (or the safety copy that failed it). */
 const UNCHECKED = 'unchecked-'
-const UNCHECKED_REGULAR = new RegExp(`^vault-${UNCHECKED}\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.${BACKUP_EXT}$`)
+const UNCHECKED_REGULAR = new RegExp(
+  `^vault-${UNCHECKED}\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.${BACKUP_EXT}$`
+)
 const UNCHECKED_NOT_COPIED =
   'Найновіший бекап не вдалося перевірити (найчастіше — файл більший за 2 ГБ), тому в папку його не скопійовано. У папці лишаються попередні перевірені копії.'
 
@@ -243,7 +245,10 @@ export class BackupService {
       verified = !!facts && (await this.checkWritten(target, facts, safety))
       if (!verified && !opts.saveAs) {
         // Kept under its own name: an unchecked backup has its own rotation and never pushes a checked one out.
-        const unchecked = join(this.paths.backupsDir, `vault-${label}${UNCHECKED}${stamp}.${BACKUP_EXT}`)
+        const unchecked = join(
+          this.paths.backupsDir,
+          `vault-${label}${UNCHECKED}${stamp}.${BACKUP_EXT}`
+        )
         renameSync(target, unchecked)
         target = unchecked
       }
@@ -292,7 +297,11 @@ export class BackupService {
    * worse than none) and refused; the safety copy before a restore is kept instead. A check that cannot run (a
    * file over 2 GiB, no memory, the file held by another program) is not a failed check: false, the file stays.
    */
-  private async checkWritten(target: string, facts: BackupFacts, keepIfBad: boolean): Promise<boolean> {
+  private async checkWritten(
+    target: string,
+    facts: BackupFacts,
+    keepIfBad: boolean
+  ): Promise<boolean> {
     try {
       await verifyBackup(readFileSync(target), facts, this.paths.tmpDir)
       return true
@@ -334,7 +343,10 @@ export class BackupService {
    */
   private prune(): void {
     for (const g of this.rotationGroups())
-      for (const b of [...g.regular.slice(this.config.settings.backupKeep), ...g.pre.slice(PRE_RESTORE_KEEP)])
+      for (const b of [
+        ...g.regular.slice(this.config.settings.backupKeep),
+        ...g.pre.slice(PRE_RESTORE_KEEP)
+      ])
         rmSync(b.path, { force: true })
     for (const f of readdirSync(this.paths.backupsDir)) {
       if (!f.endsWith(`.${BACKUP_EXT}.part`)) continue
@@ -626,7 +638,8 @@ export class BackupService {
 
   /** «Вибрати папку»: main's own dialog, then the same checks a copy runs; the newest backup goes there at once. */
   async chooseFolder(): Promise<BackupFolderInfo | null> {
-    if (!this.opts.folderCopies) throw new UserError('У тестовому режимі копії в окрему папку вимкнено.')
+    if (!this.opts.folderCopies)
+      throw new UserError('У тестовому режимі копії в окрему папку вимкнено.')
     const res = await dialog.showOpenDialog(this.parent(), {
       title: 'Папка для копій бекапу',
       defaultPath: this.config.backupFolder.path ?? app.getPath('documents'),
@@ -695,7 +708,9 @@ export class BackupService {
   private async copyToFolder(trigger: 'manual' | 'auto'): Promise<void> {
     const dir = this.config.backupFolder.path
     if (!dir) return
-    const regular = this.list().filter((b) => REGULAR.test(b.fileName) || UNCHECKED_REGULAR.test(b.fileName))
+    const regular = this.list().filter(
+      (b) => REGULAR.test(b.fileName) || UNCHECKED_REGULAR.test(b.fileName)
+    )
     const newest = regular.find((b) => REGULAR.test(b.fileName))
     const stamp = newest && REGULAR.exec(newest.fileName)![1]
     // The folder may be changed or cleared while a copy runs: the result belongs to the folder it went to.
@@ -720,7 +735,9 @@ export class BackupService {
       if (!(await exists(join(dir, name)))) {
         await writeCopy(dir, name, await this.fromLocal(() => readFile(newest.path)))
         if (!(await this.copyIsGood(dir, name, expected))) {
-          await removeOwnCopy(dir, tag, name).catch((re) => log.warn('[backup] could not remove a bad copy', re))
+          await removeOwnCopy(dir, tag, name).catch((re) =>
+            log.warn('[backup] could not remove a bad copy', re)
+          )
           throw new BackupCheckError(`the copy ${name} differs from its backup`)
         }
       }
@@ -734,7 +751,10 @@ export class BackupService {
       this.folderFailNotifiedDay = null
       log.info('[backup] copy saved to the folder', name)
       if (trigger === 'manual')
-        this.bus.emit('toast', { kind: 'success', message: `Копію перевірено й збережено в папку ${basename(dir) || dir}` })
+        this.bus.emit('toast', {
+          kind: 'success',
+          message: `Копію перевірено й збережено в папку ${basename(dir) || dir}`
+        })
     } catch (e) {
       // The local backup was removed meanwhile (a newer one pushed it out): that backup's own job copies the newer.
       if (e instanceof LocalSourceError && e.code === 'ENOENT')

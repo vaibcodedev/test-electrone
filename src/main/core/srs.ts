@@ -18,7 +18,14 @@ export interface SrsSchedule extends SrsState {
 }
 
 /** Columns the scheduler owns: never reverted by «Скасувати», not exported as record fields. */
-export const SRS_FIELDS = ['ease', 'intervalDays', 'repetitions', 'lapses', 'dueAt', 'lastReviewedAt']
+export const SRS_FIELDS = [
+  'ease',
+  'intervalDays',
+  'repetitions',
+  'lapses',
+  'dueAt',
+  'lastReviewedAt'
+]
 
 /** Interval (days) from which a reviewed item is «повторення» and «вивчено». */
 export const REVIEW_DAYS = 7

@@ -8,9 +8,24 @@ import { fmtBytes } from '@/lib/format'
 import { CopyButton } from '@/components/common/copy-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle
+} from '@/components/ui/item'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
 
 /** Building blocks of the guide: paragraphs, lists, steps, screens, tips, keys, links and live widgets. */
 
@@ -109,7 +124,9 @@ export function Hub({
       <Screens items={screens} />
       <Sub>Як працювати</Sub>
       <Steps items={steps} />
-      {tips?.map((t, i) => <Tip key={i}>{t}</Tip>)}
+      {tips?.map((t, i) => (
+        <Tip key={i}>{t}</Tip>
+      ))}
     </div>
   )
 }
@@ -121,7 +138,13 @@ export function QuickKeys(): ReactElement {
 }
 
 /** «Налаштування → Бекап» in the text is a real link to that section (/settings#backup). */
-export function SettingsLink({ section, children }: { section: string; children: ReactNode }): ReactElement {
+export function SettingsLink({
+  section,
+  children
+}: {
+  section: string
+  children: ReactNode
+}): ReactElement {
   const navigate = useNavigate()
   return (
     <Button variant="link" onClick={() => navigate(`/settings#${section}`)}>
@@ -135,7 +158,11 @@ export function DataPaths(): ReactElement {
   const rows = info
     ? [
         { label: 'Папка даних', hint: 'усередині лежить база vault.db', path: info.dataDir },
-        { label: 'Файли й картинки', hint: 'скриншоти, дизайни, вкладення, резюме', path: info.filesDir },
+        {
+          label: 'Файли й картинки',
+          hint: 'скриншоти, дизайни, вкладення, резюме',
+          path: info.filesDir
+        },
         { label: 'Бекапи', hint: 'файли .vaultbak, останні бекапи', path: info.backupsDir }
       ]
     : []
@@ -149,7 +176,9 @@ export function DataPaths(): ReactElement {
             </ItemMedia>
             <ItemContent className="min-w-0">
               <ItemTitle>{r.label}</ItemTitle>
-              <ItemDescription className="selectable truncate font-mono text-caption">{r.path}</ItemDescription>
+              <ItemDescription className="selectable truncate font-mono text-caption">
+                {r.path}
+              </ItemDescription>
               <ItemDescription className="text-caption">{r.hint}</ItemDescription>
             </ItemContent>
             <ItemActions>
@@ -162,7 +191,11 @@ export function DataPaths(): ReactElement {
         <Button variant="lime" onClick={() => void api.settings.openDataDir()}>
           <FolderOpen /> Відкрити папку даних
         </Button>
-        {info && <span className="text-caption text-muted-foreground">Розмір бази: {fmtBytes(info.dbSizeBytes)}</span>}
+        {info && (
+          <span className="text-caption text-muted-foreground">
+            Розмір бази: {fmtBytes(info.dbSizeBytes)}
+          </span>
+        )}
       </div>
     </div>
   )

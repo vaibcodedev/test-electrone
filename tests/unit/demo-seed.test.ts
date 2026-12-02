@@ -48,7 +48,10 @@ function make(opts: { failOn?: string } = {}): {
   changed: unknown[]
 } {
   const seeded = new Set<string>()
-  const ledger = { isSeeded: (k: string) => seeded.has(k), markSeeded: (k: string) => void seeded.add(k) }
+  const ledger = {
+    isSeeded: (k: string) => seeded.has(k),
+    markSeeded: (k: string) => void seeded.add(k)
+  }
   const changed: unknown[] = []
   const bus = { dataChanged: (t: unknown) => void changed.push(t) }
   const { api, calls } = fakeApi(opts)
@@ -68,7 +71,19 @@ describe('DemoSeedService', () => {
     const { created } = await svc.fill('sandbox')
     expect(created).toBeGreaterThan(20)
     const namespaces = new Set(calls.map((c) => c.path.split('.')[0]))
-    for (const ns of ['ideas', 'cards', 'snippets', 'libraries', 'clients', 'projects', 'proposals', 'jobs', 'english', 'events', 'designs'])
+    for (const ns of [
+      'ideas',
+      'cards',
+      'snippets',
+      'libraries',
+      'clients',
+      'projects',
+      'proposals',
+      'jobs',
+      'english',
+      'events',
+      'designs'
+    ])
       expect(namespaces).toContain(ns)
     expect(seeded.has(DEMO_SEED_KEY)).toBe(true)
     expect(changed).toEqual(['all'])
@@ -99,7 +114,18 @@ describe('DemoSeedService', () => {
     const texts = calls.flatMap((c) => {
       const a = (c.arg ?? {}) as Record<string, unknown>
       const input = (a.input ?? a) as Record<string, unknown>
-      return ['title', 'name', 'body', 'content', 'translation', 'question', 'answer', 'purpose', 'solution', 'description']
+      return [
+        'title',
+        'name',
+        'body',
+        'content',
+        'translation',
+        'question',
+        'answer',
+        'purpose',
+        'solution',
+        'description'
+      ]
         .map((k) => input[k])
         .filter((v): v is string => typeof v === 'string')
     })

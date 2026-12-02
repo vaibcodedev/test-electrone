@@ -7,7 +7,14 @@ import { useDebounced } from '@/hooks/use-debounced'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList
+} from '@/components/ui/command'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Combobox } from '@/components/common/combobox'
 import { MAX } from '@shared/domain/limits'
@@ -20,7 +27,12 @@ import { MAX } from '@shared/domain/limits'
 function RecordLink({ label, onClick }: { label: string; onClick: () => void }): ReactElement {
   return (
     <div className="flex min-w-0">
-      <Button variant="link" title={label} className="min-w-0 max-w-full justify-start text-body" onClick={onClick}>
+      <Button
+        variant="link"
+        title={label}
+        className="min-w-0 max-w-full justify-start text-body"
+        onClick={onClick}
+      >
         <span className="truncate">{label}</span>
       </Button>
     </div>
@@ -59,10 +71,18 @@ export function CompanyCombobox({
   const [query, setQuery] = useState('')
   // Server search, 30 at a time (the companies list can grow without bound).
   const debounced = useDebounced(query.trim())
-  const { data: list = [] } = useApi('jobs', 'companies', { search: debounced || undefined, limit: 30 }, { enabled: open })
-  const { data: selected, isLoading } = useApi('jobs', 'company', value.companyId ?? '', { enabled: !!value.companyId })
+  const { data: list = [] } = useApi(
+    'jobs',
+    'companies',
+    { search: debounced || undefined, limit: 30 },
+    { enabled: open }
+  )
+  const { data: selected, isLoading } = useApi('jobs', 'company', value.companyId ?? '', {
+    enabled: !!value.companyId
+  })
   const create = useApiMutation('jobs', 'createCompany')
-  const current = selected ?? (value.companyId ? list.find((c) => c.id === value.companyId) : undefined)
+  const current =
+    selected ?? (value.companyId ? list.find((c) => c.id === value.companyId) : undefined)
   const label = current?.name ?? value.companyName
   // The linked card is gone (trash or deleted) and no name was stored with the link (a question keeps only the id).
   const gone = !!value.companyId && !isLoading && !current && !value.companyName
@@ -88,7 +108,12 @@ export function CompanyCombobox({
           {label}
         </span>
       )
-    return <RecordLink label={label} onClick={() => navigate(`/jobs/companies?open=${value.companyId}`)} />
+    return (
+      <RecordLink
+        label={label}
+        onClick={() => navigate(`/jobs/companies?open=${value.companyId}`)}
+      />
+    )
   }
 
   return (
@@ -96,27 +121,45 @@ export function CompanyCombobox({
       <Popover open={open} onOpenChange={setOpen}>
         {/* Stays a button role (no role="combobox"): e2e flows2-jobs finds it as the «Компанія» button. */}
         <PopoverTrigger asChild>
-          <Button variant="field" aria-expanded={open} className={cn('min-w-0 flex-1 justify-between', !label && 'text-muted-foreground')}>
+          <Button
+            variant="field"
+            aria-expanded={open}
+            className={cn('min-w-0 flex-1 justify-between', !label && 'text-muted-foreground')}
+          >
             <span className="flex min-w-0 items-center gap-2">
               <Building2 className="shrink-0 text-muted-foreground" />
-              <span className="truncate">{label || (gone ? 'Компанія в кошику або видалена' : 'Компанія')}</span>
+              <span className="truncate">
+                {label || (gone ? 'Компанія в кошику або видалена' : 'Компанія')}
+              </span>
             </span>
             <ChevronsUpDown className="opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-72 p-0" align="start">
           <Command>
-            <CommandInput placeholder="Знайти або створити…" value={query} onValueChange={setQuery} maxLength={MAX.name} />
+            <CommandInput
+              placeholder="Знайти або створити…"
+              value={query}
+              onValueChange={setQuery}
+              maxLength={MAX.name}
+            />
             <CommandList>
               <CommandEmpty>Компаній поки немає</CommandEmpty>
               <CommandGroup>
                 {(value.companyId || value.companyName) && (
-                  <CommandItem value="__clear__" onSelect={() => pick({ companyId: null, companyName: '' })}>
+                  <CommandItem
+                    value="__clear__"
+                    onSelect={() => pick({ companyId: null, companyName: '' })}
+                  >
                     <X /> Без компанії
                   </CommandItem>
                 )}
                 {list.map((c) => (
-                  <CommandItem key={c.id} value={c.name} onSelect={() => pick({ companyId: c.id, companyName: c.name })}>
+                  <CommandItem
+                    key={c.id}
+                    value={c.name}
+                    onSelect={() => pick({ companyId: c.id, companyName: c.name })}
+                  >
                     <Building2 />
                     <span className="flex-1 truncate">{c.name}</span>
                     {c.id === value.companyId && <Check />}
@@ -129,13 +172,19 @@ export function CompanyCombobox({
                       disabled={create.isPending}
                       onSelect={() => {
                         if (create.isPending) return
-                        create.mutate({ name: q }, { onSuccess: (c) => pick({ companyId: c.id, companyName: c.name }) })
+                        create.mutate(
+                          { name: q },
+                          { onSuccess: (c) => pick({ companyId: c.id, companyName: c.name }) }
+                        )
                       }}
                     >
                       <Plus /> Створити картку «{q}»
                     </CommandItem>
                     {allowText && (
-                      <CommandItem value={`__text__${q}`} onSelect={() => pick({ companyId: null, companyName: q })}>
+                      <CommandItem
+                        value={`__text__${q}`}
+                        onSelect={() => pick({ companyId: null, companyName: q })}
+                      >
                         Просто записати «{q}»
                       </CommandItem>
                     )}
@@ -149,7 +198,12 @@ export function CompanyCombobox({
       {showLink && value.companyId && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="soft" size="icon" aria-label="Відкрити картку компанії" onClick={() => navigate(`/jobs/companies?open=${value.companyId}`)}>
+            <Button
+              variant="soft"
+              size="icon"
+              aria-label="Відкрити картку компанії"
+              onClick={() => navigate(`/jobs/companies?open=${value.companyId}`)}
+            >
               <ArrowRight />
             </Button>
           </TooltipTrigger>
@@ -161,18 +215,30 @@ export function CompanyCombobox({
 }
 
 const GONE_APPLICATION = 'Вакансія в кошику або видалена'
-const applicationLabel = (a: { title: string; company: string }): string => (a.company ? `${a.title} — ${a.company}` : a.title)
+const applicationLabel = (a: { title: string; company: string }): string =>
+  a.company ? `${a.title} — ${a.company}` : a.title
 
 /**
  * Vacancy combobox (server search, 30 at a time): links a record — e.g. an interview question — to a vacancy.
  * View mode shows a link to the vacancy, or nothing when none is set.
  */
-export function ApplicationCombobox({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }): ReactElement {
+export function ApplicationCombobox({
+  value,
+  onChange
+}: {
+  value: string | null
+  onChange: (id: string | null) => void
+}): ReactElement {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const debounced = useDebounced(query.trim())
-  const { data: list = [], isFetching } = useApi('jobs', 'list', { search: debounced || undefined, limit: 30, offset: 0 }, { enabled: open })
+  const { data: list = [], isFetching } = useApi(
+    'jobs',
+    'list',
+    { search: debounced || undefined, limit: 30, offset: 0 },
+    { enabled: open }
+  )
   const { data: selected, isLoading } = useApi('jobs', 'get', value ?? '', { enabled: !!value })
   const label = selected && selected.id === value ? applicationLabel(selected) : ''
   // The link points at a vacancy that is gone (trash or deleted): say so instead of looking unset.
@@ -198,7 +264,10 @@ export function ApplicationCombobox({ value, onChange }: { value: string | null;
         isLoading || gone ? (
           <MissingRecord>{o.label}</MissingRecord>
         ) : (
-          <RecordLink label={o.label} onClick={() => navigate(`/jobs/applications?open=${o.value}`)} />
+          <RecordLink
+            label={o.label}
+            onClick={() => navigate(`/jobs/applications?open=${o.value}`)}
+          />
         )
       }
     />

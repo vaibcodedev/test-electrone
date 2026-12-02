@@ -23,24 +23,43 @@ import { DUE_BEFORE_START } from '../crm/labels'
 import { LinkInput, TextField } from '@/components/common/text-field'
 import { useReadOnly } from '@/components/common/detail-mode-context'
 import { EditHint } from '@/components/common/detail-mode'
-import { KIND_OPTIONS, STAGE_KIND_LABEL, STAGE_STATUS_LABEL, STAGE_STATUS_VARIANT, whenLabel } from './labels'
+import {
+  KIND_OPTIONS,
+  STAGE_KIND_LABEL,
+  STAGE_STATUS_LABEL,
+  STAGE_STATUS_VARIANT,
+  whenLabel
+} from './labels'
 import { AddStageDialog } from './add-stage-dialog'
 
 const LIMITS = limitsOf(stageInputSchema)
 const RANGES = rangesOf(stageInputSchema)
 
 /** Calendar mirror indicator: the backend creates/updates events for interview time and test deadline. */
-function CalendarBadge({ eventId, label }: { eventId: string | null; label: string }): ReactElement | null {
+function CalendarBadge({
+  eventId,
+  label
+}: {
+  eventId: string | null
+  label: string
+}): ReactElement | null {
   const navigate = useNavigate()
   if (!eventId) return null
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="xs" className="h-6" onClick={() => navigate(`/calendar?open=${eventId}`)}>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="h-6"
+          onClick={() => navigate(`/calendar?open=${eventId}`)}
+        >
           <CalendarCheck className="text-success" /> {label}
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Є в календарі з нагадуваннями за день і за годину. Відкрити подію</TooltipContent>
+      <TooltipContent>
+        Є в календарі з нагадуваннями за день і за годину. Відкрити подію
+      </TooltipContent>
     </Tooltip>
   )
 }
@@ -60,7 +79,11 @@ function StageEditor({ stage }: { stage: Stage }): ReactElement {
         {!readOnly && (
           <>
             <Field label="Тип етапу">
-              <Choice value={stage.kind} onChange={(v) => v && patch({ kind: v })} options={KIND_OPTIONS} />
+              <Choice
+                value={stage.kind}
+                onChange={(v) => v && patch({ kind: v })}
+                options={KIND_OPTIONS}
+              />
             </Field>
             <TextField
               label="Назва"
@@ -70,7 +93,12 @@ function StageEditor({ stage }: { stage: Stage }): ReactElement {
               maxLength={LIMITS.title}
             />
             <Field label={isTest ? 'Завдання отримано' : 'Дата й час'}>
-              <DatePicker withTime value={stage.at} onChange={(at) => patch({ at })} placeholder="Призначити" />
+              <DatePicker
+                withTime
+                value={stage.at}
+                onChange={(at) => patch({ at })}
+                placeholder="Призначити"
+              />
             </Field>
             {isTest ? (
               <Field label="Здати до" error={deadlineBeforeStart ? DUE_BEFORE_START : undefined}>
@@ -95,7 +123,9 @@ function StageEditor({ stage }: { stage: Stage }): ReactElement {
             )}
           </>
         )}
-        <Field label={isTest ? 'Посилання на завдання / репозиторій' : 'Посилання на дзвінок або адреса'}>
+        <Field
+          label={isTest ? 'Посилання на завдання / репозиторій' : 'Посилання на дзвінок або адреса'}
+        >
           <LinkInput
             value={stage.location}
             onSave={(location) => patch({ location })}
@@ -132,8 +162,16 @@ function StageEditor({ stage }: { stage: Stage }): ReactElement {
         />
       </Field>
       <div data-edit-only className="flex justify-end">
-        <Confirm title="Видалити етап?" description="Пов’язані події календаря теж буде видалено." onConfirm={() => remove.mutate(stage.id)}>
-          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+        <Confirm
+          title="Видалити етап?"
+          description="Пов’язані події календаря теж буде видалено."
+          onConfirm={() => remove.mutate(stage.id)}
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-destructive"
+          >
             <Trash2 /> Видалити етап
           </Button>
         </Confirm>
@@ -145,10 +183,15 @@ function StageEditor({ stage }: { stage: Stage }): ReactElement {
 /** The row's second line: everything about «when» that view mode doesn't show elsewhere. */
 function stageWhen(stage: Stage): string {
   if (stage.kind === 'test_task')
-    return [stage.at ? `отримано ${whenLabel(stage.at)}` : '', stage.deadlineAt ? `здати ${whenLabel(stage.deadlineAt)}` : 'без терміну']
+    return [
+      stage.at ? `отримано ${whenLabel(stage.at)}` : '',
+      stage.deadlineAt ? `здати ${whenLabel(stage.deadlineAt)}` : 'без терміну'
+    ]
       .filter(Boolean)
       .join(' · ')
-  return [whenLabel(stage.at), stage.at && stage.durationMin ? fmtMinutes(stage.durationMin) : ''].filter(Boolean).join(' · ')
+  return [whenLabel(stage.at), stage.at && stage.durationMin ? fmtMinutes(stage.durationMin) : '']
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /**
@@ -159,11 +202,14 @@ function stageWhen(stage: Stage): string {
 function StageRow({ stage, defaultOpen }: { stage: Stage; defaultOpen: boolean }): ReactElement {
   const readOnly = useReadOnly()
   const [open, setOpen] = useState(defaultOpen)
-  const expandable = !readOnly || !!(stage.location.trim() || stage.interviewers.trim() || stage.notes.trim())
+  const expandable =
+    !readOnly || !!(stage.location.trim() || stage.interviewers.trim() || stage.notes.trim())
   const head = (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body font-medium">{stage.title || STAGE_KIND_LABEL[stage.kind]}</span>
+        <span className="truncate text-body font-medium">
+          {stage.title || STAGE_KIND_LABEL[stage.kind]}
+        </span>
         <span className="truncate text-caption text-muted-foreground">{stageWhen(stage)}</span>
       </span>
       <Badge variant={STAGE_STATUS_VARIANT[stage.status]}>{STAGE_STATUS_LABEL[stage.status]}</Badge>
@@ -174,7 +220,10 @@ function StageRow({ stage, defaultOpen }: { stage: Stage; defaultOpen: boolean }
       <Card className="gap-0 rounded-2xl px-4 py-3">
         {expandable ? (
           <CollapsibleTrigger asChild>
-            <Button variant="ghost" className="-mx-2 h-auto justify-start gap-3 rounded-xl px-2 py-1 text-left font-normal hover:bg-transparent">
+            <Button
+              variant="ghost"
+              className="-mx-2 h-auto justify-start gap-3 rounded-xl px-2 py-1 text-left font-normal hover:bg-transparent"
+            >
               {head}
               <ChevronDown className={cn('transition-transform', open && 'rotate-180')} />
             </Button>
@@ -199,7 +248,13 @@ function StageRow({ stage, defaultOpen }: { stage: Stage; defaultOpen: boolean }
 }
 
 /** Interview rounds and test tasks of one vacancy, mirrored to the calendar by the backend. */
-export function StageSection({ applicationId, stages }: { applicationId: string; stages: Stage[] }): ReactElement {
+export function StageSection({
+  applicationId,
+  stages
+}: {
+  applicationId: string
+  stages: Stage[]
+}): ReactElement {
   const readOnly = useReadOnly()
   const [adding, setAdding] = useState(false)
   const nextPlanned = stages.find((s) => s.status === 'planned')
@@ -225,11 +280,17 @@ export function StageSection({ applicationId, stages }: { applicationId: string;
       ) : (
         <div className="flex flex-col gap-2">
           {stages.map((s) => (
-            <StageRow key={s.id} stage={s} defaultOpen={!readOnly && s.id === nextPlanned?.id && stages.length <= 2} />
+            <StageRow
+              key={s.id}
+              stage={s}
+              defaultOpen={!readOnly && s.id === nextPlanned?.id && stages.length <= 2}
+            />
           ))}
         </div>
       )}
-      {adding && <AddStageDialog applicationId={applicationId} open={adding} onOpenChange={setAdding} />}
+      {adding && (
+        <AddStageDialog applicationId={applicationId} open={adding} onOpenChange={setAdding} />
+      )}
     </section>
   )
 }

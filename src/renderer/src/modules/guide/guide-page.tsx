@@ -53,11 +53,7 @@ export function GuidePage(): ReactElement {
       <div className="flex min-h-0 flex-1 gap-6 px-8">
         {/* The contents list shows its scrollbar while hovered (the app-wide rule shows it only while scrolling):
             a long list you point at should say that it scrolls. */}
-        <nav
-          data-scroll-hover
-          className="w-56 shrink-0 overflow-y-auto pb-8"
-          aria-label="Зміст"
-        >
+        <nav data-scroll-hover className="w-56 shrink-0 overflow-y-auto pb-8" aria-label="Зміст">
           <ItemGroup className="gap-0.5">
             {list.map((s) => (
               <Item

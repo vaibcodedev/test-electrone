@@ -20,7 +20,11 @@ async function boardWithCardInSecondColumn(): Promise<{
 }> {
   const board = await v.api.boards.create({ title: 'Дошка' })
   const cols = v.boards.columns(board.id)
-  const card = await v.api.cards.create({ boardId: board.id, columnId: cols[1].id, title: 'Задача' })
+  const card = await v.api.cards.create({
+    boardId: board.id,
+    columnId: cols[1].id,
+    title: 'Задача'
+  })
   return { board, cols, card }
 }
 
@@ -37,8 +41,12 @@ describe('cards of a deleted column', () => {
     const { cols } = await boardWithCardInSecondColumn()
     const other = await v.api.boards.create({ title: 'Інша' })
     const foreign = v.boards.columns(other.id)[0]
-    await expect(v.api.boards.removeColumn({ id: cols[1].id, moveCardsTo: cols[1].id })).rejects.toThrow(/іншу колонку/)
-    await expect(v.api.boards.removeColumn({ id: cols[1].id, moveCardsTo: foreign.id })).rejects.toThrow(/іншу колонку/)
+    await expect(
+      v.api.boards.removeColumn({ id: cols[1].id, moveCardsTo: cols[1].id })
+    ).rejects.toThrow(/іншу колонку/)
+    await expect(
+      v.api.boards.removeColumn({ id: cols[1].id, moveCardsTo: foreign.id })
+    ).rejects.toThrow(/іншу колонку/)
   })
 })
 
@@ -46,7 +54,11 @@ describe('«Готово» column flag', () => {
   it('saving the column without flipping isDone keeps the completion dates', async () => {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const done = v.boards.columns(board.id).find((c) => c.isDone)!
-    const card = await v.api.cards.create({ boardId: board.id, columnId: done.id, title: 'Давно зроблено' })
+    const card = await v.api.cards.create({
+      boardId: board.id,
+      columnId: done.id,
+      title: 'Давно зроблено'
+    })
     v.db.orm.update(cards).set({ completedAt: 1000 }).where(eq(cards.id, card.id)).run()
     await v.api.boards.updateColumn({ id: done.id, patch: { title: 'Зроблено', isDone: true } })
     expect(v.db.orm.select().from(cards).where(eq(cards.id, card.id)).get()?.completedAt).toBe(1000)
@@ -55,8 +67,15 @@ describe('«Готово» column flag', () => {
   it('moving a closed card to another «Готово» column, or with its column deleted, keeps the date', async () => {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const done = v.boards.columns(board.id).find((c) => c.isDone)!
-    const archive = await v.api.boards.addColumn({ boardId: board.id, input: { title: 'Архів', isDone: true } })
-    const card = await v.api.cards.create({ boardId: board.id, columnId: done.id, title: 'Давно зроблено' })
+    const archive = await v.api.boards.addColumn({
+      boardId: board.id,
+      input: { title: 'Архів', isDone: true }
+    })
+    const card = await v.api.cards.create({
+      boardId: board.id,
+      columnId: done.id,
+      title: 'Давно зроблено'
+    })
     const completedAt = (): number | null | undefined =>
       v.db.orm.select().from(cards).where(eq(cards.id, card.id)).get()?.completedAt
     v.db.orm.update(cards).set({ completedAt: 1000 }).where(eq(cards.id, card.id)).run()
@@ -70,7 +89,9 @@ describe('«Готово» column flag', () => {
 
 describe('repeating cards', () => {
   const DAY = 86_400_000
-  async function repeating(repeat: { freq: 'daily' } | { freq: 'weekly'; days: number[] } = { freq: 'daily' }) {
+  async function repeating(
+    repeat: { freq: 'daily' } | { freq: 'weekly'; days: number[] } = { freq: 'daily' }
+  ) {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const cols = v.boards.columns(board.id)
     const done = cols.find((c) => c.isDone)!
@@ -125,17 +146,28 @@ describe('repeating cards', () => {
 
   it('no next card: done → done, created in «Готово», «Готово» flag switched on, a card that doesn’t repeat', async () => {
     const { board, cols, done, card } = await repeating()
-    const archive = await v.api.boards.addColumn({ boardId: board.id, input: { title: 'Архів', isDone: true } })
+    const archive = await v.api.boards.addColumn({
+      boardId: board.id,
+      input: { title: 'Архів', isDone: true }
+    })
     const inDone = await v.api.cards.create({
       boardId: board.id,
       columnId: done.id,
       title: 'Одразу готова',
       repeat: { freq: 'daily' }
     })
-    expect((await v.api.cards.move({ cardId: inDone.id, columnId: archive.id, index: 0 }))?.spawned).toBeUndefined()
+    expect(
+      (await v.api.cards.move({ cardId: inDone.id, columnId: archive.id, index: 0 }))?.spawned
+    ).toBeUndefined()
     await v.api.boards.updateColumn({ id: cols[1].id, patch: { isDone: true } })
-    const plain = await v.api.cards.create({ boardId: board.id, columnId: cols[0].id, title: 'Звичайна' })
-    expect((await v.api.cards.move({ cardId: plain.id, columnId: done.id, index: 0 }))?.spawned).toBeUndefined()
+    const plain = await v.api.cards.create({
+      boardId: board.id,
+      columnId: cols[0].id,
+      title: 'Звичайна'
+    })
+    expect(
+      (await v.api.cards.move({ cardId: plain.id, columnId: done.id, index: 0 }))?.spawned
+    ).toBeUndefined()
     expect((await v.api.cards.get(card.id))?.repeatNextId).toBeNull()
     expect(await live(board.id)).toHaveLength(3)
   })

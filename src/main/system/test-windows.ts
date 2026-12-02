@@ -15,7 +15,8 @@ const AWAY = -20_000
 
 /** Chromium would treat an off-screen window as covered and slow its timers and animation frames down. */
 export function keepOffscreenWindowsActive(): void {
-  if (hiddenWindows()) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
+  if (hiddenWindows())
+    app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
 }
 
 export function keepOutOfSight(win: BrowserWindow): void {

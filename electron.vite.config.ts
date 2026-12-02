@@ -10,7 +10,9 @@ const stripDevCsp: Plugin = {
   name: 'vault-strip-dev-csp',
   apply: 'build',
   transformIndexHtml: (html, ctx) =>
-    ctx.filename.endsWith('index.html') ? html.replace(' ws://localhost:* http://localhost:*', '') : html
+    ctx.filename.endsWith('index.html')
+      ? html.replace(' ws://localhost:* http://localhost:*', '')
+      : html
 }
 
 export default defineConfig({
@@ -49,7 +51,13 @@ export default defineConfig({
           // React must live in exactly one chunk: when Rolldown spread react / react-dom across shared
           // chunks, hooks hit a null dispatcher at startup (blank window, "reading 'useContext'").
           codeSplitting: {
-            groups: [{ name: 'react', test: /[\/]node_modules[\/](react|react-dom|scheduler)[\/]/, priority: 20 }]
+            groups: [
+              {
+                name: 'react',
+                test: /[\/]node_modules[\/](react|react-dom|scheduler)[\/]/,
+                priority: 20
+              }
+            ]
           }
         }
       }

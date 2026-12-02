@@ -12,11 +12,21 @@ import { MonthView } from '@/modules/calendar/views'
 import { hasTime, isOverdue } from './use-card-param'
 
 /** Month grid of this board's cards by due date: the calendar's own grid, read-only, overdue cards in red. */
-export function CalendarView({ boardId, onOpenCard }: { boardId: string; onOpenCard: (id: string) => void }) {
+export function CalendarView({
+  boardId,
+  onOpenCard
+}: {
+  boardId: string
+  onOpenCard: (id: string) => void
+}) {
   const [month, setMonth] = useState(() => startOfMonth(new Date()))
   const gridStart = startOfWeek(month, { weekStartsOn: 1 })
   const gridEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 })
-  const { data: cards = [] } = useApi('cards', 'due', { from: gridStart.getTime(), to: gridEnd.getTime(), boardId })
+  const { data: cards = [] } = useApi('cards', 'due', {
+    from: gridStart.getTime(),
+    to: gridEnd.getTime(),
+    boardId
+  })
   const byDay = useMemo(
     () =>
       groupByDay(
@@ -44,12 +54,19 @@ export function CalendarView({ boardId, onOpenCard }: { boardId: string; onOpenC
   return (
     <div className="flex h-full min-h-0 flex-col px-8 pb-6">
       <div className="mb-3 flex items-center gap-2">
-        <h2 className="font-display min-w-48 text-stat-sm">{capitalize(format(month, 'LLLL yyyy', { locale: LOCALE }))}</h2>
+        <h2 className="font-display min-w-48 text-stat-sm">
+          {capitalize(format(month, 'LLLL yyyy', { locale: LOCALE }))}
+        </h2>
         {/* The same «‹ | Сьогодні | ›» group as the calendar page. */}
         <ButtonGroup>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="soft" size="icon-sm" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label="Назад">
+              <Button
+                variant="soft"
+                size="icon-sm"
+                onClick={() => setMonth((m) => addMonths(m, -1))}
+                aria-label="Назад"
+              >
                 <ChevronLeft />
               </Button>
             </TooltipTrigger>
@@ -65,7 +82,12 @@ export function CalendarView({ boardId, onOpenCard }: { boardId: string; onOpenC
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="soft" size="icon-sm" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Вперед">
+              <Button
+                variant="soft"
+                size="icon-sm"
+                onClick={() => setMonth((m) => addMonths(m, 1))}
+                aria-label="Вперед"
+              >
                 <ChevronRight />
               </Button>
             </TooltipTrigger>
@@ -73,10 +95,18 @@ export function CalendarView({ boardId, onOpenCard }: { boardId: string; onOpenC
           </Tooltip>
         </ButtonGroup>
         {cards.length === 0 && (
-          <span className="ml-auto text-caption text-muted-foreground">Цього місяця немає карток із дедлайном</span>
+          <span className="ml-auto text-caption text-muted-foreground">
+            Цього місяця немає карток із дедлайном
+          </span>
         )}
       </div>
-      <MonthView cursor={month} from={gridStart} to={gridEnd} byDay={byDay} onItemClick={(i) => onOpenCard(i.ref.id)} />
+      <MonthView
+        cursor={month}
+        from={gridStart}
+        to={gridEnd}
+        byDay={byDay}
+        onItemClick={(i) => onOpenCard(i.ref.id)}
+      />
     </div>
   )
 }

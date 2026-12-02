@@ -138,7 +138,8 @@ export class Proposals {
             throw new UserError('Цей відгук уже перетворено на контракт')
           }
           // The proposal's client may be in the trash: a contract there would be invisible (details.client = null).
-          let clientId = data.clientId ?? (p.clientId && this.crm.clientRepo.row(p.clientId) ? p.clientId : null)
+          let clientId =
+            data.clientId ?? (p.clientId && this.crm.clientRepo.row(p.clientId) ? p.clientId : null)
           if (!clientId) {
             const created = this.crm.clientRepo.insert({
               name: p.clientName || 'Клієнт',
@@ -205,7 +206,9 @@ export class Proposals {
         const t = this.templates.repo.insert({
           situation: 'proposal',
           purpose: 'freelance',
-          title: p.niche ? `${p.niche}: ${p.jobTitle}`.slice(0, MAX.title) : p.jobTitle.slice(0, MAX.title),
+          title: p.niche
+            ? `${p.niche}: ${p.jobTitle}`.slice(0, MAX.title)
+            : p.jobTitle.slice(0, MAX.title),
           trigger: '',
           body: p.coverLetter,
           bodyName: '',

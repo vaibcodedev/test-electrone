@@ -88,7 +88,9 @@ test('a record link is one chip with the current title: Backspace removes it who
   await expect(win.getByRole('alertdialog')).toHaveCount(0)
 })
 
-test('«/» after some text opens the menu too, and the block starts on a new line', async ({ vault }) => {
+test('«/» after some text opens the menu too, and the block starts on a new line', async ({
+  vault
+}) => {
   const { win, rpc, go } = vault
   const body = 'слово '.repeat(60)
   const note = await rpc('notes.create', { title: `Слеш у тексті ${uid()}`, body })

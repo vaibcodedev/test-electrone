@@ -33,9 +33,7 @@ export const SEARCH_PREFIX: Record<EntityType, string> = {
 /** Typed instead of a query, lists every prefix. */
 export const PREFIX_HELP = '?'
 
-const TYPE_BY_PREFIX = new Map<string, EntityType>(
-  ENTITY_TYPES.map((t) => [SEARCH_PREFIX[t], t])
-)
+const TYPE_BY_PREFIX = new Map<string, EntityType>(ENTITY_TYPES.map((t) => [SEARCH_PREFIX[t], t]))
 
 export interface ParsedSearch {
   /** The type the prefix names, or null for a search everywhere. */

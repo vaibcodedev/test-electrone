@@ -19,14 +19,38 @@ import { usePracticeSession, type Grade } from './use-practice-session'
 
 /** Four equal neutral buttons; only the label colour carries the meaning (same as the English trainer). */
 const GRADES: { grade: Grade; label: string; hint: string; text: string; tile: string }[] = [
-  { grade: 0, label: 'Не вдалося', hint: 'повернеться сьогодні', text: 'text-destructive', tile: 'bg-destructive/12 text-destructive' },
-  { grade: 1, label: 'Насилу', hint: 'повторимо скоро', text: 'text-warn', tile: 'bg-warn/15 text-warn' },
+  {
+    grade: 0,
+    label: 'Не вдалося',
+    hint: 'повернеться сьогодні',
+    text: 'text-destructive',
+    tile: 'bg-destructive/12 text-destructive'
+  },
+  {
+    grade: 1,
+    label: 'Насилу',
+    hint: 'повторимо скоро',
+    text: 'text-warn',
+    tile: 'bg-warn/15 text-warn'
+  },
   { grade: 2, label: 'Добре', hint: 'за планом', text: 'text-foreground', tile: '' },
-  { grade: 3, label: 'Впевнено', hint: 'нескоро', text: 'text-success', tile: 'bg-success/15 text-success' }
+  {
+    grade: 3,
+    label: 'Впевнено',
+    hint: 'нескоро',
+    text: 'text-success',
+    tile: 'bg-success/15 text-success'
+  }
 ]
 
 /** «Тренуватися далі»: more questions ahead of schedule (soonest due and weakest first). */
-function ExtraPractice({ busy, onStart }: { busy: boolean; onStart: (limit: number) => void }): ReactElement {
+function ExtraPractice({
+  busy,
+  onStart
+}: {
+  busy: boolean
+  onStart: (limit: number) => void
+}): ReactElement {
   return (
     <div className="mt-6 flex flex-col items-center gap-2">
       <span className="text-caption text-muted-foreground">Тренуватися далі</span>
@@ -54,12 +78,21 @@ function BackToBank({ onClick }: { onClick: () => void }): ReactElement {
 }
 
 /** Nothing due today: practise ahead or go back. */
-function PracticeAllDone({ busy, onExtra, onExit }: { busy: boolean; onExtra: (limit: number) => void; onExit: () => void }): ReactElement {
+function PracticeAllDone({
+  busy,
+  onExtra,
+  onExit
+}: {
+  busy: boolean
+  onExtra: (limit: number) => void
+  onExit: () => void
+}): ReactElement {
   return (
     <div className="flex animate-enter flex-col items-center text-center">
       <div className="font-display text-title">На сьогодні все повторено</div>
       <p className="mt-2 max-w-md text-body text-muted-foreground">
-        Питання повернуться, коли настане їхній інтервал. Хочете більше — тренуйтеся наперед, розклад від цього не зсунеться.
+        Питання повернуться, коли настане їхній інтервал. Хочете більше — тренуйтеся наперед,
+        розклад від цього не зсунеться.
       </p>
       <ExtraPractice busy={busy} onStart={onExtra} />
       <BackToBank onClick={onExit} />
@@ -144,18 +177,24 @@ function PracticeCard({
             {LANG_LABEL[question.lang]}
           </Badge>
         </div>
-        <div className="font-display max-w-2xl text-headline leading-tight text-balance">{question.question}</div>
+        <div className="font-display max-w-2xl text-headline leading-tight text-balance">
+          {question.question}
+        </div>
         {revealed ? (
           <div className="selectable mt-2 w-full animate-enter text-left">
             {question.answer.trim() ? (
               <Markdown source={question.answer} className="rounded-2xl bg-card p-5" />
             ) : (
-              <p className="text-center text-body text-muted-foreground">Відповіді поки немає — допишіть її в списку питань.</p>
+              <p className="text-center text-body text-muted-foreground">
+                Відповіді поки немає — допишіть її в списку питань.
+              </p>
             )}
           </div>
         ) : (
           <div className="mt-3 flex flex-col items-center gap-2.5">
-            <p className="text-body text-muted-foreground">Дайте відповідь уголос, потім відкрийте свою.</p>
+            <p className="text-body text-muted-foreground">
+              Дайте відповідь уголос, потім відкрийте свою.
+            </p>
             <Button
               variant="lime"
               size="lg"
@@ -207,19 +246,42 @@ type Filter = { group: QuestionGroup | undefined; category: QuestionCategory | u
 
 /** Does each group have any question? One row per group, not the whole bank: a chip must not lead to an empty category. */
 function useGroupPresence(): Partial<Record<QuestionGroup, boolean>> {
-  const { data: technical } = useApi('jobs', 'questions', { group: 'technical', limit: 1, offset: 0 })
-  const { data: nontechnical } = useApi('jobs', 'questions', { group: 'nontechnical', limit: 1, offset: 0 })
-  return { technical: technical && technical.length > 0, nontechnical: nontechnical && nontechnical.length > 0 }
+  const { data: technical } = useApi('jobs', 'questions', {
+    group: 'technical',
+    limit: 1,
+    offset: 0
+  })
+  const { data: nontechnical } = useApi('jobs', 'questions', {
+    group: 'nontechnical',
+    limit: 1,
+    offset: 0
+  })
+  return {
+    technical: technical && technical.length > 0,
+    nontechnical: nontechnical && nontechnical.length > 0
+  }
 }
 
 /** Interview practice: say the answer out loud, reveal yours, grade. «Не вдалося» returns at the end of the session. */
 export function PracticePage(): ReactElement {
   const [filter, setFilter] = useState<Filter>({ group: undefined, category: undefined })
   // A new filter starts a fresh session: remount instead of resetting every piece of state.
-  return <PracticeSessionView key={`${filter.group}:${filter.category}`} filter={filter} onFilter={setFilter} />
+  return (
+    <PracticeSessionView
+      key={`${filter.group}:${filter.category}`}
+      filter={filter}
+      onFilter={setFilter}
+    />
+  )
 }
 
-function PracticeSessionView({ filter, onFilter }: { filter: Filter; onFilter: (next: Filter) => void }): ReactElement {
+function PracticeSessionView({
+  filter,
+  onFilter
+}: {
+  filter: Filter
+  onFilter: (next: Filter) => void
+}): ReactElement {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const { group, category } = filter
@@ -245,7 +307,12 @@ function PracticeSessionView({ filter, onFilter }: { filter: Filter; onFilter: (
         {/* No empty bar and «0/0» over an empty state: the progress appears with the first card. */}
         {s.total > 0 && (
           <>
-            <SegmentBar value={s.done} total={s.total} segments={Math.min(s.total, 12)} className="flex-1" />
+            <SegmentBar
+              value={s.done}
+              total={s.total}
+              segments={Math.min(s.total, 12)}
+              className="flex-1"
+            />
             <span className="w-16 text-right text-body text-muted-foreground tabular-nums">
               {Math.min(s.done + (s.finished ? 0 : 1), s.total)}/{s.total}
             </span>
@@ -255,9 +322,17 @@ function PracticeSessionView({ filter, onFilter }: { filter: Filter; onFilter: (
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!(s.bankEmpty && !filtered) && (
           // Neutral: «Показати відповідь» is the focus screen's one accent.
-          <QuestionCategoryFilter group={group} category={category} onChange={onFilter} present={present} tone="neutral" />
+          <QuestionCategoryFilter
+            group={group}
+            category={category}
+            onChange={onFilter}
+            present={present}
+            tone="neutral"
+          />
         )}
-        {s.mode === 'extra' && <Badge variant="info">Тренування наперед — розклад не зсувається</Badge>}
+        {s.mode === 'extra' && (
+          <Badge variant="info">Тренування наперед — розклад не зсувається</Badge>
+        )}
       </div>
 
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto">
@@ -271,7 +346,10 @@ function PracticeSessionView({ filter, onFilter }: { filter: Filter; onFilter: (
               icon={MessageCircleQuestion}
               title="У цій категорії питань немає"
               hint="Виберіть іншу категорію або додайте нові питання."
-              cta={{ label: 'Усі питання', onClick: () => onFilter({ group: undefined, category: undefined }) }}
+              cta={{
+                label: 'Усі питання',
+                onClick: () => onFilter({ group: undefined, category: undefined })
+              }}
             />
           ) : (
             <EmptyState

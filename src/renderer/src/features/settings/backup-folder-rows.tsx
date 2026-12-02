@@ -20,7 +20,8 @@ function folderStatus(f: BackupFolderInfo): ReactNode {
         Не вдалося {fmtRelative(f.lastError.at)}: {f.lastError.message}
       </span>
     )
-  if (f.lastOkAt) return <span className="block">Остання перевірена копія: {fmtRelative(f.lastOkAt)}</span>
+  if (f.lastOkAt)
+    return <span className="block">Остання перевірена копія: {fmtRelative(f.lastOkAt)}</span>
   return <span className="block">Копій тут ще немає — перша з’явиться з найближчим бекапом.</span>
 }
 
@@ -92,7 +93,10 @@ export function BackupFolderRows({
           </Button>
         </div>
       </SettingsRow>
-      <SettingsRow label="Скільки копій тримати в папці" hint="Лише копії з цього комп’ютера; старіші видаляються.">
+      <SettingsRow
+        label="Скільки копій тримати в папці"
+        hint="Лише копії з цього комп’ютера; старіші видаляються."
+      >
         {(id) => (
           <NumberInput
             id={id}

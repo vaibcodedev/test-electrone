@@ -69,12 +69,28 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
   event: { label: 'Подія', plural: 'Календар', route: (id) => `/calendar?open=${id}` },
   note: { label: 'Нотатка', plural: 'Нотатки', route: (id) => `/notes?open=${id}` },
   proposal: { label: 'Відгук', plural: 'Відгуки', route: (id) => `/freelance/proposal/${id}` },
-  template: { label: 'Шаблон', plural: 'Шаблони', route: (id) => `/freelance/templates?open=${id}` },
+  template: {
+    label: 'Шаблон',
+    plural: 'Шаблони',
+    route: (id) => `/freelance/templates?open=${id}`
+  },
   case: { label: 'Кейс', plural: 'Портфоліо', route: (id) => `/freelance/portfolio?open=${id}` },
-  redflag: { label: 'Червоний прапорець', plural: 'Червоні прапорці', route: (id) => `/freelance/flags?open=${id}` },
-  application: { label: 'Вакансія', plural: 'Вакансії', route: (id) => `/jobs/applications?open=${id}` },
+  redflag: {
+    label: 'Червоний прапорець',
+    plural: 'Червоні прапорці',
+    route: (id) => `/freelance/flags?open=${id}`
+  },
+  application: {
+    label: 'Вакансія',
+    plural: 'Вакансії',
+    route: (id) => `/jobs/applications?open=${id}`
+  },
   company: { label: 'Компанія', plural: 'Компанії', route: (id) => `/jobs/companies?open=${id}` },
-  question: { label: 'Питання', plural: 'Питання до співбесід', route: (id) => `/jobs/questions?open=${id}` },
+  question: {
+    label: 'Питання',
+    plural: 'Питання до співбесід',
+    route: (id) => `/jobs/questions?open=${id}`
+  },
   debt: { label: 'Борг', plural: 'Борги', route: (id) => `/finance/debts?open=${id}` },
   finplan: { label: 'Фінплан', plural: 'Фінплани', route: (id) => `/finance/plans?open=${id}` }
 }
@@ -87,8 +103,18 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
 export const DRAFT_TITLES: Partial<Record<EntityType, readonly string[]>> = {
   note: ['Нова нотатка', 'Новая заметка'],
   claude: [
-    'Нова нотатка', 'Нова гілка', 'Новий скіл', 'Новий плагін', 'Новий гайд', 'Новий промт',
-    'Новая заметка', 'Новая ветка', 'Новый скил', 'Новый плагин', 'Новый гайд', 'Новый промт'
+    'Нова нотатка',
+    'Нова гілка',
+    'Новий скіл',
+    'Новий плагін',
+    'Новий гайд',
+    'Новий промт',
+    'Новая заметка',
+    'Новая ветка',
+    'Новый скил',
+    'Новый плагин',
+    'Новый гайд',
+    'Новый промт'
   ],
   snippet: ['Новий сніпет', 'Новый сниппет'],
   fix: ['Нова помилка', 'Новая ошибка'],

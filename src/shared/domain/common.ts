@@ -86,7 +86,6 @@ export const chipCountsQuerySchema = z.object({
 })
 export type ChipCountsQuery = z.infer<typeof chipCountsQuerySchema>
 
-
 export interface EntityRef {
   type: EntityType
   id: string

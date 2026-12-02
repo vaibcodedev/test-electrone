@@ -21,14 +21,7 @@ const LIM_R = rangesOf(livingLimitInputSchema)
 const LIM_REQ = requiredOf(livingLimitInputSchema)
 
 /** Everyday categories first: what a new limit most likely is for. */
-const FIRST_FREE: LivingCategory[] = [
-  'groceries',
-  'housing',
-  'transport',
-  'health',
-  'fun',
-  'other'
-]
+const FIRST_FREE: LivingCategory[] = ['groceries', 'housing', 'transport', 'health', 'fun', 'other']
 
 /** «Ліміт на місяць» for one category and currency: the same amount every month. */
 export function LivingLimitDialog({

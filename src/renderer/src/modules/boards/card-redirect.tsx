@@ -13,6 +13,9 @@ export function CardRedirect() {
   if (record.failed)
     return <LoadError title="Не вдалося завантажити картку" onRetry={record.retry} />
   if (isLoading) return <PageSkeleton kind="board" />
-  if (!card) return <EmptyState icon={StickyNote} title="Картку не знайдено" hint="Можливо, вона в кошику." />
+  if (!card)
+    return (
+      <EmptyState icon={StickyNote} title="Картку не знайдено" hint="Можливо, вона в кошику." />
+    )
   return <Navigate to={`/boards/${card.boardId}?card=${card.id}`} replace />
 }

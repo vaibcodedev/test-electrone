@@ -196,9 +196,12 @@ export class FileStorage {
       throw new UserError('Файлу вже немає — можливо, його видалено або перейменовано')
     if (!mimeOf(abs).startsWith('image/')) throw new UserError('Це не зображення')
     const image = nativeImage.createFromPath(abs)
-    if (image.isEmpty()) throw new UserError('Це зображення не вдається скопіювати — відкрийте його й скопіюйте там')
+    if (image.isEmpty())
+      throw new UserError('Це зображення не вдається скопіювати — відкрийте його й скопіюйте там')
     const png = image.toPNG()
-    await clipboard.write([new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }) })])
+    await clipboard.write([
+      new ClipboardItem({ 'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }) })
+    ])
   }
 
   async clipboardHasImage(): Promise<boolean> {

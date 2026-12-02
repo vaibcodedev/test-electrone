@@ -32,7 +32,12 @@ describe('client default terms', () => {
       defaultRate: 1500,
       currency: 'USD'
     })
-    await v.api.projects.create({ title: 'Інше', clientId: c.id, billing: 'fixed', fixedPrice: 300 })
+    await v.api.projects.create({
+      title: 'Інше',
+      clientId: c.id,
+      billing: 'fixed',
+      fixedPrice: 300
+    })
     expect(await v.api.clients.get(c.id)).toMatchObject({
       defaultBilling: 'retainer',
       defaultRate: 1500

@@ -1,7 +1,12 @@
 import { and, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import type { z } from 'zod'
 import type { FreelanceApi } from '@shared/api'
-import { statsQuerySchema, type FreelanceStats, type FunnelRow, type ProposalStatus } from '@shared/domain/freelance'
+import {
+  statsQuerySchema,
+  type FreelanceStats,
+  type FunnelRow,
+  type ProposalStatus
+} from '@shared/domain/freelance'
 import { messageTemplates, platforms, proposals } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { addDays, dayKey, now, pct, startOfDay, startOfWeek } from '../../core/util'

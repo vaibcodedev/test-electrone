@@ -119,14 +119,22 @@ export function CreditsTab({ platform }: { platform: Platform }) {
         <StatTile
           label="На контракт"
           value={
-            s?.creditsPerContract ? s.creditsPerContract : <EmptyValue>ще немає контрактів</EmptyValue>
+            s?.creditsPerContract ? (
+              s.creditsPerContract
+            ) : (
+              <EmptyValue>ще немає контрактів</EmptyValue>
+            )
           }
           hint={s?.creditsPerContract ? 'на 1 контракт' : undefined}
         />
         <StatTile
           label="Ціна контракту"
           value={
-            s?.costPerContract ? money(s.costPerContract) : <EmptyValue>ще немає контрактів</EmptyValue>
+            s?.costPerContract ? (
+              money(s.costPerContract)
+            ) : (
+              <EmptyValue>ще немає контрактів</EmptyValue>
+            )
           }
           hint={s?.costPerContract ? `контрактів: ${s.contracts}` : undefined}
         />

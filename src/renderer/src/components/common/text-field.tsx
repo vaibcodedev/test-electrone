@@ -6,7 +6,12 @@ import { normalizeUrl, openUrl } from '@/lib/open-url'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput
+} from '@/components/ui/input-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Field } from '@/components/common/page'
 import { useReadOnly } from '@/components/common/detail-mode-context'
@@ -35,7 +40,13 @@ export function TextField({
   const id = useId()
   return (
     <Field label={label} className={className} htmlFor={id}>
-      <Input id={id} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={placeholder} maxLength={maxLength} />
+      <Input
+        id={id}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder={placeholder}
+        maxLength={maxLength}
+      />
     </Field>
   )
 }
@@ -109,7 +120,11 @@ export function LinkInput({
         <InputGroupAddon align="inline-end">
           <Tooltip>
             <TooltipTrigger asChild>
-              <InputGroupButton size="icon-xs" aria-label={openLabel} onClick={() => void openUrl(draft)}>
+              <InputGroupButton
+                size="icon-xs"
+                aria-label={openLabel}
+                onClick={() => void openUrl(draft)}
+              >
                 <ExternalLink />
               </InputGroupButton>
             </TooltipTrigger>

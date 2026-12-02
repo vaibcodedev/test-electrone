@@ -5,7 +5,11 @@ import type { DbContext } from '../db/client'
 
 /** Position after the last row matching `where` (0 for the first row). */
 export function nextPosition(ctx: DbContext, column: SQLiteColumn, where?: SQL, step = 1): number {
-  const last = ctx.orm.select({ m: max(column) }).from(column.table).where(where).get()
+  const last = ctx.orm
+    .select({ m: max(column) })
+    .from(column.table)
+    .where(where)
+    .get()
   return last?.m == null ? 0 : Number(last.m) + step
 }
 

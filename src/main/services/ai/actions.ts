@@ -344,7 +344,10 @@ const DEFS: { [K in AiActionType]: ActionDef<K> } = {
         purpose: a.purpose
       })
       return {
-        fields: [...fact('Ситуація', situationLabel(a.situation)), ...fact('Для чого', PURPOSE_LABEL[purpose])]
+        fields: [
+          ...fact('Ситуація', situationLabel(a.situation)),
+          ...fact('Для чого', PURPOSE_LABEL[purpose])
+        ]
       }
     },
     apply: async (a, { deps }) => {

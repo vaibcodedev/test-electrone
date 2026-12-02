@@ -73,9 +73,7 @@ export function ChecklistEditor({
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      {full && (
-        <p className="text-caption text-muted-foreground">Максимум {ITEMS_MAX} пунктів.</p>
-      )}
+      {full && <p className="text-caption text-muted-foreground">Максимум {ITEMS_MAX} пунктів.</p>}
     </div>
   )
 }
