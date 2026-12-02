@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { Volume2 } from 'lucide-react'
 import { IconAction } from '@/components/common/icon-action'
 import { DisabledHint } from '@/components/common/disabled-hint'
-import { NO_VOICE_REASON, usePronounce, type Pronounce } from './use-pronounce'
+import { NO_VOICE_REASON, usePronounce, type Pronounce } from '../hooks/use-pronounce'
 
 /** 🔊 next to a word: ghost icon with a tooltip; without an English voice — disabled with the reason. */
 export function SpeakButton({

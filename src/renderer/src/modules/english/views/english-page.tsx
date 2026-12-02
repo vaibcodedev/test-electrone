@@ -1,0 +1,164 @@
+import { useState, type ReactElement } from 'react'
+import { BookOpenCheck, Languages } from 'lucide-react'
+import { api } from '@/lib/api'
+import { useApi, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { RecordLoadError } from '@/components/common/record-load-error'
+import { useDebounced } from '@/hooks/use-debounced'
+import { VirtualGrid } from '@/components/common/virtual-list'
+import { EmptyState, NoResults, Page, PageHeader } from '@/components/common/page'
+import { MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { Button } from '@/components/ui/button'
+import { CopyJsonButton, ImportDialog } from '@/components/common/import-dialog'
+import { noResultsHint } from '@/components/common/filter-helpers'
+import { AddWordForm } from '../components/add-word-form'
+import { WordDetail } from '../components/word/word-detail'
+import { WordRow } from '../components/word-row'
+import { ImportWordsDialog } from '../components/import-words-dialog'
+import { RuleDialog } from '../components/rule-dialog'
+import { TodayPanel } from '../components/today/today-panel'
+import { TrainingSettings } from '../components/training-settings'
+import { ImportMenu } from '../components/list/import-menu'
+import { WordFilters } from '../components/list/word-filters'
+import { useWordFilters } from '../hooks/use-word-filters'
+import { subtitleOf } from '../model/subtitle'
+import { toWordForm } from '../model/word-form'
+
+export function EnglishPage(): ReactElement {
+  const [open, setOpen] = useOpenParam()
+  const [dialog, setDialog] = useState<'json' | 'file' | 'rule' | null>(null)
+  const filters = useWordFilters()
+  const { search, stage, kind, tagId, favorite, filtered } = filters
+
+  const { data: stats, dataUpdatedAt: statsUpdatedAt } = useApi('english', 'stats')
+  const q = useDebounced(search.trim())
+  const list = useInfiniteApi('english', 'list', {
+    search: q || undefined,
+    stage,
+    kind,
+    tagId,
+    favorite: favorite || undefined
+  })
+  const openRecord = useInPlaceApi('english', 'get', open ?? '', { enabled: !!open })
+  const openWord = openRecord.data
+
+  // The clock is the time of the last fetch: render stays pure, every row of a list reads «due» against the
+  // same moment, and it moves on after each add, review and refresh (a word added a second ago is due today).
+  const now = Math.max(list.dataUpdatedAt, statsUpdatedAt)
+
+  const hasWords = !!stats?.total
+
+  return (
+    <Page>
+      <PageHeader
+        title="Англійська"
+        subtitle={subtitleOf(stats)}
+        actions={
+          <>
+            {hasWords && (
+              <CopyJsonButton
+                what="Слова"
+                disabled={!stats?.total}
+                // Every word under the current filters, not just the pages loaded into the list; the fields
+                // are the editable ones, the shape the JSON import takes.
+                getData={async () =>
+                  (await api.english.list({ search: q || undefined, stage, kind, tagId })).map(
+                    toWordForm
+                  )
+                }
+              />
+            )}
+            <ImportMenu onPick={setDialog} />
+            <Button variant="soft" onClick={() => setDialog('rule')}>
+              <BookOpenCheck /> Правило
+            </Button>
+            <TrainingSettings />
+          </>
+        }
+      >
+        {/* Today's goal, streak, statistics and «Тренуватися»; an empty dictionary has nothing to train yet. */}
+        {stats && hasWords && <TodayPanel stats={stats} />}
+        {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
+        <AddWordForm onAdded={filters.reset} />
+        {/* No row of filters over an empty dictionary (it stays while the stats load: nothing jumps). */}
+        {(!stats || hasWords || filtered) && (
+          <WordFilters filters={filters} byStage={stats?.byStage ?? {}} />
+        )}
+      </PageHeader>
+
+      <div className="flex min-h-0 flex-1 px-8 pb-6">
+        <MasterDetail
+          listSize="36%"
+          list={
+            <VirtualGrid
+              className="pr-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(w) => w.id}
+              minColumnWidth={260}
+              stackBesideDetail
+              rowHeight={96}
+              gap={6}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                !list.isLoading &&
+                (hasWords && filtered ? (
+                  <NoResults
+                    icon={Languages}
+                    hint={noResultsHint(search, filters.narrowed)}
+                    onReset={filters.reset}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="chat-bubble"
+                    title="Словник порожній"
+                    hint="Додайте слово з робочого листування у формі вище — воно одразу потрапить у повторення."
+                  />
+                ))
+              }
+              renderItem={(w) => {
+                const active = w.id === open
+                return (
+                  <WordRow
+                    word={w}
+                    active={active}
+                    now={now}
+                    showKind={!kind}
+                    onOpen={() => setOpen(active ? null : w.id)}
+                  />
+                )
+              }}
+            />
+          }
+          detail={
+            openRecord.failed ? (
+              <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
+            ) : open && openWord ? (
+              <WordDetail key={openWord.id} word={openWord} onClose={() => setOpen(null)} />
+            ) : null
+          }
+        />
+      </div>
+      <ImportDialog
+        kind="word"
+        open={dialog === 'json'}
+        onOpenChange={(o) => setDialog(o ? 'json' : null)}
+        onImported={(id) => id && setOpen(id)}
+      />
+      <ImportWordsDialog
+        open={dialog === 'file'}
+        onOpenChange={(o) => setDialog(o ? 'file' : null)}
+      />
+      <RuleDialog
+        open={dialog === 'rule'}
+        onOpenChange={(o) => setDialog(o ? 'rule' : null)}
+        onCreated={(id) => {
+          filters.reset()
+          setOpen(id)
+        }}
+      />
+    </Page>
+  )
+}

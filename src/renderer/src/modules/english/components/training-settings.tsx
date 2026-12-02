@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { ACCENT_LABEL, NO_VOICE_REASON, usePronounce } from './use-pronounce'
+import { ACCENT_LABEL, NO_VOICE_REASON, usePronounce } from '../hooks/use-pronounce'
 
 const RANGES = rangesOf(settingsSchema)
 const SAMPLE = 'Let’s ship the rollout tomorrow.'

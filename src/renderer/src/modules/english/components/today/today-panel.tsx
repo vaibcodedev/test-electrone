@@ -1,144 +1,15 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { parseISO } from 'date-fns'
-import { Brain, CircleCheck, Flame } from 'lucide-react'
-import { Bar, BarChart, PolarAngleAxis, RadialBar, RadialBarChart, XAxis } from 'recharts'
+import { Brain, Flame } from 'lucide-react'
 import type { EnglishStats } from '@shared/domain/english'
-import { fmtDayFull, fmtNumber, fmtPercent, plural } from '@/lib/format'
+import { fmtPercent, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Segmented } from '@/components/common/page'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig
-} from '@/components/ui/chart'
-
-const ringConfig = { done: { label: 'Готово', color: 'var(--chart-1)' } } satisfies ChartConfig
-const barsConfig = {
-  answers: { label: 'Відповідей', color: 'var(--chart-1)' }
-} satisfies ChartConfig
-
-type Period = 'week' | 'month'
-const PERIOD_DAYS: Record<Period, number> = { week: 7, month: 30 }
-
-const days = (n: number): string => `${n} ${plural(n, ['день', 'дні', 'днів'])}`
-
-/**
- * The day's goal as a ring (one value, one validated hue — dataviz): what is done of what today's session holds.
- * The words beside it carry the numbers; the ring is their picture.
- */
-function TodayRing({ done, total }: { done: number; total: number }): ReactElement {
-  const pct = total ? Math.round((done / total) * 100) : 100
-  return (
-    <div className="relative size-16 shrink-0" role="img" aria-label={`Готово ${done} з ${total}`}>
-      <ChartContainer
-        config={ringConfig}
-        // ChartContainer paints the track bg-muted, which is the card's own colour in the dark theme.
-        className="aspect-square size-16 [&_.recharts-radial-bar-background-sector]:fill-foreground/20"
-      >
-        <RadialBarChart
-          data={[{ done: pct }]}
-          startAngle={90}
-          endAngle={-270}
-          innerRadius={25}
-          outerRadius={32}
-        >
-          <PolarAngleAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
-          <RadialBar
-            dataKey="done"
-            fill="var(--color-done)"
-            cornerRadius={8}
-            background={{ fill: 'var(--foreground)', fillOpacity: 0.09 }}
-            isAnimationActive={false}
-          />
-        </RadialBarChart>
-      </ChartContainer>
-      <div className="absolute inset-0 flex items-center justify-center">
-        {total && done >= total ? (
-          <CircleCheck className="size-6 text-success" />
-        ) : (
-          <span className="text-body font-semibold tabular-nums">{pct}%</span>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** Answers per day: single series, exact numbers on hover, today's tick bold (docs/design-system.md → Графіки). */
-function AnswersChart({ data }: { data: EnglishStats['days'] }): ReactElement {
-  const today = data.at(-1)?.day
-  const rows = data.map((d) => ({
-    ...d,
-    label: `${fmtDayFull(parseISO(d.day).getTime())}: нових ${d.newWords}, правильно ${d.correct}`
-  }))
-  return (
-    <ChartContainer config={barsConfig} className="aspect-auto h-16 w-full">
-      <BarChart data={rows} margin={{ top: 2, right: 0, bottom: 0, left: 0 }} barCategoryGap={2}>
-        <XAxis
-          dataKey="day"
-          interval="preserveEnd"
-          minTickGap={4}
-          tickLine={false}
-          axisLine={{ stroke: 'var(--border)' }}
-          tickMargin={4}
-          height={20}
-          tick={({ x, y, payload }) => (
-            <text
-              x={x}
-              y={y}
-              dy="0.71em"
-              textAnchor="middle"
-              fill={payload.value === today ? 'var(--foreground)' : 'var(--muted-foreground)'}
-              fontWeight={payload.value === today ? 600 : 400}
-            >
-              {Number(String(payload.value).slice(8))}
-            </text>
-          )}
-        />
-        <ChartTooltip
-          cursor={false}
-          content={
-            <ChartTooltipContent
-              hideIndicator
-              labelFormatter={(_, payload) => payload?.[0]?.payload?.label ?? ''}
-            />
-          }
-        />
-        <Bar dataKey="answers" fill="var(--color-answers)" radius={[3, 3, 0, 0]} maxBarSize={18} />
-      </BarChart>
-    </ChartContainer>
-  )
-}
-
-function Total({
-  label,
-  value,
-  hint
-}: {
-  label: string
-  value: number
-  hint: string
-}): ReactElement {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div
-          tabIndex={0}
-          className="flex cursor-help flex-col gap-0.5 rounded-xl px-1 outline-offset-2"
-        >
-          <span className="font-display text-stat-sm leading-none tabular-nums">
-            {fmtNumber(value)}
-          </span>
-          <span className="text-meta text-muted-foreground">{label}</span>
-        </div>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-60">{hint}</TooltipContent>
-    </Tooltip>
-  )
-}
+import { PERIOD_DAYS, type Period, days } from '../../model/today'
+import { TodayRing } from './today-ring'
+import { AnswersChart } from './answers-chart'
+import { Total } from './total'
 
 /**
  * «Сьогодні» over the dictionary: the daily goal (ring, new and reviews), the streak, the week or month of answers

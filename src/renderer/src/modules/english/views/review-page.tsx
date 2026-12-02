@@ -8,15 +8,13 @@ import { EmptyState, SegmentBar } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 import { LoadError } from '@/features/route-error'
 import { Button } from '@/components/ui/button'
-import {
-  GapReviewCard,
-  GradeButtons,
-  PracticeMore,
-  ReviewCard,
-  SessionSummary
-} from './review-parts'
-import { usePronounce } from './use-pronounce'
-import { useReviewSession } from './use-review-session'
+import { GapReviewCard } from '../components/review/gap-review-card'
+import { GradeButtons } from '../components/review/grade-buttons'
+import { PracticeMore } from '../components/review/practice-more'
+import { ReviewCard } from '../components/review/review-card'
+import { SessionSummary } from '../components/review/session-summary'
+import { usePronounce } from '../hooks/use-pronounce'
+import { useReviewSession } from '../hooks/use-review-session'
 
 /** Focused flashcard session. Words graded «Не згадали» return at the end of the same session. */
 export function ReviewPage(): ReactElement {

@@ -7,7 +7,7 @@ import { FormDialog } from '@/components/common/form-dialog'
 import { Field } from '@/components/common/page'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { gapsSummary } from './labels'
+import { gapsSummary } from '../model/labels'
 
 const LIMITS = limitsOf(wordInputSchema)
 const REQUIRED = requiredOf(wordInputSchema)
