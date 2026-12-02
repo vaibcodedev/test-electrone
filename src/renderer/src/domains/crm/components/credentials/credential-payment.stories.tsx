@@ -38,7 +38,7 @@ export const OwnExpense: Story = { args: { item: { ...hosting, payment: PAYMENT 
 export const ClientPays: Story = {
   args: { item: { ...hosting, payment: { ...PAYMENT, ownExpense: false } } }
 }
-export const Switched_Off: Story = {
+export const SwitchedOff: Story = {
   args: { item: { ...hosting, payment: { ...PAYMENT, active: false, nextAt: null } } }
 }
 export const ViewMode: Story = {
