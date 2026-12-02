@@ -16,7 +16,7 @@ import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { bindMenu } from '@/components/common/record-menu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { FinanceNav } from '../../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { BalancesDialog } from '../components/balances-dialog'
 import { KIND_LABEL, money, monthText, STATUS } from '../model/labels'
@@ -192,7 +192,7 @@ export function PlansPage(): ReactElement {
           </>
         }
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col gap-3">
         {fc.failed ? (

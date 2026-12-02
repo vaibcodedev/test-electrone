@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CardState } from '../components/card-state'
-import { FinanceNav } from '../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
 import { ExpenseDialog } from '../components/dialogs/expense-dialog'
 import { SubscriptionsSection } from '../components/subscriptions/subscriptions-section'
@@ -256,7 +256,7 @@ export function ExpensesPage(): ReactElement {
           </>
         }
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">

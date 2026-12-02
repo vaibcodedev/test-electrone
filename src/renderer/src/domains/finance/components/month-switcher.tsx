@@ -7,7 +7,7 @@ import { currentMonth, monthLabel, shiftMonth } from '@/lib/format/month'
 
 /**
  * ← Листопад 2026 →; the middle button returns to the current month. Default height (h-9), as the
- * header buttons next to it: a shorter control made the title row, and FinanceNav under it, jump between tabs.
+ * header buttons next to it: a shorter control made the title row, and HubTabs under it, jump between tabs.
  */
 export function MonthSwitcher({
   month,

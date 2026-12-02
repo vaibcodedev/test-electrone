@@ -1,21 +1,22 @@
 import type { ReactElement } from 'react'
 import { Link, useLocation } from 'react-router'
+import type { NavHubId } from '@shared/domain/system'
 import { Button } from '@/components/ui/button'
-import { FINANCE_LINKS } from '../model/constants'
+import { hubTabs, hubTabsLabel } from './model'
 
 /**
- * Links between finance pages that keep the selected month. Links, not Radix Tabs: there is no
- * TabsContent here, so aria-controls would point nowhere. The selected one looks like a selected
- * segment (docs/design-system.md → Переключатели): raised neutral, not inverted.
+ * Links between the pages of one hub (Фінанси) that keep the query (the selected month). Links, not Radix
+ * Tabs: there is no TabsContent here, so aria-controls would point nowhere. The selected one looks like a
+ * selected segment (docs/design-system.md → Переключатели): raised neutral, not inverted.
  */
-export function FinanceNav(): ReactElement {
+export function HubTabs({ hub }: { hub: NavHubId }): ReactElement {
   const { pathname, search } = useLocation()
   return (
     <nav
-      aria-label="Розділи фінансів"
+      aria-label={hubTabsLabel(hub)}
       className="flex w-fit flex-wrap gap-1 rounded-full bg-surface p-1"
     >
-      {FINANCE_LINKS.map((l) => (
+      {hubTabs(hub).map((l) => (
         <Button
           key={l.to}
           asChild

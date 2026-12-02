@@ -21,7 +21,7 @@ import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { bindMenu } from '@/components/common/record-menu'
 import { Button } from '@/components/ui/button'
-import { FinanceNav } from '../../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { DebtDialog } from '../components/debt-dialog'
 import { DebtDetail } from '../components/debt-detail'
@@ -182,7 +182,7 @@ export function DebtsPage(): ReactElement {
           </Button>
         }
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
         <FilterBar
           emptyBase={emptyBase && !filtered}
           chips={

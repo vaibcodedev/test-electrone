@@ -6,7 +6,7 @@ import { fmtMoney, plural } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FinanceNav } from '../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
 import { MoneyStatTile } from '../components/money-stat-tile'
 import { moneyEntries, addMoney } from '@/lib/format/money'
@@ -62,7 +62,7 @@ export function FinanceOverviewPage(): ReactElement {
         subtitle="Доходи, витрати й прибуток за місяць. Валюти не змішуються."
         actions={<MonthSwitcher month={month} onChange={setMonth} />}
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">

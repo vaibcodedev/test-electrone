@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/table'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { MoneyLines } from '@/components/common/data/money-value'
-import { FinanceNav } from '../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
 import { MoneyStatTile } from '../components/money-stat-tile'
 import { WithdrawalDialog } from '../components/dialogs/withdrawal-dialog'
@@ -72,7 +72,7 @@ export function WithdrawalsPage(): ReactElement {
           </>
         }
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">
