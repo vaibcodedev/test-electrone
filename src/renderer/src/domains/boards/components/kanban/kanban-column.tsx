@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from 'react'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import type { BoardColumn, Card } from '@shared/domain/boards'
+import { wipExceeded, type BoardColumn, type Card } from '@shared/domain/boards'
 import { DropZone } from '@/components/common/data/drop-zone'
 import { Button } from '@/components/ui/button'
 import { Card as UiCard } from '@/components/ui/card'
@@ -32,9 +32,19 @@ export function KanbanColumn({
   const [limit, setLimit] = useState(COLUMN_PAGE)
   const shownIds = cardIds.length > limit ? cardIds.slice(0, limit) : cardIds
   const hidden = cardIds.length - shownIds.length
+  // Over the WIP limit the column is outlined (inside: the board's scroll would clip an outer ring); a drop is
+  // never blocked. The counter in the header says why.
+  const over = wipExceeded(column, cardIds.length)
   return (
-    <UiCard className="max-h-full w-[288px] shrink-0 gap-0 rounded-3xl p-2">
-      <ColumnHeader column={column} count={cardIds.length} columns={columns} />
+    <UiCard
+      data-column={column.title}
+      data-wip-over={over || undefined}
+      className={cn(
+        'max-h-full w-[288px] shrink-0 gap-0 rounded-3xl p-2 transition-shadow',
+        over && 'inset-ring-2 inset-ring-warn-fill'
+      )}
+    >
+      <ColumnHeader column={column} count={cardIds.length} columns={columns} onOpenCard={onOpen} />
       {/* An empty column with the add form open: no blank drop area above the form, it sits under the header.
           No reserved scrollbar lane (scrollbar-gutter-auto): with the global stable lane the cards stood 10px
           from the column's left edge and 18px from its right; only a column long enough to scroll gives it up. */}
@@ -78,6 +88,7 @@ export function KanbanColumn({
           columnId={column.id}
           open={adding}
           onOpenChange={onAddingChange}
+          onOpenCard={onOpen}
         />
       </div>
     </UiCard>

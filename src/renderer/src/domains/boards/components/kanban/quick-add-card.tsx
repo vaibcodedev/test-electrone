@@ -6,31 +6,40 @@ import { Button } from '@/components/ui/button'
 import { Card as UiCard } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TemplatePicker } from '../templates/template-picker'
 
-/** «Додати картку» under a column: a button, and once open a card-like form that stays for the next card. */
+/**
+ * «Додати картку» under a column: a button, and once open a card-like form that stays for the next card. Beside
+ * it — «Нова картка з шаблону» (on a board page; `onOpenCard` opens the made card from its toast).
+ */
 export function QuickAddCard({
   boardId,
   columnId,
   open,
-  onOpenChange
+  onOpenChange,
+  onOpenCard
 }: {
   boardId: string
   columnId: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  onOpenCard?: (cardId: string) => void
 }): ReactElement {
   const [title, setTitle] = useState('')
   const create = useApiMutation('cards', 'create')
   if (!open) {
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => onOpenChange(true)}
-        className="w-full justify-start rounded-xl px-2 text-caption font-normal text-muted-foreground hover:bg-card hover:text-foreground"
-      >
-        <Plus /> Додати картку
-      </Button>
+      <div className="flex items-center gap-1">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onOpenChange(true)}
+          className="min-w-0 flex-1 justify-start rounded-xl px-2 text-caption font-normal text-muted-foreground hover:bg-card hover:text-foreground"
+        >
+          <Plus /> Додати картку
+        </Button>
+        <TemplatePicker columnId={columnId} onOpen={onOpenCard} />
+      </div>
     )
   }
   const submit = (): void => {
@@ -89,6 +98,9 @@ export function QuickAddCard({
         <Button size="xs" variant="ghost" onClick={cancel}>
           Скасувати
         </Button>
+        <span className="ml-auto">
+          <TemplatePicker columnId={columnId} onOpen={onOpenCard} size="icon-xs" />
+        </span>
       </div>
     </UiCard>
   )

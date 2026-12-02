@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { Archive, ArchiveRestore, Info, MoreHorizontal, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, Info, LayoutTemplate, MoreHorizontal, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { Board } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
@@ -26,6 +26,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { BOARD_VIEWS } from '../model/labels'
 import { BOARD_LIMITS, TITLE_EDIT_HINT } from '../model/constants'
 import { useBoardView } from '../hooks/use-board-view'
+import { useCardTemplates } from '../hooks/use-card-templates'
 import { BoardInfoSheet } from './board-info-sheet'
 import { BoardProjectLink } from './board-project-link'
 
@@ -48,6 +49,7 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
   )
   // Only the title follows view/edit: the kanban and the view switch work in any mode.
   const mode = useRecordMode(board.id, 'board')
+  const templates = useCardTemplates()
 
   return (
     <header className="flex items-start gap-4 px-8 pt-6 pb-4">
@@ -103,6 +105,12 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
+            {/* Templates live on the board row, but «Скасувати» of a title edit never touches them. */}
+            {templates && (
+              <DropdownMenuItem onSelect={() => templates.manage()}>
+                <LayoutTemplate /> Шаблони карток
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               disabled={mode.editing}
               onSelect={() => update.mutate({ id: board.id, patch: { archived: !board.archived } })}

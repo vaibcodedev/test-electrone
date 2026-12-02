@@ -15,9 +15,9 @@ import { newId, now, NotFoundError, UserError } from '../../core/util'
 import { nextPosition, reorder } from '../../core/ordering'
 import { idArg, orderedIds, splitTags, updateArgs } from '../context'
 import { parseRepeat, repeatAfterEdit } from '../card-repeat'
-import { BoardsCards } from './cards'
+import { BoardsTemplates } from './templates'
 
-export class BoardsModule extends BoardsCards {
+export class BoardsModule extends BoardsTemplates {
   /* ───────── API ───────── */
 
   boardsApi(): BoardsApi {
@@ -62,6 +62,8 @@ export class BoardsModule extends BoardsCards {
       updateColumn: async (args) => {
         const { id, patch } = updateArgs(columnPatchSchema).parse(args)
         const before = this.column(id)
+        // A «Готово» column has no WIP limit: closed cards only pile up there.
+        if (patch.isDone ?? before.isDone) patch.wipLimit = null
         const col = this.db
           .update(boardColumns)
           .set(patch)
@@ -121,7 +123,8 @@ export class BoardsModule extends BoardsCards {
       reorderColumns: async (args) => {
         const { boardId, ids } = z.object({ boardId: idArg, ids: orderedIds }).parse(args)
         reorder(this.m.db, boardColumns, boardColumns.id, ids, eq(boardColumns.boardId, boardId))
-      }
+      },
+      ...this.templatesApi()
     }
   }
 
@@ -214,7 +217,8 @@ export class BoardsModule extends BoardsCards {
       reorderChecks: async (args) => {
         const { cardId, ids } = z.object({ cardId: idArg, ids: orderedIds }).parse(args)
         reorder(this.m.db, cardChecklist, cardChecklist.id, ids, eq(cardChecklist.cardId, cardId))
-      }
+      },
+      ...this.cardTemplatesApi()
     }
   }
 }
