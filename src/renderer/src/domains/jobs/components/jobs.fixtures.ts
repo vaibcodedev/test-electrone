@@ -232,7 +232,7 @@ const dayKeyOf = (offset: number): string => {
 const history = (boardId: string, target: number): BoardDay[] =>
   Array.from({ length: 28 }, (_, i) => {
     const offset = 27 - i
-    const applied = offset % 5 === 0 ? 0 : Math.min(target + 1, 1 + (offset % 4))
+    const applied = offset % 5 === 0 ? 0 : offset % 3 === 0 ? target : 1 + (offset % 3)
     return {
       boardId,
       day: dayKeyOf(offset),
