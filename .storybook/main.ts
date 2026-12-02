@@ -11,7 +11,9 @@ const config: StorybookConfig = {
     const { mergeConfig } = await import('vite')
     return mergeConfig(viteConfig, {
       // Same aliases and Tailwind v4 plugin as the renderer (electron.vite.config.ts).
-      resolve: { alias: aliases('@', '@shared') },
+      resolve: { alias: aliases('@', '@shared'), dedupe: ['react', 'react-dom'] },
+      // Pre-bundled with the same React as everything else (a second copy broke its hooks).
+      optimizeDeps: { include: ['@shadcn/react/message-scroller'] },
       plugins: [tailwindcss()]
     })
   }

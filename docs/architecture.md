@@ -113,7 +113,26 @@ shared       ↛ main, renderer
 
 ## 8. Storybook
 
-Бібліотека компонентів для налагодження: історії лежать поруч із компонентом (`*.stories.tsx`), запуск — `npm run storybook`. Охоплює `components/ui`, `components/common`, `components/layouts` і доменні `components/`, показує обидві теми. Налаштування й правила написання історій — розділ додається після етапу налаштування (план.md §24).
+Бібліотека компонентів для налагодження (Storybook 11, `@storybook/react-vite`, Vite 8, React 19; доповнення — `addon-themes` і `addon-a11y`). Показує обидві теми. У збірку застосунку вона не потрапляє: історії не імпортуються кодом, `.storybook/` лежить поза збіркою electron-vite і поза unit-тестами (`tests/unit`).
+
+**Запуск.** `npm run storybook` — dev-сервер на `http://127.0.0.1:6006`; `npm run build-storybook` — статична збірка в `storybook-static/` (у `.gitignore`). Обидві команди йдуть через `scripts/storybook.mjs` (канонічний шлях, як `scripts/electron-vite.mjs`): без нього на Windows `c:\` і `C:\` дають дві копії модулів, історії не вантажаться, а шрифти віддають 404.
+
+**Де лежать історії.** Поруч із компонентом: `components/ui/button.stories.tsx`. Глоб — `src/renderer/src/**/*.stories.@(ts|tsx)`. Зараз покрито `components/ui` (усі компоненти shadcn); `components/common`, `components/layouts` і доменні `components/` додаються за планом (план.md §24). Назва — `UI/<Назва>`, для інших шарів — `Common/…`, `<Домен>/…`.
+
+**Налаштування (`.storybook/`).**
+- `main.ts` — `viteFinal` бере аліаси `@` і `@shared` з `aliases.mjs` (єдине джерело) і підключає `@tailwindcss/vite`, як рендерер.
+- `preview.tsx` — імпортує `styles/globals.css` (Onest, токени), перемикач теми в тулбарі (`withThemeByClassName`: клас `.dark` на `<html>`, як `useApplyTheme`) і панель: шавлієва рамка `--frame` навколо паперової `--card`.
+- `with-app-providers.tsx` — `withAppProviders`: `QueryClientProvider` (свіжий кеш на історію), `MemoryRouter`, `TooltipProvider`, `Toaster` — те саме, що ставить корінь застосунку. Підключений глобально, у кожній історії окремо його додавати не треба.
+- `mock-api.ts` — підставляє `window.vault` (міст preload): кожен `rpc` повертає успіх з порожньою відповіддю (`[]` для `list`/`search`/… , `null` для решти, `settings.get` — типові налаштування з поточною темою), `on` нічого не слухає. Electron не потрібен, виклик ніколи не кидає. Компонент, який читає дані, малює порожній стан; потрібні дані історія передає props-ами. Нові відповіді додавати в `respond()`.
+
+**Як додати історію.** Файл `<компонент>.stories.tsx` поруч: `const meta = { title, component, args } satisfies Meta<typeof X>`, `export default meta`, `type Story = StoryObj<typeof meta>`, далі іменовані історії. Правила:
+- показувати те, що компонент справді має: варіанти й розміри з `cva`, стани (`disabled`, `aria-invalid`, відкрито/закрито, `loading`), а не вигадані; одна історія «Playground» з `args` і по одній на групу варіантів;
+- оверлеї (Dialog, Sheet, Popover, Select, меню) — історія з `defaultOpen`, щоб стан було видно без кліка; поруч — закрита;
+- складені компоненти (Sidebar, Command, Calendar) — один компактний приклад;
+- тексти українською, як у застосунку; без `any`, з явним типом повернення в `render`, без `eslint-disable`;
+- історія не лізе в `window.vault` напряму й не залежить від Electron; потрібні дані — props або доповнення в `mock-api.ts`;
+- файл історій невеликий (до ~100 рядків), стилі — лише класи й токени проєкту (`docs/design-system.md`), свого CSS немає;
+- історії лінтуються як увесь код (`npm run lint`, `lint:arch`) без винятків: вони експортують лише об’єкти, тож `react-refresh` і `one-component-per-file` їх не чіпають; допоміжні функції в файлі — не компоненти (`renderX(): ReactElement`).
 
 ## 9. Міграція і рефакторинг під SOLID
 
