@@ -3,18 +3,15 @@ import { FileUser, Kanban, List } from 'lucide-react'
 import { useApi, useInfiniteApi } from '@/lib/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { useUi } from '@/stores/ui-store'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageHeader,
-  SearchInput,
-  Segmented
-} from '@/components/common/page'
+import { Page, PageHeader } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { FilterChips } from '@/components/common/filter-chips'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { Segmented } from '@/components/common/segmented'
+import { TagFilter } from '@/components/common/tag-filter'
 import { useOpenParam } from '@/components/common/use-open-param'
-import { TagFilter } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { Choice } from '@/components/common/choice'
 import { ApplicationBoard } from '../components/applications/application-board'

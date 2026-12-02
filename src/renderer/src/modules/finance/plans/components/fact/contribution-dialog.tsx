@@ -3,7 +3,7 @@ import { planContributionInputSchema, type Plan, type PlanContribution } from '@
 import type { Currency } from '@shared/domain/crm'
 import { useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf } from '@/lib/limits'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'

@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from 'react'
 import { INCOME_MODES, type IncomeMode, type PlanSettings } from '@shared/domain/plans'
 import type { PlanForecast } from '@shared/domain/plan-engine'
-import { Segmented } from '@/components/common/page'
+import { Segmented } from '@/components/common/segmented'
 import { NumberField } from '@/components/common/number-field'
 import { CURRENCY_SIGN, INCOME_MODE_LABEL } from '../../model/labels'
 import { useSetAssumptions } from '../../hooks/use-set-assumptions'

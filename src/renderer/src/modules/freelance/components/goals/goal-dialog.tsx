@@ -18,7 +18,8 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Field, Segmented } from '@/components/common/page'
+import { Field } from '@/components/common/field'
+import { Segmented } from '@/components/common/segmented'
 import { FormDialog } from '@/components/common/form-dialog'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'

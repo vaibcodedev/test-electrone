@@ -1,23 +1,7 @@
-/**
- * Page-level building blocks. Everything here is a thin composition of shadcn components
- * (Empty, InputGroup, ToggleGroup, Progress, Field, Kbd) — no hand-made controls. The page frame lives here; the other
- * blocks have a file each and are re-exported, so every screen imports them from one place.
- */
+/** Page frame: header, scrollable body and the column around them. */
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-export { EmptyState } from './empty-state'
-export { NoResults } from './no-results'
-export { SearchInput } from './search-input'
-export { FilterChips } from './filter-chips'
-export { FilterBar } from './filter-bar'
-export { NEUTRAL_CHIP, type ChipOption } from './filter-chips-model'
-export { Segmented } from './segmented'
-export { SegmentBar } from './segment-bar'
-export { SEGMENTS_MAX } from './segment-bar-model'
-export { CharCount } from './char-count'
-export { Field } from './field'
-export { Kbd } from './kbd'
 /** Page title block: big display type, optional subtitle and actions on the right. */
 export function PageHeader({
   title,

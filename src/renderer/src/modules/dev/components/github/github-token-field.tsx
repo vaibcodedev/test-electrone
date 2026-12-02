@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { useApiMutation } from '@/lib/query'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { cn } from '@/lib/utils'
 
 /**

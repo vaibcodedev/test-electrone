@@ -8,8 +8,8 @@ import {
   precisionText
 } from '@/lib/limits'
 import { fmtNumber } from '@/lib/format'
-import { Field } from '@/components/common/page'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { Field } from '@/components/common/field'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import {
   InputGroup,
   InputGroupAddon,

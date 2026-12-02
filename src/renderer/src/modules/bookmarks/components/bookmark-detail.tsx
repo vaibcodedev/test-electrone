@@ -19,10 +19,12 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Field, Segmented } from '@/components/common/page'
-import { LinkInput } from '@/components/common/text-field'
+import { Field } from '@/components/common/field'
+import { Segmented } from '@/components/common/segmented'
+import { LinkInput } from '@/components/common/link-input'
+import { DetailPane } from '@/components/common/detail-pane'
+import { EntityAside } from '@/components/common/entity-aside'
 import { EditHintText } from '@/components/common/detail-mode'
-import { DetailPane, EntityAside } from '@/components/common/master-detail'
 import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
 import { KIND_ICON, KIND_LABEL, STATUS_LABEL } from '../model/labels'
 import { isUrl, LIMITS } from '../model/constants'

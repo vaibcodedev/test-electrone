@@ -10,7 +10,7 @@ import {
 import { useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf } from '@/lib/limits'
 import { fmtDayFull, fmtMoney } from '@/lib/format'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'

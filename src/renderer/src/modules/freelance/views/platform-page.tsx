@@ -3,7 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Archive, ArchiveRestore, SearchX } from 'lucide-react'
 import type { Platform } from '@shared/domain/freelance'
 import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/load-error'
+import { EmptyState } from '@/components/common/empty-state'
 import { Button } from '@/components/ui/button'
 import { fmtMoney, fmtPercent } from '@/lib/format'
 import { Badge } from '@/components/ui/badge'
@@ -17,7 +18,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { EmptyState, Page, PageHeader } from '@/components/common/page'
+import { Page, PageHeader } from '@/components/common/page'
 import { useOpenParam } from '@/components/common/use-open-param'
 import { BILLING_LABEL, PROJECT_STATUS_BADGE, PROJECT_STATUS_LABEL } from '../../crm/model/labels'
 import { NewProposalButton } from '../components/proposals/new-proposal-button'

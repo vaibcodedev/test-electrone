@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import type { Overpay } from '../model/entry'

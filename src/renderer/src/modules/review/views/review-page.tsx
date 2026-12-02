@@ -1,7 +1,7 @@
 import { type ReactElement, useMemo } from 'react'
 import { addDays } from 'date-fns'
 import { KEEP_PERIOD, useInPlaceApi } from '@/lib/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/load-error'
 import { dayKey } from '@/lib/format'
 import { useNavVisibility } from '@/hooks/use-nav-visibility'
 import { Page, PageBody, PageHeader } from '@/components/common/page'

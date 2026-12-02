@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from 'react'
 import { NumberInput } from '@/components/common/number-input'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { DatePicker } from '@/components/common/date-picker'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'

@@ -10,7 +10,7 @@ import {
 import { useApi, useApiMutation } from '@/lib/query'
 import { rangesOf, requiredOf } from '@/lib/limits'
 import { afterPress } from '@/lib/after-press'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'
 import { FormDialog } from '@/components/common/form-dialog'

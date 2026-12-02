@@ -6,10 +6,11 @@ import {
   type ComponentPatch,
   type UiComponent
 } from '@shared/domain/components'
-import { Segmented } from '@/components/common/page'
-import { EditToggle, RecordMode } from '@/components/common/detail-mode'
-import type { DetailMode } from '@/components/common/detail-mode-context'
-import { InlineTitle } from '@/components/common/master-detail'
+import { Segmented } from '@/components/common/segmented'
+import { RecordMode } from '@/components/common/record-mode'
+import type { DetailMode } from '@/components/common/detail-mode-model'
+import { InlineTitle } from '@/components/common/inline-title'
+import { EditToggle } from '@/components/common/detail-mode'
 import { PinButtons } from '@/components/common/pin-buttons'
 import { IconAction } from '@/components/common/icon-action'
 import { LAYOUTS, LIMITS, type Layout } from '../model/constants'

@@ -14,7 +14,7 @@ import { EntryForm } from './entry-form'
 import { useInlineForm } from '../../hooks/use-inline-form'
 import { draftOf, toRange } from '../../model/time-range'
 import { fmtDuration, timeEntryMenu } from '../../model/money-menu'
-import { useDetailMode } from '@/components/common/detail-mode-context'
+import { useDetailMode } from '@/components/common/detail-mode-model'
 import { RecordMenu } from '@/features/record-menu/record-menu'
 
 /** Rows shown per day before «ще N». */

@@ -8,7 +8,7 @@ import {
 } from '@shared/domain/plans'
 import { useApi, useApiMutation } from '@/lib/query'
 import { limitsOf, requiredOf } from '@/lib/limits'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'
 import { Input } from '@/components/ui/input'

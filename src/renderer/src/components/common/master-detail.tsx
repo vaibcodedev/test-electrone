@@ -6,14 +6,6 @@ import { DetailShownContext } from './detail-shown'
 import { useOpenParam } from './use-open-param'
 import { FILL, HOLD_MS, NOTHING_HELD, exitMs } from './master-detail-model'
 
-// The parts of a master–detail screen have a file each; screens import them all from here.
-export { SectionLabel } from './section-label'
-export { InlineTitle } from './inline-title'
-export { DetailPane } from './detail-pane'
-export { RecordActions } from './record-actions'
-export { EntityAside } from './entity-aside'
-export { ListItem } from './list-item'
-
 /**
  * Two-pane layout (shadcn Resizable): list on the left, detail editor on the right.
  * The detail pane appears only when something is open; the divider can be dragged.

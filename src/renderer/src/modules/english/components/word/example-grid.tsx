@@ -1,6 +1,6 @@
 import type { ReactNode, ReactElement } from 'react'
 import { cn } from '@/lib/utils'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 
 /**
  * Example and its translation side by side once the pane is wide enough (a narrow one stacks them); while

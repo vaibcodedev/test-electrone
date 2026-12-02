@@ -3,17 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi } from '@/lib/query'
 import { useDebounced } from '@/hooks/use-debounced'
-import { VirtualGrid } from '@/components/common/virtual-list'
-import {
-  EmptyState,
-  FilterBar,
-  NoResults,
-  Page,
-  PageHeader,
-  SearchInput,
-  Segmented
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
+import { VirtualGrid } from '@/components/common/virtual-grid'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { Segmented } from '@/components/common/segmented'
+import { TagFilter } from '@/components/common/tag-filter'
+import { Page, PageHeader } from '@/components/common/page'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { ImportButton } from '@/components/common/import-dialog'
 import { Button } from '@/components/ui/button'

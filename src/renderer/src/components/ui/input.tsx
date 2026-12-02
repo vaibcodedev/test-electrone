@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import { useFieldControl, useFieldCount } from '@/components/ui/field-control'
 
 function Input({ className, type, readOnly, onInput, ...props }: React.ComponentProps<'input'>) {

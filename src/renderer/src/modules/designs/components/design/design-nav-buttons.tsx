@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { IconAction } from '@/components/common/icon-action'
 import type { DesignNav } from '../../model/types'

@@ -12,11 +12,12 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Kbd } from '@/components/common/page'
+import { Kbd } from '@/components/common/kbd'
+import { LinkInput } from '@/components/common/link-input'
+import { useReadOnly } from '@/components/common/detail-mode-model'
+import { DetailPane } from '@/components/common/detail-pane'
+import { EntityAside } from '@/components/common/entity-aside'
 import { copyText } from '@/components/common/copy-text'
-import { LinkInput } from '@/components/common/text-field'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import { DetailPane, EntityAside } from '@/components/common/master-detail'
 import {
   AutoMarkdown,
   AutoTitle,

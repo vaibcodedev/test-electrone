@@ -14,15 +14,13 @@ import {
   InputGroupButton,
   InputGroupInput
 } from '@/components/ui/input-group'
-import {
-  EmptyState,
-  FilterBar,
-  NoResults,
-  Page,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { ListItem, MasterDetail } from '@/components/common/master-detail'
+import { Page, PageHeader } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { ListItem } from '@/components/common/list-item'
+import { MasterDetail } from '@/components/common/master-detail'
 import { useOpenParam } from '@/components/common/use-open-param'
 import { FavoriteMark } from '@/components/common/favorite-mark'
 import { bindMenu } from '@/features/record-menu/model'

@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { useUi } from '@/stores/ui-store'
-import { SegmentBar } from '@/components/common/page'
+import { SegmentBar } from '@/components/common/segment-bar'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'

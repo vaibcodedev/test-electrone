@@ -8,7 +8,7 @@ import { Choice } from '@/components/common/choice'
 import { Confirm } from '@/components/common/confirm'
 import { FormDialog } from '@/components/common/form-dialog'
 import { IconAction } from '@/components/common/icon-action'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,

@@ -12,7 +12,7 @@ import {
   ItemGroup,
   ItemTitle
 } from '@/components/ui/item'
-import { SectionLabel } from '@/components/common/master-detail'
+import { SectionLabel } from '@/components/common/section-label'
 import { APP_STATUS_LABEL, appStatusVariant, salaryLabel } from '../../model/labels'
 
 const appKey = (a: { id: string }): string => a.id

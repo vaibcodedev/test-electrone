@@ -19,7 +19,7 @@ import { fmtNumber, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
 import { FormDialog } from '@/components/common/form-dialog'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { Button } from '@/components/ui/button'
 import {
   Select,

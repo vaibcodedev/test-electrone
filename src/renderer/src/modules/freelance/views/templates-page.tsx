@@ -16,22 +16,19 @@ import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'
 import { capitalize } from '@/lib/format'
 import { Button } from '@/components/ui/button'
-import {
-  EmptyState,
-  FilterBar,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput,
-  Segmented
-} from '@/components/common/page'
-import { ListItem, MasterDetail } from '@/components/common/master-detail'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { Segmented } from '@/components/common/segmented'
+import { ListItem } from '@/components/common/list-item'
+import { TagDot } from '@/components/common/tag-dot'
+import { MasterDetail } from '@/components/common/master-detail'
 import { useOpenParam } from '@/components/common/use-open-param'
 import { ImportButton } from '@/components/common/import-dialog'
 import { bindMenu } from '@/features/record-menu/model'
 import { templateMenu } from '../model/template-menu'
-import { TagDot } from '@/components/common/tags'
 import { PURPOSE_COLOR } from '../model/purpose-colors'
 import { SituationFilter } from '../components/templates/situation-filter'
 import { CopyTemplateDialog } from '../components/templates/copy-template-dialog'

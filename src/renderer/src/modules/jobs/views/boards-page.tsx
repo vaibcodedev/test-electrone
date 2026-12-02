@@ -15,17 +15,18 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, Plus, Trash2 } from 'lucide-react'
-import { jobBoardInputSchema, type JobBoard, type JobFunnelRow } from '@shared/domain/jobs'
-import { PALETTE } from '@shared/colors'
-import { limitsOf, rangesOf } from '@/lib/limits'
+import type { JobBoard, JobFunnelRow } from '@shared/domain/jobs'
 import { useApi, useApiMutation, useInPlaceApi } from '@/lib/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/load-error'
+import { EmptyState } from '@/components/common/empty-state'
+import { Field } from '@/components/common/field'
+import { CardSkeleton } from '@/components/common/card-skeleton'
+import { Delayed } from '@/components/common/delayed'
+import { LinkInput } from '@/components/common/link-input'
 import { fmtPercent, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { EmptyState, Field, Page, PageBody, PageHeader } from '@/components/common/page'
-import { CardSkeleton, Delayed } from '@/components/common/page-skeleton'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
 import { NumberInput } from '@/components/common/number-input'
-import { LinkInput } from '@/components/common/text-field'
 import { ColorSwatches } from '@/components/common/color-swatches'
 import { Confirm } from '@/components/common/confirm'
 import { IconAction } from '@/components/common/icon-action'
@@ -39,13 +40,10 @@ import { Card, CardContent } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { WEEKDAYS } from '../model/labels'
+import { BOARD_L, BOARD_R } from '../model/limits'
+import { BOARD_COLORS, nextBoardColor } from '../model/constants'
 import { BoardDot } from '../components/board-label'
 import { SORTABLE_TRANSITION } from '@/lib/motion'
-
-const LIMITS = limitsOf(jobBoardInputSchema)
-const RANGES = rangesOf(jobBoardInputSchema)
-/** The palette of tags and events: a board colour is always a named swatch. */
-const COLORS: readonly string[] = PALETTE
 
 function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }): ReactElement {
   const update = useApiMutation('jobs', 'updateBoard')
@@ -57,8 +55,8 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
   })
   const save = (patch: Partial<JobBoard>): void => update.mutate({ id: board.id, patch })
   // Seeded or older boards may carry a colour outside the palette: show it first and selected.
-  const custom = !!board.color && !COLORS.includes(board.color)
-  const palette = custom ? [board.color!, ...COLORS] : COLORS
+  const custom = !!board.color && !BOARD_COLORS.includes(board.color)
+  const palette = custom ? [board.color!, ...BOARD_COLORS] : BOARD_COLORS
 
   return (
     <Card
@@ -84,7 +82,7 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
             key={`name-${board.id}-${board.name}`}
             defaultValue={board.name}
             aria-label="Назва сайту"
-            maxLength={LIMITS.name}
+            maxLength={BOARD_L.name}
             className="font-display h-10 max-w-xs bg-transparent text-heading"
             onBlur={(e) =>
               e.target.value.trim() &&
@@ -123,14 +121,14 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
               value={board.url}
               onSave={(url) => save({ url })}
               placeholder="https://djinni.co/jobs/?primary_keyword=React"
-              maxLength={LIMITS.url}
+              maxLength={BOARD_L.url}
               openLabel={`Відкрити ${board.name}`}
             />
           </Field>
           <Field label="Відгуків на день">
             <NumberInput
               integer
-              {...RANGES.dailyTarget}
+              {...BOARD_R.dailyTarget}
               value={board.dailyTarget}
               onChange={(v) => v !== null && v !== board.dailyTarget && save({ dailyTarget: v })}
             />
@@ -223,7 +221,7 @@ export function JobBoardsPage(): ReactElement {
             onSubmit={(e) =>
               gate(e, () => {
                 if (create.isPending) return
-                create.mutate({ name: name.trim(), color: COLORS[boards.length % COLORS.length] })
+                create.mutate({ name: name.trim(), color: nextBoardColor(boards.length) })
               })
             }
           >
@@ -237,7 +235,7 @@ export function JobBoardsPage(): ReactElement {
               placeholder="Новий сайт, напр. Djinni"
               aria-label="Назва нового сайту"
               className="w-64"
-              maxLength={LIMITS.name}
+              maxLength={BOARD_L.name}
             />
             {/* Off with the reason while the name is empty; on, it says what comes after adding. */}
             {reason ? (

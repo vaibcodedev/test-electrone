@@ -4,7 +4,7 @@ import { GitCommitHorizontal } from 'lucide-react'
 import { openUrl } from '@/lib/open-url'
 import { useApi } from '@/lib/query'
 import { LOCALE, dayKey } from '@/lib/format'
-import { EmptyState } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
 import { Badge } from '@/components/ui/badge'
 import {
   Item,

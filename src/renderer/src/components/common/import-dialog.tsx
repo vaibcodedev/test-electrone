@@ -20,9 +20,6 @@ import {
 import { MAX_FILE_BYTES } from './import-dialog-model'
 import { useImportDialog, type ImportTab } from './use-import-dialog'
 
-// Pages put «Скопіювати як JSON» next to the import; they take both from here.
-export { CopyJsonButton } from './copy-json-button'
-
 /**
  * «Імпорт з JSON» for any kind from IMPORT_DEFS: paste text (or an AI answer) or pick/drop a .json file,
  * copy a ready AI prompt, see a preview or a clear error, then import everything at once.

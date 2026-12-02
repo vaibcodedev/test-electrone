@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react'
 import { X } from 'lucide-react'
 import { detectLanguage, LANGUAGE_LABEL, type CodeLanguage } from '@/lib/code-language'
 import { Button } from '@/components/ui/button'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import { IconAction } from '@/components/common/icon-action'
 import { COMPATIBLE } from '../../model/language-compat'
 

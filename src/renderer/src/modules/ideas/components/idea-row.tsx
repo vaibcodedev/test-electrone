@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Idea } from '@shared/domain/ideas'
-import { ListItem } from '@/components/common/master-detail'
+import { ListItem } from '@/components/common/list-item'
 import type { RecordMenuBinding } from '@/features/record-menu/model'
 import { IdeaRowBody } from './idea-row-body'
 

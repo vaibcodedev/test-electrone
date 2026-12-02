@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/lib/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/load-error'
 import { fmtDayFull, fmtMoney } from '@/lib/format'
 import { MoneyLines } from '@/components/common/money-value'
 import { Confirm } from '@/components/common/confirm'

@@ -3,12 +3,6 @@ import { Delayed } from './delayed'
 import { SkeletonLayout } from './skeleton-layouts'
 import { SKELETON_DELAY, type SkeletonFilters, type SkeletonKind } from './page-skeleton-model'
 
-// The stubs have a file each; pages import them from here.
-export { Delayed } from './delayed'
-export { RowSkeleton } from './row-skeleton'
-export { CardSkeleton } from './card-skeleton'
-export { BodySkeleton } from './body-skeleton'
-
 /** Suspense fallback for a lazy page chunk, shaped like the page that is loading. */
 export function PageSkeleton({
   kind = 'list',

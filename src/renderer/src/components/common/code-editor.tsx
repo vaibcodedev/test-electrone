@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import type { CodeLanguage } from '@/lib/code-language'
-import { useReadOnly } from './detail-mode-context'
+import { useReadOnly } from './detail-mode-model'
 import { baseTheme, languageExtension, lengthFilter, vaultTheme } from './code-editor-setup'
 import { useCodeFormat } from './use-code-format'
 

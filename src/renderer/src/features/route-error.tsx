@@ -14,9 +14,6 @@ import {
 } from '@/components/ui/empty'
 import { NotFoundPage } from '@/components/common/not-found-page'
 
-// Pages show their failed main query with LoadError; they import it from here.
-export { LoadError } from '@/components/common/load-error'
-
 /** Route-level error screen (React Router errorElement). Logs the error to the main log file. */
 export function RouteError(): ReactElement {
   const error = useRouteError()

@@ -6,18 +6,14 @@ import { RecordLoadError } from '@/components/common/record-load-error'
 import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'
 import { Button } from '@/components/ui/button'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { FilterChips } from '@/components/common/filter-chips'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { TagFilter } from '@/components/common/tag-filter'
 import { noResultsHint } from '@/components/common/filter-helpers'
-import { TagFilter } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { MasterDetail } from '@/components/common/master-detail'
 import { useOpenParam } from '@/components/common/use-open-param'

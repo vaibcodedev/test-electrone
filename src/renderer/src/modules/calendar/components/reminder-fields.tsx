@@ -1,5 +1,5 @@
 import type { Dispatch, ReactElement, SetStateAction } from 'react'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import {
   Select,
   SelectContent,

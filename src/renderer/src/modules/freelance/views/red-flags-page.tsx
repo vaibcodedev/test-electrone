@@ -18,18 +18,17 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import {
-  EmptyState,
-  FilterBar,
-  Kbd,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { DetailPane, EntityAside, ListItem, MasterDetail } from '@/components/common/master-detail'
+import { useReadOnly } from '@/components/common/detail-mode-model'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { Kbd } from '@/components/common/kbd'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { DetailPane } from '@/components/common/detail-pane'
+import { EntityAside } from '@/components/common/entity-aside'
+import { ListItem } from '@/components/common/list-item'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { MasterDetail } from '@/components/common/master-detail'
 import { useOpenParam } from '@/components/common/use-open-param'
 import { AutoMarkdown, AutoTitle, Block, EditorStack } from '../../claude/editor-kit'
 import { SEVERITY_LABEL } from '../model/labels'

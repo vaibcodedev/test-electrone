@@ -5,7 +5,7 @@ import { clientInputSchema, type Client, type ClientPatch } from '@shared/domain
 import { rangesOf } from '@/lib/limits'
 import { NumberField } from '@/components/common/number-field'
 import { CountryCombobox } from '@/components/common/country-combobox'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

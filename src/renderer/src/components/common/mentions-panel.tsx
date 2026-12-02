@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/item'
 import { useOpenEntity } from './use-open-entity'
 import { SectionLabel } from './section-label'
-import { useDetailMode } from './detail-mode-context'
+import { useDetailMode } from './detail-mode-model'
 
 /** One empty list for every render while loading: usePresenceList compares the array itself. */
 const NO_MENTIONS: Mention[] = []

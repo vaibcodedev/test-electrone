@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { useAutosave } from '@/hooks/use-autosave'
-import { InlineTitle } from '@/components/common/master-detail'
+import { InlineTitle } from '@/components/common/inline-title'
 
 export function AutoTitle({
   value,

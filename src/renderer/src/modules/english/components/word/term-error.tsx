@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import { FieldError } from '@/components/ui/field'
 
 /** The term is required: an emptied one isn't saved (the rest of the form still is) and says so while editing. */

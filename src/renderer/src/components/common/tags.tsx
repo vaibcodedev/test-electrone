@@ -2,18 +2,11 @@ import type { ReactElement } from 'react'
 import type { EntityRef, Tag } from '@shared/domain/common'
 import { cn } from '@/lib/utils'
 import { useTagSuggestions } from '@/hooks/use-tag-suggestions'
-import { useReadOnly } from './detail-mode-context'
+import { useReadOnly } from './detail-mode-model'
 import { SectionLabel } from './section-label'
 import { SuggestTagsButton } from './suggest-tags-button'
 import { TagSuggestionChips } from './tag-suggestion-chips'
 import { TagPicker } from './tag-picker'
-
-// The tag blocks have a file each; screens import them from here.
-export { TagDot } from './tag-dot'
-export { TagChip } from './tag-chip'
-export { TagList } from './tag-list'
-export { TagPicker } from './tag-picker'
-export { TagFilter } from './tag-filter'
 
 /**
  * «Мітки» section of a record column; while reading, a record without tags shows no section at all. With

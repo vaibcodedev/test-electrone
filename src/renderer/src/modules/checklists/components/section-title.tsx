@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import type { ChecklistItem } from '@shared/domain/checklists'
 import { api } from '@/lib/api'
 import { invalidateAll } from '@/lib/query'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import { InlineText } from '@/components/common/inline-text'
 import { ITEM_LIMITS, NO_SECTION } from '../model/checklist'
 /**

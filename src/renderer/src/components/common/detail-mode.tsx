@@ -7,9 +7,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { DetailMode } from './detail-mode-model'
 import { DisabledHint } from './disabled-hint'
 
-// A record editor (sheet, page) wraps itself in RecordMode; screens import it from here with the edit controls.
-export { RecordMode } from './record-mode'
-
 /**
  * «Редагувати» in view mode; «Скасувати» + «Зберегти» while editing. E edits, Esc leaves editing
  * (asks «Зберегти зміни?» when something changed). `onClose` closes the record after cancelling a new one.

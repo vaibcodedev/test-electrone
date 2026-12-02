@@ -4,7 +4,7 @@ import { expenseInputSchema, type Expense, type ExpenseInputCategory } from '@sh
 import { useApiMutation } from '@/lib/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
 import { afterPress } from '@/lib/after-press'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'
 import { DatePicker } from '@/components/common/date-picker'

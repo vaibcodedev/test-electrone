@@ -9,7 +9,7 @@ import { useFileDrop, usePasteFiles } from '@/hooks/use-file-drop'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Empty, EmptyDescription } from '@/components/ui/empty'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 
 /**
  * Cover screenshot. Rendered inside DetailPane, so it sees the record mode: drop, Ctrl+V and

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { RotateCcw, Rocket } from 'lucide-react'
-import { CopyJsonButton } from '@/components/common/import-dialog'
+import { CopyJsonButton } from '@/components/common/copy-json-button'
 import { Confirm } from '@/components/common/confirm'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

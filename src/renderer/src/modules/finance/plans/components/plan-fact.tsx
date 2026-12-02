@@ -13,7 +13,7 @@ import { useApiMutation } from '@/lib/query'
 import { fmtDay } from '@/lib/format'
 import { useFold } from '@/hooks/use-fold'
 import { SectionLabel } from '@/components/common/section-label'
-import { EditableScope } from '@/components/common/detail-mode-context'
+import { EditableScope } from '@/components/common/editable-scope'
 import { FoldButton } from '@/components/common/fold-button'
 import { Button } from '@/components/ui/button'
 import {

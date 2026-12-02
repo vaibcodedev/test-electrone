@@ -7,7 +7,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { FormDialog } from '@/components/common/form-dialog'
 import { fillTemplate, templateVariables, variableLabel } from '../../model/labels'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
-import { Segmented } from '@/components/common/page'
+import { Segmented } from '@/components/common/segmented'
 
 /**
  * Fills a template's {variables} before its text is used: one field per variable (named in Ukrainian, the raw

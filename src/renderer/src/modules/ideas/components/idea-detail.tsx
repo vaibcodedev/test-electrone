@@ -5,9 +5,11 @@ import { toast } from 'sonner'
 import { IDEA_STATUSES, type Idea, type IdeaPatch, type IdeaStatus } from '@shared/domain/ideas'
 import { useApiMutation } from '@/lib/query'
 import { useAutosave } from '@/hooks/use-autosave'
-import { DetailPane, EntityAside, InlineTitle } from '@/components/common/master-detail'
+import { DetailPane } from '@/components/common/detail-pane'
+import { EntityAside } from '@/components/common/entity-aside'
+import { InlineTitle } from '@/components/common/inline-title'
+import { Field } from '@/components/common/field'
 import { MarkdownField } from '@/components/common/markdown'
-import { Field } from '@/components/common/page'
 import { Button } from '@/components/ui/button'
 import {
   Select,

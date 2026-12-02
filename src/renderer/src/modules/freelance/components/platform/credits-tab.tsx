@@ -26,7 +26,9 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { DatePicker } from '@/components/common/date-picker'
-import { EmptyState, Field, Segmented } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
+import { Field } from '@/components/common/field'
+import { Segmented } from '@/components/common/segmented'
 import { Confirm } from '@/components/common/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { EmptyValue } from '@/components/common/empty-value'

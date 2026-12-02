@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { FileUser, X } from 'lucide-react'
-import { EmptyState } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
 import { IconAction } from '@/components/common/icon-action'
 
 /**

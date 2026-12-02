@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { WithRate } from '@/components/common/funnel'
+import { WithRate } from '@/components/common/with-rate'
 
 /** The 30-day funnel by platform; a row opens that platform's stats. */
 export function FunnelTable({

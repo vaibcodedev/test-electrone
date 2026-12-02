@@ -22,7 +22,7 @@ import { IconAction } from './icon-action'
 import { SectionLabel } from './section-label'
 import { useFold } from '@/hooks/use-fold'
 import { FoldButton } from './fold-button'
-import { useDetailMode, useReadOnly } from './detail-mode-context'
+import { useDetailMode, useReadOnly } from './detail-mode-model'
 
 const LINKS_HINT =
   'Пов’яжіть запис з іншим — ідею з дошкою, помилку зі сніпетом. Зв’язок видно з обох записів.'

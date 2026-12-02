@@ -13,7 +13,7 @@ import {
   CommandList
 } from '@/components/ui/command'
 import { Button } from '@/components/ui/button'
-import { useReadOnly } from './detail-mode-context'
+import { useReadOnly } from './detail-mode-model'
 import { TagChip } from './tag-chip'
 import { TagList } from './tag-list'
 import { TagOptionName } from './tag-option-name'

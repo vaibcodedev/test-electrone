@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { KEEP_PERIOD, useApi, useInPlaceApi } from '@/lib/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/load-error'
 import { MoneyLines } from '@/components/common/money-value'
 import { Button } from '@/components/ui/button'
 import {

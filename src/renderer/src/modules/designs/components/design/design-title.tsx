@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Design } from '@shared/domain/designs'
-import { InlineTitle } from '@/components/common/master-detail'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { InlineTitle } from '@/components/common/inline-title'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import { designTitle } from '../../model/labels'
 import { DESIGN_LIMITS as LIMITS } from '../../model/limits'
 

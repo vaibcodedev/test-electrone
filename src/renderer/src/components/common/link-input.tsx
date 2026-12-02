@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/input-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Field } from './field'
-import { useReadOnly } from './detail-mode-context'
+import { useReadOnly } from './detail-mode-model'
 
 /**
  * URL input that autosaves, with an «open in browser» button. Typing is never blocked; a value that

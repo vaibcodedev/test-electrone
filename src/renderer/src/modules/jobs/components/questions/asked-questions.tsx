@@ -22,9 +22,10 @@ import {
   ItemGroup,
   ItemTitle
 } from '@/components/ui/item'
-import { SectionLabel } from '@/components/common/master-detail'
-import { Field, Kbd } from '@/components/common/page'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { SectionLabel } from '@/components/common/section-label'
+import { Field } from '@/components/common/field'
+import { Kbd } from '@/components/common/kbd'
+import { useReadOnly } from '@/components/common/detail-mode-model'
 import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
 import { Choice } from '@/components/common/choice'
 import { QUESTION_CATEGORY_LABEL } from '../../model/labels'

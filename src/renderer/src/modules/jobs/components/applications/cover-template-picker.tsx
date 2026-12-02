@@ -6,7 +6,7 @@ import { templateVersions, versionLabel } from '@shared/domain/freelance'
 import { useApi, useApiMutation } from '@/lib/query'
 import { reportError } from '@/lib/error-reporting'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/field'
 import { Confirm } from '@/components/common/confirm'
 import { Choice } from '@/components/common/choice'
 

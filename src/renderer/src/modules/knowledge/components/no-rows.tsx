@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { CardEmptyText } from '@/components/common/card-empty-text'
-import { RowSkeleton } from '@/components/common/page-skeleton'
+import { RowSkeleton } from '@/components/common/row-skeleton'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ListQuery } from '../model/sections'

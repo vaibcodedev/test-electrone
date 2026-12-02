@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EditableScope } from '@/components/common/detail-mode-context'
+import { EditableScope } from '@/components/common/editable-scope'
 import { cn } from '@/lib/utils'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import { OverlayOpenContext, useHeldWhileClosing } from '@/components/ui/overlay-hold'

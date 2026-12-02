@@ -3,9 +3,9 @@ import type { Note } from '@shared/domain/notes'
 import { fmtRelative, mdPreview } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { TagList } from '@/components/common/tags'
+import { TagList } from '@/components/common/tag-list'
+import { ListItem } from '@/components/common/list-item'
 import { FavoriteMark } from '@/components/common/favorite-mark'
-import { ListItem } from '@/components/common/master-detail'
 import type { RecordMenuBinding } from '@/features/record-menu/model'
 
 /** A note in the master list: title, two lines of text, one meta line (folder · tags … time). */

@@ -5,17 +5,13 @@ import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/que
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { FilterChips } from '@/components/common/filter-chips'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { TagFilter } from '@/components/common/tag-filter'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
 import { MasterDetail } from '@/components/common/master-detail'

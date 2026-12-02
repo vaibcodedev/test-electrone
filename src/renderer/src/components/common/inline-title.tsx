@@ -4,7 +4,7 @@ import { DRAFT_TITLES } from '@shared/entity-types'
 import { Pencil } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Textarea } from '@/components/ui/textarea'
-import { useDetailMode, useReadOnly } from './detail-mode-context'
+import { useDetailMode, useReadOnly } from './detail-mode-model'
 
 /** Big borderless title (shadcn Textarea, auto-growing). */
 export function InlineTitle({

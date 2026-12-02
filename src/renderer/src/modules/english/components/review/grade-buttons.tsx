@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { ReviewGrade } from '@shared/domain/english'
 import { cn } from '@/lib/utils'
-import { Kbd } from '@/components/common/page'
+import { Kbd } from '@/components/common/kbd'
 import { Button } from '@/components/ui/button'
 import { GRADES } from '../../model/grades'
 

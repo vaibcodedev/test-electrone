@@ -28,7 +28,7 @@ import { useFold } from '@/hooks/use-fold'
 import { FoldButton } from './fold-button'
 import { RecordMenu } from '@/features/record-menu/record-menu'
 import { attachmentMenu } from '@/features/record-menu/attachment-menu'
-import { useReadOnly } from './detail-mode-context'
+import { useReadOnly } from './detail-mode-model'
 
 /** open / reveal fail when the file was moved or deleted outside the app: say so instead of an unhandled error. */
 function openFile(action: Promise<unknown>, source: string): void {

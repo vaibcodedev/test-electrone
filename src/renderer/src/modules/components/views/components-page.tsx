@@ -3,18 +3,14 @@ import { useNavigate } from 'react-router'
 import { Component, Plus } from 'lucide-react'
 import { useApiMutation, useInfiniteApi } from '@/lib/query'
 import { useDebounced } from '@/hooks/use-debounced'
-import {
-  EmptyState,
-  FilterBar,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { EmptyState } from '@/components/common/empty-state'
+import { FilterBar } from '@/components/common/filter-bar'
+import { NoResults } from '@/components/common/no-results'
+import { SearchInput } from '@/components/common/search-input'
+import { TagFilter } from '@/components/common/tag-filter'
+import { VirtualGrid } from '@/components/common/virtual-grid'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { VirtualGrid } from '@/components/common/virtual-list'
 import { Button } from '@/components/ui/button'
 import { noResultsHint } from '@/components/common/filter-helpers'
 import { bindMenu } from '@/features/record-menu/model'

@@ -8,9 +8,6 @@ import { ListError } from './list-error'
 import { useEntering, useScrollToActive } from './use-virtual-rows'
 import { END_NOTE_FROM, LIST_SKELETON_DELAY, type InfiniteProps } from './virtual-list-model'
 
-// The grid is the same list in columns: pages take both from here.
-export { VirtualGrid } from './virtual-grid'
-
 /**
  * Virtualized vertical list (TanStack Virtual) with dynamic row heights and infinite loading.
  * Owns its scroll container — give it a bounded height (flex-1/min-h-0 or h-…).

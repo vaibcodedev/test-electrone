@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import type { InterviewQuestion } from '@shared/domain/jobs'
-import { Kbd } from '@/components/common/page'
+import { Kbd } from '@/components/common/kbd'
 import { Markdown } from '@/components/common/markdown'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'

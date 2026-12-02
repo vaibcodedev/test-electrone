@@ -2,8 +2,8 @@ import type { ReactElement } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { StickyNote } from 'lucide-react'
 import { useInPlaceApi } from '@/lib/query'
-import { LoadError } from '@/features/route-error'
-import { EmptyState } from '@/components/common/page'
+import { LoadError } from '@/components/common/load-error'
+import { EmptyState } from '@/components/common/empty-state'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 
 /** /cards/:id (from search, links, notifications) → the card's board with the card sheet open. */

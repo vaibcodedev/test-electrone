@@ -4,18 +4,16 @@ import { ArrowLeft, ArrowUpRight, SearchX } from 'lucide-react'
 import { checklistInputSchema, type ChecklistPatch } from '@shared/domain/checklists'
 import { limitsOf } from '@/lib/limits'
 import { useApiMutation, useInPlaceApi } from '@/lib/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/load-error'
+import { EmptyState } from '@/components/common/empty-state'
+import { EntityAside } from '@/components/common/entity-aside'
+import { InlineTitle } from '@/components/common/inline-title'
+import { RecordActions } from '@/components/common/record-actions'
+import { SectionLabel } from '@/components/common/section-label'
+import { RecordMode } from '@/components/common/record-mode'
 import { useAutosave } from '@/hooks/use-autosave'
 import { useStillCurrent } from '@/hooks/use-still-current'
-import { EmptyState } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'
-import {
-  EntityAside,
-  InlineTitle,
-  RecordActions,
-  SectionLabel
-} from '@/components/common/master-detail'
-import { RecordMode } from '@/components/common/detail-mode'
 import { useRecordMode } from '@/components/common/use-record-mode'
 import { RECORD_PAGE } from '@/components/common/record-page-layout'
 import { MarkdownField } from '@/components/common/markdown'

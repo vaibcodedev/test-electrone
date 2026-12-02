@@ -7,7 +7,7 @@ import { fmtMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
-import { RowSkeleton } from '@/components/common/page-skeleton'
+import { RowSkeleton } from '@/components/common/row-skeleton'
 import { LOW_CREDITS } from '../../model/constants'
 
 export function CreditsRow({ platform }: { platform: Platform }): ReactElement {

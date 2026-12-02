@@ -13,9 +13,10 @@ import {
 import { useApiMutation } from '@/lib/query'
 import { limitsOf } from '@/lib/limits'
 import { Button } from '@/components/ui/button'
-import { Kbd } from '@/components/common/page'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import { DetailPane, EntityAside } from '@/components/common/master-detail'
+import { Kbd } from '@/components/common/kbd'
+import { useReadOnly } from '@/components/common/detail-mode-model'
+import { DetailPane } from '@/components/common/detail-pane'
+import { EntityAside } from '@/components/common/entity-aside'
 import {
   AutoTitle,
   Block,

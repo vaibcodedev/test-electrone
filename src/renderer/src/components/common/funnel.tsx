@@ -13,10 +13,6 @@ import {
 import { WithRate } from './with-rate'
 import { rowProps, type FunnelColumn, type FunnelStep } from './funnel-model'
 
-// Stats screens take the count cell and the column type from here with the funnel.
-export { WithRate } from './with-rate'
-export type { FunnelColumn, FunnelStep } from './funnel-model'
-
 /**
  * Conversion funnel (sent → replied → interview → contract): one bar per step against the first
  * step, the count and its share of the first step on the right. Lives inside a `Card`, so the

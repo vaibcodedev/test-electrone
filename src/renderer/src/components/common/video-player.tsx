@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { IconAction } from './icon-action'
-import { EditableScope } from './detail-mode-context'
+import { EditableScope } from './editable-scope'
 
 /** 0:07, 1:02, 1:02:03. */
 function fmtTime(s: number): string {
