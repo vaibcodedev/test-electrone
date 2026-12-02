@@ -1,106 +1,54 @@
-/** English vocabulary and grammar rules with spaced repetition (scheduler: core/srs, daily goal: english-session). */
 import {
   and,
   asc,
   count,
   desc,
   eq,
-  gt,
   gte,
   inArray,
   isNotNull,
   isNull,
-  lt,
   lte,
   ne,
   notInArray,
-  or,
   sql,
   type SQL
 } from 'drizzle-orm'
-import type { EnglishApi } from '@shared/api'
-import { pageSchema } from '@shared/domain/common'
 import {
-  ENGLISH_NEW_PER_DAY,
-  ENGLISH_REVIEWS_PER_DAY,
-  reviewInputSchema,
   WORD_STAGES,
-  wordImportSchema,
   wordInputSchema,
-  wordListQuerySchema,
-  wordPatchSchema,
   type EnglishStats,
-  type EnglishToday,
   type EntryKind,
   type Word,
   type WordStage
 } from '@shared/domain/english'
-import { termKey } from '@shared/english-import'
-import { hasGaps } from '@shared/english-gaps'
 import { z } from 'zod'
-import { wordReviews, words } from '../db/schema'
-import type { Orm } from '../db/client'
-import { SoftRepository } from '../core/soft-repository'
-import type { EntityDescriptor } from '../core/registry'
-import { addDays, dayKey, localDayNumber, newId, now, startOfDay } from '../core/util'
-import { MASTERED_DAYS, REVIEW_DAYS, schedule, SRS_FIELDS, stageOf } from '../core/srs'
-import { idArg, splitTags, updateArgs, type ModuleContext } from './context'
-import { chartDays, pickSession, sessionLimits, streakOf, type DailyGoal } from './english-session'
+import { wordReviews, words } from '../../db/schema'
+import type { Orm } from '../../db/client'
+import { SoftRepository } from '../../core/soft-repository'
+import type { EntityDescriptor } from '../../core/registry'
+import { addDays, dayKey, localDayNumber, now, startOfDay } from '../../core/util'
+import { SRS_FIELDS, stageOf } from '../../core/srs'
+import { type ModuleContext } from '../context'
+import { chartDays, pickSession, sessionLimits, streakOf, type DailyGoal } from '../english-session'
+import {
+  ADDED_ORDER,
+  CHART_DAYS,
+  DEFAULT_GOAL,
+  isTrainable,
+  maybeTrainable,
+  type TodayState,
+  type WordRow
+} from './model'
 
-type WordRow = typeof words.$inferSelect
-
-/** Days of the statistics chart (a month; the week is its tail). */
-const CHART_DAYS = 30
-
-const DEFAULT_GOAL: DailyGoal = {
-  newPerDay: ENGLISH_NEW_PER_DAY.default,
-  reviewsPerDay: ENGLISH_REVIEWS_PER_DAY.default
-}
-
-/** SQL twin of `stageOf` (core/srs): the stage filter runs in the query, so pages stay correct. */
-function stageWhere(stage: WordStage): SQL {
-  const reviewed = isNotNull(words.lastReviewedAt)
-  switch (stage) {
-    case 'new':
-      return isNull(words.lastReviewedAt)
-    case 'mastered':
-      return and(reviewed, gte(words.intervalDays, MASTERED_DAYS))!
-    case 'review':
-      return and(
-        reviewed,
-        gte(words.intervalDays, REVIEW_DAYS),
-        lt(words.intervalDays, MASTERED_DAYS)
-      )!
-    case 'learning':
-      return and(reviewed, lt(words.intervalDays, REVIEW_DAYS))!
-  }
-}
-
-/**
- * A rule without a single gap (shared/english-gaps) has no card to show: it stays out of the trainer, the «Ще N
- * нових» count and is marked in the dictionary — all by `isTrainable`. The SQL part only narrows the rows down.
- */
-const maybeTrainable = (): SQL => or(ne(words.kind, 'rule'), sql`${words.example} LIKE '%[%]%'`)!
-const isTrainable = (w: { kind: string; example: string }): boolean =>
-  w.kind !== 'rule' || hasGaps(w.example)
-
-/** Same-millisecond inserts (an import) keep the file's order. */
-const ADDED_ORDER = [asc(words.createdAt), asc(sql`rowid`)]
-
-interface TodayState extends Omit<EnglishToday, 'newMore' | 'reviewsWaiting'> {
-  /** Entries answered today: a forgotten one comes back without spending the cap again. */
-  touched: Set<string>
-  /** First answer of every entry ever studied. */
-  firsts: number[]
-}
-
-export class EnglishModule {
+/** Words, the daily session, stats. */
+export abstract class EnglishStore {
   readonly descriptor: EntityDescriptor
   readonly repo: SoftRepository<WordRow, Word>
 
   /** `goal` reads the daily goal from the settings at every call (it changes while the app runs). */
   constructor(
-    private readonly m: ModuleContext,
+    protected readonly m: ModuleContext,
     private readonly goal: () => DailyGoal = () => DEFAULT_GOAL
   ) {
     this.descriptor = {
@@ -127,7 +75,7 @@ export class EnglishModule {
     }))
   }
 
-  private get db(): Orm {
+  protected get db(): Orm {
     return this.m.db.orm
   }
 
@@ -167,7 +115,7 @@ export class EnglishModule {
   }
 
   /** Up to `limit` trainable entries (all without it), in the given order. */
-  private listTrainable(conditions: (SQL | undefined)[], order: SQL[], limit?: number): Word[] {
+  protected listTrainable(conditions: (SQL | undefined)[], order: SQL[], limit?: number): Word[] {
     if (limit === 0) return []
     const where = [...conditions, maybeTrainable()]
     if (limit === undefined) return this.repo.listWhere(where, order).filter(isTrainable)
@@ -186,7 +134,7 @@ export class EnglishModule {
    * in 10 minutes) are read on their own: behind an older backlog and a reached cap they would never come back.
    * `waiting` — due reviews left over the daily cap.
    */
-  private session(state = this.todayState()): { list: Word[]; waiting: boolean } {
+  protected session(state = this.todayState()): { list: Word[]; waiting: boolean } {
     const due = [isNotNull(words.lastReviewedAt), lte(words.dueAt, now())]
     const touched = [...state.touched]
     const again = touched.length
@@ -279,7 +227,7 @@ export class EnglishModule {
     }
   }
 
-  private insertNew(
+  protected insertNew(
     data: Omit<z.output<typeof wordInputSchema>, 'tagIds'>,
     tagIds?: string[]
   ): Word {
@@ -295,101 +243,5 @@ export class EnglishModule {
       },
       tagIds
     )
-  }
-
-  api(): EnglishApi {
-    const repo = this.repo
-    return {
-      list: async (query) => {
-        const q = wordListQuerySchema.parse(query ?? {})
-        const page = pageSchema.parse(query ?? {})
-        return repo.listFavoritesFirst(
-          [
-            q.kind ? eq(words.kind, q.kind) : undefined,
-            q.stage ? stageWhere(q.stage) : undefined,
-            repo.hasTag(q.tagId),
-            repo.onlyFavorites(q.favorite),
-            repo.matches(q.search, [words.term, words.translation, words.example, words.context])
-          ],
-          undefined,
-          page.limit,
-          page.offset
-        )
-      },
-      get: async (id) => repo.get(idArg.parse(id)),
-      create: async (input) => {
-        const [data, tagIds] = splitTags(wordInputSchema.parse(input))
-        return this.insertNew(data, tagIds)
-      },
-      update: async (args) => {
-        const { id, patch } = updateArgs(wordPatchSchema).parse(args)
-        const [data, tagIds] = splitTags(patch)
-        return repo.patch(id, data, tagIds)
-      },
-      remove: async (id) => repo.softDelete(idArg.parse(id)),
-      queue: async (limit) => {
-        const n = z.number().int().min(1).max(2000).optional().parse(limit)
-        const list = this.session().list
-        return n ? list.slice(0, n) : list
-      },
-      moreNew: async (limit) => {
-        const n = z.number().int().min(1).max(500).optional().parse(limit) ?? 5
-        return this.listTrainable([isNull(words.lastReviewedAt)], ADDED_ORDER, n)
-      },
-      practiceExtra: async (limit) => {
-        const n = z.number().int().min(1).max(500).optional().parse(limit) ?? 10
-        return this.listTrainable([gt(words.dueAt, now())], [asc(words.ease), asc(words.dueAt)], n)
-      },
-      review: async (args) => {
-        const { id, grade, extra } = reviewInputSchema.parse(args)
-        const row = repo.rowOrThrow(id)
-        const at = now()
-        this.db.insert(wordReviews).values({ id: newId(), wordId: id, grade, reviewedAt: at }).run()
-        // Extra practice: remembering doesn't push the next review further; forgetting still counts as a lapse.
-        if (extra && grade > 0)
-          this.db.update(words).set({ lastReviewedAt: at }).where(eq(words.id, id)).run()
-        else
-          this.db
-            .update(words)
-            .set(schedule(row, grade, at))
-            .where(eq(words.id, id))
-            .run()
-        return repo.getOrThrow(id)
-      },
-      stats: async () => this.stats(),
-      importWords: async (input) => {
-        const { rows, dryRun } = wordImportSchema.parse(input)
-        const known = new Set(
-          this.db
-            .select({ term: words.term })
-            .from(words)
-            .where(isNull(words.deletedAt))
-            .all()
-            .map((r) => termKey(r.term))
-        )
-        const fresh: z.output<typeof wordInputSchema>[] = []
-        let duplicates = 0
-        let invalid = 0
-        for (const r of rows) {
-          const parsed = wordInputSchema.safeParse(r)
-          if (!parsed.success) {
-            invalid++
-            continue
-          }
-          const key = termKey(parsed.data.term)
-          if (known.has(key)) {
-            duplicates++
-            continue
-          }
-          known.add(key)
-          fresh.push(parsed.data)
-        }
-        if (!dryRun && fresh.length)
-          this.m.db.tx(() => {
-            for (const w of fresh) this.insertNew(splitTags(w)[0])
-          })
-        return { added: fresh.length, duplicates, invalid }
-      }
-    }
   }
 }

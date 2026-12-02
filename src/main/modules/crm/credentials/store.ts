@@ -1,92 +1,44 @@
 import { asc, eq, inArray, or } from 'drizzle-orm'
-import { z } from 'zod'
-import type { CredentialsApi } from '@shared/api'
 import type { EntityType } from '@shared/entity-types'
 import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
 import {
-  CLIPBOARD_CLEAR_SECONDS,
-  CREDENTIAL_KINDS,
-  connectionString,
-  credentialCopySchema,
-  credentialInputSchema,
-  credentialPatchSchema,
   credentialSearchText,
-  credentialSecretRefSchema,
   isColumnKey,
   kindFieldKeys,
   kindSecretKeys,
   type Credential,
   type CredentialFields,
   type CredentialKind,
-  type CredentialPair,
   type CredentialPayment,
   type CredentialSecretField
 } from '@shared/domain/credentials'
 import { nextBillingAt, type SubscriptionPeriod } from '@shared/domain/finance'
-import { parseOtpSecret } from '@shared/totp'
-import { clients, credentials, projects, subscriptions } from '../../db/schema'
-import type { Orm } from '../../db/client'
-import { addDays, newId, now, NotFoundError, UserError } from '../../core/util'
-import { totp } from '../../core/totp'
-import type { SecretClipboard } from '../../services/secret-clipboard'
-import type { SshLauncher } from '../../system/ssh-terminal'
-import { idArg, type ModuleContext } from '../context'
-import type { CredentialRow } from './shared'
+import { clients, credentials, projects, subscriptions } from '../../../db/schema'
+import type { Orm } from '../../../db/client'
+import { addDays, NotFoundError } from '../../../core/util'
+import type { SecretClipboard } from '../../../services/secret-clipboard'
+import type { SshLauncher } from '../../../system/ssh-terminal'
+import { type ModuleContext } from '../../context'
+import type { CredentialRow } from '../shared'
+import type { CredentialCopyField } from '.'
+import {
+  TERM_REMINDERS,
+  isKind,
+  readJson,
+  readPairs,
+  type StoredFields,
+  type StoredSecrets
+} from './stored'
 
-/** Decrypted extra secrets of one credential: 2FA, SSH key… and the values of the secret «Інше» pairs by name. */
-type StoredSecrets = Partial<Record<CredentialSecretField, string>> & {
-  pairs?: Record<string, string>
-}
-
-/** `fields` JSON as stored: the kind's non-secret fields + `$secrets` — names of the stored extra secrets. */
-type StoredFields = Record<string, unknown> & { $secrets?: string[] }
-
-const isKind = (k: string): k is CredentialKind =>
-  (CREDENTIAL_KINDS as readonly string[]).includes(k)
-
-function readJson(text: string): StoredFields {
-  try {
-    const v: unknown = JSON.parse(text || '{}')
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as StoredFields) : {}
-  } catch {
-    return {}
-  }
-}
-
-function readPairs(raw: unknown): CredentialPair[] {
-  if (!Array.isArray(raw)) return []
-  return raw
-    .filter((p): p is Record<string, unknown> => !!p && typeof p === 'object')
-    .map((p) => ({
-      name: String(p.name ?? ''),
-      value: p.secret ? '' : String(p.value ?? ''),
-      secret: !!p.secret,
-      hasValue: !!p.hasValue
-    }))
-}
-
-/** Older callers (scripts, an old renderer) send no kind: the first version only had accounts. */
-const withKind = (v: unknown, kind: string): unknown =>
-  v && typeof v === 'object' && !('kind' in v) ? { ...v, kind } : v
-
-/** Days before a term (API key «діє до», domain «продовжити до») the calendar reminds; 0 — the day itself. */
-const TERM_REMINDERS = [14, 3, 0] as const
-
-/**
- * Logins of a client or project, by kind. The main secret (`secret`) and the extra ones (`secrets`) are encrypted
- * (SecretBox); list / details return only which ones are stored. A secret leaves main only through «Показати»
- * (reveal); «Скопіювати» puts it on the clipboard right here and clears it after 30 s; the 2FA key never leaves —
- * only its current code does. «Відкрити в терміналі» hands the terminal only the server's host, port, login and key
- * file path read here from the record — never a secret.
- */
-export class Credentials {
+/** Credential rows: fields, encrypted secrets, payments, search text, the calendar. */
+export abstract class CredentialsStore {
   constructor(
-    private readonly m: ModuleContext,
-    private readonly clipboard?: SecretClipboard,
-    private readonly terminal?: SshLauncher
+    protected readonly m: ModuleContext,
+    protected readonly clipboard?: SecretClipboard,
+    protected readonly terminal?: SshLauncher
   ) {}
 
-  private get db(): Orm {
+  protected get db(): Orm {
     return this.m.db.orm
   }
 
@@ -112,7 +64,7 @@ export class Credentials {
     return out
   }
 
-  private toCredential(r: CredentialRow, payments?: Map<string, CredentialPayment>): Credential {
+  protected toCredential(r: CredentialRow, payments?: Map<string, CredentialPayment>): Credential {
     const kind = isKind(r.kind) ? r.kind : 'account'
     const raw = readJson(r.fields)
     const fields: CredentialFields = {}
@@ -176,7 +128,7 @@ export class Credentials {
   }
 
   /** The owner's search entry follows its accesses (the descriptor's searchDoc reads searchText). */
-  private reindexOwner(r: Pick<CredentialRow, 'projectId' | 'clientId'>): void {
+  protected reindexOwner(r: Pick<CredentialRow, 'projectId' | 'clientId'>): void {
     const refs: { type: EntityType; id: string }[] = []
     if (r.projectId) refs.push({ type: 'project', id: r.projectId })
     if (r.clientId) refs.push({ type: 'client', id: r.clientId })
@@ -194,7 +146,7 @@ export class Credentials {
     this.m.db.tx(() => owners.forEach((o) => this.reindexOwner(o)))
   }
 
-  private secretsOf(r: CredentialRow): StoredSecrets {
+  protected secretsOf(r: CredentialRow): StoredSecrets {
     if (!r.secrets) return {}
     const v = readJson(this.m.secrets.decrypt(r.secrets))
     return v as StoredSecrets
@@ -205,7 +157,7 @@ export class Credentials {
    * Extra secrets: undefined — unchanged, '' — removed. A secret «Інше» pair with an empty value keeps the stored
    * one of that name.
    */
-  private write(
+  protected write(
     kind: CredentialKind,
     data: Record<string, unknown>,
     row?: CredentialRow
@@ -249,14 +201,14 @@ export class Credentials {
     return values
   }
 
-  private find(id: string): CredentialRow {
+  protected find(id: string): CredentialRow {
     const row = this.db.select().from(credentials).where(eq(credentials.id, id)).get()
     if (!row) throw new NotFoundError('Доступ', id)
     return row
   }
 
   /** One decrypted secret of a credential; '' when it isn't stored. */
-  private secretValue(row: CredentialRow, field: CredentialCopyField): string {
+  protected secretValue(row: CredentialRow, field: CredentialCopyField): string {
     if (field === 'secret') return this.m.secrets.decrypt(row.secret)
     if (typeof field === 'object') return this.secretsOf(row).pairs?.[field.pair.trim()] ?? ''
     return this.secretsOf(row)[field] ?? ''
@@ -310,130 +262,4 @@ export class Credentials {
     }
     return items
   }
-
-  api(): CredentialsApi {
-    return {
-      list: async (args) => {
-        const { projectId, clientId } = z
-          .object({ projectId: idArg.optional(), clientId: idArg.optional() })
-          .parse(args ?? {})
-        return this.forOwner({ projectIds: projectId ? [projectId] : undefined, clientId })
-      },
-      create: async (input) => {
-        const data = credentialInputSchema.parse(withKind(input, 'account'))
-        if (!data.projectId && !data.clientId)
-          throw new UserError('Доступ має належати клієнту або проєкту')
-        const ts = now()
-        const row = this.db
-          .insert(credentials)
-          .values({
-            label: data.label,
-            ...this.write(data.kind, data as Record<string, unknown>),
-            id: newId(),
-            createdAt: ts,
-            updatedAt: ts
-          })
-          .returning()
-          .get()
-        this.reindexOwner(row)
-        return this.toCredential(row)
-      },
-      update: async (args) => {
-        const raw = z.object({ id: idArg, patch: z.unknown() }).parse(args)
-        const current = this.find(raw.id)
-        const patch = credentialPatchSchema.parse(withKind(raw.patch, current.kind))
-        // «Для»: an access moves between the client and its projects, but always belongs to someone.
-        const projectId = patch.projectId !== undefined ? patch.projectId : current.projectId
-        const clientId = patch.clientId !== undefined ? patch.clientId : current.clientId
-        if (!projectId && !clientId) throw new UserError('Доступ має належати клієнту або проєкту')
-        const row = this.db
-          .update(credentials)
-          .set({
-            ...this.write(patch.kind, patch as Record<string, unknown>, current),
-            updatedAt: now()
-          })
-          .where(eq(credentials.id, raw.id))
-          .returning()
-          .get()
-        this.reindexOwner(current)
-        if (row!.projectId !== current.projectId || row!.clientId !== current.clientId)
-          this.reindexOwner(row!)
-        return this.toCredential(row!)
-      },
-      remove: async (id) => {
-        const row = this.db
-          .select()
-          .from(credentials)
-          .where(eq(credentials.id, idArg.parse(id)))
-          .get()
-        if (!row) return
-        this.db.delete(credentials).where(eq(credentials.id, row.id)).run()
-        this.reindexOwner(row)
-      },
-      reveal: async (arg) => {
-        const ref = credentialSecretRefSchema.parse(
-          typeof arg === 'string' ? { id: arg, field: 'secret' } : arg
-        )
-        return this.secretValue(this.find(ref.id), ref.field)
-      },
-      copy: async (arg) => {
-        const ref = credentialCopySchema.parse(arg)
-        const row = this.find(ref.id)
-        const value =
-          ref.field === 'connectionWithPassword'
-            ? connectionString(
-                this.toCredential(row, new Map()),
-                this.m.secrets.decrypt(row.secret)
-              )
-            : this.secretValue(row, ref.field)
-        if (!value) throw new UserError('Цей секрет не збережено — копіювати нічого')
-        if (!this.clipboard) throw new UserError('Буфер обміну зараз недоступний')
-        await this.clipboard.copy(value, CLIPBOARD_CLEAR_SECONDS)
-      },
-      totp: async (id) => {
-        const row = this.find(idArg.parse(id))
-        const params = parseOtpSecret(this.secretsOf(row).totp ?? '')
-        if (!params) throw new UserError('Для цього доступу 2FA не налаштовано')
-        return totp(params)
-      },
-      openSsh: async (id) => {
-        const row = this.find(idArg.parse(id))
-        if (row.kind !== 'server')
-          throw new UserError('Відкрити в терміналі можна лише доступ типу «Сервер»')
-        if (!this.terminal) throw new UserError('Термінал зараз недоступний')
-        // Only what the stored record says, read here — the renderer sends nothing but the id.
-        const c = this.toCredential(row, new Map())
-        await this.terminal.open({
-          host: c.fields.host,
-          port: c.fields.port,
-          login: c.login,
-          keyPath: c.fields.keyPath
-        })
-      },
-      setPayment: async (args) => {
-        const { id, subscriptionId } = z
-          .object({ id: idArg, subscriptionId: idArg.nullable() })
-          .parse(args)
-        this.find(id)
-        if (subscriptionId) {
-          const sub = this.db
-            .select({ id: subscriptions.id })
-            .from(subscriptions)
-            .where(eq(subscriptions.id, subscriptionId))
-            .get()
-          if (!sub) throw new NotFoundError('Регулярний платіж', subscriptionId)
-        }
-        // Only the link changes: the subscription itself stays in Finance either way.
-        const row = this.db
-          .update(credentials)
-          .set({ subscriptionId, updatedAt: now() })
-          .where(eq(credentials.id, id))
-          .returning()
-          .get()
-        return this.toCredential(row!)
-      }
-    }
-  }
 }
-
-type CredentialCopyField = 'secret' | CredentialSecretField | { pair: string }

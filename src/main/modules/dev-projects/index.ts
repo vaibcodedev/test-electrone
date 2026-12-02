@@ -3,9 +3,10 @@
  * runs package.json scripts with live logs (only scripts that exist in package.json — no arbitrary commands),
  * and reads git status (git: services/git-client, processes: system/script-runner).
  */
+
 import { dialog, BrowserWindow, shell } from 'electron'
 import { spawn } from 'child_process'
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs'
+import { existsSync, readdirSync, statSync } from 'fs'
 import { basename, join } from 'path'
 import { asc, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -17,59 +18,21 @@ import {
   runScriptSchema,
   type DevProject,
   type Editor,
-  type PackageManager,
   type RunningScript
 } from '@shared/domain/dev'
-import { devProjects } from '../db/schema'
-import type { Orm } from '../db/client'
-import { newId, now, NotFoundError, UserError } from '../core/util'
-import { githubRepoOf, type GitClient } from '../services/git-client'
-import type { ScriptRunner } from '../system/script-runner'
-import { idArg, updateArgs, type ModuleContext } from './context'
+import { devProjects } from '../../db/schema'
+import type { Orm } from '../../db/client'
+import { newId, now, NotFoundError, UserError } from '../../core/util'
+import { githubRepoOf, type GitClient } from '../../services/git-client'
+import type { ScriptRunner } from '../../system/script-runner'
+import { idArg, updateArgs, type ModuleContext } from '../context'
+import { detectFramework, detectPm, readPackage } from './detect'
 
 const IS_WIN = process.platform === 'win32'
+
 const SCRIPT_NAME = /^[\w:.\-@/]+$/
 
 type Row = typeof devProjects.$inferSelect
-
-function readPackage(
-  path: string
-): { scripts: Record<string, string>; deps: Record<string, string> } | null {
-  try {
-    const pkg = JSON.parse(readFileSync(join(path, 'package.json'), 'utf8')) as {
-      scripts?: Record<string, string>
-      dependencies?: Record<string, string>
-      devDependencies?: Record<string, string>
-    }
-    return { scripts: pkg.scripts ?? {}, deps: { ...pkg.dependencies, ...pkg.devDependencies } }
-  } catch {
-    return null
-  }
-}
-
-function detectPm(path: string): PackageManager | null {
-  if (existsSync(join(path, 'pnpm-lock.yaml'))) return 'pnpm'
-  if (existsSync(join(path, 'yarn.lock'))) return 'yarn'
-  if (existsSync(join(path, 'bun.lockb')) || existsSync(join(path, 'bun.lock'))) return 'bun'
-  if (existsSync(join(path, 'package.json'))) return 'npm'
-  return null
-}
-
-function detectFramework(deps: Record<string, string>): string | null {
-  const has = (n: string): boolean => n in deps
-  if (has('@shopify/hydrogen')) return 'Hydrogen'
-  if (has('next')) return 'Next.js'
-  if (has('nuxt')) return 'Nuxt'
-  if (has('astro')) return 'Astro'
-  if (has('@remix-run/react') || has('react-router'))
-    return has('electron') ? 'Electron' : 'React Router'
-  if (has('electron')) return 'Electron'
-  if (has('@sveltejs/kit')) return 'SvelteKit'
-  if (has('vite')) return has('react') ? 'Vite + React' : has('vue') ? 'Vite + Vue' : 'Vite'
-  if (has('react')) return 'React'
-  if (has('express') || has('fastify') || has('hono')) return 'Node API'
-  return null
-}
 
 export class DevProjectsModule {
   constructor(
