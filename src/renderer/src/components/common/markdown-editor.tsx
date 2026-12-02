@@ -32,7 +32,8 @@ import { useFieldControl, useFieldCount } from '@/components/ui/field-control'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { Kbd } from '@/components/ui/kbd'
 import { cn } from '@/lib/utils'
-import { SlashMenuList, WikiMenuList } from './markdown-menus'
+import { SlashMenuList } from './slash-menu-list'
+import { WikiMenuList } from './wiki-menu-list'
 
 /** A value set from outside (the record reverted, another window): not echoed back through onChange. */
 const External = Annotation.define<boolean>()
