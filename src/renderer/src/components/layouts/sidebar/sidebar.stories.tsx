@@ -26,6 +26,10 @@ function Frame({ open, children }: { open: boolean; children: ReactNode }): Reac
   )
 }
 
+const TODAY = {
+  cards: [{ columnIsDone: true }, { columnIsDone: false }, { columnIsDone: false }],
+  overdue: []
+}
 const COUNTS = { idea: 24, board: 5, checklist: 12, snippet: 48 }
 
 const meta = {
@@ -33,7 +37,7 @@ const meta = {
   component: AppSidebar,
   decorators: [
     (Story): ReactElement => (
-      <Seed entries={[[['app', 'dashboard', null], { counts: COUNTS }]]}>
+      <Seed entries={[[['app', 'dashboard', null], { counts: COUNTS, today: TODAY }]]}>
         <Story />
       </Seed>
     )
