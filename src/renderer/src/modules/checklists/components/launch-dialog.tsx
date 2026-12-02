@@ -2,13 +2,13 @@ import { type ReactElement, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useApi, useApiMutation } from '@/api/query'
 import { fmtDayFull } from '@/lib/format/format'
-import { FormDialog } from '@/components/common/form-dialog'
+import { FormDialog } from '@/components/common/form/form-dialog'
 import { Input } from '@/components/ui/input'
-import { Field } from '@/components/common/field'
-import { Choice } from '@/components/common/choice'
+import { Field } from '@/components/common/form/field'
+import { Choice } from '@/components/common/form/choice'
 import { checklistInputSchema } from '@shared/domain/checklists'
 import { limitsOf, requiredOf } from '@/lib/form/limits'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 
 const LIMITS = limitsOf(checklistInputSchema)
 const REQUIRED = requiredOf(checklistInputSchema)

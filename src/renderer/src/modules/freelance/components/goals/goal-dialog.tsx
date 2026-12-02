@@ -18,14 +18,14 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Field } from '@/components/common/field'
-import { Segmented } from '@/components/common/segmented'
-import { FormDialog } from '@/components/common/form-dialog'
-import { NumberField } from '@/components/common/number-field'
-import { useInvalidFields } from '@/components/common/use-invalid-fields'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
+import { FormDialog } from '@/components/common/form/form-dialog'
+import { NumberField } from '@/components/common/form/number-field'
+import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { GOAL_METRIC_LABEL, GOAL_PERIOD_LABEL } from '../../model/labels'
 import { goalTitle } from '../../model/goal-format'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 
 const TITLE_MAX = limitsOf(goalInputSchema).title
 

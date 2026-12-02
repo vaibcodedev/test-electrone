@@ -7,7 +7,7 @@ import {
   type QuestionGroup
 } from '@shared/domain/jobs'
 import { FilterChips } from '@/components/common/filter-chips'
-import { Segmented } from '@/components/common/segmented'
+import { Segmented } from '@/components/common/form/segmented'
 import { QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../../model/labels'
 
 /**

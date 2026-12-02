@@ -5,7 +5,7 @@ import { settingsSchema, type AppInfo, type Settings } from '@shared/domain/syst
 import { useApi, useApiMutation } from '@/api/query'
 import { fmtBytes, fmtDateTime, fmtRelative } from '@/lib/format/format'
 import { rangesOf } from '@/lib/form/limits'
-import { NumberInput } from '@/components/common/number-input'
+import { NumberInput } from '@/components/common/form/number-input'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import {

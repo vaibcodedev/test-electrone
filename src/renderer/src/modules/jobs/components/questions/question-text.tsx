@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactElement } from 'react'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { useDetailMode, useReadOnly } from '@/components/common/detail-mode-model'
 import { Textarea } from '@/components/ui/textarea'
 import { DRAFTS } from '../../model/constants'

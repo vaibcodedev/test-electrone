@@ -3,11 +3,11 @@ import { type ApplicationDetails, type ApplicationPatch } from '@shared/domain/j
 import { useApi } from '@/api/query'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Textarea } from '@/components/ui/textarea'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { SectionLabel } from '@/components/common/section-label'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { MarkdownField } from '@/components/common/markdown'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { CoverTemplatePicker } from './cover-template-picker'
 import { APPLICATION_L } from '../../model/limits'
 

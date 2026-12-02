@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { TEMPLATE_SITUATIONS, situationLabel } from '@shared/domain/freelance'
 import { useOwnSituations } from '../../hooks/use-own-situations'
-import { Combobox } from '@/components/common/combobox'
+import { Combobox } from '@/components/common/form/combobox'
 
 /**
  * A template's situation: the common Combobox (as NicheCombobox) with the built-in situations first, then the

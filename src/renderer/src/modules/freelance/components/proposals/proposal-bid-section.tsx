@@ -8,9 +8,9 @@ import {
 } from '@shared/domain/freelance'
 import { rangesOf } from '@/lib/form/limits'
 import { fmtPercent } from '@/lib/format/format'
-import { NumberField } from '@/components/common/number-field'
-import { Field } from '@/components/common/field'
-import { Segmented } from '@/components/common/segmented'
+import { NumberField } from '@/components/common/form/number-field'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
 import { SectionLabel } from '@/components/common/section-label'
 import { BID_TYPE_LABEL } from '../../model/proposal-labels'
 

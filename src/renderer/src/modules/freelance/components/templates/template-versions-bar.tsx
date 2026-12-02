@@ -9,12 +9,12 @@ import {
 import { MAX } from '@shared/domain/limits'
 import { same, type VersionView } from '../../model/template-versions'
 import { Button } from '@/components/ui/button'
-import { Segmented } from '@/components/common/segmented'
+import { Segmented } from '@/components/common/form/segmented'
 import { EditableScope } from '@/components/common/editable-scope'
 import { useReadOnly } from '@/components/common/detail-mode-model'
-import { Combobox } from '@/components/common/combobox'
+import { Combobox } from '@/components/common/form/combobox'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { DisabledHint } from '@/components/common/disabled-hint'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { IconAction } from '@/components/common/icon-action'
 
 /**

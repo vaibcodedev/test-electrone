@@ -9,7 +9,7 @@ import {
 import { useApiMutation } from '@/api/query'
 import { fmtDay, fmtMoney } from '@/lib/format/format'
 import { TableCell, TableRow } from '@/components/ui/table'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/icon-action'
 import { EditableScope } from '@/components/common/editable-scope'

@@ -24,7 +24,7 @@ import {
   EnumSelect,
   TextareaBlock
 } from '../../../claude/editor-kit'
-import { DisabledHint } from '@/components/common/disabled-hint'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { PurposeBadge } from './purpose-badge'
 import { SituationCombobox } from './situation-combobox'
 import { TemplateVersionsBar } from './template-versions-bar'

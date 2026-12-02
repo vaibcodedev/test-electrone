@@ -1,5 +1,5 @@
 import { type ReactElement, useEffect, useState } from 'react'
-import { NumberField } from '@/components/common/number-field'
+import { NumberField } from '@/components/common/form/number-field'
 import { calculateRate, type RateCalcInput } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
 import { fmtMoney, plural } from '@/lib/format/format'

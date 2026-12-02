@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type ReactElement, type Ref } from 'react'
 import type { MoodboardDetails } from '@shared/domain/designs'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { InlineTitle } from '@/components/common/inline-title'
 import { TagPicker } from '@/components/common/tag-picker'
 import { Textarea } from '@/components/ui/textarea'

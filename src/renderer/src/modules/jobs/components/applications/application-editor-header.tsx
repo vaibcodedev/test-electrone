@@ -9,7 +9,7 @@ import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { Label } from '@/components/ui/label'
 import { RecordActions } from '@/components/common/record-actions'
 import { type DetailMode } from '@/components/common/detail-mode-model'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { promptAfterStatusChange } from '../../model/schedule-stage'
 import { APP_STATUS_LABEL } from '../../model/labels'
 

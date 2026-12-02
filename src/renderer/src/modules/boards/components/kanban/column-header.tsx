@@ -30,7 +30,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { plural } from '@/lib/format/format'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { useRepeatToast } from '../../hooks/use-repeat-toast'
 
 /** Column title with rename / "done column" toggle / delete (with choice where cards go). */

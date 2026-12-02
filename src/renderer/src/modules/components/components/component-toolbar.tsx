@@ -6,7 +6,7 @@ import {
   type ComponentPatch,
   type UiComponent
 } from '@shared/domain/components'
-import { Segmented } from '@/components/common/segmented'
+import { Segmented } from '@/components/common/form/segmented'
 import { RecordMode } from '@/components/common/record-mode'
 import type { DetailMode } from '@/components/common/detail-mode-model'
 import { InlineTitle } from '@/components/common/inline-title'

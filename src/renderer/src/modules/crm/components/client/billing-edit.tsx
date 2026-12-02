@@ -6,9 +6,9 @@ import {
   type ClientPatch
 } from '@shared/domain/crm'
 import { rangesOf } from '@/lib/form/limits'
-import { NumberField } from '@/components/common/number-field'
-import { Field } from '@/components/common/field'
-import { CurrencySelect } from '@/components/common/currency-select'
+import { NumberField } from '@/components/common/form/number-field'
+import { Field } from '@/components/common/form/field'
+import { CurrencySelect } from '@/components/common/form/currency-select'
 import { BILLING_AMOUNT_LABEL, CURRENCY_SIGN } from '../../model/labels'
 import { BillingPicker } from '../billing-picker'
 

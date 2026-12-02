@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react'
 import type { Bookmark, BookmarkPatch } from '@shared/domain/bookmarks'
 import { Progress } from '@/components/ui/progress'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { useReadOnly } from '@/components/common/detail-mode-model'
-import { StarRating } from '@/components/common/star-rating'
+import { StarRating } from '@/components/common/form/star-rating'
 import { ProgressSlider } from './progress-slider'
 
 /**

@@ -1,12 +1,12 @@
 import { type ReactElement, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useApiMutation } from '@/api/query'
-import { Field } from '@/components/common/field'
-import { FormDialog } from '@/components/common/form-dialog'
+import { Field } from '@/components/common/form/field'
+import { FormDialog } from '@/components/common/form/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useUi } from '@/stores/ui-store'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 import { BOARD_LIMITS, BOARD_REQUIRED } from '../model/constants'
 
 function CreateBoardDialogForm({

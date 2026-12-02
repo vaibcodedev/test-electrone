@@ -5,7 +5,7 @@ import { Kbd } from '@/components/ui/kbd'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { DetailMode } from './detail-mode-model'
-import { DisabledHint } from './disabled-hint'
+import { DisabledHint } from './form/disabled-hint'
 
 /**
  * «Редагувати» in view mode; «Скасувати» + «Зберегти» while editing. E edits, Esc leaves editing

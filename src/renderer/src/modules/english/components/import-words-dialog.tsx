@@ -17,9 +17,9 @@ import { reportError } from '@/api/errors'
 import { useDroppedFiles } from '@/hooks/ui/use-file-drop'
 import { fmtNumber, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
-import { FormDialog } from '@/components/common/form-dialog'
-import { Field } from '@/components/common/field'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
+import { FormDialog } from '@/components/common/form/form-dialog'
+import { Field } from '@/components/common/form/field'
 import { Button } from '@/components/ui/button'
 import {
   Select,

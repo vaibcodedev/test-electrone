@@ -10,7 +10,7 @@ import {
   AlertDialogTitle
 } from '@/components/ui/alert-dialog'
 import { useUi } from '@/stores/ui-store'
-import { DisabledHint } from '../disabled-hint'
+import { DisabledHint } from '../form/disabled-hint'
 
 /**
  * «Зберегти зміни?» dialog for exit / confirmClose; mounted once in AppShell. Esc = keep editing. While a field shows

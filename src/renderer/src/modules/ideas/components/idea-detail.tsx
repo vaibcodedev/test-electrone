@@ -8,7 +8,7 @@ import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
 import { InlineTitle } from '@/components/common/inline-title'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { MarkdownField } from '@/components/common/markdown'
 import { Button } from '@/components/ui/button'
 import {

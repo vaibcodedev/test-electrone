@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from 'react'
 import { type PlanSettings } from '@shared/domain/plans'
 import type { PlanForecast } from '@shared/domain/plan-engine'
-import { NumberField } from '@/components/common/number-field'
+import { NumberField } from '@/components/common/form/number-field'
 import { CURRENCY_SIGN } from '../../model/labels'
 import { useSetAssumptions } from '../../hooks/use-set-assumptions'
 import { SETTINGS_R } from '../../model/limits'

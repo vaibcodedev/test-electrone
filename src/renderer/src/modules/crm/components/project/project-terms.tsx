@@ -9,11 +9,11 @@ import { rangesOf } from '@/lib/form/limits'
 import { fmtDay, fmtHours, fmtPercent } from '@/lib/format/format'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { SectionLabel } from '@/components/common/section-label'
-import { Field } from '@/components/common/field'
-import { NumberField } from '@/components/common/number-field'
-import { CurrencySelect } from '@/components/common/currency-select'
+import { Field } from '@/components/common/form/field'
+import { NumberField } from '@/components/common/form/number-field'
+import { CurrencySelect } from '@/components/common/form/currency-select'
 import { InfoList, InfoRow } from '@/components/common/info-list'
-import { DatePicker } from '@/components/common/date-picker'
+import { DatePicker } from '@/components/common/form/date-picker'
 import {
   BILLING_AMOUNT_LABEL,
   BILLING_LABEL,

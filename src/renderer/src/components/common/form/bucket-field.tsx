@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Choice, type ChoiceOption } from './choice'
 import { Field } from './field'
-import { useReadOnly } from './detail-mode-model'
+import { useReadOnly } from '../detail-mode-model'
 
 /**
  * A labelled choice of fixed buckets for a value that used to be free text («Відгуків на вакансію», «Розмір»

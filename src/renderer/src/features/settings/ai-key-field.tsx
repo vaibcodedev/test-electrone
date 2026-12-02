@@ -6,7 +6,7 @@ import { openUrl } from '@/lib/platform/open-url'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { SettingsRow } from './section'
 import { KEY_MAX, hostOf } from './ai-section-model'
 

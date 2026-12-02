@@ -3,7 +3,7 @@ import { projectInputSchema, type ProjectPatch, type ProjectSummary } from '@sha
 import { limitsOf } from '@/lib/form/limits'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { SectionLabel } from '@/components/common/section-label'
-import { LinkInput } from '@/components/common/link-input'
+import { LinkInput } from '@/components/common/form/link-input'
 import { Separator } from '@/components/ui/separator'
 
 const PROJECT_L = limitsOf(projectInputSchema)

@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { useReadOnly } from './detail-mode-model'
+import { useReadOnly } from '../detail-mode-model'
 
 export interface ChoiceOption<T extends string> {
   value: T

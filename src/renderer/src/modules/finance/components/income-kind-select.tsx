@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { type IncomeKind } from '@shared/domain/finance'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { KIND_OPTIONS } from '../model/options'
 
 /** What an income is: salary, a side job, a gift, a sale, other. */

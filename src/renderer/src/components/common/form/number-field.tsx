@@ -8,7 +8,7 @@ import {
   precisionText
 } from '@/lib/form/limits'
 import { fmtNumber } from '@/lib/format/format'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import {
   InputGroup,

@@ -23,11 +23,11 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { SectionLabel } from '@/components/common/section-label'
-import { Field } from '@/components/common/field'
+import { Field } from '@/components/common/form/field'
 import { Kbd } from '@/components/common/kbd'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { QUESTION_CATEGORY_LABEL } from '../../model/labels'
 
 const QUESTION_MAX = limitsOf(questionInputSchema).question

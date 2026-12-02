@@ -13,7 +13,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
-import { Segmented } from '@/components/common/segmented'
+import { Segmented } from '@/components/common/form/segmented'
 import { useOpenEntity } from '@/components/common/use-open-entity'
 import { missingField, toEdits, withRaw } from './action-text'
 import { ActionEditor } from './action-editor'

@@ -22,8 +22,8 @@ import {
   FieldLegend,
   FieldSet
 } from '@/components/ui/field'
-import { SubmitButton } from '@/components/common/submit-button'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { SubmitButton } from '@/components/common/form/submit-button'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 import { ICS_SOURCE_TEXT } from '../model/constants'
 
 function ExportIcsDialogForm({

@@ -13,7 +13,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Kbd } from '@/components/common/kbd'
-import { LinkInput } from '@/components/common/link-input'
+import { LinkInput } from '@/components/common/form/link-input'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
@@ -25,7 +25,7 @@ import {
   EditorStack,
   TextareaBlock
 } from '../../../claude/editor-kit'
-import { DisabledHint } from '@/components/common/disabled-hint'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { NicheCombobox } from '../niche-combobox'
 import { CaseCover } from './case-cover'
 

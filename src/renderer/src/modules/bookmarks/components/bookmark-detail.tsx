@@ -19,9 +19,9 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Field } from '@/components/common/field'
-import { Segmented } from '@/components/common/segmented'
-import { LinkInput } from '@/components/common/link-input'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
+import { LinkInput } from '@/components/common/form/link-input'
 import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
 import { EditHintText } from '@/components/common/detail-mode'

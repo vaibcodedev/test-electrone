@@ -4,7 +4,7 @@ import type { ChecklistItem } from '@shared/domain/checklists'
 import { api } from '@/api/client'
 import { invalidateAll } from '@/api/query'
 import { useReadOnly } from '@/components/common/detail-mode-model'
-import { InlineText } from '@/components/common/inline-text'
+import { InlineText } from '@/components/common/form/inline-text'
 import { ITEM_LIMITS, NO_SECTION } from '../model/checklist'
 /**
  * Section heading, renamable in place while editing (plain text while reading), in the record title's style: no
