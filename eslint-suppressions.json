@@ -8,10 +8,5 @@
     "vault/no-cross-domain": {
       "count": 2
     }
-  },
-  "src/renderer/src/domains/crm/components/credentials/credential-payment.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
   }
 }

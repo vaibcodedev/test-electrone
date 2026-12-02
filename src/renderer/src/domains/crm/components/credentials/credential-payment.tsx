@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement } from 'react'
+import { lazy, Suspense, useId, useState, type ReactElement } from 'react'
 import { Link } from 'react-router'
 import { Plus, Unlink, Wallet } from 'lucide-react'
 import type { Credential, CredentialPayment as Payment } from '@shared/domain/credentials'
@@ -17,8 +17,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { SubscriptionDialog } from '@/domains/finance/components/dialogs/subscription-dialog'
+import { provided } from '@/registry'
 import { currentMonth, monthKey } from '@/lib/format/month'
+
+/**
+ * «Новий платіж» is Finance's own subscription dialog, provided through the registry. The factory reads the registry
+ * on first render, not at import.
+ */
+const SubscriptionDialog = lazy(() => provided('finance.subscriptionDialog')())
 
 /** «Платить клієнт · 12 $ / міс · 3 грудня», or «12 $ / міс · наступна оплата 3 грудня» when it is mine. */
 function paymentText(p: Payment): string {
@@ -141,15 +147,17 @@ export function CredentialPayment({ item }: { item: Credential }): ReactElement 
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <SubscriptionDialog
-        key={`new-${seq}`}
-        open={dialog === 'new'}
-        onOpenChange={(o) => !o && setDialog(null)}
-        month={currentMonth()}
-        prefill={{ title: item.label, url: item.url }}
-        payerChoice
-        onSaved={(sub) => link.mutateAsync({ id: item.id, subscriptionId: sub.id })}
-      />
+      <Suspense fallback={null}>
+        <SubscriptionDialog
+          key={`new-${seq}`}
+          open={dialog === 'new'}
+          onOpenChange={(o) => !o && setDialog(null)}
+          month={currentMonth()}
+          prefill={{ title: item.label, url: item.url }}
+          payerChoice
+          onSaved={(sub) => link.mutateAsync({ id: item.id, subscriptionId: sub.id })}
+        />
+      </Suspense>
       <LinkSubscriptionDialog
         key={`link-${seq}`}
         item={item}
