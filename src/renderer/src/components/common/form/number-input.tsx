@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { Input } from '@/components/ui/input'
-import { useReadOnly } from '../detail-mode-model'
+import { useReadOnly } from '../record/detail-mode-model'
 import { acceptNumberText, isTypingEvent, parseNumberText, precisionOf } from '@/lib/form/limits'
 import { fmtNumber } from '@/lib/format/format'
 import { cn } from '@/lib/utils'

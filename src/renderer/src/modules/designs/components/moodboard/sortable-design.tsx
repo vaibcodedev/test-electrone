@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils'
 import { DesignMedia } from '../design-media'
 import { designTitle } from '../../model/labels'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { useFavorites } from '@/hooks/record/use-favorites'
 import { SORTABLE_TRANSITION } from '@/lib/motion/motion'
 import { RecordMenu } from '@/features/record-menu/record-menu'

@@ -7,11 +7,11 @@ import {
   type UiComponent
 } from '@shared/domain/components'
 import { Segmented } from '@/components/common/form/segmented'
-import { RecordMode } from '@/components/common/record-mode'
-import type { DetailMode } from '@/components/common/detail-mode-model'
-import { InlineTitle } from '@/components/common/inline-title'
-import { EditToggle } from '@/components/common/detail-mode'
-import { PinButtons } from '@/components/common/pin-buttons'
+import { RecordMode } from '@/components/common/record/record-mode'
+import type { DetailMode } from '@/components/common/record/detail-mode-model'
+import { InlineTitle } from '@/components/common/record/inline-title'
+import { EditToggle } from '@/components/common/record/detail-mode'
+import { PinButtons } from '@/components/common/record/pin-buttons'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { LAYOUTS, LIMITS, type Layout } from '../model/constants'
 

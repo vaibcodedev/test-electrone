@@ -6,7 +6,7 @@ import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
-import { guardSheet, useModeRef } from '@/components/common/sheet-mode'
+import { guardSheet, useModeRef } from '@/components/common/record/detail-pane'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CardEditor } from './card-editor'
 

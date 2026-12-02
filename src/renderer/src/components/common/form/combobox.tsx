@@ -12,7 +12,7 @@ import {
   CommandList
 } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useReadOnly } from '../detail-mode-model'
+import { useReadOnly } from '../record/detail-mode-model'
 
 /** cmdk filter: a case-insensitive substring of the label (any alphabet). */
 const matchLabel = (_value: string, search: string, keywords?: string[]): number => {

@@ -7,7 +7,7 @@ import {
 } from '@shared/domain/crm'
 import { rangesOf } from '@/lib/form/limits'
 import { fmtDay, fmtHours, fmtPercent } from '@/lib/format/format'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { Field } from '@/components/common/form/field'
 import { NumberField } from '@/components/common/form/number-field'

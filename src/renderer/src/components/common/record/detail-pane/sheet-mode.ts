@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import type { DetailMode } from './detail-mode-model'
+import type { DetailMode } from '../detail-mode-model'
 
 /**
  * Record editors inside a Sheet: Radix closes the sheet itself on Esc / outside click, bypassing

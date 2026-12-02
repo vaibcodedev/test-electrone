@@ -17,14 +17,14 @@ import { Field } from '@/components/common/form/field'
 import { Segmented } from '@/components/common/form/segmented'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { LinkInput } from '@/components/common/form/link-input'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { Choice } from '@/components/common/form/choice'
 import { NumberInput } from '@/components/common/form/number-input'
 import { DUE_BEFORE_START } from '../../../crm/model/labels'
 import { TextField } from '@/components/common/form/text-field'
-import { EditHint } from '@/components/common/detail-mode'
+import { EditHint } from '@/components/common/record/detail-mode'
 import {
   KIND_OPTIONS,
   STAGE_KIND_LABEL,

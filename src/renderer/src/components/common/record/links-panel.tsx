@@ -18,10 +18,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { EntityRow } from './entity-link'
 import { useOpenEntity } from './use-open-entity'
 import { EntityOption } from './entity-options'
-import { IconAction } from './actions/icon-action'
-import { SectionLabel } from './data/section-label'
+import { IconAction } from '../actions/icon-action'
+import { SectionLabel } from '../data/section-label'
 import { useFold } from '@/hooks/ui/use-fold'
-import { FoldButton } from './data/fold-button'
+import { FoldButton } from '../data/fold-button'
 import { useDetailMode, useReadOnly } from './detail-mode-model'
 
 const LINKS_HINT =

@@ -4,7 +4,7 @@ import { FieldError } from '@/components/ui/field'
 import { overLimitText } from '@/lib/form/limits'
 import { CodeEditor } from '@/components/common/editor/code-editor'
 import type { CodeLanguage } from '@/lib/format/code-language'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 
 /** Code editor (CodeMirror — shadcn has no code editor), framed like the other fields. */
 export function AutoCode({

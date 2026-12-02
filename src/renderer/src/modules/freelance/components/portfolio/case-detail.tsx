@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/select'
 import { Kbd } from '@/components/common/data/kbd'
 import { LinkInput } from '@/components/common/form/link-input'
-import { useReadOnly } from '@/components/common/detail-mode-model'
-import { DetailPane } from '@/components/common/detail-pane'
-import { EntityAside } from '@/components/common/entity-aside'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { DetailPane } from '@/components/common/record/detail-pane'
+import { EntityAside } from '@/components/common/record/entity-aside'
 import { copyText } from '@/components/common/actions/copy-text'
 import {
   AutoMarkdown,

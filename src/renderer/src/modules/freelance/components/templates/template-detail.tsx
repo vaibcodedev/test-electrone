@@ -14,9 +14,9 @@ import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/form/limits'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/common/data/kbd'
-import { useReadOnly } from '@/components/common/detail-mode-model'
-import { DetailPane } from '@/components/common/detail-pane'
-import { EntityAside } from '@/components/common/entity-aside'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { DetailPane } from '@/components/common/record/detail-pane'
+import { EntityAside } from '@/components/common/record/entity-aside'
 import {
   AutoTitle,
   Block,

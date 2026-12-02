@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactElement } from 'react'
 import { Field } from '@/components/common/form/field'
-import { useDetailMode, useReadOnly } from '@/components/common/detail-mode-model'
+import { useDetailMode, useReadOnly } from '@/components/common/record/detail-mode-model'
 import { Textarea } from '@/components/ui/textarea'
 import { DRAFTS } from '../../model/constants'
 import { QUESTION_L } from '../../model/limits'

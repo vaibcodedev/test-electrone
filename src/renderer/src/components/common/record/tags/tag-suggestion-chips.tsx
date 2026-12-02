@@ -2,8 +2,8 @@ import type { ReactElement } from 'react'
 import { Plus, X } from 'lucide-react'
 import type { TagSuggestionsState } from '@/hooks/record/use-tag-suggestions'
 import { Button } from '@/components/ui/button'
-import { Confirm } from './feedback/confirm'
-import { IconAction } from './actions/icon-action'
+import { Confirm } from '../../feedback/confirm'
+import { IconAction } from '../../actions/icon-action'
 
 /** «+ мітка» chips under the picker, the error in place, and the one-time warning before a cloud request. */
 export function TagSuggestionChips({ state }: { state: TagSuggestionsState }): ReactElement | null {

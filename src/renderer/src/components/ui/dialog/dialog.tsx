@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { EditableScope } from '@/components/common/editable-scope'
+import { EditableScope } from '@/components/common/record/editable-scope'
 import { cn } from '@/lib/utils'
 import { DIALOG_MAX_HEIGHT } from '@/lib/ui/dialog-styles'
 import { XIcon } from 'lucide-react'

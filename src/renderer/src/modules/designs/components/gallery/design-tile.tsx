@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { FolderOpen, Trash2 } from 'lucide-react'
 import type { Design } from '@shared/domain/designs'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Card } from '@/components/ui/card'
 import { clickableProps } from '@/lib/platform/clickable'

@@ -20,7 +20,7 @@ import { invalidateAll, useApi, useApiMutation } from '@/api/query'
 import { reportError } from '@/api/errors'
 import { useUi } from '@/stores/ui-store'
 import { copyText } from '@/components/common/actions/copy-text'
-import { toastPinToggled } from '@/components/common/pin-toast'
+import { toastPinToggled } from '@/components/common/record/pin-buttons'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import type { Entry, MenuItemSpec, SubmenuSpec } from './model'
 

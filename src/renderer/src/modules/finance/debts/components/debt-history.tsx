@@ -3,7 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, Pencil, Percent, Scale } from 'lucide-reac
 import { type Debt, type DebtEntryKind, type DebtEntryRow } from '@shared/domain/debts'
 import { useApiMutation, useInPlaceApi } from '@/api/query'
 import { SectionLabel } from '@/components/common/data/section-label'
-import { EditableScope } from '@/components/common/editable-scope'
+import { EditableScope } from '@/components/common/record/editable-scope'
 import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '@/components/common/data/fold-button'
 import { Button } from '@/components/ui/button'

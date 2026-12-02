@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { useUi } from '@/stores/ui-store'
 import { DetailShownContext } from './detail-shown'
-import { useOpenParam } from '../../common/use-open-param'
+import { useOpenParam } from '../../common/record/use-open-param'
 import { FILL, HOLD_MS, NOTHING_HELD, exitMs } from './master-detail-model'
 
 /**

@@ -3,7 +3,7 @@ import { WORK_FORMATS, type ApplicationDetails, type ApplicationPatch } from '@s
 import { Field } from '@/components/common/form/field'
 import { Segmented } from '@/components/common/form/segmented'
 import { SectionLabel } from '@/components/common/data/section-label'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { TextField } from '@/components/common/form/text-field'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { FORMAT_LABEL, salaryLabel } from '../../model/labels'

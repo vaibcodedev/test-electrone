@@ -5,7 +5,7 @@ import type { PlanForecast, PlanOptions, PlanResult } from '@shared/domain/plan-
 import { useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format/format'
 import { SectionLabel } from '@/components/common/data/section-label'
-import { EditableScope } from '@/components/common/editable-scope'
+import { EditableScope } from '@/components/common/record/editable-scope'
 import { NumberField } from '@/components/common/form/number-field'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'

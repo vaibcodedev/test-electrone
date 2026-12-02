@@ -21,7 +21,7 @@ import {
   whenLabel
 } from '../../model/labels'
 import { BoardLabel } from '../board-label'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { RecordMenu } from '@/features/record-menu/record-menu'
 import { applicationMenu } from '../../model/application-menu'
 

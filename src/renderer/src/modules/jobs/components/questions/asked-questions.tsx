@@ -25,7 +25,7 @@ import {
 import { SectionLabel } from '@/components/common/data/section-label'
 import { Field } from '@/components/common/form/field'
 import { Kbd } from '@/components/common/data/kbd'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
 import { Choice } from '@/components/common/form/choice'
 import { QUESTION_CATEGORY_LABEL } from '../../model/labels'

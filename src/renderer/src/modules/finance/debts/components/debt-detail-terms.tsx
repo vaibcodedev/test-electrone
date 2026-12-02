@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { type Debt, type DebtPatch } from '@shared/domain/debts'
 import { useInPlaceApi } from '@/api/query'
 import { SectionLabel } from '@/components/common/data/section-label'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { DebtTermsFields } from './debt-terms-fields'
 import { DebtTermsView } from './debt-terms-view'
 

@@ -5,10 +5,10 @@ import { plural } from '@/lib/format/format'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { Badge } from '@/components/ui/badge'
 import { CopyButton } from '@/components/common/actions/copy-button'
-import { EditHintText } from '@/components/common/detail-mode'
+import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
-import { DetailPane } from '@/components/common/detail-pane'
-import { EntityAside } from '@/components/common/entity-aside'
+import { DetailPane } from '@/components/common/record/detail-pane'
+import { EntityAside } from '@/components/common/record/entity-aside'
 import {
   AutoCode,
   AutoTitle,

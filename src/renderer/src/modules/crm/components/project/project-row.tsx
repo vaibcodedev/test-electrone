@@ -21,7 +21,7 @@ import {
 } from '../../model/labels'
 import { Meter } from '../meter'
 import { PlatformName } from '../platform/platform-name'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { bindMenu } from '@/features/record-menu/model'
 import { RecordMenuTile } from '@/features/record-menu/record-menu'
 import { projectMenu } from '../../model/menu'

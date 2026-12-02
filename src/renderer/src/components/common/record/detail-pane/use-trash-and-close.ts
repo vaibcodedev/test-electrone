@@ -3,7 +3,7 @@ import type { EntityRef } from '@shared/domain/common'
 import { useUi } from '@/stores/ui-store'
 import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { focusAfterTrash } from './focus-after-trash'
-import { useOpenParam } from './use-open-param'
+import { useOpenParam } from '../use-open-param'
 
 /**
  * «У кошик» of a DetailPane: the pane and the list row fade out first, then the record is removed and the pane closes —

@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { agoLabel, salaryLabel, STAGE_KIND_SHORT, whenLabel } from '../../model/labels'
 import { BoardLabel } from '../board-label'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 
 /** Compact vacancy tile for the kanban (shadcn Card + Badge). */
 export const ApplicationCard = forwardRef<

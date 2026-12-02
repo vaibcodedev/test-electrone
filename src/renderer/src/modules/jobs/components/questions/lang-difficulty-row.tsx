@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode } from 'react'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 
 /**
  * «Мова відповіді» / «Складність»: while reading — the same two columns as «Категорія / Тема» above, so the

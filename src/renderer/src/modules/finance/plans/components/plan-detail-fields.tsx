@@ -3,7 +3,7 @@ import { planProblem, type Plan, type PlanPatch } from '@shared/domain/plans'
 import type { PlanResult } from '@shared/domain/plan-engine'
 import { useApiMutation } from '@/api/query'
 import { SectionLabel } from '@/components/common/data/section-label'
-import { useReadOnly } from '@/components/common/detail-mode-model'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { PlanFields } from './plan-fields'
 import { type PlanFieldsValue } from '../model/types'
 

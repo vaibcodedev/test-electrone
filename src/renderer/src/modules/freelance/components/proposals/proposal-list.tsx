@@ -19,7 +19,7 @@ import {
   PROPOSAL_STATUS_LABEL,
   sentLabel
 } from '../../model/proposal-labels'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { RecordMenu } from '@/features/record-menu/record-menu'
 import { proposalMenu } from '../../model/proposal-menu'
 

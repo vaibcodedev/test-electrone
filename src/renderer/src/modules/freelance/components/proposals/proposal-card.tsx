@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { sentLabel } from '../../model/proposal-labels'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 
 /** Compact proposal tile used on the kanban (composed of shadcn Card + Badge). */
 export const ProposalCard = forwardRef<

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { Pin } from 'lucide-react'
 import type { DashboardData } from '@shared/domain/system'
-import { EntityRow } from '@/components/common/entity-link'
+import { EntityRow } from '@/components/common/record/entity-link'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import { Button } from '@/components/ui/button'

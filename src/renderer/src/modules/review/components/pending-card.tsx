@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import type { WeekSnapshot } from '@shared/domain/review'
-import { EntityRow } from '@/components/common/entity-link'
+import { EntityRow } from '@/components/common/record/entity-link'
 import { Badge } from '@/components/ui/badge'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'

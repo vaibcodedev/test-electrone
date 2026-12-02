@@ -9,7 +9,7 @@ import { clickableProps } from '@/lib/platform/clickable'
 import { plural } from '@/lib/format/format'
 import { useApi } from '@/api/query'
 import { useFold } from '@/hooks/ui/use-fold'
-import { FoldButton } from './data/fold-button'
+import { FoldButton } from '../data/fold-button'
 import { Button } from '@/components/ui/button'
 import {
   Item,
@@ -20,7 +20,7 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { useOpenEntity } from './use-open-entity'
-import { SectionLabel } from './data/section-label'
+import { SectionLabel } from '../data/section-label'
 import { useDetailMode } from './detail-mode-model'
 
 /** One empty list for every render while loading: usePresenceList compares the array itself. */

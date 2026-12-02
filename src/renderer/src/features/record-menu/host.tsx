@@ -1,4 +1,4 @@
-import { TagDot } from '@/components/common/tag-dot'
+import { TagDot } from '@/components/common/record/tags'
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { reportError } from '@/api/errors'
 import { Confirm } from '@/components/common/feedback/confirm'
