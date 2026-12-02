@@ -2,7 +2,8 @@ import type { ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 import { fmtNumber } from '@/lib/format'
 import { Progress } from '@/components/ui/progress'
-import { SEGMENTS_MAX, SegmentBar } from './page'
+import { SegmentBar } from './segment-bar'
+import { SEGMENTS_MAX } from './segment-bar-model'
 
 /**
  * Progress with its caption: a bar and «Готово X з Y» under it, an optional warning on the right

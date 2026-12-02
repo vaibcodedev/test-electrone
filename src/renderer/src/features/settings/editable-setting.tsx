@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import { CharCount } from '@/components/common/page'
+import { CharCount } from '@/components/common/char-count'
 import { DisabledHint } from '@/components/common/disabled-hint'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
