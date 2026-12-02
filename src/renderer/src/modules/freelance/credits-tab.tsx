@@ -29,7 +29,7 @@ import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, Field, Segmented } from '@/components/common/page'
 import { Confirm } from '@/components/common/confirm'
 import { IconAction } from '@/components/common/icon-action'
-import { EmptyValue } from '../crm/parts'
+import { EmptyValue } from '@/components/common/empty-value'
 
 const NOTE_MAX = limitsOf(creditTxInputSchema).note
 const CREDIT_R = rangesOf(creditTxInputSchema)

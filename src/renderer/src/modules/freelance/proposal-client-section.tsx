@@ -20,7 +20,7 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { VERIFIED_HINT } from './g2-labels'
-import { CountryCombobox } from '../crm/country-combobox'
+import { CountryCombobox } from '@/components/common/country-combobox'
 
 const PROPOSAL_L = limitsOf(proposalInputSchema)
 const R = rangesOf(proposalInputSchema)

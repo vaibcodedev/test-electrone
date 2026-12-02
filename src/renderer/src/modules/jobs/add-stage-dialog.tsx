@@ -9,7 +9,7 @@ import { Field, Segmented } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'
 import { DatePicker } from '@/components/common/date-picker'
 import { NumberInput } from '@/components/common/number-input'
-import { DUE_BEFORE_START } from '../crm/labels'
+import { DUE_BEFORE_START } from '../crm/model/labels'
 import { KIND_OPTIONS } from './labels'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
 

@@ -40,7 +40,7 @@ import { WithRate } from '@/components/common/funnel'
 import { StatTile } from '@/components/common/stat-tile'
 import { Page, PageBody, PageHeader } from '@/components/common/page'
 import { SectionLabel } from '@/components/common/section-label'
-import { EmptyValue } from '../crm/parts'
+import { EmptyValue } from '@/components/common/empty-value'
 import { GoalCard } from './goal-card'
 import { sentLabel } from './proposal-labels'
 

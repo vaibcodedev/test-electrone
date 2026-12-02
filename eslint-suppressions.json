@@ -390,7 +390,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/client-aside.tsx": {
+  "src/renderer/src/modules/crm/components/client/client-aside.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -398,27 +398,27 @@
       "count": 5
     }
   },
-  "src/renderer/src/modules/crm/clients-page.tsx": {
+  "src/renderer/src/modules/crm/views/clients-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/credential-card.tsx": {
+  "src/renderer/src/modules/crm/components/credentials/credential-card.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/credential-form.tsx": {
+  "src/renderer/src/modules/crm/components/credentials/credential-form.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/credential-payment.tsx": {
+  "src/renderer/src/modules/crm/components/credentials/credential-payment.tsx": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/crm/dialogs.tsx": {
+  "src/renderer/src/modules/crm/components/dialogs/client-dialog.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -426,17 +426,17 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/parts.tsx": {
+  "src/renderer/src/modules/crm/components/section.tsx": {
     "vault/one-component-per-file": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/crm/payments-section.tsx": {
+  "src/renderer/src/modules/crm/components/project/payments-section.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/platform-fields.tsx": {
+  "src/renderer/src/modules/crm/components/platform/client-platform-fields.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     },
@@ -444,12 +444,12 @@
       "count": 4
     }
   },
-  "src/renderer/src/modules/crm/project-terms.tsx": {
+  "src/renderer/src/modules/crm/components/project/project-terms.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/timer-bar.tsx": {
+  "src/renderer/src/modules/crm/components/time/running-bar.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }

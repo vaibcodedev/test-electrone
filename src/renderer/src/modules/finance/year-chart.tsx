@@ -5,7 +5,7 @@ import type { MoneyByCurrency } from '@shared/domain/finance'
 import { useApi } from '@/lib/query'
 import { moneyEntries } from '@/lib/money'
 import { capitalize, fmtMoney } from '@/lib/format'
-import { CURRENCY_SIGN } from '../crm/labels'
+import { CURRENCY_SIGN } from '../crm/model/labels'
 import { Segmented } from '@/components/common/page'
 import {
   Card,

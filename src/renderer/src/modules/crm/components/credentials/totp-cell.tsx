@@ -1,0 +1,51 @@
+import { useEffect, useState, type ReactElement } from 'react'
+import { Copy } from 'lucide-react'
+import { useApi } from '@/lib/query'
+import { copyText } from '@/components/common/copy-text'
+import { IconAction } from '@/components/common/icon-action'
+import { ValueCell } from './value-cell'
+
+/** The current 2FA code with its countdown; main computes it, the key never leaves main. */
+export function TotpCell({ id }: { id: string }): ReactElement {
+  const { data, refetch, isError } = useApi('credentials', 'totp', id, {
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false
+  })
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const left = data ? Math.max(0, Math.ceil((data.expiresAt - now) / 1000)) : 0
+  useEffect(() => {
+    if (data && left === 0) void refetch()
+  }, [data, left, refetch])
+  const code = data && left > 0 ? data.code : null
+  const pretty = code ? code.replace(/^(\d{3})(\d{3})$/, '$1 $2') : '••• •••'
+  return (
+    <ValueCell
+      label="Код 2FA"
+      value={
+        <span className="flex items-baseline gap-2">
+          <span className="tabular-nums" data-totp-code>
+            {isError ? 'недоступний' : pretty}
+          </span>
+          {code && (
+            <span className="font-sans text-meta text-muted-foreground tabular-nums">
+              ще {left} с
+            </span>
+          )}
+        </span>
+      }
+    >
+      <IconAction
+        label="Скопіювати код 2FA"
+        disabled={!code}
+        onClick={() => code && void copyText(code, 'Код 2FA скопійовано')}
+      >
+        <Copy />
+      </IconAction>
+    </ValueCell>
+  )
+}
