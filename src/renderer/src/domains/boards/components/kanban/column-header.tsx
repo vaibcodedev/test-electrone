@@ -1,6 +1,6 @@
 import { type ReactElement, useRef, useState } from 'react'
 import { MAX } from '@shared/domain/limits'
-import { Check, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Check, Gauge, LayoutTemplate, MoreHorizontal, Pencil, Trash2, X } from 'lucide-react'
 import type { BoardColumn } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
 import {
@@ -9,6 +9,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import {
@@ -32,17 +35,30 @@ import { Input } from '@/components/ui/input'
 import { plural } from '@/lib/format/format'
 import { Field } from '@/components/common/form/field'
 import { useRepeatToast } from '../../hooks/use-repeat-toast'
+import { useCardTemplates } from '../../hooks/use-card-templates'
+import { useCardFromTemplate } from '../../hooks/use-card-from-template'
+import { TemplateMenuItems } from '../templates/template-menu-items'
+import { ColumnCount } from './column-count'
+import { ColumnLimitDialog } from './column-limit-dialog'
 
-/** Column title with rename / "done column" toggle / delete (with choice where cards go). */
+/**
+ * Column title with its counter (and WIP limit), rename / "done column" toggle / the limit / a card from a template /
+ * delete (with choice where cards go).
+ */
 export function ColumnHeader({
   column,
   count,
-  columns
+  columns,
+  onOpenCard
 }: {
   column: BoardColumn
   count: number
   columns: BoardColumn[]
+  onOpenCard?: (cardId: string) => void
 }): ReactElement {
+  const templates = useCardTemplates()
+  const fromTemplate = useCardFromTemplate(column.id, onOpenCard)
+  const [limitOpen, setLimitOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(column.title)
   const [deleting, setDeleting] = useState(false)
@@ -103,9 +119,7 @@ export function ColumnHeader({
             </Badge>
           )}
           <span className="truncate">{column.title}</span>
-          <span className="text-caption font-normal text-muted-foreground tabular-nums">
-            {count}
-          </span>
+          <ColumnCount column={column} count={count} />
         </Button>
       )}
       <DropdownMenu>
@@ -120,9 +134,36 @@ export function ColumnHeader({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
+          {templates && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <LayoutTemplate /> Нова картка з шаблону
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-64">
+                <TemplateMenuItems
+                  templates={templates.templates}
+                  onPick={fromTemplate}
+                  onManage={templates.manage}
+                />
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
           <DropdownMenuItem onSelect={() => setEditing(true)}>
             <Pencil /> Перейменувати
           </DropdownMenuItem>
+          {/* A «Готово» column has no limit: closed cards only pile up there. */}
+          {!column.isDone && (
+            <DropdownMenuItem onSelect={() => setLimitOpen(true)}>
+              <Gauge /> {column.wipLimit === null ? 'Ліміт карток…' : 'Змінити ліміт…'}
+            </DropdownMenuItem>
+          )}
+          {!column.isDone && column.wipLimit !== null && (
+            <DropdownMenuItem
+              onSelect={() => update.mutate({ id: column.id, patch: { wipLimit: null } })}
+            >
+              <X /> Прибрати ліміт
+            </DropdownMenuItem>
+          )}
           <DropdownMenuCheckboxItem
             checked={column.isDone}
             onCheckedChange={(isDone) =>
@@ -138,6 +179,7 @@ export function ColumnHeader({
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <ColumnLimitDialog column={column} open={limitOpen} onOpenChange={setLimitOpen} />
       <Dialog open={deleting} onOpenChange={setDeleting}>
         <DialogContent
           className="rounded-3xl sm:max-w-md"

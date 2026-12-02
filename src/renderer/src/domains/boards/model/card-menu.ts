@@ -1,5 +1,5 @@
 import { addDays } from 'date-fns'
-import { ArrowRight, CalendarClock, Flag } from 'lucide-react'
+import { ArrowRight, CalendarClock, Flag, LayoutTemplate } from 'lucide-react'
 import { PRIORITIES, type BoardColumn, type Card, type CardPatch } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
 import { dayKey } from '@/lib/format/format'
@@ -34,6 +34,9 @@ export const cardMenu = defineRecordMenu<Card, { onOpen: () => void; columns: Bo
       onSuccess: (res) => notifyRepeat(res?.repeatOutcome)
     })
     const patch = (p: CardPatch): void => update.mutate({ id: c.id, patch: p })
+    const asTemplate = useApiMutation('boards', 'templateFromCard', {
+      successMessage: 'Картку збережено як шаблон'
+    })
     const due = (label: string, days: number): MenuItemSpec => {
       const at = dueIn(days, c.dueAt)
       return {
@@ -78,6 +81,10 @@ export const cardMenu = defineRecordMenu<Card, { onOpen: () => void; columns: Bo
           ]
         },
         useTagsSubmenu(c.tags, (tagIds) => patch({ tagIds }))
+      ],
+      // Title, description, priority, sub-tasks and tags → «Нова картка з шаблону» of this board.
+      share: [
+        { label: 'Зберегти як шаблон', icon: LayoutTemplate, run: () => asTemplate.mutate(c.id) }
       ],
       danger: [useTrashItem('cards', ref, 'Картку переміщено в кошик')]
     }

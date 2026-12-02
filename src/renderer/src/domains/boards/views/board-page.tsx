@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useMemo, useState, type ReactElement } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { SquareKanban } from 'lucide-react'
 import { useInPlaceApi } from '@/api/query'
@@ -14,6 +14,9 @@ import { KanbanView } from '../components/kanban/kanban-view'
 import { ListView } from '../components/list-view'
 import { CalendarView } from '../components/calendar-view'
 import { CardSheet } from '../components/card-sheet/card-sheet'
+import { CardTemplatesDialog } from '../components/templates/card-templates-dialog'
+import { CardTemplateDialog } from '../components/templates/card-template-dialog'
+import { CardTemplatesContext, type CardTemplatesValue } from '../model/card-templates'
 
 export function BoardPage(): ReactElement {
   const { id = '' } = useParams()
@@ -22,6 +25,18 @@ export function BoardPage(): ReactElement {
   const { data: details, isLoading } = record
   const view = useBoardView()
   const [cardId, setCardId] = useSearchParam('card')
+  // «Шаблони карток»: the list (board menu, «Керувати шаблонами») or straight a new one («Створити шаблон»).
+  const [templatesView, setTemplatesView] = useState<'list' | 'create' | null>(null)
+  const boardId = details?.board.id ?? ''
+  const cardTemplates = details?.board.cardTemplates
+  const templates = useMemo<CardTemplatesValue>(
+    () => ({
+      boardId,
+      templates: cardTemplates ?? [],
+      manage: (create) => setTemplatesView(create ? 'create' : 'list')
+    }),
+    [boardId, cardTemplates]
+  )
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити дошку" onRetry={record.retry} />
@@ -42,14 +57,30 @@ export function BoardPage(): ReactElement {
   }
 
   return (
-    <Page>
-      <BoardHeader key={details.board.id} board={details.board} />
-      <div className="min-h-0 flex-1">
-        {view === 'kanban' && <KanbanView details={details} onOpenCard={setCardId} />}
-        {view === 'list' && <ListView details={details} onOpenCard={setCardId} />}
-        {view === 'calendar' && <CalendarView boardId={details.board.id} onOpenCard={setCardId} />}
-      </div>
-      <CardSheet cardId={cardId} columns={details.columns} onClose={() => setCardId(null)} />
-    </Page>
+    <CardTemplatesContext value={templates}>
+      <Page>
+        <BoardHeader key={details.board.id} board={details.board} />
+        <div className="min-h-0 flex-1">
+          {view === 'kanban' && <KanbanView details={details} onOpenCard={setCardId} />}
+          {view === 'list' && <ListView details={details} onOpenCard={setCardId} />}
+          {view === 'calendar' && (
+            <CalendarView boardId={details.board.id} onOpenCard={setCardId} />
+          )}
+        </div>
+        <CardSheet cardId={cardId} columns={details.columns} onClose={() => setCardId(null)} />
+        <CardTemplatesDialog
+          boardId={details.board.id}
+          templates={templates.templates}
+          open={templatesView === 'list'}
+          onOpenChange={(open) => !open && setTemplatesView(null)}
+        />
+        <CardTemplateDialog
+          boardId={details.board.id}
+          template={null}
+          open={templatesView === 'create'}
+          onOpenChange={(open) => !open && setTemplatesView(null)}
+        />
+      </Page>
+    </CardTemplatesContext>
   )
 }
