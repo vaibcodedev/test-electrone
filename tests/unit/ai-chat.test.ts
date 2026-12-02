@@ -33,7 +33,7 @@ import { APP_SECTIONS, appMapPrompt, sectionAt } from '@shared/app-map'
 import { checklistItemInputSchema } from '@shared/domain/checklists'
 import { fieldMax, MAX } from '@shared/domain/limits'
 import { GUIDE, HOME, HUBS, TOP_ITEMS } from '@/app/navigation'
-import { recordFromLocation } from '@/features/ai-chat/context'
+import { recordFromLocation } from '@/domains/ai-chat/model/context'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)

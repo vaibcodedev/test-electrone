@@ -20,10 +20,10 @@ import { Button } from '@/components/ui/button'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { SidebarProvider, useSidebar } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { CommandPalette } from '@/features/command-palette'
-import { QuickAddDialog } from '@/features/quick-add'
-import { ExtensionPairDialog } from '@/features/extension-pair-dialog'
-import { ShortcutsDialog } from '@/features/shortcuts-dialog'
+import { CommandPalette } from '@/domains/search/components/command-palette'
+import { QuickAddDialog } from '@/domains/quick-add/components/quick-add-dialog'
+import { ExtensionPairDialog } from '@/domains/settings/components/extension-pair-dialog'
+import { ShortcutsDialog } from './shortcuts-dialog'
 import { RecordMenuHost } from '@/components/common/record-menu'
 import { useUi } from '@/stores/ui-store'
 import { useMainEvent, useMainEventsBridge } from '@/api/events'
@@ -32,10 +32,10 @@ import { useGlobalShortcuts } from '@/hooks/nav/use-global-shortcuts'
 import { AppSidebar } from '../sidebar'
 import { SidebarToggle } from './sidebar-toggle'
 import { SandboxBadge } from './sandbox-badge'
-import { AiChatToggle, ChatLayout } from '@/features/ai-chat/chat-layout'
+import { AiChatToggle, ChatLayout } from '@/domains/ai-chat/components/chat-layout'
 
 const PlatformDialogHost = lazy(async () => ({
-  default: (await import('@/modules/freelance')).PlatformDialogHost
+  default: (await import('@/domains/freelance/views')).PlatformDialogHost
 }))
 
 /** One width for the sidebar and the title bar that lines up with it; the folded strip is 56 px. */

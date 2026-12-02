@@ -4,35 +4,45 @@ import { classify, extraComponents, familyOf, resolveSpecifier } from '../../esl
 
 describe('architecture rules: layers', () => {
   it('resolves relative and alias specifiers to repo paths', () => {
-    const from = 'src/renderer/src/modules/crm/clients-page.tsx'
-    expect(resolveSpecifier('../claude/chips', from)).toBe('src/renderer/src/modules/claude/chips')
-    expect(resolveSpecifier('@/modules/finance', from)).toBe('src/renderer/src/modules/finance')
+    const from = 'src/renderer/src/domains/crm/views/clients-page.tsx'
+    expect(resolveSpecifier('../../claude/chips', from)).toBe(
+      'src/renderer/src/domains/claude/chips'
+    )
+    expect(resolveSpecifier('@/domains/finance', from)).toBe('src/renderer/src/domains/finance')
     expect(resolveSpecifier('./options.worker?worker', from)).toBe(
-      'src/renderer/src/modules/crm/options.worker'
+      'src/renderer/src/domains/crm/views/options.worker'
     )
     expect(resolveSpecifier('react', from)).toBeNull()
   })
 
   it('tells domains, their entry, core and shared apart', () => {
-    expect(classify('src/renderer/src/modules/crm/clients-page.tsx')).toMatchObject({
+    expect(classify('src/renderer/src/domains/crm/views/clients-page.tsx')).toMatchObject({
       kind: 'domain',
       domain: 'crm',
       entry: false
     })
-    expect(classify('src/renderer/src/modules/finance')).toMatchObject({
+    expect(classify('src/renderer/src/domains/finance')).toMatchObject({
       kind: 'domain',
       domain: 'finance',
       entry: true
     })
-    expect(classify('src/renderer/src/modules/finance/index')).toMatchObject({ entry: true })
-    expect(classify('src/renderer/src/features/quick-add.tsx')).toMatchObject({
-      domain: 'quick-add',
-      entry: true
+    expect(classify('src/renderer/src/domains/finance/index')).toMatchObject({ entry: true })
+    expect(classify('src/renderer/src/domains/finance/views/index')).toMatchObject({
+      domain: 'finance',
+      entry: false
     })
-    expect(classify('src/renderer/src/features/settings-page.tsx')).toMatchObject({
+    expect(classify('src/renderer/src/domains/quick-add/views/quick-add-window.tsx')).toMatchObject(
+      {
+        domain: 'quick-add',
+        entry: false
+      }
+    )
+    expect(classify('src/renderer/src/domains/settings/views/settings-page.tsx')).toMatchObject({
       domain: 'settings',
       entry: false
     })
+    expect(classify('src/renderer/src/registry/index.ts')).toMatchObject({ kind: 'core' })
+    expect(classify('src/renderer/src/features/quick-add.tsx')).toMatchObject({ kind: 'other' })
     expect(classify('src/renderer/src/components/common/record-menu/model.ts')).toMatchObject({
       kind: 'core'
     })

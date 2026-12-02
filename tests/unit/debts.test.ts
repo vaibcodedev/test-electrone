@@ -17,7 +17,7 @@ import type { AiChat } from '@shared/domain/ai-chat'
 import type { Debt } from '@shared/domain/debts'
 import { isAiPrivate } from '@shared/entity-types'
 import { AI_HIDDEN_LINK, aiSafePage, aiSafeText, wikiLink } from '@shared/wikilinks'
-import { recordFromLocation } from '@/features/ai-chat/context'
+import { recordFromLocation } from '@/domains/ai-chat/model/context'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)

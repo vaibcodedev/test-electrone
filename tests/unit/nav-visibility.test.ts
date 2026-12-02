@@ -15,7 +15,7 @@ import {
   visibleHubs,
   type NavPrefs
 } from '@/app/nav-visibility'
-import { visibleSnapshot } from '@/modules/review/model/visible'
+import { visibleSnapshot } from '@/domains/review/model/visible'
 
 const prefs = (
   hiddenHubs: readonly string[] = [],
