@@ -29,107 +29,107 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/boards/components/calendar-view.tsx": {
+  "src/renderer/src/domains/boards/components/calendar-view.tsx": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/bookmarks/components/bookmark-detail.tsx": {
+  "src/renderer/src/domains/bookmarks/components/bookmark-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/calendar/views/calendar-page.tsx": {
+  "src/renderer/src/domains/calendar/views/calendar-page.tsx": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/components/components/component-editor.tsx": {
+  "src/renderer/src/domains/components/components/component-editor.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/components/credentials/credential-payment.tsx": {
+  "src/renderer/src/domains/crm/components/credentials/credential-payment.tsx": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/crm/components/platform/client-platform-fields.tsx": {
+  "src/renderer/src/domains/crm/components/platform/client-platform-fields.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/dev/components/settings/settings-section.ts": {
+  "src/renderer/src/domains/dev/components/settings/settings-section.ts": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/components/overview/year-chart.tsx": {
+  "src/renderer/src/domains/finance/components/overview/year-chart.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/debts/components/debt-detail.tsx": {
+  "src/renderer/src/domains/finance/debts/components/debt-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/components/plan-detail.tsx": {
+  "src/renderer/src/domains/finance/plans/components/plan-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/hooks/use-forecast.ts": {
+  "src/renderer/src/domains/finance/plans/hooks/use-forecast.ts": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/fixes/components/fix-detail.tsx": {
+  "src/renderer/src/domains/fixes/components/fix-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/components/portfolio/case-detail.tsx": {
+  "src/renderer/src/domains/freelance/components/portfolio/case-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/components/templates/template-detail.tsx": {
+  "src/renderer/src/domains/freelance/components/templates/template-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/views/platform-page.tsx": {
+  "src/renderer/src/domains/freelance/views/platform-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/views/red-flags-page.tsx": {
+  "src/renderer/src/domains/freelance/views/red-flags-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/components/applications/add-stage-dialog.tsx": {
+  "src/renderer/src/domains/jobs/components/applications/add-stage-dialog.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/components/applications/stage-section.tsx": {
+  "src/renderer/src/domains/jobs/components/applications/stage-section.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/libraries/components/library-detail.tsx": {
+  "src/renderer/src/domains/libraries/components/library-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/notes/components/note-detail.tsx": {
+  "src/renderer/src/domains/notes/components/note-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/snippets/components/snippet-detail.tsx": {
+  "src/renderer/src/domains/snippets/components/snippet-detail.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }

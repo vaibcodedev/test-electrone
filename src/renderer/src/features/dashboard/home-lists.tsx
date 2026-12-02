@@ -1,6 +1,6 @@
 import type { DashboardData } from '@shared/domain/system'
-import { ideaMenu } from '@/modules/ideas/menu'
-import { bookmarkMenu } from '@/modules/bookmarks/menu'
+import { ideaMenu } from '@/domains/ideas/menu'
+import { bookmarkMenu } from '@/domains/bookmarks/menu'
 
 /** Rows a home list shows before «Ще N». */
 export const LIST_LIMIT = 7

@@ -17,8 +17,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { SubscriptionDialog } from '@/modules/finance/components/dialogs/subscription-dialog'
-import { currentMonth } from '@/modules/finance/model/month'
+import { SubscriptionDialog } from '@/domains/finance/components/dialogs/subscription-dialog'
+import { currentMonth } from '@/domains/finance/model/month'
 
 const monthOf = (ts: number): string => {
   const d = new Date(ts)

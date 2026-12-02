@@ -7,8 +7,8 @@ import { LOCALE, capitalize } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { groupByDay } from '@/modules/calendar/model/items'
-import { MonthView } from '@/modules/calendar/components/month-view'
+import { groupByDay } from '@/domains/calendar/model/items'
+import { MonthView } from '@/domains/calendar/components/month-view'
 import { hasTime, isOverdue } from '../model/due'
 
 /** Month grid of this board's cards by due date: the calendar's own grid, read-only, overdue cards in red. */

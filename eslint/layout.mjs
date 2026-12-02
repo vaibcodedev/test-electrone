@@ -14,7 +14,7 @@ export const LAYOUT = {
   renderer: {
     root: 'src/renderer/src',
     /** Every child of these folders (a folder or a single file) is a domain. Target: ['domains']. */
-    domainRoots: ['modules', 'features'],
+    domainRoots: ['domains', 'features'],
     /** Shared core: must not import domains. Target adds 'registry'. `app` composes domains and is free. */
     core: ['api', 'components', 'hooks', 'lib', 'stores'],
     /**

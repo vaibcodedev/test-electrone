@@ -5,8 +5,8 @@ import { boardInputSchema } from '@shared/domain/boards'
 import { checklistImportSchema } from '@shared/domain/checklists'
 import { clientInputSchema, clientPatchSchema, projectInputSchema } from '@shared/domain/crm'
 import { limitsOf, rangesOf } from '@/lib/form/limits'
-import { amountPatch } from '@/modules/crm/model/money'
-import { toRange, type EntryDraft } from '@/modules/crm/model/time-range'
+import { amountPatch } from '@/domains/crm/model/money'
+import { toRange, type EntryDraft } from '@/domains/crm/model/time-range'
 
 const draft = (patch: Partial<EntryDraft>): EntryDraft => ({
   day: new Date(2026, 10, 20).getTime(),

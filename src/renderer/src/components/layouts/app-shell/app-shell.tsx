@@ -35,7 +35,7 @@ import { SandboxBadge } from './sandbox-badge'
 import { AiChatToggle, ChatLayout } from '@/features/ai-chat/chat-layout'
 
 const PlatformDialogHost = lazy(async () => ({
-  default: (await import('@/modules/freelance')).PlatformDialogHost
+  default: (await import('@/domains/freelance')).PlatformDialogHost
 }))
 
 /** One width for the sidebar and the title bar that lines up with it; the folded strip is 56 px. */
