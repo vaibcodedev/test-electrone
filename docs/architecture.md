@@ -36,9 +36,10 @@ src/
     registry/                  збирає маніфести доменів
     api/                       client (типізований Proxy), query (useApi/useApiMutation), errors, events
     stores/                    глобальні стори (UI-стан), див. §7
-    ui/                        shadcn
-    common/                    form/ data/ feedback/ record/ editor/ media/ record-menu/ text-menu/
-    layouts/                   оболонка, сайдбар, page-layout, record-page, master-detail
+    components/
+      ui/                      shadcn — НЕ чіпаємо й не переносимо (шлях у components.json)
+      common/                  form/ data/ feedback/ record/ editor/ media/ record-menu/ text-menu/
+      layouts/                 оболонка, сайдбар, page-layout, record-page, master-detail
     hooks/  lib/               спільні, по темах
     domains/<д>/
       index.ts                 маніфест: routes, nav, searchPrefix, widget, recordMenu, aiActions, guideSection
@@ -54,9 +55,9 @@ src/
 ## 3. Правила залежностей
 
 ```
-domains/<а>  → ui, common, layouts, hooks, lib, api, stores, shared   (свій код — вільно)
+domains/<а>  → components/{ui,common,layouts}, hooks, lib, api, stores, shared   (свій код — вільно)
 domains/<а>  ↛ domains/<б>            лише через registry або shared
-ui, common, layouts, hooks, lib ↛ domains
+components/*, hooks, lib ↛ domains
 main/domains/<а> ↛ main/domains/<б>   лише через container (інтерфейси в конструктор)
 shared       ↛ main, renderer
 ```
@@ -69,9 +70,9 @@ shared       ↛ main, renderer
 |---|---|
 | Тип, enum, мапа міток, що описують **дані** домену | `shared/domains/<д>/` (імпортується з main і renderer, з будь-якого домену) |
 | Тон бейджа, пункт меню, ліміт поля форми — для UI одного домену | `domains/<д>/model/` |
-| Використано у двох доменах | **правило двох:** переносимо в `common` (UI) або `lib` / `hooks` (логіка); не копіюємо й не імпортуємо з чужого домену |
+| Використано у двох доменах | **правило двох:** переносимо в `components/common` (UI) або `lib` / `hooks` (логіка); не копіюємо й не імпортуємо з чужого домену |
 | Чужий віджет, дія, пункт меню | через маніфест і `registry/` (головна, Ctrl+K, чат ШІ читають реєстр) |
-| Компонент без знання про домен | `common/` (перевірка: чи працював би в іншому застосунку без змін?) |
+| Компонент без знання про домен | `components/common/` (перевірка: чи працював би в іншому застосунку без змін?) |
 | Знає про домен, показує через props | `domains/<д>/components/` |
 | Бере дані, складає екран | `domains/<д>/views/` + `hooks/` |
 | Константи, мітки, меню | ніколи в тілі компонента — у `model/` |
@@ -112,8 +113,16 @@ shared       ↛ main, renderer
 
 ## 8. Storybook
 
-Бібліотека компонентів для налагодження: історії лежать поруч із компонентом (`*.stories.tsx`), запуск — `npm run storybook`. Охоплює `ui/`, `common/`, `layouts/` і доменні `components/`, показує обидві теми. Налаштування й правила написання історій — розділ додається після етапу налаштування (план.md §24).
+Бібліотека компонентів для налагодження: історії лежать поруч із компонентом (`*.stories.tsx`), запуск — `npm run storybook`. Охоплює `components/ui`, `components/common`, `components/layouts` і доменні `components/`, показує обидві теми. Налаштування й правила написання історій — розділ додається після етапу налаштування (план.md §24).
 
-## 9. Міграція
+## 9. Міграція і рефакторинг під SOLID
+
+Переносячи файл у нову структуру, **одночасно рефакторимо його під SOLID** (це частина кожного етапу, не окремий пізніший):
+- ділимо компонент за відповідальністю: екран / частини / хук даних / `model` (константи, мітки, меню);
+- один експортований компонент на файл, props вузькі (`Pick<>`, до ~8), props-інтерфейс у `model/types.ts`;
+- доменні компоненти без запитів — дані через props;
+- повторюване у двох доменах — за правилом двох у `components/common` / `shared`.
+
+Рамки: поведінка й вигляд **не змінюються** (збірка, unit і e2e зачеплених спеків — зелені); великі переписування логіки (не розкладка) виносимо окремим пунктом у `план.md`, а не ховаємо в перенос. **`components/ui` (дрібні блоки shadcn) не рефакторимо й не переносимо.**
 
 Етапи, статус і домовленості про перенос — [план.md](../план.md) §24. Переноси роблять через `git mv` (історія зберігається) і скрипт, що оновлює імпорти; кожен етап — окремий зелений коміт.
