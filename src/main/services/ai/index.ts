@@ -1,199 +1,22 @@
 import type { AiApi } from '@shared/api'
 import {
-  aiConfigPatchSchema,
-  aiKeySchema,
-  aiPreset,
-  aiSettingsSchema,
   aiSuggestTagsSchema,
-  isLocalUrl,
-  type AiConfigPatch,
-  type AiProtocol,
-  type AiSettings,
-  type AiStatus,
   type AiSuggestTagsInput,
   type AiTagSuggestion,
-  type AiTestResult,
-  type AiUsage
+  type AiTestResult
 } from '@shared/domain/ai'
-import type { EntityRef, Tag, TagWithUsage } from '@shared/domain/common'
-import { dayKey, NotFoundError, now as clock, UserError } from '../../core/util'
+import { NotFoundError, UserError } from '../../core/util'
 import { log } from '../../core/logger'
-import {
-  AiOverloadedError,
-  type AiAdapter,
-  type AiConnection,
-  type AiReply,
-  type AiRequest
-} from './adapter'
+import { AiOverloadedError, type AiConnection, type AiReply, type AiRequest } from './adapter'
 import { buildTagPrompt, parseTagReply, TAG_SYSTEM, toSuggestions } from './tags'
-
-/** The slice of ConfigStore the service needs (ConfigStore implements it). */
-export interface AiStore {
-  readonly aiSettings: AiSettings
-  updateAiSettings(next: AiSettings): void
-  aiUsage: AiUsage
-  secret(key: string): string | null
-  setSecret(key: string, value: string | null): void
-}
-
-/** SecretBox: the OS keychain (safeStorage / DPAPI). */
-export interface AiSecrets {
-  encrypt(plain: string): string
-  decrypt(stored: string): string
-}
-
-/** Records and tags, read through the EntityRegistry (container wires it). */
-export interface AiRecords {
-  /** The text search indexes for a live record; null when it's gone or in the trash. */
-  text(ref: EntityRef): { title: string; body: string } | null
-  tagsOf(ref: EntityRef): Tag[]
-  allTags(): TagWithUsage[]
-}
-
-export interface AiDeps {
-  store: AiStore
-  secrets: AiSecrets
-  records: AiRecords
-  adapters: Record<AiProtocol, AiAdapter>
-  now?: () => number
-}
-
-/** Cloud answers in seconds; a local model may first spend a minute loading into memory. */
-const TIMEOUT = { cloud: 30_000, local: 120_000 }
-/** Not chat models in a provider's list (OpenAI, Groq, Mistral list embeddings, speech, images, moderation too). */
-const NOT_CHAT_MODEL =
-  /embed|whisper|tts|speech|transcri|dall-e|image|moderation|audio|realtime|rerank|guard/i
-const SETTINGS_HINT = 'Налаштування → Штучний інтелект'
-
-const keyName = (preset: string): string => `ai:${preset}`
+import { AiConfig, NOT_CHAT_MODEL, SETTINGS_HINT, TIMEOUT } from './config'
 
 /**
  * «Штучний інтелект» on the person's own key. Requests go only from main (net.fetch); the key is stored with
  * the OS keychain and never reaches the renderer — the status shows its last four characters. A daily cap on
  * requests guards the bill; today's requests and tokens are counted and survive a restart.
  */
-export class AiService {
-  private readonly inflight = new Set<AbortController>()
-  private readonly now: () => number
-
-  constructor(private readonly deps: AiDeps) {
-    this.now = deps.now ?? clock
-  }
-
-  private get settings(): AiSettings {
-    return this.deps.store.aiSettings
-  }
-
-  /** The saved key of a preset; throws a plain reason when it can't be decrypted on this computer. */
-  private key(preset: string): string | null {
-    const stored = this.deps.store.secret(keyName(preset))
-    return stored ? this.deps.secrets.decrypt(stored) : null
-  }
-
-  private usage(): AiUsage {
-    const today = dayKey(this.now())
-    const u = this.deps.store.aiUsage
-    return u.day === today ? u : { day: today, requests: 0, inputTokens: 0, outputTokens: 0 }
-  }
-
-  /** Where and how to send, or the first thing still missing (in Ukrainian). */
-  private resolve(s: AiSettings): {
-    conn: AiConnection | null
-    missing: string | null
-    keyHint: string | null
-  } {
-    const preset = aiPreset(s.preset)
-    const baseUrl = preset.id === 'custom' ? s.baseUrl : preset.baseUrl
-    const local = preset.local || (preset.id === 'custom' && isLocalUrl(baseUrl))
-    let apiKey: string | null = null
-    let keyProblem: string | null = null
-    try {
-      apiKey = this.key(preset.id)
-    } catch (e) {
-      keyProblem = (e as Error).message
-    }
-    const keyHint = apiKey ? (apiKey.length >= 8 ? apiKey.slice(-4) : '') : null
-    const model = s.model || preset.model
-    const missing = keyProblem
-      ? 'Ключ зашифровано на іншому комп’ютері — вставте його знову'
-      : !baseUrl
-        ? 'Вкажіть адресу сервісу'
-        : preset.needsKey && !apiKey
-          ? `Додайте ключ ${preset.short}`
-          : !model && !local
-            ? 'Вкажіть модель'
-            : null
-    return { conn: missing ? null : { preset, baseUrl, apiKey, model, local }, missing, keyHint }
-  }
-
-  status(): AiStatus {
-    const s = this.settings
-    const { conn, missing, keyHint } = this.resolve(s)
-    const preset = aiPreset(s.preset)
-    const local = conn?.local ?? (preset.local || (preset.id === 'custom' && isLocalUrl(s.baseUrl)))
-    const usage = this.usage()
-    // consented is internal: it's given in the warning, not on the settings screen.
-    const { consented, ...settings } = s
-    return {
-      settings,
-      baseUrl: preset.id === 'custom' ? s.baseUrl : preset.baseUrl,
-      model: s.model || preset.model,
-      local,
-      keyHint,
-      missing,
-      ready: s.enabled && !missing,
-      consented: local || consented.includes(s.preset),
-      usage: {
-        requests: usage.requests,
-        inputTokens: usage.inputTokens,
-        outputTokens: usage.outputTokens,
-        limit: s.dailyLimit
-      }
-    }
-  }
-
-  setConfig(patch: AiConfigPatch): AiStatus {
-    const data = aiConfigPatchSchema.parse(patch)
-    const current = this.settings
-    const next = aiSettingsSchema.parse({ ...current, ...data })
-    // Another provider's model name would only fail: the new one starts from its recommended model.
-    if (data.preset && data.preset !== current.preset && data.model === undefined) next.model = ''
-    if (
-      next.preset !== current.preset ||
-      next.baseUrl !== current.baseUrl ||
-      next.model !== current.model
-    )
-      this.cancel()
-    this.deps.store.updateAiSettings(next)
-    return this.status()
-  }
-
-  /** Saves the key of the chosen provider (each provider keeps its own). */
-  setKey(args: { key: string }): AiStatus {
-    const key = aiKeySchema.parse(args).key.replace(/^Bearer\s+/i, '')
-    if (/\s/.test(key)) throw new UserError('У ключі не може бути пробілів — скопіюйте його ще раз')
-    this.deps.store.setSecret(keyName(this.settings.preset), this.deps.secrets.encrypt(key))
-    return this.status()
-  }
-
-  clearKey(): AiStatus {
-    this.cancel()
-    this.deps.store.setSecret(keyName(this.settings.preset), null)
-    return this.status()
-  }
-
-  /** Aborts every request in flight (another provider chosen, the record closed). */
-  cancel(): void {
-    for (const c of this.inflight) c.abort()
-    this.inflight.clear()
-  }
-
-  private connection(): AiConnection {
-    const { conn, missing } = this.resolve(this.settings)
-    if (!conn) throw new UserError(`${missing} — ${SETTINGS_HINT}`)
-    return conn
-  }
-
+export class AiService extends AiConfig {
   /** One model call: the daily cap first, usage counted from the answer, cancellable through `cancel()`. */
   private async send(
     conn: AiConnection,
@@ -350,3 +173,5 @@ export class AiService {
     }
   }
 }
+
+export type { AiStore, AiSecrets, AiRecords, AiDeps } from './config'
