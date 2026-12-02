@@ -14,7 +14,7 @@ const aliases = aliasesFromPaths({
   '@/*': ['./src/renderer/src/*'],
   '@shared/*': ['./src/shared/*'],
   '@main/*': ['./src/main/*']
-})
+}) as Record<string, string>
 
 type Move = { from: string; to: string }
 interface MoveContext {

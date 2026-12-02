@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid } from './fixtures'
 
 /**
@@ -155,7 +155,8 @@ test.describe('Ctrl+K за текстом', () => {
     await win.keyboard.press('Control+k')
     const palette = win.getByRole('dialog', { name: 'Пошук усюди' })
     const input = palette.getByRole('combobox')
-    const found = (title: string) => palette.getByRole('option', { name: new RegExp(title) })
+    const found = (title: string): Locator =>
+      palette.getByRole('option', { name: new RegExp(title) })
 
     await input.fill('сн')
     await palette.getByRole('option', { name: 'Шукати лише: Сніпети' }).click()

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { BoardColumn, BoardSummary, Card } from '@shared/domain/boards'
 import { linkPlanTasks, planTasks } from '@shared/plan-tasks'
 import { WeeklyReviewService } from '@main/services/weekly-review-service'
 import { openVault, type Vault } from './support/vault'
@@ -50,15 +51,15 @@ describe('review.createCards', () => {
   afterEach(() => v.close())
 
   const weekStart = '2026-11-23'
-  const setup = async () => {
+  const setup = async (): Promise<{ board: BoardSummary; column: BoardColumn }> => {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const column = (await v.api.boards.details(board.id))!.columns[0]
     await review.saveNotes({ weekStart, plan: PLAN })
     return { board, column }
   }
-  const storedPlan = async () =>
+  const storedPlan = async (): Promise<string> =>
     (v.db.sqlite.prepare('SELECT plan FROM weekly_reviews').get() as { plan: string }).plan
-  const cardsOf = async (id: string) => (await v.api.boards.details(id))!.cards
+  const cardsOf = async (id: string): Promise<Card[]> => (await v.api.boards.details(id))!.cards
 
   it('creates the chosen cards once', async () => {
     const { board, column } = await setup()

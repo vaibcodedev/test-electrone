@@ -317,11 +317,12 @@ export function buildExplainPrompt(
 /* ───────────── Numbers the app didn't give ───────────── */
 
 /** A number as people write it: «25000», «25 000», «25,000», «1,5», «0.25». */
-const NUMBER = /(?<![\d.,])(?:\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*)(?![\d])/g
+const NUMBER =
+  /(?<![\d.,])(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)*)(?![\d])/g
 
 /** The values a written number may mean (a separator may group thousands or start the fraction). */
 function readings(token: string): number[] {
-  const t = token.replace(/[   ]/g, '')
+  const t = token.replace(/[ \u00a0\u202f]/g, '')
   // A date («01.07.2027») is no amount.
   if (/^\d{1,2}[.,]\d{1,2}[.,]\d{2,4}$/.test(t)) return []
   const out = new Set<number>([Number(t.replace(/[.,]/g, ''))])

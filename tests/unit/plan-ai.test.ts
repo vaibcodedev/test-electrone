@@ -41,7 +41,9 @@ class MemoryStore implements AiStore {
   secret(): string | null {
     return null
   }
-  setSecret(): void {}
+  setSecret(): void {
+    // The test store keeps no secrets.
+  }
 }
 
 /** Distinctive words seeded into every free-text field the finances have: none of them may leave. */
@@ -194,7 +196,11 @@ async function seed(): Promise<{ save: string; payoff: string }> {
     )
   keep(await fin.plans.api().createBalance({ name: SECRET.balance, amount: 50000 }))
   await fin.plans.api().setAssumptions({
-    rates: ['USD', 'EUR', 'PLN', 'GBP'].map((currency) => ({ currency, sell: 40, buy: 41 }))
+    rates: (['USD', 'EUR', 'PLN', 'GBP'] as const).map((currency) => ({
+      currency,
+      sell: 40,
+      buy: 41
+    }))
   })
   const save = keep(
     await fin.plans.api().create({
@@ -359,7 +365,8 @@ describe('ШІ у фінпланах: reading the draft', () => {
   })
 
   it('no currency — the base one; a payoff plan has no amount; a past start is the current month', () => {
-    const { currency: _c, ...rest } = good
+    const rest: Partial<typeof good> = { ...good }
+    delete rest.currency
     expect(read(rest)).toMatchObject({ ok: true, draft: { currency: 'UAH' } })
     expect(
       read({ ...good, kind: 'payoff', amount: 5000, debtOrder: 'rate', startMonth: '2026-01' })

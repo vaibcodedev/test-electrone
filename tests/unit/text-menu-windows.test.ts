@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi, type Mock } from 'vitest'
 import type { WebContents } from 'electron'
 import { TextMenuController } from '@main/system/text-menu'
 
@@ -6,7 +6,12 @@ vi.mock('@main/core/logger', () => ({ log: { warn: vi.fn(), error: vi.fn() } }))
 vi.mock('@main/ipc/rpc', () => ({ isAppPageUrl: () => true }))
 
 /** A window's webContents as the controller sees it; `open` plays Chromium's right click on a field. */
-function fakeWindow() {
+function fakeWindow(): {
+  contents: WebContents
+  copy: Mock
+  open: () => number
+  destroy: () => void
+} {
   const handlers: Record<string, (...args: unknown[]) => void> = {}
   const copy = vi.fn()
   const send = vi.fn()

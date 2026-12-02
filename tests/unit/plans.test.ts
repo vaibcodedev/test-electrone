@@ -6,6 +6,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FinanceModule } from '@main/modules/finance'
 import { FreelanceModule } from '@main/modules/freelance'
+import type { DebtsApi } from '@shared/api'
+import type { Debt } from '@shared/domain/debts'
 import { addMonths, monthOf, type PlanInput } from '@shared/domain/plans'
 import { forecastPlans } from '@shared/domain/plan-engine'
 import { ICS_SOURCE_ITEMS } from '@shared/domain/calendar'
@@ -622,7 +624,7 @@ describe('plans: fact against plan (stage 4)', () => {
     })
 
     describe('money in hand: a payment for another month, or with nothing required, is all outflow', () => {
-      const card = (over: Record<string, unknown> = {}) =>
+      const card = (over: Record<string, unknown> = {}): Promise<Debt> =>
         fin.debts.api().create({
           title: 'Кредитка',
           kind: 'card',
@@ -637,7 +639,11 @@ describe('plans: fact against plan (stage 4)', () => {
         await fin.plans.api().setAssumptions({ inHand: [{ currency: 'UAH', amount: 20000 }] })
         await pause()
       }
-      const repay = (debtId: string, amount: number, forMonth: string) =>
+      const repay = (
+        debtId: string,
+        amount: number,
+        forMonth: string
+      ): ReturnType<DebtsApi['addEntry']> =>
         fin.debts.api().addEntry({ debtId, kind: 'repay', at: noon(), amount, forMonth })
 
       it('a late payment for last month and a prepayment for next month come off whole', async () => {
