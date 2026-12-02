@@ -1,0 +1,103 @@
+import { app, BrowserWindow, clipboard, dialog, net } from 'electron'
+import { join } from 'path'
+import { SecretClipboard } from '../services/secret-clipboard'
+import { SshTerminal } from '../system/ssh-terminal'
+import { ExportService } from '../services/export-service'
+import { CalendarExportService } from '../services/calendar-export'
+import { DashboardService } from '../services/dashboard-service'
+import { BoardsModule } from '../modules/boards'
+import { IdeasModule } from '../modules/ideas'
+import { KnowledgeModule } from '../modules/knowledge'
+import { MediaModule } from '../modules/media'
+import { CrmModule } from '../modules/crm'
+import { ChecklistsModule } from '../modules/checklists'
+import { EnglishModule } from '../modules/english'
+import { CalendarModule } from '../modules/calendar'
+import { FreelanceModule } from '../modules/freelance'
+import { FinanceModule } from '../modules/finance'
+import { JobsModule } from '../modules/jobs'
+import { DevProjectsModule } from '../modules/dev-projects'
+import { GithubService } from '../services/github-service'
+import { AiService } from '../services/ai'
+import { PlanAiService } from '../services/ai/plan-ai'
+import { AiHttp } from '../services/ai/adapter'
+import { AnthropicAdapter } from '../services/ai/anthropic'
+import { OpenAiAdapter } from '../services/ai/openai'
+import { ChatStore } from '../services/ai/chat-store'
+import { GitClient } from '../services/git-client'
+import { ScriptRunner } from '../system/script-runner'
+import { WeeklyReviewService } from '../services/weekly-review-service'
+import { ContainerBase } from './base'
+
+/** Every module of the app and the services built on them (fields keep their order: they build in it). */
+export abstract class ContainerDomains extends ContainerBase {
+  readonly boards = new BoardsModule(this.moduleCtx)
+  readonly ideas = new IdeasModule(this.moduleCtx, this.boards)
+  readonly knowledge = new KnowledgeModule(this.moduleCtx)
+  readonly media = new MediaModule(this.moduleCtx)
+  readonly crm = new CrmModule(this.moduleCtx, new SecretClipboard(clipboard), new SshTerminal())
+  readonly checklists = new ChecklistsModule(this.moduleCtx)
+  readonly english = new EnglishModule(this.moduleCtx, () => ({
+    newPerDay: this.config.settings.englishNewPerDay,
+    reviewsPerDay: this.config.settings.englishReviewsPerDay
+  }))
+  readonly calendar = new CalendarModule(this.moduleCtx)
+  readonly freelance = new FreelanceModule(this.moduleCtx, this.crm)
+  readonly finance = new FinanceModule(this.moduleCtx, this.freelance)
+  readonly jobs = new JobsModule(this.moduleCtx, this.calendar)
+  readonly git = new GitClient()
+  readonly scripts = new ScriptRunner(this.bus)
+  readonly devProjects = new DevProjectsModule(this.moduleCtx, this.git, this.scripts)
+  readonly github = new GithubService(this.config, this.secrets)
+  readonly ai = this.createAi()
+  /** ШІ у фінпланах: sums and plan parameters only, shown to the person before they go. */
+  readonly planAi = new PlanAiService({ ai: this.ai, plans: this.finance.plans })
+  readonly aiChats = new ChatStore(this.paths.aiChatsFile)
+  readonly review = new WeeklyReviewService(this.db, {
+    finance: this.finance,
+    calendar: this.calendar,
+    boards: this.boards,
+    jobs: this.jobs,
+    freelance: this.freelance,
+    dev: this.devProjects,
+    git: this.git
+  })
+
+  readonly exporter = new ExportService(this.db, this.paths, this.registry, this.tags, this.links)
+  readonly calendarExport = new CalendarExportService(this.calendar, async (name) => {
+    const res = await dialog.showSaveDialog(
+      BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0],
+      {
+        title: 'Експорт календаря',
+        defaultPath: join(app.getPath('documents'), name),
+        filters: [{ name: 'Календар iCalendar', extensions: ['ics'] }]
+      }
+    )
+    return res.canceled || !res.filePath ? null : res.filePath
+  })
+  readonly dashboard = new DashboardService(this.db, this.registry, this.pins, {
+    boards: this.boards,
+    calendar: this.calendar,
+    crm: this.crm,
+    english: this.english,
+    ideas: this.ideas,
+    knowledge: this.knowledge,
+    checklists: this.checklists
+  })
+
+  /** AI on the person's key: two wire formats over net.fetch, records read through the registry. */
+  protected createAi(): AiService {
+    const http = new AiHttp((url, init) => net.fetch(url, init))
+    return new AiService({
+      store: this.config,
+      secrets: this.secrets,
+      adapters: { anthropic: new AnthropicAdapter(http), openai: new OpenAiAdapter(http) },
+      records: {
+        // The record's own text only (never indexOnly), and never a type kept from AI (debts).
+        text: (ref) => this.registry.aiText(ref),
+        tagsOf: (ref) => this.tags.forMany(ref.type, [ref.id]).get(ref.id) ?? [],
+        allTags: () => this.tags.list()
+      }
+    })
+  }
+}

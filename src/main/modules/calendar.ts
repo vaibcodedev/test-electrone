@@ -1,6 +1,6 @@
 /**
  * Calendar events with recurrence + one aggregated feed: other modules add their dated items
- * (card deadlines, payments, subscriptions, follow-ups…) as feed providers, wired in container.ts.
+ * (card deadlines, payments, subscriptions, follow-ups…) as feed providers, wired in main/container.
  */
 import { and, asc, gte, lte, ne, or, eq, type SQL } from 'drizzle-orm'
 import type { EventsApi } from '@shared/api'
@@ -231,7 +231,7 @@ export class CalendarModule {
     return { own, items }
   }
 
-  /** Everything but «Експорт .ics», which needs a save dialog (services/calendar-export, wired in container.ts). */
+  /** Everything but «Експорт .ics», which needs a save dialog (services/calendar-export, wired in main/container). */
   api(): Omit<EventsApi, 'exportIcs'> {
     const repo = this.repo
     return {

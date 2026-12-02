@@ -1,6 +1,6 @@
 /**
  * The single contract between renderer and main.
- * Main implements it (src/main/container.ts, served by src/main/ipc/rpc.ts), renderer consumes it through a typed proxy.
+ * Main implements it (src/main/container, served by src/main/ipc/rpc.ts), renderer consumes it through a typed proxy.
  * Every method takes at most ONE argument so that the transport stays trivial: rpc(path, arg).
  */
 
