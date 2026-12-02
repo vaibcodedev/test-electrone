@@ -3,8 +3,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { fmtDay } from '@/lib/format/format'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { RecordMenu } from '@/components/common/record-menu'
-import { financeRowMenu } from '../../../model/menu'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { money } from '../../model/labels'
 import { type FactRow } from '../../model/types'
 
@@ -71,7 +70,7 @@ export function FactLine({
   return onEdit && onRemove ? (
     <RecordMenu
       asChild
-      def={financeRowMenu}
+      def={rowMenu}
       record={{ title: row.title }}
       ctx={{ onEdit, onRemove, removeConfirm: remove }}
     >

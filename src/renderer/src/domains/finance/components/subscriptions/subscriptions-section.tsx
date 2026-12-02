@@ -26,9 +26,10 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { CardState } from '../card-state'
 import { SubscriptionDialog } from '../dialogs/subscription-dialog'
-import { sumByCurrency } from '../../model/money'
-import { monthName, noSubscriptionsDue } from '../../model/month'
-import { useEditDialog } from '../../hooks/use-edit-dialog'
+import { sumByCurrency } from '@/lib/format/money'
+import { monthName } from '@/lib/format/month'
+import { noSubscriptionsDue } from '../../model/month-texts'
+import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { SubscriptionRow } from './subscription-row'
 import { REMOVE_SUB_TEXT } from '../../model/constants'
 

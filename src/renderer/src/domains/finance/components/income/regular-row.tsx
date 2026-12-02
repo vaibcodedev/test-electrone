@@ -1,6 +1,10 @@
 import type { ReactElement } from 'react'
 import { HandCoins, Pencil, Trash2 } from 'lucide-react'
-import { incomeInputSchema, type RegularIncomeMonthRow } from '@shared/domain/finance'
+import {
+  incomeInputSchema,
+  type RegularIncomeMonthRow,
+  INCOME_KIND_LABEL
+} from '@shared/domain/finance'
 import { rangesOf } from '@/lib/form/limits'
 import { useApiMutation } from '@/api/query'
 import { fmtDayFull, fmtMoney } from '@/lib/format/format'
@@ -9,11 +13,9 @@ import { IconAction } from '@/components/common/actions/icon-action'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { TableCell, TableRow } from '@/components/ui/table'
-import { RecordMenu } from '@/components/common/record-menu'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { MarkAmountAction } from '../mark-amount-action'
-import { INCOME_KIND_LABEL } from '../../model/money'
-import { monthName, monthRange } from '../../model/month'
-import { financeRowMenu } from '../../model/menu'
+import { monthName, monthRange } from '@/lib/format/month'
 
 const AMOUNT_RANGE = rangesOf(incomeInputSchema).amount
 
@@ -48,7 +50,7 @@ export function RegularRow({
   return (
     <RecordMenu
       asChild
-      def={financeRowMenu}
+      def={rowMenu}
       record={r}
       ctx={{
         onEdit,

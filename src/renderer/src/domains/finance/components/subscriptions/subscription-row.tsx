@@ -2,7 +2,11 @@ import type { ReactElement } from 'react'
 import { ExternalLink, HandCoins, KeyRound, Pencil, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { ENTITY_META } from '@shared/entity-types'
-import { expenseInputSchema, type SubscriptionMonthRow } from '@shared/domain/finance'
+import {
+  expenseInputSchema,
+  type SubscriptionMonthRow,
+  EXPENSE_CATEGORY_LABEL
+} from '@shared/domain/finance'
 import { openUrl } from '@/lib/platform/open-url'
 import { rangesOf } from '@/lib/form/limits'
 import { useApiMutation } from '@/api/query'
@@ -14,10 +18,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { MarkAmountAction } from '../mark-amount-action'
-import { CATEGORY_LABEL } from '../../model/money'
-import { monthName } from '../../model/month'
-import { RecordMenu } from '@/components/common/record-menu'
-import { financeRowMenu } from '../../model/menu'
+import { monthName } from '@/lib/format/month'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { REMOVE_SUB_TEXT } from '../../model/constants'
 import { ClientPaysBadge } from './client-pays-badge'
 
@@ -61,7 +63,7 @@ export function SubscriptionRow({
   return (
     <RecordMenu
       asChild
-      def={financeRowMenu}
+      def={rowMenu}
       record={r}
       ctx={{
         onEdit,
@@ -99,7 +101,9 @@ export function SubscriptionRow({
         <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
           {fmtDayFull(r.dueAt)}
         </TableCell>
-        <TableCell className="text-muted-foreground">{CATEGORY_LABEL[r.category]}</TableCell>
+        <TableCell className="text-muted-foreground">
+          {EXPENSE_CATEGORY_LABEL[r.category]}
+        </TableCell>
         <TableCell className="text-right tabular-nums">
           {fmtMoney(r.amount, r.currency)}
           {r.paidAmount !== null && r.paidAmount !== r.amount && (

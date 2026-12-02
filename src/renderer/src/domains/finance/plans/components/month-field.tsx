@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Choice } from '@/components/common/form/choice'
-import { MONTH_NAMES } from '../../model/month'
+import { MONTH_NAMES } from '@/lib/format/month'
 
 /**
  * A month (yyyy-mm) as two selects — the month and the year — not a day picker: a plan counts whole months. Months

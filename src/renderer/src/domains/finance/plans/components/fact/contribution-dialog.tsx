@@ -10,7 +10,7 @@ import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { Input } from '@/components/ui/input'
-import { CURRENCY_SIGN } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const L = limitsOf(planContributionInputSchema)
 

@@ -1,5 +1,5 @@
 /** Freelance platform bits for clients and contracts (Upwork data, fee %, "на руки"). */
-import { VERIFIED_HINT } from '../../../freelance/model/labels'
+import { VERIFIED_HINT } from '@shared/domain/freelance'
 import { useId, type ReactElement } from 'react'
 import { clientInputSchema, type Client, type ClientPatch } from '@shared/domain/crm'
 import { rangesOf } from '@/lib/form/limits'
@@ -9,7 +9,7 @@ import { Field } from '@/components/common/form/field'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { CURRENCY_SIGN } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const CLIENT_R = rangesOf(clientInputSchema)
 

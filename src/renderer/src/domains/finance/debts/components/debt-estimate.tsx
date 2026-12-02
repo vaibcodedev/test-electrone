@@ -8,8 +8,8 @@ import { SectionLabel } from '@/components/common/data/section-label'
 import { EditableScope } from '@/components/common/record/editable-scope'
 import { NumberField } from '@/components/common/form/number-field'
 import { DatePicker } from '@/components/common/form/date-picker'
-import { monthLabel, monthKey } from '../../model/month'
-import { CURRENCY_SIGN } from '../model/debt-currency'
+import { monthLabel, monthKey } from '@/lib/format/month'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const R = rangesOf(debtInputSchema)
 

@@ -6,13 +6,14 @@ import { fmtMoney, plural } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FinanceNav } from '../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
 import { MoneyStatTile } from '../components/money-stat-tile'
-import { moneyEntries } from '@/lib/format/money'
-import { addMoney } from '../model/money'
-import { defaultDayIn, noneInTile, useMonth } from '../model/month'
-import { useEditDialog } from '../hooks/use-edit-dialog'
+import { moneyEntries, addMoney } from '@/lib/format/money'
+import { defaultDayIn } from '@/lib/format/month'
+import { useMonth } from '@/hooks/nav/use-month-param'
+import { noneInTile } from '../model/month-texts'
+import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { YearChart } from '../components/overview/year-chart'
 import { ExpensesByCategory } from '../components/overview/expenses-by-category'
 import { PlatformBalances } from '../components/overview/platform-balances'
@@ -61,7 +62,7 @@ export function FinanceOverviewPage(): ReactElement {
         subtitle="Доходи, витрати й прибуток за місяць. Валюти не змішуються."
         actions={<MonthSwitcher month={month} onChange={setMonth} />}
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">

@@ -19,11 +19,12 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RecordMenu } from '@/components/common/record-menu'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { CardState } from '../card-state'
-import { INCOME_KIND_LABEL, sumByCurrency } from '../../model/money'
-import { monthName, monthRange, noneInMonth } from '../../model/month'
-import { financeRowMenu } from '../../model/menu'
+import { INCOME_KIND_LABEL } from '@shared/domain/finance'
+import { sumByCurrency } from '@/lib/format/money'
+import { monthName, monthRange } from '@/lib/format/month'
+import { noneInMonth } from '../../model/month-texts'
 import { type IncomeEdit } from '../../model/types'
 import { CARD_TITLE } from '../../model/constants'
 
@@ -83,7 +84,7 @@ export function OtherIncomeSection({
                 <RecordMenu
                   asChild
                   key={r.id}
-                  def={financeRowMenu}
+                  def={rowMenu}
                   record={r}
                   ctx={{
                     onEdit: () => onEdit({ mode: 'once', income: r }),

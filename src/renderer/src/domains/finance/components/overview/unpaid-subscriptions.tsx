@@ -17,7 +17,8 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { CardState } from '../card-state'
-import { monthName, noSubscriptionsDue } from '../../model/month'
+import { monthName } from '@/lib/format/month'
+import { noSubscriptionsDue } from '../../model/month-texts'
 import { RowsSkeleton } from './rows-skeleton'
 
 /** Regular payments due this month that aren't marked paid yet. */

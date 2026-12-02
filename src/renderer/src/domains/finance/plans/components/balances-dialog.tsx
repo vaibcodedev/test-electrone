@@ -22,7 +22,8 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { CURRENCY_SIGN, money } from '../model/labels'
+import { money } from '../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const L = limitsOf(cashBalanceInputSchema)
 const R = rangesOf(cashBalanceInputSchema)

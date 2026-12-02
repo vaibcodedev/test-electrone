@@ -5,7 +5,8 @@ import {
   LIVING_CATEGORIES,
   livingLimitInputSchema,
   type LivingCategory,
-  type LivingLimit
+  type LivingLimit,
+  EXPENSE_CATEGORY_LABEL
 } from '@shared/domain/finance'
 import { useApi, useApiMutation } from '@/api/query'
 import { rangesOf, requiredOf } from '@/lib/form/limits'
@@ -16,7 +17,6 @@ import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { CategorySelect } from '../category-select'
-import { CATEGORY_LABEL } from '../../model/money'
 
 const LIM_R = rangesOf(livingLimitInputSchema)
 const LIM_REQ = requiredOf(livingLimitInputSchema)
@@ -62,7 +62,7 @@ export function LivingLimitDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={limit ? `Ліміт: ${CATEGORY_LABEL[limit.category]}` : 'Новий ліміт на життя'}
+      title={limit ? `Ліміт: ${EXPENSE_CATEGORY_LABEL[limit.category]}` : 'Новий ліміт на життя'}
       description="Скільки можна витратити за місяць. Ліміт діє щомісяця; регулярні платежі в нього не входять."
       submitLabel={limit ? 'Зберегти' : 'Додати ліміт'}
       invalid={!(payload.amount > 0) || taken || fields.invalid}
@@ -80,7 +80,7 @@ export function LivingLimitDialog({
         htmlFor={`${id}-category`}
         error={
           taken
-            ? `Ліміт для «${CATEGORY_LABEL[shownCategory]}» у ${currency} вже є — змініть його`
+            ? `Ліміт для «${EXPENSE_CATEGORY_LABEL[shownCategory]}» у ${currency} вже є — змініть його`
             : undefined
         }
       >

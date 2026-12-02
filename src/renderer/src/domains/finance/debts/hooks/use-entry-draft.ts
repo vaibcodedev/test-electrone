@@ -9,7 +9,7 @@ import {
   type DebtEntryRow
 } from '@shared/domain/debts'
 import type { Currency } from '@shared/domain/crm'
-import { monthKey } from '../../model/month'
+import { monthKey } from '@/lib/format/month'
 import { noonToday, type Overpay } from '../model/entry'
 
 export interface EntryDraft {

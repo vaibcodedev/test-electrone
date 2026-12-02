@@ -23,15 +23,16 @@ import {
 } from '@/components/ui/table'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { MoneyLines } from '@/components/common/data/money-value'
-import { FinanceNav } from '../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
 import { MoneyStatTile } from '../components/money-stat-tile'
 import { WithdrawalDialog } from '../components/dialogs/withdrawal-dialog'
-import { fmtRate, sumByCurrency } from '../model/money'
-import { defaultDayIn, monthRange, noneInMonth, noneInTile, useMonth } from '../model/month'
-import { useEditDialog } from '../hooks/use-edit-dialog'
-import { RecordMenu } from '@/components/common/record-menu'
-import { financeRowMenu } from '../model/menu'
+import { fmtRate, sumByCurrency } from '@/lib/format/money'
+import { defaultDayIn, monthRange } from '@/lib/format/month'
+import { useMonth } from '@/hooks/nav/use-month-param'
+import { noneInMonth, noneInTile } from '../model/month-texts'
+import { useEditDialog } from '@/hooks/form/use-edit-dialog'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 
 /** Secondary columns, hidden in a narrow card (body, header and footer use the same class). */
 const METHOD_COL = 'hidden @2xl:table-cell'
@@ -71,7 +72,7 @@ export function WithdrawalsPage(): ReactElement {
           </>
         }
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">
@@ -130,7 +131,7 @@ export function WithdrawalsPage(): ReactElement {
                       <RecordMenu
                         asChild
                         key={w.id}
-                        def={financeRowMenu}
+                        def={rowMenu}
                         record={{ title: 'Виплата' }}
                         ctx={{
                           onEdit: () => dialog.openWith(w),

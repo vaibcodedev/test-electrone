@@ -21,7 +21,8 @@ import { SubmitButton } from '@/components/common/form/submit-button'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import { NO_CHANGES } from '@/lib/form/edit-session'
-import { CURRENCY_SIGN, PAYMENT_STATUS_LABEL } from '../../model/labels'
+import { PAYMENT_STATUS_LABEL } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 import { escapeCloses } from '../../hooks/use-inline-form'
 
 const NOTE_MAX = limitsOf(paymentInputSchema).note

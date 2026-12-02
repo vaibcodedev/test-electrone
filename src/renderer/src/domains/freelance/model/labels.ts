@@ -19,7 +19,3 @@ export const SEVERITY_LABEL: Record<number, string> = {
   2: 'Серйозно',
   3: 'Критично'
 }
-
-/** What «Оплату верифіковано» means (proposal, its card, a client's platform): Upwork's «Payment verified». */
-export const VERIFIED_HINT =
-  'Клієнт підтвердив спосіб оплати на майданчику (на Upwork — позначка «Payment verified»): менший ризик, що робота лишиться неоплаченою.'

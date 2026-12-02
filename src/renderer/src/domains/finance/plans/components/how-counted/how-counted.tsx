@@ -3,8 +3,8 @@ import { type PlanContext } from '@shared/domain/plans'
 import type { PlanForecast, PlanResult } from '@shared/domain/plan-engine'
 import { useApiMutation } from '@/api/query'
 import { SectionLabel } from '@/components/common/data/section-label'
-import { CATEGORY_LABEL } from '../../../model/money'
-import { monthLabel } from '../../../model/month'
+import { EXPENSE_CATEGORY_LABEL } from '@shared/domain/finance'
+import { monthLabel } from '@/lib/format/month'
 import { money, monthGen } from '../../model/labels'
 import { useSetAssumptions } from '../../hooks/use-set-assumptions'
 import { InHandPopover } from './in-hand-popover'
@@ -50,7 +50,7 @@ export function HowCounted({
       return { title: d.title, amount: p.required, currency: d.currency }
     })
   const living = ctx.livingLimits.map((l) => ({
-    title: CATEGORY_LABEL[l.category],
+    title: EXPENSE_CATEGORY_LABEL[l.category],
     amount: l.amount,
     currency: l.currency
   }))
@@ -133,7 +133,7 @@ export function HowCounted({
               {f.living.suggestions.map((s) => (
                 <Suggest
                   key={s.limitId}
-                  text={`${CATEGORY_LABEL[s.category]}: останні 3 місяці ${s.months.map((m) => money(m.amount, s.currency)).join(', ')} при ліміті ${money(s.limit, s.currency)}.`}
+                  text={`${EXPENSE_CATEGORY_LABEL[s.category]}: останні 3 місяці ${s.months.map((m) => money(m.amount, s.currency)).join(', ')} при ліміті ${money(s.limit, s.currency)}.`}
                   action={`Оновити ліміт до ${money(s.suggested, s.currency)}`}
                   onClick={() =>
                     updateLimit.mutate({ id: s.limitId, patch: { amount: s.suggested } })
@@ -156,7 +156,7 @@ export function HowCounted({
               {otherSuggest.map((s) => (
                 <Suggest
                   key={s.currency}
-                  text={`За історією зазвичай ${money(s.typical, s.currency)} на місяць (${s.categories.map((c) => CATEGORY_LABEL[c.category].toLowerCase()).join(', ')}).`}
+                  text={`За історією зазвичай ${money(s.typical, s.currency)} на місяць (${s.categories.map((c) => EXPENSE_CATEGORY_LABEL[c.category].toLowerCase()).join(', ')}).`}
                   action={`Врахувати ${money(s.suggested, s.currency)}`}
                   onClick={() =>
                     save.mutate({

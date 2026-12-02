@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { monthLabel } from '../../model/month'
+import { monthLabel } from '@/lib/format/month'
 import { money } from '../model/labels'
 
 /** Months shown before «Показати ще»: a year. */

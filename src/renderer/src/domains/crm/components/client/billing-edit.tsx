@@ -9,7 +9,8 @@ import { rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/form/number-field'
 import { Field } from '@/components/common/form/field'
 import { CurrencySelect } from '@/components/common/form/currency-select'
-import { BILLING_AMOUNT_LABEL, CURRENCY_SIGN } from '../../model/labels'
+import { BILLING_AMOUNT_LABEL } from '../../model/labels'
+import { CURRENCY_SIGN } from '@/lib/format/money'
 import { BillingPicker } from '../billing-picker'
 
 const CLIENT_R = rangesOf(clientInputSchema)

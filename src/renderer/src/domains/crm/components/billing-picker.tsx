@@ -1,9 +1,9 @@
 import { useId, type ReactElement } from 'react'
-import { BILLING_TYPES, type BillingType } from '@shared/domain/crm'
+import { BILLING_TYPES, type BillingType, BILLING_LABEL } from '@shared/domain/crm'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
-import { BILLING_HINT, BILLING_LABEL } from '../model/labels'
+import { BILLING_HINT } from '../model/labels'
 
 /**
  * Billing type as a vertical radio list (shadcn RadioGroup + Label): one compact row per option —

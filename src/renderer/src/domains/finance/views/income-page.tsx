@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router'
 import { ArrowRight, Plus } from 'lucide-react'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
-import { FinanceNav } from '../components/finance-nav'
+import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
-import { useMonth } from '../model/month'
-import { useEditDialog } from '../hooks/use-edit-dialog'
+import { useMonth } from '@/hooks/nav/use-month-param'
+import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { IncomeDialog } from '../components/dialogs/income-dialog'
 import { ContractIncomeSection } from '../components/income/contract-income-section'
 import { OtherIncomeSection } from '../components/income/other-income-section'
@@ -41,7 +41,7 @@ export function IncomePage(): ReactElement {
           </>
         }
       >
-        <FinanceNav />
+        <HubTabs hub="finance" />
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">

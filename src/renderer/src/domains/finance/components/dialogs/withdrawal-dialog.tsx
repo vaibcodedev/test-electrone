@@ -21,7 +21,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { CurrencySelect } from '@/components/common/form/currency-select'
-import { fmtRate } from '../../model/money'
+import { fmtRate } from '@/lib/format/money'
 
 const WD_L = limitsOf(withdrawalInputSchema)
 const WD_R = rangesOf(withdrawalInputSchema)
