@@ -1,15 +1,7 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react'
-import { useResetOnOpen } from '@/hooks/use-open-session'
-import { describeZodError } from '@shared/zod-locale'
-import { toast } from 'sonner'
 import { Braces, Copy, FileJson, FileUp } from 'lucide-react'
 import { IMPORT_DEFS, IMPORT_MAX_ITEMS, importPrompt, type ImportKind } from '@shared/domain/import'
-import { api } from '@/lib/api'
-import { invalidateAll } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
-import { useDroppedFiles } from '@/hooks/use-file-drop'
 import { copyText } from './copy-text'
-import { copyLoadedJson } from './copy-json'
 import { fmtNumber, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -25,46 +17,11 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { MAX_FILE_BYTES } from './import-dialog-model'
+import { useImportDialog, type ImportTab } from './use-import-dialog'
 
-const MAX_FILE_BYTES = 2 * 1024 * 1024
-
-/** Accepts raw JSON or an AI answer with ```json fences / text around the JSON. */
-function extractJson(raw: string): string {
-  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i)
-  if (fenced) return fenced[1]
-  const starts = [raw.indexOf('{'), raw.indexOf('[')].filter((i) => i >= 0)
-  if (!starts.length) return raw
-  const start = Math.min(...starts)
-  const end = Math.max(raw.lastIndexOf('}'), raw.lastIndexOf(']'))
-  return end > start ? raw.slice(start, end + 1) : raw
-}
-
-type Parsed =
-  { ok: true; data: unknown; count: number; titles: string[] } | { ok: false; error: string } | null
-
-function parse(kind: ImportKind, raw: string): Parsed {
-  if (!raw.trim()) return null
-  let json: unknown
-  try {
-    json = JSON.parse(extractJson(raw))
-  } catch {
-    // JSON.parse speaks English («Unexpected token…»): say what usually went wrong instead.
-    return {
-      ok: false,
-      error:
-        'Це не схоже на JSON. Перевірте, що скопійовано весь текст від [ або { до кінця, без пояснень навколо.'
-    }
-  }
-  const def = IMPORT_DEFS[kind]
-  const res = def.schema.safeParse(json)
-  if (!res.success) {
-    return { ok: false, error: describeZodError(res.error) }
-  }
-  const titles = def.preview(res.data)
-  const count = Array.isArray(res.data) ? res.data.length : 1
-  return { ok: true, data: res.data, count, titles }
-}
+// Pages put «Скопіювати як JSON» next to the import; they take both from here.
+export { CopyJsonButton } from './copy-json-button'
 
 /**
  * «Імпорт з JSON» for any kind from IMPORT_DEFS: paste text (or an AI answer) or pick/drop a .json file,
@@ -83,57 +40,11 @@ export function ImportDialog({
   onImported?: (firstId: string | undefined) => void
 }): ReactElement {
   const def = IMPORT_DEFS[kind]
-  const [raw, setRaw] = useState('')
-  const [tab, setTab] = useState<'text' | 'file'>('text')
-  const [fileName, setFileName] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const fileInput = useRef<HTMLInputElement>(null)
-  const parsed = useMemo(() => parse(kind, raw), [kind, raw])
-  const exampleJson = useMemo(() => JSON.stringify(def.example, null, 2), [def])
-
-  // Every opening starts clean, whatever way it was left («Скасувати», Esc, ✕, after import). Reset on opening,
-  // not on closing: the closing dialog keeps its text through the exit motion.
-  useResetOnOpen(open, () => {
-    setRaw('')
-    setFileName(null)
-    setTab('text')
-  })
   const close = (): void => onOpenChange(false)
-
-  const readFile = async (file: File | undefined): Promise<void> => {
-    if (!file) return
-    if (file.size > MAX_FILE_BYTES) {
-      toast.error('Файл завеликий — максимум 2 МБ')
-      return
-    }
-    try {
-      const text = await file.text()
-      setFileName(file.name)
-      setRaw(text)
-    } catch (e) {
-      toast.error(
-        'Не вдалося прочитати файл. Перевірте, що це текстовий .json, і спробуйте ще раз.'
-      )
-      reportError(e, 'import:readFile')
-    }
-  }
-  const drop = useDroppedFiles((files) => void readFile(files[0]))
-
-  const submit = async (): Promise<void> => {
-    if (!parsed?.ok) return
-    setBusy(true)
-    try {
-      const res = await api.importer.run({ kind, payload: parsed.data })
-      invalidateAll()
-      toast.success(`Імпортовано ${res.created} ${plural(res.created, def.forms)}`)
-      close()
-      onImported?.(res.firstId)
-    } catch (e) {
-      toast.error((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { raw, setRaw, tab, setTab, fileName, setFileName, busy, parsed, readFile, drop, submit } =
+    useImportDialog({ kind, open, close, onImported })
+  const fileInput = useRef<HTMLInputElement>(null)
+  const exampleJson = useMemo(() => JSON.stringify(def.example, null, 2), [def])
 
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(true) : close())}>
@@ -169,7 +80,7 @@ export function ImportDialog({
 
           <Tabs
             value={tab}
-            onValueChange={(v) => setTab(v as 'text' | 'file')}
+            onValueChange={(v) => setTab(v as ImportTab)}
             className="shrink-0 gap-3"
           >
             <TabsList className="w-fit">
@@ -272,47 +183,5 @@ export function ImportButton({
       </Button>
       <ImportDialog kind={kind} open={open} onOpenChange={setOpen} onImported={onImported} />
     </>
-  )
-}
-
-/**
- * Small header action: copy records as import-compatible JSON. `getData` may be async — a paged list should
- * fetch everything, not copy only the 100 rows loaded so far.
- */
-export function CopyJsonButton({
-  getData,
-  what,
-  disabled
-}: {
-  getData: () => unknown | Promise<unknown>
-  what: string
-  disabled?: boolean
-}): ReactElement | null {
-  // A full list is fetched first: while it loads a second click must not start a second request and toast.
-  const [busy, setBusy] = useState(false)
-  // Nothing to copy: no button rather than a disabled icon whose tooltip can't open.
-  if (disabled) return null
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Скопіювати як JSON"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true)
-            try {
-              await copyLoadedJson(getData, what)
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
-          <Braces />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>Скопіювати як JSON — той самий формат, що й імпорт</TooltipContent>
-    </Tooltip>
   )
 }
