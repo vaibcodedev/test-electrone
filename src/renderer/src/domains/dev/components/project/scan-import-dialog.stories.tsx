@@ -13,18 +13,13 @@ type Story = StoryObj<typeof meta>
 export const Found: Story = {
   args: {
     scan: {
-      root: 'C:\Projects',
+      root: '/projects',
       items: [
-        {
-          name: 'vault-landing',
-          path: 'C:\Projects\vault-landing',
-          hasGit: true,
-          hasPackage: true
-        },
-        { name: 'design-notes', path: 'C:\Projects\design-notes', hasGit: true, hasPackage: false },
-        { name: 'scratch', path: 'C:\Projects\scratch', hasGit: false, hasPackage: true }
+        { name: 'vault-landing', path: '/projects/vault-landing', hasGit: true, hasPackage: true },
+        { name: 'design-notes', path: '/projects/design-notes', hasGit: true, hasPackage: false },
+        { name: 'scratch', path: '/projects/scratch', hasGit: false, hasPackage: true }
       ]
     }
   }
 }
-export const NothingFound: Story = { args: { scan: { root: 'C:\Projects', items: [] } } }
+export const NothingFound: Story = { args: { scan: { root: '/projects', items: [] } } }
