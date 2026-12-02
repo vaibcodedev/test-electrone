@@ -1,6 +1,6 @@
 # Архітектура Vault: структура й SOLID
 
-Цільова структура проєкту й правила роботи з нею. **Міграція йде етапами — [план.md](../план.md) §24.** Поки етап не закінчено, частина коду лежить по-старому (`modules/`, `features/`, `components/common`); нове пишемо за цією схемою, старе переносимо за планом.
+Структура проєкту й правила роботи з нею. Весь код лежить за цією схемою; перевірки (`npm run lint:arch`) не дають її порушити, а нові домени й слоти додаються за рецептами в §3.
 
 Це не FSD: шарів `entities` / `widgets` / `features` немає. Домен — це предметна область застосунку (`finance`, `crm`, `freelance`…), поруч із нею — спільне ядро.
 
@@ -8,8 +8,8 @@
 
 ```
 renderer: domains/<д>/views → hooks → api/ (useApi) → preload (rpc)
-   → main/ipc → main/domains/<д>/api → service → repository → db
-Контракт: shared/api/<д>.ts      Дані й схеми: shared/domains/<д>/
+   → main/ipc → main/domains/<д> (api → service → repository) → db
+Контракт: shared/api/<група>.ts      Дані й схеми: shared/domain/<д>(.ts | /)
 ```
 
 Renderer і main залежать від контракту `shared/api`, а не одне від одного. Залежності main передаються через конструктор (`main/container` — composition root).
@@ -19,32 +19,33 @@ Renderer і main залежать від контракту `shared/api`, а н�
 ```
 src/
   shared/                      контракт main↔renderer, без залежностей від них
-    api/                       index.ts (тип Api) + <домен>.ts (вузький інтерфейс домену)
-    domains/<д>/               schema (zod), types, limits, labels, чиста логіка
-    common/                    colors, dates, wikilinks, entity-types, app-map
+    api/                       index.ts (тип Api) + файл на групу доменів (finance.ts, crm.ts, …) з вузькими інтерфейсами
+    domain/<д>.ts | <д>/       schema (zod), types, limits, labels, чиста логіка (складний домен — папкою)
+    *.ts                       наскрізне: colors, dates, wikilinks, entity-types, app-map, bridge, url…
   preload/                     rpc, on(whitelist), pathForFile
   main/
-    container/                 composition root; кожен домен реєструється сам (register-<д>.ts)
+    container/                 composition root: index, base, domains, build-api, register-calendar
     core/                      paths, config-store, registry, soft-repository, ordering, srs, logger…
-    db/                        client, migrations/, schema/<домен>.ts
+    db/                        client, migrations/, schema/<група>.ts
     ipc/                       rpc.ts, rpc-utils.ts (READ_METHODS)
     system/                    вікна, трей, автозапуск, апдейтер, текст-меню
-    services/                  наскрізні, групами: backup/ search/ files/ ai/ extension/ …
-    domains/<д>/               index.ts (register) · descriptor · repository · service · api · seeds
+    services/                  наскрізні: backup-*, search-index, tags, links, pins, trash, ai/, pdf-text/ …
+    domains/<д>/               бекенд домену: дескриптор, репозиторій, сервіс, api, сиди (великий домен — папкою)
   renderer/src/
-    app/                       провайдери, роутер, оболонка (збираються з реєстру)
-    registry/                  збирає маніфести доменів
+    app/                       router, shell, navigation, shortcuts — збираються з реєстру
+    registry/                  types.ts (контракт маніфесту) + index.ts (збирає маніфести доменів)
     api/                       client (типізований Proxy), query (useApi/useApiMutation), errors, events
     stores/                    глобальні стори (UI-стан), див. §7
     components/
       ui/<компонент>/          базові компоненти (shadcn і наші), по папці на компонент (див. нижче); шлях `@/components/ui` у components.json
-      common/<роль>/<компонент>/   form/ data/ feedback/ record/ editor/ media/ record-menu/ text-menu/
-      layouts/                 оболонка, сайдбар, page-layout, record-page, master-detail
-    hooks/  lib/               спільні, по темах (hooks/ui, hooks/form, lib/ui, lib/api, lib/format, lib/motion…)
+      common/<роль>/<компонент>/   actions/ data/ editor/ feedback/ form/ media/ record/ record-menu/ text-menu/
+      layouts/                 app-shell, sidebar, hub-tabs, master-detail, page, record-page-layout
+    hooks/<тема>/              app, form, nav, record, ui
+    lib/<тема>/                form, format, md-editor, motion, platform, ui + utils.ts
     domains/<д>/
-      index.ts                 маніфест: routes, nav, searchPrefix, widget, recordMenu, aiActions, guideSection
+      index.ts                 маніфест: routes, provides, settingsCards, overlays
       views/                   екрани
-      components/              картки, секції, діалоги й форми (dialogs/ — коли їх багато)
+      components/              картки, секції, діалоги й форми (підпапки — коли їх багато)
       hooks/                   дані й логіка
       model/                   constants, menu, UI-мітки, props-інтерфейси
       store.ts                 тільки якщо домену потрібен власний стан
@@ -52,9 +53,9 @@ src/
 
 **Папка компонента.** Компонент, у якого є ще файли (історія, хук, модель, частини), лежить у власній папці з його іменем: `ui/collapsible/{collapsible.tsx, collapsible.stories.tsx, index.ts}`. `index.ts` лише реекспортує, тому імпорт `@/components/ui/collapsible` не змінюється. Одиничний файл без супутніх лишається файлом. Історії — завжди поруч із компонентом (так радить документація Storybook), а не в окремій купі. У `ui/` лежать базові компоненти незалежно від того, shadcn вони чи наші (`spinner`, `sonner`); `npx shadcn add` кладе файл плоско — після додавання його переносять у папку (`npm run move`). Допоміжні файли `ui` — не в `ui/`: константи й стилі в `lib/ui/` (`collision`, `dialog-styles`, `menu-styles`, `sidebar-label`), контексти й хуки в `hooks/ui/` і `hooks/form/` (`use-overlay-hold`, `use-field-control`).
 
-Домени renderer: предметні (boards, bookmarks, calendar, checklists, claude, components, crm, designs, dev, english, finance, fixes, freelance, ideas, jobs, knowledge, libraries, notes, review, snippets, guide) і застосункові (dashboard, settings, ai-chat, search, quick-add, trash, tags). Застосункові читають реєстр, а предметні їх не імпортують.
+Домени renderer — 28. Предметні: boards, bookmarks, calendar, checklists, claude, components, crm, designs, dev, english, finance (з вкладеними `debts/` і `plans/`), fixes, freelance, guide, ideas, jobs, knowledge, libraries, notes, review, snippets. Застосункові: ai-chat, dashboard, quick-add, search, settings, tags, trash. Застосункові читають реєстр, а предметні їх не імпортують.
 
-## 3. Правила залежностей
+## 3. Правила залежностей і реєстр
 
 ```
 domains/<а>  → components/{ui,common,layouts}, hooks, lib, api, stores, shared   (свій код — вільно)
@@ -64,13 +65,28 @@ main/domains/<а> ↛ main/domains/<б>   лише через container (інт�
 shared       ↛ main, renderer
 ```
 
-Порушення зупиняє збірку (етап 1 міграції). Виняток для чужого домену — лише публічний вхід `@/domains/x` (його `index.ts`), глибокі імпорти заборонені; кожен виняток видно у звіті перевірки.
+Порушення зупиняє збірку (`lint:arch` входить у `npm run build`). Виняток для чужого домену — лише публічний вхід `@/domains/x` (його `index.ts`), глибокі імпорти заборонені; кожен виняток видно в `entryExceptions` з причиною (зараз їх немає).
+
+**Єдиний шлях ядра до доменів — реєстр.** `registry/index.ts` збирає маніфести через `import.meta.glob('../domains/*/index.ts', { eager: true })`. У глобі немає статичного специфікатора, тому правила шарів його не вважають імпортом: це єдиний дозволений виняток «ядро читає домени». Щоб маніфести лишалися легкими, на `domains/*/index.ts` діє блок `no-restricted-imports` (`eslint/architecture.mjs`): маніфест імпортує лише `@/registry/types`, `./model/*`, `@shared/*` і `lucide-react`; сторінки й компоненти підтягуються через `import()`. Збіг `id` маніфесту з назвою папки перевіряє сам реєстр.
+
+**Слоти маніфесту** (`DomainManifest` у `registry/types.ts`; читають `app/` і домени-споживачі через функції `registry/index.ts`):
+
+| Слот | Що дає | Хто читає |
+|---|---|---|
+| `routes` | маршрут (`path`, лінивий `page`, `handle` зі скелетоном і фільтрами, `keyedById`) | `app/router` через `allRoutes()` |
+| `provides` | те, чим домен ділиться з іншими: ключі `Provides` (`ideas.menu`, `bookmarks.menu`, `calendar.itemMenu`, `boards.cardSheet`, `finance.subscriptionDialog`); кожен ключ має рівно одного постачальника | споживач викликає `provided(key)` |
+| `settingsCards` | картка на сторінці «Налаштування» (`id`, `order`, лінивий `load`) | `domains/settings` через `settingsCards()` |
+| `overlays` | хост-компонент, який оболонка тримає змонтованим поруч зі сторінкою (`mountOn` — змонтувати, коли станеться умова) | `app/shell` через `overlays()` |
+
+**Новий домен.** Папка `domains/<д>/{views,components,hooks,model}`, `index.ts` з `export const manifest = defineDomain({ id: '<д>', routes: [...] })`; сторінки — через `import('./views')`. Реєстр підхопить маніфест сам, правок у ядрі немає. Запис, що має бути в пошуку, поєднаннях і корзині, додається ще й на боці main: дескриптор, реєстрація в `main/container/`, маршрут у `ENTITY_META`.
+
+**Новий слот.** Додати поле в `DomainManifest` (`registry/types.ts`), функцію-збирач у `registry/index.ts`, місце споживання в `app/` чи в застосунковому домені. Ключ для обміну між доменами — нове поле в `Provides` із типом, який домен-споживач знає з `registry/types` (сам тип імпортується звідти, не з домену-постачальника). Не вмикати `if (domain === 'x')` у ядрі.
 
 ## 4. Куди що класти
 
 | Що | Куди |
 |---|---|
-| Тип, enum, мапа міток, що описують **дані** домену | `shared/domains/<д>/` (імпортується з main і renderer, з будь-якого домену) |
+| Тип, enum, мапа міток, що описують **дані** домену | `shared/domain/<д>` (імпортується з main і renderer, з будь-якого домену) |
 | Тон бейджа, пункт меню, ліміт поля форми — для UI одного домену | `domains/<д>/model/` |
 | Використано у двох доменах | **правило двох:** переносимо в `components/common` (UI) або `lib` / `hooks` (логіка); не копіюємо й не імпортуємо з чужого домену |
 | Чужий віджет, дія, пункт меню | через маніфест і `registry/` (головна, Ctrl+K, чат ШІ читають реєстр) |
@@ -107,7 +123,7 @@ shared       ↛ main, renderer
 
 ## 7. Стор
 
-**Зараз:** дані з main — лише TanStack Query через `useApi` / `useApiMutation` (у стор їх не копіюємо). Стан інтерфейсу — **Zustand** (`stores/ui.ts`: палітра, швидке додавання, фокус). Правило: сервер — Query, UI — стор.
+Дані з main — лише TanStack Query через `useApi` / `useApiMutation` (у стор їх не копіюємо). Стан інтерфейсу — **Zustand** (`stores/ui-store.ts`: палітра, швидке додавання, фокус). Правило: сервер — Query, UI — стор.
 
 **Де живе стор:** глобальний — `renderer/src/stores/<назва>.ts`; потрібний одному домену — `domains/<д>/store.ts`. Компонент підписується через селектор (`useUi((s) => s.paletteOpen)`), а не на весь стор. Стор не імпортує компоненти.
 
@@ -119,7 +135,7 @@ shared       ↛ main, renderer
 
 **Запуск.** `npm run storybook` — dev-сервер на `http://127.0.0.1:6006`; `npm run build-storybook` — статична збірка в `storybook-static/` (у `.gitignore`). Обидві команди йдуть через `scripts/storybook.mjs` (канонічний шлях, як `scripts/electron-vite.mjs`): без нього на Windows `c:\` і `C:\` дають дві копії модулів, історії не вантажаться, а шрифти віддають 404.
 
-**Де лежать історії.** Поруч із компонентом: `components/ui/button.stories.tsx`. Глоб — `src/renderer/src/**/*.stories.@(ts|tsx)`. Зараз покрито `components/ui` (усі компоненти shadcn); `components/common`, `components/layouts` і доменні `components/` додаються за планом (план.md §24). Назва — `UI/<Назва>`, для інших шарів — `Common/…`, `<Домен>/…`.
+**Де лежать історії.** Поруч із компонентом: `components/ui/button/button.stories.tsx`. Глоб — `src/renderer/src/**/*.stories.@(ts|tsx)`. Покрито `components/ui`, `components/common`, `components/layouts` і доменні `components/`: новий чи змінений компонент отримує нову або оновлену історію. Назва — `UI/<Назва>`, для інших шарів — `Common/…`, `<Домен>/…`.
 
 **Налаштування (`.storybook/`).**
 - `main.ts` — `viteFinal` бере аліаси `@` і `@shared` з `aliases.mjs` (єдине джерело) і підключає `@tailwindcss/vite`, як рендерер.
@@ -136,21 +152,21 @@ shared       ↛ main, renderer
 - файл історій невеликий (до ~100 рядків), стилі — лише класи й токени проєкту (`docs/design-system.md`), свого CSS немає;
 - історії лінтуються як увесь код (`npm run lint`, `lint:arch`) без винятків: вони експортують лише об’єкти, тож `react-refresh` і `one-component-per-file` їх не чіпають; допоміжні функції в файлі — не компоненти (`renderX(): ReactElement`).
 
-## 9. Міграція і рефакторинг під SOLID
+## 9. Перенос і рефакторинг під SOLID
 
-Переносячи файл у нову структуру, **одночасно рефакторимо його під SOLID** (це частина кожного етапу, не окремий пізніший):
+Перехід на цю структуру завершено: код розкладено по доменах, а кожен файл у момент переносу рефакторили під SOLID. Ті самі правила діють, коли файл переносять чи ділять тепер:
 - ділимо компонент за відповідальністю: екран / частини / хук даних / `model` (константи, мітки, меню);
 - один експортований компонент на файл, props вузькі (`Pick<>`, до ~8), props-інтерфейс у `model/types.ts`;
 - доменні компоненти без запитів — дані через props;
 - повторюване у двох доменах — за правилом двох у `components/common` / `shared`.
 
-Рамки: поведінка й вигляд **не змінюються** (збірка, unit і e2e зачеплених спеків — зелені); великі переписування логіки (не розкладка) виносимо окремим пунктом у `план.md`, а не ховаємо в перенос. **`components/ui` (дрібні блоки shadcn) не рефакторимо й не переносимо.**
+Рамки: поведінка й вигляд **не змінюються** (збірка, unit і e2e зачеплених спеків — зелені); великі переписування логіки (не розкладка) виносимо окремим пунктом у `план.md`, а не ховаємо в перенос. **Дрібні блоки shadcn в `components/ui` не рефакторимо.**
 
-Етапи, статус і домовленості про перенос — [план.md](../план.md) §24. Переноси роблять через `git mv` (історія зберігається) і скрипт, що оновлює імпорти; кожен етап — окремий зелений коміт.
+Переноси роблять через `git mv` (історія зберігається) і скрипт `npm run move`, що оновлює імпорти (§10); кожен перенос — окремий зелений коміт.
 
 ## 10. Інструменти
 
-**Перевірка.** `npm run lint:arch` — лише правила §3 і §6, швидко; її запускає `npm run build` (після typecheck), тож порушення зупиняє збірку. Ті самі правила входять у `npm run lint` (там ще старий борг стилю). Правила — `eslint/plugin.mjs` і `eslint/architecture.mjs`:
+**Перевірка.** `npm run lint:arch` — лише правила §3 і §6, швидко; її запускає `npm run build` (після typecheck), тож порушення зупиняє збірку. Ті самі правила входять у `npm run lint` (0 помилок і 0 попереджень). Правила — `eslint/plugin.mjs` і `eslint/architecture.mjs` (конфіг швидкої перевірки — `eslint/arch.config.mjs`):
 
 | Правило | Що забороняє |
 |---|---|
@@ -160,13 +176,10 @@ shared       ↛ main, renderer
 | `max-lines` | файл довший за 300 рядків (рахуються всі, з порожніми й коментарями) |
 | `vault/one-component-per-file` | другий експортований компонент у файлі; сімейство з тим самим першим словом назви (`Dialog`, `DialogContent`) — можна |
 
-`components/ui` (shadcn) звільнено від розміру й правила компонентів (§9).
+`components/ui` (shadcn) звільнено від розміру й правила компонентів (§9: дрібні блоки shadcn не рефакторимо).
 
-**Де що лежить — одне місце:** `eslint/layout.mjs` (корені доменів, ядро, `members` — окремі файли, що належать іншому домену чи ядру, `entryExceptions` з причиною). Перейменували папки на етапі — правимо тільки цей файл. Аліаси `@/`, `@shared/`, `@main/` — `aliases.mjs` (electron-vite, vitest, перевірка, згодом Storybook) і `paths` у `tsconfig*.json`; збіг перевіряє `tests/unit/aliases.test.ts`.
+**Де що лежить — одне місце:** `eslint/layout.mjs`: корені доменів (`domainRoots: ['domains']` для renderer і main), ядро (`core`: api, components, hooks, lib, registry, stores), `members` (окремі файли, що належать іншому домену чи ядру; тепер порожньо), `entryExceptions` з причиною (порожньо) і `exempt`. Перейменували папку — правимо тільки цей файл. Реєстр читає домени через `import.meta.glob`, якого правила шарів не бачать (§3); що може імпортувати сам маніфест — `no-restricted-imports` в `eslint/architecture.mjs`. Аліаси `@/`, `@shared/`, `@main/` — `aliases.mjs` (electron-vite, vitest, перевірка, Storybook) і `paths` у `tsconfig*.json`; збіг перевіряє `tests/unit/aliases.test.ts`, роботу реєстру — `tests/unit/domain-registry.test.ts`, правила — `tests/unit/architecture-rules.test.ts`.
 
-**Список винятків** — `eslint-suppressions.json` (bulk suppressions ESLint): файл → правило → кількість порушень. Він лише зменшується:
-- нове порушення (новий файл або більше, ніж записано для файла) — помилка;
-- виправили порушення, а запис лишився — ESLint завершується з кодом 2 («There are suppressions left that do not occur anymore»): `npm run lint:arch -- --prune-suppressions` і закомітити зменшений файл;
-- нових записів не додаємо: ні `--suppress-all` / `--suppress-rule`, ні `eslint-disable` у коді. Постійний виняток — лише рішенням, з причиною в `eslint/layout.mjs`.
+**Список винятків** — `eslint-suppressions.json` (bulk suppressions ESLint), зараз порожній `{}`. Нових записів не додаємо: ні `--suppress-all` / `--suppress-rule`, ні `eslint-disable` у коді; нове порушення — помилка збірки. Постійний виняток — лише рішенням, з причиною в `eslint/layout.mjs`.
 
 **Перенос файлів:** `npm run move -- [--dry-run] <звідки> <куди> [<звідки> <куди> …]` (`scripts/move.mjs`, логіка — `scripts/move-lib.mjs`). Робить `git mv` (файл або папку) і переписує всі посилання: відносні й аліасні імпорти, `export … from`, `import()`, `import type`, `vi.mock`, `import.meta.glob`, `new URL(…, import.meta.url)`, рядки `'src/…'` у `src/`, `tests/`, `scripts/`, `eslint/` і кореневих конфігах; шляхи в `tsconfig*.json`, `components.json`, `package.json`, `electron-builder.yml`; ключі `eslint-suppressions.json`. Аліас лишається, якщо ціль під ним, інакше — відносний шлях. Згадки в `.md`, `.css`, `.html` лише перелічує. Файл, де рядки `'src/…'` — дані, а не посилання (фікстури тестів про шляхи), позначається коментарем `move.mjs: keep-paths`: імпорти в ньому оновлюються, рядки — ні. Ціль уже існує — відмовляє. Порядок: спершу `--dry-run`, потім перенос, далі `npm run typecheck`, `npm run lint:arch` і unit-тести, що імпортують перенесене; якщо зникла папка з `eslint/layout.mjs` — оновити її там.
