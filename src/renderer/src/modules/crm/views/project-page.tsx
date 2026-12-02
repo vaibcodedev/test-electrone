@@ -17,7 +17,7 @@ import { useAutosave } from '@/hooks/form/use-autosave'
 import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { Choice } from '@/components/common/form/choice'
-import { MarkdownField } from '@/components/common/markdown'
+import { MarkdownField } from '@/components/common/editor/markdown'
 import { Separator } from '@/components/ui/separator'
 import { Label } from '@/components/ui/label'
 import {

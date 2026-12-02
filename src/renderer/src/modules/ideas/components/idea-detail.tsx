@@ -9,7 +9,7 @@ import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
 import { InlineTitle } from '@/components/common/inline-title'
 import { Field } from '@/components/common/form/field'
-import { MarkdownField } from '@/components/common/markdown'
+import { MarkdownField } from '@/components/common/editor/markdown'
 import { Button } from '@/components/ui/button'
 import {
   Select,

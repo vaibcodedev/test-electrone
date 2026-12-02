@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import type { UiComponent } from '@shared/domain/components'
-import { LivePreview } from '@/components/common/live-preview'
+import { LivePreview } from '@/components/common/editor/live-preview'
 import { PREVIEW_H, PREVIEW_W } from '../model/constants'
 
 /** Live preview rendered at a fixed virtual size and scaled to the tile width, centred. */

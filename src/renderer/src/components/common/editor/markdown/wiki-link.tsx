@@ -9,8 +9,8 @@ import { refKey } from '@shared/wikilinks'
 import { ENTITY_ICON } from '@/app/navigation'
 import type { WikiLinkTargetMap } from '@/hooks/record/use-wiki-link-targets'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useDetailMode } from './detail-mode-model'
-import { useOpenEntity } from './use-open-entity'
+import { useDetailMode } from '../../detail-mode-model'
+import { useOpenEntity } from '../../use-open-entity'
 
 const TargetsContext = createContext<WikiLinkTargetMap>(new Map())
 

@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { VideoPlayer } from '@/components/common/video-player'
+import { VideoPlayer } from '@/components/common/media/video-player'
 import { MutedVideo } from './muted-video'
 
 /** Hover play listens on the tile (the closest card), not the video: the frame around it counts as «on it». */
