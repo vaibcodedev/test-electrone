@@ -390,7 +390,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/client-aside.tsx": {
+  "src/renderer/src/modules/crm/components/client/client-aside.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -398,27 +398,27 @@
       "count": 5
     }
   },
-  "src/renderer/src/modules/crm/clients-page.tsx": {
+  "src/renderer/src/modules/crm/views/clients-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/credential-card.tsx": {
+  "src/renderer/src/modules/crm/components/credentials/credential-card.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/credential-form.tsx": {
+  "src/renderer/src/modules/crm/components/credentials/credential-form.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/credential-payment.tsx": {
+  "src/renderer/src/modules/crm/components/credentials/credential-payment.tsx": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/crm/dialogs.tsx": {
+  "src/renderer/src/modules/crm/components/dialogs/client-dialog.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -426,17 +426,17 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/parts.tsx": {
+  "src/renderer/src/modules/crm/components/section.tsx": {
     "vault/one-component-per-file": {
       "count": 2
     }
   },
-  "src/renderer/src/modules/crm/payments-section.tsx": {
+  "src/renderer/src/modules/crm/components/project/payments-section.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/platform-fields.tsx": {
+  "src/renderer/src/modules/crm/components/platform/client-platform-fields.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     },
@@ -444,12 +444,12 @@
       "count": 4
     }
   },
-  "src/renderer/src/modules/crm/project-terms.tsx": {
+  "src/renderer/src/modules/crm/components/project/project-terms.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/crm/timer-bar.tsx": {
+  "src/renderer/src/modules/crm/components/time/running-bar.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
@@ -508,7 +508,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/debts/debt-detail.tsx": {
+  "src/renderer/src/modules/finance/debts/components/debt-detail.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -516,22 +516,22 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/debts/debt-terms.tsx": {
+  "src/renderer/src/modules/finance/debts/components/debt-terms-fields.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/debts/entry-dialog.tsx": {
+  "src/renderer/src/modules/finance/debts/components/entry-dialog.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/finance-fields.tsx": {
+  "src/renderer/src/modules/finance/components/finance-fields.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/income-sections.tsx": {
+  "src/renderer/src/modules/finance/components/income/income-sections.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -539,12 +539,12 @@
       "count": 2
     }
   },
-  "src/renderer/src/modules/finance/living.tsx": {
+  "src/renderer/src/modules/finance/components/living/living-section.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/overview-cards.tsx": {
+  "src/renderer/src/modules/finance/components/overview/overview-cards.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -552,12 +552,12 @@
       "count": 2
     }
   },
-  "src/renderer/src/modules/finance/parts.tsx": {
+  "src/renderer/src/modules/finance/components/parts.tsx": {
     "vault/one-component-per-file": {
       "count": 3
     }
   },
-  "src/renderer/src/modules/finance/plans/how-counted.tsx": {
+  "src/renderer/src/modules/finance/plans/components/how-counted/how-counted.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -565,12 +565,12 @@
       "count": 2
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-ai.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-ai.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-detail.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-detail.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -578,22 +578,22 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-fact.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-fact.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-fields.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-fields.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/use-forecast.ts": {
+  "src/renderer/src/modules/finance/plans/hooks/use-forecast.ts": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/subscriptions-section.tsx": {
+  "src/renderer/src/modules/finance/components/subscriptions/subscriptions-section.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -601,7 +601,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/year-chart.tsx": {
+  "src/renderer/src/modules/finance/components/overview/year-chart.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
@@ -614,30 +614,17 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/credits-tab.tsx": {
+  "src/renderer/src/modules/freelance/components/platform/credits-tab.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/goals-page.tsx": {
+  "src/renderer/src/modules/freelance/views/goals-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/overview-page.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/modules/freelance/platform-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/modules/freelance/portfolio-page.tsx": {
+  "src/renderer/src/modules/freelance/views/overview-page.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -645,17 +632,30 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/proposal-client-section.tsx": {
+  "src/renderer/src/modules/freelance/views/platform-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/proposal-editor.tsx": {
+  "src/renderer/src/modules/freelance/components/portfolio/case-detail.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/components/proposals/proposal-client-section.tsx": {
+    "vault/no-cross-domain": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/modules/freelance/components/proposals/proposal-editor.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/proposal-tab.tsx": {
+  "src/renderer/src/modules/freelance/components/proposals/proposals-tab.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -663,12 +663,12 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/red-flags-page.tsx": {
+  "src/renderer/src/modules/freelance/views/red-flags-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/freelance/templates-page.tsx": {
+  "src/renderer/src/modules/freelance/components/templates/template-detail.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -696,57 +696,57 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/add-stage-dialog.tsx": {
+  "src/renderer/src/modules/jobs/components/applications/add-stage-dialog.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/application-editor.tsx": {
+  "src/renderer/src/modules/jobs/components/applications/application-editor.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/applications-page.tsx": {
+  "src/renderer/src/modules/jobs/views/applications-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/companies-page.tsx": {
+  "src/renderer/src/modules/jobs/views/companies-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/interviews-page.tsx": {
+  "src/renderer/src/modules/jobs/views/interviews-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/j1-fields.tsx": {
+  "src/renderer/src/modules/jobs/components/j1-fields.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/overview-cards.tsx": {
+  "src/renderer/src/modules/jobs/components/overview/overview-cards.tsx": {
     "vault/one-component-per-file": {
       "count": 3
     }
   },
-  "src/renderer/src/modules/jobs/practice-page.tsx": {
+  "src/renderer/src/modules/jobs/views/practice-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/questions-page.tsx": {
+  "src/renderer/src/modules/jobs/views/questions-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/resumes-page.tsx": {
+  "src/renderer/src/modules/jobs/views/resumes-page.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/jobs/stage-section.tsx": {
+  "src/renderer/src/modules/jobs/components/applications/stage-section.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }

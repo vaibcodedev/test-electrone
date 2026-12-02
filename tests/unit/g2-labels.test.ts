@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillTemplate, templateVariables, variableLabel } from '@/modules/freelance/g2-labels'
+import { fillTemplate, templateVariables, variableLabel } from '@/modules/freelance/model/labels'
 
 describe('templateVariables', () => {
   it('returns {variables} in order of first appearance, without duplicates', () => {

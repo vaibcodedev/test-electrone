@@ -1,0 +1,300 @@
+import { useState, type ReactElement } from 'react'
+import { useNavigate } from 'react-router'
+import { Dumbbell, MessageCircleQuestion, Plus } from 'lucide-react'
+import { QUESTION_CATEGORIES, type QuestionCategory, type QuestionGroup } from '@shared/domain/jobs'
+import { api } from '@/lib/api'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { RecordLoadError } from '@/components/common/record-load-error'
+import { useDebounced } from '@/hooks/use-debounced'
+import {
+  EmptyState,
+  FilterBar,
+  FilterChips,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
+import { ListItem, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
+import { TagFilter } from '@/components/common/tags'
+import { FavoriteFilter } from '@/components/common/favorite-filter'
+import { FavoriteMark } from '@/components/common/favorite-mark'
+import { VirtualList } from '@/components/common/virtual-list'
+import { CopyJsonButton, ImportButton } from '@/components/common/import-dialog'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { LANG_LABEL, QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../model/labels'
+import { QuestionCategoryFilter } from '../components/questions/question-category'
+import { bindMenu } from '@/features/record-menu/model'
+import { questionMenu } from '../model/menu'
+import { DRAFTS } from '../model/constants'
+import { isFresh } from '../model/review'
+import { QuestionDetail } from '../components/questions/question-detail'
+
+/** Interview question bank: technical and soft questions with my best answers + SRS practice. */
+export function QuestionsPage(): ReactElement {
+  const navigate = useNavigate()
+  const [open, setOpen] = useOpenParam()
+  const [category, setCategory] = useState<QuestionCategory | undefined>()
+  const [group, setGroup] = useState<QuestionGroup | undefined>()
+  const [topic, setTopic] = useState<string | undefined>()
+  const [search, setSearch] = useState('')
+  const [tagId, setTagId] = useState<string | undefined>()
+  const [favorite, setFavorite] = useState(false)
+  const term = useDebounced(search.trim())
+  const [now] = useState(() => Date.now())
+  const base = { search: term || undefined, tagId, favorite: favorite || undefined }
+  // Chip counters come from the server (GROUP BY), not from loading the whole bank.
+  const { data: rawCounts, isLoading } = useApi('jobs', 'questionCounts', base)
+  // A category with no questions is missing from the server's GROUP BY: 0, so its chip hides.
+  const counts = Object.fromEntries(
+    QUESTION_CATEGORIES.map((c) => [c, rawCounts?.[c] ?? 0])
+  ) as Record<QuestionCategory, number>
+  const total = QUESTION_CATEGORIES.reduce((n, c) => n + counts[c], 0)
+  const list = useInfiniteApi('jobs', 'questions', { ...base, group, category, topic })
+  const { data: topics = [] } = useApi('jobs', 'topics')
+  const { data: due = [] } = useApi('jobs', 'practiceQueue', { limit: 200 })
+  const create = useApiMutation('jobs', 'createQuestion')
+
+  // The open question is loaded on its own: an edit that drops it out of the search/tag filter must not close it.
+  const openRecord = useInPlaceApi('jobs', 'question', open ?? '', { enabled: !!open })
+  const current = openRecord.data
+
+  // What is really narrowing the list, for the «Нічого не знайдено» hint.
+  const filters = [
+    search.trim() && `за запитом «${search.trim()}»`,
+    topic && `у темі «${topic}»`,
+    category
+      ? `у категорії «${QUESTION_CATEGORY_LABEL[category]}»`
+      : group && `у групі «${QUESTION_GROUP_LABEL[group]}»`,
+    tagId && 'з вибраною міткою',
+    favorite && 'серед обраних'
+  ].filter((f): f is string => !!f)
+  const resetFilters = (): void => {
+    setGroup(undefined)
+    setCategory(undefined)
+    setTopic(undefined)
+    setTagId(undefined)
+    setFavorite(false)
+    setSearch('')
+  }
+
+  // An empty bank has one action — add a question; with a search that matched nothing the header stays put.
+  const emptyBank = !isLoading && !total && !term && !tagId && !favorite
+
+  const add = (): void => {
+    create.mutate(
+      {
+        question: DRAFTS[0],
+        category: category ?? (group === 'nontechnical' ? 'behavioral' : 'technical'),
+        topic: topic ?? ''
+      },
+      { onSuccess: (q) => setOpen(q.id) }
+    )
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title="Підготовка до співбесід"
+        subtitle="Записуйте питання з реальних співбесід і свої найкращі відповіді — тренажер нагадає повторити."
+        actions={
+          <>
+            {/* The whole filtered bank, fetched on click — not just the pages loaded so far. */}
+            {!emptyBank && (
+              <CopyJsonButton
+                what="Питання"
+                disabled={!total}
+                getData={async () =>
+                  (await api.jobs.questions({ ...base, group, category, topic })).map((q) => ({
+                    question: q.question,
+                    answer: q.answer,
+                    category: q.category,
+                    topic: q.topic,
+                    difficulty: q.difficulty,
+                    lang: q.lang
+                  }))
+                }
+              />
+            )}
+            <ImportButton kind="question" onImported={(id) => id && setOpen(id)} />
+            {/* Never a dead end: with nothing due it starts extra practice right away. */}
+            {!emptyBank && (
+              <Button
+                variant="soft"
+                disabled={!total}
+                onClick={() =>
+                  navigate(
+                    due.length ? '/jobs/questions/practice' : '/jobs/questions/practice?extra=1'
+                  )
+                }
+              >
+                <Dumbbell /> Тренування
+                {due.length > 0 && <Badge variant="soft">{due.length}</Badge>}
+              </Button>
+            )}
+            {/* Lime = the N key: «N» creates a question here. */}
+            <Button variant="lime" onClick={add}>
+              <Plus /> Питання
+            </Button>
+          </>
+        }
+      >
+        <FilterBar
+          emptyBase={!search && !filters.length && list.showEmpty && !list.items.length}
+          chips={
+            // An empty bank has nothing to filter by: no «Усі» chip over the empty state.
+            (total > 0 || term || tagId || favorite) && (
+              <QuestionCategoryFilter
+                group={group}
+                category={category}
+                onChange={(next) => {
+                  setGroup(next.group)
+                  setCategory(next.category)
+                }}
+                counts={counts}
+              />
+            )
+          }
+          trailing={
+            <>
+              <FavoriteFilter type="question" value={favorite} onChange={setFavorite} />
+              <TagFilter value={tagId} onChange={setTagId} />
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Питання або відповідь"
+              />
+            </>
+          }
+          secondary={
+            topics.length > 0 && (
+              <FilterChips
+                tone="neutral"
+                label="Тема"
+                allLabel="Усі теми"
+                value={topic}
+                onChange={setTopic}
+                options={topics.map((t) => ({ value: t, label: t }))}
+              />
+            )
+          }
+        />
+      </PageHeader>
+      <PageBody className="flex min-h-0">
+        <MasterDetail
+          listSize="38%"
+          list={
+            <VirtualList
+              className="pr-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(q) => q.id}
+              estimateSize={72}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                !list.isLoading &&
+                !isLoading &&
+                (filters.length ? (
+                  <NoResults
+                    icon={MessageCircleQuestion}
+                    hint={`Питань ${filters.join(' і ')} немає.`}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="chat"
+                    title="Питань поки немає"
+                    hint="Додайте питання, яке поставили на співбесіді, і свою відповідь на нього."
+                    cta={{ label: 'Додати питання', icon: Plus, onClick: add }}
+                  />
+                ))
+              }
+              renderItem={(q) => {
+                // A never-practised question isn't «due»: the badge would sit on almost every row.
+                const isDue = q.dueAt <= now && !isFresh(q)
+                const active = q.id === open
+                // Only what the filter doesn't already say: topic, category without a filter, a non-default language.
+                const meta = [
+                  q.topic,
+                  !group && !category ? QUESTION_CATEGORY_LABEL[q.category] : '',
+                  q.lang !== 'uk' ? LANG_LABEL[q.lang] : ''
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+                return (
+                  <ListItem
+                    active={active}
+                    onClick={() => setOpen(active ? null : q.id)}
+                    menu={bindMenu(questionMenu, q, { onOpen: () => setOpen(q.id) })}
+                  >
+                    <div className="flex items-start gap-2">
+                      <div className="flex min-w-0 flex-1 items-start gap-1.5">
+                        <div className="line-clamp-2 min-w-0 text-body font-medium">
+                          {q.question}
+                        </div>
+                        <FavoriteMark
+                          entity={{ type: 'question', id: q.id }}
+                          onInk={active}
+                          className="mt-0.5"
+                        />
+                      </div>
+                      {(!q.answer.trim() || isDue) && (
+                        <div className="flex shrink-0 gap-1">
+                          {/* On the ink row the badges take the TagList tint (docs/design-system.md → Метки). */}
+                          {!q.answer.trim() && (
+                            <Badge
+                              variant={active ? 'ink' : 'warn'}
+                              className={cn(active && 'bg-ink-foreground/12')}
+                            >
+                              без відповіді
+                            </Badge>
+                          )}
+                          {isDue && (
+                            <Badge
+                              variant={active ? 'ink' : 'info'}
+                              className={cn(active && 'bg-ink-foreground/12')}
+                            >
+                              повторити
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {meta && (
+                      <div
+                        className={cn(
+                          'mt-1 truncate text-meta',
+                          active ? 'text-ink-muted' : 'text-muted-foreground'
+                        )}
+                      >
+                        {meta}
+                      </div>
+                    )}
+                  </ListItem>
+                )
+              }}
+            />
+          }
+          detail={
+            openRecord.failed ? (
+              <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
+            ) : current && current.id === open ? (
+              <QuestionDetail
+                key={current.id}
+                question={current}
+                topics={topics}
+                onClose={() => setOpen(null)}
+              />
+            ) : null
+          }
+        />
+      </PageBody>
+    </Page>
+  )
+}

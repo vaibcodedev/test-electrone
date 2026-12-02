@@ -1,0 +1,107 @@
+import type { ReactElement } from 'react'
+import type { FunnelRow } from '@shared/domain/freelance'
+import { fmtPercent } from '@/lib/format'
+import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { WithRate } from '@/components/common/funnel'
+
+/** The 30-day funnel by platform; a row opens that platform's stats. */
+export function FunnelTable({
+  rows,
+  totals,
+  showCredits,
+  paysCredits,
+  onOpen
+}: {
+  rows: FunnelRow[]
+  totals: FunnelRow | undefined
+  showCredits: boolean
+  paysCredits: (platformId: string) => boolean
+  onOpen: (platformId: string) => void
+}): ReactElement {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Платформа</TableHead>
+          <TableHead className="text-right">Відгуки</TableHead>
+          <TableHead className="text-right">Відповіді</TableHead>
+          <TableHead className="text-right">Інтерв’ю</TableHead>
+          <TableHead className="text-right">Контракти</TableHead>
+          {/* «Витрачено», not the credits' name: next to the balance card it read as a balance. */}
+          {showCredits && (
+            <TableHead className="text-right" title="Кредити на платні відгуки (разом із бустом)">
+              Витрачено
+            </TableHead>
+          )}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((r) => (
+          <TableRow key={r.key} className="cursor-pointer" onClick={() => onOpen(r.key)}>
+            <TableCell className="font-medium">
+              {/* The row opens on click; the name is the way in from the keyboard. */}
+              <Button
+                variant="link"
+                className="font-medium text-foreground no-underline hover:underline"
+                aria-label={`Статистика ${r.label}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpen(r.key)
+                }}
+              >
+                {r.label}
+              </Button>
+            </TableCell>
+            <TableCell className="text-right tabular-nums">{r.sent}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              <WithRate value={r.replied} rate={r.replyRate} />
+            </TableCell>
+            <TableCell className="text-right tabular-nums">{r.interview}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              <WithRate value={r.hired} rate={r.hireRate} />
+            </TableCell>
+            {showCredits && (
+              <TableCell className="text-right tabular-nums">
+                {r.credits > 0 || paysCredits(r.key) ? (
+                  r.credits
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </TableCell>
+            )}
+          </TableRow>
+        ))}
+        {totals && rows.length > 1 && (
+          <TableRow className="font-medium hover:bg-transparent">
+            <TableCell>Усього</TableCell>
+            <TableCell className="text-right tabular-nums">{totals.sent}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              {totals.replied}{' '}
+              <span className="font-normal text-muted-foreground">
+                · {fmtPercent(totals.replyRate)}
+              </span>
+            </TableCell>
+            <TableCell className="text-right tabular-nums">{totals.interview}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              {totals.hired}{' '}
+              <span className="font-normal text-muted-foreground">
+                · {fmtPercent(totals.hireRate)}
+              </span>
+            </TableCell>
+            {showCredits && (
+              <TableCell className="text-right tabular-nums">{totals.credits}</TableCell>
+            )}
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  )
+}

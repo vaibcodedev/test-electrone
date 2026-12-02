@@ -1,0 +1,55 @@
+import { type ReactElement } from 'react'
+import { WORK_FORMATS, type ApplicationDetails, type ApplicationPatch } from '@shared/domain/jobs'
+import { Field, Segmented } from '@/components/common/page'
+import { SectionLabel } from '@/components/common/master-detail'
+import { useReadOnly } from '@/components/common/detail-mode-context'
+import { TextField } from '@/components/common/text-field'
+import { CurrencySelect } from '@/components/common/currency-select'
+import { FORMAT_LABEL, salaryLabel } from '../../model/labels'
+import { SalaryFields } from './salary-fields'
+import { APPLICATION_L } from '../../model/limits'
+
+/** «Умови»: one readable salary line in view mode, the fields while editing. */
+export function ConditionsSection({
+  application: a,
+  patch
+}: {
+  application: ApplicationDetails
+  patch: (p: ApplicationPatch) => void
+}): ReactElement {
+  const readOnly = useReadOnly()
+  const salary = salaryLabel(a.salaryMin, a.salaryMax, a.currency)
+  return (
+    <section className="flex flex-col gap-4">
+      <SectionLabel>Умови</SectionLabel>
+      {readOnly ? (
+        <Field label="Зарплата">
+          {salary ? <span className="text-body tabular-nums">{salary}</span> : <span data-empty />}
+        </Field>
+      ) : (
+        <div className="grid grid-cols-3 gap-3">
+          <SalaryFields min={a.salaryMin} max={a.salaryMax} patch={patch} />
+          <Field label="Валюта">
+            <CurrencySelect value={a.currency} onChange={(currency) => patch({ currency })} />
+          </Field>
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Формат">
+          <Segmented
+            value={a.format}
+            onChange={(format) => patch({ format })}
+            options={WORK_FORMATS.map((f) => ({ value: f, label: FORMAT_LABEL[f] }))}
+          />
+        </Field>
+        <TextField
+          label="Місто / часовий пояс"
+          value={a.location}
+          onSave={(location) => patch({ location })}
+          placeholder="Київ, EU timezone…"
+          maxLength={APPLICATION_L.location}
+        />
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,219 @@
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { format, startOfDay, subDays } from 'date-fns'
+import { ArrowRight, Plus } from 'lucide-react'
+import type { Currency } from '@shared/domain/crm'
+import { useApi, useApiMutation } from '@/lib/query'
+import { fmtReplyTime, plural } from '@/lib/format'
+import { scrollBehavior } from '@/lib/dom'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ItemGroup } from '@/components/ui/item'
+import { MoneyValue } from '@/components/common/money-value'
+import { StatTile } from '@/components/common/stat-tile'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { SectionLabel } from '@/components/common/section-label'
+import { EmptyValue } from '@/components/common/empty-value'
+import { GoalCard } from '../components/goals/goal-card'
+import { NewProposalAction } from '../components/overview/new-proposal-action'
+import { RowsSkeleton } from '../components/overview/rows-skeleton'
+import { LOW_CREDITS } from '../model/constants'
+import { CreditsRow } from '../components/overview/credits-row'
+import { FunnelTable } from '../components/overview/funnel-table'
+import { StaleList } from '../components/overview/stale-list'
+import { ArchivedPlatforms } from '../components/overview/archived-platforms'
+
+export function FreelanceOverviewPage(): React.ReactElement {
+  const navigate = useNavigate()
+  const [from] = useState(() => startOfDay(subDays(new Date(), 29)).getTime())
+  const [monthKey] = useState(() => format(new Date(), 'yyyy-MM'))
+  const { data: platformList = [] } = useApi('platforms', 'list')
+  const { data: allPlatforms = [] } = useApi('platforms', 'list', { includeArchived: true })
+  const archived = allPlatforms.filter((p) => p.archived)
+  const unarchive = useApiMutation('platforms', 'update', {
+    successMessage: 'Платформа знову в меню'
+  })
+  // Sidebar «Архів · N» links to /freelance#archived.
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === '#archived' && archived.length)
+      document
+        .getElementById('archived')
+        ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+  }, [hash, archived.length])
+  const { data: goals = [] } = useApi('goals', 'progress')
+  const { data: stats, isLoading: statsLoading } = useApi('freelance', 'stats', { from })
+  const { data: stale = [], isLoading: staleLoading } = useApi('proposals', 'stale', { days: 3 })
+  const { data: active = [] } = useApi('projects', 'list', { status: 'active' })
+  const { data: month } = useApi('finance', 'month', { month: monthKey })
+  const [now] = useState(() => Date.now())
+
+  const contracts = active.filter((p) => p.platformId)
+  // Archived platforms too: their proposals still show up in the funnel and the follow-ups.
+  const platformName = (id: string | null): string | undefined =>
+    allPlatforms.find((p) => p.id === id)?.name
+  const withCredits = platformList.filter((p) => p.creditsName)
+  // The funnel counts archived platforms as well, so the column follows all of them, not only the menu.
+  const creditPlatforms = allPlatforms.filter((p) => p.creditsName)
+  const showCredits = creditPlatforms.length > 0
+  const paysCredits = (platformId: string): boolean =>
+    creditPlatforms.some((p) => p.id === platformId)
+  const go = (platformId: string): void => void navigate(`/freelance/p/${platformId}?tab=stats`)
+  const netEntries = Object.entries(month?.net ?? {}) as [Currency, number][]
+  const totals = stats?.totals
+
+  return (
+    <Page>
+      <PageHeader
+        title="Фриланс"
+        subtitle="Цілі, воронка за 30 днів і те, що потребує уваги."
+        actions={<NewProposalAction platforms={platformList} />}
+      />
+      <PageBody>
+        <div className="stagger grid grid-cols-12 gap-3">
+          {/* Money and contracts */}
+          <StatTile
+            tone="ink"
+            className="col-span-4"
+            label="На руки цього місяця"
+            value={
+              netEntries.length ? (
+                <div className="flex flex-col gap-1">
+                  {netEntries.map(([cur, v]) => (
+                    <MoneyValue key={cur} amount={v} currency={cur} />
+                  ))}
+                </div>
+              ) : (
+                <EmptyValue className="text-ink-muted">Оплат цього місяця ще немає</EmptyValue>
+              )
+            }
+            hint={
+              contracts.length > 0
+                ? `${contracts.length} ${plural(contracts.length, [
+                    'активний контракт',
+                    'активні контракти',
+                    'активних контрактів'
+                  ])}`
+                : undefined
+            }
+          />
+
+          <Card className="col-span-8">
+            <CardHeader>
+              <CardTitle>Воронка за 30 днів</CardTitle>
+              {stats?.avgReplyHours != null && (
+                <CardDescription>
+                  Клієнти відповідають у середньому {fmtReplyTime(stats.avgReplyHours)}
+                </CardDescription>
+              )}
+            </CardHeader>
+            <CardContent>
+              {statsLoading ? (
+                <RowsSkeleton />
+              ) : !stats || stats.byPlatform.length === 0 ? (
+                <p className="text-body text-muted-foreground">
+                  За останні 30 днів відгуків не було.
+                </p>
+              ) : (
+                <FunnelTable
+                  rows={stats.byPlatform}
+                  totals={totals}
+                  showCredits={showCredits}
+                  paysCredits={paysCredits}
+                  onOpen={go}
+                />
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Attention */}
+          <Card className="col-span-6">
+            <CardHeader>
+              <CardTitle>Час нагадати</CardTitle>
+              <CardDescription>Відгуки без відповіді понад 3 дні.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {staleLoading ? (
+                <RowsSkeleton />
+              ) : stale.length === 0 ? (
+                <p className="text-body text-muted-foreground">Нікого не треба наздоганяти.</p>
+              ) : (
+                <StaleList
+                  items={stale}
+                  platformName={platformName}
+                  now={now}
+                  onOpen={(p) =>
+                    navigate(`/freelance/p/${p.platformId}?tab=proposals&open=${p.id}`)
+                  }
+                />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="col-span-6">
+            <CardHeader>
+              <CardTitle>Баланс кредитів</CardTitle>
+              <CardDescription>Попередження, коли лишилося менше {LOW_CREDITS}.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {withCredits.length === 0 ? (
+                <p className="text-body text-muted-foreground">
+                  На жодній платформі немає платних відгуків.
+                </p>
+              ) : (
+                <ItemGroup className="gap-1.5">
+                  {withCredits.map((p) => (
+                    <CreditsRow key={p.id} platform={p} />
+                  ))}
+                </ItemGroup>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Goals */}
+          <div className="col-span-12 pt-2">
+            <SectionLabel
+              action={
+                <Button variant="soft" size="xs" onClick={() => navigate('/freelance/goals')}>
+                  Усі цілі <ArrowRight />
+                </Button>
+              }
+            >
+              Цілі
+            </SectionLabel>
+          </div>
+          {goals.length === 0 ? (
+            <Card className="col-span-12">
+              <CardContent className="flex items-center justify-between gap-4">
+                <p className="text-body text-muted-foreground">
+                  Поставте ціль — наприклад, 10 відгуків на тиждень.
+                </p>
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => navigate('/freelance/goals?new=1')}
+                >
+                  <Plus /> Поставити ціль
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            goals.map((g) => (
+              <div key={g.id} className="col-span-4">
+                <GoalCard g={g} platformName={platformName(g.platformId)} />
+              </div>
+            ))
+          )}
+
+          {archived.length > 0 && (
+            <ArchivedPlatforms
+              platforms={archived}
+              onOpen={(id) => navigate(`/freelance/p/${id}`)}
+              onRestore={(id) => unarchive.mutate({ id, patch: { archived: false } })}
+            />
+          )}
+        </div>
+      </PageBody>
+    </Page>
+  )
+}
