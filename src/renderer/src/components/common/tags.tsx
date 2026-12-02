@@ -12,7 +12,7 @@ import {
   CommandList
 } from '@/components/ui/command'
 import { cn } from '@/lib/utils'
-import { useReadOnly } from './detail-mode'
+import { useReadOnly } from './detail-mode-context'
 import { limitsOf } from '@/lib/limits'
 import { tagInputSchema } from '@shared/domain/system'
 import { Badge } from '@/components/ui/badge'

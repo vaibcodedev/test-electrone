@@ -9,7 +9,7 @@ import {
 } from '@/lib/limits'
 import { fmtNumber } from '@/lib/format'
 import { Field } from '@/components/common/page'
-import { useReadOnly } from '@/components/common/detail-mode'
+import { useReadOnly } from '@/components/common/detail-mode-context'
 import {
   InputGroup,
   InputGroupAddon,

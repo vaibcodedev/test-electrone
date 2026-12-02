@@ -19,7 +19,7 @@ import { afterPress } from '@/lib/after-press'
 import { cn } from '@/lib/utils'
 import { fmtNumber } from '@/lib/format'
 import { overLimitText } from '@/lib/limits'
-import { useReadOnly } from './detail-mode'
+import { useReadOnly } from './detail-mode-context'
 import { Illustration, type IllustrationName, type IllustrationSize } from './illustration'
 import {
   Empty,

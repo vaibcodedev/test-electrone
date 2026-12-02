@@ -16,12 +16,8 @@ import { cn } from '@/lib/utils'
 import { useAutosave } from '@/hooks/use-autosave'
 import { useFileDrop, usePasteFiles } from '@/hooks/use-file-drop'
 import { Field, Segmented } from '@/components/common/page'
-import {
-  EditToggle,
-  RecordMode,
-  useReadOnly,
-  type DetailMode
-} from '@/components/common/detail-mode'
+import { EditToggle, RecordMode } from '@/components/common/detail-mode'
+import { useReadOnly, type DetailMode } from '@/components/common/detail-mode-context'
 import { EntityAside, InlineTitle, SectionLabel } from '@/components/common/master-detail'
 import { LinkInput } from '@/components/common/text-field'
 import { PinButtons } from '@/components/common/pin-buttons'

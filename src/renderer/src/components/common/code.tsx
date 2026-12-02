@@ -26,7 +26,7 @@ import { StreamLanguage } from '@codemirror/language'
 import { shell } from '@codemirror/legacy-modes/mode/shell'
 import hljs from 'highlight.js/lib/common'
 import { cn } from '@/lib/utils'
-import { useReadOnly } from './detail-mode'
+import { useReadOnly } from './detail-mode-context'
 import type { CodeLanguage } from '@/lib/code-language'
 
 function languageExtension(lang: CodeLanguage): Extension[] {

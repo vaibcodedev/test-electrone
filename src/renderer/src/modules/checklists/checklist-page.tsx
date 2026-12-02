@@ -17,7 +17,8 @@ import {
   RecordActions,
   SectionLabel
 } from '@/components/common/master-detail'
-import { RecordMode, useRecordMode } from '@/components/common/detail-mode'
+import { RecordMode } from '@/components/common/detail-mode'
+import { useRecordMode } from '@/components/common/use-record-mode'
 import { RECORD_PAGE } from '@/components/common/record-page-layout'
 import { CopyJsonButton } from '@/components/common/import-dialog'
 import { MarkdownField } from '@/components/common/markdown'

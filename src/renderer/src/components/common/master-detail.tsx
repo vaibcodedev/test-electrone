@@ -27,16 +27,15 @@ import { CurrentRecordContext } from '@/hooks/use-current-record'
 import { useDiscardDraftOnLeave } from '@/hooks/use-discard-draft'
 import { useHoldWhileInvalid } from '@/hooks/use-hold-while-invalid'
 import { useStillCurrent } from '@/hooks/use-still-current'
+import { EditHintText, EditToggle } from './detail-mode'
 import {
   DetailModeContext,
-  EditHintText,
-  EditToggle,
   useDetailMode,
   useReadOnly,
-  useRecordMode,
-  usePublishMode,
   type DetailMode
-} from './detail-mode'
+} from './detail-mode-context'
+import { useRecordMode } from './use-record-mode'
+import { usePublishMode } from './sheet-mode'
 import { PinButtons } from './pin-buttons'
 import { DetailShownContext } from './detail-shown'
 import { TagsSection } from './tags'
