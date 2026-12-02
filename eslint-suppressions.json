@@ -13,10 +13,5 @@
     "vault/no-cross-domain": {
       "count": 1
     }
-  },
-  "src/renderer/src/domains/settings/views/settings-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
   }
 }

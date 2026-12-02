@@ -1,5 +1,4 @@
-import { useEffect, type ReactElement } from 'react'
-import { useLocation } from 'react-router'
+import type { ReactElement } from 'react'
 import {
   finishName,
   tidyName,
@@ -10,7 +9,6 @@ import {
 import { useApi, useApiMutation } from '@/api/query'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
-import { ExtensionSettingsCard, GithubSettingsCard } from '@/domains/dev/components/settings'
 import { SettingsSection } from '@/components/common/form/settings-section'
 import { EditableSetting } from '../components/editable-setting'
 import { ThemePicker } from '../components/theme-picker'
@@ -24,19 +22,13 @@ import { UpdatesSection } from '../components/updates-section'
 import { SandboxSection } from '../components/sandbox-section'
 import { isSandbox } from '@/lib/platform/profile'
 import { AiSection } from '../components/ai-section'
+import { DomainSettingsCards } from '../components/domain-settings-cards'
 import { LoadError } from '@/components/common/feedback/load-error'
 
 export function SettingsPage(): ReactElement {
   const { data: settings, isError, refetch } = useApi('settings', 'get')
   const { data: info } = useApi('settings', 'info')
   const save = useApiMutation('settings', 'update')
-  const { hash } = useLocation()
-
-  const loaded = !!settings
-  // /settings#backup (links from the guide): jump to that section once it is rendered.
-  useEffect(() => {
-    if (loaded && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
-  }, [hash, loaded])
 
   if (!settings && isError)
     return <LoadError title="Не вдалося завантажити налаштування" onRetry={() => void refetch()} />
@@ -86,8 +78,8 @@ export function SettingsPage(): ReactElement {
           <SandboxSection />
 
           <AiSection />
-          <GithubSettingsCard />
-          <ExtensionSettingsCard />
+          {/* Cards of other domains (GitHub, the browser extension); also scrolls to the /settings#anchor. */}
+          <DomainSettingsCards />
 
           <UpdatesSection settings={settings} set={set} />
         </div>
