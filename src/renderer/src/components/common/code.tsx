@@ -201,12 +201,17 @@ export function CodeEditor({
     formatRef.current = runFormat
   })
 
+  const formatNow = useCallback((): boolean => {
+    void formatRef.current()
+    return true
+  }, [])
+
   const extensions = useMemo(
     () => [
       ...languageExtension(language),
       baseTheme,
       EditorView.lineWrapping,
-      Prec.high(keymap.of([{ key: 'Shift-Alt-f', run: () => (void formatRef.current(), true) }])),
+      Prec.high(keymap.of([{ key: 'Shift-Alt-f', run: formatNow }])),
       // Only typing, paste and drop are stopped at the limit: deleting from a doc that is already too long, and
       // value updates from outside (the record itself), must always go through.
       ...(maxLength
@@ -221,7 +226,7 @@ export function CodeEditor({
           ]
         : [])
     ],
-    [language, maxLength]
+    [language, maxLength, formatNow]
   )
 
   // Re-measure once web fonts are in: gutter and line heights depend on the mono font.

@@ -30,13 +30,8 @@ import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
 import { TagFilter, TagList } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { FavoriteMark } from '@/components/common/favorite-mark'
-import {
-  DetailPane,
-  EntityAside,
-  ListItem,
-  MasterDetail,
-  useOpenParam
-} from '@/components/common/master-detail'
+import { DetailPane, EntityAside, ListItem, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { AutoCode, AutoMarkdown, AutoTitle, Block, EditorStack } from '../claude/editor-kit'
 import { bindMenu } from '@/features/record-menu/model'
 import { fixMenu } from './menu'

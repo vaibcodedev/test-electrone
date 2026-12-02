@@ -1,5 +1,4 @@
 import type { ReactNode, ReactElement } from 'react'
-import { useNavigate } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
 import type { EntitySummary } from '@shared/domain/common'
@@ -14,14 +13,10 @@ import {
   ItemMedia,
   ItemTitle
 } from '@/components/ui/item'
+import { useOpenEntity } from './use-open-entity'
 import { FavoriteMark } from './favorite-mark'
 import { entityMenu, type EntityMenuContext } from '@/features/record-menu/entity-menu'
 import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
-
-export function useOpenEntity(): (ref: Pick<EntitySummary, 'type' | 'id'>) => void {
-  const navigate = useNavigate()
-  return (ref) => navigate(ENTITY_META[ref.type].route(ref.id))
-}
 
 /**
  * A compact row pointing to any entity (shadcn Item) — used by links, pins, search, recent. Right click (and «⋯»

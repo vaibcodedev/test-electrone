@@ -26,7 +26,7 @@ import {
   SearchInput,
   Segmented
 } from '@/components/common/page'
-import { useOpenParam } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { ProposalBoard } from './proposal-board'
 import { ProposalList } from './proposal-list'
 import { ProposalEditorSheet } from './proposal-editor'

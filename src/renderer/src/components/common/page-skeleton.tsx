@@ -11,18 +11,6 @@ import { cn } from '@/lib/utils'
 export type SkeletonKind =
   'list' | 'grid' | 'board' | 'calendar' | 'dashboard' | 'overview' | 'form' | 'detail' | 'focus'
 
-export const SKELETON_KINDS: readonly SkeletonKind[] = [
-  'list',
-  'grid',
-  'board',
-  'calendar',
-  'dashboard',
-  'overview',
-  'form',
-  'detail',
-  'focus'
-]
-
 /** Shows children only after `delay` ms (no one-frame flash). */
 export function Delayed({
   delay,

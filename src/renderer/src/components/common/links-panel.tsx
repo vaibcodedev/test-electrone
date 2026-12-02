@@ -15,7 +15,8 @@ import {
   CommandList
 } from '@/components/ui/command'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { EntityRow, useOpenEntity } from './entity-link'
+import { EntityRow } from './entity-link'
+import { useOpenEntity } from './use-open-entity'
 import { EntityOption } from './entity-options'
 import { IconAction } from './icon-action'
 import { SectionLabel } from './section-label'

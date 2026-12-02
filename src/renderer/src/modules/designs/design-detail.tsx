@@ -26,7 +26,7 @@ import {
 import { toastTrashed } from '@/components/common/trash-toast'
 import { Field, Segmented } from '@/components/common/page'
 import { LinkInput } from '@/components/common/text-field'
-import { copyText } from '@/components/common/copy-button'
+import { copyText } from '@/components/common/copy-text'
 import { useReadOnly, type DetailMode } from '@/components/common/detail-mode-context'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Textarea } from '@/components/ui/textarea'

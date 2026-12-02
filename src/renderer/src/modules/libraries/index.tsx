@@ -41,12 +41,8 @@ import { useReadOnly } from '@/components/common/detail-mode-context'
 import { EditHintText } from '@/components/common/detail-mode'
 import { toastTrashed } from '@/components/common/trash-toast'
 import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
-import {
-  DetailPane,
-  EntityAside,
-  MasterDetail,
-  useOpenParam
-} from '@/components/common/master-detail'
+import { DetailPane, EntityAside, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import {
   AutoMarkdown,
   AutoTitle,

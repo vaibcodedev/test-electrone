@@ -29,13 +29,8 @@ import {
   PageHeader,
   SearchInput
 } from '@/components/common/page'
-import {
-  DetailPane,
-  EntityAside,
-  ListItem,
-  MasterDetail,
-  useOpenParam
-} from '@/components/common/master-detail'
+import { DetailPane, EntityAside, ListItem, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { AutoMarkdown, AutoTitle, Block, EditorStack } from '../claude/editor-kit'
 import { SEVERITY_LABEL } from './g2-labels'
 import { ImportButton } from '@/components/common/import-dialog'

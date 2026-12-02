@@ -17,7 +17,8 @@ import {
   PageHeader,
   SearchInput
 } from '@/components/common/page'
-import { ListItem, MasterDetail, useOpenParam } from '@/components/common/master-detail'
+import { ListItem, MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { VirtualList } from '@/components/common/virtual-list'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { FavoriteMark } from '@/components/common/favorite-mark'

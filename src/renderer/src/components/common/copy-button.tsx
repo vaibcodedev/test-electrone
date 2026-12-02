@@ -1,23 +1,8 @@
 import { useState, type ReactElement } from 'react'
 import { Check, Copy } from 'lucide-react'
-import { toast } from 'sonner'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
+import { copyText } from './copy-text'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-
-/** Copies via the main process clipboard and says how it went; never throws. false — nothing was copied. */
-export async function copyText(text: string, message = 'Скопійовано'): Promise<boolean> {
-  try {
-    await api.app.copyText(text)
-    toast.success(message)
-    return true
-  } catch (e) {
-    toast.error('Не вдалося скопіювати. Спробуйте ще раз.')
-    reportError(e, 'copy')
-    return false
-  }
-}
 
 const ICON_SIZE = { xs: 'icon-xs', sm: 'icon-sm', default: 'icon' } as const
 

@@ -3,7 +3,7 @@ import type { ComponentPatch, UiComponent } from '@shared/domain/components'
 import { useApiMutation } from '@/lib/query'
 import { openUrl } from '@/lib/open-url'
 import { isLikelyUrl } from '@/lib/limits'
-import { copyText } from '@/components/common/copy-button'
+import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
 

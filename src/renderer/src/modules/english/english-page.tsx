@@ -29,7 +29,8 @@ import {
   PageHeader,
   SearchInput
 } from '@/components/common/page'
-import { MasterDetail, useOpenParam } from '@/components/common/master-detail'
+import { MasterDetail } from '@/components/common/master-detail'
+import { useOpenParam } from '@/components/common/use-open-param'
 import { TagFilter } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
 import { Button } from '@/components/ui/button'

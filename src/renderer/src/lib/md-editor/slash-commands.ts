@@ -94,7 +94,7 @@ export function filterSlashCommands(query: string): SlashCommand[] {
 }
 
 /** Words joined by single spaces (a word can't contain one, so the match can't backtrack between splits). */
-const SLASH_QUERY = /^(?:[^\s/\[\]`|]+(?: [^\s/\[\]`|]+){0,3} ?)?$/u
+const SLASH_QUERY = /^(?:[^\s/[\]`|]+(?: [^\s/[\]`|]+){0,3} ?)?$/u
 
 /**
  * The `/запит` being typed at the start of a line or after a space, from the line's text up to the caret; `start`

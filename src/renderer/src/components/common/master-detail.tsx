@@ -1,6 +1,5 @@
 import {
   Fragment,
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -11,7 +10,6 @@ import {
 } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { DRAFT_TITLES } from '@shared/entity-types'
-import { useSearchParams } from 'react-router'
 import { Pencil, Trash2, X } from 'lucide-react'
 import type { EntityRef, Tag } from '@shared/domain/common'
 import { fmtDateTime } from '@/lib/format'
@@ -45,31 +43,11 @@ import { AttachmentsPanel } from './attachments'
 import { SectionLabel } from './section-label'
 import { Confirm } from './confirm'
 import { IconAction } from './icon-action'
+import { useOpenParam } from './use-open-param'
 import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
 import type { RecordMenuBinding } from '@/features/record-menu/model'
 
 export { SectionLabel }
-
-/** Selected item id lives in the URL (?open=id) so global search / links can deep-link into any module. */
-export function useOpenParam(): [string | null, (id: string | null) => void] {
-  const [params, setParams] = useSearchParams()
-  const open = params.get('open')
-  const setOpen = useCallback(
-    (id: string | null) => {
-      setParams(
-        (prev) => {
-          const next = new URLSearchParams(prev)
-          if (id) next.set('open', id)
-          else next.delete('open')
-          return next
-        },
-        { replace: true }
-      )
-    },
-    [setParams]
-  )
-  return [open, setOpen]
-}
 
 /** How long a switch A → B keeps A on screen while B loads; a record that never arrives (deleted) lets go. */
 const HOLD_MS = 1000

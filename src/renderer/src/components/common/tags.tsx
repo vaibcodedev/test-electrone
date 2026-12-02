@@ -29,7 +29,7 @@ import { useTagSuggestions } from '@/hooks/use-tag-suggestions'
 const TAG_NAME_MAX = limitsOf(tagInputSchema).name
 
 /** The shared PALETTE (@shared/colors), as a plain string[]: callers check `.includes(anyColour)`. */
-export const TAG_COLORS: string[] = [...PALETTE]
+const TAG_COLORS: string[] = [...PALETTE]
 
 /** A tag's colour. An outline like the legend dots (DS §11): a lime dot on a light chip was all but invisible. */
 export function TagDot({
