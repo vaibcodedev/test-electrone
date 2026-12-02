@@ -638,9 +638,11 @@ export function Field({
   // A value set by the program, not typed, fires no input event, so the field is read again after each render. Filled
   // by the program (a form filled by ШІ): a shown «Заповніть це поле» goes. Emptied by the program (the form reset for
   // the next entry after «Додати»): the field is quiet again, as if never touched — not red at once.
+  // No dependency list on purpose: what changed is the DOM of the children, which no prop or state here names. The
+  // updates settle — setTouched(false) only from true, setBlank to the value just read.
   const typed = useRef(false)
   const wasBlank = useRef<boolean | null>(null)
-  useLayoutEffect(() => {
+  const recheckAfterRender = (): void => {
     const el = box.current
     const now =
       !!required && !!el && [...el.querySelectorAll('input, textarea')].some(isBlankRequired)
@@ -651,7 +653,8 @@ export function Field({
       setTouched(false)
       setBlank(false)
     } else if (touched || attempted) setBlank(now)
-  })
+  }
+  useLayoutEffect(recheckAfterRender)
   const missing = (touched || attempted) && blank ? 'Заповніть це поле' : undefined
   // `||`: a caller's `cond && 'текст'` gives false, which is no error.
   const error = viewMode ? undefined : errorProp || over || missing
