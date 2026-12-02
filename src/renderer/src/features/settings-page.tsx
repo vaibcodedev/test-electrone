@@ -39,7 +39,7 @@ import { UpdatesSection } from './settings/updates-section'
 import { SandboxSection } from './settings/sandbox-section'
 import { isSandbox } from '@/lib/profile'
 import { AiSection } from './settings/ai-section'
-import { LoadError } from './route-error'
+import { LoadError } from '@/components/common/load-error'
 
 /** Time the evening reminder starts with when it is switched on. */
 const DEFAULT_REMINDER = '20:00'
