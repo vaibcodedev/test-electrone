@@ -1,6 +1,6 @@
 /** Home grid: the tiles left in a row share all 12 columns. */
 import { describe, expect, it } from 'vitest'
-import { COL_SPAN, rowSpans } from '@/features/dashboard/layout'
+import { COL_SPAN, rowSpans } from '@/domains/dashboard/model/layout'
 
 describe('rowSpans', () => {
   it('splits 12 columns in proportion to the base widths', () => {

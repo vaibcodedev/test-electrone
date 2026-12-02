@@ -1,6 +1,6 @@
 import { RotateCcw, Trash2 } from 'lucide-react'
 import type { TrashItem } from '@shared/domain/system'
-import { shortTitle } from '@/features/short-title'
+import { shortTitle } from '@/lib/format/short-title'
 import { defineRecordMenu } from './model'
 
 /** A row of «Кошик»: the page's own two actions. Deleting for good asks first. */

@@ -1,8 +1,8 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { createHashRouter } from 'react-router'
 import { AppShell } from '@/components/layouts/app-shell'
-import { QuickAddWindow } from '@/features/quick-add'
-import { DashboardPage } from '@/features/dashboard/dashboard-page'
+import { QuickAddWindow } from '@/domains/quick-add/views/quick-add-window'
+import { DashboardPage } from '@/domains/dashboard/views/dashboard-page'
 import { NotFoundPage } from '@/components/common/feedback/not-found-page'
 import { RouteError } from '@/components/common/feedback/route-error'
 import { KeyedById } from './keyed-by-id'
@@ -83,9 +83,9 @@ const DevProjectsPage = page(() => import('@/domains/dev/views'), 'DevProjectsPa
 const GithubPage = page(() => import('@/domains/dev/views'), 'GithubPage')
 const WeeklyReviewPage = page(() => import('@/domains/review/views'), 'ReviewPage')
 const GuidePage = page(() => import('@/domains/guide/views'), 'GuidePage')
-const TrashPage = page(() => import('@/features/trash-page'), 'TrashPage')
-const SettingsPage = page(() => import('@/features/settings-page'), 'SettingsPage')
-const TagsPage = page(() => import('@/features/tags-page'), 'TagsPage')
+const TrashPage = page(() => import('@/domains/trash/views/trash-page'), 'TrashPage')
+const SettingsPage = page(() => import('@/domains/settings/views/settings-page'), 'SettingsPage')
+const TagsPage = page(() => import('@/domains/tags/views/tags-page'), 'TagsPage')
 
 export const router = createHashRouter([
   { path: '/quick-add', element: <QuickAddWindow />, errorElement: <RouteError /> },

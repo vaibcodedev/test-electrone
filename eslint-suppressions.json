@@ -4,27 +4,27 @@
       "count": 5
     }
   },
-  "src/renderer/src/features/ai-chat/action-view.tsx": {
+  "src/renderer/src/domains/ai-chat/components/action-view.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/features/dashboard/agenda.tsx": {
+  "src/renderer/src/domains/dashboard/components/agenda.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/features/dashboard/home-lists.tsx": {
+  "src/renderer/src/domains/dashboard/model/home-lists.ts": {
     "vault/no-cross-domain": {
       "count": 2
     }
   },
-  "src/renderer/src/features/dashboard/today-card.tsx": {
+  "src/renderer/src/domains/dashboard/components/today-card.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/features/settings-page.tsx": {
+  "src/renderer/src/domains/settings/views/settings-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }

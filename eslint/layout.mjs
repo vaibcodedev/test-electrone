@@ -13,22 +13,14 @@ export const LAYOUT = {
   ),
   renderer: {
     root: 'src/renderer/src',
-    /** Every child of these folders (a folder or a single file) is a domain. Target: ['domains']. */
-    domainRoots: ['domains', 'features'],
-    /** Shared core: must not import domains. Target adds 'registry'. `app` composes domains and is free. */
-    core: ['api', 'components', 'hooks', 'lib', 'stores'],
+    /** Every child of these folders (a folder or a single file) is a domain. */
+    domainRoots: ['domains'],
+    /** Shared core: must not import domains. `app` composes domains and is free. */
+    core: ['api', 'components', 'hooks', 'lib', 'registry', 'stores'],
     /**
      * Children of a domain root that are not a domain of their own: part of another domain or of the core.
      */
-    members: {
-      'features/settings-page': 'settings',
-      'features/extension-pair-dialog': 'settings',
-      'features/command-palette': 'search',
-      'features/short-title': CORE,
-      'features/shortcuts-dialog': CORE,
-      'features/tags-page': 'tags',
-      'features/trash-page': 'trash'
-    }
+    members: {}
   },
   main: {
     root: 'src/main',
