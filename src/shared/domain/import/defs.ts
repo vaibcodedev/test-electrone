@@ -1,39 +1,21 @@
+/** IMPORT_DEFS: one entry per kind. */
+
 import { z } from 'zod'
-import { MAX } from './limits'
-import { CHECKLIST_IMPORT_EXAMPLE, checklistImportSchema } from './checklists'
+import { MAX } from '../limits'
+import { CHECKLIST_IMPORT_EXAMPLE, checklistImportSchema } from '../checklists'
 import {
   NON_TECH_CATEGORIES,
   QUESTION_CATEGORIES,
   QUESTION_GROUPS,
   questionInputSchema
-} from './jobs'
-import { wordInputSchema } from './english'
-import { snippetInputSchema } from './snippets'
-import { redFlagInputSchema, templateInputSchema } from './freelance'
-import { ideaInputSchema } from './ideas'
-import { bookmarkInputSchema } from './bookmarks'
-import { libraryInputSchema } from './libraries'
-
-/**
- * Bulk import from JSON (pasted text, a .json file or an AI answer).
- * One description per kind: payload schema (built from the module's own input schema, so limits match the
- * server), an example, rules for the AI prompt and a preview. Adding a kind = one entry here + one handler
- * registered in main (ImportService) — no switch statements anywhere (docs/design-system.md → Импорт из JSON).
- */
-export const IMPORT_KINDS = [
-  'checklist',
-  'question',
-  'word',
-  'snippet',
-  'template',
-  'redflag',
-  'idea',
-  'bookmark',
-  'library'
-] as const
-export type ImportKind = (typeof IMPORT_KINDS)[number]
-
-export const IMPORT_MAX_ITEMS = 500
+} from '../jobs'
+import { wordInputSchema } from '../english'
+import { snippetInputSchema } from '../snippets'
+import { redFlagInputSchema, templateInputSchema } from '../freelance'
+import { ideaInputSchema } from '../ideas'
+import { bookmarkInputSchema } from '../bookmarks'
+import { libraryInputSchema } from '../libraries'
+import { IMPORT_MAX_ITEMS, type ImportKind, type ImportKindDef } from './kinds'
 
 /** `[…]` or `{ "items": […] }` → the array, 1…500 items. */
 function arrayPayload<T extends z.ZodType>(
@@ -61,21 +43,6 @@ const ideaItem = ideaInputSchema
   .pick({ title: true, body: true, status: true, impact: true })
   .extend({ description: z.string().max(MAX.article).optional() })
   .transform(({ description, ...rest }) => ({ ...rest, body: rest.body || description || '' }))
-
-export interface ImportKindDef {
-  /** Shown in the dialog title: «Імпорт — {label}». */
-  label: string
-  /** One noun per plural form for «Імпортувати N …». */
-  forms: [string, string, string]
-  /** Short description for the dialog. */
-  hint: string
-  schema: z.ZodType
-  example: unknown
-  /** Extra lines for the AI prompt. */
-  rules: string[]
-  /** Titles for the preview after a successful parse. */
-  preview: (data: unknown) => string[]
-}
 
 const titles =
   <T>(pick: (item: T) => string) =>
@@ -304,27 +271,4 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     rules: ['status: used | favorite | want | testing | dropped', 'посилання — повні, з https://'],
     preview: titles<{ name: string }>((l) => l.name)
   }
-}
-
-/** Prompt for Claude / ChatGPT: the answer is pasted back into the import dialog. */
-export function importPrompt(kind: ImportKind): string {
-  const def = IMPORT_DEFS[kind]
-  return [
-    `Склади ${def.label} для: <опиши, що потрібно>.`,
-    'Відповідай ТІЛЬКИ JSON без пояснень і без тексту довкола, точно в такому форматі:',
-    '',
-    JSON.stringify(def.example, null, 2),
-    '',
-    'Правила:',
-    ...def.rules.map((r) => `- ${r};`),
-    `- не більше ${IMPORT_MAX_ITEMS} записів;`,
-    '- мова пояснень — українська.'
-  ].join('\n')
-}
-
-export const importRunSchema = z.object({ kind: z.enum(IMPORT_KINDS), payload: z.unknown() })
-export interface ImportResult {
-  created: number
-  /** First created record (to open it right away). */
-  firstId?: string
 }

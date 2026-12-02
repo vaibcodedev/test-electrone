@@ -1,0 +1,67 @@
+/** Dashboard, updates and quick add. */
+
+import { z } from 'zod'
+import type { EntityType } from '../../entity-types'
+import { type EntitySummary } from '../common'
+import type { DueCard } from '../boards'
+import type { CalendarItem } from '../calendar'
+import type { RunningTimer } from '../crm'
+import { type Word } from '../english'
+import type { Bookmark } from '../bookmarks'
+import type { Idea } from '../ideas'
+import type { PinnedEntity } from './records'
+
+/* ───────────── Dashboard ───────────── */
+
+export interface DashboardData {
+  today: {
+    cards: DueCard[]
+    overdue: DueCard[]
+    agenda: CalendarItem[]
+  }
+  pinned: PinnedEntity[]
+  recent: EntitySummary[]
+  inboxIdeas: Idea[]
+  reading: Bookmark[]
+  english: { due: number; total: number; wordOfDay: Word | null }
+  timer: RunningTimer | null
+  weekMinutes: number
+  counts: Partial<Record<EntityType, number>>
+  /** Items completed per day for the last 14 days (cards + checklist runs). */
+  activity: { day: string; count: number }[]
+}
+
+/* ───────────── Updates ───────────── */
+
+export type UpdateStatus =
+  | { state: 'idle' }
+  | { state: 'checking' }
+  | { state: 'available'; version: string }
+  | { state: 'none' }
+  | { state: 'downloading'; percent: number }
+  | { state: 'ready'; version: string }
+  | { state: 'error'; message: string }
+  | { state: 'disabled'; reason: string }
+
+/* ───────────── Quick add ───────────── */
+
+export const QUICK_ADD_TARGETS = [
+  'idea',
+  'card',
+  'claude',
+  'snippet',
+  'bookmark',
+  'word',
+  'event'
+] as const
+
+export type QuickAddTarget = (typeof QUICK_ADD_TARGETS)[number]
+
+export const quickAddSchema = z.object({
+  target: z.enum(QUICK_ADD_TARGETS),
+  text: z.string().trim().min(1).max(5000),
+  /** Optional second line: description / translation / url. */
+  extra: z.string().max(5000).default('')
+})
+
+export type QuickAddInput = z.input<typeof quickAddSchema>
