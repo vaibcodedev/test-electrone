@@ -16,7 +16,9 @@ import { cn } from '@/lib/utils'
 import { fmtNumber, plural } from '@/lib/format'
 import { Spinner } from '@/components/ui/spinner'
 import { useUi } from '@/stores/ui-store'
-import { CardSkeleton, Delayed, RowSkeleton } from './page-skeleton'
+import { CardSkeleton } from './card-skeleton'
+import { Delayed } from './delayed'
+import { RowSkeleton } from './row-skeleton'
 import { EmptyState } from './page'
 
 /**
