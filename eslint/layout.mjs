@@ -15,7 +15,12 @@ export const LAYOUT = {
     root: 'src/renderer/src',
     /** Every child of these folders (a folder or a single file) is a domain. */
     domainRoots: ['domains'],
-    /** Shared core: must not import domains. `app` composes domains and is free. */
+    /**
+     * Shared core: must not import domains. `app` composes domains and is free. The one sanctioned way the core
+     * reads domains is `registry/index.ts`: `import.meta.glob('../domains/*\/index.ts', { eager: true })` collects
+     * the manifests. The glob has no static specifier, so these rules don't count it as an import; what a manifest
+     * may import itself is limited in eslint/architecture.mjs (`no-restricted-imports` on `domains/*\/index.ts`).
+     */
     core: ['api', 'components', 'hooks', 'lib', 'registry', 'stores'],
     /**
      * Children of a domain root that are not a domain of their own: part of another domain or of the core.
