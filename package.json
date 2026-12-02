@@ -7,7 +7,8 @@
   "homepage": "https://github.com/",
   "scripts": {
     "format": "prettier --write .",
-    "lint": "eslint --cache .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --cache --max-warnings 0 .",
     "lint:arch": "eslint --cache --cache-location node_modules/.cache/eslint-arch/ -c eslint/arch.config.mjs src",
     "move": "node scripts/move.mjs",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
