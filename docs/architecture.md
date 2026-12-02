@@ -30,7 +30,8 @@ src/
     ipc/                       rpc.ts, rpc-utils.ts (READ_METHODS)
     system/                    вікна, трей, автозапуск, апдейтер, текст-меню
     services/                  наскрізні: backup-*, search-index, tags, links, pins, trash, ai/, pdf-text/ …
-    domains/<д>/               бекенд домену: дескриптор, репозиторій, сервіс, api, сиди (великий домен — папкою)
+    domains/<д>/               бекенд домену: дескриптор, репозиторій, сервіс, api, сиди (великий домен — папкою, малий — одним файлом);
+                               context.ts і crud.ts — спільна основа модулів (рахуються ядром)
   renderer/src/
     app/                       router, shell, navigation, shortcuts — збираються з реєстру
     registry/                  types.ts (контракт маніфесту) + index.ts (збирає маніфести доменів)
@@ -178,7 +179,7 @@ shared       ↛ main, renderer
 
 `components/ui` (shadcn) звільнено від розміру й правила компонентів (§9: дрібні блоки shadcn не рефакторимо).
 
-**Де що лежить — одне місце:** `eslint/layout.mjs`: корені доменів (`domainRoots: ['domains']` для renderer і main), ядро (`core`: api, components, hooks, lib, registry, stores), `members` (окремі файли, що належать іншому домену чи ядру; тепер порожньо), `entryExceptions` з причиною (порожньо) і `exempt`. Перейменували папку — правимо тільки цей файл. Реєстр читає домени через `import.meta.glob`, якого правила шарів не бачать (§3); що може імпортувати сам маніфест — `no-restricted-imports` в `eslint/architecture.mjs`. Аліаси `@/`, `@shared/`, `@main/` — `aliases.mjs` (electron-vite, vitest, перевірка, Storybook) і `paths` у `tsconfig*.json`; збіг перевіряє `tests/unit/aliases.test.ts`, роботу реєстру — `tests/unit/domain-registry.test.ts`, правила — `tests/unit/architecture-rules.test.ts`.
+**Де що лежить — одне місце:** `eslint/layout.mjs`: корені доменів (`domainRoots: ['domains']` для renderer і main), ядро (`core`: api, components, hooks, lib, registry, stores), `members` (окремі файли в корені доменів, що належать іншому домену чи ядру: у renderer порожньо, у main — `context` і `crud` (ядро для модулів) та сиди й допоміжні файли `card-repeat`, `checklist-seeds`, `english-session`, `freelance-seeds`), `entryExceptions` з причиною (порожньо) і `exempt`. Перейменували папку — правимо тільки цей файл. Реєстр читає домени через `import.meta.glob`, якого правила шарів не бачать (§3); що може імпортувати сам маніфест — `no-restricted-imports` в `eslint/architecture.mjs`. Аліаси `@/`, `@shared/`, `@main/` — `aliases.mjs` (electron-vite, vitest, перевірка, Storybook) і `paths` у `tsconfig*.json`; збіг перевіряє `tests/unit/aliases.test.ts`, роботу реєстру — `tests/unit/domain-registry.test.ts`, правила — `tests/unit/architecture-rules.test.ts`.
 
 **Список винятків** — `eslint-suppressions.json` (bulk suppressions ESLint), зараз порожній `{}`. Нових записів не додаємо: ні `--suppress-all` / `--suppress-rule`, ні `eslint-disable` у коді; нове порушення — помилка збірки. Постійний виняток — лише рішенням, з причиною в `eslint/layout.mjs`.
 
