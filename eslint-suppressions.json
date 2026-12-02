@@ -418,7 +418,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/snippets/index.tsx": {
+  "src/renderer/src/modules/snippets/components/snippet-detail.tsx": {
     "max-lines": {
       "count": 1
     },
