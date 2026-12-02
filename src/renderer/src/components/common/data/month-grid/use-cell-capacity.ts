@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { CELL } from '../model/constants'
+import { CELL } from './month-grid-model'
 
 /** Lines that fit a month cell of the current window size (all cells share one row height). */
 export function useCellCapacity(rows: number): [(el: HTMLDivElement | null) => void, number] {

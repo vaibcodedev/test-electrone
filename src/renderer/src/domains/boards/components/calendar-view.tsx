@@ -7,8 +7,8 @@ import { LOCALE, capitalize } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { groupByDay } from '@/domains/calendar/model/items'
-import { MonthView } from '@/domains/calendar/components/month-view'
+import { provided } from '@/registry'
+import { groupByDay, MonthGrid } from '@/components/common/data/month-grid'
 import { hasTime, isOverdue } from '../model/due'
 
 /** Month grid of this board's cards by due date: the calendar's own grid, read-only, overdue cards in red. */
@@ -100,12 +100,13 @@ export function CalendarView({
           </span>
         )}
       </div>
-      <MonthView
+      <MonthGrid
         cursor={month}
         from={gridStart}
         to={gridEnd}
         byDay={byDay}
         onItemClick={(i) => onOpenCard(i.ref.id)}
+        itemMenu={provided('calendar.itemMenu')}
       />
     </div>
   )

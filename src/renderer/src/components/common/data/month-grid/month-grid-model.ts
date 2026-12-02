@@ -1,7 +1,18 @@
 import { CALENDAR_SOURCE_LABEL, type CalendarItem } from '@shared/domain/calendar'
 import { dayKey } from '@/lib/format/format'
+import type { RecordMenuDef } from '@/components/common/record-menu/model'
 
-export const SOURCE_LABEL = CALENDAR_SOURCE_LABEL
+/** Column heads of the month grid. */
+export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']
+
+/** Month cell geometry (px) for the «how many lines fit» count: padding, day header, one item line, gap. */
+export const CELL = { pad: 16, header: 26, line: 19, gap: 2 }
+
+/** The right-click menu of an item in a cell (the calendar's own, or the one it provides to other domains). */
+export type MonthItemMenu = RecordMenuDef<CalendarItem, { onOpen: () => void }>
+
+/** The right-click menu of a day itself (not of an item in it): «Нова подія». */
+export type MonthDayMenu = RecordMenuDef<Date, { onNew: () => void }>
 
 /**
  * Fallback colours (chart tokens, contrast-checked). Payments, projects, subscriptions, interviews and follow-ups
@@ -55,7 +66,7 @@ const hm = (ts: number): string => {
  * `short` fits a month cell, `long` is for the week view.
  */
 export function timeOnDay(item: CalendarItem, day: Date): { short: string; long: string } {
-  if (item.allDay) return { short: '', long: SOURCE_LABEL[item.source] }
+  if (item.allDay) return { short: '', long: CALENDAR_SOURCE_LABEL[item.source] }
   const key = dayKey(day)
   const startsToday = dayKey(item.startAt) === key
   const end = item.endAt && item.endAt > item.startAt ? item.endAt : null

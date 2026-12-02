@@ -4,16 +4,6 @@
       "count": 5
     }
   },
-  "src/renderer/src/domains/boards/components/calendar-view.tsx": {
-    "vault/no-cross-domain": {
-      "count": 2
-    }
-  },
-  "src/renderer/src/domains/calendar/views/calendar-page.tsx": {
-    "vault/no-cross-domain": {
-      "count": 2
-    }
-  },
   "src/renderer/src/domains/crm/components/credentials/credential-payment.tsx": {
     "vault/no-cross-domain": {
       "count": 1

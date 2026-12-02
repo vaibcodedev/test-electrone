@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
-import type { CalendarItem } from '@shared/domain/calendar'
-import { itemColor, SOURCE_LABEL } from '../model/items'
+import { CALENDAR_SOURCE_LABEL as SOURCE_LABEL, type CalendarItem } from '@shared/domain/calendar'
+import { itemColor } from '@/components/common/data/month-grid'
 
 /**
  * Under the title: the colour of each source shown in the period, or what the calendar collects while it is empty.

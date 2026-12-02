@@ -1,12 +1,6 @@
 import type { IcsSource } from '@shared/domain/calendar'
 import { LOCALE } from '@/lib/format/format'
 
-/** Column heads of the month grid. */
-export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']
-
-/** Month cell geometry (px) for the «how many lines fit» count: padding, day header, one item line, gap. */
-export const CELL = { pad: 16, header: 26, line: 19, gap: 2 }
-
 /** Weeks start on Monday, in Ukrainian. */
 export const WEEK = { weekStartsOn: 1 as const, locale: LOCALE }
 

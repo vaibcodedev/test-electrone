@@ -11,19 +11,20 @@ import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { RecordMenu } from '@/components/common/record-menu'
-import { calendarDayMenu } from '../model/menu'
-import { WEEKDAYS } from '../model/constants'
-import { useCellCapacity } from '../hooks/use-cell-capacity'
+import { WEEKDAYS, type MonthDayMenu, type MonthItemMenu } from './month-grid-model'
+import { useCellCapacity } from './use-cell-capacity'
 import { ItemChip } from './item-chip'
 import { MoreItems } from './more-items'
 
-export function MonthView({
+export function MonthGrid({
   cursor,
   from,
   to,
   byDay,
   onDayClick,
-  onItemClick
+  onItemClick,
+  itemMenu,
+  dayMenu
 }: {
   cursor: Date
   from: Date
@@ -32,6 +33,10 @@ export function MonthView({
   /** Without it the grid is read-only: no «+ Нова подія», cells don't react to clicks (a board's deadlines). */
   onDayClick?: (day: Date) => void
   onItemClick: (item: CalendarItem) => void
+  /** An item's right-click menu (the grid itself knows no domain menus). */
+  itemMenu?: MonthItemMenu
+  /** A day's right-click menu; only with `onDayClick`, which its «Нова подія» runs. */
+  dayMenu?: MonthDayMenu
 }): ReactElement {
   const days = eachDayOfInterval({ start: from, end: to })
   const rows = days.length / 7
@@ -107,11 +112,18 @@ export function MonthView({
                         item={item}
                         day={day}
                         onOpen={onItemClick}
+                        menu={itemMenu}
                         dim={!inMonth}
                       />
                     ))}
                     {rest > 0 && (
-                      <MoreItems day={day} items={items} count={rest} onOpen={onItemClick} />
+                      <MoreItems
+                        day={day}
+                        items={items}
+                        count={rest}
+                        onOpen={onItemClick}
+                        menu={itemMenu}
+                      />
                     )}
                   </>
                 )
@@ -119,11 +131,11 @@ export function MonthView({
             </Card>
           )
           // Right click on the day itself (not on an item in it): «Нова подія».
-          return onDayClick ? (
+          return onDayClick && dayMenu ? (
             <RecordMenu
               asChild
               key={day.toISOString()}
-              def={calendarDayMenu}
+              def={dayMenu}
               record={day}
               ctx={{ onNew: () => onDayClick(day) }}
             >
