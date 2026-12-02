@@ -9,7 +9,7 @@ import {
   type PlanRepayment
 } from '@shared/domain/plans'
 import type { PlanForecast, PlanResult } from '@shared/domain/plan-engine'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { fmtDay } from '@/lib/format'
 import { useFold } from '@/hooks/use-fold'
 import { SectionLabel } from '@/components/common/section-label'

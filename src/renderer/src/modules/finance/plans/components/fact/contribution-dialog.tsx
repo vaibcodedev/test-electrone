@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from 'react'
 import { planContributionInputSchema, type Plan, type PlanContribution } from '@shared/domain/plans'
 import type { Currency } from '@shared/domain/crm'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf } from '@/lib/limits'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'

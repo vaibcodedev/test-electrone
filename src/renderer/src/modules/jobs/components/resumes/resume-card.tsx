@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { CircleCheck, Eye, FileText, FileUp, Trash2 } from 'lucide-react'
 import { type JobBoard, type Resume } from '@shared/domain/jobs'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { fmtBytes, fmtDateTime, fmtDay, fmtPercent } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Confirm } from '@/components/common/confirm'

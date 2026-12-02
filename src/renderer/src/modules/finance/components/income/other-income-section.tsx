@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/lib/query'
+import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
 import { fmtDayFull, fmtMoney } from '@/lib/format'
 import { MoneyLines } from '@/components/common/money-value'

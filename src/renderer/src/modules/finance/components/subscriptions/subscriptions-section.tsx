@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { type Subscription } from '@shared/domain/finance'
-import { KEEP_PERIOD, useApi, useApiMutation } from '@/lib/query'
+import { KEEP_PERIOD, useApi, useApiMutation } from '@/api/query'
 import { MoneyLines } from '@/components/common/money-value'
 import { Confirm } from '@/components/common/confirm'
 import { IconAction } from '@/components/common/icon-action'

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { SNIPPET_LANGUAGES, type Snippet, type SnippetPatch } from '@shared/domain/snippets'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format'
 import { LANGUAGE_LABEL } from '@/lib/code-language'
 import { Badge } from '@/components/ui/badge'

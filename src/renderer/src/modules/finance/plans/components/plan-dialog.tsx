@@ -6,7 +6,7 @@ import {
   planProblem,
   type Plan
 } from '@shared/domain/plans'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, requiredOf } from '@/lib/limits'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'

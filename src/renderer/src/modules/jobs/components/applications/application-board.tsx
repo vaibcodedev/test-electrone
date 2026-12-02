@@ -14,7 +14,7 @@ import {
 import { DropZone } from '@/components/common/drop-zone'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Application, ApplicationStatus, JobBoard } from '@shared/domain/jobs'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useStatusOverrides } from '@/hooks/use-status-overrides'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'

@@ -6,7 +6,7 @@ import {
   type EventInput,
   type Recurrence
 } from '@shared/domain/calendar'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import {
   Dialog,
   DialogBody,

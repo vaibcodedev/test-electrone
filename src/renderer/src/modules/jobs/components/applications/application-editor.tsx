@@ -1,6 +1,6 @@
 import { type ReactElement, type RefObject } from 'react'
 import { type ApplicationDetails, type ApplicationPatch } from '@shared/domain/jobs'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/use-autosave'
 import { fmtDayFull } from '@/lib/format'
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet'

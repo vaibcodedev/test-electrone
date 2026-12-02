@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { type Debt, type DebtPatch } from '@shared/domain/debts'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { SectionLabel } from '@/components/common/master-detail'
 import { useReadOnly } from '@/components/common/detail-mode-context'
 import { DebtTermsFields } from './debt-terms-fields'

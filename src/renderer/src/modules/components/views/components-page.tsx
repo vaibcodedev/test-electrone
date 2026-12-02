@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Component, Plus } from 'lucide-react'
-import { useApiMutation, useInfiniteApi } from '@/lib/query'
+import { useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import {
   EmptyState,

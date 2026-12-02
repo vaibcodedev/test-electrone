@@ -1,5 +1,5 @@
 import type { MoodboardDetails, MoodboardPatch } from '@shared/domain/designs'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/use-autosave'
 
 export interface BoardFields {

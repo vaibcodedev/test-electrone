@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ENTITY_META } from '@shared/entity-types'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format'
 import { LoadError } from '@/features/route-error'
 import { Page, PageBody, PageHeader } from '@/components/common/page'

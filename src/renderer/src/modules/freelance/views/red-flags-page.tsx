@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { redFlagInputSchema, type RedFlag, type RedFlagPatch } from '@shared/domain/freelance'
-import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'

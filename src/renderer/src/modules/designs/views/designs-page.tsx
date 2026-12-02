@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Clipboard, Image } from 'lucide-react'
-import { useApi, useInfiniteApi, useApiMutation } from '@/lib/query'
+import { useApi, useInfiniteApi, useApiMutation } from '@/api/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualGrid } from '@/components/common/virtual-list'
 import { useFileDrop, usePastedFiles } from '@/hooks/use-file-drop'

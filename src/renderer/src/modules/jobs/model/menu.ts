@@ -6,7 +6,7 @@ import {
   type InterviewQuestion,
   type QuestionPatch
 } from '@shared/domain/jobs'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/open-url'
 import { isLikelyUrl } from '@/lib/limits'
 import { copyText } from '@/components/common/copy-text'

@@ -1,6 +1,6 @@
 import { CircleDot, Pencil, Trash2 } from 'lucide-react'
 import { PAYMENT_STATUSES, type Payment, type TimeEntry } from '@shared/domain/crm'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { fmtDay, fmtMinutes, fmtMoney } from '@/lib/format'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { choiceSubmenu } from '@/features/record-menu/actions'

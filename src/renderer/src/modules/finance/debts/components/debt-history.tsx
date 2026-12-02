@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Pencil, Percent, Scale } from 'lucide-react'
 import { type Debt, type DebtEntryKind, type DebtEntryRow } from '@shared/domain/debts'
-import { useApiMutation, useInPlaceApi } from '@/lib/query'
+import { useApiMutation, useInPlaceApi } from '@/api/query'
 import { SectionLabel } from '@/components/common/master-detail'
 import { EditableScope } from '@/components/common/detail-mode-context'
 import { useFold } from '@/hooks/use-fold'

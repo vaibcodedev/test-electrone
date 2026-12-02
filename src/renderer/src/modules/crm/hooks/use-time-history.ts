@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { addDays } from 'date-fns'
 import type { RunningTimer, TimeEntry } from '@shared/domain/crm'
-import { KEEP_PERIOD, useApi } from '@/lib/query'
+import { KEEP_PERIOD, useApi } from '@/api/query'
 import { dayKey } from '@/lib/format'
 import { startOfDayMs } from '../model/time-range'
 

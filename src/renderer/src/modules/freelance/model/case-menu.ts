@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import type { CasePatch, PortfolioCase } from '@shared/domain/freelance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/open-url'
 import { isLikelyUrl } from '@/lib/limits'
 import { defineRecordMenu } from '@/features/record-menu/model'

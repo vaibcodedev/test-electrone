@@ -1,6 +1,6 @@
 import { useState, type ReactElement, type Ref } from 'react'
 import { Plus } from 'lucide-react'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Input } from '@/components/ui/input'
 import { ITEM_LIMITS } from '../model/checklist'
 /** Quiet «Додати пункт» field under a section's list; Enter adds. Hidden while the checklist is only read. */

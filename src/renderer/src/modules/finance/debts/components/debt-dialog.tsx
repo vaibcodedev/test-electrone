@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from 'react'
 import { DEBT_KIND_FIELDS, debtInputSchema, type Debt } from '@shared/domain/debts'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf, requiredOf } from '@/lib/limits'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'

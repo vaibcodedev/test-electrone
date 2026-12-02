@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { toast } from 'sonner'
 import type { FileSource } from '@shared/domain/designs'
-import { api } from '@/lib/api'
+import { api } from '@/api/client'
 import { toFileSources } from '@/lib/files'
 import { fmtBytes, plural } from '@/lib/format'
-import { reportError } from '@/lib/error-reporting'
+import { reportError } from '@/api/errors'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

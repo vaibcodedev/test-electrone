@@ -1,5 +1,5 @@
 import { type ReactElement } from 'react'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { EntryDialog } from '../../../debts/components/entry-dialog'
 
 /**

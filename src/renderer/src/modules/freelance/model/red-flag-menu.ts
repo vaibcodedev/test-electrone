@@ -1,6 +1,6 @@
 import { Gauge } from 'lucide-react'
 import type { RedFlag, RedFlagPatch } from '@shared/domain/freelance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import type { MainEventName, MainEvents } from '@shared/api'
-import { invalidateAll, queryClient } from '@/lib/query'
+import { invalidateAll, queryClient } from '@/api/query'
 import { useUi } from '@/stores/ui-store'
-import { reportError } from '@/lib/error-reporting'
+import { reportError } from '@/api/errors'
 
 /**
  * Subscribes to a main-process event without letting an unknown one take the screen down: the preload refuses

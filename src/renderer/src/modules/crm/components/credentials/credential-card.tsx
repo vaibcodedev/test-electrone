@@ -7,7 +7,7 @@ import {
   MAIL_SECURITY_LABEL,
   type Credential
 } from '@shared/domain/credentials'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { hostOf } from '@/lib/format'
 import { openUrl } from '@/lib/open-url'
 import { copyText } from '@/components/common/copy-text'

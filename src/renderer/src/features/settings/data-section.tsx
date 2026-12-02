@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { FolderOpen } from 'lucide-react'
 import type { AppInfo } from '@shared/domain/system'
-import { api } from '@/lib/api'
+import { api } from '@/api/client'
 import { fmtBytes } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { SettingsRow, SettingsSection } from './section'

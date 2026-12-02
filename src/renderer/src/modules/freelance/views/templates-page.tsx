@@ -11,7 +11,7 @@ import {
   type MessageTemplate,
   type TemplateDirection
 } from '@shared/domain/freelance'
-import { useApi, useApiMutation, useInfiniteApi } from '@/lib/query'
+import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'
 import { capitalize } from '@/lib/format'

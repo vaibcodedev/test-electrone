@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Pause } from 'lucide-react'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { fmtMinutes } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { CardEmptyText } from '@/components/common/card-empty-text'

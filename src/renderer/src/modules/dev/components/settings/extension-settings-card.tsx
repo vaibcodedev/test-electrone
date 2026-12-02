@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { SettingsRow, SettingsSection } from './settings-section'

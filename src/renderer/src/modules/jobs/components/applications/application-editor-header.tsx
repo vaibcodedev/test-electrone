@@ -4,7 +4,7 @@ import {
   type ApplicationDetails,
   type ApplicationPatch
 } from '@shared/domain/jobs'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useStillCurrent } from '@/hooks/use-still-current'
 import { Label } from '@/components/ui/label'
 import { RecordActions } from '@/components/common/master-detail'

@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { Theme } from '@shared/domain/system'
-import { useApi } from '@/lib/query'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
+import { useApi } from '@/api/query'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
 
 const media = window.matchMedia('(prefers-color-scheme: dark)')
 

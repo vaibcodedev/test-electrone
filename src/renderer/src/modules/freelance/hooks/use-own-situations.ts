@@ -1,4 +1,4 @@
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 /**
  * The person's own situations that templates use. Only suggestions: if they fail to load (a main from before the

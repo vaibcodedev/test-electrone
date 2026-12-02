@@ -6,7 +6,7 @@ import {
   type Payment,
   type PaymentStatus
 } from '@shared/domain/crm'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf } from '@/lib/limits'
 import { fmtMoney } from '@/lib/format'
 import { Button } from '@/components/ui/button'

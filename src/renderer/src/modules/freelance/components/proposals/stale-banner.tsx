@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { BellRing } from 'lucide-react'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { daysSince, plural } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'

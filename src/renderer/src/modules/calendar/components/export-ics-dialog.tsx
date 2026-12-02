@@ -1,7 +1,7 @@
 import { type ReactElement, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { ICS_SOURCES, type IcsSource } from '@shared/domain/calendar'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format'
 import {
   Dialog,

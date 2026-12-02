@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { Copy } from 'lucide-react'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { copyText } from '@/components/common/copy-text'
 import { IconAction } from '@/components/common/icon-action'
 import { ValueCell } from './value-cell'

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { toast } from 'sonner'
 import type { RecordSnapshot } from '@shared/api'
 import type { EntityType } from '@shared/entity-types'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
-import { flushAndSettle, invalidateAll, mutationsSettled } from '@/lib/query'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
+import { flushAndSettle, invalidateAll, mutationsSettled } from '@/api/query'
 import { EditSession, hasUnsaved, saveBlockOf } from '@/lib/edit-session'
 import {
   dropUnsentAutosaves,

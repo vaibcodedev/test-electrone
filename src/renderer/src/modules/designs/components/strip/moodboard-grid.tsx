@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { LayoutGrid } from 'lucide-react'
 import type { Moodboard } from '@shared/domain/designs'
-import { useInfiniteApi } from '@/lib/query'
+import { useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { VirtualGrid } from '@/components/common/virtual-list'
 import { NoResults } from '@/components/common/page'

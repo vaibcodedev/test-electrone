@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import type { Withdrawal } from '@shared/domain/finance'
-import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/lib/query'
+import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
 import { fmtDayFull, fmtMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'

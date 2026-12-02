@@ -1,7 +1,7 @@
 import { useId, useMemo, useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { expenseInputSchema, type LivingRow } from '@shared/domain/finance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { MAX } from '@shared/domain/limits'
 import { rangesOf } from '@/lib/limits'
 import { useFormGate } from '@/hooks/use-form-gate'

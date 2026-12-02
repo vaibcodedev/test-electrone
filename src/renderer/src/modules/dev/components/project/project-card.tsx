@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { openUrl } from '@/lib/open-url'
 import type { DevProject } from '@shared/domain/dev'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { fmtRelative, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'

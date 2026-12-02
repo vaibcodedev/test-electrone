@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { type PlanAiPreview } from '@shared/domain/plan-ai'
-import { api } from '@/lib/api'
+import { api } from '@/api/client'
 import { type Request } from '../model/types'
 
 const CLOSED: Request = { open: false, preview: null, sending: false, error: null }

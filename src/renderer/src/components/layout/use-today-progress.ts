@@ -1,5 +1,5 @@
 import { plural } from '@/lib/format'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 export interface TodayProgress {
   /** Cards due today plus overdue ones that are already in a done column. */

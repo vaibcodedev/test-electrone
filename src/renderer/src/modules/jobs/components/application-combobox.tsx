@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Briefcase } from 'lucide-react'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { Combobox } from '@/components/common/combobox'
 import { MissingRecord } from './missing-record'

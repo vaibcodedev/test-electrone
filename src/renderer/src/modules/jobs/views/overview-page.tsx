@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Settings2 } from 'lucide-react'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
 import { cn } from '@/lib/utils'
 import { Page, PageBody, PageHeader } from '@/components/common/page'

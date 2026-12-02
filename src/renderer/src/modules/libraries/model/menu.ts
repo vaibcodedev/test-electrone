@@ -6,7 +6,7 @@ import {
   type LibraryPatch
 } from '@shared/domain/libraries'
 import { isLikelyUrl } from '@/lib/limits'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/open-url'
 import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu, type MenuItemSpec } from '@/features/record-menu/model'

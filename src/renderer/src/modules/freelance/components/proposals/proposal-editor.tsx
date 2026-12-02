@@ -8,7 +8,7 @@ import {
   type Proposal,
   type ProposalPatch
 } from '@shared/domain/freelance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { RecordMode } from '@/components/common/detail-mode'
 import { usePublishMode } from '@/components/common/sheet-mode'
 import { useRecordMode } from '@/components/common/use-record-mode'

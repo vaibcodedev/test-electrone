@@ -5,7 +5,7 @@ import {
   type CredentialInput,
   type CredentialPatch
 } from '@shared/domain/credentials'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/limits'
 import { cn } from '@/lib/utils'
 import { Field, Segmented } from '@/components/common/page'

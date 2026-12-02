@@ -1,7 +1,7 @@
 import { type ReactElement, useMemo, useState } from 'react'
 import { SquareKanban } from 'lucide-react'
 import { planTasks } from '@shared/plan-tasks'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { flushAllAutosaves, useAutosave } from '@/hooks/use-autosave'
 import { MarkdownField } from '@/components/common/markdown'
 import { Button } from '@/components/ui/button'

@@ -8,7 +8,7 @@ import {
   type QuestionCategory
 } from '@shared/domain/jobs'
 import { limitsOf } from '@/lib/limits'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'

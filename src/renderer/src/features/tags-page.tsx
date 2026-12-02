@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { useSearchParams } from 'react-router'
 import { Plus, Tags, Trash2 } from 'lucide-react'
-import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/load-error'
 import { EmptyState, Field, Page, PageBody, PageHeader } from '@/components/common/page'
 import { VirtualList } from '@/components/common/virtual-list'

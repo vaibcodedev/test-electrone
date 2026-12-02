@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { useInfiniteApi } from '@/lib/query'
+import { useInfiniteApi } from '@/api/query'
 import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

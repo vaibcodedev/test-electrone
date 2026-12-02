@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { planProblem, type Plan, type PlanPatch } from '@shared/domain/plans'
 import type { PlanResult } from '@shared/domain/plan-engine'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { SectionLabel } from '@/components/common/master-detail'
 import { useReadOnly } from '@/components/common/detail-mode-context'
 import { PlanFields } from './plan-fields'

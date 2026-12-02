@@ -3,7 +3,7 @@ import type { EditorView } from '@uiw/react-codemirror'
 import { toast } from 'sonner'
 import { canFormat, formatCode } from '@/lib/format-code'
 import { fmtNumber } from '@/lib/format'
-import { reportError } from '@/lib/error-reporting'
+import { reportError } from '@/api/errors'
 import type { CodeLanguage } from '@/lib/code-language'
 
 /**

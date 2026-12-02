@@ -10,10 +10,10 @@ import {
   Trash2
 } from 'lucide-react'
 import { sshCommand, type Credential } from '@shared/domain/credentials'
-import { api } from '@/lib/api'
-import { useApiMutation } from '@/lib/query'
+import { api } from '@/api/client'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/open-url'
-import { reportError } from '@/lib/error-reporting'
+import { reportError } from '@/api/errors'
 import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { copySecret } from './copy-secret'

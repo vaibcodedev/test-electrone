@@ -6,7 +6,7 @@ import {
   type Subscription,
   type SubscriptionPeriod
 } from '@shared/domain/finance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { isLikelyUrl, limitsOf, rangesOf, requiredOf, URL_ERROR } from '@/lib/limits'
 import { afterPress } from '@/lib/after-press'
 import { normalizeUrl } from '@/lib/open-url'

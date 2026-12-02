@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from 'react'
 import { ExternalLink, KeyRound } from 'lucide-react'
 import type { AiPreset, AiStatus } from '@shared/domain/ai'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/open-url'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'

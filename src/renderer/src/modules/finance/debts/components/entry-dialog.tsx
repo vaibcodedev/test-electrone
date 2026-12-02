@@ -7,7 +7,7 @@ import {
   type DebtEntryKind,
   type DebtEntryRow
 } from '@shared/domain/debts'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf } from '@/lib/limits'
 import { fmtDayFull, fmtMoney } from '@/lib/format'
 import { Field } from '@/components/common/page'

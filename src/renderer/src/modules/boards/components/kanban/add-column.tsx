@@ -1,7 +1,7 @@
 import { type ReactElement, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { MAX } from '@shared/domain/limits'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import {
   InputGroup,
   InputGroupAddon,

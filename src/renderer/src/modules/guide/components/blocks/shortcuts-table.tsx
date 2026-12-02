@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { DEFAULT_QUICK_ADD, shortcutGroups } from '@/app/shortcuts'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { Kbd } from '@/components/ui/kbd'
 import {
   Table,

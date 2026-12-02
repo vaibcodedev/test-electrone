@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { fmtDay, fmtMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { MoneyLines } from '@/components/common/money-value'

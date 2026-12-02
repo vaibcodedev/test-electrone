@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { InterviewQuestion, QuestionCategory, QuestionGroup } from '@shared/domain/jobs'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
-import { useApi, useApiMutation } from '@/lib/query'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
+import { useApi, useApiMutation } from '@/api/query'
 
 export type Grade = 0 | 1 | 2 | 3
 

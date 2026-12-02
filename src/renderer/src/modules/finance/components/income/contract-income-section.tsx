@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
-import { KEEP_PERIOD, useInPlaceApi } from '@/lib/query'
+import { KEEP_PERIOD, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
 import { fmtDayFull, fmtMoney, fmtPercent } from '@/lib/format'
 import { cn } from '@/lib/utils'

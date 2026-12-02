@@ -1,5 +1,5 @@
 import type { Design } from '@shared/domain/designs'
-import { api } from '@/lib/api'
+import { api } from '@/api/client'
 import { extractPalette, fileUrl, isImageFile } from '@/lib/files'
 
 /** What the file picker and drag&drop accept (the server stores .mov too). */

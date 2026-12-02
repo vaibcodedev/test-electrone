@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Board, BoardPatch } from '@shared/domain/boards'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/use-autosave'
 import { MarkdownField } from '@/components/common/markdown'
 import { TagsSection } from '@/components/common/tags'

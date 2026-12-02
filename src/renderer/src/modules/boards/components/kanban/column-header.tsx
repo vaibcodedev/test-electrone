@@ -2,7 +2,7 @@ import { type ReactElement, useRef, useState } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { Check, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import type { BoardColumn } from '@shared/domain/boards'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,

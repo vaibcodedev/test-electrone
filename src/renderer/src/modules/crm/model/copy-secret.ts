@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { CLIPBOARD_CLEAR_SECONDS, type CredentialCopy } from '@shared/domain/credentials'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
 
 /** Copies a secret in main: it never passes through the renderer, and the clipboard clears itself in 30 s. */
 export async function copySecret(arg: CredentialCopy, what: string): Promise<void> {

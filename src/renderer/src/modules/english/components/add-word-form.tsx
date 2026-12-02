@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { wordInputSchema } from '@shared/domain/english'
 import { limitsOf, requiredOf } from '@/lib/limits'
 import { Field } from '@/components/common/page'

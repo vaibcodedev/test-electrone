@@ -1,7 +1,7 @@
 import { type ReactElement, useEffect, useState } from 'react'
 import { NumberField } from '@/components/common/number-field'
 import { calculateRate, type RateCalcInput } from '@shared/domain/finance'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { fmtMoney, plural } from '@/lib/format'
 import { Slider } from '@/components/ui/slider'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'

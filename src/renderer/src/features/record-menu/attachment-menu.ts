@@ -1,9 +1,9 @@
 import { toast } from 'sonner'
 import { ExternalLink, FolderOpen, ImageIcon, Trash2 } from 'lucide-react'
 import type { Attachment } from '@shared/domain/system'
-import { api } from '@/lib/api'
-import { useApiMutation } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { useApiMutation } from '@/api/query'
+import { reportError } from '@/api/errors'
 import { defineRecordMenu } from './model'
 
 /** open / reveal / copy fail when the file was moved or deleted outside the app: say so. */

@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { type Client } from '@shared/domain/crm'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { fmtMoney, fmtNumber, fmtPercent } from '@/lib/format'
 import { InfoList, InfoRow } from '@/components/common/info-list'
 import { Skeleton } from '@/components/ui/skeleton'

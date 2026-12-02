@@ -1,6 +1,6 @@
 import { Fragment, type ReactElement, type ReactNode } from 'react'
 import { QUICK_ADD_PLACE } from '@/app/navigation'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { useNavVisibility } from '@/hooks/use-nav-visibility'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 import { LoadError } from '@/components/common/load-error'

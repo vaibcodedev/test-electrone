@@ -11,9 +11,9 @@ import {
   type WordTable
 } from '@shared/english-import'
 import { limitsOf } from '@/lib/limits'
-import { api } from '@/lib/api'
-import { invalidateAll } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { invalidateAll } from '@/api/query'
+import { reportError } from '@/api/errors'
 import { useDroppedFiles } from '@/hooks/use-file-drop'
 import { fmtNumber, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'

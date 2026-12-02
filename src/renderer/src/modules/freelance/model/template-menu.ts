@@ -8,7 +8,7 @@ import {
   type MessageTemplate,
   type TemplatePatch
 } from '@shared/domain/freelance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useOwnSituations } from '../hooks/use-own-situations'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {

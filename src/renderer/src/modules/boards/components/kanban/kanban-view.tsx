@@ -13,7 +13,7 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import type { BoardDetails } from '@shared/domain/boards'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useHotkey } from '@/hooks/use-hotkey'
 import { dropAnimation } from '@/lib/motion'
 import { buildLayout, type Layout } from '../../model/layout'

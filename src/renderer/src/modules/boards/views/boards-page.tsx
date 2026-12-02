@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { useInfiniteApi } from '@/lib/query'
+import { useInfiniteApi } from '@/api/query'
 import { EmptyState, Page, PageHeader } from '@/components/common/page'
 import { VirtualGrid } from '@/components/common/virtual-list'
 import { Button } from '@/components/ui/button'

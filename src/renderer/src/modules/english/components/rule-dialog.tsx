@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from 'react'
 import { wordInputSchema } from '@shared/domain/english'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf, requiredOf } from '@/lib/limits'
 import { freshOnOpen } from '@/components/common/fresh-on-open'
 import { FormDialog } from '@/components/common/form-dialog'

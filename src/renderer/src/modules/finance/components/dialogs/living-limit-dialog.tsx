@@ -7,7 +7,7 @@ import {
   type LivingCategory,
   type LivingLimit
 } from '@shared/domain/finance'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { rangesOf, requiredOf } from '@/lib/limits'
 import { afterPress } from '@/lib/after-press'
 import { Field } from '@/components/common/page'

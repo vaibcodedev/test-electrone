@@ -1,7 +1,7 @@
 import { type ReactElement, useId } from 'react'
 import { X } from 'lucide-react'
 import type { ChecklistEntry } from '@shared/domain/boards'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/use-autosave'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'

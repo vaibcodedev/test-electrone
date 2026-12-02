@@ -1,6 +1,6 @@
 import { useMemo, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { KEEP_PERIOD, useApi } from '@/lib/query'
+import { KEEP_PERIOD, useApi } from '@/api/query'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {

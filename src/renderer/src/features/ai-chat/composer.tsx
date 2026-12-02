@@ -15,7 +15,7 @@ import {
 import { Toggle } from '@/components/ui/toggle'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { IconAction } from '@/components/common/icon-action'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { stopMessage, useChatSession } from './session'
 
 /** «Контекст: Нотатка «Docker»» — the open record goes with the question; ✕ leaves it out for this record. */

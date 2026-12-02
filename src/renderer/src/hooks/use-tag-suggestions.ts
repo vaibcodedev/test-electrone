@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { aiPreset, type AiTagSuggestion } from '@shared/domain/ai'
 import type { EntityRef, Tag } from '@shared/domain/common'
 import { PALETTE } from '@shared/colors'
-import { api } from '@/lib/api'
-import { useApi, useApiMutation } from '@/lib/query'
+import { api } from '@/api/client'
+import { useApi, useApiMutation } from '@/api/query'
 
 interface Result {
   key: string

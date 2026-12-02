@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { debtInputSchema, type Debt, type DebtPatch } from '@shared/domain/debts'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/limits'
 import { DetailPane, EntityAside } from '@/components/common/master-detail'
 import { toastTrashed } from '@/components/common/trash-toast'

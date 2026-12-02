@@ -6,7 +6,7 @@ import {
   type LibraryPatch,
   type LibraryStatus
 } from '@shared/domain/libraries'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Field, Segmented } from '@/components/common/page'
 import { LinkInput } from '@/components/common/text-field'
 import { useReadOnly } from '@/components/common/detail-mode-context'

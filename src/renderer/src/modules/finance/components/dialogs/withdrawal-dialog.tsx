@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import { withdrawalInputSchema, type Withdrawal } from '@shared/domain/finance'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
 import { afterPress } from '@/lib/after-press'
 import { fmtMoney } from '@/lib/format'

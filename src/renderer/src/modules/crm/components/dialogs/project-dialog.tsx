@@ -7,7 +7,7 @@ import {
   type Currency,
   type ProjectInput
 } from '@shared/domain/crm'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Input } from '@/components/ui/input'

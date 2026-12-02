@@ -2,7 +2,7 @@ import { type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ClipboardCopy } from 'lucide-react'
 import { caseInputSchema, type CasePatch, type PortfolioCase } from '@shared/domain/freelance'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/limits'
 import { Button } from '@/components/ui/button'
 import {

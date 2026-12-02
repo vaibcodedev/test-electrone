@@ -7,7 +7,7 @@ import {
   USER_NAME_RULE,
   type Settings
 } from '@shared/domain/system'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { Page, PageBody, PageHeader } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 import { ExtensionSettingsCard, GithubSettingsCard } from '@/modules/dev/components/settings'

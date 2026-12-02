@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState, type ReactElement } from 'react'
 import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-react'
-import { invalidateAll, useApi, useInPlaceApi } from '@/lib/query'
+import { invalidateAll, useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
-import { useMainEvent } from '@/hooks/use-main-events'
+import { useMainEvent } from '@/api/events'
 import { useDroppedFiles } from '@/hooks/use-file-drop'
 import { DropOverlay } from '@/components/common/drop-overlay'
 import {

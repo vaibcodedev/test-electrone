@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import type { EnglishAccent } from '@shared/domain/english'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { pickVoice, speak, useVoices } from '@/lib/speech'
 
 export const ACCENT_LABEL: Record<EnglishAccent, string> = {

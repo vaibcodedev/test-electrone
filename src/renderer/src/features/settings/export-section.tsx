@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { toast } from 'sonner'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import {
   Item,

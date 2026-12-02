@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import { expenseInputSchema, type Expense, type ExpenseInputCategory } from '@shared/domain/finance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
 import { afterPress } from '@/lib/after-press'
 import { Field } from '@/components/common/page'

@@ -7,7 +7,7 @@ import {
   type CreditKind,
   type Platform
 } from '@shared/domain/freelance'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf } from '@/lib/limits'
 import { NumberField } from '@/components/common/number-field'
 import { StatTile } from '@/components/common/stat-tile'

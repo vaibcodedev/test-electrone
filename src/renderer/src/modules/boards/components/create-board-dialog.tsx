@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Field } from '@/components/common/page'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Input } from '@/components/ui/input'

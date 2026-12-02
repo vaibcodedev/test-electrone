@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { MoneyLines } from '@/components/common/money-value'
 import { moneyEntries } from '@/lib/money'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { fmtHours, fmtMinutes, plural } from '@/lib/format'
 import { StatTile } from '@/components/common/stat-tile'
 import { Skeleton } from '@/components/ui/skeleton'

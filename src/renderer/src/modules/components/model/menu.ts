@@ -1,6 +1,6 @@
 import { Copy, ExternalLink } from 'lucide-react'
 import type { ComponentPatch, UiComponent } from '@shared/domain/components'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/open-url'
 import { isLikelyUrl } from '@/lib/limits'
 import { copyText } from '@/components/common/copy-text'

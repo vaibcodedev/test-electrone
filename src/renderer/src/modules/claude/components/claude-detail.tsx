@@ -6,7 +6,7 @@ import {
   type ClaudeItem,
   type ClaudePatch
 } from '@shared/domain/claude'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format'
 import { Badge } from '@/components/ui/badge'
 import { Toggle } from '@/components/ui/toggle'

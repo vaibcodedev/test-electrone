@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { fmtDayFull } from '@/lib/format'
 import { FormDialog } from '@/components/common/form-dialog'
 import { Input } from '@/components/ui/input'

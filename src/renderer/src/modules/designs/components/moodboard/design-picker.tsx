@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { Check, Image } from 'lucide-react'
-import { useInfiniteApi } from '@/lib/query'
+import { useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/use-debounced'
 import { EmptyState, SearchInput } from '@/components/common/page'
 import { VirtualGrid } from '@/components/common/virtual-list'

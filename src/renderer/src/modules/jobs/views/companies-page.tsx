@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactElement } from 'react'
 import { Building2, Plus, Star } from 'lucide-react'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { countLabel, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'

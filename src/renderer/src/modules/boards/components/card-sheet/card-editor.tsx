@@ -10,7 +10,7 @@ import {
   type Priority
 } from '@shared/domain/boards'
 import { ENTITY_META } from '@shared/entity-types'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/use-autosave'
 import { useStillCurrent } from '@/hooks/use-still-current'
 import { fmtDateTime } from '@/lib/format'

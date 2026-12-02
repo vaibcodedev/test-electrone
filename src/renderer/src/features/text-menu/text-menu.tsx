@@ -14,10 +14,10 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { TextMenuRequest } from '@shared/domain/text-menu'
-import { ApiError, api } from '@/lib/api'
+import { ApiError, api } from '@/api/client'
 import { openUrl } from '@/lib/open-url'
-import { reportError } from '@/lib/error-reporting'
-import { useMainEvent } from '@/hooks/use-main-events'
+import { reportError } from '@/api/errors'
+import { useMainEvent } from '@/api/events'
 import { copyText } from '@/components/common/copy-text'
 import {
   DropdownMenu,

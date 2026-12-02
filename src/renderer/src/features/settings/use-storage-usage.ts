@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { fmtBytes } from '@/lib/format'
-import type { MethodOf } from '@/lib/api'
+import type { MethodOf } from '@/api/client'
 
 /** Below this the cache is effectively empty: a fresh session already writes a few index files. */
 const EMPTY_CACHE_BYTES = 64 * 1024

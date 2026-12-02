@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { toast } from 'sonner'
 import { Check, LayoutGrid, Plus } from 'lucide-react'
 import type { Moodboard } from '@shared/domain/designs'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import {

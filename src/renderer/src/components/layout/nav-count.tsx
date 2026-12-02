@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { EntityType } from '@shared/entity-types'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 /** The record count after a menu item (from the dashboard counts); nothing for zero. */
 export function NavCount({ type }: { type?: EntityType }): ReactElement | null {

@@ -1,6 +1,6 @@
 import type { Platform } from '@shared/domain/freelance'
 import { hubOf, isAt, type NavHub } from '@/app/navigation'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 export interface HubNav {
   /** The location belongs to this hub. */

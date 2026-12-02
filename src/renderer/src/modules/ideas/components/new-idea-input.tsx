@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { Plus } from 'lucide-react'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { DisabledHint } from '@/components/common/disabled-hint'
 import { useFormGate } from '@/hooks/use-form-gate'
 import {

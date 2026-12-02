@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { Tag as TagIcon, X } from 'lucide-react'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { cn } from '@/lib/utils'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {

@@ -11,7 +11,7 @@ import {
   Zap
 } from 'lucide-react'
 import type { DevProject } from '@shared/domain/dev'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/open-url'
 import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
