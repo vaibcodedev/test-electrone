@@ -3,13 +3,13 @@ import { toast } from 'sonner'
 import { CircleDot, Flame, SquareKanban } from 'lucide-react'
 import { IDEA_STATUSES, type Idea, type IdeaPatch } from '@shared/domain/ideas'
 import { useApiMutation } from '@/api/query'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { IDEA_STATUS_LABEL, IMPACT_LABEL } from './model/labels'
 
 const IMPACTS = [0, 1, 2, 3] as const

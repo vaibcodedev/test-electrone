@@ -2,7 +2,7 @@ import { type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Landmark } from 'lucide-react'
 import { useApi } from '@/api/query'
-import { MoneyValue } from '@/components/common/money-value'
+import { MoneyValue } from '@/components/common/data/money-value'
 import { Button } from '@/components/ui/button'
 import {
   Card,

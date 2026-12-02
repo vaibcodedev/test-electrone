@@ -16,8 +16,8 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { Spinner } from '@/components/ui/spinner'
-import { useOpenEntity } from '@/components/common/use-open-entity'
-import { IconAction } from '@/components/common/icon-action'
+import { useOpenEntity } from '@/components/common/record/use-open-entity'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { fmtTitle } from '@/lib/format/format'
 import { missingField, summaryOf, toEdits, withRaw } from './action-text'
 import { Teaser } from './action-teaser'

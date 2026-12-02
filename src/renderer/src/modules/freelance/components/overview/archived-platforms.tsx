@@ -3,7 +3,7 @@ import { ArchiveRestore } from 'lucide-react'
 import type { Platform } from '@shared/domain/freelance'
 import { Button } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
-import { SectionLabel } from '@/components/common/section-label'
+import { SectionLabel } from '@/components/common/data/section-label'
 
 /** «Архівні платформи» (the sidebar's «Архів · N» scrolls here): open or bring back to the menu. */
 export function ArchivedPlatforms({

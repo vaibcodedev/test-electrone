@@ -3,7 +3,7 @@ import { FolderOpen } from 'lucide-react'
 import type { StorageFolder } from '@shared/domain/system'
 import { fmtBytes } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import type { StoragePart } from './storage-model'
 
 /** One legend line: swatch, name with its folder button, what it holds, size. */

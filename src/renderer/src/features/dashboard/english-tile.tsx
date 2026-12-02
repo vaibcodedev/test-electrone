@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
 import { cn } from '@/lib/utils'
-import { CardEmptyText } from '@/components/common/card-empty-text'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 

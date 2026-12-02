@@ -4,10 +4,10 @@ import { versionLabel } from '@shared/domain/freelance'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, FieldLabel } from '@/components/ui/field'
-import { FormDialog } from '@/components/common/form-dialog'
+import { FormDialog } from '@/components/common/form/form-dialog'
 import { fillTemplate, templateVariables, variableLabel } from '../../model/labels'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
-import { Segmented } from '@/components/common/page'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
+import { Segmented } from '@/components/common/form/segmented'
 
 /**
  * Fills a template's {variables} before its text is used: one field per variable (named in Ukrainian, the raw

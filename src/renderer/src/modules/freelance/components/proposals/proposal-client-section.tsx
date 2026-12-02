@@ -10,17 +10,17 @@ import {
   type ProposalPatch
 } from '@shared/domain/freelance'
 import { limitsOf, rangesOf } from '@/lib/form/limits'
-import { NumberField } from '@/components/common/number-field'
-import { TextField } from '@/components/common/text-field'
-import { Field } from '@/components/common/page'
-import { BucketField } from '@/components/common/bucket-field'
-import { SectionLabel } from '@/components/common/master-detail'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { NumberField } from '@/components/common/form/number-field'
+import { TextField } from '@/components/common/form/text-field'
+import { Field } from '@/components/common/form/field'
+import { SectionLabel } from '@/components/common/data/section-label'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { BucketField } from '@/components/common/form/bucket-field'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { VERIFIED_HINT } from '../../model/labels'
-import { CountryCombobox } from '@/components/common/country-combobox'
+import { CountryCombobox } from '@/components/common/form/country-combobox'
 
 const PROPOSAL_L = limitsOf(proposalInputSchema)
 const R = rangesOf(proposalInputSchema)

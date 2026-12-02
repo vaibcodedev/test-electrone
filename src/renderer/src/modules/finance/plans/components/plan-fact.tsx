@@ -12,9 +12,9 @@ import type { PlanForecast, PlanResult } from '@shared/domain/plan-engine'
 import { useApiMutation } from '@/api/query'
 import { fmtDay } from '@/lib/format/format'
 import { useFold } from '@/hooks/ui/use-fold'
-import { SectionLabel } from '@/components/common/section-label'
-import { EditableScope } from '@/components/common/detail-mode-context'
-import { FoldButton } from '@/components/common/fold-button'
+import { SectionLabel } from '@/components/common/data/section-label'
+import { EditableScope } from '@/components/common/record/editable-scope'
+import { FoldButton } from '@/components/common/data/fold-button'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,

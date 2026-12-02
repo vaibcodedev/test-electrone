@@ -3,8 +3,8 @@ import { Copy, RotateCcw } from 'lucide-react'
 import type { AiChatMessage } from '@shared/domain/ai-chat'
 import { cn } from '@/lib/utils'
 import { MessageFooter } from '@/components/ui/message'
-import { IconAction } from '@/components/common/icon-action'
-import { copyText } from '@/components/common/copy-text'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { copyText } from '@/components/common/actions/copy-text'
 import { MessageTime } from './message-time'
 
 /**

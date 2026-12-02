@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { PURPOSE_LABEL, type TemplatePurpose } from '@shared/domain/freelance'
 import { Badge } from '@/components/ui/badge'
-import { TagDot } from '@/components/common/tags'
+import { TagDot } from '@/components/common/record/tags'
 import { cn } from '@/lib/utils'
 import { PURPOSE_COLOR } from '../../model/purpose-colors'
 

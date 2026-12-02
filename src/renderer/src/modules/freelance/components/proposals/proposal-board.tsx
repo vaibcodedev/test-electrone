@@ -11,7 +11,7 @@ import {
   type DragEndEvent,
   type DragStartEvent
 } from '@dnd-kit/core'
-import { DropZone } from '@/components/common/drop-zone'
+import { DropZone } from '@/components/common/data/drop-zone'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Proposal, ProposalStatus } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'
@@ -28,7 +28,7 @@ import {
 } from '../../model/proposal-labels'
 import { ProposalCard } from './proposal-card'
 import { proposalMenu } from '../../model/proposal-menu'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 import { dropAnimation } from '@/lib/motion/motion'
 
 const PAGE = 30

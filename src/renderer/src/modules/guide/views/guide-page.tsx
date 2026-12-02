@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Settings } from 'lucide-react'
-import { Page, PageHeader } from '@/components/common/page'
+import { Page, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { FAQ_IDS } from '../content/faq'
 import { SECTION_IDS, sections } from '../content/sections'

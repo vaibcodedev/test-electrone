@@ -1,8 +1,8 @@
 import type { ReactNode, ReactElement } from 'react'
 import type { ProjectSummary } from '@shared/domain/crm'
-import { MoneyValue } from '@/components/common/money-value'
-import { ProgressLine } from '@/components/common/progress-line'
-import { useDetailMode } from '@/components/common/detail-mode-context'
+import { MoneyValue } from '@/components/common/data/money-value'
+import { ProgressLine } from '@/components/common/data/progress-line'
+import { useDetailMode } from '@/components/common/record/detail-mode-model'
 import { fmtHours, fmtMoney } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -14,7 +14,7 @@ import {
   RETAINER_MISSING,
   retainerMonthsLabel
 } from '../../model/labels'
-import { EmptyValue } from '@/components/common/empty-value'
+import { EmptyValue } from '@/components/common/data/empty-value'
 import { PROJECT_AMOUNT_ID } from '../../model/constants'
 
 /** Stat cell: muted caption label → value (text-stat-sm, tabular, foreground) → optional caption. */

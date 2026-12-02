@@ -6,11 +6,11 @@ import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { afterPress } from '@/lib/motion/after-press'
 import { fmtMoney } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
-import { Field } from '@/components/common/page'
-import { NumberField } from '@/components/common/number-field'
-import { useInvalidFields } from '@/components/common/use-invalid-fields'
-import { DatePicker } from '@/components/common/date-picker'
-import { FormDialog } from '@/components/common/form-dialog'
+import { Field } from '@/components/common/form/field'
+import { NumberField } from '@/components/common/form/number-field'
+import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
+import { DatePicker } from '@/components/common/form/date-picker'
+import { FormDialog } from '@/components/common/form/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { CurrencySelect } from '@/components/common/currency-select'
+import { CurrencySelect } from '@/components/common/form/currency-select'
 import { fmtRate } from '../../model/money'
 
 const WD_L = limitsOf(withdrawalInputSchema)

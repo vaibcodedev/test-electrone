@@ -2,9 +2,9 @@ import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { redFlagInputSchema, type RedFlag, type RedFlagPatch } from '@shared/domain/freelance'
 import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualList } from '@/components/common/virtual-list'
+import { VirtualList } from '@/components/common/data/virtual-list'
 import { mdPreview } from '@/lib/format/format'
 import { limitsOf } from '@/lib/form/limits'
 import { cn } from '@/lib/utils'
@@ -18,24 +18,23 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import {
-  EmptyState,
-  FilterBar,
-  Kbd,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { DetailPane, EntityAside, ListItem, MasterDetail } from '@/components/common/master-detail'
-import { useOpenParam } from '@/components/common/use-open-param'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { Kbd } from '@/components/common/data/kbd'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { DetailPane } from '@/components/common/record/detail-pane'
+import { EntityAside } from '@/components/common/record/entity-aside'
+import { ListItem } from '@/components/common/data/list-item'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { MasterDetail } from '@/components/layouts/master-detail'
+import { useOpenParam } from '@/components/common/record/use-open-param'
 import { AutoMarkdown, AutoTitle, Block, EditorStack } from '../../claude/editor-kit'
 import { SEVERITY_LABEL } from '../model/labels'
-import { ImportButton } from '@/components/common/import-dialog'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { bindMenu } from '@/features/record-menu/model'
+import { ImportButton } from '@/components/common/data/import-dialog'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { bindMenu } from '@/components/common/record-menu'
 import { redFlagMenu } from '../model/red-flag-menu'
 
 const FLAG_L = limitsOf(redFlagInputSchema)

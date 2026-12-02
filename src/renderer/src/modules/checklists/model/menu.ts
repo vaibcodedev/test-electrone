@@ -3,9 +3,9 @@ import { Braces, CircleCheck, Pencil, Rocket, Trash2 } from 'lucide-react'
 import type { Checklist, ChecklistItem, ChecklistPatch } from '@shared/domain/checklists'
 import { api } from '@/api/client'
 import { useApiMutation } from '@/api/query'
-import { copyAsJson } from '@/components/common/copy-json'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
+import { copyAsJson } from '@/components/common/actions/copy-json-button'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
 import { checklistJson } from './checklist'
 /** A checklist's right click and «⋯» (template and run cards). `onLaunch` — a template's «Запустити прогін». */
 export const checklistMenu = defineRecordMenu<Checklist, { onLaunch?: () => void }>({

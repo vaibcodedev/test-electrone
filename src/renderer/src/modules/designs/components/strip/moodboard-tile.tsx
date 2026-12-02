@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 import { clickableProps } from '@/lib/platform/clickable'
 import { cn } from '@/lib/utils'
 import { designCount } from '../../model/labels'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { moodboardMenu } from '../../model/menu'
 import { DesignMedia } from '../design-media'
 /**

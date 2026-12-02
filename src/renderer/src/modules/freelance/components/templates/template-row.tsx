@@ -5,7 +5,7 @@ import { fmtPercent, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { ItemDescription } from '@/components/ui/item'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { versionNames, versionSummary } from '../../model/template-versions'
 import { PurposeBadge } from './purpose-badge'
 

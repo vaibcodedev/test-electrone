@@ -3,21 +3,18 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualGrid } from '@/components/common/virtual-list'
-import {
-  EmptyState,
-  FilterBar,
-  NoResults,
-  Page,
-  PageHeader,
-  SearchInput,
-  Segmented
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { ImportButton } from '@/components/common/import-dialog'
+import { VirtualGrid } from '@/components/common/data/virtual-list'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { Segmented } from '@/components/common/form/segmented'
+import { TagFilter } from '@/components/common/record/tags'
+import { Page, PageHeader } from '@/components/layouts/page'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { Button } from '@/components/ui/button'
-import { noResultsHint } from '@/components/common/filter-helpers'
+import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { LaunchDialog } from '../components/launch-dialog'
 import type { ChecklistTab } from '../model/types'
 import { TabLabel } from '../components/list/tab-label'

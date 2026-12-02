@@ -6,9 +6,9 @@ import { templateVersions, versionLabel } from '@shared/domain/freelance'
 import { useApi, useApiMutation } from '@/api/query'
 import { reportError } from '@/api/errors'
 import { Button } from '@/components/ui/button'
-import { Field } from '@/components/common/page'
-import { Confirm } from '@/components/common/confirm'
-import { Choice } from '@/components/common/choice'
+import { Field } from '@/components/common/form/field'
+import { Confirm } from '@/components/common/feedback/confirm'
+import { Choice } from '@/components/common/form/choice'
 
 export function CoverTemplatePicker({
   application: a,

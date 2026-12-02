@@ -4,31 +4,29 @@ import { Dumbbell, MessageCircleQuestion, Plus } from 'lucide-react'
 import { QUESTION_CATEGORIES, type QuestionCategory, type QuestionGroup } from '@shared/domain/jobs'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { ListItem, MasterDetail } from '@/components/common/master-detail'
-import { useOpenParam } from '@/components/common/use-open-param'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { VirtualList } from '@/components/common/virtual-list'
-import { CopyJsonButton, ImportButton } from '@/components/common/import-dialog'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { ListItem } from '@/components/common/data/list-item'
+import { TagFilter } from '@/components/common/record/tags'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
+import { MasterDetail } from '@/components/layouts/master-detail'
+import { useOpenParam } from '@/components/common/record/use-open-param'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { VirtualList } from '@/components/common/data/virtual-list'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { LANG_LABEL, QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../model/labels'
 import { QuestionCategoryFilter } from '../components/questions/question-category'
-import { bindMenu } from '@/features/record-menu/model'
+import { bindMenu } from '@/components/common/record-menu'
 import { questionMenu } from '../model/menu'
 import { DRAFTS } from '../model/constants'
 import { isFresh } from '../model/review'

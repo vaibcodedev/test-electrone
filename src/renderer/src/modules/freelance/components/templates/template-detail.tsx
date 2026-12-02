@@ -13,9 +13,10 @@ import {
 import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/form/limits'
 import { Button } from '@/components/ui/button'
-import { Kbd } from '@/components/common/page'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import { DetailPane, EntityAside } from '@/components/common/master-detail'
+import { Kbd } from '@/components/common/data/kbd'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { DetailPane } from '@/components/common/record/detail-pane'
+import { EntityAside } from '@/components/common/record/entity-aside'
 import {
   AutoTitle,
   Block,
@@ -23,7 +24,7 @@ import {
   EnumSelect,
   TextareaBlock
 } from '../../../claude/editor-kit'
-import { DisabledHint } from '@/components/common/disabled-hint'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { PurposeBadge } from './purpose-badge'
 import { SituationCombobox } from './situation-combobox'
 import { TemplateVersionsBar } from './template-versions-bar'

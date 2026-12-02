@@ -9,9 +9,9 @@ import {
 } from '@shared/domain/freelance'
 import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf } from '@/lib/form/limits'
-import { NumberField } from '@/components/common/number-field'
-import { StatTile } from '@/components/common/stat-tile'
-import { MoneyValue } from '@/components/common/money-value'
+import { NumberField } from '@/components/common/form/number-field'
+import { StatTile } from '@/components/common/data/stat-tile'
+import { MoneyValue } from '@/components/common/data/money-value'
 import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -25,11 +25,13 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { DatePicker } from '@/components/common/date-picker'
-import { EmptyState, Field, Segmented } from '@/components/common/page'
-import { Confirm } from '@/components/common/confirm'
-import { IconAction } from '@/components/common/icon-action'
-import { EmptyValue } from '@/components/common/empty-value'
+import { DatePicker } from '@/components/common/form/date-picker'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
+import { Confirm } from '@/components/common/feedback/confirm'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { EmptyValue } from '@/components/common/data/empty-value'
 
 const NOTE_MAX = limitsOf(creditTxInputSchema).note
 const CREDIT_R = rangesOf(creditTxInputSchema)

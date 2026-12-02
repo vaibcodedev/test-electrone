@@ -3,13 +3,13 @@ import { ArrowRight, CalendarClock, Flag } from 'lucide-react'
 import { PRIORITIES, type BoardColumn, type Card, type CardPatch } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
 import { dayKey } from '@/lib/format/format'
-import { defineRecordMenu, type MenuItemSpec } from '@/features/record-menu/model'
+import { defineRecordMenu, type MenuItemSpec } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { PRIORITY_LABEL } from '../labels'
 import { useRepeatToast } from '../hooks/use-repeat-toast'
 

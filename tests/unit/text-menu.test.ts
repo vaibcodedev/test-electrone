@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { TextMenuRequest } from '@shared/domain/text-menu'
 import { commandAllowed, menuRequest, type MenuParams } from '@main/system/text-menu-request'
-import { shortcutLabel, textMenuGroups } from '@/features/text-menu/model'
+import { shortcutLabel, textMenuGroups } from '@/components/common/text-menu/model'
 
 const FLAGS = {
   canUndo: false,

@@ -33,10 +33,10 @@ describe('architecture rules: layers', () => {
       domain: 'settings',
       entry: false
     })
-    expect(classify('src/renderer/src/features/record-menu/model.ts')).toMatchObject({
+    expect(classify('src/renderer/src/components/common/record-menu/model.ts')).toMatchObject({
       kind: 'core'
     })
-    expect(classify('src/renderer/src/components/common/page.tsx')).toMatchObject({ kind: 'core' })
+    expect(classify('src/renderer/src/components/layouts/page.tsx')).toMatchObject({ kind: 'core' })
     expect(classify('src/renderer/src/app/router.tsx')).toMatchObject({ kind: 'other' })
     expect(classify('src/main/modules/card-repeat.ts')).toMatchObject({
       side: 'main',

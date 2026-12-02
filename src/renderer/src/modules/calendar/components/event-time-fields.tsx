@@ -1,6 +1,6 @@
 import type { Dispatch, ReactElement, SetStateAction } from 'react'
-import { Field } from '@/components/common/page'
-import { DatePicker } from '@/components/common/date-picker'
+import { Field } from '@/components/common/form/field'
+import { DatePicker } from '@/components/common/form/date-picker'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { convert, type FormState } from '../model/event-form'

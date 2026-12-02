@@ -2,7 +2,7 @@ import { Fragment, type ReactElement } from 'react'
 import { DEFAULT_QUICK_ADD, shortcutGroups } from '@/app/shortcuts'
 import { useApi } from '@/api/query'
 import { HOTKEY_DIALOG_PROPS, useUi } from '@/stores/ui-store'
-import { SectionLabel } from '@/components/common/section-label'
+import { SectionLabel } from '@/components/common/data/section-label'
 import {
   Dialog,
   DialogContent,

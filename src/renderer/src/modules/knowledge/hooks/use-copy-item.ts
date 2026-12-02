@@ -3,7 +3,7 @@ import type { CopiedItem } from '@shared/api'
 import { api } from '@/api/client'
 import { useApiMutation } from '@/api/query'
 import { reportError } from '@/api/errors'
-import { copyText } from '@/components/common/copy-text'
+import { copyText } from '@/components/common/actions/copy-text'
 
 /**
  * Copies a snippet's code or a prompt's text from «Часто копіюю» and counts the copy. The list carries no code or

@@ -4,8 +4,8 @@ import type { ForecastMonth, PlanEvent, PlanForecast, PlanResult } from '@shared
 import type { PlanContext } from '@shared/domain/plans'
 import { useFold } from '@/hooks/ui/use-fold'
 import { cn } from '@/lib/utils'
-import { FoldButton } from '@/components/common/fold-button'
-import { SectionLabel } from '@/components/common/section-label'
+import { FoldButton } from '@/components/common/data/fold-button'
+import { SectionLabel } from '@/components/common/data/section-label'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,

@@ -6,7 +6,7 @@ import { useApi } from '@/api/query'
 import { moneyEntries } from '@/lib/format/money'
 import { capitalize, fmtMoney } from '@/lib/format/format'
 import { CURRENCY_SIGN } from '../../../crm/model/labels'
-import { Segmented } from '@/components/common/page'
+import { Segmented } from '@/components/common/form/segmented'
 import {
   Card,
   CardAction,

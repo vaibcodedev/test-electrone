@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Briefcase } from 'lucide-react'
 import { useApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { Combobox } from '@/components/common/combobox'
+import { Combobox } from '@/components/common/form/combobox'
 import { MissingRecord } from './missing-record'
 import { RecordLink } from './record-link'
 

@@ -7,12 +7,14 @@ import {
   type LibraryStatus
 } from '@shared/domain/libraries'
 import { useApiMutation } from '@/api/query'
-import { Field, Segmented } from '@/components/common/page'
-import { LinkInput } from '@/components/common/text-field'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import { EditHintText } from '@/components/common/detail-mode'
-import { toastTrashed } from '@/components/common/trash-toast'
-import { DetailPane, EntityAside } from '@/components/common/master-detail'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
+import { LinkInput } from '@/components/common/form/link-input'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { DetailPane } from '@/components/common/record/detail-pane'
+import { EntityAside } from '@/components/common/record/entity-aside'
+import { EditHintText } from '@/components/common/record/detail-mode'
+import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import {
   AutoMarkdown,
   AutoTitle,

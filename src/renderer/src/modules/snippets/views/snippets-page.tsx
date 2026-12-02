@@ -3,28 +3,25 @@ import { CodeXml, Plus } from 'lucide-react'
 import { SNIPPET_LANGUAGES, type SnippetLanguage } from '@shared/domain/snippets'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualGrid } from '@/components/common/virtual-list'
+import { VirtualGrid } from '@/components/common/data/virtual-list'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { TagFilter } from '@/components/common/record/tags'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { Button } from '@/components/ui/button'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
-import { MasterDetail } from '@/components/common/master-detail'
-import { useOpenParam } from '@/components/common/use-open-param'
-import { CopyJsonButton, ImportButton } from '@/components/common/import-dialog'
-import { bindMenu } from '@/features/record-menu/model'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
+import { MasterDetail } from '@/components/layouts/master-detail'
+import { useOpenParam } from '@/components/common/record/use-open-param'
+import { ImportButton } from '@/components/common/data/import-dialog'
+import { bindMenu } from '@/components/common/record-menu'
 import { snippetMenu } from '../model/menu'
 import { SnippetCard } from '../components/snippet-card'
 import { SnippetDetail } from '../components/snippet-detail'

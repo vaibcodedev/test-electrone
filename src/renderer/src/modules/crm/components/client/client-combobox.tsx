@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import type { ClientSummary } from '@shared/domain/crm'
 import { useApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { Combobox } from '@/components/common/combobox'
+import { Combobox } from '@/components/common/form/combobox'
 
 const clientLabel = (c: Pick<ClientSummary, 'name' | 'company'>): string =>
   c.company ? `${c.name} — ${c.company}` : c.name

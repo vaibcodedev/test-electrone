@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import type { WeekSnapshot } from '@shared/domain/review'
 import { Item, ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
-import { CardEmptyText } from '@/components/common/card-empty-text'
-import { ListCard } from '@/components/common/list-card'
-import { EventDate } from '@/components/common/event-date'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
+import { ListCard } from '@/components/common/data/list-card'
+import { EventDate } from '@/components/common/data/event-date'
 
 /** «Наступного тижня»: what the calendar holds for the coming week; a row opens its page. */
 export function UpcomingCard({ upcoming }: { upcoming: WeekSnapshot['upcoming'] }): ReactElement {

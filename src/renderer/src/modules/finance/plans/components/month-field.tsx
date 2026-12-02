@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { MONTH_NAMES } from '../../model/month'
 
 /**

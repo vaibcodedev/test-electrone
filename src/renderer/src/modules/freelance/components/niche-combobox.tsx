@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { useApi } from '@/api/query'
-import { Combobox } from '@/components/common/combobox'
+import { Combobox } from '@/components/common/form/combobox'
 
 /**
  * Task type (proposal, case): the common Combobox with suggestions from previous proposals and

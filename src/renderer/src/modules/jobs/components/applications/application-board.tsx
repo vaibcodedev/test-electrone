@@ -11,7 +11,7 @@ import {
   type DragEndEvent,
   type DragStartEvent
 } from '@dnd-kit/core'
-import { DropZone } from '@/components/common/drop-zone'
+import { DropZone } from '@/components/common/data/drop-zone'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Application, ApplicationStatus, JobBoard } from '@shared/domain/jobs'
 import { useApiMutation } from '@/api/query'
@@ -23,7 +23,7 @@ import { Card } from '@/components/ui/card'
 import { ACTIVE_APP_STATUSES, APP_STATUS_LABEL, CLOSED_APP_STATUSES } from '../../model/labels'
 import { ApplicationCard } from './application-card'
 import { applicationMenu } from '../../model/application-menu'
-import { RecordMenu, RecordMenuButton } from '@/features/record-menu/record-menu'
+import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 import { promptAfterStatusChange } from '../../model/schedule-stage'
 import { dropAnimation } from '@/lib/motion/motion'
 

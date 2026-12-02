@@ -74,7 +74,7 @@ export class WindowManager {
   private secure(win: BrowserWindow): void {
     keepOutOfSight(win)
     this.setSpellcheck(win)
-    // Right click on text: Vault's own menu (features/text-menu), spelling included.
+    // Right click on text: Vault's own menu (components/common/text-menu), spelling included.
     this.textMenu.attach(win.webContents)
     win.webContents.setWindowOpenHandler(({ url }) => {
       if (/^https?:\/\//i.test(url)) void shell.openExternal(url)

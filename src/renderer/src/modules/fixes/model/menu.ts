@@ -1,8 +1,8 @@
 import { CircleCheck } from 'lucide-react'
 import type { Fix, FixPatch } from '@shared/domain/fixes'
 import { useApiMutation } from '@/api/query'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
 
 /** An error-and-fix's right click and «⋯». */
 export const fixMenu = defineRecordMenu<Fix, { onOpen: () => void }>({

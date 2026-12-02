@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactElement } from 'react'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Input } from '@/components/ui/input'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/form/field'
 
 /**
  * Labelled autosaving text input in one line: the common Field, so the counter and the view-mode look match the

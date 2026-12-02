@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { Copy } from 'lucide-react'
 import { useApi } from '@/api/query'
-import { copyText } from '@/components/common/copy-text'
-import { IconAction } from '@/components/common/icon-action'
+import { copyText } from '@/components/common/actions/copy-text'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { ValueCell } from './value-cell'
 
 /** The current 2FA code with its countdown; main computes it, the key never leaves main. */

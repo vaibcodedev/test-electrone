@@ -4,13 +4,13 @@ import { clientInputSchema, type ClientInput } from '@shared/domain/crm'
 import { EMAIL_ERROR, isLikelyEmail } from '@shared/domain/common'
 import { useApiMutation } from '@/api/query'
 import { limitsOf, requiredOf } from '@/lib/form/limits'
-import { FormDialog } from '@/components/common/form-dialog'
+import { FormDialog } from '@/components/common/form/form-dialog'
 import { Input } from '@/components/ui/input'
-import { Field } from '@/components/common/page'
-import { useInvalidFields } from '@/components/common/use-invalid-fields'
+import { Field } from '@/components/common/form/field'
+import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { ClientPlatformFields } from '../platform/client-platform-fields'
 import { PlatformSelect } from '../platform/platform-select'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 
 const CLIENT_L = limitsOf(clientInputSchema)
 

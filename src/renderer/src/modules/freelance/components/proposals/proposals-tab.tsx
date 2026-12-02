@@ -6,15 +6,13 @@ import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
 import { capitalize } from '@/lib/format/format'
 import { Toggle } from '@/components/ui/toggle'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  SearchInput,
-  Segmented
-} from '@/components/common/page'
-import { useOpenParam } from '@/components/common/use-open-param'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { Segmented } from '@/components/common/form/segmented'
+import { useOpenParam } from '@/components/common/record/use-open-param'
 import { ProposalBoard } from './proposal-board'
 import { ProposalList } from './proposal-list'
 import { ProposalEditorSheet } from './proposal-editor-sheet'

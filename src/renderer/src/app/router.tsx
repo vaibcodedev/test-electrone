@@ -1,12 +1,12 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { createHashRouter } from 'react-router'
-import { AppShell } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layouts/app-shell'
 import { QuickAddWindow } from '@/features/quick-add'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
-import { NotFoundPage } from '@/components/common/not-found-page'
-import { RouteError } from '@/features/route-error'
+import { NotFoundPage } from '@/components/common/feedback/not-found-page'
+import { RouteError } from '@/components/common/feedback/route-error'
 import { KeyedById } from './keyed-by-id'
-import type { SkeletonFilters, SkeletonKind } from '@/components/common/page-skeleton-model'
+import type { SkeletonFilters, SkeletonKind } from '@/components/common/feedback/page-skeleton'
 
 /**
  * What a route tells the shell before its chunk arrives: the skeleton kind, the filter row of a list/grid page

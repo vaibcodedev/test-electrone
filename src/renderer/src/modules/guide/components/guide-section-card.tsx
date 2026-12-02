@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Illustration } from '@/components/common/illustration'
+import { Illustration } from '@/components/common/feedback/illustration'
 import type { GuideSection } from '../model/types'
 
 /** One section of the guide: title with «Відкрити розділ», the text and an optional picture beside it. */

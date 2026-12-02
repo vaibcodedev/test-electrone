@@ -6,7 +6,7 @@ import { useApiMutation } from '@/api/query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { LogView } from './log-view'
 
 const STATUS: Record<

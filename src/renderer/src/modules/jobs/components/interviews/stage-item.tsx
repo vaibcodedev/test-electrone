@@ -6,8 +6,8 @@ import type { StageWithApplication } from '@shared/domain/jobs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
-import { IconAction } from '@/components/common/icon-action'
-import { EventDate } from '@/components/common/event-date'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { EventDate } from '@/components/common/data/event-date'
 import {
   STAGE_KIND_LABEL,
   STAGE_STATUS_LABEL,

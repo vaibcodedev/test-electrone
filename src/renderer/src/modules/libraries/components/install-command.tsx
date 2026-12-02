@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
-import { CopyButton } from '@/components/common/copy-button'
+import { CopyButton } from '@/components/common/actions/copy-button'
 
 /**
  * Install command as a read-only shadcn InputGroup with copy. Nothing when empty: a dashed «not set» box read as

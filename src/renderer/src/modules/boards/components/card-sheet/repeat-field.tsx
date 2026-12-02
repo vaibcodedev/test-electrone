@@ -10,8 +10,8 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Field } from '@/components/common/page'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { Field } from '@/components/common/form/field'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { cn } from '@/lib/utils'
 import { FREQS, REPEAT_LABEL, ruleFor, WEEKDAY_FULL, WEEKDAY_SHORT } from '../../model/repeat'
 

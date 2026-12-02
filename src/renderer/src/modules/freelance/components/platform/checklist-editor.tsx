@@ -11,7 +11,7 @@ import {
   InputGroupButton,
   InputGroupInput
 } from '@/components/ui/input-group'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 const CHECK_MAX = limitsOf(preCheckSchema).label
 /** platformInputSchema: `preChecklist: z.array(preCheckSchema).max(30)` (zod 4 arrays don't expose it). */

@@ -1,22 +1,19 @@
 import { useCallback, useMemo, useState, type ReactElement } from 'react'
 import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-react'
 import { invalidateAll, useApi, useInPlaceApi } from '@/api/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/feedback/load-error'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
+import { Delayed } from '@/components/common/feedback/delayed'
 import { useMainEvent } from '@/api/events'
 import { useDroppedFiles } from '@/hooks/ui/use-file-drop'
-import { DropOverlay } from '@/components/common/drop-overlay'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { CardSkeleton, Delayed } from '@/components/common/page-skeleton'
-import { useOpenParam } from '@/components/common/use-open-param'
+import { DropOverlay } from '@/components/common/media/drop-overlay'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { useOpenParam } from '@/components/common/record/use-open-param'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
@@ -25,7 +22,7 @@ import { ProjectSheet } from '../components/project/project-sheet'
 import { ScanImportDialog } from '../components/project/scan-import-dialog'
 import { LogsPanel } from '../components/project/logs-panel'
 import { useProjectImport } from '../hooks/use-project-import'
-import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
+import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
 
 const ONLY = ['favorite', 'running'] as const
 const ONLY_LABEL: Record<(typeof ONLY)[number], string> = {

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Plus } from 'lucide-react'
-import { EditableScope, useDetailMode } from '@/components/common/detail-mode-context'
+import { EditableScope } from '@/components/common/record/editable-scope'
+import { useDetailMode } from '@/components/common/record/detail-mode-model'
 import { useApiMutation } from '@/api/query'
 import { fmtHours } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'

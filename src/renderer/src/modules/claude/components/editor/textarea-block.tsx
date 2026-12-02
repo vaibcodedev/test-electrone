@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Textarea } from '@/components/ui/textarea'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/form/field'
 import { cn } from '@/lib/utils'
 
 /** Labelled autosaving textarea with a character counter (limit from the schema). */

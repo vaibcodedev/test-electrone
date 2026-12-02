@@ -8,9 +8,10 @@ import {
 } from '@shared/domain/freelance'
 import { rangesOf } from '@/lib/form/limits'
 import { fmtPercent } from '@/lib/format/format'
-import { NumberField } from '@/components/common/number-field'
-import { Field, Segmented } from '@/components/common/page'
-import { SectionLabel } from '@/components/common/master-detail'
+import { NumberField } from '@/components/common/form/number-field'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
+import { SectionLabel } from '@/components/common/data/section-label'
 import { BID_TYPE_LABEL } from '../../model/proposal-labels'
 
 const R = rangesOf(proposalInputSchema)

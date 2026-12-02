@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { cn } from '@/lib/utils'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/form/field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'

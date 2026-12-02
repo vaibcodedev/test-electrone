@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { useSearchParams } from 'react-router'
-import type { DetailMode } from '@/components/common/detail-mode-context'
+import type { DetailMode } from '@/components/common/record/detail-mode-model'
 
 /**
  * «Додати пункти»: the add field exists only in edit mode, so switch first, then focus it. A list tile's

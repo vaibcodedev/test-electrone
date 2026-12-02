@@ -6,10 +6,11 @@ import { useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { fmtMoney } from '@/lib/format/format'
 import { Input } from '@/components/ui/input'
-import { Field, Segmented } from '@/components/common/page'
-import { FormDialog } from '@/components/common/form-dialog'
-import { NumberField } from '@/components/common/number-field'
-import { useInvalidFields } from '@/components/common/use-invalid-fields'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
+import { FormDialog } from '@/components/common/form/form-dialog'
+import { NumberField } from '@/components/common/form/number-field'
+import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 
 const TITLE_MAX = limitsOf(projectInputSchema).title
 const PROJECT_R = rangesOf(projectInputSchema)

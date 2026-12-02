@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui'
 
 import { toggleVariants } from '@/components/ui/toggle'

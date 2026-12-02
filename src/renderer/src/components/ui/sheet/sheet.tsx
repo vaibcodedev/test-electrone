@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { EditableScope } from '@/components/common/detail-mode-context'
+import { EditableScope } from '@/components/common/record/editable-scope'
 import { cn } from '@/lib/utils'
 import { XIcon } from 'lucide-react'
 import { Dialog as SheetPrimitive } from 'radix-ui'

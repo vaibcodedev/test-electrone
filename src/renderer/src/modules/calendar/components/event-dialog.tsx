@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/form/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
@@ -26,13 +26,13 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { ColorSwatches } from '@/components/common/color-swatches'
-import { SubmitButton } from '@/components/common/submit-button'
+import { ColorSwatches } from '@/components/common/form/color-swatches'
+import { SubmitButton } from '@/components/common/form/submit-button'
 import { NO_CHANGES } from '@/lib/form/edit-session'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import { PALETTE } from '@shared/colors'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 import {
   blank,
   DEFAULT_COLOR,

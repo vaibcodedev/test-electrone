@@ -8,14 +8,14 @@ import {
 import { isLikelyUrl } from '@/lib/form/limits'
 import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
-import { copyText } from '@/components/common/copy-text'
-import { defineRecordMenu, type MenuItemSpec } from '@/features/record-menu/model'
+import { copyText } from '@/components/common/actions/copy-text'
+import { defineRecordMenu, type MenuItemSpec } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 
 const site = (url: string, label: string, icon: typeof Package): MenuItemSpec | false =>
   !!url.trim() && isLikelyUrl(url) && { label, icon, run: () => void openUrl(url) }

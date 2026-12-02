@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { BookOpen, X } from 'lucide-react'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 

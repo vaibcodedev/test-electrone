@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { EmptyState } from '@/components/common/empty-state'
+import { EmptyState } from '@/components/common/feedback/empty-state'
 import { APP_STARTS, RECORD_STARTS, type Start } from './chat-thread-model'
 
 /** A new chat: what the chat can do, and starts that are about this app. */

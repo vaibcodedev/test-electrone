@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Database } from 'lucide-react'
 import type { AiChatMessage } from '@shared/domain/ai-chat'
-import { EntityRow } from '@/components/common/entity-link'
+import { EntityRow } from '@/components/common/record/entity-link'
 
 /** The records of the base an answer used: the cited ones, else everything the search found. */
 export function MessageSources({ message }: { message: AiChatMessage }): ReactElement | null {

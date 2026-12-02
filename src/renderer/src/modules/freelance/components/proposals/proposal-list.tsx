@@ -3,7 +3,7 @@ import { Award, BadgeCheck } from 'lucide-react'
 import type { Proposal } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'
 import { fmtMoney } from '@/lib/format/format'
-import { VirtualList } from '@/components/common/virtual-list'
+import { VirtualList } from '@/components/common/data/virtual-list'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -19,8 +19,8 @@ import {
   PROPOSAL_STATUS_LABEL,
   sentLabel
 } from '../../model/proposal-labels'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { RecordMenu } from '@/components/common/record-menu'
 import { proposalMenu } from '../../model/proposal-menu'
 
 /** Fixed column widths: every virtual row is its own table, so columns must line up without auto layout. */

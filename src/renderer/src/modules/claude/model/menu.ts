@@ -1,9 +1,9 @@
 import { Copy, ThumbsUp } from 'lucide-react'
 import type { ClaudeItem, ClaudeKind, ClaudePatch } from '@shared/domain/claude'
 import { useApiMutation } from '@/api/query'
-import { copyText } from '@/components/common/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
+import { copyText } from '@/components/common/actions/copy-text'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
 
 /** Accusative noun of the trash toast: «Промт переміщено в кошик» (glossary: always with the noun). */
 export const TRASHED: Record<ClaudeKind, string> = {

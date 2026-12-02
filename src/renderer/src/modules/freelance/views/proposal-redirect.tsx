@@ -2,8 +2,8 @@ import type { ReactElement } from 'react'
 import { SearchX } from 'lucide-react'
 import { Navigate, useParams } from 'react-router'
 import { useInPlaceApi } from '@/api/query'
-import { LoadError } from '@/features/route-error'
-import { EmptyState } from '@/components/common/page'
+import { LoadError } from '@/components/common/feedback/load-error'
+import { EmptyState } from '@/components/common/feedback/empty-state'
 
 /** `/freelance/proposal/:id` (global search, links) → the platform page with the proposal open. */
 export function ProposalRedirect(): ReactElement | null {

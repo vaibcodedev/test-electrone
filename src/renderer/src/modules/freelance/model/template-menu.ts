@@ -10,13 +10,13 @@ import {
 } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
 import { useOwnSituations } from '../hooks/use-own-situations'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 
 /** A message template's right click and «⋯»: «Скопіювати…» asks for the gaps first, like the button. */
 export const templateMenu = defineRecordMenu<

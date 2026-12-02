@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/form/field'
 import { Textarea } from '@/components/ui/textarea'
 import { gapsSummary } from '../../model/labels'
 import { WORD_LIMITS, type WordForm, type SetField } from '../../model/word-form'

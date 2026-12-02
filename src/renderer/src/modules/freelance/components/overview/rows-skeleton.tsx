@@ -1,5 +1,5 @@
 import { type ReactElement } from 'react'
-import { RowSkeleton } from '@/components/common/page-skeleton'
+import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 
 /** Two row-shaped placeholders: an empty-list phrase appears only after the data has loaded. */
 export function RowsSkeleton(): ReactElement {

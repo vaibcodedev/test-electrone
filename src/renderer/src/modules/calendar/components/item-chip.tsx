@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { CalendarItem } from '@shared/domain/calendar'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { itemColor, timeOnDay } from '../model/items'
 import { calendarItemMenu } from '../menu'
 

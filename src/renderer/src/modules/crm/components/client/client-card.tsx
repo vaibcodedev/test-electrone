@@ -8,9 +8,9 @@ import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/i
 import { CLIENT_STATUS_BADGE, CLIENT_STATUS_LABEL } from '../../model/labels'
 import { AvoidBadge } from '../platform/avoid-badge'
 import { PlatformBadge } from '../platform/platform-badge'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { bindMenu } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { bindMenu } from '@/components/common/record-menu'
+import { RecordMenuTile } from '@/components/common/record-menu'
 import { clientMenu } from '../../model/menu'
 
 /** «1 проєкт у роботі з 3», «2 проєкти», «Ще без проєктів». */

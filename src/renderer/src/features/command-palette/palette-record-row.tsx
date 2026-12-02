@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
-import { RecordMenu } from '@/features/record-menu/record-menu'
-import { entityMenu } from '@/features/record-menu/entity-menu'
+import { RecordMenu } from '@/components/common/record-menu'
+import { entityMenu } from '@/components/common/record-menu'
 import type { PaletteRef } from './model'
 
 /** Right click on a record's row: the shared menu of a record known by its summary. «Відкрити» closes the palette. */

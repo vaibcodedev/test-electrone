@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid, type Vault } from './fixtures'
 
 /**
- * The record menu (features/record-menu): one declaration per kind of record, two ways to open it — a right
+ * The record menu (components/common/record-menu): one declaration per kind of record, two ways to open it — a right
  * click on the record and its «⋯». Same items both ways, keyboard (Shift+F10, Enter on «⋯»), submenus with
  * the current value checked, «У кошик» with «Скасувати» and focus moving to the next row.
  */

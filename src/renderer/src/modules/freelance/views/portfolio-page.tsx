@@ -1,9 +1,14 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualGrid } from '@/components/common/virtual-list'
+import { VirtualGrid } from '@/components/common/data/virtual-list'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
 import { capitalize } from '@/lib/format/format'
 import { clickableProps } from '@/lib/platform/clickable'
 import { thumbUrl } from '@/lib/platform/files'
@@ -11,21 +16,12 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { MasterDetail } from '@/components/common/master-detail'
-import { useOpenParam } from '@/components/common/use-open-param'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { bindMenu } from '@/features/record-menu/model'
-import { RecordMenuTile } from '@/features/record-menu/record-menu'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { MasterDetail } from '@/components/layouts/master-detail'
+import { useOpenParam } from '@/components/common/record/use-open-param'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { bindMenu } from '@/components/common/record-menu'
+import { RecordMenuTile } from '@/components/common/record-menu'
 import { caseMenu } from '../model/case-menu'
 import { CoverlessPreview } from '../components/portfolio/coverless-preview'
 import { CaseDetail } from '../components/portfolio/case-detail'

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { type ExpenseCategory, type ExpenseInputCategory } from '@shared/domain/finance'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { CATEGORY_OPTIONS } from '../model/options'
 
 /** Category of an expense or a subscription: the same Choice as the currency next to it (a value is always set). */

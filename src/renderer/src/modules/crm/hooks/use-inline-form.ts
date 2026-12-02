@@ -1,5 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
-import { useDetailMode } from '@/components/common/detail-mode-context'
+import { useDetailMode } from '@/components/common/record/detail-mode-model'
 
 /** Esc closes an inline form; a key pressed in its portaled select/calendar is left to them. */
 export const escapeCloses =

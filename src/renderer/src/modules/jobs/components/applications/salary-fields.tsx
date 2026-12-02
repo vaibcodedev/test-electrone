@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { type ApplicationPatch } from '@shared/domain/jobs'
-import { NumberInput } from '@/components/common/number-input'
-import { Field } from '@/components/common/page'
+import { NumberInput } from '@/components/common/form/number-input'
+import { Field } from '@/components/common/form/field'
 import { APPLICATION_R } from '../../model/limits'
 
 /**

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { STAGE_KIND_LABEL, stageDate, stageRowText } from '../../model/labels'
-import { EventDate } from '@/components/common/event-date'
+import { EventDate } from '@/components/common/data/event-date'
 
 export function UpcomingCard({ upcoming }: { upcoming: JobsOverview['upcoming'] }): ReactElement {
   const navigate = useNavigate()

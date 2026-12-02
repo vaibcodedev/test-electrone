@@ -17,10 +17,12 @@ import {
   ItemGroup,
   ItemTitle
 } from '@/components/ui/item'
-import { EmptyState, Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { Delayed } from '@/components/common/feedback/delayed'
+import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { askToSchedule, needsSchedule } from '../model/schedule-stage'
 import { ScheduleStageHost } from '../components/applications/schedule-stage'
-import { Delayed, RowSkeleton } from '@/components/common/page-skeleton'
 import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
 import { UPCOMING_LIMIT } from '../model/constants'
 import { groupUpcoming } from '../model/group-upcoming'

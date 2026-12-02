@@ -1,5 +1,5 @@
 import { type ReactNode, type ReactElement } from 'react'
-import { SectionLabel } from '@/components/common/master-detail'
+import { SectionLabel } from '@/components/common/data/section-label'
 
 /** Aside group: title + content. View/edit comes from the record mode (one «Редагувати» per record). */
 export function AsideGroup({

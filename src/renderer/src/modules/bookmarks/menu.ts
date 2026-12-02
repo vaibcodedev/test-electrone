@@ -2,14 +2,14 @@ import { CircleDot, Copy, ExternalLink } from 'lucide-react'
 import { BOOKMARK_STATUSES, type Bookmark, type BookmarkPatch } from '@shared/domain/bookmarks'
 import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
-import { copyText } from '@/components/common/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { copyText } from '@/components/common/actions/copy-text'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { STATUS_LABEL } from './model/labels'
 
 /** A bookmark's right click and «⋯»: the site, its address, the reading status. */

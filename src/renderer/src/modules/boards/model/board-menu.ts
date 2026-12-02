@@ -2,8 +2,8 @@ import { useNavigate } from 'react-router'
 import { Archive } from 'lucide-react'
 import type { BoardPatch, BoardSummary } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
 
 /** A board tile's right click and «⋯». A whole board goes to the trash only after a question (its cards go too). */
 export const boardMenu = defineRecordMenu<BoardSummary>({

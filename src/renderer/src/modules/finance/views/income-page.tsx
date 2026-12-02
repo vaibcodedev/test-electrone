@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Plus } from 'lucide-react'
-import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { FinanceNav } from '../components/finance-nav'
 import { MonthSwitcher } from '../components/month-switcher'

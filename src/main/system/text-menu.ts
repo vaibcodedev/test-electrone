@@ -16,7 +16,7 @@ const MAX_AGE_MS = 10 * 60_000
 const STALE = 'Меню застаріло — відкрийте його ще раз'
 
 /**
- * Vault's right-click menu for text (features/text-menu in the renderer). Chromium's `context-menu` event says
+ * Vault's right-click menu for text (components/common/text-menu in the renderer). Chromium's `context-menu` event says
  * that a menu is wanted and what it may offer; the renderer draws it, and the command comes back here and is
  * performed on that window's webContents — the same editing commands as the keys, so undo and the clipboard
  * work as usual. Only a window's latest menu can be acted on, once, and only with what it offered: a renderer

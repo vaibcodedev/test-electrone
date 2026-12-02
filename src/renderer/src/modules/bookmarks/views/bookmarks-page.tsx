@@ -7,28 +7,24 @@ import {
   type BookmarkStatus
 } from '@shared/domain/bookmarks'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { accelToKeys, DEFAULT_QUICK_ADD } from '@/app/shortcuts'
-import { VirtualList } from '@/components/common/virtual-list'
+import { VirtualList } from '@/components/common/data/virtual-list'
 import { Button } from '@/components/ui/button'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { MasterDetail } from '@/components/common/master-detail'
-import { useOpenParam } from '@/components/common/use-open-param'
-import { ImportButton } from '@/components/common/import-dialog'
-import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { TagFilter } from '@/components/common/record/tags'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { MasterDetail } from '@/components/layouts/master-detail'
+import { useOpenParam } from '@/components/common/record/use-open-param'
+import { ImportButton } from '@/components/common/data/import-dialog'
+import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
 import { BookmarkDetail } from '../components/bookmark-detail'
 import { BookmarkRow } from '../components/bookmark-row'
 import { STATUS_LABEL } from '../model/labels'

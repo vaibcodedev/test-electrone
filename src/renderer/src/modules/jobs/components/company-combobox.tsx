@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Building2, Check, ChevronsUpDown, Plus, X } from 'lucide-react'
 import { useApi, useApiMutation } from '@/api/query'

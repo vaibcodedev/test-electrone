@@ -2,25 +2,21 @@ import { useState, type ReactElement } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
 import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualList } from '@/components/common/virtual-list'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
-import { MasterDetail } from '@/components/common/master-detail'
-import { useOpenParam } from '@/components/common/use-open-param'
-import { bindMenu } from '@/features/record-menu/model'
+import { VirtualList } from '@/components/common/data/virtual-list'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { TagFilter } from '@/components/common/record/tags'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
+import { MasterDetail } from '@/components/layouts/master-detail'
+import { useOpenParam } from '@/components/common/record/use-open-param'
+import { bindMenu } from '@/components/common/record-menu'
 import { claudeMenu } from '../model/menu'
 import { KIND_LABEL, NEW_TITLE } from '../model/constants'
 import { ClaudeDetail } from '../components/claude-detail'

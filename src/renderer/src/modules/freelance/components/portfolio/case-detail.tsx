@@ -12,11 +12,12 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Kbd } from '@/components/common/page'
-import { copyText } from '@/components/common/copy-text'
-import { LinkInput } from '@/components/common/text-field'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import { DetailPane, EntityAside } from '@/components/common/master-detail'
+import { Kbd } from '@/components/common/data/kbd'
+import { LinkInput } from '@/components/common/form/link-input'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { DetailPane } from '@/components/common/record/detail-pane'
+import { EntityAside } from '@/components/common/record/entity-aside'
+import { copyText } from '@/components/common/actions/copy-text'
 import {
   AutoMarkdown,
   AutoTitle,
@@ -24,7 +25,7 @@ import {
   EditorStack,
   TextareaBlock
 } from '../../../claude/editor-kit'
-import { DisabledHint } from '@/components/common/disabled-hint'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { NicheCombobox } from '../niche-combobox'
 import { CaseCover } from './case-cover'
 

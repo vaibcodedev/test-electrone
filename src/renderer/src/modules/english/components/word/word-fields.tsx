@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { WORD_KINDS } from '@shared/domain/english'
-import { Field, Segmented } from '@/components/common/page'
+import { Field } from '@/components/common/form/field'
+import { Segmented } from '@/components/common/form/segmented'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { KIND_LABEL } from '../../model/labels'

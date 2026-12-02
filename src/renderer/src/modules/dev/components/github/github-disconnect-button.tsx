@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { Unplug } from 'lucide-react'
 import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
-import { Confirm } from '@/components/common/confirm'
+import { Confirm } from '@/components/common/feedback/confirm'
 
 /** «Відключити» with its confirmation (GitHub page header, Settings → GitHub). */
 export function GithubDisconnectButton({ size }: { size?: 'sm' }): ReactElement {

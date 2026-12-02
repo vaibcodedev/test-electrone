@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { FieldError } from '@/components/ui/field'
 import { overLimitText } from '@/lib/form/limits'
-import { CodeEditor } from '@/components/common/code-editor'
+import { CodeEditor } from '@/components/common/editor/code-editor'
 import type { CodeLanguage } from '@/lib/format/code-language'
-import { useReadOnly } from '@/components/common/detail-mode-context'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
 
 /** Code editor (CodeMirror — shadcn has no code editor), framed like the other fields. */
 export function AutoCode({

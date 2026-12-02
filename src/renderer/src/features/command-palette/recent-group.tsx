@@ -4,7 +4,7 @@ import type { EntitySummary } from '@shared/domain/common'
 import { ENTITY_ICON } from '@/app/navigation'
 import { fmtRelative } from '@/lib/format/format'
 import { CommandGroup, CommandItem, CommandShortcut } from '@/components/ui/command'
-import { FavoriteMark } from '@/components/common/favorite-mark'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { VALUE } from './model'
 import { PaletteRecordRow } from './palette-record-row'
 

@@ -1,5 +1,5 @@
 import { useId, useState, type ReactElement } from 'react'
-import { Field } from '@/components/common/page'
+import { Field } from '@/components/common/form/field'
 import { Input } from '@/components/ui/input'
 
 /**

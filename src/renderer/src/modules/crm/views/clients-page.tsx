@@ -4,18 +4,16 @@ import { Briefcase, Plus, UserPlus, UserRound, type LucideIcon } from 'lucide-re
 import { PROJECT_STATUSES, type ProjectStatus } from '@shared/domain/crm'
 import { useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualGrid, VirtualList } from '@/components/common/virtual-list'
+import { VirtualList } from '@/components/common/data/virtual-list'
+import { VirtualGrid } from '@/components/common/data/virtual-list'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { Segmented } from '@/components/common/form/segmented'
 import { countLabel } from '@/lib/format/format'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageHeader,
-  SearchInput,
-  Segmented
-} from '@/components/common/page'
+import { Page, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { NO_PLATFORM, PROJECT_STATUS_LABEL } from '../model/labels'
 import { ClientDialog } from '../components/dialogs/client-dialog'
@@ -24,7 +22,7 @@ import { ClientCard } from '../components/client/client-card'
 import { CrmOverview } from '../components/crm-overview'
 import { ProjectRow } from '../components/project/project-row'
 import { usePlatforms } from '../hooks/use-platforms'
-import { noResultsHint } from '../../claude/chips'
+import { noResultsHint } from '@/components/common/data/filter-helpers'
 
 type Tab = 'clients' | 'projects'
 

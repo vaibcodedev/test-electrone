@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { cn } from '@/lib/utils'
-import { ProgressLine } from '@/components/common/progress-line'
+import { ProgressLine } from '@/components/common/data/progress-line'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'

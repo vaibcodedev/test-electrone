@@ -21,4 +21,4 @@ export { LanguageSuggestion } from './components/editor/language-suggestion'
  * Labelled field: the common Field under the name the knowledge modules already use, so the counter
  * («1 600 / 2 000», warn from 90%) and the hidden-in-view error behave the same in every record.
  */
-export { Field as Block } from '@/components/common/page'
+export { Field as Block } from '@/components/common/form/field'

@@ -1,7 +1,7 @@
 import { type ReactElement, useState } from 'react'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { BoardColumn, Card } from '@shared/domain/boards'
-import { DropZone } from '@/components/common/drop-zone'
+import { DropZone } from '@/components/common/data/drop-zone'
 import { Button } from '@/components/ui/button'
 import { Card as UiCard } from '@/components/ui/card'
 import { cn } from '@/lib/utils'

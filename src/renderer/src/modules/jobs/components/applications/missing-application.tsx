@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { FileUser, X } from 'lucide-react'
-import { EmptyState } from '@/components/common/page'
-import { IconAction } from '@/components/common/icon-action'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /**
  * `?open=` points at a vacancy that is gone (trash, deleted; «Назад» after deleting, an old pin): say so and

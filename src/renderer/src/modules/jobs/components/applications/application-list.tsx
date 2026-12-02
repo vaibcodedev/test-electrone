@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Application, JobBoard } from '@shared/domain/jobs'
 import { fmtDay, fmtDayFull } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
-import { VirtualList } from '@/components/common/virtual-list'
+import { VirtualList } from '@/components/common/data/virtual-list'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -21,8 +21,8 @@ import {
   whenLabel
 } from '../../model/labels'
 import { BoardLabel } from '../board-label'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { RecordMenu } from '@/components/common/record-menu'
 import { applicationMenu } from '../../model/application-menu'
 
 /** Fixed column widths: every virtual row is its own table, so columns must line up without auto layout. */

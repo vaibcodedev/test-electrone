@@ -1,6 +1,6 @@
 import { type ReactElement, type ReactNode } from 'react'
 import { Pencil } from 'lucide-react'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 /**

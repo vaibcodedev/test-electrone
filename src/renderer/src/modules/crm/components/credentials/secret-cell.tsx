@@ -3,7 +3,7 @@ import { Copy, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { type CredentialSecretRef } from '@shared/domain/credentials'
 import { api } from '@/api/client'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { copySecret } from '../../model/copy-secret'
 import { ValueCell } from './value-cell'
 

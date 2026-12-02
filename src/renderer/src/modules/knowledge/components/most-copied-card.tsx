@@ -5,9 +5,9 @@ import { ENTITY_META } from '@shared/entity-types'
 import type { CopiedItem } from '@shared/api'
 import { plural } from '@/lib/format/format'
 import { ENTITY_ICON } from '@/app/navigation'
-import { IconAction } from '@/components/common/icon-action'
-import { CardEmptyText } from '@/components/common/card-empty-text'
-import { ListCard } from '@/components/common/list-card'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
+import { ListCard } from '@/components/common/data/list-card'
 import { Button } from '@/components/ui/button'
 import {
   Item,

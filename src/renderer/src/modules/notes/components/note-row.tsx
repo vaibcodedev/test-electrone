@@ -3,10 +3,10 @@ import type { Note } from '@shared/domain/notes'
 import { fmtRelative, mdPreview } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { TagList } from '@/components/common/tags'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { ListItem } from '@/components/common/master-detail'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
+import { TagList } from '@/components/common/record/tags'
+import { ListItem } from '@/components/common/data/list-item'
+import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 
 /** A note in the master list: title, two lines of text, one meta line (folder · tags … time). */
 export function NoteRow({

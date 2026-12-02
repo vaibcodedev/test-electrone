@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Idea } from '@shared/domain/ideas'
-import { ListItem } from '@/components/common/master-detail'
-import type { RecordMenuBinding } from '@/features/record-menu/model'
+import { ListItem } from '@/components/common/data/list-item'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { IdeaRowBody } from './idea-row-body'
 
 /** An idea in the master list. */

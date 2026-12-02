@@ -1,6 +1,6 @@
 import type { Debt } from '@shared/domain/debts'
-import { defineRecordMenu } from '@/features/record-menu/model'
-import { useOpenItem, useTrashItem } from '@/features/record-menu/actions'
+import { defineRecordMenu } from '@/components/common/record-menu'
+import { useOpenItem, useTrashItem } from '@/components/common/record-menu'
 
 /** A debt's right click and «⋯»: open, pins (from `entity`), to the trash with its history. */
 export const debtMenu = defineRecordMenu<Debt, { onOpen: () => void }>({

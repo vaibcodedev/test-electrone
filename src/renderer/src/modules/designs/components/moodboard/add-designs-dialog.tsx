@@ -12,7 +12,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { designCount } from '../../model/labels'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 import { DesignPicker } from './design-picker'
 
 /** Multi-select picker of designs not yet in the board. */

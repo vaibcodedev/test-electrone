@@ -13,18 +13,18 @@ import { useUi } from '@/stores/ui-store'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Field } from '@/components/common/page'
-import { FormDialog } from '@/components/common/form-dialog'
-import { NumberField } from '@/components/common/number-field'
-import { useInvalidFields } from '@/components/common/use-invalid-fields'
-import { Choice } from '@/components/common/choice'
-import { ColorSwatches } from '@/components/common/color-swatches'
+import { Field } from '@/components/common/form/field'
+import { FormDialog } from '@/components/common/form/form-dialog'
+import { NumberField } from '@/components/common/form/number-field'
+import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
+import { Choice } from '@/components/common/form/choice'
+import { ColorSwatches } from '@/components/common/form/color-swatches'
 import {
   PLATFORM_COLOR_NAME,
   PLATFORM_COLORS,
   PLATFORM_KIND_LABEL
 } from '../../model/proposal-labels'
-import { freshOnOpen } from '@/components/common/fresh-on-open'
+import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 
 const PLATFORM_L = limitsOf(platformInputSchema)
 const PLATFORM_R = rangesOf(platformInputSchema)

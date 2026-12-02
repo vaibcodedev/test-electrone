@@ -1,5 +1,5 @@
 import { type ReactElement } from 'react'
-import { Choice } from '@/components/common/choice'
+import { Choice } from '@/components/common/form/choice'
 import { NO_PLATFORM } from '../../model/labels'
 import { usePlatforms } from '../../hooks/use-platforms'
 

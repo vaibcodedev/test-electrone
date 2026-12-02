@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import type { WeekSnapshot } from '@shared/domain/review'
 import { moneyEntries } from '@/lib/format/money'
-import { MoneyLines } from '@/components/common/money-value'
-import { StatTile } from '@/components/common/stat-tile'
+import { MoneyLines } from '@/components/common/data/money-value'
+import { StatTile } from '@/components/common/data/stat-tile'
 
 export function MoneyCard({ money }: { money: WeekSnapshot['money'] }): ReactElement {
   // Put aside for plans and debts repaid: money moved, never an expense (absent in snapshots of older versions).

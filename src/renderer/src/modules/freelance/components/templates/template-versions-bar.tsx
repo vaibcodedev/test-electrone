@@ -9,12 +9,13 @@ import {
 import { MAX } from '@shared/domain/limits'
 import { same, type VersionView } from '../../model/template-versions'
 import { Button } from '@/components/ui/button'
-import { Segmented } from '@/components/common/page'
-import { Combobox } from '@/components/common/combobox'
-import { Confirm } from '@/components/common/confirm'
-import { DisabledHint } from '@/components/common/disabled-hint'
-import { IconAction } from '@/components/common/icon-action'
-import { EditableScope, useReadOnly } from '@/components/common/detail-mode-context'
+import { Segmented } from '@/components/common/form/segmented'
+import { EditableScope } from '@/components/common/record/editable-scope'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { Combobox } from '@/components/common/form/combobox'
+import { Confirm } from '@/components/common/feedback/confirm'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /**
  * The name of a version: a preset («Українська», «Русский», «English»), or an own one through «Створити «…»» — the

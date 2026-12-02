@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { type Debt } from '@shared/domain/debts'
 import { fmtDay, fmtMoney } from '@/lib/format/format'
-import { ProgressLine } from '@/components/common/progress-line'
+import { ProgressLine } from '@/components/common/data/progress-line'
 import { monthName, currentMonth } from '../../model/month'
 
 /** Balance, status and this month's payment: the head of the record. */

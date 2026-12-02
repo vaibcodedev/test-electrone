@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Pencil } from 'lucide-react'
 import type { Currency } from '@shared/domain/crm'
 import type { PlanContext } from '@shared/domain/plans'
-import { IconAction } from '@/components/common/icon-action'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { joinMoney } from '../../model/how-counted'
 import { Line } from './line'
 

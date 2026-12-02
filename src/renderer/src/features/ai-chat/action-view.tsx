@@ -3,8 +3,8 @@ import type { AiAction } from '@shared/domain/ai-actions'
 import type { AiActionPreview } from '@shared/domain/ai-chat'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { CodeBlock } from '@/components/common/code-block'
-import { Markdown } from '@/components/common/markdown'
+import { CodeBlock } from '@/components/common/editor/code-block'
+import { Markdown } from '@/components/common/editor/markdown'
 import { templateVariables, variableLabel } from '@/modules/freelance/model/labels'
 
 /* ───────────── The full preview's body: the record as it will look (RecordPreview puts the title above) ───────────── */

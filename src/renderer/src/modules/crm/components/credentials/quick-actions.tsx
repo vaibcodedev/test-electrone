@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { ChevronDown, Copy, ExternalLink, SquareTerminal, Terminal } from 'lucide-react'
 import { connectionString, sshCommand, type Credential } from '@shared/domain/credentials'
 import { openUrl } from '@/lib/platform/open-url'
-import { copyText } from '@/components/common/copy-text'
+import { copyText } from '@/components/common/actions/copy-text'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import {

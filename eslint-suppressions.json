@@ -1,5 +1,5 @@
 {
-  "src/renderer/src/components/layout/app-shell.tsx": {
+  "src/renderer/src/components/layouts/app-shell/app-shell.tsx": {
     "vault/core-no-domain": {
       "count": 5
     }
@@ -55,11 +55,6 @@
     }
   },
   "src/renderer/src/modules/crm/components/platform/client-platform-fields.tsx": {
-    "vault/no-cross-domain": {
-      "count": 1
-    }
-  },
-  "src/renderer/src/modules/crm/views/clients-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }

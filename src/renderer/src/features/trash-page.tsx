@@ -7,10 +7,11 @@ import { invalidateAll, useApi, useApiMutation, useInfiniteApi } from '@/api/que
 import { fmtDay, fmtRelative, plural } from '@/lib/format/format'
 import { ENTITY_ICON } from '@/app/navigation'
 import { shortTitle } from '@/features/short-title'
-import { EmptyState, Page, PageBody, PageHeader } from '@/components/common/page'
-import { Confirm } from '@/components/common/confirm'
-import { IconAction } from '@/components/common/icon-action'
-import { VirtualList } from '@/components/common/virtual-list'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { Confirm } from '@/components/common/feedback/confirm'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { VirtualList } from '@/components/common/data/virtual-list'
 import { Button } from '@/components/ui/button'
 import {
   Item,
@@ -21,8 +22,8 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import type { TrashItem } from '@shared/domain/system'
-import { RecordMenu } from '@/features/record-menu/record-menu'
-import { trashMenu } from '@/features/record-menu/trash-menu'
+import { RecordMenu } from '@/components/common/record-menu'
+import { trashMenu } from '@/components/common/record-menu'
 
 const rowKey = (item: { type: string; id: string }): string => `${item.type}:${item.id}`
 const records = (n: number): string => `${n} ${plural(n, ['запис', 'записи', 'записів'])}`

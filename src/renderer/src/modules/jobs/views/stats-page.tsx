@@ -4,10 +4,15 @@ import { format, parseISO, startOfDay, subDays } from 'date-fns'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { JobFunnelRow } from '@shared/domain/jobs'
 import { useInPlaceApi } from '@/api/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/feedback/load-error'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { Segmented } from '@/components/common/form/segmented'
+import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
+import { Delayed } from '@/components/common/feedback/delayed'
+import { WithRate } from '@/components/common/data/funnel'
+import { type FunnelColumn } from '@/components/common/data/funnel'
 import { fmtReplyTime, LOCALE } from '@/lib/format/format'
-import { EmptyState, Page, PageBody, PageHeader, Segmented } from '@/components/common/page'
-import { CardSkeleton, Delayed } from '@/components/common/page-skeleton'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import {
@@ -18,7 +23,7 @@ import {
   ChartTooltipContent,
   type ChartConfig
 } from '@/components/ui/chart'
-import { Funnel, FunnelTable, WithRate, type FunnelColumn } from '@/components/common/funnel'
+import { Funnel, FunnelTable } from '@/components/common/data/funnel'
 import { STAGE_KIND_LABEL } from '../model/labels'
 
 const RANGES = [

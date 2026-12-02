@@ -9,7 +9,7 @@ import { dayKey, LOCALE } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { RecordMenu } from '@/features/record-menu/record-menu'
+import { RecordMenu } from '@/components/common/record-menu'
 import { itemColor, timeOnDay } from '../model/items'
 import { calendarItemMenu } from '../menu'
 

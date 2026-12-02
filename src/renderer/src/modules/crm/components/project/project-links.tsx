@@ -1,9 +1,9 @@
 import { type ReactElement } from 'react'
 import { projectInputSchema, type ProjectPatch, type ProjectSummary } from '@shared/domain/crm'
 import { limitsOf } from '@/lib/form/limits'
-import { useReadOnly } from '@/components/common/detail-mode-context'
-import { SectionLabel } from '@/components/common/master-detail'
-import { LinkInput } from '@/components/common/text-field'
+import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { SectionLabel } from '@/components/common/data/section-label'
+import { LinkInput } from '@/components/common/form/link-input'
 import { Separator } from '@/components/ui/separator'
 
 const PROJECT_L = limitsOf(projectInputSchema)

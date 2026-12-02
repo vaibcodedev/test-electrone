@@ -3,21 +3,17 @@ import { useNavigate } from 'react-router'
 import { Component, Plus } from 'lucide-react'
 import { useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import {
-  EmptyState,
-  FilterBar,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { VirtualGrid } from '@/components/common/virtual-list'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { TagFilter } from '@/components/common/record/tags'
+import { VirtualGrid } from '@/components/common/data/virtual-list'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { Button } from '@/components/ui/button'
-import { noResultsHint } from '@/components/common/filter-helpers'
-import { bindMenu } from '@/features/record-menu/model'
+import { noResultsHint } from '@/components/common/data/filter-helpers'
+import { bindMenu } from '@/components/common/record-menu'
 import { componentMenu } from '../model/menu'
 import { ComponentTile } from '../components/component-tile'
 

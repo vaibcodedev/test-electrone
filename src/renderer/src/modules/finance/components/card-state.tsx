@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Illustration, type IllustrationName } from '@/components/common/illustration'
+import { Illustration, type IllustrationName } from '@/components/common/feedback/illustration'
 import { Check, Plus, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 

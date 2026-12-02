@@ -10,14 +10,14 @@ import {
 } from '@shared/domain/crm'
 import { useApi, useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
-import { copyText } from '@/components/common/copy-text'
-import { defineRecordMenu } from '@/features/record-menu/model'
+import { copyText } from '@/components/common/actions/copy-text'
+import { defineRecordMenu } from '@/components/common/record-menu'
 import {
   choiceSubmenu,
   useOpenItem,
   useTagsSubmenu,
   useTrashItem
-} from '@/features/record-menu/actions'
+} from '@/components/common/record-menu'
 import { CLIENT_STATUS_LABEL, PROJECT_STATUS_LABEL } from './labels'
 
 /** A client card's right click and «⋯»: a new project, write, copy the phone, the status. The trash asks (as on its page). */

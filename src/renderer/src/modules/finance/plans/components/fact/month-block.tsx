@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { addMonths } from '@shared/domain/plans'
 import type { PlanResult } from '@shared/domain/plan-engine'
-import { ProgressLine } from '@/components/common/progress-line'
+import { ProgressLine } from '@/components/common/data/progress-line'
 import { monthLabel } from '../../../model/month'
 import { money, monthText } from '../../model/labels'
 

@@ -1,26 +1,22 @@
 import { useState, type ReactElement } from 'react'
 import { Bug, Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { RecordLoadError } from '@/components/common/record-load-error'
+import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualList } from '@/components/common/virtual-list'
+import { VirtualList } from '@/components/common/data/virtual-list'
 import { Button } from '@/components/ui/button'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageBody,
-  PageHeader,
-  SearchInput
-} from '@/components/common/page'
-import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { MasterDetail } from '@/components/common/master-detail'
-import { useOpenParam } from '@/components/common/use-open-param'
-import { bindMenu } from '@/features/record-menu/model'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { TagFilter } from '@/components/common/record/tags'
+import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { MasterDetail } from '@/components/layouts/master-detail'
+import { useOpenParam } from '@/components/common/record/use-open-param'
+import { bindMenu } from '@/components/common/record-menu'
 import { fixMenu } from '../model/menu'
 import { RESOLVED_FILTER_LABEL, RESOLVED_FILTERS, type ResolvedFilter } from '../model/constants'
 import { FixDetail } from '../components/fix-detail'

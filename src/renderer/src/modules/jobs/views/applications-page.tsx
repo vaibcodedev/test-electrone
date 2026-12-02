@@ -3,20 +3,17 @@ import { FileUser, Kanban, List } from 'lucide-react'
 import { useApi, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
-import {
-  EmptyState,
-  FilterBar,
-  FilterChips,
-  NoResults,
-  Page,
-  PageHeader,
-  SearchInput,
-  Segmented
-} from '@/components/common/page'
-import { useOpenParam } from '@/components/common/use-open-param'
-import { TagFilter } from '@/components/common/tags'
-import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { Choice } from '@/components/common/choice'
+import { Page, PageHeader } from '@/components/layouts/page'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { FilterBar } from '@/components/common/data/filter-bar'
+import { FilterChips } from '@/components/common/data/filter-chips'
+import { NoResults } from '@/components/common/feedback/no-results'
+import { SearchInput } from '@/components/common/data/search-input'
+import { Segmented } from '@/components/common/form/segmented'
+import { TagFilter } from '@/components/common/record/tags'
+import { useOpenParam } from '@/components/common/record/use-open-param'
+import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { Choice } from '@/components/common/form/choice'
 import { ApplicationBoard } from '../components/applications/application-board'
 import { ApplicationList } from '../components/applications/application-list'
 import { ApplicationEditorSheet } from '../components/applications/application-editor-sheet'

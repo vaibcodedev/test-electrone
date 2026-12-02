@@ -4,7 +4,13 @@ import { format, parseISO, startOfDay, subDays } from 'date-fns'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { FunnelRow, Platform } from '@shared/domain/freelance'
 import { useInPlaceApi } from '@/api/query'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from '@/components/common/feedback/load-error'
+import { EmptyState } from '@/components/common/feedback/empty-state'
+import { Segmented } from '@/components/common/form/segmented'
+import { WithRate } from '@/components/common/data/funnel'
+import { type FunnelColumn } from '@/components/common/data/funnel'
+import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
+import { Delayed } from '@/components/common/feedback/delayed'
 import { LOCALE, fmtReplyTime, fmtPercent } from '@/lib/format/format'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -16,9 +22,7 @@ import {
   ChartTooltipContent,
   type ChartConfig
 } from '@/components/ui/chart'
-import { EmptyState, Segmented } from '@/components/common/page'
-import { Funnel, FunnelTable, WithRate, type FunnelColumn } from '@/components/common/funnel'
-import { CardSkeleton, Delayed } from '@/components/common/page-skeleton'
+import { Funnel, FunnelTable } from '@/components/common/data/funnel'
 
 const RANGES = [
   { value: '30', label: '30 днів' },

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { AI_ACTIONS, parseLocalWhen, type AiAction } from '@shared/domain/ai-actions'
 import type { AiActionPreview } from '@shared/domain/ai-chat'
-import { EventDate } from '@/components/common/event-date'
+import { EventDate } from '@/components/common/data/event-date'
 import { summaryOf, whenOf } from './action-text'
 import { ActionBody } from './action-view'
 
