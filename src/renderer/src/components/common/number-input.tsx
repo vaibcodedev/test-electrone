@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps, type ReactElement } from 'react'
+import { useState, type ComponentProps, type ReactElement } from 'react'
 import { Input } from '@/components/ui/input'
 import { useReadOnly } from './detail-mode-context'
 import { acceptNumberText, isTypingEvent, parseNumberText, precisionOf } from '@/lib/limits'
@@ -47,10 +47,14 @@ export function NumberInput({
   const [focused, setFocused] = useState(false)
   const precision = precisionOf({ integer, step, precision: precisionProp })
 
-  // Follow outside changes while the user isn't typing here.
-  useEffect(() => {
+  // Follow outside changes while the user isn't typing here: whenever the value or the focus changed since the last
+  // render and the field isn't focused, the text shows the value. Adjusted while rendering (not in an effect), so
+  // the stale text is never painted.
+  const [seen, setSeen] = useState({ value, focused })
+  if (!Object.is(seen.value, value) || seen.focused !== focused) {
+    setSeen({ value, focused })
     if (!focused) setText(show(value))
-  }, [value, focused])
+  }
 
   const commit = (): void => {
     let n = parseNumberText(text)
