@@ -7,7 +7,7 @@
  */
 import { randomUUID } from 'crypto'
 import type { PlanAiApi } from '@shared/api'
-import { aiPreset } from '@shared/domain/ai'
+import { aiPreset, type AiStatus } from '@shared/domain/ai'
 import { forecastPlans } from '@shared/domain/plan-engine'
 import { monthOf, type PlanContext, type PlanSettings } from '@shared/domain/plans'
 import {
@@ -46,7 +46,16 @@ interface Pending {
   at: number
   month: string
   base: Currency
+  /** Where it was going when shown: another provider, address or model makes the shown request stale. */
+  target: string
+  /** On its way: a second «Надіслати» of the same request doesn't send it twice. */
+  sending: boolean
 }
+
+/** Where a request goes, as the preview told the person. */
+const targetOf = (s: AiStatus): string =>
+  JSON.stringify([s.settings.preset, s.baseUrl, s.model, s.local])
+const STALE = 'Запит застарів — відкрийте його ще раз, щоб побачити, що буде надіслано'
 
 /** A shown request may be sent within this time; later the person looks at it again. */
 const PREVIEW_TTL = 15 * 60_000
@@ -76,7 +85,16 @@ export class PlanAiService {
     for (const [id, p] of this.pending) if (p.kind === kind) this.pending.delete(id)
     const id = randomUUID()
     const at = this.now()
-    this.pending.set(id, { kind, system, prompt, at, month: monthOf(at), base })
+    this.pending.set(id, {
+      kind,
+      system,
+      prompt,
+      at,
+      month: monthOf(at),
+      base,
+      target: targetOf(status),
+      sending: false
+    })
     const preset = aiPreset(status.settings.preset)
     return {
       id,
@@ -106,13 +124,22 @@ export class PlanAiService {
     return this.preview('explain', EXPLAIN_SYSTEM, prompt, ctx.settings.baseCurrency)
   }
 
-  /** The shown request by its id: only one that is still fresh and of this feature. */
+  /**
+   * The shown request by its id: only one that is still fresh, of this feature and going where the preview said (a
+   * provider switched since — say, from Ollama «нічого не йде в інтернет» to a cloud one — makes it stale).
+   */
   private shown(input: unknown, kind: Pending['kind']): Pending {
     const { id } = planAiSendSchema.parse(input)
     const p = this.pending.get(id)
-    if (!p || p.kind !== kind || this.now() - p.at > PREVIEW_TTL) {
+    if (p?.sending) throw new UserError('Цей запит уже надсилається — дочекайтеся відповіді')
+    if (
+      !p ||
+      p.kind !== kind ||
+      this.now() - p.at > PREVIEW_TTL ||
+      p.target !== targetOf(this.deps.ai.status())
+    ) {
       if (p) this.pending.delete(id)
-      throw new UserError('Запит застарів — відкрийте його ще раз, щоб побачити, що буде надіслано')
+      throw new UserError(STALE)
     }
     return p
   }
@@ -123,10 +150,18 @@ export class PlanAiService {
     opts: { maxTokens: number; effort: 'low' | 'medium' }
   ): Promise<string> {
     // No record text consent here: the person has just read this very request and pressed «Надіслати».
-    const reply = await this.deps.ai.request(
-      { system: p.system, prompt: p.prompt, ...opts },
-      { recordText: false }
-    )
+    p.sending = true
+    let reply: Awaited<ReturnType<PlanAiDeps['ai']['request']>>
+    try {
+      reply = await this.deps.ai.request(
+        { system: p.system, prompt: p.prompt, ...opts },
+        { recordText: false }
+      )
+    } catch (e) {
+      // Failed: «Надіслати ще раз» may send it again.
+      p.sending = false
+      throw e
+    }
     this.pending.delete(id)
     log.info(`[ai] plan ${p.kind}: sent ${p.prompt.length} chars, got ${reply.text.length}`)
     return reply.text

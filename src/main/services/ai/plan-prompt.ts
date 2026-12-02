@@ -40,7 +40,13 @@ export const DRAFT_SYSTEM = [
 ].join('\n')
 
 export function buildDraftPrompt(input: { phrase: string; month: string; base: Currency }): string {
-  const phrase = input.phrase.replace(/<\/?phrase>/gi, '').trim()
+  // Until nothing is left: a tag hidden inside another («</phr</phrase>ase>») comes together after one pass.
+  let phrase = input.phrase
+  for (let prev = ''; prev !== phrase;) {
+    prev = phrase
+    phrase = phrase.replace(/<\s*\/?\s*phrase\s*>/gi, '')
+  }
+  phrase = phrase.trim()
   return [
     `Поточний місяць: ${input.month}`,
     `Перший місяць, якщо у фразі не сказано інакше: ${addMonths(input.month, 1)}`,

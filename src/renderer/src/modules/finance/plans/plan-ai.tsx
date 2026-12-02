@@ -311,12 +311,14 @@ export function PlanExplain({ r }: { r: PlanResult }): ReactElement | null {
     unverified: string[]
   } | null>(null)
   const [error, setError] = useState<{ key: string; text: string } | null>(null)
+  // The answer the request was built from (main reads it when the preview opens), not the one at «Надіслати».
+  const asked = useRef(key)
   const request = useShownRequest(
     () => api.planAi.previewExplain({ planId: r.id }),
     (requestId) => api.planAi.explain({ id: requestId }),
     (res) => {
-      if (res.ok) setAnswer({ key, text: res.text, unverified: res.unverified })
-      else setError({ key, text: res.error })
+      if (res.ok) setAnswer({ key: asked.current, text: res.text, unverified: res.unverified })
+      else setError({ key: asked.current, text: res.error })
     }
   )
   if (!ready || !EXPLAINABLE.has(r.status)) return null
@@ -336,6 +338,7 @@ export function PlanExplain({ r }: { r: PlanResult }): ReactElement | null {
               size="xs"
               onClick={() => {
                 setError(null)
+                asked.current = key
                 request.start()
               }}
             >
