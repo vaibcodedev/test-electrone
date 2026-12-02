@@ -1,5 +1,5 @@
 import { useUi } from '@/stores/ui-store'
-import type { BoardView } from '../labels'
+import type { BoardView } from '../model/labels'
 
 /** The board's remembered view (kanban by default): the same for every board. */
 export function useBoardView(): BoardView {

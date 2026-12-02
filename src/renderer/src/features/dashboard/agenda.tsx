@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { RowLink } from './row-link'
 import { RecordMenu } from '@/components/common/record-menu'
-import { calendarItemMenu } from '@/domains/calendar/menu'
+import { calendarItemMenu } from '@/domains/calendar/model/menu'
 
 const AGENDA_LIMIT = 5
 

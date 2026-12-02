@@ -20,7 +20,7 @@ import { noResultsHint, presentChips } from '@/components/common/data/filter-hel
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { bindMenu } from '@/components/common/record-menu'
 import { IDEA_STATUS_LABEL } from '../model/labels'
-import { ideaMenu } from '../menu'
+import { ideaMenu } from '../model/menu'
 import { IdeaDetail } from '../components/idea-detail'
 import { IdeaRow } from '../components/idea-row'
 import { NewIdeaInput } from '../components/new-idea-input'

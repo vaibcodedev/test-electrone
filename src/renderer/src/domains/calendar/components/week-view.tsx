@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { RecordMenu } from '@/components/common/record-menu'
 import { itemColor, timeOnDay } from '../model/items'
-import { calendarItemMenu } from '../menu'
+import { calendarItemMenu } from '../model/menu'
 
 export function WeekView({
   from,

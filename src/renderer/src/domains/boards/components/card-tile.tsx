@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Card as UiCard } from '@/components/ui/card'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { PRIORITY_DOT, PRIORITY_LABEL } from '../labels'
+import { PRIORITY_DOT, PRIORITY_LABEL } from '../model/labels'
 import { DueChip } from './due-chip'
 import { RepeatChip } from './repeat-chip'
 

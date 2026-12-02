@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { RecordMenu } from '@/components/common/record-menu'
 import { itemColor, timeOnDay } from '../model/items'
-import { calendarItemMenu } from '../menu'
+import { calendarItemMenu } from '../model/menu'
 
 /** A single item inside a month cell. `dim` — a day of the neighbouring month: quieter text, still readable. */
 export function ItemChip({

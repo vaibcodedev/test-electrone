@@ -10,7 +10,7 @@ import {
   useTagsSubmenu,
   useTrashItem
 } from '@/components/common/record-menu'
-import { PRIORITY_LABEL } from '../labels'
+import { PRIORITY_LABEL } from './labels'
 import { useRepeatToast } from '../hooks/use-repeat-toast'
 
 /** A due date `days` from today at the card's own time (09:00 when it had none, as the date picker). */

@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { BOARD_VIEWS } from '../labels'
+import { BOARD_VIEWS } from '../model/labels'
 import { BOARD_LIMITS, TITLE_EDIT_HINT } from '../model/constants'
 import { useBoardView } from '../hooks/use-board-view'
 import { BoardInfoSheet } from './board-info-sheet'
