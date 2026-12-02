@@ -24,12 +24,17 @@ export function CalculatorPage(): ReactElement {
   const set = <K extends keyof RateCalcInput>(key: K, value: RateCalcInput[K]): void =>
     setInput((s) => ({ ...s, [key]: value }))
 
-  // Prefill expenses with monthly subscriptions (USD) the first time.
+  // Prefill expenses with monthly subscriptions (USD) the first time: each new sum from the server fills the field
+  // only while it is empty, so a typed or saved value is never overwritten. Adjusted while rendering (not in an
+  // effect): the field shows the sum in the same frame.
   const subsUsd = overview?.monthlySubscriptions.USD
-  useEffect(() => {
-    if (!saved && subsUsd !== undefined)
-      setInput((s) => (s.monthlyExpenses ? s : { ...s, monthlyExpenses: Math.round(subsUsd) }))
-  }, [saved, subsUsd])
+  // null: nothing seen yet, so the sum already in the cache on the first render counts as new.
+  const [seenSubs, setSeenSubs] = useState<number | undefined | null>(null)
+  if (!Object.is(subsUsd, seenSubs)) {
+    setSeenSubs(subsUsd)
+    if (!saved && subsUsd !== undefined && !input.monthlyExpenses)
+      setInput({ ...input, monthlyExpenses: Math.round(subsUsd) })
+  }
 
   useEffect(() => {
     try {
