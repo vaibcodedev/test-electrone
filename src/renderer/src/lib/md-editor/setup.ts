@@ -15,14 +15,9 @@ import { tags as t } from '@lezer/highlight'
 import type { EntityType } from '@shared/entity-types'
 import { closeMenu, menuField } from './menu'
 import { linkChipsExtension } from './link-chips'
-import {
-  deleteMarkup,
-  enterMarkup,
-  indentListItem,
-  makeLink,
-  outdentListItem,
-  toggleWrap
-} from './smart-keys'
+import { deleteMarkup, enterMarkup } from './smart-keys'
+import { indentListItem, outdentListItem } from './list-indent'
+import { makeLink, toggleWrap } from './inline-format'
 
 /** Keys an open «/» or «[[» menu takes before the text does. */
 export type MenuKey = 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Tab' | 'Escape'
