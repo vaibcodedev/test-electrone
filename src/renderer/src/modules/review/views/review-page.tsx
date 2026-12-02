@@ -1,0 +1,115 @@
+import { type ReactElement, useMemo } from 'react'
+import { addDays } from 'date-fns'
+import { KEEP_PERIOD, useInPlaceApi } from '@/lib/query'
+import { LoadError } from '@/features/route-error'
+import { dayKey } from '@/lib/format'
+import { useNavVisibility } from '@/hooks/use-nav-visibility'
+import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Illustration } from '@/components/common/illustration'
+import { PageSkeleton } from '@/components/common/page-skeleton'
+import { visibleSnapshot } from '../model/visible'
+import { currentWeekKey, parseKey } from '../model/week'
+import { headline, isEmpty, wideSections, hasMoney } from '../model/snapshot'
+import { useReviewWeek } from '../hooks/use-review-week'
+import { SectionCard } from '../components/section-card'
+import { MoneyCard } from '../components/money-card'
+import { WeekNotes } from '../components/week-notes'
+import { WeekArchive } from '../components/week-archive'
+import { WeekSwitcher } from '../components/week-switcher'
+import { PendingCard } from '../components/pending-card'
+import { DoneCard } from '../components/done-card'
+import { UpcomingCard } from '../components/upcoming-card'
+
+export function ReviewPage(): ReactElement {
+  const { week, isCurrent, setWeek, shift } = useReviewWeek()
+  const review = useInPlaceApi('review', 'get', isCurrent ? {} : { weekStart: week }, KEEP_PERIOD)
+  const { data, isLoading } = review
+  // Sections switched off in «Налаштування → Меню» drop out of the view; the frozen snapshot stays as it is.
+  const { prefs } = useNavVisibility()
+  const rawSnapshot = data?.snapshot
+  const snapshot = useMemo(
+    () => (rawSnapshot ? visibleSnapshot(rawSnapshot, prefs) : undefined),
+    [rawSnapshot, prefs]
+  )
+  const title = useMemo(() => (snapshot ? headline(snapshot) : ''), [snapshot])
+  const filled = snapshot?.sections.filter((s) => !isEmpty(s)) ?? []
+  const unchanged = snapshot?.sections.filter(isEmpty) ?? []
+  const wide = wideSections(filled)
+  const quiet = !!snapshot && filled.length === 0
+  const previousWeek = dayKey(addDays(parseKey(currentWeekKey()), -7))
+  if (review.failed)
+    return <LoadError title="Не вдалося завантажити підсумки" onRetry={review.retry} />
+  // The route's own skeleton, delayed: a fast load doesn't flash. Switching weeks keeps the old one (KEEP_PERIOD).
+  if (isLoading || !data || !snapshot) return <PageSkeleton kind="overview" />
+
+  return (
+    <Page>
+      <PageHeader
+        title="Підсумки тижня"
+        subtitle={
+          isCurrent
+            ? 'Поточний тиждень'
+            : week === previousWeek
+              ? 'Минулий тиждень'
+              : 'Тиждень з архіву'
+        }
+        actions={
+          <>
+            <WeekSwitcher
+              week={week}
+              isCurrent={isCurrent}
+              onShift={shift}
+              onToCurrent={() => setWeek(currentWeekKey())}
+            />
+            <WeekArchive current={week} onPick={setWeek} />
+          </>
+        }
+      />
+      <PageBody>
+        <div className="stagger grid grid-cols-12 gap-3">
+          <div className="col-span-12 flex items-start justify-between gap-6 pb-2">
+            <div className="min-w-0">
+              <h2 className="font-display max-w-[28ch] text-title leading-[1.08] text-balance">
+                {title}
+              </h2>
+              {quiet && (
+                <p className="mt-2 text-caption text-muted-foreground">
+                  Цифри збираються із закритих карток, відгуків, нотаток і повторень за тиждень.
+                </p>
+              )}
+            </div>
+            {quiet && <Illustration name="moon" className="mr-2" />}
+          </div>
+
+          {filled.length > 0 && (
+            <div className="col-span-12 grid grid-flow-dense grid-cols-2 gap-3">
+              {filled.map((s) => (
+                <SectionCard key={s.id} section={s} wide={wide.has(s.id)} />
+              ))}
+            </div>
+          )}
+          {/* A wall of identical «nothing here» cards says nothing; one line names the quiet sections. */}
+          {!quiet && unchanged.length > 0 && (
+            <p className="col-span-12 text-body text-muted-foreground">
+              Без змін {isCurrent ? 'цього тижня' : 'за тиждень'}:{' '}
+              {unchanged.map((s) => s.title).join(', ')}.
+            </p>
+          )}
+
+          {hasMoney(snapshot.money) && <MoneyCard money={snapshot.money} />}
+
+          <PendingCard pending={snapshot.pending} />
+          <DoneCard done={snapshot.done} />
+          <UpcomingCard upcoming={snapshot.upcoming} />
+
+          <WeekNotes
+            key={data.weekStart}
+            weekStart={data.weekStart}
+            summary={data.summary}
+            plan={data.plan}
+          />
+        </div>
+      </PageBody>
+    </Page>
+  )
+}

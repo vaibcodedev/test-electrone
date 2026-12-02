@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react'
+import type { WeekMetric } from '@shared/domain/review'
+import { fmtHours, fmtMinutes, fmtPercent } from '@/lib/format'
+
+/** Tile and badge value: time is compact («1,1 год», never two lines in a narrow tile); `exact` — «1 год 3 хв». */
+export function fmtValue(m: Pick<WeekMetric, 'unit'>, v: number, exact = false): string {
+  if (m.unit === 'minutes') return exact ? fmtMinutes(v) : fmtHours(v)
+  if (m.unit === 'percent') return fmtPercent(v)
+  return String(v)
+}
+
+/** «Пунктів чек-листів»: a hyphenated word never breaks at its hyphen («чек-» / «листів»). */
+export function keepHyphenated(text: string): ReactNode {
+  return text.split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  )
+}
+
+/**
+ * Metric tiles of a section by the card's own width: one row when every tile gets room, otherwise rows of equal
+ * tiles with no hole (5 → 3 + 2 on a 6-column grid). Static classes: Tailwind only sees literal class names.
+ */
+export function metricLayout(n: number): { grid: string; tile: (i: number) => string } {
+  if (n === 5)
+    return {
+      grid: 'grid-cols-6 @2xl:grid-cols-5',
+      tile: (i) => (i < 3 ? 'col-span-2 @2xl:col-span-1' : 'col-span-3 @2xl:col-span-1')
+    }
+  if (n === 4) return { grid: 'grid-cols-2 @md:grid-cols-4', tile: () => '' }
+  if (n === 3) return { grid: 'grid-cols-3', tile: () => '' }
+  if (n === 2) return { grid: 'grid-cols-2', tile: () => '' }
+  return { grid: 'grid-cols-1', tile: () => '' }
+}
