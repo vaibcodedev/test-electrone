@@ -25,6 +25,7 @@ import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
 import { monthLabel } from '../month'
 import { HowCounted, InHandPopover, Rates } from './how-counted'
 import { approx, CURRENCY_SIGN, KIND_LABEL, money, monthText, STATUS } from './labels'
+import { PlanExplain } from './plan-ai'
 import { PlanFact } from './plan-fact'
 import { PlanFields, type PlanFieldsValue } from './plan-fields'
 import { Schedule } from './schedule'
@@ -572,6 +573,7 @@ export function PlanDetail({
         <PlanFact p={p} r={r} f={f} ctx={ctx} />
         <Fields p={p} r={r} base={ctx.settings.baseCurrency} />
         <Options p={p} r={r} f={f} ctx={ctx} o={options} pending={optionsPending} />
+        <PlanExplain r={r} />
         {r.status === 'needs-rate' && <Rates f={f} settings={ctx.settings} />}
         {r.status !== 'needs-rate' && r.status !== 'needs-terms' && r.status !== 'invalid' && (
           <>

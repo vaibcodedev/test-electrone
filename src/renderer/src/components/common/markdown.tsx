@@ -79,29 +79,39 @@ function ExternalImage({ src, alt }: { src?: string; alt?: string }): ReactEleme
 
 /**
  * Renders GitHub-flavoured markdown with highlighted code blocks; links open in the system browser, record links
- * («[[», shared/wikilinks.ts) open the record.
+ * («[[», shared/wikilinks.ts) open the record. `untrusted` — text written by a model about data it was given: a link
+ * or a picture there could carry that data out (a click, a loaded image), so links are plain text and pictures only
+ * their description.
  */
 export function Markdown({
   source,
-  className
+  className,
+  untrusted = false
 }: {
   source: string
   className?: string
+  untrusted?: boolean
 }): ReactElement {
-  const targets = useWikiLinkTargets(source)
+  const targets = useWikiLinkTargets(untrusted ? '' : source)
   return (
     <WikiLinkTargets value={targets}>
       <div className={cn('prose-vault wrap-anywhere', className)}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkBreaks]}
           rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
-          urlTransform={urlTransform}
+          urlTransform={untrusted ? () => '' : urlTransform}
           components={{
             pre: Pre,
-            img: ({ src, alt }) => (
-              <ExternalImage src={typeof src === 'string' ? src : undefined} alt={alt} />
-            ),
+            img: ({ src, alt }) =>
+              untrusted ? (
+                alt ? (
+                  <span>{alt}</span>
+                ) : null
+              ) : (
+                <ExternalImage src={typeof src === 'string' ? src : undefined} alt={alt} />
+              ),
             a: ({ href, children }) => {
+              if (untrusted) return <span>{children}</span>
               const target = parseVaultHref(href)
               if (target) return <WikiLink target={target}>{children}</WikiLink>
               return (

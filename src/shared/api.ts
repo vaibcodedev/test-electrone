@@ -309,6 +309,7 @@ import type {
   PlanSettings,
   PlanSettingsPatch
 } from './domain/plans'
+import type { PlanAiPreview, PlanDraftResult, PlanExplainResult } from './domain/plan-ai'
 
 /** Standard CRUD surface shared by most modules (Interface Segregation: modules add their own extras). */
 export interface CrudApi<TEntity, TInput, TPatch, TQuery = void> {
@@ -868,6 +869,22 @@ export interface AiApi {
 }
 
 /**
+ * ШІ у фінпланах, only on the person's button. `preview*` builds the request in main and returns it as text to read
+ * (nothing is sent); `draft` / `explain` send exactly that request by its id. Only plan parameters and sums go — no
+ * titles, names, notes or ids; the draft also carries the phrase typed for it. Nothing is written to the base.
+ */
+export interface PlanAiApi {
+  /** «Заповнити з фрази» in «Новий план»: the request for the phrase. */
+  previewDraft(input: { phrase: string }): Promise<PlanAiPreview>
+  /** «Пояснити розрахунок»: the request with the plan's computed figures. */
+  previewExplain(input: { planId: string }): Promise<PlanAiPreview>
+  /** Sends the shown draft request: the form's fields, checked by the plan's rules, or why not. */
+  draft(input: { id: string }): Promise<PlanDraftResult>
+  /** Sends the shown explanation request: the model's text and the numbers in it the app didn't give. */
+  explain(input: { id: string }): Promise<PlanExplainResult>
+}
+
+/**
  * «Чат ШІ» (the panel on the right, Ctrl+J). History lives on this computer only; an action proposed by the model
  * changes the base only through `apply` — the renderer names the action, main re-checks and runs it.
  */
@@ -1133,6 +1150,7 @@ export interface Api {
   devProjects: DevProjectsApi
   github: GithubApi
   ai: AiApi
+  planAi: PlanAiApi
   aiChat: AiChatApi
   review: ReviewApi
   capture: CaptureApi

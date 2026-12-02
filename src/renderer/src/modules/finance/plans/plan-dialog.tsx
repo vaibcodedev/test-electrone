@@ -1,5 +1,11 @@
 import { useId, useState, type ReactElement } from 'react'
-import { addMonths, planInputSchema, planProblem, type Plan } from '@shared/domain/plans'
+import {
+  addMonths,
+  planCurrency,
+  planInputSchema,
+  planProblem,
+  type Plan
+} from '@shared/domain/plans'
 import { useApi, useApiMutation } from '@/lib/query'
 import { limitsOf, requiredOf } from '@/lib/limits'
 import { Field } from '@/components/common/page'
@@ -9,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { currentMonth } from '../month'
 import { PlanFields, type PlanFieldsValue } from './plan-fields'
 import { defaultDeadline } from './month-field'
+import { PlanDraftField, usePlanAiReady } from './plan-ai'
 
 const L = limitsOf(planInputSchema)
 const REQ = requiredOf(planInputSchema)
@@ -48,6 +55,8 @@ export function PlanDialog({
     onSuccess: onCreated
   })
   const { data: settings } = useApi('plans', 'assumptions')
+  // With ШІ the phrase is the first field: the caret starts there, not in the name it will fill.
+  const aiReady = usePlanAiReady()
   const problem = planProblem(value)
   return (
     <FormDialog
@@ -65,10 +74,33 @@ export function PlanDialog({
         onOpenChange(false)
       }}
     >
+      <PlanDraftField
+        autoFocus={aiReady}
+        onFill={(d) => {
+          if (d.title) setTitle(d.title.slice(0, L.title))
+          setValue((v) => {
+            const next = {
+              ...v,
+              kind: d.kind,
+              amount: d.amount,
+              currency: d.currency,
+              startMonth: d.startMonth,
+              deadline: d.deadline,
+              cushionMonths: d.cushionMonths,
+              debtOrder: d.debtOrder,
+              debtIds: d.kind === 'payoff' ? null : v.debtIds
+            }
+            // «Уже відкладено» follows the target's currency while it is empty (as in the fields themselves).
+            return v.saved > 0
+              ? next
+              : { ...next, savedCurrency: planCurrency(next, settings?.baseCurrency ?? 'UAH') }
+          })
+        }}
+      />
       <Field label="Назва" required={REQ.title} htmlFor={`${id}-title`}>
         <Input
           id={`${id}-title`}
-          autoFocus
+          autoFocus={!aiReady}
           value={title}
           maxLength={L.title}
           onChange={(e) => setTitle(e.target.value)}

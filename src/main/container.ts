@@ -51,6 +51,7 @@ import { JobsModule, STAGE_DEADLINE_SOURCE, STAGE_SOURCE } from './modules/jobs'
 import { DevProjectsModule } from './modules/dev-projects'
 import { GithubService } from './services/github-service'
 import { AiService } from './services/ai'
+import { PlanAiService } from './services/ai/plan-ai'
 import { AiHttp } from './services/ai/adapter'
 import { AnthropicAdapter } from './services/ai/anthropic'
 import { OpenAiAdapter } from './services/ai/openai'
@@ -162,6 +163,8 @@ export class Container {
   readonly devProjects = new DevProjectsModule(this.moduleCtx, this.git, this.scripts)
   readonly github = new GithubService(this.config, this.secrets)
   readonly ai = this.createAi()
+  /** ШІ у фінпланах: sums and plan parameters only, shown to the person before they go. */
+  readonly planAi = new PlanAiService({ ai: this.ai, plans: this.finance.plans })
   readonly aiChats = new ChatStore(this.paths.aiChatsFile)
   readonly review = new WeeklyReviewService(this.db, {
     finance: this.finance,
@@ -519,6 +522,7 @@ export class Container {
       devProjects: this.devProjects.api(),
       github: this.github.api(() => this.devProjects.repoIndex()),
       ai: this.ai.api(),
+      planAi: this.planAi.api(),
       review: this.review.api(),
       capture: this.captureApi()
     }
