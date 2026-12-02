@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { SettingsRow, SettingsSection } from './section'
+import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 import { BackupFolderRows } from './backup-folder-rows'
 
 const RANGES = rangesOf(settingsSchema)

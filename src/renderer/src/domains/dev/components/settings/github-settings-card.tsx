@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { useApi } from '@/api/query'
 import { Button } from '@/components/ui/button'
-import { SettingsRow, SettingsSection } from './settings-section'
+import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 import { GithubDisconnectButton } from '../github/github-disconnect-button'
 import { GithubTokenField } from '../github/github-token-field'
 /** Settings → GitHub: connection status + token field. */

@@ -4,7 +4,7 @@ import { CharCount } from '@/components/common/form/char-count'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { SettingsRow } from './section'
+import { SettingsRow } from '@/components/common/form/settings-section'
 
 /** `tidy` applied to the field itself, with the caret left where the person was typing. */
 function tidyInput(input: HTMLInputElement, tidy: (text: string) => string): string {

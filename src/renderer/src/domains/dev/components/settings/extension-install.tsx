@@ -5,7 +5,7 @@ import type { CaptureInfo } from '@shared/domain/dev'
 import { useApiMutation } from '@/api/query'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
-import { SettingsRow } from './settings-section'
+import { SettingsRow } from '@/components/common/form/settings-section'
 import { INSTALL_STEPS } from '../../model/extension'
 
 /** «Встановити розширення»: a fresh folder, its path on the clipboard, Chrome on chrome://extensions. */

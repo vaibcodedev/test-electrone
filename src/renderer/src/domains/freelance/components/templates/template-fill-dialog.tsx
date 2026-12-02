@@ -1,11 +1,15 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { MAX } from '@shared/domain/limits'
-import { versionLabel } from '@shared/domain/freelance'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { FormDialog } from '@/components/common/form/form-dialog'
-import { fillTemplate, templateVariables, variableLabel } from '../../model/labels'
+import {
+  fillTemplate,
+  templateVariables,
+  variableLabel,
+  versionLabel
+} from '@shared/domain/freelance'
 import { freshOnOpen } from '@/components/common/form/fresh-on-open'
 import { Segmented } from '@/components/common/form/segmented'
 

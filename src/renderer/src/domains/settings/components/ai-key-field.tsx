@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { Field } from '@/components/common/form/field'
-import { SettingsRow } from './section'
+import { SettingsRow } from '@/components/common/form/settings-section'
 import { KEY_MAX, hostOf } from '../model/ai-section'
 
 /** The key: a password field until saved, then «Ключ збережено ••••1a2b» with «Замінити» and «Видалити». */

@@ -5,7 +5,7 @@ import { useApi, useApiMutation } from '@/api/query'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { SettingsRow, SettingsSection } from './section'
+import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 
 /** One line under «Завантажувати оновлення автоматично» per updater state; none for idle / checking. */
 function hintOf(status: UpdateStatus | undefined): string | undefined {

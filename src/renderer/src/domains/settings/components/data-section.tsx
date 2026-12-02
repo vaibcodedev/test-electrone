@@ -4,7 +4,7 @@ import type { AppInfo } from '@shared/domain/system'
 import { api } from '@/api/client'
 import { fmtBytes } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
-import { SettingsRow, SettingsSection } from './section'
+import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 
 /** «Дані»: where the base and files are, and the error log. */
 export function DataSection({ info }: { info: AppInfo | undefined }): ReactElement {

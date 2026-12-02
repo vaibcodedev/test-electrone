@@ -11,7 +11,7 @@ import {
   ItemMedia,
   ItemTitle
 } from '@/components/ui/item'
-import { SettingsSection } from './section'
+import { SettingsSection } from '@/components/common/form/settings-section'
 import { EXPORTS } from '../model/settings'
 
 /** «Експорт»: the whole base as Markdown or JSON. */
