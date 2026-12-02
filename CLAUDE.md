@@ -196,29 +196,29 @@ electron-vite (React + TS) · Tailwind v4 + shadcn (перестилізован
 **Структура і правила SOLID — [docs/architecture.md](docs/architecture.md)** (перенесення зі старої схеми закінчено 03.12.2026). Домен не імпортує домен (лише через `registry` і `shared`), ядро не імпортує домени; перевіряє `npm run lint:arch`. Під час правки файлу тримати правила SOLID (docs/architecture.md §5, §6, §9: ділити за відповідальністю, звужувати props, константи в `model/`, один компонент на файл, файл до ~300 рядків). `components/ui/<name>/` — базові компоненти (shadcn і наші), папка на компонент; компонент із супутніми файлами (історія, хук, модель) теж лежить у своїй папці з `index.ts`.
 
 ```
-src/shared/            контракт main↔renderer: api/ (index.ts + интерфейс на домен), domain/<д>/ (zod-схемы, типы, чистая логика; plan-engine/), entity-types.ts, colors.ts, dates.ts, wikilinks.ts…
+src/shared/            контракт main↔renderer: api/ (index.ts + інтерфейс на домен), domain/<д>/ (zod-схеми, типи, чиста логіка; plan-engine/), entity-types.ts, colors.ts, dates.ts, wikilinks.ts…
 src/main/
   container/           composition root (DI): index.ts + base/domains/build-api/register-calendar
-  core/                paths, config-store (JSON вне БД), registry, soft-repository, ordering, srs, event-bus, logger, util, zip
+  core/                paths, config-store (JSON поза БД), registry, soft-repository, ordering, srs, event-bus, logger, util, zip
   db/                  schema/<домен>.ts (drizzle), client (DbContext), migrations (drizzle-kit + custom FTS5)
-  domains/             бэкенд доменов: boards, ideas, knowledge, media, checklists, english, calendar, finance, dev-projects…;
-                       большие — папками: crm/, freelance/, jobs/, finance/ (index.ts + части)
-  services/            сквозные, группами: backup, search, files, ai, extension, capture, tags, links, pins, trash, revisions, export, import, reminders, dashboard, weekly-review, github, secret-box…
-  system/              app-api (настройки, обновления, shell), окна, трей, глобальный хоткей, автозапуск, протоколы, апдейтер
-  ipc/                 rpc("ns.method", arg) + проверка отправителя, READ_METHODS
+  domains/             бекенд доменів: boards, ideas, knowledge, media, checklists, english, calendar, finance, dev-projects…;
+                       великі — папками: crm/, freelance/, jobs/, finance/ (index.ts + частини)
+  services/            наскрізні, групами: backup, search, files, ai, extension, capture, tags, links, pins, trash, revisions, export, import, reminders, dashboard, weekly-review, github, secret-box…
+  system/              app-api (налаштування, оновлення, shell), вікна, трей, глобальний хоткей, автозапуск, протоколи, апдейтер
+  ipc/                 rpc("ns.method", arg) + перевірка відправника, READ_METHODS
 src/preload/           contextBridge: rpc, on(whitelist), pathForFile
 src/renderer/
-  preview.html, preview/   песочница превью компонентов (iframe sandbox, свой CSP)
-  src/app/             router (из реестра), shell.tsx (композиция оболочки), navigation, shortcuts
-  src/registry/        types.ts + index.ts (import.meta.glob манифестов доменов)
-  src/api/             client (типизированный Proxy), query (useApi/useApiMutation), errors, events
-  src/stores/          глобальные zustand-сторы (UI-состояние)
-  src/components/ui/<name>/        базовые компоненты, папка на компонент (+ stories + index.ts)
+  preview.html, preview/   пісочниця превʼю компонентів (iframe sandbox, свій CSP)
+  src/app/             router (з реєстру), shell.tsx (композиція оболонки), navigation, shortcuts
+  src/registry/        types.ts + index.ts (import.meta.glob маніфестів доменів)
+  src/api/             client (типізований Proxy), query (useApi/useApiMutation), errors, events
+  src/stores/          глобальні zustand-стори (UI-стан)
+  src/components/ui/<name>/        базові компоненти, папка на компонент (+ stories + index.ts)
   src/components/common/<роль>/    actions, data, editor, feedback, form, media, record, record-menu, text-menu (список: docs/design-system.md §14)
-  src/components/layouts/          оболочка, сайдбар, master-detail, page, hub-tabs
+  src/components/layouts/          оболонка, сайдбар, master-detail, page, hub-tabs
   src/hooks/<тема>/    form, record, nav, ui, app
   src/lib/<тема>/      format, form, motion, platform, ui, md-editor; utils.ts
-  src/domains/<d>/     index.ts (манифест), views/, components/, hooks/, model/; 28 доменов: 21 предметный + dashboard, settings, search, quick-add, ai-chat, trash, tags; finance вкладывает debts/ и plans/
+  src/domains/<d>/     index.ts (маніфест), views/, components/, hooks/, model/; 28 доменів: 21 предметний + dashboard, settings, search, quick-add, ai-chat, trash, tags; finance вкладає debts/ і plans/
 ```
 
 ## Угоди
