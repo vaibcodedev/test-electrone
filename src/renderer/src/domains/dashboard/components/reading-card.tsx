@@ -8,7 +8,7 @@ import { ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { Progress } from '@/components/ui/progress'
 import { RowLink } from './row-link'
 import { RecordMenu } from '@/components/common/record-menu'
-import { HOME_MENUS } from '../model/home-lists'
+import { homeMenus } from '../model/home-lists'
 
 /** Bookmarks marked «читаю», each with its reading progress. */
 export function ReadingCard({
@@ -16,6 +16,7 @@ export function ReadingCard({
   className
 }: Pick<DashboardData, 'reading'> & { className?: string }): ReactElement {
   const navigate = useNavigate()
+  const menu = homeMenus().bookmark
   return (
     <ListCard title="Читаю зараз" className={className}>
       {reading.length ? (
@@ -24,7 +25,7 @@ export function ReadingCard({
             <RecordMenu
               asChild
               key={b.id}
-              def={HOME_MENUS.bookmark}
+              def={menu}
               record={b}
               ctx={{ onOpen: () => navigate(ENTITY_META.bookmark.route(b.id)) }}
             >

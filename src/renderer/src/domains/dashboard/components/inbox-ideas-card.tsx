@@ -6,7 +6,7 @@ import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import { Button } from '@/components/ui/button'
 import { RecordMenu } from '@/components/common/record-menu'
-import { HOME_MENUS } from '../model/home-lists'
+import { homeMenus } from '../model/home-lists'
 
 /** Ideas still in the inbox, as chips that open them (with the idea's record menu). */
 export function InboxIdeasCard({
@@ -18,6 +18,7 @@ export function InboxIdeasCard({
   className?: string
 }): ReactElement {
   const navigate = useNavigate()
+  const menu = homeMenus().idea
   return (
     <ListCard
       title="Ідеї у вхідних"
@@ -34,7 +35,7 @@ export function InboxIdeasCard({
             <RecordMenu
               asChild
               key={i.id}
-              def={HOME_MENUS.idea}
+              def={menu}
               record={i}
               ctx={{ onOpen: () => navigate(ENTITY_META.idea.route(i.id)) }}
             >

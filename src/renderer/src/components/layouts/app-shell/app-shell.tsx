@@ -1,8 +1,7 @@
 import {
-  lazy,
   Suspense,
   useCallback,
-  useState,
+  type ComponentType,
   type CSSProperties,
   type ReactElement,
   type ReactNode
@@ -20,9 +19,6 @@ import { Button } from '@/components/ui/button'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { SidebarProvider, useSidebar } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { CommandPalette } from '@/domains/search/components/command-palette'
-import { QuickAddDialog } from '@/domains/quick-add/components/quick-add-dialog'
-import { ExtensionPairDialog } from '@/domains/settings/components/extension-pair-dialog'
 import { ShortcutsDialog } from './shortcuts-dialog'
 import { RecordMenuHost } from '@/components/common/record-menu'
 import { useUi } from '@/stores/ui-store'
@@ -32,11 +28,6 @@ import { useGlobalShortcuts } from '@/hooks/nav/use-global-shortcuts'
 import { AppSidebar } from '../sidebar'
 import { SidebarToggle } from './sidebar-toggle'
 import { SandboxBadge } from './sandbox-badge'
-import { AiChatToggle, ChatLayout } from '@/domains/ai-chat/components/chat-layout'
-
-const PlatformDialogHost = lazy(async () => ({
-  default: (await import('@/domains/freelance/views')).PlatformDialogHost
-}))
 
 /** One width for the sidebar and the title bar that lines up with it; the folded strip is 56 px. */
 const SHELL_VARS = { '--sidebar-width': '244px', '--sidebar-width-icon': '56px' } as CSSProperties
@@ -76,7 +67,7 @@ function HistoryButton({
   )
 }
 
-function TitleBar(): ReactElement {
+function TitleBar({ end }: { end?: ReactNode }): ReactElement {
   const setPaletteOpen = useUi((s) => s.setPaletteOpen)
   const navigate = useNavigate()
   // React Router keeps the position in the history stack in history.state.idx; useLocation re-renders on moves.
@@ -120,14 +111,29 @@ function TitleBar(): ReactElement {
       {/* Right end, over the column the chat opens in; the badge (test mode) sits before it. */}
       <div className="ml-auto flex shrink-0 items-center gap-2 pl-2">
         <SandboxBadge />
-        <AiChatToggle />
+        {end}
       </div>
     </div>
   )
 }
 
-/** Window layout: custom title bar on the sage frame, sidebar, and the main paper panel. */
-export function AppShell(): ReactElement {
+export interface AppShellProps {
+  /** Wraps the page panel: what sits beside the page in the frame (the AI chat). */
+  Frame?: ComponentType<{ children: ReactNode }>
+  /** The right end of the title bar, after the test-mode badge. */
+  titleBarEnd?: ReactNode
+  /** Dialogs and hosts kept mounted next to the page (palette, quick add, domain overlays). */
+  overlays?: ReactNode
+}
+
+/** Renders the page panel as is when the shell has no frame. */
+const NoFrame = ({ children }: { children: ReactNode }): ReactNode => children
+
+/**
+ * Window layout: custom title bar on the sage frame, sidebar, and the main paper panel. It knows no domain: the
+ * composition root (app/shell.tsx) hands in what domains add to the window.
+ */
+export function AppShell({ Frame = NoFrame, titleBarEnd, overlays }: AppShellProps): ReactElement {
   const { pathname } = useLocation()
   // The route says what the page looks like (handle in app/router.tsx); default — a list.
   const matches = useMatches()
@@ -135,11 +141,6 @@ export function AppShell(): ReactElement {
   const skeleton: SkeletonKind =
     handle?.skeleton && SKELETON_KINDS.includes(handle.skeleton) ? handle.skeleton : 'list'
   const setQuickAddOpen = useUi((s) => s.setQuickAddOpen)
-  // The freelance chunk loads on the first «Додати платформу», not on every start; once mounted it stays,
-  // so the closing animation is not cut off.
-  const platformOpen = useUi((s) => s.platformDialogOpen)
-  const [platformMounted, setPlatformMounted] = useState(false)
-  if (platformOpen && !platformMounted) setPlatformMounted(true)
   useMainEventsBridge()
   // Background messages from main (e.g. «команда code не найдена»).
   const onToast = useCallback((t: MainEvents['toast']) => {
@@ -161,12 +162,12 @@ export function AppShell(): ReactElement {
       className="h-full min-h-0 flex-col bg-frame"
       style={SHELL_VARS}
     >
-      <TitleBar />
+      <TitleBar end={titleBarEnd} />
       {/* overflow-clip, not hidden: a box with hidden overflow still scrolls on focus or scrollIntoView, and a
           row wider than the window once slid the sidebar off the left edge. */}
       <div className="flex min-h-0 flex-1 gap-2.5 overflow-clip px-2.5 pb-2.5">
         <AppSidebar />
-        <ChatLayout>
+        <Frame>
           <main className="panel relative flex min-w-0 flex-1 flex-col overflow-hidden">
             {/* Keyed by path: every page enters with the same short fade-up. Tabs of one hub share the key, so
               switching a tab doesn't fade the same header and tab row out and in again. */}
@@ -179,21 +180,13 @@ export function AppShell(): ReactElement {
               </Suspense>
             </div>
           </main>
-        </ChatLayout>
+        </Frame>
       </div>
-      <CommandPalette />
-      <QuickAddDialog />
       <ShortcutsDialog />
       <CloseConfirmHost />
       {/* Right click and «⋯» on records: one menu for the whole window. */}
       <RecordMenuHost />
-      {/* «Під’єднати до Vault» from the browser extension: main brings the window up with this question. */}
-      <ExtensionPairDialog />
-      {platformMounted && (
-        <Suspense fallback={null}>
-          <PlatformDialogHost />
-        </Suspense>
-      )}
+      {overlays}
     </SidebarProvider>
   )
 }

@@ -1,6 +1,6 @@
 import { lazy, type ReactElement } from 'react'
 import { createHashRouter, type RouteObject } from 'react-router'
-import { AppShell } from '@/components/layouts/app-shell'
+import { Shell } from './shell'
 import { QuickAddWindow } from '@/domains/quick-add/views/quick-add-window'
 import { DashboardPage } from '@/domains/dashboard/views/dashboard-page'
 import { NotFoundPage } from '@/components/common/feedback/not-found-page'
@@ -32,7 +32,7 @@ export const router = createHashRouter([
   { path: '/quick-add', element: <QuickAddWindow />, errorElement: <RouteError /> },
   {
     path: '/',
-    element: <AppShell />,
+    element: <Shell />,
     errorElement: <RouteError />,
     children: [
       {

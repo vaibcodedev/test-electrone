@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { RowLink } from './row-link'
 import { RecordMenu } from '@/components/common/record-menu'
-import { calendarItemMenu } from '@/domains/calendar/model/menu'
+import { provided } from '@/registry'
 
 const AGENDA_LIMIT = 5
 
@@ -32,6 +32,8 @@ export function Agenda({
   className?: string
 }): ReactElement {
   const navigate = useNavigate()
+  // The calendar's own item menu, from its manifest (read at render, never at import).
+  const itemMenu = provided('calendar.itemMenu')
   return (
     <ListCard
       title="Найближчі 3 дні"
@@ -55,7 +57,7 @@ export function Agenda({
               <RecordMenu
                 asChild
                 key={i.key}
-                def={calendarItemMenu}
+                def={itemMenu}
                 record={i}
                 ctx={{ onOpen: () => navigate(to) }}
               >
