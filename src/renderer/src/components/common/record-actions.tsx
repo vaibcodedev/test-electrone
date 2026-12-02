@@ -1,0 +1,81 @@
+import type { ReactElement, ReactNode } from 'react'
+import { Trash2, X } from 'lucide-react'
+import type { EntityRef } from '@shared/domain/common'
+import { cn } from '@/lib/utils'
+import { EditToggle } from './detail-mode'
+import type { DetailMode } from './detail-mode-context'
+import { PinButtons } from './pin-buttons'
+import { Confirm } from './confirm'
+import { IconAction } from './icon-action'
+
+/**
+ * Record header actions in one fixed order (DetailPane, record sheets, record pages): pin/favourite →
+ * module extras → (gap) → trash → «Редагувати» / «Скасувати»·«Зберегти» → ✕.
+ * Narrower than @xl, the module extras take a second row of their own; trash, edit and ✕ stay on the right.
+ * Without `onClose` (a record that is a page of its own) there is no ✕.
+ */
+export function RecordActions({
+  entity,
+  mode,
+  extra,
+  onDelete,
+  deleteConfirm,
+  onClose,
+  className
+}: {
+  entity: EntityRef
+  mode: DetailMode
+  /** Module actions: a breadcrumb (truncate), a status Select, buttons. */
+  extra?: ReactNode
+  onDelete?: () => void
+  /** Ask before the trash (a cascade, a whole board): the module's own question and button text. */
+  deleteConfirm?: { title: string; description?: ReactNode; confirmLabel?: string }
+  onClose?: () => void
+  className?: string
+}): ReactElement {
+  const trash = onDelete && (
+    <IconAction size="icon-sm" label="У кошик" onClick={deleteConfirm ? undefined : onDelete}>
+      <Trash2 />
+    </IconAction>
+  )
+  return (
+    // Wide: one row that never wraps — the extras shrink (a breadcrumb truncates) and wrap inside their own slot.
+    // Narrow: the extras move to a full-width second row instead of drawing over «Редагувати» and the trash.
+    <div
+      className={cn(
+        '@container/rec flex flex-wrap items-center gap-2 @xl/rec:flex-nowrap',
+        className
+      )}
+    >
+      <PinButtons entity={entity} />
+      <div className="order-last flex min-w-0 basis-full flex-wrap items-center gap-2 empty:hidden @xl/rec:order-0 @xl/rec:basis-auto">
+        {extra}
+      </div>
+      <div className="flex-1" />
+      {onDelete && deleteConfirm ? (
+        <Confirm
+          {...deleteConfirm}
+          confirmLabel={deleteConfirm.confirmLabel ?? 'У кошик'}
+          onConfirm={onDelete}
+        >
+          {trash}
+        </Confirm>
+      ) : (
+        trash
+      )}
+      {/* E edits, Esc leaves edit mode first and closes the record on the second press. */}
+      <EditToggle mode={mode} onClose={onClose} />
+      {onClose && (
+        <IconAction
+          size="icon-sm"
+          label="Закрити"
+          shortcut={mode.editing ? undefined : 'Esc'}
+          data-close-detail={mode.editing ? undefined : true}
+          onClick={() => (mode.confirmClose ? mode.confirmClose(onClose) : onClose())}
+        >
+          <X />
+        </IconAction>
+      )}
+    </div>
+  )
+}
