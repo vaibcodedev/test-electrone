@@ -9,11 +9,11 @@ import { addDays, dayKey, endOfDay, now, startOfDay, startOfWeek } from '../core
 import type { PinService } from './pin-service'
 import type { BoardsModule } from '../domains/boards'
 import type { CalendarModule } from '../domains/calendar'
-import type { CrmModule } from '../domains/crm'
 import type { EnglishModule } from '../domains/english'
 import type { IdeasModule } from '../domains/ideas'
 import type { KnowledgeModule } from '../domains/knowledge'
 import type { ChecklistsModule } from '../domains/checklists'
+import type { TimerService } from './timer/timer-service'
 
 /** Read model for the home screen. Aggregates across modules; never writes. */
 export class DashboardService {
@@ -24,7 +24,7 @@ export class DashboardService {
     private readonly mods: {
       boards: BoardsModule
       calendar: CalendarModule
-      crm: CrmModule
+      timer: Pick<TimerService, 'running' | 'minutesInRange'>
       english: EnglishModule
       ideas: IdeasModule
       knowledge: KnowledgeModule
@@ -120,8 +120,9 @@ export class DashboardService {
         total: this.counts().word ?? 0,
         wordOfDay: this.mods.english.wordOfDay()
       },
-      timer: this.mods.crm.running(),
-      weekMinutes: this.mods.crm.minutesInRange(startOfWeek(t), t),
+      // Any timer (a card's too) and all the week's time on live records, not only CRM projects.
+      timer: this.mods.timer.running(),
+      weekMinutes: this.mods.timer.minutesInRange(startOfWeek(t), t),
       counts: this.counts(),
       activity: this.activity()
     }

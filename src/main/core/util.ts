@@ -143,6 +143,10 @@ export function overlapMinutes(
 }
 
 /** Share in percent with one decimal (66.7); 0 when there is nothing to divide by. */
+/** Whole minutes from a to b (never negative). */
+export const minutesBetween = (a: number, b: number): number =>
+  Math.max(0, Math.round((b - a) / 60_000))
+
 export const pct = (a: number, b: number): number => (b ? Math.round((a / b) * 1000) / 10 : 0)
 
 /** Error codes of a file briefly held by another process (antivirus, indexer, backup software on Windows). */

@@ -24,6 +24,8 @@ export class TrashService {
     private readonly ctx: DbContext,
     private readonly registry: EntityRegistry,
     private readonly cleaners: {
+      /** Time records of the owner (TimerService): kept while it is in the trash, gone with the purge. */
+      time: { clearFor(ref: EntityRef): void }
       tags: TagService
       links: LinkService
       pins: PinService
@@ -129,7 +131,7 @@ export class TrashService {
     }
   }
 
-  /** Permanently deletes an entity, its dependents and every polymorphic trace (tags, links, pins, files, index). */
+  /** Permanently deletes an entity, its dependents and every polymorphic trace (time, tags, links, pins, files, index). */
   purge(ref: EntityRef): void {
     const d = this.registry.get(ref.type)
     const row = this.registry.findRow(ref, { withDeleted: true })
@@ -147,6 +149,7 @@ export class TrashService {
   }
 
   private clearTraces(ref: EntityRef): void {
+    this.cleaners.time.clearFor(ref)
     this.cleaners.tags.clearFor(ref.type, ref.id)
     this.cleaners.links.clearFor(ref)
     this.cleaners.pins.clearFor(ref)

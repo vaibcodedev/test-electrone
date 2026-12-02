@@ -24,6 +24,8 @@ import { extractPdfText, PDF_LIMITS } from '@main/services/pdf-text/extract'
 import { SecretBox } from '@main/services/secret-box'
 import { TrashService } from '@main/services/trash-service'
 import { RevisionService } from '@main/services/revision-service'
+import { TimerService } from '@main/services/timer/timer-service'
+import { timerApi } from '@main/services/timer/timer-api'
 import { ImportService } from '@main/services/import-service'
 import { CalendarExportService } from '@main/services/calendar-export'
 import { BoardsModule } from '@main/domains/boards'
@@ -43,6 +45,7 @@ type Api = Pick<
   | 'cards'
   | 'projects'
   | 'time'
+  | 'timer'
   | 'events'
   | 'jobs'
   | 'components'
@@ -68,6 +71,9 @@ export class Vault {
   readonly links = new LinkService(this.db, this.registry)
   readonly files = new FileStorage(join(this.dir, 'files'))
   readonly trash: TrashService
+  readonly timer: TimerService
+  /** What the timer's heartbeat wrote (config.json in the app). */
+  aliveAt: number | null = null
   readonly revisions: RevisionService
   readonly importer = new ImportService(this.db)
   readonly boards: BoardsModule
@@ -98,6 +104,13 @@ export class Vault {
       this.registry,
       this.fileTextIndexer
     )
+    const bus = new EventBus()
+    this.timer = new TimerService({
+      ctx: this.db,
+      registry: this.registry,
+      bus,
+      alive: { get: () => this.aliveAt, set: (ts) => (this.aliveAt = ts) }
+    })
     const m: ModuleContext = (this.m = {
       db: this.db,
       registry: this.registry,
@@ -105,11 +118,11 @@ export class Vault {
       links: this.links,
       files: this.files,
       attachments,
-      bus: new EventBus(),
+      bus,
       secrets: new SecretBox()
     })
     this.boards = new BoardsModule(m)
-    this.crm = new CrmModule(m)
+    this.crm = new CrmModule(m, this.timer)
     this.calendar = new CalendarModule(m)
     this.calendarExport = new CalendarExportService(this.calendar, async () => this.savePath)
     this.jobs = new JobsModule(m, this.calendar)
@@ -131,6 +144,7 @@ export class Vault {
     }
     const { tags, links, search, files } = this
     this.trash = new TrashService(this.db, this.registry, {
+      time: this.timer,
       tags,
       links,
       pins,
@@ -144,6 +158,7 @@ export class Vault {
       cards: this.boards.cardsApi(),
       projects: this.crm.projectsApi(),
       time: this.crm.timeApi(),
+      timer: timerApi(this.timer),
       events: { ...this.calendar.api(), ...this.calendarExport.api() },
       jobs: this.jobs.api(),
       components: this.media.componentsApi(),

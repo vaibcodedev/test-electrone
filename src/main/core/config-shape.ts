@@ -63,6 +63,8 @@ export interface ConfigShape {
   aiUsage: AiUsage
   /** Browser extensions paired by «Дозволити» (origins only, never the key). */
   captureClients: StoredCaptureClient[]
+  /** Last minute Vault was alive with a timer running: a longer gap on the next start asks «Залишити / Відкинути». */
+  timerAliveAt: number | null
 }
 
 export interface StoredCaptureClient {
@@ -113,7 +115,8 @@ export const DEFAULTS: ConfigShape = {
   seeded: [],
   ai: DEFAULT_AI_SETTINGS,
   aiUsage: { day: '', requests: 0, inputTokens: 0, outputTokens: 0 },
-  captureClients: []
+  captureClients: [],
+  timerAliveAt: null
 }
 
 /**

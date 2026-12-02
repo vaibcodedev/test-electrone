@@ -17,6 +17,7 @@ import { extractPdfInWorker } from '../services/pdf-text/run-worker'
 import { RevisionService } from '../services/revision-service'
 import { TrashService } from '../services/trash-service'
 import { SecretBox } from '../services/secret-box'
+import { TimerService } from '../services/timer/timer-service'
 import type { ModuleContext } from '../domains/context'
 
 /** The base of the composition root: paths, config, the database and the cross-cutting services. */
@@ -60,7 +61,18 @@ export abstract class ContainerBase {
     this.search,
     this.files
   )
+  /** The app-wide timer: CRM, cards and the title bar share one running record; the trash clears its records. */
+  readonly timer = new TimerService({
+    ctx: this.db,
+    registry: this.registry,
+    bus: this.bus,
+    alive: {
+      get: () => this.config.timerAliveAt,
+      set: (ts) => (this.config.timerAliveAt = ts)
+    }
+  })
   readonly trash = new TrashService(this.db, this.registry, {
+    time: this.timer,
     tags: this.tags,
     links: this.links,
     pins: this.pins,

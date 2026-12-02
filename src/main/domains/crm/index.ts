@@ -11,8 +11,7 @@ import {
   type BillingType,
   type ClientStatus,
   type Currency,
-  type ProjectStatus,
-  type RunningTimer
+  type ProjectStatus
 } from '@shared/domain/crm'
 import { clients, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
@@ -26,7 +25,7 @@ import { Credentials } from './credentials'
 import { Payments } from './payments'
 import { Projects } from './projects'
 import { CrmSummaries } from './summaries'
-import { TimeTracker } from './time'
+import { TimeTracker, type CrmTimer } from './time'
 import { type ClientRepo, type ProjectRepo } from './shared'
 
 export class CrmModule {
@@ -41,11 +40,12 @@ export class CrmModule {
   private readonly projects: Projects
 
   /**
-   * `clipboard` — where «Скопіювати» puts a secret (cleared after 30 s); `terminal` — opens ssh for «Відкрити в
-   * терміналі». Tests may leave both out.
+   * `timer` — the app-wide timer (CRM time is its records on projects); `clipboard` — where «Скопіювати» puts a
+   * secret (cleared after 30 s); `terminal` — opens ssh for «Відкрити в терміналі». Tests may leave the last two out.
    */
   constructor(
     private readonly m: ModuleContext,
+    timer: CrmTimer,
     clipboard?: SecretClipboard,
     terminal?: SshLauncher
   ) {
@@ -90,8 +90,8 @@ export class CrmModule {
       currency: r.currency as Currency,
       tags
     }))
-    this.summaries = new CrmSummaries(m, this.projectRepo)
-    this.time = new TimeTracker(m, this.projectRepo)
+    this.summaries = new CrmSummaries(m, this.projectRepo, timer)
+    this.time = new TimeTracker(m, this.projectRepo, timer)
     this.payments = new Payments(m, this.projectRepo)
     this.clients = new Clients(this.clientRepo, this.projectRepo, this.summaries, this.credentials)
     this.projects = new Projects(
@@ -116,15 +116,6 @@ export class CrmModule {
   /** Re-indexes every client / project that has accesses (their names and hosts are part of its search text). */
   reindexCredentialOwners(): void {
     this.credentials.reindexAllOwners()
-  }
-
-  running(): RunningTimer | null {
-    return this.time.running()
-  }
-
-  /** Minutes worked inside [from, to] (dashboard). */
-  minutesInRange(from: number, to: number): number {
-    return this.time.minutesInRange(from, to)
   }
 
   /** Calendar feed: payments due, project deadlines and the terms of accesses (API keys, domains). */

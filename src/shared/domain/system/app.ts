@@ -5,7 +5,7 @@ import type { EntityType } from '../../entity-types'
 import type { EntitySummary } from '../common'
 import type { DueCard } from '../boards'
 import type { CalendarItem } from '../calendar'
-import type { RunningTimer } from '../crm'
+import type { ActiveTimer } from '../time'
 import type { Word } from '../english'
 import type { Bookmark } from '../bookmarks'
 import type { Idea } from '../ideas'
@@ -24,7 +24,7 @@ export interface DashboardData {
   inboxIdeas: Idea[]
   reading: Bookmark[]
   english: { due: number; total: number; wordOfDay: Word | null }
-  timer: RunningTimer | null
+  timer: ActiveTimer | null
   weekMinutes: number
   counts: Partial<Record<EntityType, number>>
   /** Items completed per day for the last 14 days (cards + checklist runs). */

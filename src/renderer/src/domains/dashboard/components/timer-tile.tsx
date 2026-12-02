@@ -1,25 +1,28 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Pause } from 'lucide-react'
+import type { ActiveTimer } from '@shared/domain/time'
 import { useApiMutation } from '@/api/query'
+import { useOpenEntity } from '@/components/common/record/use-open-entity'
 import { fmtMinutes } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-/** «Час»: the running timer (lime, with «Зупинити») or the minutes tracked this week. */
+/** «Час»: the running timer (lime, with «Зупинити») or the minutes tracked this week on any record. */
 export function TimerTile({
   timer,
   weekMinutes,
   className
 }: {
-  timer: { projectTitle: string; startedAt: number; projectId: string } | null
+  timer: Pick<ActiveTimer, 'title' | 'startedAt' | 'entityType' | 'entityId'> | null
   weekMinutes: number
   className?: string
 }): ReactElement {
-  const stop = useApiMutation('time', 'stop', { successMessage: 'Таймер зупинено' })
+  const stop = useApiMutation('timer', 'stop', { successMessage: 'Таймер зупинено' })
   const navigate = useNavigate()
+  const open = useOpenEntity()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!timer) return
@@ -42,9 +45,9 @@ export function TimerTile({
               <Button
                 variant="link"
                 className="mt-1 text-caption font-normal text-lime-foreground/75"
-                onClick={() => navigate(`/projects/${timer.projectId}`)}
+                onClick={() => open({ type: timer.entityType, id: timer.entityId })}
               >
-                {timer.projectTitle}
+                {timer.title}
               </Button>
             </div>
             <Button
@@ -59,7 +62,7 @@ export function TimerTile({
           // A stat tile without data says so in words (§8), not with a big «0 хв».
           <>
             <CardEmptyText>
-              Цього тижня час ще не засікали — таймер запускається в контракті.
+              Цього тижня час ще не засікали — таймер запускається на картці або в контракті.
             </CardEmptyText>
             <Button
               variant="subtle"

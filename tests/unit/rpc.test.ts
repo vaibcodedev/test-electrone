@@ -22,6 +22,12 @@ describe('changedTypes (which windows must refresh after a call)', () => {
     expect(changedTypes('ideas', 'create', {})).toEqual(['idea'])
     expect(changedTypes('jobs', 'addStage', {})).toContain('event')
   })
+  it('the timer: reads are reads; its writes tell the windows themselves (timer:changed + data:changed)', () => {
+    for (const read of ['running', 'list', 'summary'])
+      expect(changedTypes('timer', read, null)).toBeUndefined()
+    // Not through the rpc layer: the tray and the idle question change the timer outside any call.
+    expect(changedTypes('timer', 'start', {})).toBeUndefined()
+  })
 })
 
 describe('formatError', () => {
