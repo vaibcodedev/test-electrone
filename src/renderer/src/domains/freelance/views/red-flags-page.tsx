@@ -1,3 +1,4 @@
+import { Field } from '@/components/common/form/field'
 import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { redFlagInputSchema, type RedFlag, type RedFlagPatch } from '@shared/domain/freelance'
@@ -30,7 +31,7 @@ import { ListItem } from '@/components/common/data/list-item'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
-import { AutoMarkdown, AutoTitle, Block, EditorStack } from '../../claude/editor-kit'
+import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { SEVERITY_LABEL } from '../model/labels'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
@@ -92,7 +93,7 @@ function SeverityField({
 }): ReactElement {
   const readOnly = useReadOnly()
   return (
-    <Block label="Наскільки серйозно" htmlFor={id}>
+    <Field label="Наскільки серйозно" htmlFor={id}>
       {readOnly ? (
         <div data-view>
           <SeverityBadge severity={severity} />
@@ -118,7 +119,7 @@ function SeverityField({
           </SelectContent>
         </Select>
       )}
-    </Block>
+    </Field>
   )
 }
 

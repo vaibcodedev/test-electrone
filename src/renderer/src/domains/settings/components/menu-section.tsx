@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/item'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { SettingsRow, SettingsSection } from './section'
+import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 
 function hubDescription(hub: NavHub, prefs: NavPrefs, shown: boolean, last: boolean): string {
   const suffix = hub.platforms ? ' · разом із платформами' : ''

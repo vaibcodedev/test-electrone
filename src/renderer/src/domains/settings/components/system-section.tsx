@@ -3,7 +3,7 @@ import type { Settings } from '@shared/domain/system'
 import { isSandbox } from '@/lib/platform/profile'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { SettingsRow, SettingsSection } from './section'
+import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 import { ShortcutInput } from './shortcut-input'
 import { DEFAULT_FINANCE_REMINDER, DEFAULT_REMINDER } from '../model/settings'
 

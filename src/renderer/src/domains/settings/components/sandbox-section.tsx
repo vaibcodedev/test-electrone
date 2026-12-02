@@ -8,7 +8,7 @@ import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { SettingsRow, SettingsSection } from './section'
+import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 
 const DEV_ENTER =
   'У режимі розробки перезапуск не працює: закрийте Vault і запустіть npm run dev -- -- --vault-sandbox'

@@ -8,7 +8,7 @@ import { rangesOf } from '@/lib/form/limits'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { NumberInput } from '@/components/common/form/number-input'
 import { Button } from '@/components/ui/button'
-import { SettingsRow } from './section'
+import { SettingsRow } from '@/components/common/form/settings-section'
 
 const RANGES = rangesOf(settingsSchema)
 

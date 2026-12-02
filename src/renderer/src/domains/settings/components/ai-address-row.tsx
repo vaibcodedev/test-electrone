@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { Input } from '@/components/ui/input'
-import { SettingsRow } from './section'
+import { SettingsRow } from '@/components/common/form/settings-section'
 import { AI_LIMITS, URL_PATTERN } from '../model/ai-section'
 
 /** «Своя адреса»: saved on blur / Enter, and only a real http(s) address (half-typed text is not sent). */

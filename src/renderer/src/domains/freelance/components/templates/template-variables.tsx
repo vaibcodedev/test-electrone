@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
-import { templateVariables, variableLabel } from '../../model/labels'
+import { templateVariables, variableLabel } from '@shared/domain/freelance'
 
 /** The template's own {variables} while reading: what the copy dialog will ask for. */
 export function TemplateVariables({ body }: { body: string }): ReactElement | null {

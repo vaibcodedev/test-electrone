@@ -1,3 +1,4 @@
+import { Field } from '@/components/common/form/field'
 import type { ReactElement } from 'react'
 import { SNIPPET_LANGUAGES, type Snippet, type SnippetPatch } from '@shared/domain/snippets'
 import { useApiMutation } from '@/api/query'
@@ -12,12 +13,11 @@ import { EntityAside } from '@/components/common/record/entity-aside'
 import {
   AutoCode,
   AutoTitle,
-  Block,
   EditorStack,
   EnumSelect,
   LanguageSuggestion,
   TextareaBlock
-} from '../../claude/editor-kit'
+} from '@/components/common/editor/autosave'
 import { LIMITS, TIMES } from '../model/constants'
 
 export function SnippetDetail({
@@ -75,7 +75,7 @@ export function SnippetDetail({
           updatedAt={item.updatedAt}
           files={false}
         >
-          <Block label="Мова">
+          <Field label="Мова">
             <EnumSelect
               size="sm"
               ariaLabel="Мова"
@@ -83,7 +83,7 @@ export function SnippetDetail({
               value={item.language}
               onChange={(language) => save({ language })}
             />
-          </Block>
+          </Field>
         </EntityAside>
       }
     >
@@ -100,7 +100,7 @@ export function SnippetDetail({
           maxLength={LIMITS.description}
           placeholder="Де застосовується, на що звернути увагу"
         />
-        <Block label="Код">
+        <Field label="Код">
           <AutoCode
             value={item.code}
             onSave={(code) => save({ code })}
@@ -115,7 +115,7 @@ export function SnippetDetail({
             languages={SNIPPET_LANGUAGES}
             onSwitch={(language) => save({ language })}
           />
-        </Block>
+        </Field>
       </EditorStack>
     </DetailPane>
   )

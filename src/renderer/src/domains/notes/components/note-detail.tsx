@@ -8,7 +8,7 @@ import { EntityAside } from '@/components/common/record/entity-aside'
 import { Combobox } from '@/components/common/form/combobox'
 import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
-import { AutoMarkdown, AutoTitle, EditorStack } from '../../claude/editor-kit'
+import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { LIMITS } from '../model/constants'
 
 export function NoteDetail({ note, onClose }: { note: Note; onClose: () => void }): ReactElement {

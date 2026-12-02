@@ -95,3 +95,4 @@ export type {
   TemplatePatch,
   MessageTemplate
 } from './templates'
+export { VARIABLE_LABEL, variableLabel, templateVariables, fillTemplate } from './template-vars'
