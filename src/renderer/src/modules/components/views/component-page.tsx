@@ -1,0 +1,32 @@
+import type { ReactElement } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { ArrowLeft, SearchX } from 'lucide-react'
+import { useInPlaceApi } from '@/lib/query'
+import { LoadError } from '@/features/route-error'
+import { EmptyState } from '@/components/common/page'
+import { PageSkeleton } from '@/components/common/page-skeleton'
+import { ComponentEditor } from '../components/component-editor'
+
+export function ComponentPage(): ReactElement {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const record = useInPlaceApi('components', 'get', id)
+  const { data, isLoading } = record
+  if (record.failed)
+    return <LoadError title="Не вдалося завантажити компонент" onRetry={record.retry} />
+  if (isLoading) return <PageSkeleton kind="detail" />
+  if (!data)
+    return (
+      <EmptyState
+        icon={SearchX}
+        title="Компонент не знайдено"
+        hint="Можливо, він у кошику."
+        cta={{
+          label: 'До всіх компонентів',
+          icon: ArrowLeft,
+          onClick: () => void navigate('/components')
+        }}
+      />
+    )
+  return <ComponentEditor key={data.id} item={data} />
+}

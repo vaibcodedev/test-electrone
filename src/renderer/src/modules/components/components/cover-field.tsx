@@ -1,0 +1,86 @@
+import type { ReactElement } from 'react'
+import { Clipboard, ImagePlus, X } from 'lucide-react'
+import type { UiComponent } from '@shared/domain/components'
+import type { FileSource } from '@shared/domain/designs'
+import { useApiMutation } from '@/lib/query'
+import { fileUrl, isImageFile } from '@/lib/files'
+import { cn } from '@/lib/utils'
+import { useFileDrop, usePasteFiles } from '@/hooks/use-file-drop'
+import { useReadOnly } from '@/components/common/detail-mode-context'
+import { SectionLabel } from '@/components/common/master-detail'
+import { IconAction } from '@/components/common/icon-action'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Empty, EmptyDescription, EmptyMedia } from '@/components/ui/empty'
+
+/** Screenshot / GIF of the component: drop, paste (Ctrl+V) or take from clipboard — while editing. */
+export function CoverField({
+  item
+}: {
+  item: Pick<UiComponent, 'id' | 'coverPath'>
+}): ReactElement | null {
+  const readOnly = useReadOnly()
+  const setCover = useApiMutation('components', 'setCover', {
+    successMessage: 'Обкладинку оновлено'
+  })
+  const removeCover = useApiMutation('components', 'removeCover')
+  const apply = (sources: FileSource[]): void => {
+    if (sources[0]) setCover.mutate({ id: item.id, source: sources[0] })
+  }
+  const { isOver, props } = useFileDrop(apply, { accept: isImageFile })
+  // Ctrl+V anywhere on the page changes the record: only after «Редагувати».
+  usePasteFiles(apply, !readOnly)
+
+  if (readOnly && !item.coverPath) return null
+  return (
+    <section className="flex flex-col gap-2">
+      <SectionLabel>Скриншот або GIF</SectionLabel>
+      <div {...(readOnly ? {} : props)}>
+        {item.coverPath ? (
+          <Card
+            className={cn(
+              'relative gap-0 overflow-hidden bg-card py-0',
+              isOver && 'ring-2 ring-inset ring-ring'
+            )}
+          >
+            <img src={fileUrl(item.coverPath)} alt="" className="max-h-48 w-full object-cover" />
+            {!readOnly && (
+              // A card plate over the screenshot: a bare ghost icon would vanish on a busy image.
+              <IconAction
+                label="Прибрати обкладинку"
+                className="absolute top-2 right-2 bg-card/90 hover:bg-card"
+                onClick={() => removeCover.mutate(item.id)}
+              >
+                <X />
+              </IconAction>
+            )}
+          </Card>
+        ) : (
+          <Empty
+            className={cn(
+              'gap-2 border border-dashed border-input p-5 md:p-5',
+              isOver && 'border-ring bg-lime-soft'
+            )}
+          >
+            <EmptyMedia variant="icon" className="size-9 rounded-full bg-card">
+              <ImagePlus className="size-4 text-muted-foreground" />
+            </EmptyMedia>
+            <EmptyDescription className="text-caption">
+              Перетягніть картинку або натисніть Ctrl+V
+            </EmptyDescription>
+          </Empty>
+        )}
+      </div>
+      {/* outline, not soft: soft is bg-surface, the same as this column, and read as grey text. */}
+      <Button
+        data-edit-only
+        variant="outline"
+        size="xs"
+        className="self-start"
+        onClick={() => setCover.mutate({ id: item.id, source: { kind: 'clipboard' } })}
+      >
+        <Clipboard /> З буфера обміну
+      </Button>
+    </section>
+  )
+}

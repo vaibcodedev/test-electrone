@@ -240,7 +240,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/components/component-page.tsx": {
+  "src/renderer/src/modules/components/components/component-editor.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }

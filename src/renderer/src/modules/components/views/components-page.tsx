@@ -1,0 +1,127 @@
+import { useState, type ReactElement } from 'react'
+import { useNavigate } from 'react-router'
+import { Component, Plus } from 'lucide-react'
+import { useApiMutation, useInfiniteApi } from '@/lib/query'
+import { useDebounced } from '@/hooks/use-debounced'
+import {
+  EmptyState,
+  FilterBar,
+  NoResults,
+  Page,
+  PageBody,
+  PageHeader,
+  SearchInput
+} from '@/components/common/page'
+import { TagFilter } from '@/components/common/tags'
+import { FavoriteFilter } from '@/components/common/favorite-filter'
+import { VirtualGrid } from '@/components/common/virtual-list'
+import { Button } from '@/components/ui/button'
+import { noResultsHint } from '@/components/common/filter-helpers'
+import { bindMenu } from '@/features/record-menu/model'
+import { componentMenu } from '../model/menu'
+import { ComponentTile } from '../components/component-tile'
+
+export function ComponentsPage(): ReactElement {
+  const navigate = useNavigate()
+  const [search, setSearch] = useState('')
+  const [tagId, setTagId] = useState<string | undefined>()
+  const [favorite, setFavorite] = useState(false)
+  const q = useDebounced(search.trim())
+  // Paged + virtualized: live-preview iframes are heavy, so only visible tiles are mounted.
+  const list = useInfiniteApi(
+    'components',
+    'list',
+    { search: q || undefined, tagId, favorite: favorite || undefined },
+    60
+  )
+  const create = useApiMutation('components', 'create')
+
+  // By the debounced query the list was fetched with: right after «Скинути фільтри» the old empty result is
+  // still on screen, and the raw input would flash the empty-base state over it.
+  const filtered = !!(q || tagId || favorite)
+  const resetFilters = (): void => {
+    setSearch('')
+    setTagId(undefined)
+    setFavorite(false)
+  }
+
+  const createNew = async (): Promise<void> => {
+    // Enter or a double click while the request is running must not create a second component.
+    if (create.isPending) return
+    try {
+      // No starter code: an untouched component stays a draft and is discarded on leaving (component-page);
+      // «Вставити приклад» in the editor fills it on request.
+      const c = await create.mutateAsync({ title: 'Новий компонент', code: '', language: 'tsx' })
+      void navigate(`/components/${c.id}`)
+    } catch {
+      // useApiMutation has already shown the error toast; there is nothing to open.
+    }
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title="Компоненти"
+        subtitle="Код, живе прев’ю й скриншот — щоб готові шматки інтерфейсу завжди були під рукою."
+        actions={
+          <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
+            <Plus /> Компонент
+          </Button>
+        }
+      >
+        <FilterBar
+          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          trailing={
+            <>
+              <FavoriteFilter type="component" value={favorite} onChange={setFavorite} />
+              <TagFilter value={tagId} onChange={setTagId} tone="accent" />
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Пошук за назвою й кодом"
+              />
+            </>
+          }
+        />
+      </PageHeader>
+      <PageBody className="flex min-h-0 flex-col">
+        <VirtualGrid
+          items={list.items}
+          loading={list.isLoading}
+          getKey={(c) => c.id}
+          minColumnWidth={260}
+          rowHeight={290}
+          gap={12}
+          hasMore={list.hasMore}
+          loadingMore={list.loadingMore}
+          onLoadMore={list.loadMore}
+          renderItem={(c) => (
+            <ComponentTile
+              item={c}
+              onOpen={() => navigate(`/components/${c.id}`)}
+              menu={bindMenu(componentMenu, c, { onOpen: () => navigate(`/components/${c.id}`) })}
+            />
+          )}
+          empty={
+            !list.isLoading &&
+            !list.isPlaceholderData &&
+            (filtered ? (
+              <NoResults
+                icon={Component}
+                hint={noResultsHint(q, !!(tagId || favorite))}
+                onReset={resetFilters}
+              />
+            ) : (
+              <EmptyState
+                illustration="puzzle"
+                title="Компонентів поки немає"
+                hint="Збережіть кнопку, картку чи цілий блок — прев’ю збереться просто в застосунку."
+                cta={{ label: 'Створити компонент', icon: Plus, onClick: () => void createNew() }}
+              />
+            ))
+          }
+        />
+      </PageBody>
+    </Page>
+  )
+}
