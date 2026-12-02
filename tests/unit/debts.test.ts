@@ -4,8 +4,8 @@
  * along, and nothing about a debt reaches an AI provider.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FinanceModule } from '@main/modules/finance'
-import { FreelanceModule } from '@main/modules/freelance'
+import { FinanceModule } from '@main/domains/finance'
+import { FreelanceModule } from '@main/domains/freelance'
 import { debtEntries } from '@main/db/schema'
 import { RegistryRecordWriter } from '@main/services/ai/record-writer'
 import { APP_SECTIONS } from '@shared/app-map'

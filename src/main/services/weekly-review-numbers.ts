@@ -1,5 +1,5 @@
 import { and, eq, gte, isNotNull, isNull, lte, sql, type SQL } from 'drizzle-orm'
-import { CARD_ON_LIVE_BOARD } from '../modules/boards'
+import { CARD_ON_LIVE_BOARD } from '../domains/boards'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import type { Currency } from '@shared/domain/crm'
 import type { WeekSnapshot } from '@shared/domain/review'
@@ -21,12 +21,12 @@ import {
   withdrawals
 } from '../db/schema'
 import { now, overlapMinutes } from '../core/util'
-import type { FinanceModule } from '../modules/finance'
-import type { CalendarModule } from '../modules/calendar'
-import type { BoardsModule } from '../modules/boards'
-import type { JobsModule } from '../modules/jobs'
-import type { FreelanceModule } from '../modules/freelance'
-import type { DevProjectsModule } from '../modules/dev-projects'
+import type { FinanceModule } from '../domains/finance'
+import type { CalendarModule } from '../domains/calendar'
+import type { BoardsModule } from '../domains/boards'
+import type { JobsModule } from '../domains/jobs'
+import type { FreelanceModule } from '../domains/freelance'
+import type { DevProjectsModule } from '../domains/dev-projects'
 import type { GitClient } from './git-client'
 
 const add = (m: MoneyByCurrency, c: Currency, v: number): void => {

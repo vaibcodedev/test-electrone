@@ -1,7 +1,7 @@
 process.env.TZ = 'Europe/Kyiv'
 
 import { describe, expect, it } from 'vitest'
-import { occurrences } from '@main/modules/calendar'
+import { occurrences } from '@main/domains/calendar'
 import { addDays, dayKey, endOfDay, startOfDay } from '@main/core/util'
 
 const H = 3600_000

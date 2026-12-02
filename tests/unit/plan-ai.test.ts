@@ -4,8 +4,8 @@
  * answer is read (a bad one fills nothing and says why).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FinanceModule } from '@main/modules/finance'
-import { FreelanceModule } from '@main/modules/freelance'
+import { FinanceModule } from '@main/domains/finance'
+import { FreelanceModule } from '@main/domains/freelance'
 import { AiService, type AiStore } from '@main/services/ai'
 import type { AiAdapter, AiRequest } from '@main/services/ai/adapter'
 import { PlanAiService } from '@main/services/ai/plan-ai'

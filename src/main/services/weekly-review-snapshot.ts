@@ -1,5 +1,5 @@
 import { and, gte, isNull, lte } from 'drizzle-orm'
-import { CARD_ON_LIVE_BOARD } from '../modules/boards'
+import { CARD_ON_LIVE_BOARD } from '../domains/boards'
 import type { EntitySummary } from '@shared/domain/common'
 import type { WeekMetric, WeekSection, WeekSnapshot, WeeklyReview } from '@shared/domain/review'
 import { calendarItemRoute } from '@shared/domain/calendar'

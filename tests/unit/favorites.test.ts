@@ -4,8 +4,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ideas as ideasTable } from '@main/db/schema'
-import { KnowledgeModule } from '@main/modules/knowledge'
-import { IdeasModule } from '@main/modules/ideas'
+import { KnowledgeModule } from '@main/domains/knowledge'
+import { IdeasModule } from '@main/domains/ideas'
 import { PinService } from '@main/services/pin-service'
 import { newId } from '@main/core/util'
 import type { EntityType } from '@shared/entity-types'

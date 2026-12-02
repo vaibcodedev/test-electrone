@@ -1,6 +1,6 @@
 /** English trainer: the daily session, the streak, file import and grammar gap cards. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { chartDays, pickSession, sessionLimits, streakOf } from '@main/modules/english-session'
+import { chartDays, pickSession, sessionLimits, streakOf } from '@main/domains/english-session'
 import { addDays, dayKey } from '@main/core/util'
 import { fillGaps, gapCards, isGapAnswer, pickGapCard } from '@shared/english-gaps'
 import { guessColumns, mapRows, parseWordTable, stripHtml } from '@shared/english-import'

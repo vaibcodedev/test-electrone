@@ -32,7 +32,7 @@ import {
   type SshLauncher,
   type SshTargetInput
 } from '@main/system/ssh-terminal'
-import { Credentials } from '@main/modules/crm/credentials'
+import { Credentials } from '@main/domains/crm/credentials'
 import { UserError } from '@main/core/util'
 import { openVault, type Vault } from './support/vault'
 

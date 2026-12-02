@@ -1,4 +1,4 @@
-import { STAGE_DEADLINE_SOURCE, STAGE_SOURCE } from '../modules/jobs'
+import { STAGE_DEADLINE_SOURCE, STAGE_SOURCE } from '../domains/jobs'
 import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
 import type { Container } from './index'
 

@@ -1,7 +1,7 @@
 /** Chip counters computed in SQL (`counts` methods) under the same search and tag as the list. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { KnowledgeModule } from '@main/modules/knowledge'
-import { IdeasModule } from '@main/modules/ideas'
+import { KnowledgeModule } from '@main/domains/knowledge'
+import { IdeasModule } from '@main/domains/ideas'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
