@@ -1,6 +1,6 @@
 import { useId, useMemo, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { overLimitText } from '@/lib/limits'
+import { overLimitText } from '@/lib/form/limits'
 import { useReadOnly } from './detail-mode-model'
 import { CharCount } from './char-count'
 import { useReportedCount, useRequiredMissing } from './use-field-state'

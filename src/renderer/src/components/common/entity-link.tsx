@@ -4,7 +4,7 @@ import { ENTITY_META } from '@shared/entity-types'
 import type { EntitySummary } from '@shared/domain/common'
 import { ENTITY_ICON } from '@/app/navigation'
 import { cn } from '@/lib/utils'
-import { clickableProps } from '@/lib/clickable'
+import { clickableProps } from '@/lib/platform/clickable'
 import {
   Item,
   ItemActions,

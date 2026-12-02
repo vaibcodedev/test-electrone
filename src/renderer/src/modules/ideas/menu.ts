@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { CircleDot, Flame, SquareKanban } from 'lucide-react'
 import { IDEA_STATUSES, type Idea, type IdeaPatch } from '@shared/domain/ideas'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {
   choiceSubmenu,

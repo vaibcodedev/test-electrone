@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Link } from 'react-router'
 import type { BoardSummary } from '@shared/domain/boards'
-import { fmtRelative, mdPreview } from '@/lib/format'
+import { fmtRelative, mdPreview } from '@/lib/format/format'
 import { SegmentBar } from '@/components/common/segment-bar'
 import { TagList } from '@/components/common/tag-list'
 import { cn } from '@/lib/utils'

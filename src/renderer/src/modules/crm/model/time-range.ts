@@ -1,7 +1,7 @@
 /** Pure helpers of the manual time-entry form (unit-tested in tests/unit/time-range.test.ts). */
 import { format } from 'date-fns'
 import { timeEntryInputSchema, type TimeEntry } from '@shared/domain/crm'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const DESC_MAX = limitsOf(timeEntryInputSchema).description
 

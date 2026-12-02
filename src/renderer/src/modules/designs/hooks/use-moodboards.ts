@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import type { Moodboard } from '@shared/domain/designs'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { useUi } from '@/stores/ui-store'
 
 /** Boards shown in the row over the gallery; the rest are behind «+N» / «Усі добірки». */

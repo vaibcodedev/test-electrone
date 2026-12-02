@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import { Archive } from 'lucide-react'
 import type { BoardPatch, BoardSummary } from '@shared/domain/boards'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
 

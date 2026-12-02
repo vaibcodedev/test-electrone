@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { FunnelRow } from '@shared/domain/freelance'
-import { fmtPercent } from '@/lib/format'
+import { fmtPercent } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import {
   Table,

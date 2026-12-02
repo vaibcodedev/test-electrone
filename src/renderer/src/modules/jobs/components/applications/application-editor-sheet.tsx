@@ -1,5 +1,5 @@
 import { type ReactElement } from 'react'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Delayed } from '@/components/common/delayed'

@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { type InterviewQuestion } from '@shared/domain/jobs'
-import { fmtDay } from '@/lib/format'
+import { fmtDay } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { isFresh } from '../../model/review'
 

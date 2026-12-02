@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { isEditableTarget, isTypeaheadTarget, overlayOpen } from '@/lib/dom'
+import { isEditableTarget, isTypeaheadTarget, overlayOpen } from '@/lib/platform/dom'
 
 export interface HotkeyOptions {
   /** Fire even when focus is inside an input/textarea/editor. */

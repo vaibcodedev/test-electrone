@@ -4,7 +4,7 @@ import {
   jobBoardInputSchema,
   questionInputSchema
 } from '@shared/domain/jobs'
-import { limitsOf, rangesOf } from '@/lib/limits'
+import { limitsOf, rangesOf } from '@/lib/form/limits'
 
 export const APPLICATION_L = limitsOf(applicationInputSchema)
 

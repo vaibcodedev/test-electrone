@@ -10,7 +10,7 @@ import { markdown } from '@codemirror/lang-markdown'
 import { sql } from '@codemirror/lang-sql'
 import { StreamLanguage } from '@codemirror/language'
 import { shell } from '@codemirror/legacy-modes/mode/shell'
-import type { CodeLanguage } from '@/lib/code-language'
+import type { CodeLanguage } from '@/lib/format/code-language'
 
 /** The CodeMirror language of a code field. */
 export function languageExtension(lang: CodeLanguage): Extension[] {

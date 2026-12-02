@@ -7,7 +7,7 @@ import {
   USER_NAME_RULE,
   type Settings
 } from '@shared/domain/system'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { Page, PageBody, PageHeader } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 import { ExtensionSettingsCard, GithubSettingsCard } from '@/modules/dev/components/settings'
@@ -22,7 +22,7 @@ import { BackupSection } from './settings/backup-section'
 import { StorageSection } from './settings/storage-section'
 import { UpdatesSection } from './settings/updates-section'
 import { SandboxSection } from './settings/sandbox-section'
-import { isSandbox } from '@/lib/profile'
+import { isSandbox } from '@/lib/platform/profile'
 import { AiSection } from './settings/ai-section'
 import { LoadError } from '@/components/common/load-error'
 

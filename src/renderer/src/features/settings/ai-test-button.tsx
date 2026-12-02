@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { CircleCheck, PlugZap } from 'lucide-react'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 

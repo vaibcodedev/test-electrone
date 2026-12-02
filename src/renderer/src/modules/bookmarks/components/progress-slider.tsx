@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Slider } from '@/components/ui/slider'
 
 /** Reading progress in steps of 5%, saved shortly after the thumb stops. */

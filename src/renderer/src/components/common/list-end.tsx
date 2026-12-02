@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { fmtNumber, plural } from '@/lib/format'
+import { fmtNumber, plural } from '@/lib/format/format'
 import { Spinner } from '@/components/ui/spinner'
 
 /** The last row of a long list: «Завантажую ще…» while pages remain, «Це всі N записів» once it is complete. */

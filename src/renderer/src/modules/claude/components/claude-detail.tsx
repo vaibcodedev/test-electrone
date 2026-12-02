@@ -6,8 +6,8 @@ import {
   type ClaudeItem,
   type ClaudePatch
 } from '@shared/domain/claude'
-import { useApiMutation } from '@/lib/query'
-import { plural } from '@/lib/format'
+import { useApiMutation } from '@/api/query'
+import { plural } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Toggle } from '@/components/ui/toggle'
 import { Field } from '@/components/common/field'

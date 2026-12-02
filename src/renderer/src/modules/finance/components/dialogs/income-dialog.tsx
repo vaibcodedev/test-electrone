@@ -7,9 +7,9 @@ import {
   type IncomeKind,
   type RegularIncome
 } from '@shared/domain/finance'
-import { useApiMutation } from '@/lib/query'
-import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
-import { afterPress } from '@/lib/after-press'
+import { useApiMutation } from '@/api/query'
+import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
+import { afterPress } from '@/lib/motion/after-press'
 import { Field } from '@/components/common/field'
 import { Segmented } from '@/components/common/segmented'
 import { NumberField } from '@/components/common/number-field'

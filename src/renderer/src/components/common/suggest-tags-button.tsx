@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Sparkles } from 'lucide-react'
-import type { TagSuggestionsState } from '@/hooks/use-tag-suggestions'
+import type { TagSuggestionsState } from '@/hooks/record/use-tag-suggestions'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 

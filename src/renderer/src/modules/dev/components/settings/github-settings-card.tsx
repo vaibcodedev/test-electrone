@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { SettingsRow, SettingsSection } from './settings-section'
 import { GithubDisconnectButton } from '../github/github-disconnect-button'

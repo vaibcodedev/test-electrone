@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
 
 /** Accesses whose terminal is starting: a repeated click (card or menu) waits instead of opening a second window. */
 const opening = new Set<string>()

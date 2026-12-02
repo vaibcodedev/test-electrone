@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import type { ClientSummary } from '@shared/domain/crm'
-import { fmtHours, fmtMoney, fmtMoneyCompact, plural } from '@/lib/format'
+import { fmtHours, fmtMoney, fmtMoneyCompact, plural } from '@/lib/format/format'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'

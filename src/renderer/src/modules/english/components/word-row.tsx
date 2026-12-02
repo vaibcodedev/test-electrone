@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Word } from '@shared/domain/english'
 import { fillGaps, hasGaps } from '@shared/english-gaps'
-import { fmtDay } from '@/lib/format'
+import { fmtDay } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { ListItem } from '@/components/common/list-item'
 import { FavoriteMark } from '@/components/common/favorite-mark'

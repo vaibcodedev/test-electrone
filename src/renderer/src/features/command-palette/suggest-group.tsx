@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { ENTITY_META, type EntityType } from '@shared/entity-types'
 import { ENTITY_ICON } from '@/app/navigation'
-import { SEARCH_PREFIX, withPrefix } from '@/lib/search-prefix'
+import { SEARCH_PREFIX, withPrefix } from '@/lib/platform/search-prefix'
 import { CommandGroup, CommandItem, CommandShortcut } from '@/components/ui/command'
 import { VALUE } from './model'
 

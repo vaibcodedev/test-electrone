@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { projectInputSchema, type ProjectPatch, type ProjectSummary } from '@shared/domain/crm'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { SectionLabel } from '@/components/common/section-label'
 import { LinkInput } from '@/components/common/link-input'

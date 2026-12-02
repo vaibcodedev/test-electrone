@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Landmark } from 'lucide-react'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { MoneyValue } from '@/components/common/money-value'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,7 +20,7 @@ import {
   ItemMedia,
   ItemTitle
 } from '@/components/ui/item'
-import { moneyEntries } from '@/lib/money'
+import { moneyEntries } from '@/lib/format/money'
 import { CardState } from '../card-state'
 import { RowsSkeleton } from './rows-skeleton'
 

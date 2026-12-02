@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { PartyPopper } from 'lucide-react'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'

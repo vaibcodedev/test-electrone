@@ -1,9 +1,9 @@
 import { useMemo, type ReactElement } from 'react'
 import { format } from 'date-fns'
 import { GitCommitHorizontal } from 'lucide-react'
-import { openUrl } from '@/lib/open-url'
-import { useApi } from '@/lib/query'
-import { LOCALE, dayKey } from '@/lib/format'
+import { openUrl } from '@/lib/platform/open-url'
+import { useApi } from '@/api/query'
+import { LOCALE, dayKey } from '@/lib/format/format'
 import { EmptyState } from '@/components/common/empty-state'
 import { Badge } from '@/components/ui/badge'
 import {

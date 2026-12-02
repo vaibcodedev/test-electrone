@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { FlaskConical } from 'lucide-react'
-import { isSandbox } from '@/lib/profile'
+import { isSandbox } from '@/lib/platform/profile'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

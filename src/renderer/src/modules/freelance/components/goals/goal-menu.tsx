@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { MoreHorizontal, Pause, Pencil, Play, Trash2 } from 'lucide-react'
 import { type Goal } from '@shared/domain/freelance'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import {
   DropdownMenu,
   DropdownMenuContent,

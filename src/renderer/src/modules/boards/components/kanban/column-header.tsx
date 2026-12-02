@@ -2,7 +2,7 @@ import { type ReactElement, useRef, useState } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { Check, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import type { BoardColumn } from '@shared/domain/boards'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -29,7 +29,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { Field } from '@/components/common/field'
 import { useRepeatToast } from '../../hooks/use-repeat-toast'
 

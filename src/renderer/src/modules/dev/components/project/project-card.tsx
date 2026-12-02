@@ -11,10 +11,10 @@ import {
   TerminalSquare,
   Zap
 } from 'lucide-react'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import type { DevProject } from '@shared/domain/dev'
-import { useApiMutation } from '@/lib/query'
-import { fmtRelative, plural } from '@/lib/format'
+import { useApiMutation } from '@/api/query'
+import { fmtRelative, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

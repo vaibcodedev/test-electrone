@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { INVALID_FIELD } from '@/lib/edit-session'
+import { INVALID_FIELD } from '@/lib/form/edit-session'
 
 /**
  * While a field inside `root` shows an error, keeps `hold()` taken; releases it once none does. A field shows an

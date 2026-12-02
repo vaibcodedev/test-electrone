@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { SquareKanban } from 'lucide-react'
 import type { BoardColumn } from '@shared/domain/boards'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { EmptyState } from '@/components/common/empty-state'

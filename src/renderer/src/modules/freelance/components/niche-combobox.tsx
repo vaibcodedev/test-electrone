@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { Combobox } from '@/components/common/combobox'
 
 /**

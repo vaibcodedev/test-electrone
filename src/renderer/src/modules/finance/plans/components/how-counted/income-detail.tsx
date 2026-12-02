@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import type { PlanForecast } from '@shared/domain/plan-engine'
-import { fmtPercent } from '@/lib/format'
+import { fmtPercent } from '@/lib/format/format'
 import { approx, INCOME_MODE_LABEL, money } from '../../model/labels'
 import { joinMoney } from '../../model/how-counted'
 

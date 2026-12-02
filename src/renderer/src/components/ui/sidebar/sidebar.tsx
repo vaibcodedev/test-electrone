@@ -7,7 +7,7 @@ import { PanelLeftIcon } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import { sidebarToggleLabel } from '@/lib/ui/sidebar-label'
 
-import { useIsMobile } from '@/hooks/use-mobile'
+import { useIsMobile } from '@/hooks/ui/use-mobile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { WeekMetric } from '@shared/domain/review'
-import { fmtHours, fmtMinutes, fmtPercent } from '@/lib/format'
+import { fmtHours, fmtMinutes, fmtPercent } from '@/lib/format/format'
 
 /** Tile and badge value: time is compact («1,1 год», never two lines in a narrow tile); `exact` — «1 год 3 хв». */
 export function fmtValue(m: Pick<WeekMetric, 'unit'>, v: number, exact = false): string {

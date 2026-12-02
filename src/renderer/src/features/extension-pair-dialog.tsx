@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { Puzzle } from 'lucide-react'
 import { toast } from 'sonner'
 import type { MainEvents } from '@shared/api'
-import { queryClient, useApi, useApiMutation } from '@/lib/query'
-import { useMainEvent } from '@/hooks/use-main-events'
+import { queryClient, useApi, useApiMutation } from '@/api/query'
+import { useMainEvent } from '@/api/events'
 import {
   AlertDialog,
   AlertDialogAction,

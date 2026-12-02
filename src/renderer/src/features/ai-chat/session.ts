@@ -5,10 +5,10 @@ import type { AiActionRef, AiChat } from '@shared/domain/ai-chat'
 import type { RawEdits } from './action-text'
 import type { EntityRef } from '@shared/domain/common'
 import type { EntityType } from '@shared/entity-types'
-import { api, ApiError } from '@/lib/api'
-import { invalidateAll, queryClient } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
-import { fmtTitle } from '@/lib/format'
+import { api, ApiError } from '@/api/client'
+import { invalidateAll, queryClient } from '@/api/query'
+import { reportError } from '@/api/errors'
+import { fmtTitle } from '@/lib/format/format'
 
 /** One question on its way: shown in the thread until the answer replaces it. */
 export interface Outgoing {

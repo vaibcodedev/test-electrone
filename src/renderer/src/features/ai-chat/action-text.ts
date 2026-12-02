@@ -14,7 +14,7 @@ import {
 import type { AiActionPreview } from '@shared/domain/ai-chat'
 import { CLAUDE_KIND_LABEL } from '@shared/domain/claude'
 import { situationLabel } from '@shared/domain/freelance'
-import { fmtDayFull, fmtDayTime, fmtNumber, hostOf, mdPreview, plural } from '@/lib/format'
+import { fmtDayFull, fmtDayTime, fmtNumber, hostOf, mdPreview, plural } from '@/lib/format/format'
 
 /* ───────────── The person's edits («Змінити») ───────────── */
 

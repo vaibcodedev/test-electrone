@@ -1,7 +1,7 @@
 import { type ReactElement, useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { CardDetails } from '@shared/domain/boards'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { SectionLabel } from '@/components/common/section-label'

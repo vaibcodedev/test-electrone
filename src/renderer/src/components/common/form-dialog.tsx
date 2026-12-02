@@ -1,8 +1,8 @@
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { NO_CHANGES } from '@/lib/edit-session'
-import { FILL_REQUIRED } from '@/lib/form-validity'
-import { useFormGate } from '@/hooks/use-form-gate'
+import { NO_CHANGES } from '@/lib/form/edit-session'
+import { FILL_REQUIRED } from '@/lib/form/form-validity'
+import { useFormGate } from '@/hooks/form/use-form-gate'
 import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import {
   Dialog,

@@ -1,5 +1,5 @@
 import type { Platform } from '@shared/domain/freelance'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 /** Freelance platforms (Upwork…) for selects, chips and the colour dot of a record. */
 export function usePlatforms(): Platform[] {

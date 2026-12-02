@@ -8,10 +8,10 @@ import {
   type PreviewBackground,
   type UiComponent
 } from '@shared/domain/components'
-import { api } from '@/lib/api'
-import { invalidateAll, useApiMutation } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
-import { useAutosave } from '@/hooks/use-autosave'
+import { api } from '@/api/client'
+import { invalidateAll, useApiMutation } from '@/api/query'
+import { reportError } from '@/api/errors'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Segmented } from '@/components/common/segmented'
 import { RecordMode } from '@/components/common/record-mode'
 import { Button } from '@/components/ui/button'

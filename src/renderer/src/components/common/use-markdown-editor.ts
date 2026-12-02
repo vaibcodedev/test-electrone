@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { Annotation, Compartment, EditorState, Transaction } from '@codemirror/state'
 import { EditorView, placeholder as placeholderExtension } from '@codemirror/view'
-import { useWikiLinkTargets } from '@/hooks/use-wiki-link-targets'
+import { useWikiLinkTargets } from '@/hooks/record/use-wiki-link-targets'
 import { closeMenu, dismissMenu, openMenu, type MenuTrigger } from '@/lib/md-editor/menu'
 import { setLinkTargets } from '@/lib/md-editor/link-chips'
 import { filterSlashCommands } from '@/lib/md-editor/slash-commands'

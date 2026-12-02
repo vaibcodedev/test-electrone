@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
 
 /** Copies via the main process clipboard and says how it went; never throws. false — nothing was copied. */
 export async function copyText(text: string, message = 'Скопійовано'): Promise<boolean> {

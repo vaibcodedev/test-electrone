@@ -1,5 +1,5 @@
 import type { IcsSource } from '@shared/domain/calendar'
-import { LOCALE } from '@/lib/format'
+import { LOCALE } from '@/lib/format/format'
 
 /** Column heads of the month grid. */
 export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']

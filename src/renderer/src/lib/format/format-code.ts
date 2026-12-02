@@ -1,5 +1,5 @@
 import type { Plugin } from 'prettier'
-import type { CodeLanguage } from '@/lib/code-language'
+import type { CodeLanguage } from '@/lib/format/code-language'
 
 type Parser = 'typescript' | 'babel' | 'json' | 'css' | 'html' | 'markdown' | 'graphql'
 

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { ComponentPatch, UiComponent } from '@shared/domain/components'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Field } from '@/components/common/field'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { EntityAside } from '@/components/common/entity-aside'

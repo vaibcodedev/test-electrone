@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { type BillingType, type Currency, type Payment } from '@shared/domain/crm'
-import { fmtMoney } from '@/lib/format'
+import { fmtMoney } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'

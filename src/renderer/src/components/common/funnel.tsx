@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { fmtNumber } from '@/lib/format'
+import { fmtNumber } from '@/lib/format/format'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import {

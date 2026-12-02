@@ -1,5 +1,5 @@
 import type { QuestionGroup } from '@shared/domain/jobs'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 /** Does each group have any question? One row per group, not the whole bank: a chip must not lead to an empty category. */
 export function useGroupPresence(): Partial<Record<QuestionGroup, boolean>> {

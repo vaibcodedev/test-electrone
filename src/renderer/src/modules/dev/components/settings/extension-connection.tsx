@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { CaptureInfo } from '@shared/domain/dev'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Confirm } from '@/components/common/confirm'

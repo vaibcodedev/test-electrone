@@ -3,7 +3,7 @@ import { AI_ACTION_SCHEMAS, AI_ACTIONS, type AiAction } from '@shared/domain/ai-
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field } from '@/components/common/field'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 import { cn } from '@/lib/utils'
 import { isList, rawOf, type RawEdits } from './action-text'
 

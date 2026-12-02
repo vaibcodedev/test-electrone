@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
-import { reportError } from '@/lib/error-reporting'
-import { fmtNumber } from '@/lib/format'
+import { reportError } from '@/api/errors'
+import { fmtNumber } from '@/lib/format/format'
 import { copyText } from './copy-text'
 
 /**

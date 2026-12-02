@@ -1,6 +1,6 @@
 import { Folder } from 'lucide-react'
 import type { Note, NotePatch } from '@shared/domain/notes'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
 

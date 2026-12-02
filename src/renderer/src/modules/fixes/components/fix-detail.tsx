@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { CircleCheck } from 'lucide-react'
 import type { Fix, FixPatch } from '@shared/domain/fixes'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Toggle } from '@/components/ui/toggle'
 import { useReadOnly } from '@/components/common/detail-mode-model'
 import { DetailPane } from '@/components/common/detail-pane'

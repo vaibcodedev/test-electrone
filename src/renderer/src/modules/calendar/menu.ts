@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import type { CalendarItem } from '@shared/domain/calendar'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { useOpenItem, useTrashItem } from '@/features/record-menu/actions'
 

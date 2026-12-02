@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type ReactElement } from 'react'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/common/field'
 

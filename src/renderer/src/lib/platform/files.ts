@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import type { FileSource } from '@shared/domain/designs'
-import { api } from './api'
-import { reportError } from './error-reporting'
+import { api } from '../../api/client'
+import { reportError } from '../../api/errors'
 
 /** URL for a stored file (served by the vault-file:// protocol from the data folder). */
 export function fileUrl(relPath: string | null | undefined): string | undefined {

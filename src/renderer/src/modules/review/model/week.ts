@@ -1,7 +1,7 @@
 import { addDays, startOfWeek } from 'date-fns'
 import { reviewNotesSchema } from '@shared/domain/review'
-import { limitsOf } from '@/lib/limits'
-import { dayKey, fmtWeekRange } from '@/lib/format'
+import { limitsOf } from '@/lib/form/limits'
+import { dayKey, fmtWeekRange } from '@/lib/format/format'
 
 export const NOTES_LIMITS = limitsOf(reviewNotesSchema)
 

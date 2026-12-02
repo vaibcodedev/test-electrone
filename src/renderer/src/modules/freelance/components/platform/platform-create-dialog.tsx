@@ -7,8 +7,8 @@ import {
   type PlatformKind,
   type PreCheck
 } from '@shared/domain/freelance'
-import { useApiMutation } from '@/lib/query'
-import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
+import { useApiMutation } from '@/api/query'
+import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { useUi } from '@/stores/ui-store'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

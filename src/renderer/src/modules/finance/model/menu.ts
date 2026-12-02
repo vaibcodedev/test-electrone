@@ -1,5 +1,5 @@
 import { CircleCheck, ExternalLink, Pencil, Trash2 } from 'lucide-react'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { defineRecordMenu, type ConfirmSpec } from '@/features/record-menu/model'
 
 /** What a finance row offers: its own buttons' actions (rows are not entities: no pins, no trash). */

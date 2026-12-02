@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import { FolderOpen } from 'lucide-react'
-import { api } from '@/lib/api'
-import { useApi } from '@/lib/query'
-import { fmtBytes } from '@/lib/format'
+import { api } from '@/api/client'
+import { useApi } from '@/api/query'
+import { fmtBytes } from '@/lib/format/format'
 import { CopyButton } from '@/components/common/copy-button'
 import { Button } from '@/components/ui/button'
 import {

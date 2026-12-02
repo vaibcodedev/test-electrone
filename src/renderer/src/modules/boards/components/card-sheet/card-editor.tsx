@@ -10,10 +10,10 @@ import {
   type Priority
 } from '@shared/domain/boards'
 import { ENTITY_META } from '@shared/entity-types'
-import { useApiMutation } from '@/lib/query'
-import { useAutosave } from '@/hooks/use-autosave'
-import { useStillCurrent } from '@/hooks/use-still-current'
-import { fmtDateTime } from '@/lib/format'
+import { useApiMutation } from '@/api/query'
+import { useAutosave } from '@/hooks/form/use-autosave'
+import { useStillCurrent } from '@/hooks/record/use-still-current'
+import { fmtDateTime } from '@/lib/format/format'
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import {
   Select,
@@ -34,7 +34,7 @@ import { MarkdownField } from '@/components/common/markdown'
 import { TagsSection } from '@/components/common/tags'
 import { LinksPanel } from '@/components/common/links-panel'
 import { MentionsPanel } from '@/components/common/mentions-panel'
-import { CurrentRecordContext } from '@/hooks/use-current-record'
+import { CurrentRecordContext } from '@/hooks/record/use-current-record'
 import { usePublishMode } from '@/components/common/sheet-mode'
 import { useRecordMode } from '@/components/common/use-record-mode'
 import { AttachmentsPanel } from '@/components/common/attachments'

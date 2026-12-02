@@ -8,8 +8,8 @@ import {
   type ProjectPatch,
   type ProjectSummary
 } from '@shared/domain/crm'
-import { useApi, useApiMutation } from '@/lib/query'
-import { openUrl } from '@/lib/open-url'
+import { useApi, useApiMutation } from '@/api/query'
+import { openUrl } from '@/lib/platform/open-url'
 import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {

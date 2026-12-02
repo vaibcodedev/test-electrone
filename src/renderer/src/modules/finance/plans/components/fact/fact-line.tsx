@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
-import { fmtDay } from '@/lib/format'
+import { fmtDay } from '@/lib/format/format'
 import { IconAction } from '@/components/common/icon-action'
 import { Confirm } from '@/components/common/confirm'
 import { RecordMenu } from '@/features/record-menu/record-menu'

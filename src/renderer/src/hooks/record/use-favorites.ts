@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { EntityType } from '@shared/entity-types'
 import type { EntityRef } from '@shared/domain/common'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 export interface Favorites {
   /** The record is in Обране (★). */

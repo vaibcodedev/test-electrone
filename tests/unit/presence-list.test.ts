@@ -1,6 +1,6 @@
 /** usePresenceList: a removed menu item stays in place while it folds away; an added one is marked to unfold. */
 import { describe, expect, it } from 'vitest'
-import { mergePresence, type PresenceEntry } from '@/hooks/use-presence-list'
+import { mergePresence, type PresenceEntry } from '@/hooks/ui/use-presence-list'
 
 const key = (s: string): string => s
 const start = (items: string[]): PresenceEntry<string>[] =>

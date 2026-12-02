@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { ThumbsUp } from 'lucide-react'
 import { CLAUDE_KIND_LABEL, type ClaudeItem } from '@shared/domain/claude'
-import { fmtRelative } from '@/lib/format'
+import { fmtRelative } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/tag-list'

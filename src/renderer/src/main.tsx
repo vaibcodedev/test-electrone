@@ -2,13 +2,13 @@ import './styles/globals.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { queryClient } from '@/lib/query'
+import { queryClient } from '@/api/query'
 import { Root } from '@/app/root'
-import { installErrorReporting } from '@/lib/error-reporting'
+import { installErrorReporting } from '@/api/errors'
 import { configureZod } from '@shared/zod-locale'
-import { applyProfileMarker } from '@/lib/profile'
-import { installScrollActivity } from '@/lib/scroll-activity'
-import { dismissSplashWhenReady } from '@/lib/splash'
+import { applyProfileMarker } from '@/lib/platform/profile'
+import { installScrollActivity } from '@/lib/motion/scroll-activity'
+import { dismissSplashWhenReady } from '@/lib/platform/splash'
 
 installErrorReporting()
 // Validation messages in Ukrainian (import previews, client-side checks).

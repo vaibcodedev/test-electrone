@@ -11,7 +11,7 @@ import {
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { toast } from 'sonner'
 import type { Design, MoodboardDetails } from '@shared/domain/designs'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 
 type DndProps = Pick<
   ComponentProps<typeof DndContext>,

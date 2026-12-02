@@ -35,7 +35,7 @@ import {
   precisionText,
   rangesOf,
   type NumberRules
-} from '@/lib/limits'
+} from '@/lib/form/limits'
 
 configureZod()
 

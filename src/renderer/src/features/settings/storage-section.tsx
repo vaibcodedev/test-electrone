@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { fmtBytes } from '@/lib/format'
+import { fmtBytes } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Confirm } from '@/components/common/confirm'
 import { DisabledHint } from '@/components/common/disabled-hint'

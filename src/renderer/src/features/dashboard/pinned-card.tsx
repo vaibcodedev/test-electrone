@@ -5,7 +5,7 @@ import { EntityRow } from '@/components/common/entity-link'
 import { CardEmptyText } from '@/components/common/card-empty-text'
 import { ListCard } from '@/components/common/list-card'
 import { Button } from '@/components/ui/button'
-import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
+import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
 import { LIST_LIMIT, pinKey } from './home-lists'
 
 /** Records pinned to the home page (★ is the section's own order, not here); past seven the rest unfolds in place. */

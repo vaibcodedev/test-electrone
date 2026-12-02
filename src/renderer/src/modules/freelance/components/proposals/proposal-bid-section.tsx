@@ -6,8 +6,8 @@ import {
   type Proposal,
   type ProposalPatch
 } from '@shared/domain/freelance'
-import { rangesOf } from '@/lib/limits'
-import { fmtPercent } from '@/lib/format'
+import { rangesOf } from '@/lib/form/limits'
+import { fmtPercent } from '@/lib/format/format'
 import { NumberField } from '@/components/common/number-field'
 import { Field } from '@/components/common/field'
 import { Segmented } from '@/components/common/segmented'

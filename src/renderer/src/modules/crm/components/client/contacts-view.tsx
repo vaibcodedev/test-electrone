@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { Copy, ExternalLink, Mail, Plus } from 'lucide-react'
 import { type Client } from '@shared/domain/crm'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { copyText } from '@/components/common/copy-text'
 import { IconAction } from '@/components/common/icon-action'
 import { useDetailMode } from '@/components/common/detail-mode-model'

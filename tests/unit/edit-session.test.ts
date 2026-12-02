@@ -11,7 +11,7 @@ import {
   hasUnsaved,
   saveBlockOf,
   type EditSessionDeps
-} from '@/lib/edit-session'
+} from '@/lib/form/edit-session'
 
 interface Setup {
   session: EditSession

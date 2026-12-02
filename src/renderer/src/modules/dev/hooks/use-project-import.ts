@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { api } from '@/lib/api'
-import { invalidateAll } from '@/lib/query'
+import { api } from '@/api/client'
+import { invalidateAll } from '@/api/query'
 import { folderName } from '../model/project'
 import type { ScanResult } from '../components/project/scan-import-dialog'
 

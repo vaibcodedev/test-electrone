@@ -8,9 +8,9 @@ import {
   type BookmarkPatch,
   type BookmarkStatus
 } from '@shared/domain/bookmarks'
-import { openUrl } from '@/lib/open-url'
-import { useApiMutation } from '@/lib/query'
-import { fmtDate } from '@/lib/format'
+import { openUrl } from '@/lib/platform/open-url'
+import { useApiMutation } from '@/api/query'
+import { fmtDate } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import {
   Select,

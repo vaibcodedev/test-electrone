@@ -1,8 +1,8 @@
 import { type ReactElement } from 'react'
 import { projectInputSchema } from '@shared/domain/crm'
-import { rangesOf } from '@/lib/limits'
+import { rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/number-field'
-import { fmtPercent } from '@/lib/format'
+import { fmtPercent } from '@/lib/format/format'
 
 const FEE_RANGE = rangesOf(projectInputSchema).feePercent
 

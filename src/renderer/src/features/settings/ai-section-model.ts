@@ -1,5 +1,5 @@
 import { aiConfigSchema, aiKeySchema, type AiPreset } from '@shared/domain/ai'
-import { limitsOf, rangesOf } from '@/lib/limits'
+import { limitsOf, rangesOf } from '@/lib/form/limits'
 
 export const AI_LIMITS = limitsOf(aiConfigSchema)
 export const AI_RANGES = rangesOf(aiConfigSchema)

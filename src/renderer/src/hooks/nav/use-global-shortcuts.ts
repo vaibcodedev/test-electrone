@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { GO_TO, isAiChatToggle, isSidebarToggle } from '@/app/shortcuts'
-import { useNavVisibility } from '@/hooks/use-nav-visibility'
+import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
 import { useUi } from '@/stores/ui-store'
 import {
   MENU_OPEN,
   isEditableTarget as isEditable,
   isTypeaheadTarget,
   overlayOpen
-} from '@/lib/dom'
+} from '@/lib/platform/dom'
 
 function visible(el: Element | null): el is HTMLElement {
   return el instanceof HTMLElement && el.offsetParent !== null

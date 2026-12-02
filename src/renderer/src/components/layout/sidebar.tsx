@@ -4,8 +4,8 @@ import { Settings, Tags, Trash2 } from 'lucide-react'
 import { GUIDE, HOME, hubOf, isAt, type NavItem } from '@/app/navigation'
 import { cn } from '@/lib/utils'
 import { useUi } from '@/stores/ui-store'
-import { useNavVisibility } from '@/hooks/use-nav-visibility'
-import { presenceProps, usePresenceList } from '@/hooks/use-presence-list'
+import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
+import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
 import { Button } from '@/components/ui/button'
 import {
   Sidebar,

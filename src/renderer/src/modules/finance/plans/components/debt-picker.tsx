@@ -1,6 +1,6 @@
 import { useId, type ReactElement } from 'react'
 import { DEBT_ORDERS, type DebtOrder } from '@shared/domain/plans'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { Field } from '@/components/common/field'
 import { Segmented } from '@/components/common/segmented'
 import { Choice } from '@/components/common/choice'

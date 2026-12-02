@@ -1,6 +1,6 @@
 import type { Goal, GoalMetric } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'
-import { fmtMoney, fmtNumber, fmtPercent } from '@/lib/format'
+import { fmtMoney, fmtNumber, fmtPercent } from '@/lib/format/format'
 import { GOAL_METRIC_LABEL } from './labels'
 
 /** `currency` — from `GoalProgress.currency` (server picks it); USD only when nothing is known. */

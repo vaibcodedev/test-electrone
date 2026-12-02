@@ -11,10 +11,10 @@ import {
   type MessageTemplate,
   type TemplateDirection
 } from '@shared/domain/freelance'
-import { useApi, useApiMutation, useInfiniteApi } from '@/lib/query'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'
-import { capitalize } from '@/lib/format'
+import { capitalize } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/common/page'
 import { EmptyState } from '@/components/common/empty-state'

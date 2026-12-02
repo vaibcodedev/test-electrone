@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import type { ClientSummary } from '@shared/domain/crm'
-import { useApi } from '@/lib/query'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useApi } from '@/api/query'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { Combobox } from '@/components/common/combobox'
 
 const clientLabel = (c: Pick<ClientSummary, 'name' | 'company'>): string =>

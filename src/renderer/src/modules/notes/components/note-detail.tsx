@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from 'react'
 import { Folder } from 'lucide-react'
 import type { Note, NotePatch } from '@shared/domain/notes'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { Field } from '@/components/common/field'
 import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'

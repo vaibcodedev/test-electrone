@@ -1,5 +1,5 @@
 import type { ReactElement, RefObject } from 'react'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import type { DetailMode } from '@/components/common/detail-mode-model'
 import type { DesignNav } from '../../model/types'

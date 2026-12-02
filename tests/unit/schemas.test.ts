@@ -6,7 +6,7 @@ import { ideaInputSchema, ideaPatchSchema } from '@shared/domain/ideas'
 import { boardInputSchema, boardPatchSchema, cardInputSchema } from '@shared/domain/boards'
 import { proposalInputSchema, templateInputSchema } from '@shared/domain/freelance'
 import { withdrawalInputSchema, withdrawalPatchSchema } from '@shared/domain/finance'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 /** Every module of src/shared/domain (a file or a folder's index), to check all schemas at once (new modules are picked up automatically). */
 const modules = import.meta.glob(

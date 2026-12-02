@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import { CircleDot, GitPullRequest, MessageSquare } from 'lucide-react'
 import type { GithubIssue } from '@shared/domain/dev'
-import { openUrl } from '@/lib/open-url'
-import { fmtRelative } from '@/lib/format'
+import { openUrl } from '@/lib/platform/open-url'
+import { fmtRelative } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 

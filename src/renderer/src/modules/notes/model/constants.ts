@@ -1,5 +1,5 @@
 import { noteInputSchema } from '@shared/domain/notes'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(noteInputSchema)
 export const NEW_TITLE = 'Нова нотатка'

@@ -5,7 +5,7 @@ import {
   type Client,
   type ClientPatch
 } from '@shared/domain/crm'
-import { rangesOf } from '@/lib/limits'
+import { rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/number-field'
 import { Field } from '@/components/common/field'
 import { CurrencySelect } from '@/components/common/currency-select'

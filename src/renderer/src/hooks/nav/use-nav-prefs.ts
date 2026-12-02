@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { toast } from 'sonner'
 import type { NavHubId, Settings, SettingsPatch } from '@shared/domain/system'
 import { hubPatch, itemPatch, prefsOf, type NavPlace, type NavPrefs } from '@/app/nav-visibility'
-import { queryClient, useApiMutation } from '@/lib/query'
+import { queryClient, useApiMutation } from '@/api/query'
 
 type NavPatch = Pick<SettingsPatch, 'hiddenNavHubs' | 'hiddenNavItems'>
 

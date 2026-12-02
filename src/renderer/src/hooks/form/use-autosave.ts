@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { editSignal } from '@/lib/edit-session'
+import { editSignal } from '@/lib/form/edit-session'
 
 /** Flushers of every mounted autosave field. */
 const flushers = new Set<() => void>()

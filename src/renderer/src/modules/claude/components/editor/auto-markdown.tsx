@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { MarkdownField } from '@/components/common/markdown'
 
 /** Markdown with its own label row (Текст / Перегляд switch sits next to the label, never over text). */

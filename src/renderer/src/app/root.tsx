@@ -3,7 +3,7 @@ import { RouterProvider } from 'react-router'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
 import { TextMenu } from '@/features/text-menu/text-menu'
-import { useApplyTheme } from '@/hooks/use-theme'
+import { useApplyTheme } from '@/hooks/ui/use-theme'
 import { router } from './router'
 
 export function Root(): ReactElement {

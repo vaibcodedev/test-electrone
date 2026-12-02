@@ -9,8 +9,8 @@ import {
   type DebtKind,
   type RatePeriod
 } from '@shared/domain/debts'
-import { rangesOf, requiredOf } from '@/lib/limits'
-import { fmtDay } from '@/lib/format'
+import { rangesOf, requiredOf } from '@/lib/form/limits'
+import { fmtDay } from '@/lib/format/format'
 import { Field } from '@/components/common/field'
 import { Segmented } from '@/components/common/segmented'
 import { NumberField } from '@/components/common/number-field'

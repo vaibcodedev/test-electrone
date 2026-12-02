@@ -1,8 +1,8 @@
 import { useEffect, type ReactElement } from 'react'
 import { isRouteErrorResponse, useNavigate, useRouteError } from 'react-router'
 import { RotateCcw, TriangleAlert } from 'lucide-react'
-import { reportError } from '@/lib/error-reporting'
-import { api } from '@/lib/api'
+import { reportError } from '@/api/errors'
+import { api } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import {
   Empty,

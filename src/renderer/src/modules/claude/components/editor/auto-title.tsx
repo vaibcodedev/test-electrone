@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { InlineTitle } from '@/components/common/inline-title'
 
 export function AutoTitle({

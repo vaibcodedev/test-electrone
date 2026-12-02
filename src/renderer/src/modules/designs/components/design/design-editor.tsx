@@ -6,10 +6,10 @@ import {
   type DesignKind,
   type DesignPatch
 } from '@shared/domain/designs'
-import { useApiMutation } from '@/lib/query'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useApiMutation } from '@/api/query'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane } from '@/components/common/detail-pane'
 import { EntityAside } from '@/components/common/entity-aside'
 import { Field } from '@/components/common/field'

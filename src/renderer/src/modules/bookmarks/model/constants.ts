@@ -1,5 +1,5 @@
 import { bookmarkInputSchema } from '@shared/domain/bookmarks'
-import { isLikelyUrl, limitsOf } from '@/lib/limits'
+import { isLikelyUrl, limitsOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(bookmarkInputSchema)
 

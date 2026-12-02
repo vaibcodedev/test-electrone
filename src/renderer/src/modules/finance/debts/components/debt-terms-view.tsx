@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { DEBT_KIND_FIELDS, type Debt } from '@shared/domain/debts'
-import { fmtDay, fmtMoney, fmtNumber } from '@/lib/format'
+import { fmtDay, fmtMoney, fmtNumber } from '@/lib/format/format'
 import { InfoList, InfoRow } from '@/components/common/info-list'
 import { KIND_LABEL, RATE_PERIOD_LABEL, MIN_PAYMENT_LABEL } from '../model/labels'
 

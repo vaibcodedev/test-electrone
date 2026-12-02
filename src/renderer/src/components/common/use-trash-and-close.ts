@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { EntityRef } from '@shared/domain/common'
 import { useUi } from '@/stores/ui-store'
-import { useStillCurrent } from '@/hooks/use-still-current'
+import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { focusAfterTrash } from './focus-after-trash'
 import { useOpenParam } from './use-open-param'
 

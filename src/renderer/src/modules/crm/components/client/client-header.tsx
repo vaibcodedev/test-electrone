@@ -5,8 +5,8 @@ import {
   type ClientPatch,
   type ClientSummary
 } from '@shared/domain/crm'
-import { limitsOf } from '@/lib/limits'
-import { fmtHours, fmtMoney } from '@/lib/format'
+import { limitsOf } from '@/lib/form/limits'
+import { fmtHours, fmtMoney } from '@/lib/format/format'
 import { EditableScope } from '@/components/common/editable-scope'
 import { InlineTitle } from '@/components/common/inline-title'
 import { Choice } from '@/components/common/choice'

@@ -2,8 +2,8 @@ import type { ReactElement } from 'react'
 import { Link } from 'react-router'
 import { Briefcase } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
-import { fmtTitle } from '@/lib/format'
-import { useApi } from '@/lib/query'
+import { fmtTitle } from '@/lib/format/format'
+import { useApi } from '@/api/query'
 import { Button } from '@/components/ui/button'
 
 /** «Проєкт: Редизайн магазину» under a project's board (made with «Створити дошку» on the project page). */
