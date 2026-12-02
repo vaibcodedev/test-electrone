@@ -1,9 +1,9 @@
 import { useState, type ReactElement } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
 import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'
 import {
   EmptyState,

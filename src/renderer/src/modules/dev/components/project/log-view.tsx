@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react'
 import type { LogChunk } from '@shared/domain/dev'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
-import { useMainEvent } from '@/hooks/use-main-events'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
+import { useMainEvent } from '@/api/events'
 import { cn } from '@/lib/utils'
 import { useFixedRows } from '../../hooks/use-fixed-rows'
 

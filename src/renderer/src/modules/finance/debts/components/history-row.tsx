@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { type Debt, type DebtEntryRow } from '@shared/domain/debts'
-import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format'
+import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { IconAction } from '@/components/common/icon-action'
 import { Confirm } from '@/components/common/confirm'

@@ -1,5 +1,5 @@
 import { VERSION_NAME_PRESETS, versionLabel, type TemplatePatch } from '@shared/domain/freelance'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 
 export interface VersionView {
   name: string

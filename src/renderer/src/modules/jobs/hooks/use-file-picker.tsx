@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import type { FileSource } from '@shared/domain/designs'
-import { toFileSources } from '@/lib/files'
+import { toFileSources } from '@/lib/platform/files'
 
 /** Hidden native file input driven by a shadcn Button (the only allowed native input). */
 export function useFilePicker(onPick: (sources: FileSource[]) => void): {

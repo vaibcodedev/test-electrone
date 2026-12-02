@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { toast } from 'sonner'
 import type { MoodboardDetails } from '@shared/domain/designs'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,

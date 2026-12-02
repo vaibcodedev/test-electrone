@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { ResolvedLink } from '@shared/domain/mentions'
 import { refKey, wikiRefs } from '@shared/wikilinks'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 export type WikiLinkTargetMap = ReadonlyMap<string, ResolvedLink>
 

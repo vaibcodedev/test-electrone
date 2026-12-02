@@ -1,6 +1,6 @@
 import { CircleCheck } from 'lucide-react'
 import type { Fix, FixPatch } from '@shared/domain/fixes'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/features/record-menu/actions'
 

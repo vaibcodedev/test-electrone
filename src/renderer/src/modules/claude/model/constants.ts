@@ -1,5 +1,5 @@
 import { claudeInputSchema, type ClaudeKind } from '@shared/domain/claude'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(claudeInputSchema)
 

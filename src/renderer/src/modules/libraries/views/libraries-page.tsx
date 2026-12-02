@@ -5,9 +5,9 @@ import {
   LIBRARY_STATUSES,
   type LibraryStatus
 } from '@shared/domain/libraries'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/virtual-list'
 import { Button } from '@/components/ui/button'
 import {

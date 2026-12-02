@@ -1,5 +1,5 @@
 import { type LivingRow } from '@shared/domain/finance'
-import { fmtMoney } from '@/lib/format'
+import { fmtMoney } from '@/lib/format/format'
 
 export const NO_ROWS: LivingRow[] = []
 

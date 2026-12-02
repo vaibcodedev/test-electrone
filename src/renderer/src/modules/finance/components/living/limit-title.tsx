@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { type LivingRow } from '@shared/domain/finance'
-import { fmtMoney } from '@/lib/format'
+import { fmtMoney } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

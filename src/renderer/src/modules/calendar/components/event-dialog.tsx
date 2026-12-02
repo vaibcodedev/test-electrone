@@ -6,7 +6,7 @@ import {
   type EventInput,
   type Recurrence
 } from '@shared/domain/calendar'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import {
   Dialog,
   DialogBody,
@@ -28,8 +28,8 @@ import {
 } from '@/components/ui/select'
 import { ColorSwatches } from '@/components/common/color-swatches'
 import { SubmitButton } from '@/components/common/submit-button'
-import { NO_CHANGES } from '@/lib/edit-session'
-import { useFormGate } from '@/hooks/use-form-gate'
+import { NO_CHANGES } from '@/lib/form/edit-session'
+import { useFormGate } from '@/hooks/form/use-form-gate'
 import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import { PALETTE } from '@shared/colors'
 import { freshOnOpen } from '@/components/common/fresh-on-open'

@@ -1,5 +1,5 @@
 import { boardInputSchema, cardCheckInputSchema, cardInputSchema } from '@shared/domain/boards'
-import { limitsOf, requiredOf } from '@/lib/limits'
+import { limitsOf, requiredOf } from '@/lib/form/limits'
 
 export const BOARD_LIMITS = limitsOf(boardInputSchema)
 export const BOARD_REQUIRED = requiredOf(boardInputSchema)

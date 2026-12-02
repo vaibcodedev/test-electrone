@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Award, BadgeCheck } from 'lucide-react'
 import type { Proposal } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'
-import { fmtMoney } from '@/lib/format'
+import { fmtMoney } from '@/lib/format/format'
 import { VirtualList } from '@/components/common/virtual-list'
 import { Badge } from '@/components/ui/badge'
 import {

@@ -1,5 +1,5 @@
 import type { ComponentType, ReactElement } from 'react'
-import { useOpenCount } from '@/hooks/use-open-session'
+import { useOpenCount } from '@/hooks/form/use-open-session'
 
 /**
  * A dialog that opens clean every time: wrap the dialog component once where it is defined

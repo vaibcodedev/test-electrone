@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from 'react'
 import { Sparkles } from 'lucide-react'
 import { PLAN_AI_PHRASE_MAX, type PlanDraft } from '@shared/domain/plan-ai'
-import { api } from '@/lib/api'
+import { api } from '@/api/client'
 import { usePlanAiReady } from '../../hooks/use-plan-ai-ready'
 import { cn } from '@/lib/utils'
 import { Field } from '@/components/common/page'

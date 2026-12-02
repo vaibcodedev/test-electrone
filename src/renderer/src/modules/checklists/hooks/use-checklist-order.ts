@@ -10,7 +10,7 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import type { ChecklistItem } from '@shared/domain/checklists'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { groupBySection } from '../model/checklist'
 
 /**

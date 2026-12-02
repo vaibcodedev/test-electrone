@@ -1,4 +1,4 @@
-import { fmtPercent, plural } from '@/lib/format'
+import { fmtPercent, plural } from '@/lib/format/format'
 import type {
   BillingType,
   ClientStatus,

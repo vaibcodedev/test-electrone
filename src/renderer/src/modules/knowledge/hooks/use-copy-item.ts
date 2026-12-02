@@ -1,8 +1,8 @@
 import { toast } from 'sonner'
 import type { CopiedItem } from '@shared/api'
-import { api } from '@/lib/api'
-import { useApiMutation } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { useApiMutation } from '@/api/query'
+import { reportError } from '@/api/errors'
 import { copyText } from '@/components/common/copy-text'
 
 /**

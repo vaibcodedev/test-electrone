@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { ArrowDownToLine, RefreshCw, Sparkles } from 'lucide-react'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'

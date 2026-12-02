@@ -3,8 +3,8 @@ import type { Currency } from '@shared/domain/crm'
 import { NumberField } from '@/components/common/number-field'
 import { IconAction } from '@/components/common/icon-action'
 import { SubmitButton } from '@/components/common/submit-button'
-import { useFormGate } from '@/hooks/use-form-gate'
-import type { NumberRange } from '@/lib/limits'
+import { useFormGate } from '@/hooks/form/use-form-gate'
+import type { NumberRange } from '@/lib/form/limits'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 /**

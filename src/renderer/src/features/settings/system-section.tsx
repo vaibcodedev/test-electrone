@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Settings } from '@shared/domain/system'
-import { isSandbox } from '@/lib/profile'
+import { isSandbox } from '@/lib/platform/profile'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { SettingsRow, SettingsSection } from './section'

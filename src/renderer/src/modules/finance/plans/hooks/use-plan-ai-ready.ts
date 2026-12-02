@@ -1,4 +1,4 @@
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 /** AI is on and set up: only then the buttons show (like «Запропонувати мітки»). */
 export function usePlanAiReady(): boolean {

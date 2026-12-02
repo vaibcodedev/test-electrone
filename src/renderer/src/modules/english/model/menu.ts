@@ -1,6 +1,6 @@
 import { Copy, Shapes } from 'lucide-react'
 import { WORD_KINDS, type Word, type WordPatch } from '@shared/domain/english'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { copyText } from '@/components/common/copy-text'
 import { defineRecordMenu } from '@/features/record-menu/model'
 import {

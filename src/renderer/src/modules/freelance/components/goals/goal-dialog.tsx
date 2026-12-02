@@ -8,8 +8,8 @@ import {
   type GoalMetric,
   type GoalPeriod
 } from '@shared/domain/freelance'
-import { useApi, useApiMutation } from '@/lib/query'
-import { limitsOf, rangesOf, requiredOf } from '@/lib/limits'
+import { useApi, useApiMutation } from '@/api/query'
+import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { Input } from '@/components/ui/input'
 import {
   Select,

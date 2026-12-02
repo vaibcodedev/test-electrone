@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from 'react'
 import { KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { Field } from '@/components/common/page'

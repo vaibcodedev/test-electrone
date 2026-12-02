@@ -1,5 +1,5 @@
 import { fixInputSchema } from '@shared/domain/fixes'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(fixInputSchema)
 

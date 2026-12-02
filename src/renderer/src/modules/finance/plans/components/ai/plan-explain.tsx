@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from 'react'
 import { CircleAlert, Sparkles, X } from 'lucide-react'
 import type { PlanResult } from '@shared/domain/plan-engine'
-import { api } from '@/lib/api'
+import { api } from '@/api/client'
 import { usePlanAiReady } from '../../hooks/use-plan-ai-ready'
 import { cn } from '@/lib/utils'
 import { Markdown } from '@/components/common/markdown'

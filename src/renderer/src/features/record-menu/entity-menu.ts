@@ -1,9 +1,9 @@
 import { TagIcon, Unlink } from 'lucide-react'
 import { toast } from 'sonner'
 import type { EntitySummary } from '@shared/domain/common'
-import { api } from '@/lib/api'
-import { invalidateAll, useApiMutation } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { invalidateAll, useApiMutation } from '@/api/query'
+import { reportError } from '@/api/errors'
 import { defineRecordMenu } from './model'
 import { useOpenItem } from './actions'
 

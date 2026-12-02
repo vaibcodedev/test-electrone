@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { type MessageTemplate } from '@shared/domain/freelance'
-import { fmtPercent, plural } from '@/lib/format'
+import { fmtPercent, plural } from '@/lib/format/format'
 import { SectionLabel } from '@/components/common/section-label'
 
 /** What the template brought: how often it went into proposals and how many of them got a reply or a contract. */

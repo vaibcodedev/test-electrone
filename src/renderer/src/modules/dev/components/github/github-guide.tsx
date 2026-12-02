@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NEW_TOKEN_URL, TOKEN_STEPS } from '../../model/github'

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Application, JobBoard } from '@shared/domain/jobs'
-import { fmtDay, fmtDayFull } from '@/lib/format'
+import { fmtDay, fmtDayFull } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { VirtualList } from '@/components/common/virtual-list'
 import { Badge } from '@/components/ui/badge'

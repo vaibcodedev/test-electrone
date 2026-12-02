@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { RefreshCw } from 'lucide-react'
 import type { Settings, UpdateStatus } from '@shared/domain/system'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'

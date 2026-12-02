@@ -2,10 +2,10 @@ import { useState, type ReactElement } from 'react'
 import { useSearchParams } from 'react-router'
 import { Briefcase, Plus, UserPlus, UserRound, type LucideIcon } from 'lucide-react'
 import { PROJECT_STATUSES, type ProjectStatus } from '@shared/domain/crm'
-import { useInfiniteApi } from '@/lib/query'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useInfiniteApi } from '@/api/query'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid, VirtualList } from '@/components/common/virtual-list'
-import { countLabel } from '@/lib/format'
+import { countLabel } from '@/lib/format/format'
 import {
   EmptyState,
   FilterBar,

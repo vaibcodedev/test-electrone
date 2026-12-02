@@ -6,10 +6,10 @@ import {
   type DesignKind,
   type DesignPatch
 } from '@shared/domain/designs'
-import { useApiMutation } from '@/lib/query'
-import { api } from '@/lib/api'
-import { reportError } from '@/lib/error-reporting'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useApiMutation } from '@/api/query'
+import { api } from '@/api/client'
+import { reportError } from '@/api/errors'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane, EntityAside } from '@/components/common/master-detail'
 import { toastTrashed } from '@/components/common/trash-toast'
 import { Field, Segmented } from '@/components/common/page'

@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { RefreshCw } from 'lucide-react'
 import type { CaptureInfo } from '@shared/domain/dev'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { CopyButton } from '@/components/common/copy-button'
 import { IconAction } from '@/components/common/icon-action'
 import { Button } from '@/components/ui/button'

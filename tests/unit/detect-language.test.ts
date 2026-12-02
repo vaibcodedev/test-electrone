@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detectLanguage } from '@/lib/code-language'
+import { detectLanguage } from '@/lib/format/code-language'
 
 describe('detectLanguage', () => {
   it.each([

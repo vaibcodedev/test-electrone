@@ -9,7 +9,7 @@ import {
   type Proposal,
   type ProposalPatch
 } from '@shared/domain/freelance'
-import { limitsOf, rangesOf } from '@/lib/limits'
+import { limitsOf, rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/number-field'
 import { TextField } from '@/components/common/text-field'
 import { Field } from '@/components/common/page'

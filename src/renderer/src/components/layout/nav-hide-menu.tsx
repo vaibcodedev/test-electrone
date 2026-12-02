@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router'
 import { EyeOff, Settings2 } from 'lucide-react'
 import { HUBS } from '@/app/navigation'
 import { canHideHub, canHideItem, itemPatch, type NavPlace } from '@/app/nav-visibility'
-import { useNavPrefs } from '@/hooks/use-nav-prefs'
-import { useNavVisibility } from '@/hooks/use-nav-visibility'
+import { useNavPrefs } from '@/hooks/nav/use-nav-prefs'
+import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
 import {
   ContextMenu,
   ContextMenuContent,

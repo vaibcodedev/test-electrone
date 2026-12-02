@@ -1,6 +1,6 @@
 import { BookOpen, GitBranch, Package, type LucideIcon } from 'lucide-react'
 import { libraryInputSchema, type Library, type LibraryStatus } from '@shared/domain/libraries'
-import { limitsOf, isLikelyUrl } from '@/lib/limits'
+import { limitsOf, isLikelyUrl } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(libraryInputSchema)
 

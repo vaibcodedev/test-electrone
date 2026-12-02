@@ -1,7 +1,7 @@
 import { type ReactElement, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { MAX } from '@shared/domain/limits'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { Card as UiCard } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'

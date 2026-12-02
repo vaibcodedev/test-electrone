@@ -2,10 +2,10 @@ import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Dumbbell, MessageCircleQuestion, Plus } from 'lucide-react'
 import { QUESTION_CATEGORIES, type QuestionCategory, type QuestionGroup } from '@shared/domain/jobs'
-import { api } from '@/lib/api'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { api } from '@/api/client'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import {
   EmptyState,
   FilterBar,

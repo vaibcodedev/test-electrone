@@ -4,7 +4,7 @@ import { isLikelyEmail } from '@shared/domain/common'
 import { boardInputSchema } from '@shared/domain/boards'
 import { checklistImportSchema } from '@shared/domain/checklists'
 import { clientInputSchema, clientPatchSchema, projectInputSchema } from '@shared/domain/crm'
-import { limitsOf, rangesOf } from '@/lib/limits'
+import { limitsOf, rangesOf } from '@/lib/form/limits'
 import { amountPatch } from '@/modules/crm/model/money'
 import { toRange, type EntryDraft } from '@/modules/crm/model/time-range'
 

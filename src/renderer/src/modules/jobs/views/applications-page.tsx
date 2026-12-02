@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { FileUser, Kanban, List } from 'lucide-react'
-import { useApi, useInfiniteApi } from '@/lib/query'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useApi, useInfiniteApi } from '@/api/query'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
 import {
   EmptyState,

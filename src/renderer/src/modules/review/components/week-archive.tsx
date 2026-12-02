@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from 'react'
 import { ArchiveRestore, Check, NotebookPen } from 'lucide-react'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'

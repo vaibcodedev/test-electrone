@@ -1,8 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import type { EntityRef } from '@shared/domain/common'
-import { api } from '@/lib/api'
-import { invalidateAll } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { invalidateAll } from '@/api/query'
+import { reportError } from '@/api/errors'
 
 /** Long enough for the last autosave to land first: the server re-checks, so a late save keeps the record. */
 const DISCARD_DELAY_MS = 800

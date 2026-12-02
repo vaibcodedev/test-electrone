@@ -1,6 +1,6 @@
 import { type Plan } from '@shared/domain/plans'
 import type { PlanForecast, PlanOptions, PlanResult } from '@shared/domain/plan-engine'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { approx, money, monthText } from './labels'
 
 const months = (n: number): string => `${n} ${plural(n, ['місяць', 'місяці', 'місяців'])}`

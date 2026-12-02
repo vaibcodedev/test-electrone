@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { format } from 'date-fns'
 import { CalendarClock, CircleAlert } from 'lucide-react'
-import { fmtDay } from '@/lib/format'
+import { fmtDay } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { hasTime, isOverdue } from '../model/due'

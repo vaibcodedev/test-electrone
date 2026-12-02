@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { type Client } from '@shared/domain/crm'
-import { fmtMoney } from '@/lib/format'
+import { fmtMoney } from '@/lib/format/format'
 import { BILLING_LABEL } from '../../model/labels'
 
 /** «Ретейнер · 4 242 $/міс», «Погодинно · 40 $/год», «Фіксована ціна · бюджет 2 000 $». */

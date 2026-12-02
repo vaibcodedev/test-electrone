@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { format } from 'date-fns'
 import type { CalendarItem } from '@shared/domain/calendar'
-import { capitalize, LOCALE } from '@/lib/format'
+import { capitalize, LOCALE } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ItemChip } from './item-chip'

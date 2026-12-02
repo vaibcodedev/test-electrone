@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
-import type { Fold } from '@/hooks/use-fold'
+import type { Fold } from '@/hooks/ui/use-fold'
 
 /** «Показати ще N» / «Згорнути» under a folded list; nothing when the list fits. */
 export function FoldButton({ fold }: { fold: Fold<unknown> }): ReactElement | null {

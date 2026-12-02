@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { Design } from '@shared/domain/designs'
-import { reportError } from '@/lib/error-reporting'
+import { reportError } from '@/api/errors'
 import { fillPalette } from '../model/media'
 import type { PaletteState } from '../model/types'
 

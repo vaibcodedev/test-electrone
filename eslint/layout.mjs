@@ -15,8 +15,8 @@ export const LAYOUT = {
     root: 'src/renderer/src',
     /** Every child of these folders (a folder or a single file) is a domain. Target: ['domains']. */
     domainRoots: ['modules', 'features'],
-    /** Shared core: must not import domains. Target adds 'api', 'registry'. `app` composes domains and is free. */
-    core: ['components', 'hooks', 'lib', 'stores'],
+    /** Shared core: must not import domains. Target adds 'registry'. `app` composes domains and is free. */
+    core: ['api', 'components', 'hooks', 'lib', 'stores'],
     /**
      * Children of a domain root that are not a domain of their own: part of another domain or of the core.
      * record-menu and text-menu are core infrastructure (they move to components/common at stage 3).

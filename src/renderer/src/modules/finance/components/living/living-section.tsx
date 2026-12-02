@@ -1,9 +1,9 @@
 import { type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { type LivingLimit, type LivingRow } from '@shared/domain/finance'
-import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/lib/query'
+import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
-import { useFold } from '@/hooks/use-fold'
+import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '@/components/common/fold-button'
 import { Button } from '@/components/ui/button'
 import {

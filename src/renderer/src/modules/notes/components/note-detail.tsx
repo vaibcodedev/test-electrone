@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from 'react'
 import { Folder } from 'lucide-react'
 import type { Note, NotePatch } from '@shared/domain/notes'
-import { useApi, useApiMutation } from '@/lib/query'
+import { useApi, useApiMutation } from '@/api/query'
 import { Field } from '@/components/common/page'
 import { Combobox } from '@/components/common/combobox'
 import { EditHintText } from '@/components/common/detail-mode'

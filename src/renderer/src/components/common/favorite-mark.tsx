@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Star } from 'lucide-react'
 import type { EntityRef } from '@shared/domain/common'
-import { useFavorites } from '@/hooks/use-favorites'
+import { useFavorites } from '@/hooks/record/use-favorites'
 import { cn } from '@/lib/utils'
 
 /**

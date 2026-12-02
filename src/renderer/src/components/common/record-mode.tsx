@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState, type ReactElement, type ReactNode } from 'react'
-import { CurrentRecordContext } from '@/hooks/use-current-record'
-import { useHoldWhileInvalid } from '@/hooks/use-hold-while-invalid'
+import { CurrentRecordContext } from '@/hooks/record/use-current-record'
+import { useHoldWhileInvalid } from '@/hooks/form/use-hold-while-invalid'
 import { DetailModeContext, type DetailMode } from './detail-mode-model'
 
 /** Wrap a custom record editor (sheet, page) so its fields follow the view/edit mode. */

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { StickyNote } from 'lucide-react'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
 import { EmptyState } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'

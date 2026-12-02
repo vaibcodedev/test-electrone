@@ -2,7 +2,7 @@
 import { VERIFIED_HINT } from '../../../freelance/model/labels'
 import { useId, type ReactElement } from 'react'
 import { clientInputSchema, type Client, type ClientPatch } from '@shared/domain/crm'
-import { rangesOf } from '@/lib/limits'
+import { rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/number-field'
 import { CountryCombobox } from '@/components/common/country-combobox'
 import { Field } from '@/components/common/page'

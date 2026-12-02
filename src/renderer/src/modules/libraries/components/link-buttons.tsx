@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { isUrl, LIBRARY_LINKS, type LibraryLinks } from '../model/constants'

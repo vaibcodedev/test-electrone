@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { EntitySummary } from '@shared/domain/common'
-import { fmtRelative } from '@/lib/format'
+import { fmtRelative } from '@/lib/format/format'
 import { EntityRow } from '@/components/common/entity-link'
 import { CardEmptyText } from '@/components/common/card-empty-text'
 import { ListCard } from '@/components/common/list-card'

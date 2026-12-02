@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { ENTITY_META, type EntityType } from '@shared/entity-types'
-import { PREFIX_HELP, SEARCH_PREFIX } from '@/lib/search-prefix'
+import { PREFIX_HELP, SEARCH_PREFIX } from '@/lib/platform/search-prefix'
 import { Button } from '@/components/ui/button'
 
 /** Always there (the list of prefixes aside): with a filter typed, «what else is there?» had no answer. */

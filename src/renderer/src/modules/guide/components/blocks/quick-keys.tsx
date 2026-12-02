@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { DEFAULT_QUICK_ADD, accelToKeys } from '@/app/shortcuts'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { Keys } from './keys'
 
 /** The user's own global quick-add keys (they change in settings), not a hard-coded default. */

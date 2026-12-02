@@ -22,7 +22,7 @@ import {
   hostOf,
   mdPreview,
   plural
-} from '@/lib/format'
+} from '@/lib/format/format'
 
 /** Intl uses NBSP (U+00A0) as group separator and before the currency; compare with plain spaces. */
 const NBSP = new RegExp(`[${String.fromCharCode(0xa0, 0x202f)}]`, 'g')

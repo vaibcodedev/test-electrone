@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ENTITY_META } from '@shared/entity-types'
 import type { JobsOverview } from '@shared/domain/jobs'
-import { fmtDay } from '@/lib/format'
+import { fmtDay } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {

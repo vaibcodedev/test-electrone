@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Plus, X } from 'lucide-react'
-import type { TagSuggestionsState } from '@/hooks/use-tag-suggestions'
+import type { TagSuggestionsState } from '@/hooks/record/use-tag-suggestions'
 import { Button } from '@/components/ui/button'
 import { Confirm } from './confirm'
 import { IconAction } from './icon-action'

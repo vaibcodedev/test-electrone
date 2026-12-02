@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { MoneyByCurrency } from '@shared/domain/finance'
-import { COMPACT_FROM, fmtMoney, fmtMoneyCompact } from '@/lib/format'
-import { moneyEntries } from '@/lib/money'
+import { COMPACT_FROM, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 

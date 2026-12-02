@@ -11,7 +11,7 @@ import {
   type NavPlace,
   type NavPrefs
 } from '@/app/nav-visibility'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 export interface NavVisibility {
   prefs: NavPrefs

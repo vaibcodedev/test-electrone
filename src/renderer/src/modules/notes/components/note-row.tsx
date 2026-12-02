@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Note } from '@shared/domain/notes'
-import { fmtRelative, mdPreview } from '@/lib/format'
+import { fmtRelative, mdPreview } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/tags'

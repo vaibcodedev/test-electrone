@@ -18,7 +18,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { useOpenEntity } from '@/components/common/use-open-entity'
 import { IconAction } from '@/components/common/icon-action'
-import { fmtTitle } from '@/lib/format'
+import { fmtTitle } from '@/lib/format/format'
 import { missingField, summaryOf, toEdits, withRaw } from './action-text'
 import { Teaser } from './action-teaser'
 import { ActionDialog, type PreviewMode } from './action-dialog'

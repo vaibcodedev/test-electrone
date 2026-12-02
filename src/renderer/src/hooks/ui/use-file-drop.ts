@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import type { FileSource } from '@shared/domain/designs'
-import { toFileSources } from '@/lib/files'
-import { isEditableTarget } from '@/lib/dom'
+import { toFileSources } from '@/lib/platform/files'
+import { isEditableTarget } from '@/lib/platform/dom'
 
 /**
  * Drag & drop of files onto an element. Returns props to spread and an `isOver` flag.

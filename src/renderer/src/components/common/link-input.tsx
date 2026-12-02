@@ -1,8 +1,8 @@
 import { useId, type ReactElement } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { useAutosave } from '@/hooks/use-autosave'
-import { isLikelyUrl, URL_ERROR } from '@/lib/limits'
-import { normalizeUrl, openUrl } from '@/lib/open-url'
+import { useAutosave } from '@/hooks/form/use-autosave'
+import { isLikelyUrl, URL_ERROR } from '@/lib/form/limits'
+import { normalizeUrl, openUrl } from '@/lib/platform/open-url'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import {

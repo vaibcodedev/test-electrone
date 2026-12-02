@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Unplug } from 'lucide-react'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { Confirm } from '@/components/common/confirm'
 

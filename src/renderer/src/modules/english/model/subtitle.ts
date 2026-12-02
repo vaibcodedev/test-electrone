@@ -1,5 +1,5 @@
 import type { EnglishStats } from '@shared/domain/english'
-import { fmtDay, plural } from '@/lib/format'
+import { fmtDay, plural } from '@/lib/format/format'
 
 /**
  * Two facts at most: the size of the dictionary, then when the next word comes up (nothing left today). An empty

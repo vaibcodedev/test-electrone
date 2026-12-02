@@ -6,10 +6,10 @@ import {
   type Subscription,
   type SubscriptionPeriod
 } from '@shared/domain/finance'
-import { useApiMutation } from '@/lib/query'
-import { isLikelyUrl, limitsOf, rangesOf, requiredOf, URL_ERROR } from '@/lib/limits'
-import { afterPress } from '@/lib/after-press'
-import { normalizeUrl } from '@/lib/open-url'
+import { useApiMutation } from '@/api/query'
+import { isLikelyUrl, limitsOf, rangesOf, requiredOf, URL_ERROR } from '@/lib/form/limits'
+import { afterPress } from '@/lib/motion/after-press'
+import { normalizeUrl } from '@/lib/platform/open-url'
 import { Field, Segmented } from '@/components/common/page'
 import { NumberField } from '@/components/common/number-field'
 import { useInvalidFields } from '@/components/common/use-invalid-fields'

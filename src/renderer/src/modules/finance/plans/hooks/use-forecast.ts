@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { forecastPlans, type PlanForecast, type PlanOptions } from '@shared/domain/plan-engine'
-import { reportError } from '@/lib/error-reporting'
+import { reportError } from '@/api/errors'
 import OptionsWorker from '../model/options.worker?worker'
 import type { OptionsRequest, OptionsResponse } from '../model/options.worker'
 import type { PlanContext } from '@shared/domain/plans'
 import { calculateRate } from '@shared/domain/finance'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { loadRateCalc } from '../../../freelance/model/rate-calc-storage'
 
 /**

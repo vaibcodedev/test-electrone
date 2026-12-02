@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { situationLabel, templateVersions, type MessageTemplate } from '@shared/domain/freelance'
-import { fmtPercent, plural } from '@/lib/format'
+import { fmtPercent, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { ItemDescription } from '@/components/ui/item'

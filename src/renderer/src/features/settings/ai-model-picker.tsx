@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { Check, ChevronsUpDown, Plus, RotateCcw } from 'lucide-react'
 import type { AiPreset } from '@shared/domain/ai'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {

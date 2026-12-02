@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api } from './client'
 
 let installed = false
 const recent = new Map<string, number>()

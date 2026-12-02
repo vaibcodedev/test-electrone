@@ -1,5 +1,5 @@
 import type { NavHub } from '@/app/navigation'
-import type { presenceProps } from '@/hooks/use-presence-list'
+import type { presenceProps } from '@/hooks/ui/use-presence-list'
 
 export interface HubProps {
   /** The hub with its shown items only (useNavVisibility). */

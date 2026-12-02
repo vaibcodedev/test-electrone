@@ -1,6 +1,6 @@
 import { eventInputSchema, type CalendarEvent, type Recurrence } from '@shared/domain/calendar'
 import { PALETTE } from '@shared/colors'
-import { limitsOf, requiredOf } from '@/lib/limits'
+import { limitsOf, requiredOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(eventInputSchema)
 export const REQUIRED = requiredOf(eventInputSchema)

@@ -1,5 +1,5 @@
 import { type ReactElement } from 'react'
-import { openUrl } from '@/lib/open-url'
+import { openUrl } from '@/lib/platform/open-url'
 import { useNavigate } from 'react-router'
 import { ArrowRight, CalendarDays, Video } from 'lucide-react'
 import type { StageWithApplication } from '@shared/domain/jobs'

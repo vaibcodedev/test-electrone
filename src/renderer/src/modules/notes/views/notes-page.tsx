@@ -1,9 +1,9 @@
 /** General notes — everything that is not Claude-specific. Optional folders + global tags. */
 import { useState, type ReactElement } from 'react'
 import { NotebookPen, Plus } from 'lucide-react'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
-import { useDebounced } from '@/hooks/use-debounced'
+import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/virtual-list'
 import { Button } from '@/components/ui/button'
 import {

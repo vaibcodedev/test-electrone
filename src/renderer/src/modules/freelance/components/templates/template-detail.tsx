@@ -10,8 +10,8 @@ import {
   type TemplatePurpose,
   type TemplateVersion
 } from '@shared/domain/freelance'
-import { useApiMutation } from '@/lib/query'
-import { limitsOf } from '@/lib/limits'
+import { useApiMutation } from '@/api/query'
+import { limitsOf } from '@/lib/form/limits'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/common/page'
 import { useReadOnly } from '@/components/common/detail-mode-context'

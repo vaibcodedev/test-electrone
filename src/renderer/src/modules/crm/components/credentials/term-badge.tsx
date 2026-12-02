@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { type Credential } from '@shared/domain/credentials'
-import { fmtDayFull } from '@/lib/format'
+import { fmtDayFull } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 
 const DAY_MS = 86_400_000

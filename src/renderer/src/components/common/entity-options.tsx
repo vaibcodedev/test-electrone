@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 import { ENTITY_META } from '@shared/entity-types'
 import { refKey } from '@shared/wikilinks'
 import { ENTITY_ICON } from '@/app/navigation'
-import { fmtRelative } from '@/lib/format'
+import { fmtRelative } from '@/lib/format/format'
 import { CommandItem } from '@/components/ui/command'
-import type { EntityOptionItem } from '@/hooks/use-entity-search'
+import type { EntityOptionItem } from '@/hooks/app/use-entity-search'
 
 /** Search hits carry \u0001…\u0002 match markers — plain text is enough for a one-line preview. */
 const plainSnippet = (s?: string): string =>

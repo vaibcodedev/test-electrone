@@ -1,5 +1,5 @@
 import type { CaptureClient } from '@shared/domain/dev'
-import { fmtDayFull } from '@/lib/format'
+import { fmtDayFull } from '@/lib/format/format'
 
 export const INSTALL_STEPS = [
   'Увімкніть «Режим розробника» праворуч угорі.',

@@ -1,8 +1,8 @@
 import { toast } from 'sonner'
 import type { EntityRef } from '@shared/domain/common'
-import { api } from '@/lib/api'
-import { invalidateAll } from '@/lib/query'
-import { reportError } from '@/lib/error-reporting'
+import { api } from '@/api/client'
+import { invalidateAll } from '@/api/query'
+import { reportError } from '@/api/errors'
 
 /**
  * «<Що> переміщено в кошик» with «Скасувати»: a missed click on the trash comes back right in the toast, not only

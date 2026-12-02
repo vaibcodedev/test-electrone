@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { Play } from 'lucide-react'
 import type { RunningTimer } from '@shared/domain/crm'
-import { useApiMutation } from '@/lib/query'
+import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupInput } from '@/components/ui/input-group'
 import { DESC_MAX } from '../../model/time-range'

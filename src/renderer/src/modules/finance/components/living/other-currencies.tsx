@@ -1,7 +1,7 @@
 import { type ReactElement } from 'react'
 import { type LivingRow } from '@shared/domain/finance'
-import { fmtMoney } from '@/lib/format'
-import { moneyEntries } from '@/lib/money'
+import { fmtMoney } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
 
 /** Spending in a currency without its own limit: next to the row, never converted. */
 export function OtherCurrencies({ row }: { row: LivingRow }): ReactElement | null {

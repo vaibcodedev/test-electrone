@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import type { ReviewGrade, Word } from '@shared/domain/english'
-import { api } from '@/lib/api'
-import { useApi } from '@/lib/query'
+import { api } from '@/api/client'
+import { useApi } from '@/api/query'
 
 export type GradeCounts = Record<ReviewGrade, number>
 

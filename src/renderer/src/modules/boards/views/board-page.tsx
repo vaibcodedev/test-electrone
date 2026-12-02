@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { SquareKanban } from 'lucide-react'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/features/route-error'
 import { EmptyState, Page } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'

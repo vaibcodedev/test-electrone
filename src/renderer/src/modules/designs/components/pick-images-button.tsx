@@ -1,7 +1,7 @@
 import { useRef, type ReactElement } from 'react'
 import { ImagePlus } from 'lucide-react'
 import type { FileSource } from '@shared/domain/designs'
-import { toFileSources } from '@/lib/files'
+import { toFileSources } from '@/lib/platform/files'
 import { Button } from '@/components/ui/button'
 import { MEDIA_ACCEPT } from '../model/media'
 

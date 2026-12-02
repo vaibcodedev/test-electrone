@@ -1,6 +1,6 @@
 import type { EntryKind, WordStage } from '@shared/domain/english'
 import { gapCards } from '@shared/english-gaps'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 
 export const STAGE_LABEL: Record<WordStage, string> = {
   new: 'Нові',

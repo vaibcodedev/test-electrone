@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react'
 import { wordInputSchema, type Word } from '@shared/domain/english'
-import { limitsOf } from '@/lib/limits'
+import { limitsOf } from '@/lib/form/limits'
 
 export const WORD_LIMITS = limitsOf(wordInputSchema)
 

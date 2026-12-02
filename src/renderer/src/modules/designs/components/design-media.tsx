@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { fileUrl, thumbUrl } from '@/lib/files'
+import { fileUrl, thumbUrl } from '@/lib/platform/files'
 import { cn } from '@/lib/utils'
 import { isVideoPath } from '../model/media'
 import { DesignVideo } from './design-video'

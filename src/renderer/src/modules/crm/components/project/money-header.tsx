@@ -3,7 +3,7 @@ import type { ProjectSummary } from '@shared/domain/crm'
 import { MoneyValue } from '@/components/common/money-value'
 import { ProgressLine } from '@/components/common/progress-line'
 import { useDetailMode } from '@/components/common/detail-mode-context'
-import { fmtHours, fmtMoney } from '@/lib/format'
+import { fmtHours, fmtMoney } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {

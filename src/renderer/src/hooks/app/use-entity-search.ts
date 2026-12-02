@@ -1,6 +1,6 @@
 import { keepPreviousData } from '@tanstack/react-query'
 import type { EntitySummary } from '@shared/domain/common'
-import { useApi } from '@/lib/query'
+import { useApi } from '@/api/query'
 
 /** A record offered by a picker: a search hit carries a text snippet, a recent record doesn't. */
 export type EntityOptionItem = EntitySummary & { snippet?: string }

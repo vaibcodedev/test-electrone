@@ -1,5 +1,5 @@
 import { type Platform } from '@shared/domain/freelance'
-import { useInPlaceApi } from '@/lib/query'
+import { useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { guardSheet, useModeRef } from '@/components/common/sheet-mode'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'

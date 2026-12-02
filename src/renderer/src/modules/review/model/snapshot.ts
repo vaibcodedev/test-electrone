@@ -1,7 +1,7 @@
 import type { Currency } from '@shared/domain/crm'
 import type { WeekSection, WeekSnapshot } from '@shared/domain/review'
-import { fmtMinutes, fmtMoneyCompact, plural } from '@/lib/format'
-import { moneyEntries } from '@/lib/money'
+import { fmtMinutes, fmtMoneyCompact, plural } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
 
 /** «12 задач, 1 040 $ на руки, 3 собеседования» — a one-line story of the week. */
 export function headline(s: WeekSnapshot): string {

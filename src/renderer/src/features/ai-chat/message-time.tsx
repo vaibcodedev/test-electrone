@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { fmtDateTime } from '@/lib/format'
+import { fmtDateTime } from '@/lib/format/format'
 
 /** «14:05», the full date in a tooltip: when it was said, without a timestamp on every line. */
 export function MessageTime({ at }: { at: number }): ReactElement {

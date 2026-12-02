@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { format } from 'date-fns'
-import { fmtDay } from '@/lib/format'
+import { fmtDay } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 
 /**

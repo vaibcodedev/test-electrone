@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { plural } from '@/lib/format'
+import { plural } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 

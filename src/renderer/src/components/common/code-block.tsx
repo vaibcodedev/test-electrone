@@ -1,5 +1,5 @@
 import { useMemo, type ReactElement } from 'react'
-import { highlightCode } from '@/lib/code-language'
+import { highlightCode } from '@/lib/format/code-language'
 import { cn } from '@/lib/utils'
 
 /** Read-only highlighted code (cheap: highlight.js, no editor instance). */

@@ -6,8 +6,8 @@ import {
   type Company,
   type CompanyPatch
 } from '@shared/domain/jobs'
-import { useApiMutation, useInfiniteApi } from '@/lib/query'
-import { useAutosave } from '@/hooks/use-autosave'
+import { useApiMutation, useInfiniteApi } from '@/api/query'
+import { useAutosave } from '@/hooks/form/use-autosave'
 import { Textarea } from '@/components/ui/textarea'
 import { Separator } from '@/components/ui/separator'
 import { Field } from '@/components/common/page'

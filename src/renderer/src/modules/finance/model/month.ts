@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router'
 import { format } from 'date-fns'
-import { LOCALE, capitalize } from '@/lib/format'
+import { LOCALE, capitalize } from '@/lib/format/format'
 
 /** "yyyy-mm" of the local month `ts` falls in. */
 export function monthKey(ts: number): string {

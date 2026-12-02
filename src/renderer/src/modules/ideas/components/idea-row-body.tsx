@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { Flame, SquareKanban } from 'lucide-react'
 import type { Idea } from '@shared/domain/ideas'
-import { fmtRelative } from '@/lib/format'
+import { fmtRelative } from '@/lib/format/format'
 import { TagList } from '@/components/common/tags'
 import { FavoriteMark } from '@/components/common/favorite-mark'
 import { cn } from '@/lib/utils'

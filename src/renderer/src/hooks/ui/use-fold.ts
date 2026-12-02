@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { withViewTransition } from '@/lib/view-transition'
+import { withViewTransition } from '@/lib/motion/view-transition'
 
 /** Rows a side list shows before «Показати ще»: the aside also holds tags, links, mentions and files. */
 export const FOLD_FIRST = 5
