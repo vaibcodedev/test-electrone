@@ -1,7 +1,7 @@
 /**
  * Page skeletons that repeat the real layout of each page type (docs/design-system.md → Загрузка и скелетоны).
- * The route declares its kind via `handle: { skeleton }` in app/router.tsx; app-shell picks it for the Suspense
- * fallback. Nothing is shown for the first 150 ms: local chunks usually arrive faster, and a skeleton that
+ * The route declares its kind via `handle: { skeleton }` in its domain manifest (domains/<d>/index.ts);
+ * app-shell picks it for the Suspense fallback. Nothing is shown for the first 150 ms: local chunks usually arrive faster, and a skeleton that
  * flashes for one frame looks worse than none.
  */
 export type SkeletonKind =
