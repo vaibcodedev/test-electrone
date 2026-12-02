@@ -6,12 +6,13 @@ import type {
   BoardSummary,
   Card,
   CardDetails,
-  CardRepeat
+  CardRepeat,
+  CardTemplate
 } from '@shared/domain/boards'
 
 const NOW = Date.now()
 const DAY = 86_400_000
-const TAGS = [
+export const TAGS = [
   { id: 't1', name: 'Фронтенд', color: PALETTE[3], createdAt: 1 },
   { id: 't2', name: 'Терміново', color: PALETTE[5], createdAt: 2 },
   { id: 't3', name: 'Дизайн', color: PALETTE[1], createdAt: 3 }
@@ -158,3 +159,27 @@ export const CARD_DETAILS: CardDetails = {
     { id: 'ch4', cardId: 'k2', text: 'Адаптив для мобільних', done: false, position: 3 }
   ]
 }
+
+/** Card templates of a board: a full one, a bare one, one with a long title. */
+export const TEMPLATES: CardTemplate[] = [
+  {
+    id: 'tpl1',
+    title: 'Баг',
+    description: 'Кроки відтворення, очікувано / насправді.',
+    priority: 'high',
+    checklist: ['Відтворити', 'Виправити', 'Перевірити на проді'],
+    tagIds: ['t2']
+  },
+  { id: 'tpl2', title: 'Ідея', description: '', priority: 'none', checklist: [], tagIds: [] },
+  {
+    id: 'tpl3',
+    title: 'Дуже довга назва шаблону, що не вміщується в один рядок меню. '.repeat(2),
+    description: '',
+    priority: 'low',
+    checklist: ['Один пункт'],
+    tagIds: TAGS.map((t) => t.id)
+  }
+]
+
+/** A column with a WIP limit of 2 (the «У роботі» fixture holds more cards: over it). */
+export const COLUMN_LIMITED: BoardColumn = { ...COLUMNS[1], wipLimit: 2 }

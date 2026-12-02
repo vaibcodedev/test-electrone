@@ -40,3 +40,7 @@ export const DoneColumn: Story = {
 }
 export const Empty: Story = { args: { cardIds: [] } }
 export const AddingCard: Story = { args: { adding: true } }
+/** More cards than its WIP limit: outlined, the counter in `warn`. */
+export const OverLimit: Story = {
+  args: { column: { ...COLUMNS[1], wipLimit: 1 } }
+}

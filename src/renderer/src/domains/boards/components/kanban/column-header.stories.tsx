@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { COLUMNS } from '../boards.fixtures'
+import { COLUMNS, COLUMN_LIMITED } from '../boards.fixtures'
 import { ColumnHeader } from './column-header'
 
 const meta = {
@@ -25,3 +25,5 @@ export const Empty: Story = { args: { count: 0 } }
 export const LongTitle: Story = {
   args: { column: { ...COLUMNS[1], title: 'Дуже довга назва колонки, що не вміщується' } }
 }
+export const WithinLimit: Story = { args: { column: COLUMN_LIMITED, count: 2 } }
+export const OverLimit: Story = { args: { column: COLUMN_LIMITED, count: 3 } }
