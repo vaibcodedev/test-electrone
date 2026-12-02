@@ -223,7 +223,7 @@ export class BackupService {
     if (this.running) throw new UserError('Бекап уже виконується')
     this.running = true
     let entry: BackupEntry
-    let verified = false
+    let verified: boolean
     try {
       const stamp = this.stamp()
       const label = opts.label ? `${opts.label}-` : ''

@@ -46,6 +46,7 @@ type Api = Pick<
   | 'events'
   | 'jobs'
   | 'components'
+  | 'moodboards'
   | 'english'
   | 'platforms'
   | 'proposals'

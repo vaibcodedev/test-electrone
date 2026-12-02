@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { cards } from '@main/db/schema'
+import type { BoardColumn, BoardSummary, Card } from '@shared/domain/boards'
+import type { Tag } from '@shared/domain/common'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -91,7 +93,14 @@ describe('repeating cards', () => {
   const DAY = 86_400_000
   async function repeating(
     repeat: { freq: 'daily' } | { freq: 'weekly'; days: number[] } = { freq: 'daily' }
-  ) {
+  ): Promise<{
+    board: BoardSummary
+    cols: BoardColumn[]
+    done: BoardColumn
+    card: Card
+    dueAt: number
+    tag: Tag
+  }> {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const cols = v.boards.columns(board.id)
     const done = cols.find((c) => c.isDone)!
@@ -112,7 +121,8 @@ describe('repeating cards', () => {
     await v.api.cards.updateCheck({ id: check.id, done: true })
     return { board, cols, done, card, dueAt, tag }
   }
-  const live = async (boardId: string) => (await v.api.boards.details(boardId))!.cards
+  const live = async (boardId: string): Promise<Card[]> =>
+    (await v.api.boards.details(boardId))!.cards
 
   it('a move into «Готово» creates the next card: first column, copy of the card, unticked checklist', async () => {
     const { board, cols, done, card, dueAt, tag } = await repeating()

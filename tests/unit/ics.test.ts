@@ -6,6 +6,8 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { buildIcs, escapeText, foldLine, rruleFor, triggerFor } from '@main/core/ics'
 import { occurrences } from '@main/modules/calendar'
+import type { Card } from '@shared/domain/boards'
+import type { CalendarEvent } from '@shared/domain/calendar'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -159,7 +161,12 @@ describe('the calendar’s .ics file', () => {
     v.close()
   })
 
-  async function seed() {
+  async function seed(): Promise<{
+    event: CalendarEvent
+    open: Card
+    closed: Card
+    far: Card
+  }> {
     const event = await v.api.events.create({
       title: 'Оплата оренди',
       startAt: at(2026, 1, 31, 10),

@@ -8,7 +8,7 @@ import { aliasesFromPaths } from '../../scripts/move-lib.mjs'
 /** `paths` of a tsconfig as { '@/': 'src/renderer/src/' }. */
 function pathsOf(file: string): Record<string, string> {
   const { config } = ts.parseConfigFileTextToJson(file, readFileSync(file, 'utf8'))
-  return aliasesFromPaths(config.compilerOptions.paths)
+  return aliasesFromPaths(config.compilerOptions.paths) as Record<string, string>
 }
 
 const asPrefixes = (names: (keyof typeof ALIAS_DIRS)[]): Record<string, string> =>

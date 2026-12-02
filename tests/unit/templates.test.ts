@@ -54,7 +54,7 @@ describe('0011: «Для чого» for the templates from before the field', ()
 
       const db = new DbContext(file, MIGRATIONS)
       db.open()
-      const rows = () =>
+      const rows = (): Record<string, unknown>[] =>
         db.sqlite.prepare('SELECT * FROM message_templates ORDER BY id').all() as Record<
           string,
           unknown
@@ -182,7 +182,7 @@ describe('templates: «Для чого»', () => {
     await v.api.templates.create({ title: 'J', situation: 'cover_letter' })
     await v.api.templates.create({ title: 'A', situation: 'follow_up' })
     await v.api.templates.create({ title: 'JF', situation: 'follow_up', purpose: 'jobs' })
-    const titles = async (q: Parameters<typeof v.api.templates.list>[0]) =>
+    const titles = async (q: Parameters<typeof v.api.templates.list>[0]): Promise<string[]> =>
       (await v.api.templates.list(q)).map((t) => t.title).sort()
     expect(await titles({ purpose: 'freelance' })).toEqual(['A', 'F'])
     expect(await titles({ purpose: 'jobs' })).toEqual(['A', 'J', 'JF'])
@@ -223,7 +223,7 @@ describe('templates: «Для чого»', () => {
     old.close()
     v.db.open()
     expect(v.db.migratedOnOpen).toBe(newer)
-    const ids = async (purpose?: 'freelance' | 'jobs') =>
+    const ids = async (purpose?: 'freelance' | 'jobs'): Promise<string[]> =>
       (await v.api.templates.list(purpose ? { purpose } : {})).map((t) => t.id).sort()
     expect(await ids()).toEqual(['a', 'b', 'c', 'd', 'e'])
     expect(await ids('freelance')).toEqual(['a', 'c', 'e'])

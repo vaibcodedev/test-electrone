@@ -12,7 +12,9 @@ import { APP_SECTIONS } from '@shared/app-map'
 import { registryChatBase } from '@main/services/ai/chat-base'
 import { AiChatService, type AiRequester } from '@main/services/ai/chat'
 import type { AiActionRunner } from '@main/services/ai/actions'
+import type { DebtsApi } from '@shared/api'
 import type { AiChat } from '@shared/domain/ai-chat'
+import type { Debt } from '@shared/domain/debts'
 import { isAiPrivate } from '@shared/entity-types'
 import { AI_HIDDEN_LINK, aiSafePage, aiSafeText, wikiLink } from '@shared/wikilinks'
 import { recordFromLocation } from '@/features/ai-chat/context'
@@ -32,7 +34,7 @@ afterEach(() => v.close())
 
 const day = (m: number, d: number): number => new Date(2026, m - 1, d, 12).getTime()
 
-async function card() {
+async function card(): Promise<{ api: DebtsApi; d: Debt }> {
   const api = fin.debts.api()
   const d = await api.create({
     title: 'Монобанк, кредитка',

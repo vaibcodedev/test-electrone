@@ -54,7 +54,7 @@ export default defineConfig({
             groups: [
               {
                 name: 'react',
-                test: /[\/]node_modules[\/](react|react-dom|scheduler)[\/]/,
+                test: /\/node_modules\/(react|react-dom|scheduler)\//,
                 priority: 20
               }
             ]

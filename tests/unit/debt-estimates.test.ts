@@ -6,6 +6,7 @@ import {
   debtLedger,
   debtStatus,
   repayOverBalance,
+  type DebtEntry,
   type DebtEntryKind
 } from '@shared/domain/debts'
 import {
@@ -19,7 +20,12 @@ import {
 
 const day = (y: number, m: number, d: number): number => new Date(y, m - 1, d, 12).getTime()
 let n = 0
-const e = (kind: DebtEntryKind, at: number, amount: number, charge: number | null = null) => ({
+const e = (
+  kind: DebtEntryKind,
+  at: number,
+  amount: number,
+  charge: number | null = null
+): Pick<DebtEntry, 'id' | 'kind' | 'at' | 'amount' | 'charge' | 'createdAt'> => ({
   id: `e${++n}`,
   kind,
   at,

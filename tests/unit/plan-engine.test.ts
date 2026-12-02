@@ -24,7 +24,10 @@ import {
 const NOW = new Date(2026, 11, 1, 12).getTime()
 const day = (y: number, m: number, d: number): number => new Date(y, m - 1, d, 12).getTime()
 
-function ctx(over: Partial<PlanContext> & { settings?: Partial<PlanSettings> } = {}): PlanContext {
+/** Overrides of a context: any field, with `settings` given partially. */
+type CtxOver = Omit<Partial<PlanContext>, 'settings'> & { settings?: Partial<PlanSettings> }
+
+function ctx(over: CtxOver = {}): PlanContext {
   const { settings, ...rest } = over
   return {
     now: NOW,
@@ -59,6 +62,7 @@ function plan(p: Partial<Plan>): Plan {
     deadline: '2027-08',
     startMonth: '2027-01',
     saved: 0,
+    savedCurrency: null,
     cushionMonths: null,
     debtIds: null,
     debtOrder: 'deadline',
@@ -96,9 +100,7 @@ function debt(d: Partial<PlanDebt>): PlanDebt {
 }
 
 /** The person's numbers from the brief: income 60 000, regular 15 000, living 22 000, a debt minimum of 5 000. */
-function example(
-  over: Partial<PlanContext> & { settings?: Partial<PlanSettings> } = {}
-): PlanContext {
+function example(over: CtxOver = {}): PlanContext {
   return ctx({
     settings: { incomeMode: 'own', incomeOwn: 60000, ...over.settings },
     regularPayments: [
@@ -558,7 +560,7 @@ describe('currencies: two rates, same currency first', () => {
 })
 
 describe('income forecast', () => {
-  const hist = (contracts: number[], oneOff: number[] = []) =>
+  const hist = (contracts: number[], oneOff: number[] = []): PlanContext['incomeHistory'] =>
     contracts.map((c, i) => ({
       month: `2026-${String(6 + i).padStart(2, '0')}`,
       contracts: c ? { USD: c } : {},

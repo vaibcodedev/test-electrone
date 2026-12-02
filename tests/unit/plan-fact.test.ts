@@ -23,7 +23,10 @@ const day = (y: number, m: number, d: number): number => new Date(y, m - 1, d, 1
 /** When «Уже відкладено» was stated in these tests: before every fact recorded «later». */
 const STATED = day(2026, 11, 25)
 
-function ctx(over: Partial<PlanContext> & { settings?: Partial<PlanSettings> } = {}): PlanContext {
+/** Overrides of a context: any field, with `settings` given partially. */
+type CtxOver = Omit<Partial<PlanContext>, 'settings'> & { settings?: Partial<PlanSettings> }
+
+function ctx(over: CtxOver = {}): PlanContext {
   const { settings, ...rest } = over
   return {
     now: NOW,
@@ -131,7 +134,8 @@ function repayment(r: Partial<PlanRepayment> & { debtId: string }): PlanRepaymen
   }
 }
 
-const own = (f: ReturnType<typeof forecastPlans>, id: string, k = 0) =>
+type ForecastPlan = ReturnType<typeof forecastPlans>['months'][number]['plans'][number]
+const own = (f: ReturnType<typeof forecastPlans>, id: string, k = 0): ForecastPlan | undefined =>
   f.months[k].plans.find((x) => x.id === id)
 
 describe('«Відкласти»: the current month is planned from its start', () => {

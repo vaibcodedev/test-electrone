@@ -167,7 +167,7 @@ test.describe('фінанси: на життя', () => {
     await expect(win.getByText('Витрату записано').first()).toBeVisible()
     await expect.poll(spent).toBe(300)
     await expect(quick.getByLabel('Сума')).toHaveValue('')
-    await expect(living).toContainText(/Витрачено 300,00\s?грн з 2[\s  ]?000,00\s?грн/)
+    await expect(living).toContainText(/Витрачено 300,00\s?грн з 2[\s\u00a0\u202f]?000,00\s?грн/)
     await expect(win.getByRole('row').filter({ hasText: pills })).toBeVisible()
 
     await rpc('finance.removeSubscription', sub.id)
