@@ -1,0 +1,50 @@
+import type { ReactElement } from 'react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { CredentialCard } from './credential-card'
+import { CREDENTIALS } from '../crm-work.fixtures'
+import { inRecord } from '../crm.decorators'
+
+const [account, server, database, apiKey, hosting, other] = CREDENTIALS
+const OWNER = { projectId: 'p1' }
+
+const meta = {
+  title: 'Domains/Crm/Credentials/CredentialCard',
+  component: CredentialCard,
+  args: { item: account, owner: OWNER },
+  decorators: [
+    inRecord(false),
+    (Story): ReactElement => (
+      <div className="max-w-2xl">
+        <Story />
+      </div>
+    )
+  ]
+} satisfies Meta<typeof CredentialCard>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Account: Story = {}
+export const Server: Story = { args: { item: server } }
+export const Database: Story = { args: { item: database } }
+export const ApiKeyExpiring: Story = { args: { item: apiKey } }
+export const HostingExpired: Story = { args: { item: hosting } }
+export const OtherPairs: Story = { args: { item: other } }
+export const EditMode: Story = { decorators: [inRecord(true)] }
+export const WithPayment: Story = {
+  args: {
+    item: {
+      ...hosting,
+      payment: {
+        id: 's1',
+        title: 'Домен shop.example.com',
+        amount: 15,
+        currency: 'USD',
+        period: 'yearly',
+        ownExpense: true,
+        active: true,
+        nextAt: Date.now() + 40 * 86_400_000
+      }
+    }
+  }
+}
