@@ -1,9 +1,31 @@
 import type { AiStatus } from '@shared/domain/ai'
 import type { AppInfo, BackupEntry, Settings, StorageUsage } from '@shared/domain/system'
-import { settingsSchema } from '@shared/domain/system'
 import { DAY, T0 } from '@/lib/storybook/seed-queries'
 
-export const SETTINGS: Settings = settingsSchema.parse({})
+export const SETTINGS: Settings = {
+  userName: '',
+  theme: 'system',
+  launchAtLogin: false,
+  startHidden: true,
+  closeToTray: true,
+  quickAddShortcut: 'CommandOrControl+Shift+Space',
+  autoBackup: true,
+  backupKeep: 14,
+  backupFolderKeep: 10,
+  autoUpdate: true,
+  jobReminderTime: '19:00',
+  financeReminderTime: '10:00',
+  weeklyReviewDay: 0,
+  weeklyReviewTime: '18:00',
+  captureEnabled: true,
+  capturePort: 47219,
+  hiddenNavHubs: [],
+  hiddenNavItems: [],
+  englishNewPerDay: 10,
+  englishReviewsPerDay: 50,
+  englishAccent: 'en-US',
+  englishAutoplay: false
+}
 
 export const INFO: AppInfo = {
   version: '0.1.0-beta.73',
