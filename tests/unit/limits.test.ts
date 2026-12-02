@@ -5,7 +5,13 @@ import { ideaInputSchema } from '@shared/domain/ideas'
 import { proposalInputSchema } from '@shared/domain/freelance'
 import { withdrawalInputSchema } from '@shared/domain/finance'
 import type { KeyboardEvent } from 'react'
-import { acceptNumberText, isLikelyUrl, limitsOf, parseNumberText, rangesOf } from '@/lib/form/limits'
+import {
+  acceptNumberText,
+  isLikelyUrl,
+  limitsOf,
+  parseNumberText,
+  rangesOf
+} from '@/lib/form/limits'
 import { clickableProps } from '@/lib/platform/clickable'
 
 describe('limitsOf', () => {
