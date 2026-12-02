@@ -2,14 +2,7 @@ import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { SquareKanban, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
-import {
-  IDEA_STATUSES,
-  ideaInputSchema,
-  type Idea,
-  type IdeaPatch,
-  type IdeaStatus
-} from '@shared/domain/ideas'
-import { limitsOf } from '@/lib/limits'
+import { IDEA_STATUSES, type Idea, type IdeaPatch, type IdeaStatus } from '@shared/domain/ideas'
 import { useApiMutation } from '@/lib/query'
 import { useAutosave } from '@/hooks/use-autosave'
 import { DetailPane, EntityAside, InlineTitle } from '@/components/common/master-detail'
@@ -23,9 +16,8 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { IDEA_STATUS_LABEL, IMPACT_LABEL } from './labels'
-
-const LIMITS = limitsOf(ideaInputSchema)
+import { IDEA_STATUS_LABEL, IMPACT_LABEL } from '../model/labels'
+import { LIMITS } from '../model/constants'
 
 /**
  * Editor for a single idea. Keyed by id by the parent so autosave flushes on switch. The page loads the idea and

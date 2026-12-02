@@ -377,7 +377,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/ideas/ideas-page.tsx": {
+  "src/renderer/src/modules/ideas/views/ideas-page.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }

@@ -1,13 +1,10 @@
 import { useState, type ReactElement } from 'react'
-import { MAX } from '@shared/domain/limits'
-import { Flame, Plus, SquareKanban } from 'lucide-react'
-import { IDEA_STATUSES, type Idea, type IdeaStatus } from '@shared/domain/ideas'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/lib/query'
+import { IDEA_STATUSES, type IdeaStatus } from '@shared/domain/ideas'
+import { useApi, useInfiniteApi, useInPlaceApi } from '@/lib/query'
 import { RecordLoadError } from '@/components/common/record-load-error'
 import { useDebounced } from '@/hooks/use-debounced'
 import { accelToKeys, DEFAULT_QUICK_ADD } from '@/app/shortcuts'
 import { VirtualList } from '@/components/common/virtual-list'
-import { fmtRelative } from '@/lib/format'
 import {
   EmptyState,
   FilterBar,
@@ -17,142 +14,19 @@ import {
   PageHeader,
   SearchInput
 } from '@/components/common/page'
-import { ListItem, MasterDetail } from '@/components/common/master-detail'
+import { MasterDetail } from '@/components/common/master-detail'
 import { useOpenParam } from '@/components/common/use-open-param'
-import { TagFilter, TagList } from '@/components/common/tags'
+import { TagFilter } from '@/components/common/tags'
 import { FavoriteFilter } from '@/components/common/favorite-filter'
-import { FavoriteMark } from '@/components/common/favorite-mark'
-import { cn } from '@/lib/utils'
 import { ImportButton } from '@/components/common/import-dialog'
-import { DisabledHint } from '@/components/common/disabled-hint'
-import { useFormGate } from '@/hooks/use-form-gate'
-import { Badge } from '@/components/ui/badge'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput
-} from '@/components/ui/input-group'
+import { noResultsHint, presentChips } from '@/components/common/filter-helpers'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
-import { IDEA_STATUS_BADGE, IDEA_STATUS_LABEL, IMPACT_LABEL } from './labels'
-import { IdeaDetail } from './idea-detail'
-import { ideaMenu } from './menu'
 import { bindMenu } from '@/features/record-menu/model'
-import { noResultsHint, presentChips } from '../claude/chips'
-
-function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void }): ReactElement {
-  const [title, setTitle] = useState('')
-  // Enter here creates the idea: it opens for reading with a «Ідею додано» toast, not in «Редагувати» asking
-  // «Зберегти» as if it were still a draft.
-  const create = useApiMutation('ideas', 'create', {
-    openInEdit: false,
-    successMessage: 'Ідею додано',
-    onSuccess: (idea) => onCreated(idea.id)
-  })
-  // The title is required: «+» is off while it is empty (with the reason), Enter adds nothing.
-  const { attach, reason, submit } = useFormGate()
-  return (
-    <form
-      ref={attach}
-      onSubmit={(e) =>
-        submit(e, () => {
-          if (create.isPending) return
-          // Cleared only after the server accepted it: a rejected title stays for fixing.
-          create.mutate({ title: title.trim() }, { onSuccess: () => setTitle('') })
-        })
-      }
-    >
-      <InputGroup className="h-11">
-        {/* data-page-new: the page has no lime header button, so `N` puts the caret here. */}
-        <InputGroupInput
-          data-page-new
-          required
-          aria-label="Нова ідея"
-          value={title}
-          maxLength={MAX.title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Нова ідея…"
-          className="pl-4 text-body"
-        />
-        <InputGroupAddon align="inline-end">
-          <DisabledHint reason={reason}>
-            <InputGroupButton
-              type="submit"
-              size="icon-sm"
-              variant="default"
-              className="rounded-full"
-              disabled={!!reason || create.isPending}
-              aria-label="Додати ідею"
-            >
-              <Plus />
-            </InputGroupButton>
-          </DisabledHint>
-        </InputGroupAddon>
-      </InputGroup>
-    </form>
-  )
-}
-
-/** Badges in the active (ink) row take an ink tint, like TagList chips. */
-const ON_INK = 'in-data-active:bg-ink-foreground/12 in-data-active:text-ink-foreground'
-
-function IdeaRow({
-  idea,
-  active,
-  onClick
-}: {
-  idea: Idea
-  active: boolean
-  onClick: () => void
-}): ReactElement {
-  return (
-    <ListItem
-      active={active}
-      onClick={onClick}
-      menu={bindMenu(ideaMenu, idea, { onOpen: onClick })}
-    >
-      <IdeaRowBody idea={idea} active={active} />
-    </ListItem>
-  )
-}
-
-function IdeaRowBody({ idea, active }: { idea: Idea; active: boolean }): ReactElement {
-  return (
-    <>
-      <div className="flex items-start gap-2">
-        <span className="flex min-w-0 flex-1 items-start gap-1.5">
-          <span className="line-clamp-2 min-w-0 text-body leading-snug font-medium">
-            {idea.title}
-          </span>
-          <FavoriteMark entity={{ type: 'idea', id: idea.id }} onInk={active} className="mt-0.5" />
-        </span>
-        {idea.impact > 0 && (
-          <Badge variant="soft" className={cn('shrink-0', ON_INK)}>
-            <Flame />
-            {IMPACT_LABEL[idea.impact]}
-          </Badge>
-        )}
-      </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        <Badge
-          variant={IDEA_STATUS_BADGE[idea.status]}
-          className={cn(idea.status === 'dropped' && 'text-muted-foreground', ON_INK)}
-        >
-          {IDEA_STATUS_LABEL[idea.status]}
-        </Badge>
-        {idea.boardId && (
-          <Badge variant="soft" className={ON_INK}>
-            <SquareKanban /> На дошці
-          </Badge>
-        )}
-        <span className={cn('text-meta', active ? 'text-ink-muted' : 'text-muted-foreground')}>
-          {fmtRelative(idea.updatedAt)}
-        </span>
-      </div>
-      {idea.tags.length > 0 && <TagList tags={idea.tags} className="mt-1.5" max={3} />}
-    </>
-  )
-}
+import { IDEA_STATUS_LABEL } from '../model/labels'
+import { ideaMenu } from '../menu'
+import { IdeaDetail } from '../components/idea-detail'
+import { IdeaRow } from '../components/idea-row'
+import { NewIdeaInput } from '../components/new-idea-input'
 
 export function IdeasPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
@@ -226,7 +100,12 @@ export function IdeasPage(): ReactElement {
                 loadingMore={list.loadingMore}
                 onLoadMore={list.loadMore}
                 renderItem={(idea) => (
-                  <IdeaRow idea={idea} active={idea.id === open} onClick={() => setOpen(idea.id)} />
+                  <IdeaRow
+                    idea={idea}
+                    active={idea.id === open}
+                    onClick={() => setOpen(idea.id)}
+                    menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
+                  />
                 )}
                 empty={
                   !list.isLoading &&

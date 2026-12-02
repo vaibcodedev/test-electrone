@@ -10,7 +10,7 @@ import {
   useTagsSubmenu,
   useTrashItem
 } from '@/features/record-menu/actions'
-import { IDEA_STATUS_LABEL, IMPACT_LABEL } from './labels'
+import { IDEA_STATUS_LABEL, IMPACT_LABEL } from './model/labels'
 
 const IMPACTS = [0, 1, 2, 3] as const
 
