@@ -1,6 +1,6 @@
-// Where the layers of docs/architecture.md §3 live on disk. The ONE place to edit when stages 3–5
-// (план.md §24) rename folders: point `domainRoots` / `core` at the new names and drop `members`
-// entries whose files have moved. Paths are repo-relative, POSIX, without extensions.
+// Where the layers of docs/architecture.md §3 live on disk. The ONE place to edit when folders are
+// renamed: point `domainRoots` / `core` at the new names and drop `members` entries whose files have
+// moved. Paths are repo-relative, POSIX, without extensions.
 
 import { ALIAS_DIRS } from '../aliases.mjs'
 
