@@ -112,3 +112,25 @@ export const LANGUAGE_LABEL: Record<CodeLanguage, string> = {
   markdown: 'Markdown',
   text: 'Текст'
 }
+
+/** Our language ids → highlight.js names, where they differ. */
+const HLJS_ALIAS: Partial<Record<string, string>> = {
+  tsx: 'typescript',
+  jsx: 'javascript',
+  liquid: 'xml',
+  html: 'xml',
+  text: 'plaintext',
+  graphql: 'graphql'
+}
+
+/** Highlighted HTML of a code snippet (highlight.js); a language it doesn't know is guessed, a failure escaped. */
+export function highlightCode(code: string, language: string): string {
+  const lang = HLJS_ALIAS[language] ?? language
+  try {
+    return hljs.getLanguage(lang)
+      ? hljs.highlight(code, { language: lang }).value
+      : hljs.highlightAuto(code).value
+  } catch {
+    return code.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
+  }
+}

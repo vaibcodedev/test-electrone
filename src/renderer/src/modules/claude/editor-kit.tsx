@@ -29,7 +29,7 @@ import {
 import { Field } from '@/components/common/page'
 import { InlineTitle } from '@/components/common/master-detail'
 import { MarkdownField } from '@/components/common/markdown'
-import { CodeEditor } from '@/components/common/code'
+import { CodeEditor } from '@/components/common/code-editor'
 import { detectLanguage, LANGUAGE_LABEL, type CodeLanguage } from '@/lib/code-language'
 import { Button } from '@/components/ui/button'
 import { useReadOnly } from '@/components/common/detail-mode-context'

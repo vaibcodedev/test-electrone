@@ -1,65 +1,17 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  type ReactElement,
-  type ReactNode
-} from 'react'
-import { Sparkles } from 'lucide-react'
-import { AI_CHAT_SHORTCUT } from '@/app/shortcuts'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Kbd, KbdGroup } from '@/components/ui/kbd'
+import { lazy, Suspense, useCallback, useRef, type ReactElement, type ReactNode } from 'react'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useLocation } from 'react-router'
 import { AI_CHAT_MAX, AI_CHAT_MIN, useUi } from '@/stores/ui-store'
+import { useChatFocusReturn, useLeaveFullOnNavigate } from './use-chat-layout'
+
+// The shell puts the title-bar toggle next to the layout; it takes both from here.
+export { AiChatToggle } from './ai-chat-toggle'
 
 // The panel's chunk (messages, Markdown, actions) loads on the first Ctrl+J, not on every start.
 const AiChatPanel = lazy(() => import('./chat-panel'))
 
 /** The library sets 100% inline; auto lets the flex row of the shell size the group (as in MasterDetail). */
 const FILL = { width: 'auto', height: 'auto' } as const
-
-/** «ШІ» in the title bar, at its right end — over the column the panel opens in. */
-export function AiChatToggle(): ReactElement {
-  const open = useUi((s) => s.aiChatOpen)
-  const toggle = useUi((s) => s.toggleAiChat)
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          data-ai-chat-toggle=""
-          aria-label="Чат ШІ"
-          aria-expanded={open}
-          aria-controls="ai-chat"
-          aria-keyshortcuts="Control+J"
-          onClick={toggle}
-          className={cn(
-            'no-drag text-muted-foreground hover:bg-card hover:text-foreground',
-            open && 'bg-card text-foreground'
-          )}
-        >
-          <Sparkles />
-          ШІ
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" className="flex items-center gap-2">
-        Чат ШІ
-        <KbdGroup>
-          {AI_CHAT_SHORTCUT.keys.map((k) => (
-            <Kbd key={k}>{k}</Kbd>
-          ))}
-        </KbdGroup>
-      </TooltipContent>
-    </Tooltip>
-  )
-}
 
 function PanelSkeleton(): ReactElement {
   return (
@@ -83,40 +35,9 @@ export function ChatLayout({ children }: { children: ReactNode }): ReactElement 
   const setOpen = useUi((s) => s.setAiChatOpen)
   const full = useUi((s) => s.aiChatFull) && open
   const size = useRef(width)
-  const before = useRef<HTMLElement | null>(null)
-  const wasOpen = useRef(open)
-
-  // Remember where focus was before the panel took it; give it back when the panel closes from inside.
-  useEffect(() => {
-    if (open === wasOpen.current) return
-    wasOpen.current = open
-    if (open) {
-      const el = document.activeElement
-      before.current = el instanceof HTMLElement && el !== document.body ? el : null
-      return
-    }
-    const target = before.current?.isConnected
-      ? before.current
-      : document.querySelector<HTMLElement>('[data-ai-chat-toggle]')
-    before.current = null
-    // Only when the focus went down with the panel: a click elsewhere already moved it on purpose.
-    if (document.activeElement === document.body || !document.activeElement) target?.focus()
-  }, [open])
-
+  useChatFocusReturn(open)
   const close = useCallback(() => setOpen(false), [setOpen])
-
-  // Any move from the full-page chat («Відкрити», a source, a link in an answer) opened the record under it,
-  // where nothing seemed to happen: the chat goes back to a panel and the record shows up next to it.
-  // By the address, not location.key: a hash changed directly (a link, the address bar) keeps the key.
-  const { pathname, search } = useLocation()
-  const address = pathname + search
-  const setFull = useUi((s) => s.setAiChatFull)
-  const seen = useRef(address)
-  useEffect(() => {
-    if (seen.current === address) return
-    seen.current = address
-    setFull(false)
-  }, [address, setFull])
+  useLeaveFullOnNavigate()
 
   const panel = (
     <Suspense fallback={<PanelSkeleton />}>

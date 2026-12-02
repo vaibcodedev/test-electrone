@@ -13,14 +13,9 @@ import {
   type SlashCommandId
 } from '@/lib/md-editor/slash-commands'
 import { closeMenu, dismissMenu, menuField, openMenu } from '@/lib/md-editor/menu'
-import {
-  deleteMarkup,
-  enterMarkup,
-  indentListItem,
-  makeLink,
-  outdentListItem,
-  toggleWrap
-} from '@/lib/md-editor/smart-keys'
+import { deleteMarkup, enterMarkup } from '@/lib/md-editor/smart-keys'
+import { indentListItem, outdentListItem } from '@/lib/md-editor/list-indent'
+import { makeLink, toggleWrap } from '@/lib/md-editor/inline-format'
 import { linkChips, linkTargets, setLinkTargets } from '@/lib/md-editor/link-chips'
 import { diffText } from '@/lib/md-editor/setup'
 

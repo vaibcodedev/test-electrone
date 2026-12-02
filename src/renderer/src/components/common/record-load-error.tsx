@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { X } from 'lucide-react'
-import { LoadError } from '@/features/route-error'
+import { LoadError } from './load-error'
 import { Card } from '@/components/ui/card'
 import { IconAction } from './icon-action'
 

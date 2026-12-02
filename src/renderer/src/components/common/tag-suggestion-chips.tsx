@@ -1,21 +1,9 @@
 import type { ReactElement } from 'react'
-import { Plus, Sparkles, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import type { TagSuggestionsState } from '@/hooks/use-tag-suggestions'
 import { Button } from '@/components/ui/button'
-import { Spinner } from '@/components/ui/spinner'
 import { Confirm } from './confirm'
 import { IconAction } from './icon-action'
-
-/** The action of the «Мітки» section label (outline xs, like «Зв’язати» and «Додати файл»). */
-export function SuggestTagsButton({ state }: { state: TagSuggestionsState }): ReactElement | null {
-  if (!state.available) return null
-  return (
-    <Button variant="outline" size="xs" disabled={state.pending} onClick={state.ask}>
-      {state.pending ? <Spinner className="size-3.5" /> : <Sparkles />}
-      Запропонувати мітки
-    </Button>
-  )
-}
 
 /** «+ мітка» chips under the picker, the error in place, and the one-time warning before a cloud request. */
 export function TagSuggestionChips({ state }: { state: TagSuggestionsState }): ReactElement | null {

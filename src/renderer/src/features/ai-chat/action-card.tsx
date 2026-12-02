@@ -20,7 +20,7 @@ import { useOpenEntity } from '@/components/common/use-open-entity'
 import { IconAction } from '@/components/common/icon-action'
 import { fmtTitle } from '@/lib/format'
 import { missingField, summaryOf, toEdits, withRaw } from './action-text'
-import { Teaser } from './action-view'
+import { Teaser } from './action-teaser'
 import { ActionDialog, type PreviewMode } from './action-dialog'
 import { applyAction, dismissAction, reopenAction, useChatSession } from './session'
 

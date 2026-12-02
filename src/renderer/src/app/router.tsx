@@ -3,9 +3,10 @@ import { createHashRouter } from 'react-router'
 import { AppShell } from '@/components/layout/app-shell'
 import { QuickAddWindow } from '@/features/quick-add'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
-import { NotFoundPage, RouteError } from '@/features/route-error'
+import { NotFoundPage } from '@/components/common/not-found-page'
+import { RouteError } from '@/features/route-error'
 import { KeyedById } from './keyed-by-id'
-import type { SkeletonFilters, SkeletonKind } from '@/components/common/page-skeleton'
+import type { SkeletonFilters, SkeletonKind } from '@/components/common/page-skeleton-model'
 
 /**
  * What a route tells the shell before its chunk arrives: the skeleton kind, the filter row of a list/grid page
