@@ -191,6 +191,8 @@ electron-vite (React + TS) · Tailwind v4 + shadcn (перестилизован
 
 ## Структура
 
+**Целевая структура и правила SOLID — [docs/architecture.md](docs/architecture.md)** (домены `domains/<д>/{views,components,hooks,model}`, ядро `ui/common/layouts/hooks/lib/api/stores`, маніфест домена в `registry`; домен не импортирует домен). Перенос идёт этапами — `план.md` §24; **нижняя схема — текущая, пока этап не закончен**. Новый код — по целевой схеме, старое переносит план, а не попутные правки.
+
 ```
 src/shared/            контракт main↔renderer: api.ts, entity-types.ts, domain/*.ts (zod-схемы + типы), colors.ts (палитра), dates.ts
 src/main/
