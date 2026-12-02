@@ -37,10 +37,10 @@ src/
     api/                       client (типізований Proxy), query (useApi/useApiMutation), errors, events
     stores/                    глобальні стори (UI-стан), див. §7
     components/
-      ui/                      shadcn — НЕ чіпаємо й не переносимо (шлях у components.json)
-      common/                  form/ data/ feedback/ record/ editor/ media/ record-menu/ text-menu/
+      ui/<компонент>/          базові компоненти (shadcn і наші), по папці на компонент (див. нижче); шлях `@/components/ui` у components.json
+      common/<роль>/<компонент>/   form/ data/ feedback/ record/ editor/ media/ record-menu/ text-menu/
       layouts/                 оболонка, сайдбар, page-layout, record-page, master-detail
-    hooks/  lib/               спільні, по темах
+    hooks/  lib/               спільні, по темах (hooks/ui, hooks/form, lib/ui, lib/api, lib/format, lib/motion…)
     domains/<д>/
       index.ts                 маніфест: routes, nav, searchPrefix, widget, recordMenu, aiActions, guideSection
       views/                   екрани
@@ -49,6 +49,8 @@ src/
       model/                   constants, menu, UI-мітки, props-інтерфейси
       store.ts                 тільки якщо домену потрібен власний стан
 ```
+
+**Папка компонента.** Компонент, у якого є ще файли (історія, хук, модель, частини), лежить у власній папці з його іменем: `ui/collapsible/{collapsible.tsx, collapsible.stories.tsx, index.ts}`. `index.ts` лише реекспортує, тому імпорт `@/components/ui/collapsible` не змінюється. Одиничний файл без супутніх лишається файлом. Історії — завжди поруч із компонентом (так радить документація Storybook), а не в окремій купі. У `ui/` лежать базові компоненти незалежно від того, shadcn вони чи наші (`spinner`, `sonner`); `npx shadcn add` кладе файл плоско — після додавання його переносять у папку (`npm run move`). Допоміжні файли `ui` — не в `ui/`: константи й стилі в `lib/ui/` (`collision`, `dialog-styles`, `menu-styles`, `sidebar-label`), контексти й хуки в `hooks/ui/` і `hooks/form/` (`use-overlay-hold`, `use-field-control`).
 
 Домени renderer: предметні (boards, bookmarks, calendar, checklists, claude, components, crm, designs, dev, english, finance, fixes, freelance, ideas, jobs, knowledge, libraries, notes, review, snippets, guide) і застосункові (dashboard, settings, ai-chat, search, quick-add, trash, tags). Застосункові читають реєстр, а предметні їх не імпортують.
 
