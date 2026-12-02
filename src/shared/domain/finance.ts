@@ -28,6 +28,26 @@ export const EXPENSE_CATEGORIES = [
 ] as const
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number]
 
+/** The category's name in the interface (and in what a finance plan explanation sends to AI). */
+export const EXPENSE_CATEGORY_LABEL: Record<ExpenseCategory, string> = {
+  subscription: 'Підписки',
+  connects: 'Конекти',
+  software: 'Софт і сервіси',
+  hardware: 'Техніка',
+  phone: 'Телефон',
+  internet: 'Інтернет',
+  education: 'Навчання',
+  taxes: 'Податки',
+  bank: 'Банк і комісії',
+  housing: 'Житло',
+  groceries: 'Продукти',
+  transport: 'Транспорт',
+  health: 'Здоров’я',
+  fun: 'Розваги',
+  interest: 'Відсотки й комісії за боргами',
+  other: 'Інше'
+}
+
 /**
  * What a person can pick for an expense or a regular payment: everything but «interest» — interest and fees on debts
  * come only from the debt's history (Борги), so they can't be entered here a second time.

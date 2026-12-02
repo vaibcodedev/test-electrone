@@ -15,6 +15,12 @@ import type { ExpenseCategory, MoneyByCurrency, SubscriptionPeriod } from './fin
 export const PLAN_KINDS = ['save', 'payoff', 'cushion'] as const
 export type PlanKind = (typeof PLAN_KINDS)[number]
 
+export const PLAN_KIND_LABEL: Record<PlanKind, string> = {
+  save: 'Відкласти суму',
+  payoff: 'Закрити борги',
+  cushion: 'Подушка'
+}
+
 /** Where a payoff plan sends extra money first: nearest deadline (card grace end counts), highest rate, smallest balance. */
 export const DEBT_ORDERS = ['deadline', 'rate', 'balance'] as const
 export type DebtOrder = (typeof DEBT_ORDERS)[number]

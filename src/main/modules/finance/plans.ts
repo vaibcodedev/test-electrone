@@ -41,6 +41,7 @@ import {
   planProblem,
   planSettingsPatchSchema,
   planSettingsSchema,
+  PLAN_KIND_LABEL,
   type CashBalance,
   type DebtOrder,
   type IncomeMode,
@@ -74,11 +75,7 @@ import { add, monthRange, r2 } from './money'
 
 type PlanRow = typeof finPlans.$inferSelect
 
-const KIND_LABEL: Record<PlanKind, string> = {
-  save: 'Відкласти суму',
-  payoff: 'Закрити борги',
-  cushion: 'Подушка'
-}
+const KIND_LABEL: Record<PlanKind, string> = PLAN_KIND_LABEL
 const SETTINGS_ID = 'main'
 
 /** What plans read from the rest of Фінанси (FinanceModule hands its own methods, no globals). */

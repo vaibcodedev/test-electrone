@@ -25,6 +25,14 @@ export type DebtDirection = (typeof DEBT_DIRECTIONS)[number]
 export const DEBT_KINDS = ['plain', 'card', 'installment', 'other'] as const
 export type DebtKind = (typeof DEBT_KINDS)[number]
 
+/** The kind's name in the interface (and in what a finance plan explanation sends to AI). */
+export const DEBT_KIND_LABEL: Record<DebtKind, string> = {
+  plain: 'Без відсотків',
+  card: 'Кредитка',
+  installment: 'Розстрочка',
+  other: 'Позика під відсоток'
+}
+
 /** Kinds that make sense for money owed to me: a friend's debt, or a loan I gave with a rate. */
 export const OWED_KINDS = ['plain', 'other'] as const satisfies readonly DebtKind[]
 

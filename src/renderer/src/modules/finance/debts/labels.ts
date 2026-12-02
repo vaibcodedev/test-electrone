@@ -1,16 +1,17 @@
-import type { DebtDirection, DebtEntryKind, DebtKind, RatePeriod } from '@shared/domain/debts'
+import {
+  DEBT_KIND_LABEL,
+  type DebtDirection,
+  type DebtEntryKind,
+  type DebtKind,
+  type RatePeriod
+} from '@shared/domain/debts'
 
 export const DIRECTION_LABEL: Record<DebtDirection, string> = {
   owe: 'Я винен',
   owed: 'Мені винні'
 }
 
-export const KIND_LABEL: Record<DebtKind, string> = {
-  plain: 'Без відсотків',
-  card: 'Кредитка',
-  installment: 'Розстрочка',
-  other: 'Позика під відсоток'
-}
+export const KIND_LABEL: Record<DebtKind, string> = DEBT_KIND_LABEL
 
 /** One line under each kind in the form: what it is for. */
 export const KIND_HINT: Record<DebtKind, string> = {

@@ -1,24 +1,12 @@
 import type { Currency } from '@shared/domain/crm'
-import type { ExpenseCategory, IncomeKind, MoneyByCurrency } from '@shared/domain/finance'
+import {
+  EXPENSE_CATEGORY_LABEL,
+  type ExpenseCategory,
+  type IncomeKind,
+  type MoneyByCurrency
+} from '@shared/domain/finance'
 
-export const CATEGORY_LABEL: Record<ExpenseCategory, string> = {
-  subscription: 'Підписки',
-  connects: 'Конекти',
-  software: 'Софт і сервіси',
-  hardware: 'Техніка',
-  phone: 'Телефон',
-  internet: 'Інтернет',
-  education: 'Навчання',
-  taxes: 'Податки',
-  bank: 'Банк і комісії',
-  housing: 'Житло',
-  groceries: 'Продукти',
-  transport: 'Транспорт',
-  health: 'Здоров’я',
-  fun: 'Розваги',
-  interest: 'Відсотки й комісії за боргами',
-  other: 'Інше'
-}
+export const CATEGORY_LABEL: Record<ExpenseCategory, string> = EXPENSE_CATEGORY_LABEL
 
 export const INCOME_KIND_LABEL: Record<IncomeKind, string> = {
   salary: 'Зарплата',
