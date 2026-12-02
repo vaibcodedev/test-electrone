@@ -235,7 +235,7 @@
       "count": 5
     }
   },
-  "src/renderer/src/modules/claude/index.tsx": {
+  "src/renderer/src/modules/claude/views/claude-page.tsx": {
     "max-lines": {
       "count": 1
     }
