@@ -2,12 +2,12 @@ import type { ReactElement } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { SquareKanban } from 'lucide-react'
 import { useInPlaceApi } from '@/api/query'
+import { useSearchParam } from '@/hooks/nav/use-search-param'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Page } from '@/components/layouts/page'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { Button } from '@/components/ui/button'
-import { useCardParam } from '../hooks/use-card-param'
 import { useBoardView } from '../hooks/use-board-view'
 import { BoardHeader } from '../components/board-header'
 import { KanbanView } from '../components/kanban/kanban-view'
@@ -21,7 +21,7 @@ export function BoardPage(): ReactElement {
   const record = useInPlaceApi('boards', 'details', id)
   const { data: details, isLoading } = record
   const view = useBoardView()
-  const [cardId, setCardId] = useCardParam()
+  const [cardId, setCardId] = useSearchParam('card')
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити дошку" onRetry={record.retry} />

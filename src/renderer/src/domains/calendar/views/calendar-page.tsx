@@ -1,4 +1,4 @@
-import { type ReactElement, useMemo, useState } from 'react'
+import { lazy, type ReactElement, Suspense, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   addMonths,
@@ -16,21 +16,27 @@ import { KEEP_PERIOD, useApi } from '@/api/query'
 import { LOCALE, capitalize, fmtWeekRange } from '@/lib/format/format'
 import { useUi } from '@/stores/ui-store'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
+import { useSearchParam } from '@/hooks/nav/use-search-param'
+import { provided } from '@/registry'
 import { Page } from '@/components/layouts/page'
 import { Segmented } from '@/components/common/form/segmented'
+import { groupByDay, MonthGrid } from '@/components/common/data/month-grid'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { CardSheet } from '@/domains/boards/components/card-sheet/card-sheet'
-import { useCardParam } from '@/domains/boards/hooks/use-card-param'
 import { EventDialog } from '../components/event-dialog'
 import { ExportIcsDialog } from '../components/export-ics-dialog'
 import { CalendarLegend } from '../components/calendar-legend'
-import { MonthView } from '../components/month-view'
 import { WeekView } from '../components/week-view'
-import { groupByDay } from '../model/items'
 import { VIEW_OPTIONS, WEEK, type CalendarView } from '../model/constants'
+import { calendarDayMenu, calendarItemMenu } from '../model/menu'
+
+/**
+ * A card's sheet comes from boards through the registry. The registry is read on first render, not at import
+ * (docs/architecture.md: nothing reads it at module scope).
+ */
+const CardSheet = lazy(() => provided('boards.cardSheet')())
 
 export function CalendarPage(): ReactElement {
   const navigate = useNavigate()
@@ -38,7 +44,7 @@ export function CalendarPage(): ReactElement {
   const setView = useUi((s) => s.setView)
   const [cursor, setCursor] = useState(() => new Date())
   const [open, setOpen] = useOpenParam()
-  const [cardId, setCardId] = useCardParam()
+  const [cardId, setCardId] = useSearchParam('card')
   const [newDate, setNewDate] = useState<Date | null>(null)
   const [exporting, setExporting] = useState(false)
 
@@ -156,13 +162,15 @@ export function CalendarPage(): ReactElement {
 
       <div className="flex min-h-0 flex-1 flex-col px-8 pb-6">
         {view === 'month' ? (
-          <MonthView
+          <MonthGrid
             cursor={cursor}
             from={from}
             to={to}
             byDay={byDay}
             onDayClick={setNewDate}
             onItemClick={openItem}
+            itemMenu={calendarItemMenu}
+            dayMenu={calendarDayMenu}
           />
         ) : (
           <WeekView
@@ -175,7 +183,10 @@ export function CalendarPage(): ReactElement {
         )}
       </div>
 
-      <CardSheet cardId={cardId} onClose={() => setCardId(null)} />
+      {/* No fallback: the sheet slides in once its chunk is there. */}
+      <Suspense fallback={null}>
+        <CardSheet cardId={cardId} onClose={() => setCardId(null)} />
+      </Suspense>
       <ExportIcsDialog open={exporting} onOpenChange={setExporting} />
       <EventDialog open={!!newDate} onOpenChange={(o) => !o && setNewDate(null)} date={newDate} />
       <EventDialog
