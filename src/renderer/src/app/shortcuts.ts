@@ -134,7 +134,7 @@ export function shortcutGroups(quickAddGlobal: string): ShortcutGroup[] {
       ]
     },
     {
-      // features/ai-chat: the composer and the panel.
+      // domains/ai-chat: the composer and the panel.
       title: 'Чат ШІ',
       items: [
         { keys: ['Enter'], label: 'Надіслати' },
