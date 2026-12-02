@@ -148,7 +148,7 @@ function RunCard({ item }: { item: Checklist }): ReactElement {
   )
 }
 
-export function ChecklistsPage() {
+export function ChecklistsPage(): ReactElement {
   const [params, setParams] = useSearchParams()
   const tab: Tab = params.get('tab') === 'runs' ? 'run' : 'template'
   const [search, setSearch] = useState('')

@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { ListChecks } from 'lucide-react'
 import type { BoardDetails } from '@shared/domain/boards'
 import { TagList } from '@/components/common/tags'
@@ -19,7 +20,7 @@ export function ListView({
 }: {
   details: BoardDetails
   onOpenCard: (id: string) => void
-}) {
+}): ReactElement {
   return (
     <div className="h-full overflow-y-auto px-8 pb-8">
       <div className="flex flex-col gap-6">

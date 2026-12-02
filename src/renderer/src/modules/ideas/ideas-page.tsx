@@ -153,7 +153,7 @@ function IdeaRowBody({ idea, active }: { idea: Idea; active: boolean }): ReactEl
   )
 }
 
-export function IdeasPage() {
+export function IdeasPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
   const [search, setSearch] = useState('')
   const [tagId, setTagId] = useState<string | undefined>()

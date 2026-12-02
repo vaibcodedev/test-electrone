@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { StickyNote } from 'lucide-react'
 import { useInPlaceApi } from '@/lib/query'
@@ -6,7 +7,7 @@ import { EmptyState } from '@/components/common/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 
 /** /cards/:id (from search, links, notifications) → the card's board with the card sheet open. */
-export function CardRedirect() {
+export function CardRedirect(): ReactElement {
   const { id = '' } = useParams()
   const record = useInPlaceApi('cards', 'get', id)
   const { data: card, isLoading } = record

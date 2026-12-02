@@ -196,7 +196,7 @@ function BoardHeader({ board }: { board: Board }): ReactElement {
   )
 }
 
-export function BoardPage() {
+export function BoardPage(): ReactElement {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const record = useInPlaceApi('boards', 'details', id)

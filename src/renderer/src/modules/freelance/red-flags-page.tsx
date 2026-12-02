@@ -192,7 +192,7 @@ function FlagDetail({ flag, onClose }: { flag: RedFlag; onClose: () => void }): 
   )
 }
 
-export function RedFlagsPage() {
+export function RedFlagsPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim())

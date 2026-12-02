@@ -309,7 +309,7 @@ export function KanbanView({
 }: {
   details: BoardDetails
   onOpenCard: (id: string) => void
-}) {
+}): ReactElement {
   const [layout, setLayout] = useState<Layout>(() => buildLayout(details))
   const [activeId, setActiveId] = useState<string | null>(null)
   // Column whose «Додати картку» field is open; N opens the first one (the board has no lime header button).

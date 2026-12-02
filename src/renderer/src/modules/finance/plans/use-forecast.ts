@@ -12,7 +12,9 @@ import { loadRateCalc } from '../../freelance/rate-calc-storage'
  * The finances the plans count from (one query) and the forecast of every plan, computed here by the shared engine:
  * the code computes, the answer is never stored. Recomputed whenever anything in Фінанси changes.
  */
-export function useForecast() {
+export function useForecast(): ReturnType<typeof useInPlaceApi<'plans', 'context'>> & {
+  forecast: PlanForecast | null
+} {
   const query = useInPlaceApi('plans', 'context')
   const forecast = useMemo<PlanForecast | null>(
     () => (query.data ? forecastPlans(query.data) : null),

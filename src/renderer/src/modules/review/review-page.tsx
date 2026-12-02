@@ -376,7 +376,7 @@ function Archive({
   )
 }
 
-export function ReviewPage() {
+export function ReviewPage(): ReactElement {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const week = params.get('week') ?? currentWeekKey()

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactElement, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Plus, Trash2 } from 'lucide-react'
 import {
@@ -44,7 +44,7 @@ const KIND_LABEL: Record<CreditKind, string> = {
 const AMOUNT_ID = 'credit-amount'
 
 /** Bid credits (Connects): balance, cost per contract, purchase ledger. Spending comes from proposals. */
-export function CreditsTab({ platform }: { platform: Platform }) {
+export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
   const { data: s } = useApi('credits', 'summary', { platformId: platform.id })
   const { data: txs = [] } = useApi('credits', 'list', { platformId: platform.id })
   const add = useApiMutation('credits', 'add')

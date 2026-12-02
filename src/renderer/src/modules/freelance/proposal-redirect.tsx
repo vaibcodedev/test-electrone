@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { SearchX } from 'lucide-react'
 import { Navigate, useParams } from 'react-router'
 import { useInPlaceApi } from '@/lib/query'
@@ -5,7 +6,7 @@ import { LoadError } from '@/features/route-error'
 import { EmptyState } from '@/components/common/page'
 
 /** `/freelance/proposal/:id` (global search, links) → the platform page with the proposal open. */
-export function ProposalRedirect() {
+export function ProposalRedirect(): ReactElement | null {
   const { id = '' } = useParams()
   const record = useInPlaceApi('proposals', 'get', id, { enabled: !!id })
   const { data: proposal, isLoading } = record

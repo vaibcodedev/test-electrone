@@ -131,7 +131,7 @@ export function MonthView({
   /** Without it the grid is read-only: no «+ Нова подія», cells don't react to clicks (a board's deadlines). */
   onDayClick?: (day: Date) => void
   onItemClick: (item: CalendarItem) => void
-}) {
+}): ReactElement {
   const days = eachDayOfInterval({ start: from, end: to })
   const rows = days.length / 7
   const [gridRef, capacity] = useCellCapacity(rows)
@@ -249,7 +249,7 @@ export function WeekView({
   byDay: Map<string, CalendarItem[]>
   onDayClick: (day: Date) => void
   onItemClick: (item: CalendarItem) => void
-}) {
+}): ReactElement {
   const days = eachDayOfInterval({ start: from, end: to })
   return (
     <div className="grid min-h-0 flex-1 grid-cols-7 gap-2">

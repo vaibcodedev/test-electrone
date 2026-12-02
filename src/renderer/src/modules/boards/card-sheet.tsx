@@ -354,7 +354,7 @@ export function CardSheet({
   cardId: string | null
   columns?: BoardColumn[]
   onClose: () => void
-}) {
+}): ReactElement {
   const record = useInPlaceApi('cards', 'get', cardId ?? '', { enabled: !!cardId })
   const { data: card } = record
   const board = useInPlaceApi('boards', 'details', card?.boardId ?? '', {

@@ -103,7 +103,7 @@ export function DebtTermsFields({
     key: keyof DebtTermsValue,
     label: string,
     extra: Partial<Parameters<typeof NumberField>[0]> = {}
-  ) => (
+  ): ReactElement => (
     <NumberField
       id={`${id}-${key}`}
       label={label}

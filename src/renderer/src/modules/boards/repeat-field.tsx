@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import type { CardRepeat, RepeatFreq } from '@shared/domain/boards'
 import { WEEKDAYS } from '@shared/domain/boards'
 import {
@@ -35,7 +36,7 @@ export function RepeatField({
   value: CardRepeat | null
   dueAt: number | null
   onChange: (rule: CardRepeat | null) => void
-}) {
+}): ReactElement {
   const readOnly = useReadOnly()
   // While reading, only what isn't visible from the value: the day of a monthly rule.
   const hint =

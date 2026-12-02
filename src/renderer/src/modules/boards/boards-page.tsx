@@ -146,7 +146,7 @@ function BoardTile({ board }: { board: BoardSummary }): ReactElement {
   )
 }
 
-export function BoardsPage() {
+export function BoardsPage(): ReactElement {
   const page = useInfiniteApi('boards', 'list')
   const [creating, setCreating] = useState(false)
   return (

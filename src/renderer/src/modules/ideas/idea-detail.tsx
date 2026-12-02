@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { SquareKanban, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
@@ -30,7 +31,7 @@ const LIMITS = limitsOf(ideaInputSchema)
  * Editor for a single idea. Keyed by id by the parent so autosave flushes on switch. The page loads the idea and
  * passes `null` to MasterDetail until it arrives (an element that renders nothing blanked the pane between records).
  */
-export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void }) {
+export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void }): ReactElement {
   const navigate = useNavigate()
   const update = useApiMutation('ideas', 'update', { silent: false })
   const remove = useApiMutation('ideas', 'remove', { successMessage: 'Ідею переміщено в кошик' })
