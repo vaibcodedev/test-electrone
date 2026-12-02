@@ -8,6 +8,8 @@ out
 shots
 test-results
 playwright-report
+storybook-static
+*storybook.log
 
 # personal Claude Code settings
 .claude/settings.local.json
@@ -16,3 +18,4 @@ playwright-report
 .claude/skills/shadcn
 .claude/worktrees/
 .claude/scheduled_tasks.lock
+.playwright-mcp

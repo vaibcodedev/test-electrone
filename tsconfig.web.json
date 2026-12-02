@@ -2,6 +2,9 @@
   "extends": "@electron-toolkit/tsconfig/tsconfig.web.json",
   "include": [
     "src/renderer/src/**/*",
+    ".storybook/preview.tsx",
+    ".storybook/mock-api.ts",
+    ".storybook/with-app-providers.tsx",
     "src/renderer/src/**/*.tsx",
     "src/renderer/preview/**/*",
     "src/preload/*.d.ts",
