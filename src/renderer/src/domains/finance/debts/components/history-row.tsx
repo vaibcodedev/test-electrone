@@ -5,8 +5,7 @@ import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Confirm } from '@/components/common/feedback/confirm'
-import { RecordMenu } from '@/components/common/record-menu'
-import { financeRowMenu } from '../../model/menu'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { entryLabel } from '../model/labels'
 
 export function HistoryRow({
@@ -43,7 +42,7 @@ export function HistoryRow({
   return (
     <RecordMenu
       asChild
-      def={financeRowMenu}
+      def={rowMenu}
       record={{ title: entryLabel(e.kind, debt.direction) }}
       ctx={{ onEdit, onRemove, removeConfirm: remove }}
     >

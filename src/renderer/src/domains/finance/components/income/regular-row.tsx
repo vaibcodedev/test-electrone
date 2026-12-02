@@ -13,10 +13,9 @@ import { IconAction } from '@/components/common/actions/icon-action'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { TableCell, TableRow } from '@/components/ui/table'
-import { RecordMenu } from '@/components/common/record-menu'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { MarkAmountAction } from '../mark-amount-action'
 import { monthName, monthRange } from '@/lib/format/month'
-import { financeRowMenu } from '../../model/menu'
 
 const AMOUNT_RANGE = rangesOf(incomeInputSchema).amount
 
@@ -51,7 +50,7 @@ export function RegularRow({
   return (
     <RecordMenu
       asChild
-      def={financeRowMenu}
+      def={rowMenu}
       record={r}
       ctx={{
         onEdit,

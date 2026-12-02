@@ -33,9 +33,8 @@ import { EXPENSE_CATEGORY_LABEL } from '@shared/domain/finance'
 import { defaultDayIn, monthName, monthRange } from '@/lib/format/month'
 import { useMonth } from '@/hooks/nav/use-month-param'
 import { noneInMonth } from '../model/month-texts'
-import { useEditDialog } from '../hooks/use-edit-dialog'
-import { RecordMenu } from '@/components/common/record-menu'
-import { financeRowMenu } from '../model/menu'
+import { useEditDialog } from '@/hooks/form/use-edit-dialog'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 
 /**
  * Category badges in one pass over the table rows, not the server's expensesByCategory: that one also
@@ -161,7 +160,7 @@ function ExpensesSection({
                     <RecordMenu
                       asChild
                       key={e.id}
-                      def={financeRowMenu}
+                      def={rowMenu}
                       record={e}
                       ctx={{
                         onEdit: () => onEdit(e),

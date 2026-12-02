@@ -31,9 +31,8 @@ import { fmtRate, sumByCurrency } from '@/lib/format/money'
 import { defaultDayIn, monthRange } from '@/lib/format/month'
 import { useMonth } from '@/hooks/nav/use-month-param'
 import { noneInMonth, noneInTile } from '../model/month-texts'
-import { useEditDialog } from '../hooks/use-edit-dialog'
-import { RecordMenu } from '@/components/common/record-menu'
-import { financeRowMenu } from '../model/menu'
+import { useEditDialog } from '@/hooks/form/use-edit-dialog'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 
 /** Secondary columns, hidden in a narrow card (body, header and footer use the same class). */
 const METHOD_COL = 'hidden @2xl:table-cell'
@@ -132,7 +131,7 @@ export function WithdrawalsPage(): ReactElement {
                       <RecordMenu
                         asChild
                         key={w.id}
-                        def={financeRowMenu}
+                        def={rowMenu}
                         record={{ title: 'Виплата' }}
                         ctx={{
                           onEdit: () => dialog.openWith(w),

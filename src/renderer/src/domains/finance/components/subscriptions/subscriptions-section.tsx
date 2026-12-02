@@ -29,7 +29,7 @@ import { SubscriptionDialog } from '../dialogs/subscription-dialog'
 import { sumByCurrency } from '@/lib/format/money'
 import { monthName } from '@/lib/format/month'
 import { noSubscriptionsDue } from '../../model/month-texts'
-import { useEditDialog } from '../../hooks/use-edit-dialog'
+import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { SubscriptionRow } from './subscription-row'
 import { REMOVE_SUB_TEXT } from '../../model/constants'
 

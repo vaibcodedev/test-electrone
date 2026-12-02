@@ -19,8 +19,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { TableCell, TableRow } from '@/components/ui/table'
 import { MarkAmountAction } from '../mark-amount-action'
 import { monthName } from '@/lib/format/month'
-import { RecordMenu } from '@/components/common/record-menu'
-import { financeRowMenu } from '../../model/menu'
+import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { REMOVE_SUB_TEXT } from '../../model/constants'
 import { ClientPaysBadge } from './client-pays-badge'
 
@@ -64,7 +63,7 @@ export function SubscriptionRow({
   return (
     <RecordMenu
       asChild
-      def={financeRowMenu}
+      def={rowMenu}
       record={r}
       ctx={{
         onEdit,
