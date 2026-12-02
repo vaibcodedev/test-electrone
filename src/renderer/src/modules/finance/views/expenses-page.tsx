@@ -5,7 +5,7 @@ import type { Expense, ExpenseCategory, MoneyByCurrency } from '@shared/domain/f
 import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/load-error'
 import { fmtDayFull, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
-import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MoneyLines } from '@/components/common/money-value'
 import { moneyEntries } from '@/lib/format/money'
 import { Confirm } from '@/components/common/confirm'

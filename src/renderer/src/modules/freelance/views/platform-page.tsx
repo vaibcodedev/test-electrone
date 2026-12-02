@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { Page, PageHeader } from '@/components/common/page'
+import { Page, PageHeader } from '@/components/layouts/page'
 import { useOpenParam } from '@/components/common/use-open-param'
 import { BILLING_LABEL, PROJECT_STATUS_BADGE, PROJECT_STATUS_LABEL } from '../../crm/model/labels'
 import { NewProposalButton } from '../components/proposals/new-proposal-button'

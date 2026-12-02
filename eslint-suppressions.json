@@ -1,5 +1,5 @@
 {
-  "src/renderer/src/components/layout/app-shell.tsx": {
+  "src/renderer/src/components/layouts/app-shell/app-shell.tsx": {
     "vault/core-no-domain": {
       "count": 5
     }

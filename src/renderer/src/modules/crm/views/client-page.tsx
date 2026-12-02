@@ -15,7 +15,7 @@ import { useNewParam } from '@/hooks/nav/use-new-param'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 import { MarkdownField } from '@/components/common/markdown'
 import { useRecordMode } from '@/components/common/use-record-mode'
-import { RECORD_PAGE } from '@/components/common/record-page-layout'
+import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import {

@@ -8,7 +8,7 @@ import {
   type Settings
 } from '@shared/domain/system'
 import { useApi, useApiMutation } from '@/api/query'
-import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { PageSkeleton } from '@/components/common/page-skeleton'
 import { ExtensionSettingsCard, GithubSettingsCard } from '@/modules/dev/components/settings'
 import { SettingsSection } from './settings/section'

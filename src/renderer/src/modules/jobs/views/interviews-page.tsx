@@ -17,7 +17,7 @@ import {
   ItemGroup,
   ItemTitle
 } from '@/components/ui/item'
-import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/empty-state'
 import { Delayed } from '@/components/common/delayed'
 import { RowSkeleton } from '@/components/common/row-skeleton'

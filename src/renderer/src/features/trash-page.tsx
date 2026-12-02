@@ -7,7 +7,7 @@ import { invalidateAll, useApi, useApiMutation, useInfiniteApi } from '@/api/que
 import { fmtDay, fmtRelative, plural } from '@/lib/format/format'
 import { ENTITY_ICON } from '@/app/navigation'
 import { shortTitle } from '@/features/short-title'
-import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/empty-state'
 import { Confirm } from '@/components/common/confirm'
 import { IconAction } from '@/components/common/icon-action'

@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ItemGroup } from '@/components/ui/item'
 import { MoneyValue } from '@/components/common/money-value'
 import { StatTile } from '@/components/common/stat-tile'
-import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { SectionLabel } from '@/components/common/section-label'
 import { EmptyValue } from '@/components/common/empty-value'
 import { GoalCard } from '../components/goals/goal-card'

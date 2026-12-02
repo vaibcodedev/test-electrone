@@ -12,7 +12,7 @@ import { Delayed } from '@/components/common/delayed'
 import { WithRate } from '@/components/common/with-rate'
 import { type FunnelColumn } from '@/components/common/funnel-model'
 import { fmtReplyTime, LOCALE } from '@/lib/format/format'
-import { Page, PageBody, PageHeader } from '@/components/common/page'
+import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import {

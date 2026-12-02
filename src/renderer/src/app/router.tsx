@@ -1,6 +1,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { createHashRouter } from 'react-router'
-import { AppShell } from '@/components/layout/app-shell'
+import { AppShell } from '@/components/layouts/app-shell'
 import { QuickAddWindow } from '@/features/quick-add'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { NotFoundPage } from '@/components/common/not-found-page'
