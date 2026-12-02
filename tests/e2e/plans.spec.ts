@@ -118,9 +118,15 @@ test.describe('фінанси: фінплани', () => {
     await win.getByRole('button', { name: 'Скільки є зараз' }).click()
     const dialog = win.getByRole('dialog', { name: 'Скільки є зараз' })
     await dialog.getByLabel('Де гроші').fill(balanceName)
-    await dialog.getByLabel('Сума', { exact: true }).fill('50000')
+    await dialog.getByLabel('Де гроші').press('Tab')
+    await expect(dialog.getByLabel('Сума', { exact: true })).toBeFocused()
+    await win.keyboard.type('50000')
     await dialog.getByRole('button', { name: 'Додати' }).click()
     await expect(dialog.getByText(balanceName, { exact: true })).toBeVisible()
+    // The form is emptied for the next entry by the program: quiet, not «Заповніть це поле» in red.
+    await expect(dialog.getByLabel('Де гроші')).toHaveValue('')
+    await expect(dialog.locator('[data-missing], [data-invalid="true"]')).toHaveCount(0)
+    await expect(dialog.getByText('Заповніть це поле')).toHaveCount(0)
     // A balance never becomes «already saved» by itself.
     expect((await rpc('plans.get', plan.id)).saved).toBe(0)
     await win.keyboard.press('Escape')

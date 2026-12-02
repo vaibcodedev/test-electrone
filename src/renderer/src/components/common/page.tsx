@@ -623,10 +623,22 @@ export function Field({
   useLayoutEffect(() => {
     if (attempted) checkBlank()
   }, [attempted, checkBlank])
-  // A value set by the program, not typed (a form filled by ШІ, a reset): no input event comes, so the shown error is
-  // checked again after each render once it can show — otherwise a filled field kept saying «Заповніть це поле».
+  // A value set by the program, not typed, fires no input event, so the field is read again after each render. Filled
+  // by the program (a form filled by ШІ): a shown «Заповніть це поле» goes. Emptied by the program (the form reset for
+  // the next entry after «Додати»): the field is quiet again, as if never touched — not red at once.
+  const typed = useRef(false)
+  const wasBlank = useRef<boolean | null>(null)
   useLayoutEffect(() => {
-    if (required && (touched || attempted)) checkBlank()
+    const el = box.current
+    const now =
+      !!required && !!el && [...el.querySelectorAll('input, textarea')].some(isBlankRequired)
+    const emptiedByProgram = now && wasBlank.current === false && !typed.current
+    wasBlank.current = now
+    typed.current = false
+    if (emptiedByProgram && touched) {
+      setTouched(false)
+      setBlank(false)
+    } else if (touched || attempted) setBlank(now)
   })
   const missing = (touched || attempted) && blank ? 'Заповніть це поле' : undefined
   // `||`: a caller's `cond && 'текст'` gives false, which is no error.
@@ -651,7 +663,10 @@ export function Field({
           checkBlank()
         }, box.current)
       }
-      onInput={() => (touched || attempted) && checkBlank()}
+      onInput={() => {
+        typed.current = true
+        if (touched || attempted) checkBlank()
+      }}
     >
       <div className="flex items-baseline justify-between gap-3">
         <FieldLabel id={labelId} htmlFor={forId}>
