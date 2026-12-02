@@ -508,7 +508,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/debts/debt-detail.tsx": {
+  "src/renderer/src/modules/finance/debts/components/debt-detail.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -516,22 +516,22 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/debts/debt-terms.tsx": {
+  "src/renderer/src/modules/finance/debts/components/debt-terms-fields.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/debts/entry-dialog.tsx": {
+  "src/renderer/src/modules/finance/debts/components/entry-dialog.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/finance-fields.tsx": {
+  "src/renderer/src/modules/finance/components/finance-fields.tsx": {
     "vault/one-component-per-file": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/income-sections.tsx": {
+  "src/renderer/src/modules/finance/components/income/income-sections.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -539,12 +539,12 @@
       "count": 2
     }
   },
-  "src/renderer/src/modules/finance/living.tsx": {
+  "src/renderer/src/modules/finance/components/living/living-section.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/overview-cards.tsx": {
+  "src/renderer/src/modules/finance/components/overview/overview-cards.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -552,12 +552,12 @@
       "count": 2
     }
   },
-  "src/renderer/src/modules/finance/parts.tsx": {
+  "src/renderer/src/modules/finance/components/parts.tsx": {
     "vault/one-component-per-file": {
       "count": 3
     }
   },
-  "src/renderer/src/modules/finance/plans/how-counted.tsx": {
+  "src/renderer/src/modules/finance/plans/components/how-counted/how-counted.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -565,12 +565,12 @@
       "count": 2
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-ai.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-ai.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-detail.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-detail.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -578,22 +578,22 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-fact.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-fact.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/plan-fields.tsx": {
+  "src/renderer/src/modules/finance/plans/components/plan-fields.tsx": {
     "max-lines": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/plans/use-forecast.ts": {
+  "src/renderer/src/modules/finance/plans/hooks/use-forecast.ts": {
     "vault/no-cross-domain": {
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/subscriptions-section.tsx": {
+  "src/renderer/src/modules/finance/components/subscriptions/subscriptions-section.tsx": {
     "max-lines": {
       "count": 1
     },
@@ -601,7 +601,7 @@
       "count": 1
     }
   },
-  "src/renderer/src/modules/finance/year-chart.tsx": {
+  "src/renderer/src/modules/finance/components/overview/year-chart.tsx": {
     "vault/no-cross-domain": {
       "count": 1
     }
