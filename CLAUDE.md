@@ -336,6 +336,7 @@ src/renderer/
 
 - `npm run dev` — разработка; `npm run typecheck`; `npm run build:win` — установщик в `dist/`
 - `npm run db:generate` — миграция из схемы
+- `npm run storybook` (порт 6006) / `npm run build-storybook` — каталог компонентов (`docs/architecture.md` §8): истории `*.stories.tsx` лежат рядом с компонентом, `window.vault` подменяет `.storybook/mock-api.ts`, обе темы переключателем. Новый или изменённый компонент `common` / `layouts` / доменный — новая или обновлённая история (для `components/ui` истории уже есть). Запускать только через npm-скрипты (`scripts/storybook.mjs`)
 - `npm test` — unit-тесты (vitest, `tests/unit`, ~1 мин; один файл — `npm test -- tests/unit/<файл>`); `npm run test:e2e` — сборка + e2e на собранном приложении (`tests/e2e`, ~1,5 мин); `npm run test:e2e:only` — без пересборки
 - `node scripts/snap-all.mjs <dir>` — скриншоты всех состояний (списки, карточки обычные/почти пустые/огромные, формы создания, режим правки, пустая база; обе темы); `node scripts/snap-extension.mjs <dir>` — попап и настройки расширения во всех состояниях; `node scripts/audit-overflow.mjs <dir>` и `audit-empty.mjs` — автоматический поиск переполнений и пустых/зависших экранов. Данные для них — `scripts/fixtures.mjs`. Запускать после крупных UI-правок (нужен `npm run build`); порядок работы — `docs/quality-pass.md`
 - Найденный, но не исправленный баг фиксируется тестом с `it.fails` / `test.fail(!process.env.SHOW_BUGS, …)`; исправил — сними пометку
