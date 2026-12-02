@@ -69,9 +69,10 @@ export function Schedule({
     const payoff = r.kind === 'payoff'
     // Put aside this month already is inside `saved`: the current row shows it as its own money.
     let saved = r.saved - (payoff ? 0 : (r.month?.done ?? 0))
-    return f.months
-      .filter((m) => m.month >= r.start && m.month <= last)
-      .map((m) => {
+    const out: Row[] = []
+    for (const m of f.months) {
+      if (m.month < r.start || m.month > last) continue
+      {
         const own = m.plans.find((p) => p.id === r.id)
         const done = own?.done ?? 0
         saved += (own?.native ?? 0) + (payoff ? 0 : done)
@@ -84,7 +85,7 @@ export function Schedule({
                   0
                 )
             : saved
-        return {
+        out.push({
           m,
           own: own ? (payoff ? own.base + own.saved : own.native) + done : 0,
           fromSaved: own?.saved ?? 0,
@@ -92,8 +93,10 @@ export function Schedule({
           running,
           deadline: m.month === r.deadline,
           events: m.events
-        }
-      })
+        })
+      }
+    }
+    return out
   }, [f, r, ctx])
   const fold = useFold(rows, FIRST)
   if (!rows.length) return null

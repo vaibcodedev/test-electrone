@@ -24,7 +24,7 @@ export function DebtEstimate({ debt }: { debt: Debt }): ReactElement | null {
   const [payment, setPayment] = useState<number | null>(debt.required ?? null)
   const [by, setBy] = useState<number | null>(debt.dueAt)
   const terms = useMemo(() => termsOf(debt), [debt])
-  const now = useMemo(() => Date.now(), [])
+  const [now] = useState(() => Date.now())
   const money = (n: number): string => fmtMoney(n, debt.currency)
   const est = payment ? payoff(terms, payment, now) : null
   const close = by ? paymentToCloseBy(terms, by, now) : null
