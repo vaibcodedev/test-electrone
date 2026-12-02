@@ -8,7 +8,9 @@ import globals from 'globals'
 import { architecture } from './eslint/architecture.mjs'
 
 export default defineConfig(
-  { ignores: ['**/node_modules', '**/dist', '**/out', '.agents', '.claude'] },
+  {
+    ignores: ['**/node_modules', '**/dist', '**/out', '**/storybook-static', '.agents', '.claude']
+  },
   tseslint.configs.recommended,
   eslintPluginReact.configs.flat.recommended,
   eslintPluginReact.configs.flat['jsx-runtime'],
