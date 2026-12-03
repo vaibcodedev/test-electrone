@@ -27,4 +27,3 @@ type Story = StoryObj<typeof meta>
 
 export const WithTemplates: Story = { decorators: [onBoard(TEMPLATES)] }
 export const NoTemplates: Story = { decorators: [onBoard([])] }
-export const Small: Story = { args: { size: 'icon-xs' }, decorators: [onBoard(TEMPLATES)] }
