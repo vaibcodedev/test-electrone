@@ -76,7 +76,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
         className={cn(
           'group relative flex items-start gap-3 rounded-2xl px-2 py-2',
           // A template step while reading has nothing to press: no hover tint there.
-          (!readOnly || isRun) && 'hover:bg-surface',
+          (!readOnly || isRun) && 'hover:bg-foreground/6',
           isDragging && 'z-10 bg-card shadow-lg ring-1 ring-border'
         )}
       >

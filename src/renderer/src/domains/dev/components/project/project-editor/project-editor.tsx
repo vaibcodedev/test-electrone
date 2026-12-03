@@ -43,6 +43,7 @@ import {
 } from '@/components/ui/select'
 import { defaultScript, REMOVE_DESCRIPTION } from '../../../model/project'
 import { repoOk } from '../../../model/project-form'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const AUTO = '__auto'
 
@@ -167,13 +168,18 @@ export function ProjectEditor({
           />
           {repo && repoOk(repo) && (
             <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                size="icon-xs"
-                aria-label="Відкрити на GitHub"
-                onClick={() => openUrl(`https://github.com/${repo}`)}
-              >
-                <ExternalLink />
-              </InputGroupButton>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <InputGroupButton
+                    size="icon-xs"
+                    aria-label="Відкрити на GitHub"
+                    onClick={() => openUrl(`https://github.com/${repo}`)}
+                  >
+                    <ExternalLink />
+                  </InputGroupButton>
+                </TooltipTrigger>
+                <TooltipContent>Відкрити на GitHub</TooltipContent>
+              </Tooltip>
             </InputGroupAddon>
           )}
         </InputGroup>

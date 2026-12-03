@@ -70,7 +70,7 @@ export function MonthGrid({
                 // Neighbouring month: no fill and a muted number instead of opacity, so titles keep their contrast.
                 inMonth ? 'bg-surface/60' : 'bg-transparent',
                 // Only a clickable grid reacts to hover; the read-only one (a board's deadlines) stays still.
-                onDayClick && (inMonth ? 'hover:bg-surface' : 'hover:bg-surface/50'),
+                onDayClick && (inMonth ? 'hover:bg-(--tile-hover)' : 'hover:bg-foreground/6'),
                 today && 'bg-surface ring-1 ring-lime/70 ring-inset'
               )}
             >

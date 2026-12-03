@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /**
  * Split button: the main part creates the filtered kind (N presses it: it comes first), the arrow any kind.
@@ -33,9 +34,9 @@ export function NewRecordButton({
       <ButtonGroupSeparator className="bg-lime-foreground/20" />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="lime" size="icon" aria-label="Вибрати тип" disabled={pending}>
+          <IconAction label="Вибрати тип" variant="lime" size="icon" disabled={pending}>
             <ChevronDown />
-          </Button>
+          </IconAction>
         </DropdownMenuTrigger>
         {/* Focus stays with the new record's title: returning it to the chevron would steal it from InlineTitle. */}
         <DropdownMenuContent align="end" onCloseAutoFocus={(e) => e.preventDefault()}>

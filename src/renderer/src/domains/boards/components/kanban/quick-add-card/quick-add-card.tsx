@@ -34,7 +34,7 @@ export function QuickAddCard({
           variant="ghost"
           size="sm"
           onClick={() => onOpenChange(true)}
-          className="min-w-0 flex-1 justify-start rounded-xl px-2 text-caption font-normal text-muted-foreground hover:bg-card hover:text-foreground"
+          className="min-w-0 flex-1 justify-start rounded-xl px-2 text-caption font-normal text-muted-foreground hover:text-foreground"
         >
           <Plus /> Додати картку
         </Button>

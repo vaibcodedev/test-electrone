@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Pencil, Star, Trash2 } from 'lucide-react'
+import { ChevronDown, MoreHorizontal, Pencil, Star, Trash2 } from 'lucide-react'
 import { IconAction } from './'
 
 const meta = {
@@ -30,6 +30,20 @@ export const Toolbar: Story = {
       </IconAction>
       <IconAction label="У кошик">
         <Trash2 />
+      </IconAction>
+    </div>
+  )
+}
+
+/** Another variant where the place asks for it: a soft menu trigger, a lime split button. */
+export const Variants: Story = {
+  render: (): ReactElement => (
+    <div className="flex items-center gap-2">
+      <IconAction label="Меню дошки" variant="soft" size="icon-sm">
+        <MoreHorizontal />
+      </IconAction>
+      <IconAction label="Вибрати тип" variant="lime" size="icon">
+        <ChevronDown />
       </IconAction>
     </div>
   )

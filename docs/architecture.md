@@ -167,7 +167,7 @@ shared       ↛ main, renderer
 
 ## 10. Інструменти
 
-**Перевірка.** `npm run lint:arch` — лише правила §3 і §6, швидко; її запускає `npm run build` (після typecheck), тож порушення зупиняє збірку. Ті самі правила входять у `npm run lint` (0 помилок і 0 попереджень). Правила — `eslint/plugin.mjs` і `eslint/architecture.mjs` (конфіг швидкої перевірки — `eslint/arch.config.mjs`):
+**Перевірка.** `npm run lint:arch` — лише правила §3 і §6 та правила інтерфейсу (`eslint/ui-rules.mjs`, docs/design-system.md §15), швидко; її запускає `npm run build` (після typecheck), тож порушення зупиняє збірку. Ті самі правила входять у `npm run lint` (0 помилок і 0 попереджень). Правила — `eslint/plugin.mjs` і `eslint/architecture.mjs` (конфіг швидкої перевірки — `eslint/arch.config.mjs`):
 
 | Правило | Що забороняє |
 |---|---|

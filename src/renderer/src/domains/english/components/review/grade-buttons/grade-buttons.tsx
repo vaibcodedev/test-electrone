@@ -38,7 +38,7 @@ export function GradeButtons({
             variant="soft"
             disabled={busy}
             onClick={() => onGrade(g.grade)}
-            className={cn('h-16 flex-col gap-1 rounded-2xl bg-surface', g.hover)}
+            className={cn('h-16 flex-col gap-1 rounded-2xl', g.hover)}
           >
             <span className={cn('text-lead font-semibold', g.text)}>{g.label}</span>
             <span className="flex items-center gap-1.5 text-meta font-normal text-muted-foreground">

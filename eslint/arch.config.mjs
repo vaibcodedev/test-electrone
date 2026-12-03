@@ -1,9 +1,10 @@
-// `npm run lint:arch`: only the architecture rules (fast, and green while the rest of `npm run lint`
+// `npm run lint:arch`: only the architecture and UI rules (fast, and green while the rest of `npm run lint`
 // still has old style debt). Patterns resolve from the working directory: run from the repo root.
 import { defineConfig } from 'eslint/config'
 import tseslint from '@electron-toolkit/eslint-config-ts'
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
 import { architecture } from './architecture.mjs'
+import { uiRules } from './ui-rules.mjs'
 
 export default defineConfig(
   { ignores: ['**/node_modules', '**/dist', '**/out'] },
@@ -17,5 +18,6 @@ export default defineConfig(
     },
     linterOptions: { reportUnusedDisableDirectives: 'off' }
   },
-  architecture
+  architecture,
+  uiRules
 )

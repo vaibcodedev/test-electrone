@@ -32,7 +32,7 @@ export function TemplatePicker({
               variant="ghost"
               size="icon-sm"
               aria-label="Нова картка з шаблону"
-              className="shrink-0 text-muted-foreground hover:bg-card hover:text-foreground"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
             >
               <LayoutTemplate className="size-4" />
             </Button>

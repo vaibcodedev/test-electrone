@@ -6,6 +6,7 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 import { architecture } from './eslint/architecture.mjs'
+import { uiRules } from './eslint/ui-rules.mjs'
 
 export default defineConfig(
   {
@@ -61,5 +62,7 @@ export default defineConfig(
   },
   // Layer dependencies, file size, one component per file (docs/architecture.md §3, §6).
   architecture,
+  // shadcn only, text roles, state layers, named icon buttons (docs/design-system.md).
+  uiRules,
   eslintConfigPrettier
 )

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { weekLabel } from '../../model/week'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /** «‹ 23–29 листопада ›»: the week on screen, the steps around it and the way back to the current one. */
 export function WeekSwitcher({
@@ -19,14 +20,15 @@ export function WeekSwitcher({
 }): ReactElement {
   return (
     <ButtonGroup>
-      <Button
+      <IconAction
+        label="Попередній тиждень"
+        shortcut="←"
         variant="soft"
         size="icon"
-        aria-label="Попередній тиждень (←)"
         onClick={() => onShift(-7)}
       >
         <ChevronLeft />
-      </Button>
+      </IconAction>
       {/* Children stay direct Buttons: ButtonGroup joins only its direct children. The current week is a
           plain label (the subtitle already says «Поточний тиждень»); a past week jumps back on click. */}
       {isCurrent ? (
@@ -43,15 +45,16 @@ export function WeekSwitcher({
           <TooltipContent>До поточного тижня · T</TooltipContent>
         </Tooltip>
       )}
-      <Button
+      <IconAction
+        label="Наступний тиждень"
+        shortcut="→"
         variant="soft"
         size="icon"
-        aria-label="Наступний тиждень (→)"
         disabled={isCurrent}
         onClick={() => onShift(7)}
       >
         <ChevronRight />
-      </Button>
+      </IconAction>
     </ButtonGroup>
   )
 }

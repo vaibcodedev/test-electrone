@@ -33,7 +33,7 @@ export const GRADES: {
     label: 'Згадали',
     hint: 'за планом',
     text: 'text-foreground',
-    hover: 'hover:bg-accent',
+    hover: '',
     tile: ''
   },
   {

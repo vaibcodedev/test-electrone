@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { ArrowUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DisabledHint } from './'
 
@@ -27,6 +28,17 @@ export const NoReason: Story = {
   render: (): ReactElement => (
     <DisabledHint>
       <Button variant="lime">Створити</Button>
+    </DisabledHint>
+  )
+}
+
+/** An enabled icon button: `label` is its tooltip; once disabled, the reason takes its place. */
+export const IconButtonLabel: Story = {
+  render: (): ReactElement => (
+    <DisabledHint label="Додати ідею">
+      <Button variant="default" size="icon-sm" aria-label="Додати ідею">
+        <ArrowUp />
+      </Button>
     </DisabledHint>
   )
 }

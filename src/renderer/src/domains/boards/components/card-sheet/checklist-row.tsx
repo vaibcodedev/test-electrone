@@ -22,7 +22,7 @@ export function ChecklistRow({ entry }: { entry: ChecklistEntry }): ReactElement
   const readOnly = useReadOnly()
   const cbId = useId()
   return (
-    <li className="group flex items-center gap-2.5 rounded-xl px-2 py-1 hover:bg-surface">
+    <li className="group flex items-center gap-2.5 rounded-xl px-2 py-1 hover:bg-foreground/6">
       <Checkbox
         id={cbId}
         checked={entry.done}
