@@ -36,6 +36,9 @@ export async function toFileSources(files: FileList | File[]): Promise<FileSourc
   return out
 }
 
+/** A stored video (the server stores .mov too): played muted on tiles, with the player when open. */
+export const isVideoPath = (p: string): boolean => /\.(mp4|webm|mov)$/i.test(p)
+
 export function isImageFile(file: File): boolean {
   return file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(file.name)
 }

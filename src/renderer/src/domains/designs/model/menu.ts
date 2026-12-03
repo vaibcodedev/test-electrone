@@ -10,7 +10,7 @@ import { reportError } from '@/api/errors'
 import { defineRecordMenu } from '@/components/common/record-menu'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
 import { designTitle } from './labels'
-import { isVideoPath } from './media'
+import { isVideoPath } from '@/lib/platform/files'
 
 async function copyImage(path: string): Promise<void> {
   try {

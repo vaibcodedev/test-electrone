@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MutedVideo } from './muted-video'
 
 const meta = {
-  title: 'Domains/Designs/MutedVideo',
+  title: 'Common/Media/MutedVideo',
   component: MutedVideo,
   args: { src: undefined, className: 'aspect-video w-72 rounded-xl bg-surface', play: 'auto' },
   decorators: [
