@@ -81,6 +81,8 @@ export interface Bookmark extends EntityBase, WithTags {
   siteName: string | null
   faviconPath: string | null
   imagePath: string | null
+  /** The picture was chosen by the person: reading the site again keeps it. */
+  imageCustom: boolean
   reading: boolean
   status: BookmarkStatus
   progress: number

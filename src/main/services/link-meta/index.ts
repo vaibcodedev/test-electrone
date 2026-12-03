@@ -26,6 +26,14 @@ export const LINK_LIMITS = { html: 1.5 * 1024 * 1024, image: 2 * 1024 * 1024, ic
 /** Sites read at the same time (an import of 300 links goes two by two). */
 const CONCURRENCY = 2
 
+/**
+ * A site that answers «try later» (429, 503), «accepted, come back» (202) is asked again, twice, with a growing pause:
+ * the same polite client, never a hammer. Everything else (403, 404, 5xx…) is a final answer.
+ */
+export const RETRY_DELAYS_MS = [1500, 4000]
+const RETRY_REASONS = new Set(['status 429', 'status 503', 'status 202'])
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
 const HTML_TYPES = new Set(['text/html', 'application/xhtml+xml'])
 const IMAGE_TYPES = new Set([
   'image/png',
@@ -47,6 +55,8 @@ export interface LinkHints {
 /** The bookmark as the reader needs it; null — gone or in the trash. */
 export interface LinkMetaTarget {
   url: string
+  /** The person chose the picture: the site's one is not even downloaded. */
+  customImage?: boolean
 }
 
 /** What was found; null fields — nothing of the kind. */
@@ -77,6 +87,8 @@ export interface LinkMetaDeps {
   transport: LinkTransport
   /** «Підтягувати дані сайтів», read at the moment of each request. */
   enabled: () => boolean
+  /** Waits between retries (tests pass an instant one). */
+  sleep?: (ms: number) => Promise<void>
   /** The bookmark list changed (data:changed). */
   changed: () => void
 }
@@ -138,17 +150,13 @@ export class LinkMetaService {
     let meta: PageMeta | null = null
     let pageUrl: URL | null = null
     try {
-      const page = await safeFetch(this.deps.transport, target.url, {
-        maxBytes: LINK_LIMITS.html,
-        accept: (t) => HTML_TYPES.has(t),
-        acceptHeader: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1'
-      })
+      const page = await this.fetchPage(target.url, host)
       pageUrl = page.url
       meta = parseMeta(decodeHtml(page.body, page.contentType), page.url)
     } catch (e) {
       log.warn(`[link-meta] ${host}: page not read (${reasonOf(e)})`)
     }
-    const imageUrl = meta?.image ?? (hints?.imageUrl || null)
+    const imageUrl = target.customImage ? null : (meta?.image ?? (hints?.imageUrl || null))
     const [imagePath, faviconPath] = await Promise.all([
       imageUrl ? this.download(imageUrl, LINK_LIMITS.image, host) : null,
       pageUrl && meta ? this.firstIcon(iconCandidates(meta.icons, pageUrl), host) : null
@@ -173,6 +181,27 @@ export class LinkMetaService {
     for (const path of applied.replaced) this.deps.files.remove(path)
     this.deps.changed()
     return !!meta
+  }
+
+  /** The page, asked again a limited number of times when the site says «later» (host only in the log). */
+  private async fetchPage(url: string, host: string): ReturnType<typeof safeFetch> {
+    const sleep = this.deps.sleep ?? wait
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await safeFetch(this.deps.transport, url, {
+          maxBytes: LINK_LIMITS.html,
+          accept: (t) => HTML_TYPES.has(t),
+          acceptHeader: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1'
+        })
+      } catch (e) {
+        const delay = RETRY_DELAYS_MS[attempt]
+        if (delay === undefined || !(e instanceof FetchRefused) || !RETRY_REASONS.has(e.reason))
+          throw e
+        log.info(`[link-meta] ${host}: ${e.reason}, again in ${delay} ms`)
+        await sleep(delay)
+        if (!this.deps.enabled()) throw new FetchRefused('disabled')
+      }
+    }
   }
 
   private async firstIcon(urls: string[], host: string): Promise<string | null> {

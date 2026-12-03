@@ -176,6 +176,14 @@ export interface BookmarksApi extends CrudApi<
   markOpened(id: string): Promise<void>
   /** «Оновити дані сайту»: reads the site now; false — it could not be read (the reason is in the log). */
   refreshMeta(id: string): Promise<{ ok: boolean }>
+  /** A picture chosen by the person (stored in <data>/files): «Оновити дані сайту» never replaces it. */
+  setImage(args: { id: string; source: FileSource }): Promise<Bookmark>
+  /** Drops the chosen picture; the site's own is read again. */
+  removeImage(id: string): Promise<Bookmark>
+  /** Empty «Без посилання» stubs (no address, text, tags or marks; default title). */
+  emptyCount(): Promise<number>
+  /** Moves the empty stubs to the trash; returns how many. Only what `emptyCount` counts. */
+  removeEmpty(): Promise<number>
 }
 
 export interface EnglishApi extends CrudApi<Word, WordInput, WordPatch, WordListQuery> {

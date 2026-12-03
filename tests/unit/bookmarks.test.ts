@@ -52,6 +52,25 @@ beforeEach(() => {
 })
 afterEach(() => v.close())
 
+describe('empty «Без посилання» stubs', () => {
+  it('counts and trashes only records with nothing of the person in them', async () => {
+    const api = knowledge.bookmarksApi()
+    const items = [
+      await api.create({ title: 'Моя назва', url: '' }),
+      await api.create({ title: 'Нова закладка', url: '', notes: 'думка' }),
+      await api.create({ title: 'Нова закладка', url: '', rating: 3 }),
+      await api.create({ title: 'Нова закладка', url: 'https://example.com' })
+    ]
+    // Last: «+ Створити» reuses an untouched draft, so the stub must not be made before the others.
+    const stub = await api.create({ title: 'Нова закладка', url: '' })
+    expect(await api.emptyCount()).toBe(1)
+    expect(await api.removeEmpty()).toBe(1)
+    expect(await api.get(stub.id)).toBeNull()
+    expect(await api.emptyCount()).toBe(0)
+    for (const b of items) expect(await api.get(b.id)).not.toBeNull()
+  })
+})
+
 describe('bookmarks.createFromUrl', () => {
   it('creates a plain link titled by its host and asks for the site; the same page again is not doubled', async () => {
     const api = knowledge.bookmarksApi()
