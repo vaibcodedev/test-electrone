@@ -87,7 +87,7 @@ export function ListView({
                             <TableCell className="text-meta text-muted-foreground tabular-nums">
                               {c.checklistTotal > 0 && (
                                 <span className="inline-flex items-center gap-1">
-                                  <ListChecks className="size-3.5" /> {c.checklistDone}/
+                                  <ListChecks className="size-3" /> {c.checklistDone}/
                                   {c.checklistTotal}
                                 </span>
                               )}

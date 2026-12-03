@@ -83,7 +83,7 @@ export function TagPicker({
                 {all.map((t) => (
                   <CommandItem key={t.id} value={t.name} onSelect={() => toggle(t.id)}>
                     <TagOptionName tag={t} />
-                    {selected.has(t.id) && <Check className="size-3.5" />}
+                    {selected.has(t.id) && <Check />}
                   </CommandItem>
                 ))}
                 {query.trim() && !exact && (
@@ -103,7 +103,7 @@ export function TagPicker({
                       )
                     }
                   >
-                    <Plus className="size-3.5 shrink-0" />
+                    <Plus />
                     <span className="min-w-0 truncate">Створити «{query.trim()}»</span>
                   </CommandItem>
                 )}

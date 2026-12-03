@@ -71,7 +71,7 @@ export function Verdict({
         (f.deficit.month === ctx.month && !f.inHand.length ? (
           // The current month is short of what is still to come in, and money in hand wasn't said: it may well be there.
           <p className="flex items-start gap-2 text-caption text-ink-foreground">
-            <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
               {`${monthLabel(f.deficit.month)}: до кінця місяця треба оплатити й витратити на ${money(f.deficit.amount, f.base)} більше, ніж ще надійде. Якщо ці гроші вже є, вкажіть `}
               <InHandPopover
@@ -91,19 +91,19 @@ export function Verdict({
           </p>
         ) : (
           <p className="flex items-start gap-2 text-caption text-ink-foreground">
-            <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
             {`${monthLabel(f.deficit.month)}: обов’язкові витрати більші за дохід на ${money(f.deficit.amount, f.base)}. Гроші на неї відкладаються заздалегідь або покриваються наступними місяцями — плани отримують лише решту.`}
           </p>
         ))}
       {blocker && (
         <p className="flex items-start gap-2 text-caption text-ink-foreground wrap-anywhere">
-          <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {`План «${blocker}» вище за пріоритетом теж не встигає: після свого терміну він забирає всі вільні гроші, поки не набере своє. Змініть його або пріоритет.`}
         </p>
       )}
       {f.growing.length > 0 && (
         <p className="flex items-start gap-2 text-caption text-ink-foreground wrap-anywhere">
-          <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {`Борг росте: ${f.growing.map((d) => `«${d.title}»`).join(', ')} — обов’язковий платіж не покриває відсотки.`}
         </p>
       )}

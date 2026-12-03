@@ -156,7 +156,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
                 {label}
                 <Pencil
                   aria-hidden
-                  className="absolute top-1.5 right-1.5 size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover/text:opacity-100 group-focus-visible/text:opacity-100"
+                  className="absolute top-1.5 right-1.5 size-3 text-muted-foreground opacity-0 transition-opacity group-hover/text:opacity-100 group-focus-visible/text:opacity-100"
                 />
               </Button>
               {/* A hint can be added without opening the step itself: shown under the row's pointer or focus. */}

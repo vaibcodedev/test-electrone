@@ -51,7 +51,7 @@ export function TodayPanel({ stats }: { stats: EnglishStats }): ReactElement {
               )}
             >
               <Flame
-                className={cn('size-3.5', stats.streakDays ? 'fill-warn-fill text-warn-fill' : '')}
+                className={cn('size-4', stats.streakDays ? 'fill-warn-fill text-warn-fill' : '')}
                 aria-hidden
               />
               {stats.streakDays

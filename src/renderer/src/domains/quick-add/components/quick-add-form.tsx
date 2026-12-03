@@ -137,7 +137,7 @@ export function QuickAddForm({
             onClick={submit}
             aria-label="Зберегти"
           >
-            {add.isPending ? <Spinner /> : <ArrowUp className="size-5" />}
+            {add.isPending ? <Spinner /> : <ArrowUp />}
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>

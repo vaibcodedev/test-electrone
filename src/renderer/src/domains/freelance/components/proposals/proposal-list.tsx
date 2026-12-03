@@ -108,10 +108,7 @@ export function ProposalList({
                   <TableCell className="pl-4">
                     <div className="flex items-center gap-1.5">
                       {p.starred && (
-                        <Award
-                          className="size-3.5 shrink-0 text-warn"
-                          aria-label="Сильний відгук"
-                        />
+                        <Award className="size-4 shrink-0 text-warn" aria-label="Сильний відгук" />
                       )}
                       <span className="truncate font-medium">{p.jobTitle}</span>
                       <FavoriteMark entity={{ type: 'proposal', id: p.id }} />
@@ -143,7 +140,7 @@ export function ProposalList({
                       <span className="truncate">{p.clientName || '—'}</span>
                       {p.paymentVerified && (
                         <BadgeCheck
-                          className="size-3.5 shrink-0 text-success"
+                          className="size-4 shrink-0 text-success"
                           aria-label="Оплату верифіковано"
                         />
                       )}

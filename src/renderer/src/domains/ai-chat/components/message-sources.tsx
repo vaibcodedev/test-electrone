@@ -11,7 +11,7 @@ export function MessageSources({ message }: { message: AiChatMessage }): ReactEl
   return (
     <section aria-label="Записи з бази" className="flex flex-col gap-1">
       <h3 className="flex items-center gap-1.5 text-caption font-semibold text-muted-foreground">
-        <Database aria-hidden className="size-3.5" />
+        <Database aria-hidden className="size-4" />
         {cited.length ? 'Джерела з бази' : 'Знайдено в базі'}
       </h3>
       {shown.map((s) => (

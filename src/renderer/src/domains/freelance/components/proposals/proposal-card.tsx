@@ -41,7 +41,7 @@ export function ProposalCard({
       <RecordCard.Menu onHover>
         {p.starred && (
           <span title="Сильний відгук" className="flex size-6 items-center justify-center">
-            <Award role="img" aria-label="Сильний відгук" className="size-3.5 text-warn" />
+            <Award role="img" aria-label="Сильний відгук" className="size-4 text-warn" />
           </span>
         )}
       </RecordCard.Menu>
@@ -90,7 +90,7 @@ export function ProposalCard({
           )}
           {p.paymentVerified && (
             <span title={VERIFIED_HINT} className="flex">
-              <BadgeCheck className="size-3.5 text-success" aria-label="Оплату верифіковано" />
+              <BadgeCheck className="size-4 text-success" aria-label="Оплату верифіковано" />
             </span>
           )}
         </span>

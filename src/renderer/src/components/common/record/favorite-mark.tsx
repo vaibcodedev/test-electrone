@@ -30,7 +30,7 @@ export function FavoriteMark({
       <Star
         aria-hidden
         className={cn(
-          'size-3.5',
+          'size-4',
           onInk ? 'fill-ink-foreground text-ink-foreground' : 'fill-warn-fill text-warn-fill'
         )}
       />

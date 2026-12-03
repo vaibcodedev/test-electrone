@@ -68,7 +68,7 @@ export function ColorSwatches({
               className="size-7 min-w-7 rounded-full p-0 ring-1 ring-border on:bg-transparent on:ring-2 on:ring-foreground"
             >
               {current === NONE ? (
-                <Check className="size-3.5 text-foreground" />
+                <Check className="size-4 text-foreground" />
               ) : (
                 <span className="size-3 rounded-full bg-muted-foreground/40" />
               )}
@@ -87,7 +87,7 @@ export function ColorSwatches({
               // A user colour from the data, not a theme token (docs/design-system.md → Цвета).
               style={{ background: c }}
             >
-              {current === c && <Check className={cn('size-3.5', tickClass(c))} />}
+              {current === c && <Check className={cn('size-4', tickClass(c))} />}
             </ToggleGroupItem>
           </TooltipTrigger>
           <TooltipContent>{nameOf(c)}</TooltipContent>

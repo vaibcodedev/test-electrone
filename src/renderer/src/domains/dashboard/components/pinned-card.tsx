@@ -24,7 +24,7 @@ export function PinnedCard({ pinned }: Pick<DashboardData, 'pinned'>): ReactElem
               <div key={entry.key} {...presenceProps(entry)}>
                 <EntityRow
                   item={entry.item}
-                  trailing={<Pin className="size-3.5 text-muted-foreground" />}
+                  trailing={<Pin className="size-3 text-muted-foreground" />}
                 />
               </div>
             ))}

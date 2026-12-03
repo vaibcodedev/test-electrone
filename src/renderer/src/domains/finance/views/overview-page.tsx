@@ -87,7 +87,7 @@ export function FinanceOverviewPage(): ReactElement {
                 warning={
                   incomeLeft > 0 ? (
                     <span className="inline-flex items-start gap-1.5 font-medium text-foreground">
-                      <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
+                      <CircleAlert className="mt-0.5 size-4 shrink-0" />
                       {`${incomeLeft} ${plural(incomeLeft, ['дохід', 'доходи', 'доходів'])} ще не позначено`}
                     </span>
                   ) : undefined
@@ -132,7 +132,7 @@ export function FinanceOverviewPage(): ReactElement {
                   subsLeft > 0 ? (
                     // Text, not a warn badge: on ink only ink-* tokens keep the contrast (dark theme).
                     <span className="inline-flex items-start gap-1.5 font-medium text-ink-foreground">
-                      <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
+                      <CircleAlert className="mt-0.5 size-4 shrink-0" />
                       {`${subsLeft} ${plural(subsLeft, ['платіж', 'платежі', 'платежів'])} не позначено`}
                     </span>
                   ) : undefined
