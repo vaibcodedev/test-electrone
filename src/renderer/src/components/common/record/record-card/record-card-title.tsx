@@ -42,7 +42,7 @@ export function RecordCardTitle({
       className={cn('[grid-area:title] flex min-w-0 items-start gap-1.5', type)}
     >
       {interactive ? (
-        // A link-title (docs/design-system.md §5): no underline at rest, underline under the pointer.
+        // A link-title: never underlined — the whole card answers the pointer (fill + ring), see record-card-model.ts.
         // `translate-none`, not the button's press shift: any `translate` makes the link the containing block of its
         // ::after, the stretched area shrank to the title on mousedown and the click landed outside it.
         <Button
@@ -50,7 +50,7 @@ export function RecordCardTitle({
           variant="link"
           {...link}
           className={cn(
-            'min-w-0 shrink justify-start whitespace-normal text-current no-underline hover:underline active:translate-none',
+            'min-w-0 shrink justify-start whitespace-normal text-current no-underline hover:no-underline active:translate-none',
             type,
             link.className
           )}
