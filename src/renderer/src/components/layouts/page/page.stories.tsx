@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/common/feedback/empty-state'
-import { Page, PageBody, PageHeader } from './page'
+import { Page, PageBody, PageHeader } from './'
 
 const meta = {
   title: 'Layouts/Page',
