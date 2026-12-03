@@ -37,7 +37,8 @@ export function BookmarkTile({
   const host = siteLabel(b.url)
   const withImage = !!b.imagePath
   const about = b.description || mdPreview(b.notes)
-  const showAbout = !withImage && !!about
+  // A description that is only an address (a search link pasted as the note) says nothing the host does not.
+  const showAbout = !withImage && !!about && !/^https?:\/\//i.test(about.trim())
   // Only reading ones have a progress.
   const showProgress = b.reading && b.progress > 0
   const status = b.reading && (
@@ -68,18 +69,21 @@ export function BookmarkTile({
         {b.title}
       </RecordCard.Title>
       <RecordCard.Menu />
-      {(showAbout || showProgress) && (
-        <RecordCard.Body className="mt-1.5 flex flex-col gap-2.5">
-          {showAbout && <p className="line-clamp-4 text-caption text-muted-foreground">{about}</p>}
-          {showProgress && (
-            <Progress value={b.progress} aria-label={`Прогрес: ${b.progress}%`} className="h-1" />
-          )}
+      {showAbout && (
+        <RecordCard.Body className="mt-1.5">
+          <p className="line-clamp-4 text-caption text-muted-foreground">{about}</p>
         </RecordCard.Body>
+      )}
+      {/* On the bottom edge, above the host line — straight under the title it read as an underline. */}
+      {showProgress && (
+        <div className="[grid-area:progress] mt-2">
+          <Progress value={b.progress} aria-label={`Прогрес: ${b.progress}%`} className="h-1" />
+        </div>
       )}
       <RecordCard.Badges>
         {b.tags.length > 0 && <TagList tags={b.tags} max={2} />}
       </RecordCard.Badges>
-      <RecordCard.Meta className="mt-2">
+      <RecordCard.Meta className="mt-2 flex-wrap gap-y-1.5">
         {b.url ? (
           <>
             {withImage && <SiteIcon bookmark={b} size="sm" />}
@@ -94,8 +98,7 @@ export function BookmarkTile({
         ) : (
           <>
             <AddLinkButton id={b.id} />
-            <span className="flex-1" />
-            {status}
+            {status && <span className="ml-auto">{status}</span>}
           </>
         )}
       </RecordCard.Meta>
