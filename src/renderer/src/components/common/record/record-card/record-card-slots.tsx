@@ -126,7 +126,14 @@ export function RecordCardMeta({ className, children }: SlotProps): ReactElement
   )
 }
 
-const CORNER = '[grid-area:menu] -mt-0.5 -mr-1 ml-2 self-start'
+const CORNER = '-mr-1 ml-2'
+/** The corner sits at the top beside a multi-line title; a one-line row centres it with the title. */
+// The menu area spans the media row and the title row; a one-line row puts the corner into the title row only (2 / 2), so it
+// shares the row with the title and both centre in it.
+const CORNER_Y = {
+  top: '[grid-area:menu] -mt-0.5 self-start',
+  middle: '[grid-area:2/2] self-center'
+} as const
 
 /**
  * The top right corner beside the title: «⋯» of the card's record menu (RecordCard `menu`; none without it) and,
@@ -139,11 +146,13 @@ export function RecordCardMenu({
   className,
   children
 }: SlotProps & { onHover?: boolean }): ReactElement | null {
-  const onInk = useRecordCard().accent === 'ink'
+  const { accent, layout } = useRecordCard()
+  const onInk = accent === 'ink'
+  const corner = cn(CORNER, CORNER_Y[layout === 'compact' ? 'middle' : 'top'])
   if (empty(children))
-    return <RecordMenuButton onInk={onInk} onHover={onHover} className={cn(CORNER, className)} />
+    return <RecordMenuButton onInk={onInk} onHover={onHover} className={cn(corner, className)} />
   return (
-    <div data-slot="record-card-menu" className={cn(CORNER, 'flex items-center gap-1', className)}>
+    <div data-slot="record-card-menu" className={cn(corner, 'flex items-center gap-1', className)}>
       {children}
       <RecordMenuButton onInk={onInk} onHover={onHover} />
     </div>

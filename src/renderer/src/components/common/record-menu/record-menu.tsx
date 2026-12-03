@@ -143,7 +143,7 @@ export function RecordMenuButton({
           aria-expanded={expanded}
           data-record-menu-button=""
           className={cn(
-            'z-10 [&_svg]:size-4',
+            'z-10 [&_svg]:size-5',
             onHover &&
               'opacity-0 transition-opacity group-focus-within/record-menu:opacity-100 group-hover/record-menu:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100',
             onInk

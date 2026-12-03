@@ -54,7 +54,7 @@ const buttonVariants = cva(
         lg: 'h-11 px-6 text-body',
         icon: 'relative size-9 after:absolute after:-inset-1',
         'icon-xs':
-          "relative size-6 after:absolute after:-inset-1 [&_svg:not([class*='size-'])]:size-3",
+          "relative size-6 after:absolute after:-inset-1 [&_svg:not([class*='size-'])]:size-4",
         'icon-sm': 'relative size-8 after:absolute after:-inset-1',
         'icon-lg': 'size-11'
       }
