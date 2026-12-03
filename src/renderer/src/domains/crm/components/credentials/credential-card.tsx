@@ -61,9 +61,9 @@ export function CredentialCard({
       <RecordCard.Menu>
         <CredentialActions item={item} line={line} onEdit={onEdit} />
       </RecordCard.Menu>
-      <RecordCard.Description className="truncate font-mono text-meta">
+      <RecordCard.Description className="font-mono text-meta">
         {line && (
-          <span className="selectable" title={line} data-credential-line>
+          <span className="selectable block truncate" title={line} data-credential-line>
             {line}
           </span>
         )}

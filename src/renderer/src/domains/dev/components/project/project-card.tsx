@@ -26,12 +26,14 @@ export function ProjectCard({
       <RecordCard.Menu>
         <ProjectFavorite project={p} />
       </RecordCard.Menu>
-      <RecordCard.Description className="truncate text-meta">
-        <span title={p.path}>{p.path}</span>
+      <RecordCard.Description className="text-meta">
+        <span className="block truncate" title={p.path}>
+          {p.path}
+        </span>
       </RecordCard.Description>
       <RecordCard.Body className="truncate text-caption text-muted-foreground">
         {commit && (
-          <span title={commit.message}>
+          <span className="block truncate" title={commit.message}>
             <span className="text-foreground">{commit.message}</span> · {fmtRelative(commit.at)}
           </span>
         )}
