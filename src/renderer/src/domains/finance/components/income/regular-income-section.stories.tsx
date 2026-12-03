@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { withSeed } from '@/lib/story/seed'
-import { MONTH, REGULAR_ROWS } from '../finance.fixtures'
+import { MONTH, REGULAR_ROWS, WEEKLY_ROWS } from '../finance.fixtures'
 import { RegularIncomeSection } from './regular-income-section'
 
 const meta = {
@@ -25,6 +25,15 @@ export const WithSwitchedOff: Story = {
       ...REGULAR_ROWS,
       { ...REGULAR_ROWS[0], id: 'r3', active: false, title: 'Старий контракт' }
     ])
+  ]
+}
+/** A weekly income next to monthly ones: one row per occurrence, by date. */
+export const WithWeekly: Story = {
+  decorators: [
+    seeded(
+      [...REGULAR_ROWS, ...WEEKLY_ROWS].sort((a, b) => a.dueAt - b.dueAt),
+      [...REGULAR_ROWS, WEEKLY_ROWS[0]]
+    )
   ]
 }
 export const Empty: Story = { decorators: [seeded([], [])] }

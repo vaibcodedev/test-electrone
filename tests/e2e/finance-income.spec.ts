@@ -117,6 +117,67 @@ test.describe('фінанси: інші доходи', () => {
   })
 })
 
+test.describe('фінанси: щотижневий дохід', () => {
+  test('«Щотижня» → середа → рядок на кожну середу місяця → «Отримано» лише за свій день', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const month = currentMonth()
+    const title = `Уроки ${uid()}`
+    const [y, m] = month.split('-').map(Number)
+    const wednesdays = Array.from(
+      { length: new Date(y, m, 0).getDate() },
+      (_, i) => new Date(y, m - 1, i + 1)
+    ).filter((d) => d.getDay() === 3).length
+    const otherUah = async (): Promise<number> =>
+      (await rpc('finance.month', { month })).otherIncome.UAH ?? 0
+    const before = await otherUah()
+
+    await go('/finance/income')
+    await win
+      .locator('[data-slot="page-header"]')
+      .getByRole('button', { name: 'Додати дохід' })
+      .click()
+    await win
+      .getByRole('dialog', { name: 'Новий дохід' })
+      .getByRole('radio', { name: 'Щотижня' })
+      .click()
+    const dialog = win.getByRole('dialog', { name: 'Новий регулярний дохід' })
+    await dialog.getByLabel('Назва').fill(title)
+    await dialog.getByLabel('Сума').fill('1000')
+    await dialog.getByLabel('Сума').blur()
+    await dialog.getByLabel('День тижня').click()
+    await win.getByRole('option', { name: 'Середа' }).click()
+    await dialog.getByRole('button', { name: 'Додати дохід' }).click()
+    await expect(dialog).toBeHidden()
+
+    const rows = card(win, /^Регулярні доходи на /)
+      .getByRole('row')
+      .filter({ hasText: title })
+    await expect(rows).toHaveCount(wednesdays)
+    await expect(rows.first()).toContainText('щотижня')
+
+    // One Wednesday received: one income, the others still waiting.
+    await rows
+      .nth(1)
+      .getByRole('checkbox', { name: /^Позначити .* отриманим$/ })
+      .click()
+    await expect.poll(otherUah).toBe(before + 1000)
+    const listed = (await rpc('finance.regularIncomeMonth', { month })).filter(
+      (r: { title: string }) => r.title === title
+    )
+    expect(listed.filter((r: { incomeId: string | null }) => r.incomeId)).toHaveLength(1)
+    await expect(rows.nth(0).getByRole('checkbox')).not.toBeChecked()
+
+    await rows
+      .nth(1)
+      .getByRole('checkbox', { name: /^Зняти позначку/ })
+      .click()
+    await expect.poll(otherUah).toBe(before)
+  })
+})
+
 test.describe('фінанси: на життя', () => {
   test('ліміт «Здоров’я» → швидкий запис 300 → «Витрачено 300 з 2 000»; регулярний платіж не рахується', async ({
     vault
