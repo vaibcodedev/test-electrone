@@ -105,6 +105,9 @@ const blur = () =>
     .click({ position: { x: 2, y: 2 } })
     .catch(() => {})
 const ran = (frames, name) => frames.some((f) => f.anims.some((a) => a.name === name))
+/** A view transition played (its UA keyframes run on the ::view-transition-* pseudo-elements). */
+const crossFaded = (frames) =>
+  frames.some((f) => f.anims.some((a) => /view-transition/.test(a.name ?? '')))
 const firstT = (frames, pred) => frames.find(pred)?.t
 const results = []
 const check = (name, ok, detail = '') => {
@@ -136,6 +139,9 @@ await step('route: page fades in', async () => {
 await win.waitForTimeout(900)
 
 // ── record pane (MasterDetail / DetailPane) ──
+// «Ідеї» open as tiles; the row checks below measure the list view.
+await win.getByRole('radio', { name: 'Список' }).click()
+await win.waitForTimeout(500)
 await step('record open', async () => {
   const fr = await record(
     { pane: PANE, row: ROW },
@@ -153,7 +159,11 @@ await step('record open', async () => {
 })
 await win.waitForTimeout(400)
 await step('record switch', async () => {
-  const fr = await record({ pane: PANE }, () => win.locator(`${ROW} button`).nth(1).click(), 450)
+  const fr = await record(
+    { pane: PANE },
+    () => win.locator(ROW).nth(1).locator('button').first().click(),
+    450
+  )
   const blank = fr.filter((f) => !f.els.pane).length
   check('record switch: no blank pane between records', blank === 0, `${blank} blank frame(s)`)
 })
@@ -174,9 +184,10 @@ await step('record close', async () => {
     wide !== undefined && Math.abs(wide - gone) < 20,
     `pane gone ${gone?.toFixed(0)}ms, list wide ${wide?.toFixed(0)}ms`
   )
+  check('record close: the list widens in a cross-fade (view transition)', crossFaded(fr))
 })
 await step('record trash', async () => {
-  await win.locator(`${ROW} button`).nth(2).click()
+  await win.locator(ROW).nth(2).locator('button').first().click()
   await win.waitForTimeout(500)
   const fr = await record(
     { pane: PANE, row: ROW },
@@ -200,6 +211,25 @@ await step('list cascade', async () => {
   const fr = await record({}, () => win.locator('[data-page-search]').fill(''), 800)
   check('list: rows cascade in after a new filter (fade-up)', ran(fr, 'fade-up'))
 })
+
+// ── AI chat panel (Ctrl+J): enters like the record pane, stays for its exit, the page widens in a cross-fade ──
+const CHAT = '#ai-chat'
+await step('chat panel', async () => {
+  await blur()
+  const fin = await record({ c: CHAT }, () => win.keyboard.press('Control+j'), 600)
+  check('chat open: panel enters (animate-pane)', ran(fin, 'pane'))
+  await win.waitForTimeout(300)
+  const fout = await record({ c: CHAT }, () => win.keyboard.press('Control+j'), 700)
+  const gone = firstT(fout, (f) => !f.els.c)
+  check(
+    'chat close: exit plays and the panel stays until it ends',
+    ran(fout, 'pane-out') && gone !== undefined && gone >= 140,
+    `gone at ${gone?.toFixed(0)}ms`
+  )
+  check("chat close: content doesn't blank while closing", keptText(fout, 'c'))
+  check('chat close: the page widens in a cross-fade (view transition)', crossFaded(fout))
+})
+await win.waitForTimeout(400)
 
 // ── overlays ──
 const overlay = async (name, open, close, sel) => {
@@ -225,6 +255,22 @@ await overlay(
   () => win.keyboard.press('Escape'),
   '[data-slot=dialog-content]'
 )
+await step('palette height', async () => {
+  await win.keyboard.press('Control+k')
+  await win.waitForTimeout(400)
+  const list = '[data-slot=command-list]'
+  const fr = await record({ l: list }, () => win.keyboard.type('Курс'), 900)
+  const hs = fr.map((f) => f.els.l?.h).filter((h) => h !== undefined)
+  const steps = hs.slice(1).map((h, i) => Math.abs(h - hs[i]))
+  const moved = Math.abs(hs.at(-1) - hs[0])
+  check(
+    'palette: the list height follows the results smoothly',
+    ran(fr, 'tr:height') || moved < 2,
+    `${hs[0]?.toFixed(0)} → ${hs.at(-1)?.toFixed(0)}px, largest step ${Math.max(0, ...steps).toFixed(0)}px`
+  )
+  await win.keyboard.press('Escape')
+  await win.waitForTimeout(300)
+})
 await overlay(
   'quick add Ctrl+N',
   () => win.keyboard.press('Control+n'),
@@ -247,6 +293,22 @@ if (board) {
     () => win.keyboard.press('Escape'),
     '[data-slot=sheet-content]'
   )
+  await step('card sheet loading', async () => {
+    // A card not in the query cache yet: the sheet must slide in with it, not with «Завантаження».
+    const fr = await record(
+      { c: '[data-slot=sheet-content]', sk: '[data-slot=sheet-content] [data-slot=skeleton]' },
+      () => win.locator('[aria-roledescription="sortable"]').nth(2).click(),
+      500
+    )
+    const sk = fr.filter((f) => f.els.sk).length
+    check(
+      'card sheet: slides in with the card, no loading swap',
+      sk === 0,
+      `${sk} skeleton frame(s)`
+    )
+    await win.keyboard.press('Escape')
+    await win.waitForTimeout(400)
+  })
 }
 await go('/ideas')
 await overlay(
@@ -451,7 +513,28 @@ await step('reduce: record close', async () => {
 await reduced('palette', async () => {
   await win.keyboard.press('Control+k')
   await win.waitForTimeout(250)
+  await win.keyboard.type('Курс')
+  await win.waitForTimeout(250)
   await win.keyboard.press('Escape')
+})
+await reduced('record close (no cross-fade)', async () => {
+  await win.locator(`${ROW} button`).first().click()
+  await win.waitForTimeout(300)
+  await blur()
+  await win.keyboard.press('Escape')
+})
+await step('reduce: chat', async () => {
+  await blur()
+  const fin = realAnims(await record({}, () => win.keyboard.press('Control+j'), 400))
+  const fout = await record({ c: CHAT }, () => win.keyboard.press('Control+j'), 300)
+  const gone = firstT(fout, (f) => !f.els.c)
+  const r = [...fin, ...realAnims(fout)]
+  check('reduce: chat open/close — no real animation', r.length === 0, r.join(', '))
+  check(
+    'reduce: chat close — the panel goes at once',
+    gone !== undefined && gone < 60,
+    `gone at ${gone?.toFixed(0)}ms`
+  )
 })
 await reduced(
   'skeleton pulse / spinner',
