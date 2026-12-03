@@ -1,23 +1,20 @@
 import type { ReactElement } from 'react'
 import { openUrl } from '@/lib/platform/open-url'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { isUrl, LIBRARY_LINKS, type LibraryLinks } from '../model/constants'
+import { libraryLinks, type LibraryLinks } from '../model/constants'
 
 /**
- * Opens npm / GitHub / docs in the system browser. `subtle` on a card (surface); `soft` in the record header,
- * which is card itself — subtle (= bg-card) would read as plain text there.
+ * Opens npm / GitHub / docs in the system browser. `subtle` on a card (its state layer follows the card's surface,
+ * ink included); `soft` in the record header.
  */
 export function LinkButtons({
   lib,
-  onInk,
   variant = 'subtle'
 }: {
   lib: LibraryLinks
-  onInk?: boolean
   variant?: 'subtle' | 'soft'
 }): ReactElement | null {
-  const links = LIBRARY_LINKS.map((l) => ({ ...l, url: lib[l.key] })).filter((l) => isUrl(l.url))
+  const links = libraryLinks(lib)
   if (!links.length) return null
   return (
     <div className="flex flex-wrap gap-1">
@@ -26,9 +23,6 @@ export function LinkButtons({
           key={l.label}
           variant={variant}
           size="xs"
-          className={cn(
-            onInk && 'bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/15'
-          )}
           onClick={(e) => {
             e.stopPropagation()
             void openUrl(l.url)

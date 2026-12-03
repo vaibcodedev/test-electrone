@@ -23,3 +23,9 @@ export const LIBRARY_LINKS: { key: keyof LibraryLinks; label: string; icon: Luci
 ]
 
 export const isUrl = (value: string): boolean => !!value.trim() && isLikelyUrl(value)
+
+/** The links of a library that are real addresses, in button order: nothing to show — no button row at all. */
+export const libraryLinks = (
+  lib: LibraryLinks
+): ((typeof LIBRARY_LINKS)[number] & { url: string })[] =>
+  LIBRARY_LINKS.map((l) => ({ ...l, url: lib[l.key] })).filter((l) => isUrl(l.url))

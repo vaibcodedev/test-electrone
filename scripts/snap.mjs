@@ -62,6 +62,7 @@ async function resolveRoute(route) {
     idea: ['ideas.list'],
     claude: ['claude.list'],
     snippet: ['snippets.list'],
+    library: ['libraries.list'],
     card: ['cards.due', { from: 0, to: 9e15 }],
     word: ['english.list'],
     question: ['jobs.questions'],
