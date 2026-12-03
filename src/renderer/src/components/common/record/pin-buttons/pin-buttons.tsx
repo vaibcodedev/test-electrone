@@ -37,7 +37,7 @@ export function PinButtons({
     onSuccess: (on, { kind }) => toastPinToggled(on, kind)
   })
   return (
-    <div className={cn('flex gap-1', className)}>
+    <div className={cn('flex gap-2', className)}>
       <Tooltip>
         <TooltipTrigger asChild>
           <Toggle

@@ -43,14 +43,19 @@ const buttonVariants = cva(
         code: 'bg-(--code-control) text-(--code-fg) hover:bg-(--code-control-hover) disabled:opacity-50',
         link: 'h-auto rounded-none px-0 text-foreground underline decoration-current/30 underline-offset-4 hover:decoration-current disabled:opacity-50'
       },
+      // Small buttons keep their look but get an invisible hit area 4px around (docs/design-system.md →
+      // Доступність): «⋯», pin and ✕ at 24px become 32px targets, xs text buttons 32px tall. 4px, not more: with
+      // the usual gap-1 between neighbours the areas meet in the gap and never cover the next button. `relative`
+      // yields to a caller's `absolute` (tailwind-merge keeps the later position).
       size: {
         default: 'h-9 px-4 has-[>svg]:px-3.5',
-        xs: "h-6 gap-1 px-2.5 text-caption [&_svg:not([class*='size-'])]:size-3",
+        xs: "relative h-6 gap-1 px-2.5 text-caption after:absolute after:-inset-y-1 after:inset-x-0 [&_svg:not([class*='size-'])]:size-3",
         sm: 'h-8 gap-1.5 px-3',
         lg: 'h-11 px-6 text-body',
-        icon: 'size-9',
-        'icon-xs': "size-6 [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-8',
+        icon: 'relative size-9 after:absolute after:-inset-1',
+        'icon-xs':
+          "relative size-6 after:absolute after:-inset-1 [&_svg:not([class*='size-'])]:size-3",
+        'icon-sm': 'relative size-8 after:absolute after:-inset-1',
         'icon-lg': 'size-11'
       }
     },
