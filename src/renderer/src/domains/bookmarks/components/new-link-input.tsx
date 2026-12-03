@@ -1,4 +1,4 @@
-import { useId, useState, type ClipboardEvent, type ReactElement } from 'react'
+import { useId, useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { normalizeLinkUrl } from '@shared/url'
@@ -18,7 +18,7 @@ const NOT_A_LINK =
   'Потрібне посилання на сайт — з http:// або https://, або просто адреса на кшталт site.com.'
 
 /**
- * «Вставте посилання…» above the bookmarks: a pasted link is saved at once (Enter for a typed one). Saved already —
+ * «Вставте посилання…» above the bookmarks: Enter or «+» saves it (a pasted link is only put into the field: an accidental paste must not create a bookmark). Saved already —
  * «Вже збережено» with «Відкрити», nothing is doubled. The title is the host until the site's own arrives.
  */
 export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): ReactElement {
@@ -42,15 +42,6 @@ export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): Reac
     // Cleared only after the server took it: a refused link stays for fixing.
     create.mutate({ url: url.trim() }, { onSuccess: () => setText('') })
   }
-  const onPaste = (e: ClipboardEvent<HTMLInputElement>): void => {
-    const pasted = e.clipboardData.getData('text').trim()
-    // Into an empty field a whole link is saved straight away; anything else is pasted as usual.
-    if (text.trim() || !normalizeLinkUrl(pasted)) return
-    e.preventDefault()
-    setText(pasted)
-    save(pasted)
-  }
-
   return (
     <form
       ref={attach}
@@ -87,7 +78,6 @@ export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): Reac
               setTouched(true)
             }
           }}
-          onPaste={onPaste}
           placeholder="Вставте посилання…"
           className="pl-4 text-body"
         />

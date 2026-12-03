@@ -18,5 +18,5 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A pasted link is saved at once, a typed one — by Enter. Not a link — the field says why. */
+/** A link, pasted or typed, is saved by Enter or «+». Not a link — the field says why. */
 export const Default: Story = {}

@@ -2,32 +2,23 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid } from './fixtures'
 
 /**
- * «Закладки»: a link pasted into the page's field is saved at once and gets the site's own title (from the
+ * «Закладки»: a link put into the page's field is saved by Enter and gets the site's own title (from the
  * pretend internet of VAULT_FAKE_LINK_META — never a real request); the same link again is «Вже збережено»;
  * «Плитки» / «Список» is remembered; «У читанні» brings status and progress; «Назва» sorts.
  */
 
-/** Pastes text into a field the way Ctrl+V does (no shared clipboard: it belongs to the person). */
-async function paste(field: Locator, text: string): Promise<void> {
-  await field.focus()
-  await field.evaluate((el, t) => {
-    const data = new DataTransfer()
-    data.setData('text/plain', t)
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }))
-  }, text)
-}
-
 const tiles = (win: Page): Locator => win.locator('[data-bookmark-tile]')
 
 test.describe('закладки: поле «Вставте посилання…»', () => {
-  test('вставлене посилання зберігається одразу, назва — із сайту; повтор — «Вже збережено»', async ({
+  test('посилання зберігається по Enter, назва — із сайту; повтор — «Вже збережено»', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
     const host = `t${uid()}.example.com`
     await go('/bookmarks')
     const field = win.locator('[data-new-link]')
-    await paste(field, `https://${host}/article?utm_source=feed`)
+    await field.fill(`https://${host}/article?utm_source=feed`)
+    await field.press('Enter')
 
     const toast = win.locator('[data-sonner-toast]').filter({ hasText: 'Закладку додано' })
     await expect(toast).toBeVisible()
