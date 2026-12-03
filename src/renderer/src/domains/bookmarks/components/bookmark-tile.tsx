@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import type { Bookmark } from '@shared/domain/bookmarks'
+import { mdPreview } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { IconAction } from '@/components/common/actions/icon-action'
@@ -9,13 +10,16 @@ import { TagList } from '@/components/common/record/tags'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { STATUS_BADGE, STATUS_LABEL } from '../model/labels'
 import { siteLabel } from '../model/site'
+import { AddLinkButton } from './add-link-button'
 import { LinkPreview } from './link-preview'
 import { SiteIcon } from './site-icon'
 
 /**
- * A bookmark in the grid: the site's picture (or its colour and icon), the title in two lines, the host with «↗»
- * that opens the site, tags. Reading ones add «Читаю»-type status and a thin progress line. A click on the tile
- * opens the record beside the grid.
+ * A bookmark in the grid. With a picture (the site's or the person's) it is a media tile: the picture on top. Without
+ * one it is a compact text tile — the site's icon or letter, the title, what the site says — with no empty picture
+ * area. The bottom line is the same in both: the host on the left, «Читаю»-type status (reading ones only) and «↗»
+ * on the right; a bookmark without an address gets «Додати посилання» there. A thin progress line only for reading
+ * ones. A click on the tile opens the record beside the grid.
  */
 export function BookmarkTile({
   bookmark: b,
@@ -31,49 +35,68 @@ export function BookmarkTile({
   menu: RecordMenuBinding
 }): ReactElement {
   const host = siteLabel(b.url)
-  const reading = b.reading
+  const withImage = !!b.imagePath
+  const about = b.description || mdPreview(b.notes)
+  const showAbout = !withImage && !!about
+  // Only reading ones have a progress.
+  const showProgress = b.reading && b.progress > 0
+  const status = b.reading && (
+    <Badge variant={active ? 'ink' : STATUS_BADGE[b.status]} className="shrink-0">
+      {STATUS_LABEL[b.status]}
+    </Badge>
+  )
   return (
     <RecordCard
-      layout="media"
+      layout={withImage ? 'media' : 'stack'}
       density="compact"
       accent={active ? 'ink' : 'paper'}
       selected={active}
       menu={menu}
       data-bookmark-tile
+      data-tile-kind={withImage ? 'media' : 'text'}
     >
       <RecordCard.Media>
-        <RecordCard.Frame>
-          <LinkPreview bookmark={b} />
-        </RecordCard.Frame>
+        {withImage ? (
+          <RecordCard.Frame>
+            <LinkPreview bookmark={b} />
+          </RecordCard.Frame>
+        ) : (
+          <SiteIcon bookmark={b} />
+        )}
       </RecordCard.Media>
       <RecordCard.Title onOpen={onOpen} entity={{ type: 'bookmark', id: b.id }}>
         {b.title}
       </RecordCard.Title>
       <RecordCard.Menu />
-      <RecordCard.Badges>
-        {reading && (
-          <Badge variant={active ? 'ink' : STATUS_BADGE[b.status]}>{STATUS_LABEL[b.status]}</Badge>
-        )}
-        {b.tags.length > 0 && <TagList tags={b.tags} max={2} />}
-      </RecordCard.Badges>
-      {reading && b.progress > 0 && (
-        <RecordCard.Body className="mt-2.5">
-          <Progress value={b.progress} aria-label={`Прогрес: ${b.progress}%`} className="h-1" />
+      {(showAbout || showProgress) && (
+        <RecordCard.Body className="mt-1.5 flex flex-col gap-2.5">
+          {showAbout && <p className="line-clamp-4 text-caption text-muted-foreground">{about}</p>}
+          {showProgress && (
+            <Progress value={b.progress} aria-label={`Прогрес: ${b.progress}%`} className="h-1" />
+          )}
         </RecordCard.Body>
       )}
+      <RecordCard.Badges>
+        {b.tags.length > 0 && <TagList tags={b.tags} max={2} />}
+      </RecordCard.Badges>
       <RecordCard.Meta className="mt-2">
         {b.url ? (
           <>
-            <SiteIcon bookmark={b} size="sm" />
+            {withImage && <SiteIcon bookmark={b} size="sm" />}
             <span className="min-w-0 flex-1 truncate" title={b.url}>
               {host}
             </span>
+            {status}
             <IconAction label={`Відкрити ${host}`} onClick={onOpenSite} className="-mr-1 shrink-0">
               <ArrowUpRight />
             </IconAction>
           </>
         ) : (
-          <span className="truncate">Без посилання</span>
+          <>
+            <AddLinkButton id={b.id} />
+            <span className="flex-1" />
+            {status}
+          </>
         )}
       </RecordCard.Meta>
     </RecordCard>

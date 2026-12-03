@@ -56,6 +56,7 @@ import { SoftRepository } from '../../core/soft-repository'
 import type { EntityDescriptor } from '../../core/registry'
 import { idArg, type ModuleContext } from '../context'
 import { createCrudApi } from '../crud'
+import { BOOKMARK_SYSTEM_FIELDS, bookmarkDraft } from './bookmark-rules'
 import { BookmarkLinks, NO_LINK_META, type LinkMetaScheduler } from './bookmarks'
 
 /** Entities of the knowledge base and the APIs of the AI base, libraries, snippets and fixes. */
@@ -119,7 +120,7 @@ export abstract class KnowledgeEntities {
     const bookmark: EntityDescriptor = {
       type: 'bookmark',
       table: bookmarks,
-      draft: { titleField: 'title', contentFields: ['url', 'notes'] },
+      draft: bookmarkDraft(() => m.db.orm),
       // The description is the person's data (a site's words they kept): searchable and seen by the AI like notes.
       searchDoc: (r) => ({
         title: r.title,
@@ -128,8 +129,7 @@ export abstract class KnowledgeEntities {
       }),
       summary: (r) => ({ title: r.title, subtitle: hostOf(r.url) }),
       textField: { column: 'notes', max: fieldMax(bookmarkInputSchema.shape.notes) },
-      // Read from the site or set by opening it: never rolled back by «Скасувати», not exported as the person's text.
-      systemFields: ['siteName', 'faviconPath', 'imagePath', 'lastOpenedAt', 'metaFetchedAt'],
+      systemFields: BOOKMARK_SYSTEM_FIELDS,
       onPurge: (r) => {
         m.files.remove(r.faviconPath as string | null)
         m.files.remove(r.imagePath as string | null)

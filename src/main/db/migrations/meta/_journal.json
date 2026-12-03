@@ -169,6 +169,13 @@
       "when": 1796291207507,
       "tag": "0023_bookmark_links",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796298898438,
+      "tag": "0024_bookmark_image_custom",
+      "breakpoints": true
     }
   ]
 }

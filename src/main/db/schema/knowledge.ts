@@ -117,6 +117,8 @@ export const bookmarks = sqliteTable(
     /** Favicon and preview picture downloaded into <data>/files (relative paths), never hotlinked. */
     faviconPath: text(),
     imagePath: text(),
+    /** The picture was chosen by the person: reading the site again never replaces it. */
+    imageCustom: integer({ mode: 'boolean' }).notNull().default(false),
     /** «У читанні»: status, progress and rating are tracked only for these; a plain link otherwise. */
     reading: integer({ mode: 'boolean' }).notNull().default(false),
     lastOpenedAt: integer(),

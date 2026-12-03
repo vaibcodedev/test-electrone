@@ -1,8 +1,11 @@
 /** Pure rules of «Закладки»: list order, what «У читанні» derives, how an edited address is kept. */
-import { desc, sql, type SQL } from 'drizzle-orm'
-import type { BookmarkListQuery } from '@shared/domain/bookmarks'
+import { and, desc, eq, gt, or, sql, type SQL } from 'drizzle-orm'
+import type { Bookmark, BookmarkListQuery } from '@shared/domain/bookmarks'
+import { DRAFT_TITLES } from '@shared/entity-types'
 import { hostOf, normalizeLinkUrl } from '@shared/url'
 import { bookmarks } from '../../db/schema'
+import type { Orm } from '../../db/client'
+import type { EntityDescriptor } from '../../core/registry'
 import { now } from '../../core/util'
 
 type Row = typeof bookmarks.$inferSelect
@@ -57,4 +60,58 @@ export function deriveReading(
 export function normalizeUrl(url: unknown): string | undefined {
   if (typeof url !== 'string') return undefined
   return normalizeLinkUrl(url) ?? url.trim()
+}
+
+/**
+ * An empty «Без посилання» stub: no address, no text, no tags, nothing tracked, and a title the app gave itself
+ * (empty or «Нова закладка»). Anything the person wrote or set — even just a title — makes it theirs.
+ */
+export function isEmptyStub(b: Bookmark): boolean {
+  const title = b.title.trim()
+  const named = !title || (DRAFT_TITLES.bookmark ?? []).includes(title)
+  return (
+    named &&
+    !b.url.trim() &&
+    !b.notes.trim() &&
+    !b.description.trim() &&
+    !b.imagePath &&
+    !b.reading &&
+    b.progress === 0 &&
+    b.rating === 0 &&
+    b.tags.length === 0
+  )
+}
+
+/** «У читанні», a rating or some progress: the person's marks, which a draft never has (it is not reused). */
+function isTracked(orm: Orm, id: string): boolean {
+  return !!orm
+    .select({ id: bookmarks.id })
+    .from(bookmarks)
+    .where(
+      and(
+        eq(bookmarks.id, id),
+        or(eq(bookmarks.reading, true), gt(bookmarks.rating, 0), gt(bookmarks.progress, 0))
+      )
+    )
+    .get()
+}
+
+/** Read from the site or chosen by the person: never rolled back by «Скасувати», not exported as the person's text. */
+export const BOOKMARK_SYSTEM_FIELDS = [
+  'siteName',
+  'faviconPath',
+  'imagePath',
+  'imageCustom',
+  'lastOpenedAt',
+  'metaFetchedAt'
+]
+
+/** An untouched «Нова закладка»: no address or text, and none of the reading marks (numbers, not text). */
+/** `orm` is read per call: the database is opened after the modules are built. */
+export function bookmarkDraft(orm: () => Orm): NonNullable<EntityDescriptor['draft']> {
+  return {
+    titleField: 'title',
+    contentFields: ['url', 'notes', 'description', 'imagePath'],
+    hasChildren: (id) => isTracked(orm(), id)
+  }
 }

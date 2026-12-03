@@ -366,4 +366,84 @@ describe('LinkMetaService', () => {
     expect(row).toMatchObject({ title: 'broken.example.com', imagePath: null })
     expect(row?.metaFetchedAt).not.toBeNull()
   })
+  it('asks again, a limited number of times, when the site says «later» (429), then gives up', async () => {
+    let calls = 0
+    const waits: number[] = []
+    net = transport((url) => {
+      if (url.pathname === '/' || url.pathname === '/later') {
+        calls++
+        // Third try (second retry) is the answer; before it — «too many requests».
+        return calls < 3 ? { status: 429, headers: {}, body: Buffer.alloc(0) } : site(url)
+      }
+      return site(url)
+    })
+    service = new LinkMetaService({
+      store: knowledge.bookmarkLinks,
+      files: v.files,
+      transport: net,
+      enabled: () => true,
+      changed: () => undefined,
+      sleep: async (ms) => void waits.push(ms)
+    })
+    const api = knowledge.bookmarksApi()
+    const { bookmark } = await api.createFromUrl({ url: 'https://example.com/later' })
+    await service.idle()
+    expect(calls).toBe(3)
+    expect(waits).toEqual([1500, 4000])
+    expect((await api.get(bookmark.id))?.title).toBe('Справжня назва')
+
+    // Always «later»: two retries at most, then it is an unreadable site (a 404 is not retried at all).
+    calls = 0
+    waits.length = 0
+    net = transport(() => {
+      calls++
+      return { status: 429, headers: {}, body: Buffer.alloc(0) }
+    })
+    service = new LinkMetaService({
+      store: knowledge.bookmarkLinks,
+      files: v.files,
+      transport: net,
+      enabled: () => true,
+      changed: () => undefined,
+      sleep: async (ms) => void waits.push(ms)
+    })
+    const { bookmark: b2 } = await api.createFromUrl({ url: 'https://example.com/always' })
+    expect(await service.refresh(b2.id)).toBe(false)
+    expect(calls).toBe(3)
+    calls = 0
+    net = transport(() => {
+      calls++
+      return { status: 404, headers: {}, body: Buffer.alloc(0) }
+    })
+    service = new LinkMetaService({
+      store: knowledge.bookmarkLinks,
+      files: v.files,
+      transport: net,
+      enabled: () => true,
+      changed: () => undefined,
+      sleep: async (ms) => void waits.push(ms)
+    })
+    expect(await service.refresh(b2.id)).toBe(false)
+    expect(calls).toBe(1)
+  })
+
+  it('a picture the person chose is kept by «Оновити дані сайту»; removing it brings the site one back', async () => {
+    const api = knowledge.bookmarksApi()
+    const { bookmark } = await api.createFromUrl({ url: 'https://example.com/own' })
+    await service.idle()
+    const site1 = (await api.get(bookmark.id))!.imagePath
+    const own = await api.setImage({
+      id: bookmark.id,
+      source: { kind: 'bytes', name: 'cover.png', mime: 'image/png', data: new Uint8Array(PNG) }
+    })
+    expect(own.imageCustom).toBe(true)
+    expect(own.imagePath).not.toBe(site1)
+    expect(v.files.sizeOf(site1)).toBeNull()
+    await service.refresh(bookmark.id)
+    expect((await api.get(bookmark.id))?.imagePath).toBe(own.imagePath)
+    const back = await api.removeImage(bookmark.id)
+    expect(back).toMatchObject({ imagePath: null, imageCustom: false })
+    await service.idle()
+    expect((await api.get(bookmark.id))?.imagePath).toMatch(/\.png$/)
+  })
 })

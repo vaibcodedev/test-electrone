@@ -18,8 +18,10 @@ import {
   guessBookmarkKind,
   type Bookmark
 } from '@shared/domain/bookmarks'
+import { fileSourceSchema } from '@shared/domain/designs'
 import { bookmarks } from '../../db/schema'
 import type { SoftRepository } from '../../core/soft-repository'
+import { hasTraces } from '../../core/traces'
 import { now, UserError } from '../../core/util'
 import type {
   LinkHints,
@@ -28,7 +30,13 @@ import type {
   LinkMetaTarget
 } from '../../services/link-meta'
 import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
-import { deriveReading, isFallbackTitle, normalizeUrl, orderOf } from './bookmark-rules'
+import {
+  deriveReading,
+  isEmptyStub,
+  isFallbackTitle,
+  normalizeUrl,
+  orderOf
+} from './bookmark-rules'
 
 /** What the bookmarks need from «Підтягувати дані сайтів» (container: LinkMetaService). */
 export interface LinkMetaScheduler {
@@ -56,7 +64,7 @@ export class BookmarkLinks implements LinkMetaStore {
 
   target(id: string): LinkMetaTarget | null {
     const row = this.repo.row(id)
-    return row ? { url: row.url } : null
+    return row ? { url: row.url, customImage: row.imageCustom } : null
   }
 
   apply(id: string, url: string, found: LinkMetaFound | null): { replaced: string[] } | null {
@@ -81,7 +89,8 @@ export class BookmarkLinks implements LinkMetaStore {
         description,
         siteName: found.siteName ?? row.siteName,
         faviconPath: found.faviconPath ?? row.faviconPath,
-        imagePath: found.imagePath ?? row.imagePath,
+        // A picture the person chose stays (the service doesn't even download the site's one).
+        imagePath: row.imageCustom ? row.imagePath : (found.imagePath ?? row.imagePath),
         metaFetchedAt: at
       }
       // Not repo.patch: the site's data is not the person's edit (updatedAt and «Змінено» stay).
@@ -94,7 +103,9 @@ export class BookmarkLinks implements LinkMetaStore {
       if (updated) this.m.repo.search.indexRow('bookmark', updated)
       const replaced = [
         found.faviconPath && row.faviconPath !== found.faviconPath ? row.faviconPath : null,
-        found.imagePath && row.imagePath !== found.imagePath ? row.imagePath : null
+        !row.imageCustom && found.imagePath && row.imagePath !== found.imagePath
+          ? row.imagePath
+          : null
       ].filter((p): p is string => !!p)
       return { replaced }
     })
@@ -122,6 +133,13 @@ export class BookmarkLinks implements LinkMetaStore {
       200
     )
     return candidates.find((b) => linkKey(b.url) === key) ?? null
+  }
+
+  /** Empty «Без посилання» stubs (see isEmptyStub); a pinned, ★, linked or attached one is never among them. */
+  private emptyStubs(): Bookmark[] {
+    return this.repo
+      .listWhere([eq(bookmarks.url, ''), sql`NOT ${this.repo.isFavorite()}`])
+      .filter((b) => isEmptyStub(b) && !hasTraces(this.m.db.orm, { type: 'bookmark', id: b.id }))
   }
 
   private filters(q: ChipCountsQuery): (SQL | undefined)[] {
@@ -179,7 +197,8 @@ export class BookmarkLinks implements LinkMetaStore {
                 url,
                 siteName: null,
                 faviconPath: null,
-                imagePath: null,
+                // A picture the person chose goes with the record to the new address.
+                ...(current.imageCustom ? {} : { imagePath: null }),
                 metaFetchedAt: null
               }
             : { ...data, ...(url !== undefined ? { url } : {}) },
@@ -188,7 +207,7 @@ export class BookmarkLinks implements LinkMetaStore {
         const updated = repo.patch(id, values as Partial<Row>, tagIds)
         if (moved) {
           this.m.files.remove(current.faviconPath)
-          this.m.files.remove(current.imagePath)
+          if (!current.imageCustom) this.m.files.remove(current.imagePath)
           if (/^https?:\/\//i.test(updated.url)) this.meta().schedule(id)
         }
         return updated
@@ -246,7 +265,30 @@ export class BookmarkLinks implements LinkMetaStore {
           .where(and(eq(bookmarks.id, idArg.parse(id)), isNull(bookmarks.deletedAt)))
           .run()
       },
-      refreshMeta: async (id) => ({ ok: await this.meta().refresh(idArg.parse(id)) })
+      refreshMeta: async (id) => ({ ok: await this.meta().refresh(idArg.parse(id)) }),
+      setImage: async (args) => {
+        const { id, source } = z.object({ id: idArg, source: fileSourceSchema }).parse(args)
+        const current = repo.rowOrThrow(id)
+        const stored = await this.m.files.import(source, { imagesOnly: true })
+        const updated = repo.patch(id, { imagePath: stored.path, imageCustom: true })
+        this.m.files.remove(current.imagePath)
+        return updated
+      },
+      removeImage: async (id) => {
+        const current = repo.rowOrThrow(idArg.parse(id))
+        const updated = repo.patch(current.id, { imagePath: null, imageCustom: false })
+        this.m.files.remove(current.imagePath)
+        // The site's own picture comes back (when the site is read at all).
+        if (/^https?:\/\//i.test(current.url)) this.meta().schedule(current.id)
+        return updated
+      },
+      emptyCount: async () => this.emptyStubs().length,
+      removeEmpty: async () => {
+        // To the trash, not for good: «Кошик» keeps them 30 days. Re-checked here, not trusted from the screen.
+        const stubs = this.emptyStubs()
+        for (const b of stubs) repo.softDelete(b.id)
+        return stubs.length
+      }
     }
   }
 }

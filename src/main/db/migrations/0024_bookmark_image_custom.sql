@@ -1,0 +1,1 @@
+ALTER TABLE `bookmarks` ADD `image_custom` integer DEFAULT false NOT NULL;

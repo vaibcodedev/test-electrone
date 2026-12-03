@@ -12,6 +12,7 @@ export const BOOKMARK: Bookmark = {
   siteName: 'MDN Web Docs',
   faviconPath: null,
   imagePath: null,
+  imageCustom: false,
   reading: true,
   lastOpenedAt: null,
   metaFetchedAt: T0,
