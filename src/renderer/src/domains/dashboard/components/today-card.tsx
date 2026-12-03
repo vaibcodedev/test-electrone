@@ -93,7 +93,14 @@ export function TodayCard({
                       className="rounded-xl text-ink-foreground [button]:hover:bg-ink-foreground/8 focus-visible:border-ink-foreground focus-visible:ring-ink-foreground/60"
                     >
                       <ItemMedia>
-                        <span className={cn('size-2 rounded-full', PRIORITY_DOT[c.priority])} />
+                        <span
+                          className={cn(
+                            'size-2 rounded-full',
+                            PRIORITY_DOT[c.priority],
+                            // No priority: a visible hollow ring on ink and on paper alike, not an invisible hole.
+                            c.priority === 'none' && 'ring-ink-muted'
+                          )}
+                        />
                       </ItemMedia>
                       <ItemContent className="min-w-0">
                         <ItemTitle className="w-full truncate text-lead font-normal">
