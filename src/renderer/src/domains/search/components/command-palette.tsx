@@ -119,7 +119,9 @@ export function CommandPalette(): ReactElement {
           <Spinner className="absolute top-1/2 right-4 -translate-y-1/2 text-muted-foreground" />
         )}
       </div>
-      <CommandList className="max-h-[min(60vh,480px)]">
+      {/* The height follows the results smoothly (cmdk measures them into --cmdk-list-height): it jumped with
+          every keystroke. Unset on the first frame — the list opens at its natural height, no slide. */}
+      <CommandList className="h-(--cmdk-list-height) max-h-[min(60vh,480px)] transition-[height] duration-200 ease-soft">
         {failed && (
           // The error toast sits under this modal dialog and can't be clicked, so the retry is offered here.
           <CommandGroup heading="Пошук не спрацював">
