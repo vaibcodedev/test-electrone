@@ -63,26 +63,31 @@ export function ComponentToolbar({
             className={mode.editing ? 'max-h-[2.5em] overflow-y-auto' : 'line-clamp-2'}
           />
         </div>
-        <Segmented<ComponentLanguage>
-          size="xs"
-          value={item.language}
-          onChange={(language) => save({ language })}
-          options={COMPONENT_LANGUAGES.map((l) => ({ value: l, label: l.toUpperCase() }))}
-        />
+        {/* Every control is centred on the title's first line (h-9): the language badge and the layout switch sat at different heights. */}
+        <div className="flex h-9 items-center">
+          <Segmented<ComponentLanguage>
+            size="xs"
+            value={item.language}
+            onChange={(language) => save({ language })}
+            options={COMPONENT_LANGUAGES.map((l) => ({ value: l, label: l.toUpperCase() }))}
+          />
+        </div>
       </RecordMode>
       {/* Outside RecordMode: view mode would hide the unselected layouts, and layout never changes the record. */}
-      <Segmented<Layout>
-        value={layout}
-        onChange={onLayout}
-        size="xs"
-        options={LAYOUTS.map((l) => ({ value: l.value, title: l.label, label: <l.icon /> }))}
-      />
-      <PinButtons entity={{ type: 'component', id: item.id }} />
-      {/* Like DetailPane: no question before the trash, the toast offers «Скасувати» (component-page). */}
-      <IconAction size="icon-sm" label="У кошик" onClick={onDelete}>
-        <Trash2 />
-      </IconAction>
-      <EditToggle mode={mode} onClose={onBack} />
+      <div className="flex h-9 items-center gap-3">
+        <Segmented<Layout>
+          value={layout}
+          onChange={onLayout}
+          size="xs"
+          options={LAYOUTS.map((l) => ({ value: l.value, title: l.label, label: <l.icon /> }))}
+        />
+        <PinButtons entity={{ type: 'component', id: item.id }} />
+        {/* Like DetailPane: no question before the trash, the toast offers «Скасувати» (component-page). */}
+        <IconAction size="icon-sm" label="У кошик" onClick={onDelete}>
+          <Trash2 />
+        </IconAction>
+        <EditToggle mode={mode} onClose={onBack} />
+      </div>
     </header>
   )
 }
