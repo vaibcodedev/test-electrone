@@ -42,7 +42,7 @@ export function TimerTile({
               </div>
               <Button
                 variant="link"
-                className="mt-1 text-caption font-normal text-lime-foreground/75"
+                className="mt-1 text-body font-medium text-lime-foreground"
                 onClick={() => navigate(timerRoute({ type: timer.entityType, id: timer.entityId }))}
               >
                 {timer.title}

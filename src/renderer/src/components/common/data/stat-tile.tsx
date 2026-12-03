@@ -9,7 +9,7 @@ export type StatTone = 'surface' | 'ink' | 'lime'
 const MUTED: Record<StatTone, string> = {
   surface: 'text-muted-foreground',
   ink: 'text-ink-muted',
-  lime: 'text-lime-foreground/70'
+  lime: 'text-lime-foreground/85'
 }
 
 /**
