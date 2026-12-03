@@ -8,7 +8,11 @@ import { cn } from '@/lib/utils'
 import { AllMoodboardsDialog } from '../all-moodboards-dialog'
 import { MoodboardTile } from '../moodboard-tile'
 import { MoreMoodboardsTile } from '../more-moodboards-tile'
-import { useMoodboardStrip, useNewMoodboard, useStripCollapsed } from '../../../hooks/use-moodboards'
+import {
+  useMoodboardStrip,
+  useNewMoodboard,
+  useStripCollapsed
+} from '../../../hooks/use-moodboards'
 import { useScrollRow } from '../../../hooks/use-scroll-row'
 import { STRIP_LINE } from '../../../model/strip'
 import { NewMoodboardButton } from '../new-moodboard-button'

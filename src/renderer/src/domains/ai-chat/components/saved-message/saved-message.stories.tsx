@@ -1,6 +1,11 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ANSWER, ANSWER_WITH_ACTIONS, QUESTION, QUESTION_WITH_CONTEXT } from '../../ai-chat.fixtures'
+import {
+  ANSWER,
+  ANSWER_WITH_ACTIONS,
+  QUESTION,
+  QUESTION_WITH_CONTEXT
+} from '../../ai-chat.fixtures'
 import { SavedMessage } from './'
 
 const meta = {

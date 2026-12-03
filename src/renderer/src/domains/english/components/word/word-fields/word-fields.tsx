@@ -5,7 +5,13 @@ import { Segmented } from '@/components/common/form/segmented'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { KIND_LABEL } from '../../../model/labels'
-import { WORD_LIMITS, noEnter, oneLine, type WordForm, type SetField } from '../../../model/word-form'
+import {
+  WORD_LIMITS,
+  noEnter,
+  oneLine,
+  type WordForm,
+  type SetField
+} from '../../../model/word-form'
 import { ExampleGrid } from '../example-grid'
 
 export function WordFields({
