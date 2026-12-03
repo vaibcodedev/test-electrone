@@ -125,7 +125,9 @@ export function BookmarkDetail({
         {item.imagePath ? (
           <LinkPreview bookmark={item} className="rounded-2xl" />
         ) : (
-          web && (
+          // The site's name above the title — unless the title is that name already (nothing came from the site).
+          web &&
+          (item.siteName || item.title !== siteLabel(item.url)) && (
             <div className="flex min-w-0 items-center gap-3">
               <SiteIcon bookmark={item} />
               <div className="flex min-w-0 flex-col">

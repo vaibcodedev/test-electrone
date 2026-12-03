@@ -22,7 +22,7 @@ const app = await electron.launch({
     `--user-data-dir=${userData}`,
     ...(process.env.SNAP_SANDBOX ? ['--vault-sandbox'] : [])
   ],
-  env: { ...process.env, NODE_ENV: 'production', VAULT_NO_NOTIFY: '1' }
+  env: { ...process.env, NODE_ENV: 'production', VAULT_NO_NOTIFY: '1', VAULT_FAKE_LINK_META: '1' }
 })
 const errors = []
 const win = await app.firstWindow()

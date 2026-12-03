@@ -15,7 +15,7 @@ const theme = process.argv[3] ?? 'light'
 mkdirSync(out, { recursive: true })
 const app = await electron.launch({
   args: [resolve('.'), `--user-data-dir=${mkdtempSync(join(tmpdir(), 'vault-motion-'))}`],
-  env: { ...process.env, NODE_ENV: 'production', VAULT_NO_NOTIFY: '1' }
+  env: { ...process.env, NODE_ENV: 'production', VAULT_NO_NOTIFY: '1', VAULT_FAKE_LINK_META: '1' }
 })
 const win = await app.firstWindow()
 win.setDefaultTimeout(6000)

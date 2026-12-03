@@ -80,6 +80,13 @@ export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): Reac
           maxLength={2048}
           onChange={(e) => setText(e.target.value)}
           onBlur={() => setTouched(!!text.trim())}
+          onKeyDown={(e) => {
+            // The button is disabled for a non-link, so the form never submits: Enter only says why.
+            if (e.key === 'Enter' && invalid) {
+              e.preventDefault()
+              setTouched(true)
+            }
+          }}
           onPaste={onPaste}
           placeholder="Вставте посилання…"
           className="pl-4 text-body"

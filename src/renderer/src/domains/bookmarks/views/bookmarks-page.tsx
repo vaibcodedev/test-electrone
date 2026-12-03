@@ -184,7 +184,7 @@ export function BookmarksPage(): ReactElement | null {
                   items={list.items}
                   loading={list.isLoading}
                   getKey={(b) => b.id}
-                  estimateSize={92}
+                  estimateSize={84}
                   gap={8}
                   hasMore={list.hasMore}
                   loadingMore={list.loadingMore}

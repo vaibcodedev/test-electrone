@@ -13,8 +13,8 @@ import { siteLabel } from '../model/site'
 import { SiteIcon } from './site-icon'
 
 /**
- * A bookmark in the list: favicon, title, host · description, tags and — for reading ones — status, progress and
- * rating; «↗» opens the site, a click on the row opens the record.
+ * A bookmark in the list: favicon, title, what the site says (if anything), then one line — host, tags and, for
+ * reading ones, status, progress and rating; «↗» opens the site, a click on the row opens the record.
  */
 export function BookmarkRow({
   bookmark: b,
@@ -48,11 +48,9 @@ export function BookmarkRow({
         {b.title}
       </RecordCard.Title>
       <RecordCard.Menu />
-      <RecordCard.Description className="line-clamp-1">
-        {b.url ? <span className="break-all">{host}</span> : 'Без посилання'}
-        {about && <span className="hidden @lg:inline"> · {about}</span>}
-      </RecordCard.Description>
-      <RecordCard.Meta className="mt-2">
+      {about && <RecordCard.Description className="line-clamp-1">{about}</RecordCard.Description>}
+      <RecordCard.Meta>
+        <span className="min-w-0 shrink truncate">{b.url ? host : 'Без посилання'}</span>
         {b.reading && (
           <Badge variant={active ? 'ink' : STATUS_BADGE[b.status]}>{STATUS_LABEL[b.status]}</Badge>
         )}
