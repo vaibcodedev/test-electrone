@@ -355,17 +355,14 @@ test.describe('закладка: посилання без схеми', () => {
     const typed = `example.org/read-${token}`
     const stub = await stubOpenExternal(vault)
     try {
-      await go('/bookmarks')
-      await win
-        .locator('[data-slot="page-header"]')
-        .getByRole('button', { name: 'Закладка' })
-        .click()
+      // A bookmark without a link yet (the page's own field takes only links): the link is typed in the record.
+      const { id } = await rpc('bookmarks.create', { title: `Стаття ${token}` })
+      await go(`/bookmarks?open=${id}`)
+      expect(await openParam(win)).toBe(id)
       const pane = win.locator('[data-detail-mode]').first()
+      await pane.locator('[data-edit-detail]').click()
       await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
-      const id = (await openParam(win))!
-      expect(id).toBeTruthy()
-      await win.getByRole('textbox', { name: 'Назва', exact: true }).fill(`Стаття ${token}`)
-      const link = win.getByRole('textbox', { name: 'Посилання' })
+      const link = pane.getByRole('textbox', { name: 'Посилання', exact: true })
       await link.fill(typed)
       // Not an error: a bare domain is a link, the scheme is added on save.
       await expect(link).not.toHaveAttribute('aria-invalid', 'true')
@@ -378,7 +375,7 @@ test.describe('закладка: посилання без схеми', () => {
       await expect(shown).toBeVisible()
       await shown.click()
       await expect.poll(stub.opened).toEqual([`https://${typed}`])
-      await pane.getByRole('button', { name: 'Відкрити', exact: true }).click()
+      await pane.getByRole('button', { name: 'Відкрити сайт', exact: true }).click()
       await expect.poll(stub.opened).toEqual([`https://${typed}`, `https://${typed}`])
     } finally {
       await stub.restore()
@@ -396,7 +393,7 @@ test.describe('закладка: посилання без схеми', () => {
     await go(`/bookmarks?open=${b.id}`)
     const pane = win.locator('[data-detail-mode]').first()
     await pane.locator('[data-edit-detail]').click()
-    const link = win.getByRole('textbox', { name: 'Посилання' })
+    const link = pane.getByRole('textbox', { name: 'Посилання', exact: true })
     await link.fill('просто текст')
     await expect(link).toHaveAttribute('aria-invalid', 'true')
     await link.blur()
