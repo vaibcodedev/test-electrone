@@ -155,7 +155,7 @@ export function BookmarksPage(): ReactElement | null {
                 activeKey={openId}
                 empty={list.showEmpty && empty}
                 tiles={{
-                  minColumnWidth: 232,
+                  minColumnWidth: 256,
                   rowHeight: 268,
                   render: (b) => (
                     <BookmarkTile

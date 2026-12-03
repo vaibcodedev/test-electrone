@@ -76,14 +76,14 @@ export function BookmarkTile({
       )}
       {/* On the bottom edge, above the host line — straight under the title it read as an underline. */}
       {showProgress && (
-        <div className="[grid-area:progress] mt-2">
+        <div className="[grid-area:progress] mt-4">
           <Progress value={b.progress} aria-label={`Прогрес: ${b.progress}%`} className="h-1" />
         </div>
       )}
       <RecordCard.Badges>
         {b.tags.length > 0 && <TagList tags={b.tags} max={2} />}
       </RecordCard.Badges>
-      <RecordCard.Meta className="mt-2 flex-wrap gap-y-1.5">
+      <RecordCard.Meta className="mt-2 flex-wrap gap-x-2 gap-y-1.5">
         {b.url ? (
           <>
             {withImage && <SiteIcon bookmark={b} size="sm" />}
