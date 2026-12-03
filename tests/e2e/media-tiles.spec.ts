@@ -66,7 +66,13 @@ test('галерея: дії над кутом картинки — при на�
   // A click anywhere on the tile opens the design.
   await card.click({ position: { x: 40, y: 40 } })
   await expect.poll(() => openParam(win)).toBe(design.id)
-  await win.keyboard.press('Escape')
+  const dialog = win.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: design.title })).toBeVisible()
+  // Esc first closes whatever inner popover still holds focus, then the dialog (as in flows2-media).
+  await expect(async () => {
+    await win.keyboard.press('Escape')
+    await expect(dialog).toBeHidden({ timeout: 500 })
+  }).toPass()
   await expect.poll(() => openParam(win)).toBeNull()
 
   await card.hover()
