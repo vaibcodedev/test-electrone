@@ -125,13 +125,19 @@ export function RecordCardMeta({ className, children }: SlotProps): ReactElement
   )
 }
 
-/** «⋯» of the card's record menu (RecordCard `menu`), in the top right corner beside the title. */
-export function RecordCardMenu({ className }: { className?: string }): ReactElement | null {
-  const { accent } = useRecordCard()
+const CORNER = '[grid-area:menu] -mt-0.5 -mr-1 ml-2 self-start'
+
+/**
+ * The top right corner beside the title: «⋯» of the card's record menu (RecordCard `menu`; none without it) and,
+ * before it, the card's own icon actions (`IconAction`: copy, open, edit-only pencil) — one row, gap 4.
+ */
+export function RecordCardMenu({ className, children }: SlotProps): ReactElement | null {
+  const onInk = useRecordCard().accent === 'ink'
+  if (empty(children)) return <RecordMenuButton onInk={onInk} className={cn(CORNER, className)} />
   return (
-    <RecordMenuButton
-      onInk={accent === 'ink'}
-      className={cn('[grid-area:menu] -mt-0.5 -mr-1 ml-2 self-start', className)}
-    />
+    <div data-slot="record-card-menu" className={cn(CORNER, 'flex items-center gap-1', className)}>
+      {children}
+      <RecordMenuButton onInk={onInk} />
+    </div>
   )
 }

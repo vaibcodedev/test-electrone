@@ -32,7 +32,15 @@ export function RecordCardTitle({
 }): ReactElement {
   const { layout, accent, selected } = useRecordCard()
   const link = useCardLink()
-  const text = <span className={cn(CLAMP[layout].title, 'text-left')}>{children}</span>
+  // The whole name on hover: a clamped title loses its end (the root lifts `[title]` above the stretched link).
+  const text = (
+    <span
+      title={typeof children === 'string' ? children : undefined}
+      className={cn(CLAMP[layout].title, 'text-left')}
+    >
+      {children}
+    </span>
+  )
   const interactive = to !== undefined || onOpen !== undefined
   // The type goes on the control too: the button's own `text-body font-medium` would win over inheritance.
   const type = cn('leading-tight', TITLE_TYPE[layout], className)
