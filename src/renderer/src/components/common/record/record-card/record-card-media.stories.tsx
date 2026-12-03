@@ -42,7 +42,6 @@ function MediaSample({ s }: { s: Sample }): ReactElement {
   return (
     <RecordCard
       layout="media"
-      density="compact"
       menu={menu}
       accent={s.selected ? 'ink' : 'paper'}
       selected={s.selected}
@@ -105,7 +104,7 @@ export const Matrix: Story = {
       ))}
       <div className="flex flex-col gap-1">
         <span className="text-meta text-muted-foreground">Завантаження</span>
-        <RecordCardSkeleton layout="media" density="compact" className="min-h-56" />
+        <RecordCardSkeleton layout="media" className="min-h-56" />
       </div>
     </div>
   )

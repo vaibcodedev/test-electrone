@@ -44,7 +44,7 @@ export function IdeaTile({
       <RecordCard.Title onOpen={onOpen} entity={{ type: 'idea', id: idea.id }}>
         {idea.title}
       </RecordCard.Title>
-      <RecordCard.Menu>
+      <RecordCard.Menu onHover>
         {level > 0 && (
           <Badge variant="soft" title={impact} className="gap-0 px-1.5">
             {Array.from({ length: level }, (_, i) => (

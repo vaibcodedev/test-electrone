@@ -145,7 +145,7 @@ export function RecordMenuButton({
           className={cn(
             'z-10 [&_svg]:size-4',
             onHover &&
-              'opacity-0 transition-opacity group-focus-within/record-menu:opacity-100 group-hover/record-menu:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100',
+              'opacity-0 transition-opacity group-focus-within/record-menu:opacity-100 group-hover/record-menu:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100',
             onInk
               ? 'text-ink-foreground hover:bg-ink-foreground/12 aria-expanded:bg-ink-foreground/12'
               : 'text-muted-foreground hover:text-foreground aria-expanded:bg-foreground/10 aria-expanded:text-foreground',

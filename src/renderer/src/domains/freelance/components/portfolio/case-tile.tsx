@@ -22,7 +22,6 @@ export function CaseTile({
   return (
     <RecordCard
       layout="media"
-      density="compact"
       accent={active ? 'ink' : 'paper'}
       selected={active}
       menu={bindMenu(caseMenu, c, { onOpen })}

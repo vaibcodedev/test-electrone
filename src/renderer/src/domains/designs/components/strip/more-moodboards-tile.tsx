@@ -13,7 +13,7 @@ export function MoreMoodboardsTile({
   onClick: () => void
 }): ReactElement {
   return (
-    <RecordCard layout="media" density="compact" className="w-44 shrink-0">
+    <RecordCard layout="media" className="w-44 shrink-0">
       <RecordCard.Media>
         <RecordCard.Frame
           aspect="video"

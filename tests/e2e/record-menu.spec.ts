@@ -550,7 +550,7 @@ test('goals: right click and «⋯» give one menu; pause moves the card to «Н
   await go('/freelance/goals')
   const card = area(win, title)
   await card.click({ button: 'right' })
-  expect(await labels(win)).toEqual(['Змінити', '—', 'Призупинити', '—', 'Видалити'])
+  expect(await labels(win)).toEqual(['Змінити', '—', 'Призупинити', '—', 'Видалити…'])
   await win.keyboard.press('Escape')
   await expect(menu(win)).toHaveCount(0)
 
@@ -569,11 +569,9 @@ test('goals: right click and «⋯» give one menu; pause moves the card to «Н
   // The paused row has the same menu.
   await area(win, title).click({ button: 'right' })
   await expect(item(win, 'Продовжити')).toBeVisible()
-  await item(win, 'Видалити').click()
+  await item(win, 'Видалити…').click()
   await win.getByRole('alertdialog').getByRole('button', { name: 'Видалити' }).click()
-  await expect
-    .poll(async () => (await rpc('goals.list')).some((g) => g.id === goal.id))
-    .toBe(false)
+  await expect.poll(async () => (await rpc('goals.list')).some((g) => g.id === goal.id)).toBe(false)
 })
 
 test('client menu «Новий проєкт», then a payment row’s menu on the project', async ({ vault }) => {

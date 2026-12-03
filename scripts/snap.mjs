@@ -3,7 +3,8 @@
  * Usage: node scripts/snap.mjs [outDir] [route...]   e.g. node scripts/snap.mjs shots / /ideas
  * Env: SNAP_THEME=dark|light, SNAP_SEED=1 to create demo data first, SNAP_SCROLL=1 to add `<name>_end.png` (page
  * scrolled to the bottom; SNAP_SCROLL=3 — shots at a third, two thirds and the end), SNAP_SANDBOX=1 to open «Тестовий режим»
- * (its data goes to `${userData}-sandbox`, removed afterwards), SNAP_MONSTERS=1 to add records at the limits.
+ * (its data goes to `${userData}-sandbox`, removed afterwards), SNAP_MONSTERS=1 to add records at the limits,
+ * SNAP_WIDTH=960 for the window width, SNAP_CHAT=1 to open the AI chat panel (Ctrl+J).
  */
 import { _electron as electron } from 'playwright-core'
 import { mkdirSync, mkdtempSync, rmSync } from 'fs'
@@ -32,10 +33,11 @@ await win.setViewportSize({ width: 1440, height: 900 }).catch(() => {})
 await app.evaluate(({ BrowserWindow }) => {
   const w =
     BrowserWindow.getAllWindows().find((x) => x.isVisible()) ?? BrowserWindow.getAllWindows()[0]
-  w.setSize(1440, 900)
+  w.setSize(Number(process.env.SNAP_WIDTH ?? 1440), 900)
   w.show()
 })
 await win.waitForLoadState('domcontentloaded')
+if (process.env.SNAP_CHAT) await win.keyboard.press('Control+J')
 
 const rpc = (path, arg) => win.evaluate(([p, a]) => window.vault.rpc(p, a), [path, arg])
 

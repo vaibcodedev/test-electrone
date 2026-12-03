@@ -50,11 +50,17 @@ export function RecordCardDescription({ className, children }: SlotProps): React
   )
 }
 
-/** Free content between the text and the footer (a code preview, a list): this row takes the spare height. */
+/**
+ * Free content between the text and the footer (a code preview, a list): this row takes the spare height, the
+ * content stays at its top (`self-start`: a box stretched to the row shows lines past its own `line-clamp`).
+ */
 export function RecordCardBody({ className, children }: SlotProps): ReactElement | null {
   if (empty(children)) return null
   return (
-    <div data-slot="record-card-body" className={cn('[grid-area:body] mt-3 min-w-0', className)}>
+    <div
+      data-slot="record-card-body"
+      className={cn('[grid-area:body] mt-3 min-w-0 self-start', className)}
+    >
       {children}
     </div>
   )
