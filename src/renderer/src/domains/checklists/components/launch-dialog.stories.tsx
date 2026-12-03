@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { LaunchDialog } from './launch-dialog'
 
 const PROJECTS = [
@@ -15,7 +15,7 @@ const meta = {
     onOpenChange: () => undefined,
     template: { id: 'c1', title: 'Перед деплоєм' }
   },
-  decorators: [withSeed([[['projects', 'list', null], PROJECTS]])]
+  decorators: [seeded([[['projects', 'list', null], PROJECTS]])]
 } satisfies Meta<typeof LaunchDialog>
 
 export default meta

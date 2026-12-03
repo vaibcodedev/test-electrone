@@ -2,7 +2,7 @@ import { Home, Lightbulb, Plus, Settings } from 'lucide-react'
 import type { EntitySummary } from '@shared/domain/common'
 import type { SearchHit } from '@shared/domain/system'
 import type { EntityType } from '@shared/entity-types'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 import type { NavItem } from '@/app/navigation'
 import type { PaletteAction } from './model/palette'
 

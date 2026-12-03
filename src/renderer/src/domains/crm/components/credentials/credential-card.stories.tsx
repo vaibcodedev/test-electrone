@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CredentialCard } from './credential-card'
 import { CREDENTIALS } from '../crm-work.fixtures'
-import { inRecord } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 const [account, server, database, apiKey, hosting, other] = CREDENTIALS
 const OWNER = { projectId: 'p1' }

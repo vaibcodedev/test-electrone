@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { DEBT_CARD, DEBT_CLOSED, DEBT_LONG, DEBT_OWED, DEBT_PLAIN, HISTORY } from './debts.fixtures'
 import { DebtDetail } from './debt-detail'
 
@@ -9,7 +9,7 @@ const meta = {
   component: DebtDetail,
   args: { debt: DEBT_CARD, onClose: () => undefined },
   decorators: [
-    withSeed([
+    seeded([
       [['debts', 'history', DEBT_CARD.id], HISTORY],
       [['debts', 'history', DEBT_PLAIN.id], []],
       [['debts', 'history', DEBT_OWED.id], []],

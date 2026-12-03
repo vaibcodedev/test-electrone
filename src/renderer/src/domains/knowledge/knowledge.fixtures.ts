@@ -1,6 +1,6 @@
 import type { CopiedItem } from '@shared/api'
 import type { EntitySummary } from '@shared/domain/common'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 import type { ListQuery } from './model/sections'
 
 export const LOADED: ListQuery = { isLoading: false, isError: false, refetch: () => undefined }

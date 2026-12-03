@@ -1,6 +1,6 @@
 import { PALETTE } from '@shared/colors'
 import type { Library } from '@shared/domain/libraries'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 
 const base = { createdAt: T0 - 30 * DAY, updatedAt: T0 - DAY, deletedAt: null }
 

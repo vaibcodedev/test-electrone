@@ -2,14 +2,14 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { NicheCombobox } from './niche-combobox'
-import { seed } from './freelance.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Freelance/NicheCombobox',
   component: NicheCombobox,
   args: { value: 'E-commerce', onChange: () => undefined },
   decorators: [
-    seed([
+    seeded([
       [
         ['proposals', 'niches'],
         ['E-commerce', 'SaaS', 'Лендінги', 'Мобільні застосунки']

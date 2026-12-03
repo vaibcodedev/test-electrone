@@ -3,14 +3,14 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PlatformSelect } from './platform-select'
 import { PLATFORMS } from '../crm.fixtures'
-import { seed } from '../crm.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Crm/Platform/PlatformSelect',
   component: PlatformSelect,
   args: { value: 'pl1', onChange: () => undefined, 'aria-label': 'Платформа' },
   decorators: [
-    seed([[['platforms', 'list'], PLATFORMS]]),
+    seeded([[['platforms', 'list'], PLATFORMS]]),
     (Story): ReactElement => (
       <div className="w-64">
         <Story />

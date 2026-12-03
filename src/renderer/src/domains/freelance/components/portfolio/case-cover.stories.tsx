@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CaseCover } from './case-cover'
 import { CASE } from '../freelance.fixtures'
-import { inRecord } from '../freelance.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 const meta = {
   title: 'Domains/Freelance/Portfolio/CaseCover',

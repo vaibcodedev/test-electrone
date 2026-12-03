@@ -2,14 +2,14 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { SituationCombobox } from './situation-combobox'
-import { seed } from '../freelance.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Freelance/Templates/SituationCombobox',
   component: SituationCombobox,
   args: { value: 'proposal', onChange: () => undefined },
   decorators: [
-    seed([[['templates', 'situations'], ['Запит відгуку після проєкту']]]),
+    seeded([[['templates', 'situations'], ['Запит відгуку після проєкту']]]),
     (Story): ReactElement => (
       <div className="w-72">
         <Story />

@@ -1,6 +1,9 @@
 import { PALETTE } from '@shared/colors'
 import type { Tag } from '@shared/domain/common'
-import { DAY, T0 } from './seed-queries'
+
+/** Fixed clock for fixtures: stories must look the same on every run. */
+export const T0 = new Date(2026, 10, 25, 12, 0).getTime()
+export const DAY = 24 * 60 * 60 * 1000
 
 /** Common columns of a stored record (EntityBase), at the fixed story clock. */
 export const ENTITY_BASE = { createdAt: T0 - 30 * DAY, updatedAt: T0 - DAY, deletedAt: null }

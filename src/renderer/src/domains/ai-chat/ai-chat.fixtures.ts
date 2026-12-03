@@ -6,7 +6,7 @@ import type {
   AiChat,
   AiChatMessage
 } from '@shared/domain/ai-chat'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 
 type Fields = [string, string][]
 

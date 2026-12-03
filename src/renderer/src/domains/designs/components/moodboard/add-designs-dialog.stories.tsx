@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { DESIGNS, MOODBOARD_DETAILS } from '../designs.fixtures'
 import { AddDesignsDialog } from './add-designs-dialog'
 
@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>
 
 export const WithCandidates: Story = {
   decorators: [
-    withSeed([[['designs', 'list', 'infinite', {}, 60], { pages: [DESIGNS], pageParams: [0] }]])
+    seeded([[['designs', 'list', 'infinite', {}, 60], { pages: [DESIGNS], pageParams: [0] }]])
   ]
 }
 export const NothingToAdd: Story = {}

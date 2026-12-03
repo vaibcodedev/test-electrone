@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { seeded } from '@/lib/storybook/seed-queries'
+import { seeded } from '@/lib/storybook/seed'
 import { ACTIVE } from '@/components/common/record/time-section/time-section.fixtures'
 import { TimerPill } from './timer-pill'
 import { TimerButton } from './timer-button'

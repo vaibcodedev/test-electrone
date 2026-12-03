@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { seeded } from '@/lib/storybook/seed-queries'
+import { seeded } from '@/lib/storybook/seed'
 import { COMMITS, REPOS } from '../../dev.fixtures'
 import { CommitsTab } from './github-commits-tab'
 

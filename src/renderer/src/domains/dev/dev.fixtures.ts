@@ -9,7 +9,7 @@ import type {
   GithubStatus,
   RunningScript
 } from '@shared/domain/dev'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 
 export const RUN: RunningScript = {
   runId: 'r1',

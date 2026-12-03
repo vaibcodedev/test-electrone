@@ -4,6 +4,14 @@ import { settingsSchema } from '@shared/domain/system'
 /** Reads that return a list: the renderer expects an array there, not `null`. */
 const LIST_LIKE = /^(list|search|recent|palette|folders|companies|boards|resumes|questions|topics)$/
 
+/** Reads with their own name that also return a list (`ns.method`). */
+const LIST_PATHS = new Set([
+  'pins.refs',
+  'templates.situations',
+  'jobs.followUps',
+  'proposals.niches'
+])
+
 function respond(path: string): unknown {
   const method = path.split('.')[1] ?? ''
   if (path === 'settings.get') {
@@ -13,7 +21,7 @@ function respond(path: string): unknown {
   // No timer runs; a record has no time yet (the section reads the numbers, not `null`).
   if (path === 'timer.running') return null
   if (path === 'timer.summary') return { totalMinutes: 0, billableMinutes: 0, count: 0 }
-  return LIST_LIKE.test(method) ? [] : null
+  return LIST_LIKE.test(method) || LIST_PATHS.has(path) ? [] : null
 }
 
 /**

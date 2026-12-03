@@ -1,5 +1,5 @@
 import type { Bookmark } from '@shared/domain/bookmarks'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 import { ENTITY_BASE, SAMPLE_TAGS } from '@/lib/storybook/sample-data'
 
 export const BOOKMARK: Bookmark = {

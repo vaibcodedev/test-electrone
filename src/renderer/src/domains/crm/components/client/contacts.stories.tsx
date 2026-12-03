@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ContactsEdit } from './contacts-edit'
 import { ContactsView } from './contacts-view'
 import { CLIENT_BARE, CLIENT } from '../crm.fixtures'
-import { inRecord } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 /** Client contacts in the right column: the read-only list and the editor. */
 const meta = {

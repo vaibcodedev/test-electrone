@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { SUMMARY } from './debts.fixtures'
 import { DebtsOverview } from './debts-overview'
 
@@ -20,14 +20,12 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const WithDebts: Story = {
-  decorators: [withSeed([[['debts', 'summary', null], SUMMARY]])]
+  decorators: [seeded([[['debts', 'summary', null], SUMMARY]])]
 }
 export const NothingDue: Story = {
-  decorators: [
-    withSeed([[['debts', 'summary', null], { ...SUMMARY, dueThisMonth: {}, next: null }]])
-  ]
+  decorators: [seeded([[['debts', 'summary', null], { ...SUMMARY, dueThisMonth: {}, next: null }]])]
 }
 /** No open debts: the card renders nothing. */
 export const NoDebts: Story = {
-  decorators: [withSeed([[['debts', 'summary', null], { ...SUMMARY, count: 0 }]])]
+  decorators: [seeded([[['debts', 'summary', null], { ...SUMMARY, count: 0 }]])]
 }

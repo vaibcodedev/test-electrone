@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { BALANCES } from './plans.fixtures'
 import { BalancesDialog } from './balances-dialog'
 
@@ -13,6 +13,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const WithBalances: Story = {
-  decorators: [withSeed([[['plans', 'balances', null], BALANCES]])]
+  decorators: [seeded([[['plans', 'balances', null], BALANCES]])]
 }
 export const Empty: Story = {}

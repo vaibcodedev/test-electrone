@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProposalsTab } from './proposals-tab'
 import { PLATFORM, PROPOSAL_STATUSES_SAMPLE } from '../freelance.fixtures'
-import { seed } from '../freelance.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Freelance/Proposals/ProposalsTab',
@@ -21,11 +21,11 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const EmptyPlatform: Story = {
-  decorators: [seed([[['proposals', 'stale', { platformId: 'pl1' }], []]])]
+  decorators: [seeded([[['proposals', 'stale', { platformId: 'pl1' }], []]])]
 }
 export const Kanban: Story = {
   decorators: [
-    seed([
+    seeded([
       [['proposals', 'stale', { platformId: 'pl1' }], []],
       [['proposals', 'list', { platformId: 'pl1' }], PROPOSAL_STATUSES_SAMPLE],
       [

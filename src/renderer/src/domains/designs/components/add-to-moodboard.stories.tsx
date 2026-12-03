@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MOODBOARDS } from './designs.fixtures'
 import { AddToMoodboard } from './add-to-moodboard'
 
@@ -23,7 +23,7 @@ type Story = StoryObj<typeof meta>
 /** Click the button: boards that already hold the design carry a tick. */
 export const WithBoards: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [
         ['moodboards', 'list', { designId: 'd1' }],
         MOODBOARDS.map((b, i) => ({ ...b, contains: i === 0 }))

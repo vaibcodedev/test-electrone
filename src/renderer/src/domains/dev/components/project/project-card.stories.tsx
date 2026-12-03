@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { seeded } from '@/lib/storybook/seed-queries'
+import { seeded } from '@/lib/storybook/seed'
 import { RecordCardSkeleton } from '@/components/common/record/record-card'
 import { RecordMenuHost } from '@/components/common/record-menu'
 import { DEV_TIMER, PROJECT, PROJECT_MISSING, PROJECT_RUNNING } from '../../dev.fixtures'

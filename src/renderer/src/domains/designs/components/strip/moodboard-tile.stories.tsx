@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MOODBOARD, MOODBOARD_EMPTY, MOODBOARD_LONG } from '../designs.fixtures'
 import { MoodboardTile } from './moodboard-tile'
 
@@ -10,7 +10,7 @@ const meta = {
   args: { board: MOODBOARD },
   decorators: [
     // ★ comes from «Обране» (pins), not from the board's own field.
-    withSeed([[['pins', 'refs', 'favorite'], [{ type: 'moodboard', id: MOODBOARD.id }]]]),
+    seeded([[['pins', 'refs', 'favorite'], [{ type: 'moodboard', id: MOODBOARD.id }]]]),
     // Pictures of the data folder don't load here: every cell shows the board's tint.
     (Story): ReactElement => (
       <div className="flex w-64">

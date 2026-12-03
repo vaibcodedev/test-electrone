@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { DESIGN, DESIGNS } from './designs.fixtures'
 import { DesignDialog } from './design-dialog'
 
@@ -12,7 +12,7 @@ const meta = {
     onOpen: () => undefined,
     onClose: () => undefined
   },
-  decorators: [withSeed([[['designs', 'get', DESIGN.id], DESIGN]])]
+  decorators: [seeded([[['designs', 'get', DESIGN.id], DESIGN]])]
 } satisfies Meta<typeof DesignDialog>
 
 export default meta

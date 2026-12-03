@@ -2,13 +2,13 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PlatformName } from './platform-name'
 import { PLATFORMS } from '../crm.fixtures'
-import { seed } from '../crm.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Crm/Platform/PlatformName',
   component: PlatformName,
   args: { platformId: 'pl1' },
-  decorators: [seed([[['platforms', 'list'], PLATFORMS]])]
+  decorators: [seeded([[['platforms', 'list'], PLATFORMS]])]
 } satisfies Meta<typeof PlatformName>
 
 export default meta

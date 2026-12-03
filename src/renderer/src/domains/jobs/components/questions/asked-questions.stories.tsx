@@ -3,14 +3,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AskedQuestions } from './asked-questions'
 import { LangDifficultyRow } from './lang-difficulty-row'
 import { QUESTION, QUESTION_NEW } from '../jobs.fixtures'
-import { inRecord, seed } from '../jobs.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Jobs/Questions/AskedQuestions',
   component: AskedQuestions,
   args: { questions: [QUESTION, QUESTION_NEW], applicationId: 'a1', companyId: 'co1' },
   decorators: [
-    seed([]),
+    seeded([]),
     (Story): ReactElement => (
       <div className="max-w-xl">
         <Story />

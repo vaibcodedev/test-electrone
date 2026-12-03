@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { FROM, INCOME, MONTH, TO } from '../finance.fixtures'
 import { OtherIncomeSection } from './other-income-section'
 
@@ -12,12 +12,15 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const seeded = (rows: unknown[]): ReturnType<typeof withSeed> =>
-  withSeed([[['finance', 'incomes', { from: FROM, to: TO }], rows]])
+const seedRows = (rows: unknown[]): ReturnType<typeof seeded> =>
+  seeded([[['finance', 'incomes', { from: FROM, to: TO }], rows]])
 
 export const WithIncome: Story = {
   decorators: [
-    seeded([INCOME, { ...INCOME, id: 'i2', title: 'Продаж монітора', kind: 'sale', amount: 6500 }])
+    seedRows([
+      INCOME,
+      { ...INCOME, id: 'i2', title: 'Продаж монітора', kind: 'sale', amount: 6500 }
+    ])
   ]
 }
-export const Empty: Story = { decorators: [seeded([])] }
+export const Empty: Story = { decorators: [seedRows([])] }

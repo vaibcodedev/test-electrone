@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { endOfMonth, endOfWeek, startOfMonth, startOfWeek } from 'date-fns'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { CARD_DONE, CARD_FULL, CARD_OVERDUE } from './boards.fixtures'
 import { CalendarView } from './calendar-view'
 
@@ -34,5 +34,5 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const WithDeadlines: Story = { decorators: [withSeed([[['cards', 'due', range], due]])] }
-export const NoDeadlines: Story = { decorators: [withSeed([[['cards', 'due', range], []]])] }
+export const WithDeadlines: Story = { decorators: [seeded([[['cards', 'due', range], due]])] }
+export const NoDeadlines: Story = { decorators: [seeded([[['cards', 'due', range], []]])] }

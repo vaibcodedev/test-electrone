@@ -2,7 +2,8 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ClientHeader } from './client-header'
 import { CLIENT_AVOID, CLIENT_BARE, CLIENT_SUMMARY, PLATFORMS } from '../crm.fixtures'
-import { inRecord, seed } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Crm/Client/ClientHeader',
@@ -14,7 +15,7 @@ const meta = {
     patch: () => undefined
   },
   decorators: [
-    seed([[['platforms', 'list'], PLATFORMS]]),
+    seeded([[['platforms', 'list'], PLATFORMS]]),
     (Story): ReactElement => (
       <div className="max-w-3xl">
         <Story />

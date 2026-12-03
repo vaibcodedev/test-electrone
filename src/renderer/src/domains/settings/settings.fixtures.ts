@@ -1,6 +1,6 @@
 import type { AiStatus } from '@shared/domain/ai'
 import type { AppInfo, BackupEntry, Settings, StorageUsage } from '@shared/domain/system'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 
 export const SETTINGS: Settings = {
   userName: '',

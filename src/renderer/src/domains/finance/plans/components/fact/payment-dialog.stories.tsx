@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { DEBT_CARD, HISTORY } from '../../../debts/components/debts.fixtures'
 import { PaymentDialog } from './payment-dialog'
 
@@ -8,7 +8,7 @@ const meta = {
   component: PaymentDialog,
   args: { debtId: DEBT_CARD.id, entryId: null, open: true, onOpenChange: () => undefined },
   decorators: [
-    withSeed([
+    seeded([
       [['debts', 'get', DEBT_CARD.id], DEBT_CARD],
       [['debts', 'history', DEBT_CARD.id], HISTORY]
     ])

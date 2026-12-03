@@ -2,7 +2,7 @@ import { startOfDay, subDays } from 'date-fns'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { StatsTab } from './stats-tab'
 import { PLATFORM, STATS } from '../freelance.fixtures'
-import { seed } from '../freelance.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const FROM = startOfDay(subDays(new Date(), 90)).getTime()
 const KEY = ['freelance', 'stats', { platformId: 'pl1', from: FROM }] as const
@@ -17,10 +17,10 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Loading: Story = {}
-export const WithData: Story = { decorators: [seed([[KEY, STATS]])] }
+export const WithData: Story = { decorators: [seeded([[KEY, STATS]])] }
 export const NoProposals: Story = {
   decorators: [
-    seed([
+    seeded([
       [
         KEY,
         {

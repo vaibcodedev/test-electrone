@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PreChecklist } from './pre-checklist'
 import { PLATFORM, PLATFORM_NO_CREDITS, PROPOSAL } from '../freelance.fixtures'
-import { inRecord } from '../freelance.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 const meta = {
   title: 'Domains/Freelance/Proposals/PreChecklist',

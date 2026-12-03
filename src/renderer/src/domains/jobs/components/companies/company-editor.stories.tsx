@@ -2,14 +2,14 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CompanyEditor } from './company-editor'
 import { COMPANY } from '../jobs.fixtures'
-import { seed } from '../jobs.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Jobs/Companies/CompanyEditor',
   component: CompanyEditor,
   args: { company: COMPANY, onClose: () => undefined },
   decorators: [
-    seed([]),
+    seeded([]),
     (Story): ReactElement => (
       <div className="h-[680px] w-[640px]">
         <Story />

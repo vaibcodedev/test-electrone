@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { SourceEdit } from './source-edit'
 import { SourceView } from './source-view'
 import { CLIENT, CLIENT_BARE, PLATFORMS } from '../crm.fixtures'
-import { seed } from '../crm.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 /** «Платформа» of the client: where they came from and the profile signals. */
 const meta = {
@@ -11,7 +11,7 @@ const meta = {
   component: SourceView,
   args: { c: CLIENT },
   decorators: [
-    seed([[['platforms', 'list'], PLATFORMS]]),
+    seeded([[['platforms', 'list'], PLATFORMS]]),
     (Story): ReactElement => (
       <div className="w-72">
         <Story />

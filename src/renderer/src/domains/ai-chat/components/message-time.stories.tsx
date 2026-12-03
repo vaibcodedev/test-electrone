@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { T0 } from '@/lib/storybook/seed-queries'
+import { T0 } from '@/lib/storybook/sample-data'
 import { MessageTime } from './message-time'
 
 const meta = {

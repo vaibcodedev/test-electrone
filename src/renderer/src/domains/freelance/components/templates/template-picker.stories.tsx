@@ -2,7 +2,8 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TemplatePicker } from './template-picker'
 import { PROPOSAL, TEMPLATE } from '../freelance.fixtures'
-import { inRecord, seed } from '../freelance.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
+import { seeded } from '@/lib/storybook/seed'
 
 const KEY = ['templates', 'list', { situation: 'proposal', purpose: 'freelance' }] as const
 
@@ -25,9 +26,11 @@ type Story = StoryObj<typeof meta>
 
 export const NoTemplates: Story = {}
 export const WithTemplates: Story = {
-  decorators: [seed([[KEY, [TEMPLATE, { ...TEMPLATE, id: 'tp3', title: 'Відгук: SaaS-панель' }]]])]
+  decorators: [
+    seeded([[KEY, [TEMPLATE, { ...TEMPLATE, id: 'tp3', title: 'Відгук: SaaS-панель' }]]])
+  ]
 }
 export const Selected: Story = {
   args: { proposal: { ...PROPOSAL, templateId: 'tp1' } },
-  decorators: [seed([[KEY, [TEMPLATE]]])]
+  decorators: [seeded([[KEY, [TEMPLATE]]])]
 }

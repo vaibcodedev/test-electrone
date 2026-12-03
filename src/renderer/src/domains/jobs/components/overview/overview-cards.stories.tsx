@@ -5,7 +5,7 @@ import { HabitCard } from './habit-card'
 import { TodayCard } from './today-card'
 import { UpcomingCard } from './upcoming-card'
 import { APPLICATIONS, DAILY, STAGE_ROWS } from '../jobs.fixtures'
-import { seed } from '../jobs.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 /** The cards of the vacancies overview: today, habit heatmap, upcoming stages, follow-ups. */
 const meta = {
@@ -13,7 +13,7 @@ const meta = {
   component: TodayCard,
   args: { today: DAILY },
   decorators: [
-    seed([]),
+    seeded([]),
     (Story): ReactElement => (
       <div className="grid max-w-5xl grid-cols-12 gap-3">
         <Story />

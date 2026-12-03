@@ -3,14 +3,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { ProposalEditor } from './proposal-editor'
 import { PLATFORM, PROPOSAL, PROPOSAL_BARE } from '../freelance.fixtures'
-import { seed } from '../freelance.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Freelance/Proposals/ProposalEditor',
   component: ProposalEditor,
   args: { proposal: PROPOSAL, platform: PLATFORM, onClose: () => undefined },
   decorators: [
-    seed([]),
+    seeded([]),
     (Story): ReactElement => (
       <Sheet open modal={false}>
         <SheetContent

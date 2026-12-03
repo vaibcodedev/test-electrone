@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { BoardProjectLink } from './board-project-link'
 
 const meta = {
@@ -12,7 +12,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Linked: Story = {
-  decorators: [withSeed([[['projects', 'get', 'p1'], { id: 'p1', title: 'Редизайн магазину' }]])]
+  decorators: [seeded([[['projects', 'get', 'p1'], { id: 'p1', title: 'Редизайн магазину' }]])]
 }
 /** The project is not loaded (or deleted): the link renders nothing. */
 export const NotLoaded: Story = {}

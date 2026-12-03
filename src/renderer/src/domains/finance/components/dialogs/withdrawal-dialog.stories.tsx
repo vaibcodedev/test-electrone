@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MID_MONTH, OVERVIEW, WITHDRAWAL } from '../finance.fixtures'
 import { WithdrawalDialog } from './withdrawal-dialog'
 
@@ -13,7 +13,7 @@ const meta = {
   component: WithdrawalDialog,
   args: { open: true, onOpenChange: () => undefined, defaultAt: MID_MONTH },
   decorators: [
-    withSeed([
+    seeded([
       [['platforms', 'list', { includeArchived: true }], PLATFORMS],
       [['finance', 'overview', null], OVERVIEW],
       [['finance', 'withdrawals', null], [WITHDRAWAL]]
