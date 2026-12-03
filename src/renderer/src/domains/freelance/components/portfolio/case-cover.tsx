@@ -1,4 +1,4 @@
-import { useRef, type ReactElement } from 'react'
+import { useRef, useState, type ReactElement } from 'react'
 import { ImagePlus } from 'lucide-react'
 import type { FileSource } from '@shared/domain/designs'
 import { type PortfolioCase } from '@shared/domain/freelance'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { MissingFile } from '@/components/common/media/missing-file'
 
 /**
  * Cover screenshot. Rendered inside DetailPane, so it sees the record mode: drop, Ctrl+V and
@@ -18,6 +19,8 @@ import { useReadOnly } from '@/components/common/record/detail-mode-model'
 export function CaseCover({ c }: { c: PortfolioCase }): ReactElement | null {
   const readOnly = useReadOnly()
   const fileRef = useRef<HTMLInputElement>(null)
+  // The cover file was removed from the data folder: the frame says so, not a broken-image icon.
+  const [coverFailed, setCoverFailed] = useState<string | null>(null)
   const setCover = useApiMutation('cases', 'setCover', { successMessage: 'Обкладинку оновлено' })
   const onFiles = (sources: FileSource[]): void => {
     if (sources[0]) setCover.mutate({ id: c.id, source: sources[0] })
@@ -48,11 +51,16 @@ export function CaseCover({ c }: { c: PortfolioCase }): ReactElement | null {
               isOver && 'ring-2 ring-inset ring-ring'
             )}
           >
-            <img
-              src={fileUrl(c.coverPath)}
-              alt=""
-              className="max-h-80 w-full rounded-xl object-contain ring-1 ring-foreground/8"
-            />
+            {coverFailed === c.coverPath ? (
+              <MissingFile className="rounded-xl" />
+            ) : (
+              <img
+                src={fileUrl(c.coverPath)}
+                alt=""
+                onError={() => setCoverFailed(c.coverPath)}
+                className="max-h-80 w-full rounded-xl object-contain ring-1 ring-foreground/8"
+              />
+            )}
           </Card>
           <Button
             variant="ghost"
