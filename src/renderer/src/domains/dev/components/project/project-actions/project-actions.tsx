@@ -26,6 +26,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TimerButton } from '@/components/common/record/timer'
 import { defaultScript, EDITOR_LABEL } from '../../../model/project'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 const OPEN_IN = [
   { target: 'vscode', label: 'VS Code', icon: Code2 },
@@ -60,9 +61,9 @@ export function ProjectActions({ project: p }: { project: DevProject }): ReactEl
         <ButtonGroupSeparator className="bg-foreground/10" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="icon-sm" variant="subtle" disabled={!p.exists} aria-label="Відкрити в…">
+            <IconAction label="Відкрити в…" variant="subtle" size="icon-sm" disabled={!p.exists}>
               <ChevronDown />
-            </Button>
+            </IconAction>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
             <DropdownMenuGroup>

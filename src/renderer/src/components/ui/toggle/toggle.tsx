@@ -20,7 +20,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-transparent text-muted-foreground hover:bg-surface hover:text-foreground on:bg-surface on:text-foreground',
+          'bg-transparent text-muted-foreground hover:bg-foreground/7 hover:text-foreground on:bg-foreground/10 on:text-foreground',
         // Tinted, not bg-surface: an unselected chip on a surface card used to look like plain text.
         chip: 'bg-foreground/6 font-normal text-foreground hover:bg-foreground/10 on:bg-lime on:font-medium on:text-lime-foreground on:focus-visible:ring-lime-foreground',
         // A chip that picks a value (record type in quick add, FilterChips tone="neutral"), not a screen filter:
@@ -30,9 +30,9 @@ const toggleVariants = cva(
         segment:
           'font-normal text-muted-foreground hover:text-foreground on:bg-card on:font-medium on:text-foreground on:shadow-sm dark:on:bg-foreground/12',
         outline:
-          'border border-input bg-transparent hover:bg-surface on:border-transparent on:bg-ink on:text-ink-foreground on:focus-visible:ring-ink-accent',
+          'border border-input bg-transparent hover:bg-foreground/6 on:border-transparent on:bg-ink on:text-ink-foreground on:focus-visible:ring-ink-accent',
         status:
-          'border border-input bg-transparent font-normal hover:bg-surface on:border-transparent on:bg-success/12 on:text-success on:hover:bg-success/16'
+          'border border-input bg-transparent font-normal hover:bg-foreground/6 on:border-transparent on:bg-success/12 on:text-success on:hover:bg-success/16'
       },
       size: {
         default: 'h-9 min-w-9 px-3.5',

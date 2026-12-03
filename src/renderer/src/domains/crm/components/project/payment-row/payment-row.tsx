@@ -98,7 +98,7 @@ export function PaymentRow({
               size="sm"
               aria-label={stage ? 'Статус етапу' : 'Статус оплати'}
               className={cn(
-                'border-transparent bg-transparent shadow-none hover:bg-card dark:bg-transparent',
+                'border-transparent bg-transparent shadow-none hover:bg-foreground/6 dark:bg-transparent',
                 STATUS_TONE[payment.status]
               )}
               value={payment.status}

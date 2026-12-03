@@ -47,7 +47,7 @@ export function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void })
           className="pl-4 text-body"
         />
         <InputGroupAddon align="inline-end">
-          <DisabledHint reason={reason}>
+          <DisabledHint reason={reason} label="Додати ідею">
             <InputGroupButton
               type="submit"
               size="icon-sm"

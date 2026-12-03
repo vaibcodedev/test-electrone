@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { EditableScope } from '@/components/common/record/editable-scope'
@@ -132,15 +131,15 @@ export function VideoPlayer({
             playing && 'opacity-0'
           )}
         >
-          <Button
+          <IconAction
+            label="Відтворити"
             variant="lime"
             size="icon"
-            aria-label="Відтворити"
             onClick={toggle}
             className="pointer-events-auto size-14 shadow-lg [&_svg:not([class*='size-'])]:size-6"
           >
             <Play className="translate-x-0.5 fill-current" />
-          </Button>
+          </IconAction>
         </div>
         <div
           className={cn(

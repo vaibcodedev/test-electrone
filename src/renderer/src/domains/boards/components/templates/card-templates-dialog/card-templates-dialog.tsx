@@ -26,6 +26,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { templateSummary } from '../../../model/templates'
 import { CardTemplateDialog } from '../card-template-dialog'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /** «Шаблони карток» of a board: the list with «Змінити» / «Видалити», «Створити шаблон». */
 export function CardTemplatesDialog({
@@ -85,26 +86,21 @@ export function CardTemplatesDialog({
                       <ItemDescription>{templateSummary(t)}</ItemDescription>
                     </ItemContent>
                     <ItemActions>
-                      <Button
-                        variant="ghost"
+                      <IconAction
+                        label={`Змінити шаблон «${t.title}»`}
                         size="icon-sm"
-                        aria-label={`Змінити шаблон «${t.title}»`}
                         onClick={() => edit(t)}
                       >
                         <Pencil />
-                      </Button>
+                      </IconAction>
                       <Confirm
                         title={`Видалити шаблон «${t.title}»?`}
                         description="Картки, вже створені з нього, залишаться."
                         onConfirm={() => remove.mutate({ boardId, id: t.id })}
                       >
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Видалити шаблон «${t.title}»`}
-                        >
+                        <IconAction label={`Видалити шаблон «${t.title}»`} size="icon-sm">
                           <Trash2 />
-                        </Button>
+                        </IconAction>
                       </Confirm>
                     </ItemActions>
                   </Item>

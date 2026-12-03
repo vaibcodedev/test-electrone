@@ -82,7 +82,7 @@ export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): Reac
           className="pl-4 text-body"
         />
         <InputGroupAddon align="inline-end">
-          <DisabledHint reason={invalid ? NOT_A_LINK : reason}>
+          <DisabledHint reason={invalid ? NOT_A_LINK : reason} label="Додати закладку">
             <InputGroupButton
               type="submit"
               size="icon-sm"

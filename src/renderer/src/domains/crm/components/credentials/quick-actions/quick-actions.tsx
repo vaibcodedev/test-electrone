@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { copySecret } from '../../../model/copy-secret'
 import { openSshTerminal } from '../../../model/open-ssh'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /** «Відкрити в терміналі»: main opens ssh in a terminal window; a second click while it starts does nothing. */
 function OpenSshButton({ id }: { id: string }): ReactElement {
@@ -61,9 +62,9 @@ export function QuickActions({ item }: { item: Credential }): ReactElement | nul
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="soft" size="icon-xs" aria-label="Інші варіанти рядка підключення">
+            <IconAction label="Інші варіанти рядка підключення" variant="soft">
               <ChevronDown />
-            </Button>
+            </IconAction>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuGroup>

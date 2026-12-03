@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 const newProposalUrl = (platformId: string): string =>
   `/freelance/p/${platformId}?tab=proposals&new=1`
@@ -38,9 +39,9 @@ export function NewProposalAction({ platforms }: { platforms: Platform[] }): Rea
       <ButtonGroupSeparator className="bg-lime-foreground/15" />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="lime" size="icon" aria-label="Обрати платформу">
+          <IconAction label="Обрати платформу" variant="lime" size="icon">
             <ChevronDown />
-          </Button>
+          </IconAction>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {platforms.map((p) => (

@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/input-group'
 import { Spinner } from '@/components/ui/spinner'
 import { PLACEHOLDER, QUICK_LIMITS, TARGET_LABEL, TYPE_CHIP } from '../../model/quick-add'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
 
 /**
  * One-line capture used by both the global-hotkey popup window and the in-app dialog.
@@ -129,16 +130,18 @@ export function QuickAddForm({
           }}
         />
         <InputGroupAddon align="inline-end" className="self-end pb-2">
-          <InputGroupButton
-            size="icon-sm"
-            variant="default"
-            className="size-10 rounded-full"
-            disabled={!text.trim() || add.isPending}
-            onClick={submit}
-            aria-label="Зберегти"
-          >
-            {add.isPending ? <Spinner /> : <ArrowUp />}
-          </InputGroupButton>
+          <DisabledHint label="Зберегти · Enter">
+            <InputGroupButton
+              size="icon-sm"
+              variant="default"
+              className="size-10 rounded-full"
+              disabled={!text.trim() || add.isPending}
+              onClick={submit}
+              aria-label="Зберегти"
+            >
+              {add.isPending ? <Spinner /> : <ArrowUp />}
+            </InputGroupButton>
+          </DisabledHint>
         </InputGroupAddon>
       </InputGroup>
       <div className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">

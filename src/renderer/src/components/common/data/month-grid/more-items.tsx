@@ -28,7 +28,7 @@ export function MoreItems({
           variant="ghost"
           size="xs"
           onClick={(e) => e.stopPropagation()}
-          className="h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-medium text-muted-foreground hover:bg-card hover:text-foreground"
+          className="h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-medium text-muted-foreground hover:text-foreground"
         >
           {/* Same column as the item bars, so «ще 2» lines up with the titles above. */}
           <span className="w-1 shrink-0" />

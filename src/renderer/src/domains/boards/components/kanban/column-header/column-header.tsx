@@ -40,6 +40,7 @@ import { useCardFromTemplate } from '../../../hooks/use-card-from-template'
 import { TemplateMenuItems } from '../../templates/template-menu-items'
 import { ColumnCount } from '../column-count'
 import { ColumnLimitDialog } from '../column-limit-dialog'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /**
  * Column title with its counter (and WIP limit), rename / "done column" toggle / the limit / a card from a template /
@@ -124,14 +125,13 @@ export function ColumnHeader({
       )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
+          <IconAction
+            label="Меню колонки"
             size="icon-sm"
-            className="size-7 text-muted-foreground hover:bg-card hover:text-foreground"
-            aria-label="Меню колонки"
+            className="size-7 text-muted-foreground hover:text-foreground"
           >
             <MoreHorizontal />
-          </Button>
+          </IconAction>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
           {templates && (

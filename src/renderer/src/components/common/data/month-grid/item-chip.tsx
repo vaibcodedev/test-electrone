@@ -34,7 +34,7 @@ export function ItemChip({
       // main already starts the title with its type («Платіж: …»); the bar colour and the legend say it too.
       title={item.title}
       className={cn(
-        'h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-normal hover:bg-card active:translate-y-0',
+        'h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-normal active:translate-y-0',
         (item.done || dim) && 'text-muted-foreground',
         item.done && 'line-through'
       )}

@@ -29,6 +29,7 @@ import { useBoardView } from '../../hooks/use-board-view'
 import { useCardTemplates } from '../../hooks/use-card-templates'
 import { BoardInfoSheet } from '../board-info-sheet'
 import { BoardProjectLink } from '../board-project-link'
+import { IconAction } from '@/components/common/actions/icon-action'
 
 /** The board's title (view/edit), its view switch, pins, «Про дошку», the menu and «Редагувати». */
 export function BoardHeader({ board }: { board: Board }): ReactElement {
@@ -100,9 +101,9 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
         </Tooltip>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="soft" size="icon-sm" aria-label="Меню дошки">
+            <IconAction label="Меню дошки" variant="soft" size="icon-sm">
               <MoreHorizontal />
-            </Button>
+            </IconAction>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
             {/* Templates live on the board row, but «Скасувати» of a title edit never touches them. */}

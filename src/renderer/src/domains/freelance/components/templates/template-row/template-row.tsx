@@ -30,7 +30,7 @@ export function TemplateRow({
         {t.situation === 'small_talk' ? (
           <ItemDescription className="mt-1 line-clamp-2 text-caption">
             {t.trigger || '—'}{' '}
-            <ArrowRight className="inline size-3 align-[-2px]" aria-label="відповідь" />{' '}
+            <ArrowRight className="inline size-4 align-[-3px]" aria-label="відповідь" />{' '}
             {t.body || '—'}
           </ItemDescription>
         ) : (

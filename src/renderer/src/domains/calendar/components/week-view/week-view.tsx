@@ -100,7 +100,7 @@ export function WeekView({
                 onClick={() => onDayClick(day)}
                 // Seven «Подія» buttons in a week: the spoken name says which day each one is for.
                 aria-label={`Нова подія ${format(day, 'd MMMM', { locale: LOCALE })}`}
-                className="mt-auto font-normal text-muted-foreground hover:bg-card"
+                className="mt-auto font-normal text-muted-foreground"
               >
                 <Plus /> Подія
               </Button>

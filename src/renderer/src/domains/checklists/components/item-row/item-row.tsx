@@ -76,7 +76,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
         className={cn(
           'group relative flex items-start gap-3 rounded-2xl px-2 py-2',
           // A template step while reading has nothing to press: no hover tint there.
-          (!readOnly || isRun) && 'hover:bg-surface',
+          (!readOnly || isRun) && 'hover:bg-foreground/6',
           isDragging && 'z-10 bg-card shadow-lg ring-1 ring-border'
         )}
       >
@@ -156,7 +156,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
                 {label}
                 <Pencil
                   aria-hidden
-                  className="absolute top-1.5 right-1.5 size-3 text-muted-foreground opacity-0 transition-opacity group-hover/text:opacity-100 group-focus-visible/text:opacity-100"
+                  className="absolute top-0.5 right-1.5 size-4 text-muted-foreground opacity-0 transition-opacity group-hover/text:opacity-100 group-focus-visible/text:opacity-100"
                 />
               </Button>
               {/* A hint can be added without opening the step itself: shown under the row's pointer or focus. */}

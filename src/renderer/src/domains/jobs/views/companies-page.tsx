@@ -161,7 +161,7 @@ export function CompaniesPage(): ReactElement {
                 </span>
                 {c.rating > 0 && (
                   <span className={cn('flex shrink-0 items-center gap-0.5 text-caption', metaTone)}>
-                    <Star className="size-3" />
+                    <Star className="size-4" />
                     {c.rating}
                   </span>
                 )}

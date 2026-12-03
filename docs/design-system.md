@@ -49,7 +49,7 @@
 
 ## 3. Типографіка
 
-Розміри — лише іменовані ролі (`--text-*` в `@theme`). Довільні `text-[13px]` і стандартні `text-xl`/`text-2xl` заборонені — між ролями немає «майже такого самого» розміру. Міжрядковий інтервал задається окремо (`leading-*`), токени його не нав’язують. **Мінімум — 12px** (`text-meta`), основний текст — 14px; менше не буває ніде, зокрема в коді (`CodeEditor` бере `var(--text-caption)`), у попапі розширення й у пісочниці прев’ю (§17).
+Розміри — лише іменовані ролі (`--text-*` в `@theme`). Довільні `text-[13px]` і стандартні `text-xl`/`text-2xl` заборонені — між ролями немає «майже такого самого» розміру (перевіряє `vault-ui/text-role` у `npm run lint`). Міжрядковий інтервал задається окремо (`leading-*`), токени його не нав’язують. **Мінімум — 12px** (`text-meta`), основний текст — 14px; менше не буває ніде, зокрема в коді (`CodeEditor` бере `var(--text-caption)`), у попапі розширення й у пісочниці прев’ю (§17).
 
 | Клас | Розмір | Де | Вага й колір |
 |---|---|---|---|
@@ -76,16 +76,20 @@
 
 ### Іконки
 
-Розмір іконки (lucide) залежить від ролі тексту поруч. Лише три розміри: 12, 16, 24 px; 14 px (`size-3.5`), `size-4.5` і `size-[…px]` не існують (перевіряє `npm run check:icons`, входить у `build`).
+Розмір іконки (lucide) залежить від ролі тексту поруч. Лише три розміри: 12, 16, 24 px; 14 px (`size-3.5`), `size-4.5`, `size-[…px]` і `size-[…em]` не існують.
 
 | Розмір | Клас | Де |
 |---|---|---|
-| 12 px | `size-3` | поруч із `text-meta` і всередині нього (бейджі, мітки, мета-рядки, `kbd`, лічильники), шеврони |
+| 12 px | `size-3` | поруч із `text-meta` і всередині нього (бейджі, мітки, мета-рядки, `kbd`, лічильники; ✕ «прибрати» в чипі мітки), шеврон-індикатор у `xs`-кнопці й у підписі рядка (місяць у `Calendar`, `Breadcrumb`) |
 | 16 px | `size-4` | типовий: поруч із `caption` / `body` / `lead`, кнопки, пункти меню, поля, вкладки, повідомлення про помилку |
 | 24 px | `size-6` | декоративні й порожні стани, зазвичай у колі чи плитці; 20 px (`size-5`) — лише «⋯» (`RecordMenuButton`): три крапки на 16 px не читаються; M3 дає 20 для щільних екранів |
 
 - Якщо компонент уже задає розмір іконки (`Button`, `Badge`, `Marker`, `CommandItem`, пункти меню, `Empty`, `Select`), клас на самій іконці не пишеться: `<Button><Plus /> Додати</Button>`. Усі розміри `Button`, включно з `xs` та `icon-xs`, дають 16 px: у `xs` текст `caption` (13 px), а дрібніша іконка поруч із ним і без підпису не читається (двічі була скарга); свій клас потрібен лише для винятку.
 - Іконка в кнопці — `data-icon="inline-start"` / `"inline-end"`, коли поруч текст.
+- Шеврон у полі (`Select`, `Combobox`), у `sm`/`default`-кнопці й у навігації ‹ › — звичайні 16 px; 12 px — лише в `xs`-кнопці (`className="size-3"`, бо `xs` дає 16) і поруч із `text-meta`.
+- Іконка всередині тексту (посилання на запис у Markdown і чип у редакторі) — теж 16 px: `inline size-4 align-text-bottom`, не `size-[0.95em]`.
+- Свої розміри в `components/ui` — так само 12 / 16 / 24 (`[&_svg]:size-N`); 20 px у `CommandDialog` і 10 px у тултіпі графіка прибрано. Виняток — бейдж статусу `Avatar` (крапка 8–12 px).
+- Перевірка — `npm run check:icons` (`scripts/audit-icons.mjs`, входить у `build`): крім заборонених розмірів, читає JSX і бачить `size-3` у кнопці / пункті меню / вкладці, шеврон без `size-3` у `xs`-кнопці, `size-3` поруч із caption / body / lead, `size-4` у `text-meta` та іконку без розміру поруч із текстом (lucide малює 24 px). Що саме дає компонент, скрипт читає з `components/ui`; спільні обгортки з `{children}` (`IconAction`, `RecordCard.Meta`) відкриває. `--report` — ще й іконки, розмір яких задає той, хто рендерить компонент.
 - Розмір іконки не змінює зону натискання: кнопка з іконкою лишається ≥ 32 px (§17), навіть якщо сама іконка 12 px.
 - Кольорові точки, аватари й плитки під іконку не підпадають, але теж беруть розміри 12 / 16 / 24 px, коли стоять в ряду з іконками.
 
@@ -112,6 +116,10 @@
 ## 5. Кнопки та посилання
 
 **Наведення — шари стану, а не кольори шарів.** Елемент усередині контейнера не фарбується кольором шару (`bg-card`, `bg-surface`), а накладає колір тексту: у спокої `foreground/6`, під курсором `foreground/10` (`soft`, `subtle`, `outline` — лише під курсором, `ghost` — `foreground/7`). Плитка під курсором — `--tile-hover` (поверхня + 7% тексту) і кільце `--card-ring` (≥ 3:1, §17). Так кнопка однаково читається на картці, на плитці й на плитці під курсором в обох темах: суцільна `bg-card` у темній темі була темніша за плитку під курсором і виглядала дірою. Виняток — кнопки поверх картинок (дії на плитці добірки): там суцільна `bg-card`, бо прозорий шар на фото не читається.
+
+- Рядок у списку чи шторці під курсором — `hover:bg-foreground/6`, рядок таблиці (`TableRow`) — `/4` (рядків багато, щільніше), день місяця в `MonthGrid` — `--tile-hover` (це плитка). `Toggle` / `ToggleGroup` за замовчуванням — `/7` під курсором і `/10` обраний, `outline` і `status` — `/6`.
+- Ще один виняток — контроли на рамці вікна (`--frame`: шапка вікна, пошук, «✦ ШІ», таймер, згорнутий сайдбар): рамка — фон вікна, а не контейнер, і під курсором на ній з’являється наступний шар, паперова `bg-card`.
+- Перевіряє `npm run lint` / `lint:arch` (`eslint/ui-rules.mjs`, правило `vault-ui/state-layer-hover`): `hover:bg-card|surface|muted|accent…` поза рамкою вікна й без суцільної плашки `bg-card` поруч — помилка.
 
 | Варіант `Button` | Коли | Приклад |
 |---|---|---|
@@ -154,7 +162,7 @@
 - Тултіп на тригері `DropdownMenu` (група згорнутого сайдбара) — керований: `open={tip && !menu}`; тултіп скидається в `onOpenChange` меню при відкритті, а в `onCloseAutoFocus` прапорець `muteTip` гасить його при поверненні фокуса — інакше він випливає після закриття меню з клавіатури (Enter у `DropdownMenuTrigger` робить `preventDefault`, і тултіп не закривається). «Меню відкрито» стилізується й перевіряється за `aria-expanded`, не за `data-state`: Slot тултіпа його перезаписує.
 - Іконкова кнопка під час фонової операції («Перерахувати» в «Сховищі») — `aria-disabled` + `motion-safe:animate-spin` на іконці замість `disabled`, щоб фокус не злітав на сторінку.
 - `ghost`-кнопка на початку рядка або футера (наприклад, «У кошик» ліворуч у діалозі) стоїть з `-ml-3`, щоб іконка була на одній лінії з полями; небезпечна дія — `text-muted-foreground hover:text-destructive`.
-- В іконкової кнопки обов’язкові `aria-label` і `Tooltip` — для `ghost icon-xs` це один рядок `IconAction label=…` (`size="icon-sm"` у шапці запису; `shortcut="Esc"` дописується лише в тултіп: «Закрити · Esc», ім’я для скринрідера лишається `label`). Виняток — штатний ✕ `Dialog`/`Sheet`: `ghost icon-xs` з `aria-label`, без `Tooltip` — Radix фокусує ✕ при відкритті, і тултіп випливав би одразу.
+- В іконкової кнопки обов’язкові `aria-label` і `Tooltip` — для `ghost icon-xs` це один рядок `IconAction label=…` (`size="icon-sm"` у шапці запису; `shortcut="Esc"` дописується лише в тултіп: «Закрити · Esc», ім’я для скринрідера лишається `label`). Інший вигляд — `variant="soft" | "subtle" | "lime"`, `size="icon"`; тригер меню — `<DropdownMenuTrigger asChild><IconAction …/></DropdownMenuTrigger>` (⋯ дошки й колонки, шеврон спліт-кнопки). Кнопка надсилання в полі під `DisabledHint` отримує `label` — тултіп, поки вона активна. Перевіряє `vault-ui/icon-button-name`. Виняток — штатний ✕ `Dialog`/`Sheet`: `ghost icon-xs` з `aria-label`, без `Tooltip` — Radix фокусує ✕ при відкритті, і тултіп випливав би одразу.
 - Дії секцій колонки запису («Зв’язати», «Додати файл», «Усі питання» і «+ Етап» у шторці вакансії) — `outline size="xs"` в `action` у `SectionLabel`: `subtle` (= `bg-card`) зливається з тлом панелі запису.
 
 ### Перемикачі
@@ -182,7 +190,7 @@
 - Тип події та стадія — `Badge` статусного кольору. Не дублюй тип у заголовку рядка: якщо заголовок збігається з типом, покажи компанію чи проєкт.
 - Статус «працює / приймає» — `success`, не `lime`.
 - Очікування («чекаємо оплату») — нейтральний текст; `warn` — лише при переплаті й справжньому простроченні.
-- **На `ink` статусних кольорів немає:** тоновані `warn`/`destructive` на ink у темній темі не проходять контраст. Бейдж в активному рядку — тонування `bg-ink-foreground/12 text-ink-foreground`, як у міток (поверх `soft` або `ink`); якщо в бейджа є точка, колір статусу лишається лише в неї. Попередження на ink-плитці — текст `text-ink-foreground` з іконкою («прострочено» в «Сьогодні» на головній: `CircleAlert size-3.5`, червоною лишається лише точка пріоритету). Окрема дія на ink («Ще N») — `subtle size="xs"` з `bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/15`.
+- **На `ink` статусних кольорів немає:** тоновані `warn`/`destructive` на ink у темній темі не проходять контраст. Бейдж в активному рядку — тонування `bg-ink-foreground/12 text-ink-foreground`, як у міток (поверх `soft` або `ink`); якщо в бейджа є точка, колір статусу лишається лише в неї. Попередження на ink-плитці — текст `text-ink-foreground` з іконкою («прострочено» в «Сьогодні» на головній: `CircleAlert size-4`, червоною лишається лише точка пріоритету). Окрема дія на ink («Ще N») — `subtle size="xs"` з `bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/15`.
 - Бейдж з обмеженою шириною (`max-w-*`) — проп `truncate`: текст іде у внутрішній `span.truncate` (`truncate` на самому inline-flex бейджі різав слово посередині), повний — у `title`. Провідна іконка не заважає (`CalendarClock` у картці вакансії), але `title` збирається лише з дітей-рядків і чисел: бейдж із назви та mono-ключа обрізається власним `<span className="min-w-0 truncate">` зі своїм `title`.
 - Бейдж поверх користувацького прев’ю (iframe компонента) — `soft` на підкладці `bg-card`, колір лише в іконки (`CheckCircle2 text-success` / `AlertTriangle text-destructive`), текст «Працює» / «Помилка»: тонований статус не читався на білому, темному й сітчастому тлі.
 - Оцінка (`StarRating`) — `fill-warn-fill text-warn-fill`, не лайм: лайм — лише головна дія.
@@ -725,8 +733,8 @@
 - `restoreFocus` / `HOTKEY_DIALOG_PROPS` / `dropReturnFocus` (`stores/ui-store`) — повернення фокуса після діалогу, відкритого хоткеєм (§12).
 - Чат ШІ (`domains/ai-chat`, §12): `ChatLayout` + `AiChatToggle` (`domains/ai-chat/components/chat-layout/chat-layout.tsx`, в основному бандлі), лінива `chat-panel` (шапка, стрічка, картки дій, поле), стан сесії поза React — `useChatSession` (`domains/ai-chat/store.ts`: чернетка, запит на шляху, помилка, «Застосувати»/«Скасувати»), відкритий запис з URL — `recordFromLocation` (`domains/ai-chat/model/context.ts`, за маршрутами `ENTITY_META`). Примітиви чату — `ui/message`, `ui/bubble`, `ui/marker`, `ui/message-scroller` (реєстр shadcn, перефарбовані токенами; `MessageScroller` вимагає `@shadcn/react`).
 - `useFavorites()` (`hooks/record/use-favorites.ts`) — `has(ref)` / `count(type)` з одного запиту `pins.refs('favorite')`; таблиці — `useMemo`, не `select`.
-- `useNavVisibility()` / `useNavPrefs()` (`hooks/nav/`) — читання й запис видимості розділів меню (§12); `NavHideMenu` (`components/layouts/sidebar/nav-hide-menu.tsx`) — контекстне меню пункту сайдбара.
-- Тестовий режим: `SandboxBadge` / `SandboxCard` (`components/layouts/app-shell/sandbox-badge.tsx`, `components/layouts/sidebar/sandbox-card.tsx`), `useSandbox` + `switchConfirmText` (`hooks/ui/use-sandbox.ts` — один текст підтвердження для секції й плашки), `SandboxSection` (`domains/settings/components/sandbox-section/sandbox-section.tsx`).
+- `useNavVisibility()` / `useNavPrefs()` (`hooks/nav/`) — читання й запис видимості розділів меню (§12); `NavHideMenu` (`components/layouts/sidebar/nav-hide-menu/nav-hide-menu.tsx`) — контекстне меню пункту сайдбара.
+- Тестовий режим: `SandboxBadge` / `SandboxCard` (`components/layouts/app-shell/sandbox-badge/sandbox-badge.tsx`, `components/layouts/sidebar/sandbox-card.tsx`), `useSandbox` + `switchConfirmText` (`hooks/ui/use-sandbox.ts` — один текст підтвердження для секції й плашки), `SandboxSection` (`domains/settings/components/sandbox-section/sandbox-section.tsx`).
 - `StorageSection` + `useStorageUsage` (`domains/settings/components/storage-section/storage-section.tsx`, `domains/settings/hooks/use-storage-usage.ts`) — «Сховище»: розмітка й логіка окремо.
 - `useSearchParam(name)` (`hooks/nav/use-search-param`) — один параметр URL як стан (`replace`, решта параметрів зберігається); `useDiscardDraftOnLeave(type, id, where)` (`hooks/form/use-discard-draft`) — прибрати недоторкану порожню чернетку при виході зі свого редактора. Копії, що ще не переведені на них, — нижче.
 
@@ -753,6 +761,7 @@
 4. Переходи з карток — `subtle`, посилання в тексті — `link`, іконки — `ghost` + `Tooltip`.
 5. Порожні стани пояснюють, як наповниться екран.
 6. Скриншоти у світлій і темній темі (`npm run snap`, `SNAP_THEME=dark`), потім скіли `ui-design-review:ui-review` і `design:accessibility-review`.
+7. Машинні перевірки зелені: `npm run lint` (`eslint/ui-rules.mjs`: «голі» `<button>`/`<select>`/`<input type=checkbox|radio|range|date>` поза `asChild`, розмір шрифту не з ролей, наведення кольором шару, іконкова кнопка без `aria-label` чи `Tooltip`) і `npm run check:icons` (розміри іконок за роллю тексту, §3).
 
 ## 16. Розширення Chrome (попап і налаштування)
 
