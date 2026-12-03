@@ -43,6 +43,10 @@ export function LibraryCard({
       density="compact"
       accent={active ? 'ink' : 'paper'}
       selected={active}
+      // A row of the list beside an open record: its content is centred in the row, not left at the top.
+      className={
+        compact ? 'content-center grid-rows-[auto_auto_auto_auto_auto_auto_auto]' : undefined
+      }
     >
       <RecordCard.Title onOpen={onOpen} entity={{ type: 'library', id: lib.id }}>
         {lib.name}

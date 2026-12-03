@@ -48,7 +48,12 @@ export function RecordCardTitle({
   return (
     <CardTitle
       data-slot="record-card-title"
-      className={cn('[grid-area:title] flex min-w-0 items-start gap-1.5', type)}
+      className={cn(
+        '[grid-area:title] flex min-w-0 items-start gap-1.5',
+        // A one-line row: the title sits on the middle of the row, level with the status and «⋯» beside it.
+        layout === 'compact' && 'self-center',
+        type
+      )}
     >
       {interactive ? (
         // A link-title: never underlined — the whole card answers the pointer (fill + ring), see record-card-model.ts.
