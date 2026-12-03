@@ -132,7 +132,11 @@ describe('migration 0022: CRM time moves to the app-wide timer', () => {
     const backups = join(v.dir, 'backups')
     const after = new DbContext(file, MIGRATIONS, backups, '0.1.0-test')
     after.open()
-    expect(after.migratedOnOpen).toBe(1)
+    // 0022 and whatever came after it (the count is read from the journal, never hard-coded).
+    const all = JSON.parse(readFileSync(join(MIGRATIONS, 'meta', '_journal.json'), 'utf8')) as {
+      entries: { tag: string }[]
+    }
+    expect(after.migratedOnOpen).toBe(all.entries.filter((e) => e.tag >= '0022').length)
     after.close()
     expect(readdirSync(backups).some((f) => f.startsWith('pre-update-0.1.0-test'))).toBe(true)
 
