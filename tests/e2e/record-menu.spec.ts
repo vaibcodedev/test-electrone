@@ -328,6 +328,8 @@ test('trash: «Видалити назавжди…» asks first; dev project: �
 test('gallery: «Копіювати зображення» puts a PNG on the clipboard', async ({ vault }) => {
   const { win, go } = vault
   await go('/designs')
+  // The seeded icon is the oldest design: in a worker that already holds many, the virtual grid has not mounted it.
+  await win.locator('[data-page-search]').fill('Иконка Vault')
   const tile = area(win, 'Иконка Vault')
   await tile.click({ button: 'right' })
   await item(win, 'Копіювати зображення').click()

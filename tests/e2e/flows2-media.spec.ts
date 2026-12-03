@@ -573,6 +573,19 @@ test.describe('ряд добірок', () => {
     await expect(row).toBeVisible()
     const left = (): Promise<number> => row.evaluate((el) => el.scrollLeft)
     expect(await left()).toBe(0)
+    // The page is still settling after the route change (the stagger, the strip's own measuring, a window resized
+    // by the previous test): a box taken mid-move put the pointer beside the row. Wait for the row to hold still
+    // and be scrollable, then measure.
+    await expect.poll(() => row.evaluate((el) => el.scrollWidth > el.clientWidth + 200)).toBe(true)
+    let prev = ''
+    await expect
+      .poll(async () => {
+        const now = JSON.stringify(await row.boundingBox())
+        const same = now === prev
+        prev = now
+        return same
+      })
+      .toBe(true)
 
     const box = (await row.boundingBox())!
     const y = box.y + box.height / 2
@@ -629,8 +642,9 @@ test.describe('відео в дизайні', () => {
     const dialog = win.getByRole('dialog')
     await expect(dialog.locator('[data-detail-mode="view"]').first()).toBeVisible()
     const video = dialog.locator('video')
+    // After the heavy image tests the first read of a new file from disk can take a while.
     await expect
-      .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState))
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 25_000 })
       .toBeGreaterThan(0)
 
     const position = dialog.getByRole('slider', { name: 'Позиція у відео' })
