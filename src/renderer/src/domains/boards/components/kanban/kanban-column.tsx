@@ -2,13 +2,16 @@ import { type ReactElement, useState } from 'react'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { wipExceeded, type BoardColumn, type Card } from '@shared/domain/boards'
 import { DropZone } from '@/components/common/data/drop-zone'
+import { SortableRecordCard } from '@/components/common/record/record-card'
+import { bindMenu } from '@/components/common/record-menu'
 import { Button } from '@/components/ui/button'
 import { Card as UiCard } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { cardMenu } from '../../model/card-menu'
 import { COLUMN_PAGE } from '../../model/constants'
+import { CardTile } from '../card-tile'
 import { ColumnHeader } from './column-header'
 import { QuickAddCard } from './quick-add-card'
-import { SortableCard } from './sortable-card'
 
 /** A kanban column: header, its cards (a drop zone) and «Додати картку». */
 export function KanbanColumn({
@@ -58,15 +61,19 @@ export function KanbanColumn({
         <SortableContext items={shownIds} strategy={verticalListSortingStrategy}>
           {shownIds.map((id) => {
             const card = cardsById.get(id)
-            return card ? (
-              <SortableCard
-                key={id}
-                card={card}
-                done={column.isDone}
-                columns={columns}
-                onOpen={() => onOpen(id)}
-              />
-            ) : null
+            if (!card) return null
+            const open = (): void => onOpen(id)
+            // Right click and «⋯»: move, prioritise or trash without opening the card.
+            return (
+              <SortableRecordCard key={id} id={id}>
+                <CardTile
+                  card={card}
+                  done={column.isDone}
+                  onOpen={open}
+                  menu={bindMenu(cardMenu, card, { onOpen: open, columns })}
+                />
+              </SortableRecordCard>
+            )
           })}
         </SortableContext>
         {hidden > 0 && (

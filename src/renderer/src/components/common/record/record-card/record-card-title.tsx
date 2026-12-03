@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { Children, type ReactElement, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Check } from 'lucide-react'
 import type { EntityRef } from '@shared/domain/common'
@@ -33,11 +33,12 @@ export function RecordCardTitle({
   const { layout, accent, selected } = useRecordCard()
   const link = useCardLink()
   // The whole name on hover: a clamped title loses its end (the root lifts `[title]` above the stretched link).
+  // The name is the text children: a mark inline before it (a kanban card's priority dot) stays out of it.
+  const name = Children.toArray(children)
+    .filter((c) => typeof c === 'string' || typeof c === 'number')
+    .join('')
   const text = (
-    <span
-      title={typeof children === 'string' ? children : undefined}
-      className={cn(CLAMP[layout].title, 'text-left')}
-    >
+    <span title={name || undefined} className={cn(CLAMP[layout].title, 'text-left')}>
       {children}
     </span>
   )

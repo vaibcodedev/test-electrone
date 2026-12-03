@@ -338,7 +338,7 @@ test.describe('повторювані картки', () => {
     await expect(sheet).toBeHidden()
 
     // The tile says it repeats; «Перемістити в → Готово» closes it and the next one appears.
-    const tile = win.locator('[aria-roledescription="sortable"]').filter({ hasText: title })
+    const tile = win.locator('[data-card="record"]').filter({ hasText: title })
     await expect(tile.getByText('Повторюється:', { exact: false })).toHaveCount(1)
     await tile.click({ button: 'right' })
     await win.getByRole('menuitem', { name: 'Перемістити в' }).click()

@@ -16,6 +16,7 @@ import type { BoardDetails } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
 import { dropAnimation } from '@/lib/motion/motion'
+import { SortableRecordCardOverlay } from '@/components/common/record/record-card'
 import { buildLayout, type Layout } from '../../model/layout'
 import { useRepeatToast } from '../../hooks/use-repeat-toast'
 import { CardTile } from '../card-tile'
@@ -146,12 +147,9 @@ export function KanbanView({
       </div>
       <DragOverlay dropAnimation={dropAnimation()}>
         {active ? (
-          <CardTile
-            card={active}
-            done={doneColumns.has(containerOf(active.id) ?? '')}
-            overlay
-            className="w-68"
-          />
+          <SortableRecordCardOverlay>
+            <CardTile card={active} done={doneColumns.has(containerOf(active.id) ?? '')} />
+          </SortableRecordCardOverlay>
         ) : null}
       </DragOverlay>
     </DndContext>
