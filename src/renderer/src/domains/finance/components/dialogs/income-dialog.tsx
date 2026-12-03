@@ -2,10 +2,11 @@ import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import {
   incomeInputSchema,
-  regularIncomeInputSchema,
+  REGULAR_PERIOD_LABEL,
   type Income,
   type IncomeKind,
-  type RegularIncome
+  type RegularIncome,
+  type RegularPeriod
 } from '@shared/domain/finance'
 import { useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
@@ -22,20 +23,29 @@ import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { IncomeKindSelect } from '../income-kind-select'
+import { PERIOD_OPTIONS } from '../../model/options'
+import { RegularScheduleFields, type RegularScheduleValue } from './regular-schedule-fields'
 import { defaultDayIn, monthRange } from '@/lib/format/month'
 
 const INC_L = limitsOf(incomeInputSchema)
 const INC_R = rangesOf(incomeInputSchema)
 const INC_REQ = requiredOf(incomeInputSchema)
-const REG_R = rangesOf(regularIncomeInputSchema)
 
 export type IncomeMode = 'once' | 'regular'
 
 const DEFAULT_KIND: Record<IncomeMode, IncomeKind> = { once: 'other', regular: 'salary' }
 
+/** What the dialog says a regular income does, by its period. */
+const EXPECTED: Record<RegularPeriod, string> = {
+  month: 'Очікується щомісяця',
+  week: 'Очікується щотижня або раз на кілька тижнів',
+  day: 'Очікується щодня'
+}
+
 /**
- * «Додати дохід»: one-off (a date) or monthly (a day of month, from a start date) — the switch on top only while
- * creating. Editing opens the record's own kind: an income or a regular template.
+ * «Додати дохід»: one-off (a date) or regular — monthly (a day of month), weekly (a weekday, every 1–4 weeks) or daily
+ * (Mon–Fri only if asked), from a start date. One switch on top while creating; editing a regular template switches
+ * only its period, editing an income has none.
  */
 export function IncomeDialog({
   open,
@@ -65,13 +75,16 @@ export function IncomeDialog({
   const [kind, setKind] = useState<IncomeKind>(editing?.kind ?? DEFAULT_KIND[mode])
   const [kindTouched, setKindTouched] = useState(!!editing)
   const [at, setAt] = useState<number | null>(income?.at ?? defaultDayIn(month))
-  const [day, setDay] = useState<number | null>(
-    regular?.day ?? new Date(defaultDayIn(month)).getDate()
-  )
-  const [startedAt, setStartedAt] = useState<number | null>(
+  const [schedule, setSchedule] = useState<RegularScheduleValue>(() => ({
+    period: regular?.period ?? 'month',
+    day: regular?.day ?? new Date(defaultDayIn(month)).getDate(),
+    weekday: regular?.weekday ?? new Date(defaultDayIn(month)).getDay(),
+    everyWeeks: regular?.everyWeeks ?? 1,
+    weekdaysOnly: regular?.weekdaysOnly ?? false,
     // From the start of the shown month, as a new regular payment: a payday earlier this month is still expected.
-    regular ? regular.startedAt : monthRange(month)[0]
-  )
+    startedAt: regular ? regular.startedAt : monthRange(month)[0]
+  }))
+  const { day, ...when } = schedule
   const [active, setActive] = useState(regular?.active ?? true)
   const [note, setNote] = useState(editing?.note ?? '')
 
@@ -90,7 +103,7 @@ export function IncomeDialog({
   const payload =
     mode === 'once'
       ? { ...base, at: at ?? defaultDayIn(month), note }
-      : { ...base, day: day ?? 1, startedAt, active, note }
+      : { ...base, ...when, day: day ?? 1, active, note }
   const titleMissing = titleTouched && !base.title
   const pending =
     createIncome.isPending ||
@@ -98,11 +111,19 @@ export function IncomeDialog({
     createRegular.isPending ||
     updateRegular.isPending
 
-  const switchMode = (next: IncomeMode): void => {
-    setMode(next)
-    // A kind picked by hand stays; the default follows the switch (salary is what usually comes monthly).
-    if (!kindTouched) setKind(DEFAULT_KIND[next])
+  const switchMode = (next: 'once' | RegularPeriod): void => {
+    const nextMode: IncomeMode = next === 'once' ? 'once' : 'regular'
+    setMode(nextMode)
+    if (next !== 'once') setSchedule((s) => ({ ...s, period: next }))
+    // A kind picked by hand stays; the default follows the switch (salary is what usually comes regularly).
+    if (!kindTouched) setKind(DEFAULT_KIND[nextMode])
   }
+  // Creating: one-off or a period; a regular template: its period only; an income: none.
+  const frequency = income
+    ? null
+    : regular
+      ? PERIOD_OPTIONS
+      : [{ value: 'once' as const, label: 'Разово' }, ...PERIOD_OPTIONS]
 
   return (
     <FormDialog
@@ -119,12 +140,15 @@ export function IncomeDialog({
       }
       description={
         mode === 'regular'
-          ? 'Очікується щомісяця. У доходи потрапляє, коли ви позначите «Отримано» — суму тоді можна уточнити.'
+          ? `${EXPECTED[schedule.period]}. У доходи потрапляє, коли ви позначите «Отримано» — суму тоді можна уточнити.`
           : 'Будь-які гроші, крім оплат за контрактами: зарплата, підробіток, подарунок, продаж.'
       }
       submitLabel={editing ? 'Зберегти' : 'Додати дохід'}
       invalid={
-        !base.title || !(base.amount > 0) || (mode === 'regular' && day === null) || fields.invalid
+        !base.title ||
+        !(base.amount > 0) ||
+        (mode === 'regular' && schedule.period === 'month' && day === null) ||
+        fields.invalid
       }
       pending={pending}
       values={editing ? payload : undefined}
@@ -134,7 +158,7 @@ export function IncomeDialog({
           if (income) await updateIncome.mutateAsync({ id: income.id, patch: data })
           else await createIncome.mutateAsync(data)
         } else {
-          const data = { ...base, day: day ?? 1, startedAt, note }
+          const data = { ...base, ...when, day: day ?? 1, note }
           if (regular)
             await updateRegular.mutateAsync({ id: regular.id, patch: { ...data, active } })
           else await createRegular.mutateAsync(data)
@@ -142,17 +166,14 @@ export function IncomeDialog({
         onOpenChange(false)
       }}
     >
-      {!editing && (
+      {frequency && (
         <Field label="Як часто">
-          <Segmented
+          <Segmented<'once' | RegularPeriod>
             className="w-fit"
             label="Як часто"
-            value={mode}
+            value={mode === 'once' ? 'once' : schedule.period}
             onChange={switchMode}
-            options={[
-              { value: 'once', label: 'Разово' },
-              { value: 'regular', label: 'Щомісяця' }
-            ]}
+            options={frequency}
           />
         </Field>
       )}
@@ -205,33 +226,19 @@ export function IncomeDialog({
             }}
           />
         </Field>
-        {mode === 'once' ? (
+        {mode === 'once' && (
           <Field label="Дата" htmlFor={`${id}-at`}>
             <DatePicker id={`${id}-at`} value={at} onChange={setAt} clearable={false} />
           </Field>
-        ) : (
-          <NumberField
-            id={`${id}-day`}
-            label="День надходження"
-            integer
-            live
-            {...REG_R.day}
-            value={day}
-            onCommit={setDay}
-            onValidityChange={fields.report('day')}
-            error={day === null ? 'Вкажіть день місяця' : undefined}
-          />
         )}
       </div>
       {mode === 'regular' && (
-        <Field label="Починаючи з" htmlFor={`${id}-start`}>
-          <DatePicker
-            id={`${id}-start`}
-            value={startedAt}
-            onChange={setStartedAt}
-            placeholder="Від початку"
-          />
-        </Field>
+        <RegularScheduleFields
+          id={id}
+          value={schedule}
+          onChange={(patch) => setSchedule((s) => ({ ...s, ...patch }))}
+          onDayValidity={fields.report('day')}
+        />
       )}
       <Field
         label="Нотатка (необов’язково)"
@@ -251,7 +258,7 @@ export function IncomeDialog({
         <div className="flex items-center gap-3">
           <Switch id={`${id}-active`} checked={active} onCheckedChange={setActive} />
           <Label htmlFor={`${id}-active`} className="text-body text-foreground">
-            Активний — очікувати щомісяця
+            Активний — очікувати {REGULAR_PERIOD_LABEL[schedule.period].toLowerCase()}
           </Label>
         </div>
       )}

@@ -41,6 +41,11 @@ export const incomes = sqliteTable(
     regularId: text(),
     /** yyyy-mm the regular income was received for (its date may be moved to another month). */
     regularMonth: text(),
+    /**
+     * Which occurrence it was received for: yyyy-mm for a monthly income, yyyy-mm-dd (the scheduled day) for a weekly
+     * or daily one. One record per regular income and key, whatever the record's own date.
+     */
+    regularKey: text(),
     note: text().notNull().default(''),
     createdAt: integer().notNull(),
     updatedAt: integer().notNull()
@@ -48,7 +53,7 @@ export const incomes = sqliteTable(
   (t) => [index('incomes_at_idx').on(t.at), index('incomes_regular_idx').on(t.regularId)]
 )
 
-/** A monthly income template (salary on the 5th and the 20th = two of them): expected, counted once received. */
+/** A regular income template (salary on the 5th and the 20th = two of them; weekly; daily): expected, counted once received. */
 export const regularIncomes = sqliteTable('regular_incomes', {
   id: text().primaryKey(),
   title: text().notNull(),
@@ -60,7 +65,13 @@ export const regularIncomes = sqliteTable('regular_incomes', {
   startedAt: integer(),
   note: text().notNull().default(''),
   createdAt: integer().notNull(),
-  updatedAt: integer().notNull()
+  updatedAt: integer().notNull(),
+  /** month (on `day`) | week (on `weekday`, every `everyWeeks` weeks) | day (every day, or Mon–Fri). */
+  period: text().notNull().default('month'),
+  /** 0 = Sunday … 6 = Saturday, as Date.getDay(). */
+  weekday: integer().notNull().default(1),
+  everyWeeks: integer().notNull().default(1),
+  weekdaysOnly: integer({ mode: 'boolean' }).notNull().default(false)
 })
 
 /** «На життя»: one monthly limit per expense category and currency, the same for every month. */
@@ -88,7 +99,9 @@ export const expenses = sqliteTable(
     at: integer().notNull(),
     subscriptionId: text(),
     note: text().notNull().default(''),
-    createdAt: integer().notNull()
+    createdAt: integer().notNull(),
+    /** yyyy-mm a regular payment was marked paid for (its date may be moved to another month); null — not one. */
+    regularMonth: text()
   },
   (t) => [index('expenses_at_idx').on(t.at)]
 )

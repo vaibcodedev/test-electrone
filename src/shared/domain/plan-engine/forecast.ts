@@ -2,9 +2,8 @@
 
 import type { Currency } from '../crm'
 import { CENT, r2 } from '../debts'
-import { dueInMonth, regularIncomeExpected } from '../finance'
 import { inHandOf, monthDiff, planCurrency, type Plan, type PlanContext } from '../plans'
-import { livingSuggestions, otherSuggestions } from './income'
+import { livingSuggestions, missedRegularIncome, otherSuggestions } from './income'
 import { resultOf } from './plan-result'
 import { prepare } from './prepare'
 import { rateMissing, resolveRates, type ResolvedRate } from './rates'
@@ -69,14 +68,7 @@ export function forecastPlans(ctx: PlanContext): PlanForecast {
     plans: [],
     deficit: null,
     growing: [],
-    missedIncome: ctx.regularIncomes
-      .filter(
-        (r) =>
-          regularIncomeExpected(r, ctx.month, false) &&
-          !ctx.current.receivedRegular.includes(r.id) &&
-          dueInMonth(ctx.month, r.day) < ctx.now
-      )
-      .map((r) => ({ id: r.id, title: r.title, amount: r.amount, currency: r.currency }))
+    missedIncome: missedRegularIncome(ctx)
   }
   const blank = (p: Plan, status: PlanStatus, problem: string | null): PlanResult => {
     const start = p.startMonth > ctx.month ? p.startMonth : ctx.month

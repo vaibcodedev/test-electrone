@@ -264,7 +264,8 @@ export default function Demo() {
     rate: 41.5,
     at: t
   })
-  // Other income and «На життя»: a salary received this month, an advance still expected, one-off income, limits.
+  // Other income and «На життя»: a salary received this month, an advance still expected, weekly lessons, one-off
+  // income, limits.
   const salary = await call('finance.createRegularIncome', {
     title: 'Зарплата',
     amount: 32000,
@@ -277,8 +278,20 @@ export default function Demo() {
     day: 28,
     startedAt: t - 90 * 86400000
   })
-  await call('finance.setRegularIncomeReceived', { id: salary.id, month: monthKey, received: true })
-  await call('finance.setRegularIncomeReceived', { id: salary.id, month: monthKey, received: true })
+  await call('finance.setRegularIncomeReceived', { id: salary.id, key: monthKey, received: true })
+  await call('finance.setRegularIncomeReceived', { id: salary.id, key: monthKey, received: true })
+  // A weekly one: a row per Saturday, those already passed received.
+  const lessons = await call('finance.createRegularIncome', {
+    title: 'Репетиторство',
+    amount: 1200,
+    kind: 'side',
+    period: 'week',
+    weekday: 6,
+    startedAt: t - 90 * 86400000
+  })
+  for (const r of await call('finance.regularIncomeMonth', { month: monthKey }))
+    if (r.id === lessons.id && r.dueAt < Date.now())
+      await call('finance.setRegularIncomeReceived', { id: r.id, key: r.key, received: true })
   await call('finance.createIncome', {
     title: 'Продаж старого монітора',
     amount: 4500,

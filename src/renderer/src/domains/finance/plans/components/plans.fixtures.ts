@@ -16,6 +16,14 @@ const DAY = 86_400_000
 export const MONTH = monthOf(NOW)
 
 const entity = { position: 0, savedAt: null, createdAt: NOW - 30 * DAY, updatedAt: NOW - DAY }
+/** A monthly regular income's schedule (the day goes next to it). */
+const MONTHLY = {
+  period: 'month',
+  weekday: 1,
+  everyWeeks: 1,
+  weekdaysOnly: false,
+  createdAt: NOW - 90 * DAY
+} as const
 
 const plan = (id: string, title: string, extra: Partial<Plan>): Plan => ({
   ...entity,
@@ -100,6 +108,7 @@ export const CONTEXT: PlanContext = {
       title: 'Зарплата (аванс)',
       amount: 20_000,
       currency: 'UAH',
+      ...MONTHLY,
       day: 5,
       active: true,
       startedAt: null
@@ -109,6 +118,7 @@ export const CONTEXT: PlanContext = {
       title: 'Зарплата (основна)',
       amount: 35_000,
       currency: 'UAH',
+      ...MONTHLY,
       day: 20,
       active: true,
       startedAt: null
@@ -170,7 +180,7 @@ export const CONTEXT: PlanContext = {
     { id: 'db4', title: 'Клієнт «Зерно» (аванс)', balance: 600, currency: 'USD', dueAt: null }
   ],
   balances: [],
-  current: { receivedRegular: ['r1'], paidRegular: ['s1'], livingSpent: [] },
+  current: { receivedRegular: [{ id: 'r1', key: MONTH }], paidRegular: ['s1'], livingSpent: [] },
   plans: [PLAN_SAVE, PLAN_SHORT, PLAN_PAYOFF, PLAN_CUSHION],
   contributions: [],
   repayments: []

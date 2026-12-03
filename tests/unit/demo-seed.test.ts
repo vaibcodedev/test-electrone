@@ -19,7 +19,8 @@ function fakeApi(opts: { failOn?: string } = {}): {
     'boards.details': { columns: [{ id: 'col-1' }, { id: 'col-2' }] },
     'checklists.list': [{ id: 'tpl-1' }],
     'platforms.list': [{ id: 'up-1', kind: 'upwork' }],
-    'jobs.boards': [{ id: 'jb-1', name: 'Djinni' }]
+    'jobs.boards': [{ id: 'jb-1', name: 'Djinni' }],
+    'finance.regularIncomeMonth': []
   }
   const api = new Proxy(
     {},

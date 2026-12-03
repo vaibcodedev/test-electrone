@@ -14,7 +14,7 @@ export function at(days: number, hour: number): number {
 
 /** Finance, debts, plans and job search, in that order. */
 export async function seedMoney(api: Api, add: <T>(p: Promise<T>) => Promise<T>): Promise<void> {
-  // Finance: a salary expected monthly (this month received), a one-off income, regular payments, «На життя».
+  // Finance: a salary expected monthly (this month received), weekly lessons, a one-off income, regular payments, «На життя».
   const today = new Date()
   const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
   const salary = await add(
@@ -25,7 +25,21 @@ export async function seedMoney(api: Api, add: <T>(p: Promise<T>) => Promise<T>)
       startedAt: at(-60, 12)
     })
   )
-  await api.finance.setRegularIncomeReceived({ id: salary.id, month, received: true })
+  await api.finance.setRegularIncomeReceived({ id: salary.id, key: month, received: true })
+  // A weekly one: the Saturdays already passed this month are received.
+  const lessons = await add(
+    api.finance.createRegularIncome({
+      title: 'Репетиторство',
+      amount: 1200,
+      kind: 'side',
+      period: 'week',
+      weekday: 6,
+      startedAt: at(-60, 12)
+    })
+  )
+  for (const r of await api.finance.regularIncomeMonth({ month }))
+    if (r.id === lessons.id && r.dueAt < Date.now())
+      await api.finance.setRegularIncomeReceived({ id: r.id, key: r.key, received: true })
   await add(
     api.finance.createIncome({
       title: 'Продаж старого монітора',

@@ -22,6 +22,14 @@ import {
 
 /** «Today» of every test: 1 December 2026, so the current month is 2026-12 and plans start in January. */
 const NOW = new Date(2026, 11, 1, 12).getTime()
+/** A monthly regular income's schedule (the day goes next to it). */
+const MONTHLY = {
+  period: 'month',
+  weekday: 1,
+  everyWeeks: 1,
+  weekdaysOnly: false,
+  createdAt: NOW
+} as const
 const day = (y: number, m: number, d: number): number => new Date(y, m - 1, d, 12).getTime()
 
 /** Overrides of a context: any field, with `settings` given partially. */
@@ -454,6 +462,7 @@ describe('currencies: two rates, same currency first', () => {
             title: 'Контракт',
             amount: 500,
             currency: 'USD',
+            ...MONTHLY,
             day: 5,
             active: true,
             startedAt: null
@@ -527,6 +536,7 @@ describe('currencies: two rates, same currency first', () => {
             title: 'Контракт',
             amount: 500,
             currency: 'USD',
+            ...MONTHLY,
             day: 5,
             active: true,
             startedAt: null
@@ -818,6 +828,7 @@ describe('review: no money that does not exist', () => {
             title: 'Зарплата',
             amount: 40000,
             currency: 'UAH',
+            ...MONTHLY,
             day: 5,
             active: true,
             startedAt: null
@@ -837,7 +848,7 @@ describe('review: no money that does not exist', () => {
         livingLimits: [{ id: 'g', category: 'groceries', currency: 'UAH', amount: 10000 }],
         debts: [card],
         current: {
-          receivedRegular: ['s'],
+          receivedRegular: [{ id: 's', key: '2026-12' }],
           paidRegular: ['rent'],
           livingSpent: [{ category: 'groceries', currency: 'UAH', amount: 4000 }]
         }
@@ -932,6 +943,7 @@ const salary = (amount = 40000): PlanContext['regularIncomes'][number] => ({
   title: 'Зарплата',
   amount,
   currency: 'UAH',
+  ...MONTHLY,
   day: 5,
   active: true,
   startedAt: null
@@ -960,7 +972,7 @@ describe('the safety margin is a reserve, not a bill', () => {
       regularPayments: [rent()],
       livingLimits: [{ id: 'g', category: 'groceries', currency: 'UAH', amount: 10000 }],
       current: {
-        receivedRegular: ['s'],
+        receivedRegular: [{ id: 's', key: '2026-12' }],
         paidRegular: ['rent'],
         livingSpent: [{ category: 'groceries', currency: 'UAH', amount: 10000 }]
       },
@@ -1108,7 +1120,7 @@ describe('«Гроші на витрати до кінця місяця»', () =
       regularPayments: [rent()],
       livingLimits: [{ id: 'g', category: 'groceries', currency: 'UAH', amount: 10000 }],
       current: {
-        receivedRegular: ['s'],
+        receivedRegular: [{ id: 's', key: '2026-12' }],
         paidRegular: [],
         livingSpent: [{ category: 'groceries', currency: 'UAH', amount: 4000 }]
       },
@@ -1267,7 +1279,7 @@ describe('properties over generated scenarios', () => {
         regularIncomes: rand() < 0.5 ? [salary(between(10, 60) * 1000)] : [],
         livingLimits: [{ id: 'l', category: 'groceries', currency: 'UAH', amount: limit }],
         current: {
-          receivedRegular: received ? ['s'] : [],
+          receivedRegular: received ? [{ id: 's', key: '2026-12' }] : [],
           paidRegular: [],
           livingSpent: [
             { category: 'groceries', currency: 'UAH', amount: Math.round(limit * rand()) }
@@ -1425,6 +1437,7 @@ describe('re-review', () => {
             title: 'Зарплата',
             amount: 48000,
             currency: 'UAH',
+            ...MONTHLY,
             day: 5,
             active: true,
             startedAt: null
@@ -1434,6 +1447,7 @@ describe('re-review', () => {
             title: 'Бонус',
             amount: 1000,
             currency: 'UAH',
+            ...MONTHLY,
             day: 31,
             active: true,
             startedAt: null
@@ -1527,5 +1541,70 @@ describe('re-review', () => {
     const ms = performance.now() - t
     console.log(`payoff of 10 cards: options ${ms.toFixed(0)} ms`)
     expect(ms).toBeLessThan(5000)
+  })
+})
+
+describe('weekly and daily regular incomes, occurrence by occurrence', () => {
+  const weekly = (
+    extra: Partial<PlanContext['regularIncomes'][number]> = {}
+  ): PlanContext['regularIncomes'][number] => ({
+    id: 'w',
+    title: 'Підробіток',
+    amount: 1000,
+    currency: 'UAH',
+    ...MONTHLY,
+    period: 'week',
+    day: 1,
+    weekday: 1,
+    active: true,
+    startedAt: null,
+    ...extra
+  })
+
+  it('each month gets its own number of Mondays; a received one is not counted again this month', () => {
+    const f = forecastPlans(
+      ctx({
+        settings: { incomeMode: 'own', incomeOwn: 0 },
+        regularIncomes: [weekly()],
+        current: {
+          receivedRegular: [{ id: 'w', key: '2026-12-07' }],
+          paidRegular: [],
+          livingSpent: []
+        }
+      })
+    )
+    const income = Object.fromEntries(f.months.map((m) => [m.month, m.income]))
+    // December: 7, 14, 21, 28 — the 7th received already; January and February 4, March 2027 5.
+    expect(income['2026-12']).toBe(3000)
+    expect(income['2027-01']).toBe(4000)
+    expect(income['2027-02']).toBe(4000)
+    expect(income['2027-03']).toBe(5000)
+    // The average month the forecast shows: ≈ 4,35 Mondays.
+    expect(f.income.regular).toEqual([
+      { id: 'w', title: 'Підробіток', amount: 4348.21, currency: 'UAH' }
+    ])
+  })
+
+  it('a daily weekday income: the days left this month count, the passed unmarked ones are «не враховано»', () => {
+    const f = forecastPlans(
+      ctx({
+        now: new Date(2026, 11, 16, 0).getTime(),
+        settings: { incomeMode: 'own', incomeOwn: 0 },
+        regularIncomes: [weekly({ id: 'd', period: 'day', weekdaysOnly: true, amount: 100 })],
+        current: {
+          receivedRegular: [
+            { id: 'd', key: '2026-12-01' },
+            { id: 'd', key: '2026-12-02' }
+          ],
+          paidRegular: [],
+          livingSpent: []
+        }
+      })
+    )
+    // 16–31 December: 12 weekdays ahead; 1–15: 11 weekdays, 2 of them received, 9 missed.
+    expect(f.months[0].income).toBe(1200)
+    expect(f.missedIncome).toEqual([{ id: 'd', title: 'Підробіток', amount: 900, currency: 'UAH' }])
+    // January 2027: 21 weekdays.
+    expect(f.months[1].income).toBe(2100)
   })
 })

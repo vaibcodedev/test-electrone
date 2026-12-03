@@ -92,6 +92,7 @@ export abstract class DebtsReports extends DebtsStore {
           category: 'interest' as const,
           at: c.at,
           subscriptionId: null,
+          regularMonth: null,
           debtId: c.debtId,
           note: '',
           createdAt: created.get(c.entryId) ?? c.at

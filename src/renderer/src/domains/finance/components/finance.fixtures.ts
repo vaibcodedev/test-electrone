@@ -26,6 +26,7 @@ export const EXPENSE: Expense = {
   category: 'hardware',
   at: MID_MONTH,
   subscriptionId: null,
+  regularMonth: null,
   debtId: null,
   note: 'Для роботи, механічна.',
   createdAt: MID_MONTH
@@ -40,6 +41,7 @@ export const INCOME: Income = {
   at: MID_MONTH,
   regularId: null,
   regularMonth: null,
+  regularKey: null,
   note: '',
   createdAt: MID_MONTH,
   updatedAt: MID_MONTH
@@ -57,12 +59,17 @@ const regular = (
   amount,
   currency: 'UAH',
   kind: 'salary',
+  period: 'month',
   day,
+  weekday: 1,
+  everyWeeks: 1,
+  weekdaysOnly: false,
   active: true,
   startedAt: null,
   note: '',
   createdAt: FROM - 90 * DAY,
   updatedAt: FROM - 90 * DAY,
+  key: MONTH,
   dueAt: FROM + day * DAY,
   incomeId: received ? `inc-${id}` : null,
   receivedAmount: received ? amount : null,
@@ -74,6 +81,15 @@ export const REGULAR_ROWS: RegularIncomeMonthRow[] = [
   regular('r1', 'Зарплата (аванс)', 20000, 5, true),
   regular('r2', 'Зарплата (основна)', 35000, 20, false)
 ]
+
+/** A weekly side income: four Saturdays of the month, the first two received. */
+export const WEEKLY_ROWS: RegularIncomeMonthRow[] = [3, 10, 17, 24].map((day, i) => ({
+  ...regular('w1', 'Репетиторство', 1200, day, i < 2),
+  kind: 'side',
+  period: 'week',
+  weekday: 6,
+  key: `${MONTH}-${String(day + 1).padStart(2, '0')}`
+}))
 
 const sub = (
   id: string,

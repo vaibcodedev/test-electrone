@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte } from 'drizzle-orm'
+import { and, asc, eq, gte, isNotNull, lte } from 'drizzle-orm'
 import type { Currency } from '@shared/domain/crm'
 import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
 import type {
@@ -9,7 +9,7 @@ import type {
   SubscriptionMonthRow
 } from '@shared/domain/finance'
 import { expenses, platforms, subscriptions, withdrawals } from '../../db/schema'
-import { now, startOfMonth } from '../../core/util'
+import { endOfDay, now, startOfMonth } from '../../core/util'
 import { add, minus, monthKey, monthRange, plus, r2 } from './money'
 import { FinanceStore } from './hub-store'
 
@@ -50,8 +50,12 @@ export abstract class FinanceReports extends FinanceStore {
     return items
   }
 
+  /**
+   * The regular payments of a month, each with its «оплачено» state. Paid is the month the mark was made for
+   * (`regularMonth`), not the expense's date: moving the date to another month leaves the mark where it was.
+   */
   subscriptionMonth(month: string): SubscriptionMonthRow[] {
-    const [from, to] = monthRange(month)
+    const [, to] = monthRange(month)
     const [y, mm] = month.split('-').map(Number)
     const daysInMonth = new Date(y, mm, 0).getDate()
     const links = this.credentialLinks()
@@ -64,9 +68,9 @@ export abstract class FinanceReports extends FinanceStore {
     const paid = this.db
       .select()
       .from(expenses)
-      .where(and(gte(expenses.at, from), lte(expenses.at, to)))
+      .where(and(isNotNull(expenses.subscriptionId), eq(expenses.regularMonth, month)))
+      .orderBy(asc(expenses.createdAt))
       .all()
-      .filter((e) => e.subscriptionId)
     return subs
       .filter(
         (s) =>
@@ -139,7 +143,11 @@ export abstract class FinanceReports extends FinanceStore {
     const subs = this.subscriptionMonth(month)
     const otherIncome = this.otherIncome.totalIn(from, to)
     const allIncome = plus(net, otherIncome)
-    const regular = this.otherIncome.regularMonth(month)
+    // A weekly or daily income counts only the days up to today: a month of them is no list of «не позначено».
+    const endToday = endOfDay(now())
+    const regular = this.otherIncome
+      .regularMonth(month)
+      .filter((r) => r.period === 'month' || r.dueAt <= endToday)
     return {
       month,
       from,

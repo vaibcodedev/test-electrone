@@ -9,7 +9,7 @@ import { DbContext } from '@main/db/client'
 import { FinanceModule, monthKey } from '@main/domains/finance'
 import { FreelanceModule } from '@main/domains/freelance'
 import { incomes, platforms } from '@main/db/schema'
-import { livingRows, regularIncomeExpected, type LivingLimit } from '@shared/domain/finance'
+import { livingRows, type LivingLimit } from '@shared/domain/finance'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -35,10 +35,10 @@ describe('regular income', () => {
     expect(row).toMatchObject({ id: salary.id, incomeId: null, receivedAmount: null })
     expect(new Date(row.dueAt).getDate()).toBe(5)
 
-    await api.setRegularIncomeReceived({ id: salary.id, month: MONTH, received: true })
+    await api.setRegularIncomeReceived({ id: salary.id, key: MONTH, received: true })
     await api.setRegularIncomeReceived({
       id: salary.id,
-      month: MONTH,
+      key: MONTH,
       received: true,
       amount: 31000
     })
@@ -51,15 +51,15 @@ describe('regular income', () => {
     expect((await api.regularIncomeMonth({ month: MONTH }))[0].receivedAmount).toBe(31000)
     expect((await api.month({ month: MONTH })).regularIncomeReceived).toBe(1)
 
-    await api.setRegularIncomeReceived({ id: salary.id, month: MONTH, received: false })
+    await api.setRegularIncomeReceived({ id: salary.id, key: MONTH, received: false })
     expect(await api.incomes({ from: 0, to: Date.now() * 2 })).toEqual([])
   })
 
   it('a received income moved to another month belongs to its month: no second record, no deleting the other', async () => {
     const api = fin.api()
     const salary = await api.createRegularIncome({ title: 'Зарплата', amount: 30000, day: 28 })
-    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-03', received: true })
-    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-04', received: true })
+    await api.setRegularIncomeReceived({ id: salary.id, key: '2026-03', received: true })
+    await api.setRegularIncomeReceived({ id: salary.id, key: '2026-04', received: true })
     const march = (await api.regularIncomeMonth({ month: '2026-03' }))[0]
     // Paid late: the March salary arrived on April 2.
     await api.updateIncome({
@@ -71,7 +71,7 @@ describe('regular income', () => {
     const again = (await api.regularIncomeMonth({ month: '2026-03' }))[0]
     expect(again.incomeId).toBe(march.incomeId)
     expect(new Date(again.receivedAt!).getMonth()).toBe(3)
-    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-03', received: true })
+    await api.setRegularIncomeReceived({ id: salary.id, key: '2026-03', received: true })
     expect(v.db.orm.select().from(incomes).all()).toHaveLength(2)
     expect((await api.month({ month: '2026-03' })).regularIncomeReceived).toBe(1)
     // Money goes by the real date: April holds both payments.
@@ -79,7 +79,7 @@ describe('regular income', () => {
     expect((await api.month({ month: '2026-04' })).otherIncome).toEqual({ UAH: 60000 })
 
     // Unmarking April removes April's record only, not the March one dated in April.
-    await api.setRegularIncomeReceived({ id: salary.id, month: '2026-04', received: false })
+    await api.setRegularIncomeReceived({ id: salary.id, key: '2026-04', received: false })
     const left = v.db.orm.select().from(incomes).all()
     expect(left.map((i) => i.id)).toEqual([march.incomeId])
     expect((await api.regularIncomeMonth({ month: '2026-03' }))[0].incomeId).toBe(march.incomeId)
@@ -88,7 +88,7 @@ describe('regular income', () => {
   it('«Отримано іншою сумою» on a received income keeps its edited title, note, kind and currency', async () => {
     const api = fin.api()
     const r = await api.createRegularIncome({ title: 'Аванс', amount: 10000, day: 15 })
-    await api.setRegularIncomeReceived({ id: r.id, month: MONTH, received: true })
+    await api.setRegularIncomeReceived({ id: r.id, key: MONTH, received: true })
     const got = (await api.regularIncomeMonth({ month: MONTH }))[0]
     await api.updateIncome({
       id: got.incomeId!,
@@ -99,7 +99,7 @@ describe('regular income', () => {
         currency: 'USD'
       }
     })
-    await api.setRegularIncomeReceived({ id: r.id, month: MONTH, received: true, amount: 250 })
+    await api.setRegularIncomeReceived({ id: r.id, key: MONTH, received: true, amount: 250 })
     const [row] = v.db.orm.select().from(incomes).all()
     expect(row).toMatchObject({
       id: got.incomeId,
@@ -136,7 +136,7 @@ describe('regular income', () => {
   it('removing the template keeps received history', async () => {
     const api = fin.api()
     const r = await api.createRegularIncome({ title: 'Стипендія', amount: 2000, day: 31 })
-    await api.setRegularIncomeReceived({ id: r.id, month: '2026-02', received: true })
+    await api.setRegularIncomeReceived({ id: r.id, key: '2026-02', received: true })
     await api.removeRegularIncome(r.id)
     const left = v.db.orm.select().from(incomes).all()
     expect(left).toHaveLength(1)
@@ -146,24 +146,31 @@ describe('regular income', () => {
     expect((await api.month({ month: '2026-02' })).otherIncome).toEqual({ UAH: 2000 })
   })
 
-  it('is not expected before its start day, nor when switched off', () => {
+  it('is not expected before its start day, nor when switched off; received while on stays listed', async () => {
+    const api = fin.api()
     const start = new Date(2026, 2, 20, 9).getTime()
-    expect(regularIncomeExpected({ active: true, startedAt: start, day: 5 }, MONTH, false)).toBe(
-      false
-    )
-    expect(regularIncomeExpected({ active: true, startedAt: start, day: 20 }, MONTH, false)).toBe(
-      true
-    )
-    expect(
-      regularIncomeExpected({ active: true, startedAt: start, day: 5 }, '2026-04', false)
-    ).toBe(true)
-    expect(regularIncomeExpected({ active: false, startedAt: null, day: 5 }, MONTH, false)).toBe(
-      false
-    )
-    // Received while it was on: still listed, so the mark can be undone.
-    expect(regularIncomeExpected({ active: false, startedAt: null, day: 5 }, MONTH, true)).toBe(
-      true
-    )
+    const early = await api.createRegularIncome({
+      title: 'Рання',
+      amount: 1,
+      day: 5,
+      startedAt: start
+    })
+    const late = await api.createRegularIncome({
+      title: 'Пізня',
+      amount: 1,
+      day: 20,
+      startedAt: start
+    })
+    const titles = async (month: string): Promise<string[]> =>
+      (await api.regularIncomeMonth({ month })).map((r) => r.title)
+    expect(await titles(MONTH)).toEqual(['Пізня'])
+    expect(await titles('2026-04')).toEqual(['Рання', 'Пізня'])
+    await api.setRegularIncomeReceived({ id: late.id, key: MONTH, received: true })
+    await api.updateRegularIncome({ id: late.id, patch: { active: false } })
+    await api.updateRegularIncome({ id: early.id, patch: { active: false } })
+    // Switched off: nothing expected, but the mark made while it was on can still be undone.
+    expect(await titles(MONTH)).toEqual(['Пізня'])
+    expect(await titles('2026-04')).toEqual([])
   })
 })
 

@@ -1,10 +1,11 @@
-import { and, asc, eq, gte, isNull, lte, min } from 'drizzle-orm'
+import { and, asc, eq, gte, isNotNull, isNull, lte, min } from 'drizzle-orm'
 import type { Currency } from '@shared/domain/crm'
 import {
   livingRows,
   type ExpenseCategory,
   type LivingLimit,
-  type MoneyByCurrency
+  type MoneyByCurrency,
+  type RegularPeriod
 } from '@shared/domain/finance'
 import {
   addMonths,
@@ -151,9 +152,14 @@ export abstract class PlansContext extends PlansSettings {
           title: r.title,
           amount: r.amount,
           currency: r.currency as Currency,
+          period: r.period as RegularPeriod,
           day: r.day,
+          weekday: r.weekday,
+          everyWeeks: r.everyWeeks,
+          weekdaysOnly: r.weekdaysOnly,
           active: r.active,
-          startedAt: r.startedAt
+          startedAt: r.startedAt,
+          createdAt: r.createdAt
         })),
       incomeHistory,
       withdrawalFees: [...fee]
@@ -198,14 +204,21 @@ export abstract class PlansContext extends PlansSettings {
     const spent = this.sources.expensesIn(from, to)
     return {
       receivedRegular: this.db
-        .select({ id: incomes.regularId })
+        .select({ id: incomes.regularId, key: incomes.regularKey, month: incomes.regularMonth })
         .from(incomes)
         .where(eq(incomes.regularMonth, month))
         .all()
-        .map((r) => r.id)
-        .filter((id): id is string => !!id),
+        .flatMap((r) => (r.id ? [{ id: r.id, key: r.key ?? r.month ?? month }] : [])),
+      // By the month the mark was made for: a payment whose date moved to another month is still this month's.
       paidRegular: [
-        ...new Set(spent.map((e) => e.subscriptionId).filter((id): id is string => !!id))
+        ...new Set(
+          this.db
+            .select({ id: expenses.subscriptionId })
+            .from(expenses)
+            .where(and(isNotNull(expenses.subscriptionId), eq(expenses.regularMonth, month)))
+            .all()
+            .flatMap((r) => (r.id ? [r.id] : []))
+        )
       ],
       livingSpent: livingRows(limits, spent).map((r) => ({
         category: r.category as ExpenseCategory,
