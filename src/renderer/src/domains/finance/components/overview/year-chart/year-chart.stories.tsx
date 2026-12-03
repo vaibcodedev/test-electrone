@@ -1,0 +1,26 @@
+import type { ReactElement } from 'react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { seeded } from '@/lib/storybook/seed'
+import { MONTH, OVERVIEW } from '../../finance.fixtures'
+import { YearChart } from './'
+
+const meta = {
+  title: 'Domains/Finance/YearChart',
+  component: YearChart,
+  args: { month: MONTH },
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-200">
+        <Story />
+      </div>
+    )
+  ]
+} satisfies Meta<typeof YearChart>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const WithData: Story = {
+  decorators: [seeded([[['finance', 'overview', null], OVERVIEW]])]
+}
+export const NoData: Story = {}

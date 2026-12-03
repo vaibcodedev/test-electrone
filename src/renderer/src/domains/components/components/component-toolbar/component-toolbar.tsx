@@ -1,0 +1,93 @@
+import type { ReactElement } from 'react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
+import {
+  COMPONENT_LANGUAGES,
+  type ComponentLanguage,
+  type ComponentPatch,
+  type UiComponent
+} from '@shared/domain/components'
+import { Segmented } from '@/components/common/form/segmented'
+import { RecordMode } from '@/components/common/record/record-mode'
+import type { DetailMode } from '@/components/common/record/detail-mode-model'
+import { InlineTitle } from '@/components/common/record/inline-title'
+import { EditToggle } from '@/components/common/record/detail-mode'
+import { PinButtons } from '@/components/common/record/pin-buttons'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { LAYOUTS, LIMITS, type Layout } from '../../model/constants'
+
+/**
+ * Back · title · language (record fields, follow the view/edit mode) · layout (a view setting, always
+ * switchable) · pin · trash · «Редагувати» / «Скасувати»·«Зберегти».
+ */
+export function ComponentToolbar({
+  item,
+  mode,
+  title,
+  onTitle,
+  layout,
+  onLayout,
+  save,
+  onBack,
+  onDelete
+}: {
+  item: Pick<UiComponent, 'id' | 'language'>
+  mode: DetailMode
+  title: string
+  onTitle: (title: string) => void
+  layout: Layout
+  onLayout: (layout: Layout) => void
+  save: (patch: ComponentPatch) => void
+  onBack: () => void
+  onDelete: () => void
+}): ReactElement {
+  return (
+    // items-start: with a two-line title the controls stay next to its first line.
+    <header className="flex items-start gap-3 border-b border-border px-6 py-3">
+      <IconAction
+        size="icon-sm"
+        label="До всіх компонентів"
+        shortcut={mode.editing ? undefined : 'Esc'}
+        // Esc while reading goes back to the gallery; while editing Esc leaves editing (EditToggle).
+        data-close-detail={mode.editing ? undefined : true}
+        onClick={() => (mode.confirmClose ? mode.confirmClose(onBack) : onBack())}
+      >
+        <ArrowLeft />
+      </IconAction>
+      <RecordMode mode={mode}>
+        {/* Two lines at most: a 500-character title no longer pushes the editor half a screen down. */}
+        <div className="min-w-0 flex-1">
+          <InlineTitle
+            value={title}
+            onChange={onTitle}
+            maxLength={LIMITS.title}
+            className={mode.editing ? 'max-h-[2.5em] overflow-y-auto' : 'line-clamp-2'}
+          />
+        </div>
+        {/* Every control is centred on the title's first line (h-9): the language badge and the layout switch sat at different heights. */}
+        <div className="flex h-9 items-center">
+          <Segmented<ComponentLanguage>
+            size="xs"
+            value={item.language}
+            onChange={(language) => save({ language })}
+            options={COMPONENT_LANGUAGES.map((l) => ({ value: l, label: l.toUpperCase() }))}
+          />
+        </div>
+      </RecordMode>
+      {/* Outside RecordMode: view mode would hide the unselected layouts, and layout never changes the record. */}
+      <div className="flex h-9 items-center gap-3">
+        <Segmented<Layout>
+          value={layout}
+          onChange={onLayout}
+          size="xs"
+          options={LAYOUTS.map((l) => ({ value: l.value, title: l.label, label: <l.icon /> }))}
+        />
+        <PinButtons entity={{ type: 'component', id: item.id }} />
+        {/* Like DetailPane: no question before the trash, the toast offers «Скасувати» (component-page). */}
+        <IconAction size="icon-sm" label="У кошик" onClick={onDelete}>
+          <Trash2 />
+        </IconAction>
+        <EditToggle mode={mode} onClose={onBack} />
+      </div>
+    </header>
+  )
+}
