@@ -4,7 +4,7 @@ import { format } from 'date-fns'
 import { ArrowRight, CircleAlert } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
 import type { DueCard } from '@shared/domain/boards'
-import { LOCALE, capitalize, plural } from '@/lib/format/format'
+import { LOCALE, capitalize } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { SegmentBar } from '@/components/common/data/segment-bar'
 import { Illustration } from '@/components/common/feedback/illustration'
@@ -13,11 +13,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ItemContent, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { GROUPS, TODAY_LIMIT, daysLate, headline } from '../model/today'
 import { RowLink } from './row-link'
 import { RecordMenu } from '@/components/common/record-menu'
 import { entityMenu } from '@/components/common/record-menu'
-
-const TODAY_LIMIT = 6
 
 /** The ink hero tile: today's and overdue board cards. */
 export function TodayCard({
@@ -32,7 +31,12 @@ export function TodayCard({
 }): ReactElement {
   const all = [...overdue, ...cards]
   const done = all.filter((c) => c.columnIsDone).length
-  const open = all.filter((c) => !c.columnIsDone)
+  const lateOpen = overdue.filter((c) => !c.columnIsDone)
+  const todayOpen = cards.filter((c) => !c.columnIsDone)
+  const open = [...lateOpen, ...todayOpen]
+  // One limit for both groups; the late ones come first, so today's never push them out.
+  const shown = open.slice(0, TODAY_LIMIT)
+  const named = lateOpen.length > 0 && todayOpen.length > 0
   const [todayStart] = useState(() => new Date().setHours(0, 0, 0, 0))
   const navigate = useNavigate()
   return (
@@ -48,11 +52,7 @@ export function TodayCard({
         )}
       </div>
       <h2 className="font-display mt-3 text-title">
-        {open.length
-          ? `${open.length} ${plural(open.length, ['завдання', 'завдання', 'завдань'])} на сьогодні`
-          : all.length
-            ? 'Усе зроблено'
-            : 'Вільний день'}
+        {headline(todayOpen.length, lateOpen.length, all.length)}
       </h2>
       {all.length > 0 && (
         <SegmentBar
@@ -62,48 +62,59 @@ export function TodayCard({
           className="mt-4 text-ink-foreground"
         />
       )}
-      <ItemGroup className="mt-5 gap-0.5">
-        {open.slice(0, TODAY_LIMIT).map((c) => {
-          const late = c.dueAt! < todayStart
+      <div className="mt-4 flex flex-col gap-3">
+        {GROUPS.map(({ key, label }) => {
+          const late = key === 'late'
+          const rows = shown.filter((c) => c.dueAt! < todayStart === late)
+          if (!rows.length) return null
           return (
-            <RecordMenu
-              asChild
-              key={c.id}
-              def={entityMenu}
-              record={{ type: 'card', id: c.id, title: c.title }}
-            >
-              <RowLink
-                to={ENTITY_META.card.route(c.id)}
-                // On ink the lime ring is invisible in the dark theme (≈1,1:1): focus takes the ink-foreground colour.
-                // [button]:hover — the same variant as Item's own bg-surface hover, so tailwind-merge replaces it
-                // (a plain hover: lost to it, and the row turned into a dark pill with dark text).
-                className="rounded-xl text-ink-foreground [button]:hover:bg-ink-foreground/8 focus-visible:border-ink-foreground focus-visible:ring-ink-foreground/60"
-              >
-                <ItemMedia>
-                  <span className={cn('size-2 rounded-full', PRIORITY_DOT[c.priority])} />
-                </ItemMedia>
-                <ItemContent className="min-w-0">
-                  <ItemTitle className="w-full truncate text-lead font-normal">{c.title}</ItemTitle>
-                </ItemContent>
-                {/* No status colours on ink (§6): «прострочено» is ink-foreground with an icon, only the dot stays red. */}
-                {late ? (
-                  <span className="flex shrink-0 items-center gap-1 text-caption text-ink-foreground">
-                    <CircleAlert className="size-4" /> прострочено
-                  </span>
-                ) : (
-                  // The board name gives way to the title: it truncates instead of wrapping out of the card.
-                  <span
-                    className="max-w-[40%] min-w-0 truncate text-caption text-ink-muted"
-                    title={c.boardTitle}
+            <section key={key} aria-label={label}>
+              {/* Both groups are named, so a row needs no status of its own — no «прострочено» on every line. */}
+              {named && (
+                <h3 className="mb-1 flex items-center gap-1.5 px-2 text-caption font-semibold text-ink-muted">
+                  {late && <CircleAlert aria-hidden className="size-4" />}
+                  {label}
+                  <span className="tabular-nums">{late ? lateOpen.length : todayOpen.length}</span>
+                </h3>
+              )}
+              <ItemGroup className="gap-0.5">
+                {rows.map((c) => (
+                  <RecordMenu
+                    asChild
+                    key={c.id}
+                    def={entityMenu}
+                    record={{ type: 'card', id: c.id, title: c.title }}
                   >
-                    {c.boardTitle}
-                  </span>
-                )}
-              </RowLink>
-            </RecordMenu>
+                    <RowLink
+                      to={ENTITY_META.card.route(c.id)}
+                      // On ink the lime ring is invisible in the dark theme (≈1,1:1): focus takes the ink-foreground colour.
+                      // [button]:hover — the same variant as Item's own bg-surface hover, so tailwind-merge replaces it
+                      // (a plain hover: lost to it, and the row turned into a dark pill with dark text).
+                      className="rounded-xl text-ink-foreground [button]:hover:bg-ink-foreground/8 focus-visible:border-ink-foreground focus-visible:ring-ink-foreground/60"
+                    >
+                      <ItemMedia>
+                        <span className={cn('size-2 rounded-full', PRIORITY_DOT[c.priority])} />
+                      </ItemMedia>
+                      <ItemContent className="min-w-0">
+                        <ItemTitle className="w-full truncate text-lead font-normal">
+                          {c.title}
+                        </ItemTitle>
+                      </ItemContent>
+                      {/* Late: how late (a fact; no status colours on ink, §6). Today: the board — it gives way to the title. */}
+                      <span
+                        className="max-w-[40%] min-w-0 shrink-0 truncate text-caption text-ink-muted"
+                        title={late ? undefined : c.boardTitle}
+                      >
+                        {late ? daysLate(todayStart, c.dueAt!) : c.boardTitle}
+                      </span>
+                    </RowLink>
+                  </RecordMenu>
+                ))}
+              </ItemGroup>
+            </section>
           )
         })}
-      </ItemGroup>
+      </div>
       {open.length > TODAY_LIMIT && (
         <Button
           variant="subtle"

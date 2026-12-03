@@ -32,7 +32,7 @@ const itemVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-transparent [a]:hover:bg-surface [button]:hover:bg-surface',
+        default: 'bg-transparent [a]:hover:bg-foreground/7 [button]:hover:bg-foreground/7',
         outline: 'border-border',
         muted: 'bg-surface [a]:hover:bg-(--tile-hover) [button]:hover:bg-(--tile-hover)',
         // Selected row in master lists (reference: black "Item return" row).

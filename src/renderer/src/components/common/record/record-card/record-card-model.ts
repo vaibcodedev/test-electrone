@@ -83,7 +83,7 @@ export const TITLE_TYPE: Record<RecordCardLayout, string> = {
 export const CLAMP: Record<RecordCardLayout, { title: string; desc: string }> = {
   stack: { title: 'line-clamp-2', desc: 'line-clamp-2' },
   media: { title: 'line-clamp-2', desc: 'line-clamp-2' },
-  compact: { title: 'line-clamp-1', desc: 'line-clamp-1' },
+  compact: { title: 'block min-w-0 truncate', desc: 'line-clamp-1' },
   row: { title: 'line-clamp-2', desc: 'line-clamp-2' }
 }
 

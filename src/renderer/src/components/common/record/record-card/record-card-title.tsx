@@ -75,14 +75,15 @@ export function RecordCardTitle({
       ) : (
         text
       )}
-      {entity && <FavoriteMark entity={entity} onInk={accent === 'ink'} className="mt-[0.2em]" />}
+      {entity && (
+        <FavoriteMark entity={entity} onInk={accent === 'ink'} className="h-[1lh] items-center" />
+      )}
       {/* Selected is said in words and a mark, not by the colour of the card alone. */}
       {selected && (
-        <Check
-          aria-hidden
-          data-slot="record-card-selected"
-          className="mt-[0.2em] size-4 shrink-0"
-        />
+        // 1lh = one line of the title: the mark centres on the first line, however long the name wraps.
+        <span className="flex h-[1lh] shrink-0 items-center">
+          <Check aria-hidden data-slot="record-card-selected" className="size-4" />
+        </span>
       )}
     </CardTitle>
   )

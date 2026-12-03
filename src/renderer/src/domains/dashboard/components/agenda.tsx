@@ -61,7 +61,7 @@ export function Agenda({
                 record={i}
                 ctx={{ onOpen: () => navigate(to) }}
               >
-                <RowLink to={to} className="bg-card hover:ring-1 hover:ring-border">
+                <RowLink to={to} className="bg-foreground/6 [button]:hover:bg-foreground/10">
                   {/* Date block (design-system §10): the feed spans 3 days, a bare «15:00» hid which day it is.
                   Two lines and min-h-12 for every row: an all-day event is as tall as its neighbours. */}
                   <div

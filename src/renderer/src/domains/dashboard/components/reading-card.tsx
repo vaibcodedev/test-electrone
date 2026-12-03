@@ -29,7 +29,10 @@ export function ReadingCard({
               record={b}
               ctx={{ onOpen: () => navigate(ENTITY_META.bookmark.route(b.id)) }}
             >
-              <RowLink to={ENTITY_META.bookmark.route(b.id)} className="bg-card">
+              <RowLink
+                to={ENTITY_META.bookmark.route(b.id)}
+                className="bg-foreground/6 [button]:hover:bg-foreground/10"
+              >
                 <ItemContent className="min-w-0">
                   <ItemTitle className="w-full truncate font-normal">{b.title}</ItemTitle>
                 </ItemContent>
