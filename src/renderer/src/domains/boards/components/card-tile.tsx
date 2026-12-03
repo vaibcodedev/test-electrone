@@ -27,7 +27,7 @@ export const CardTile = forwardRef<
       ref={ref}
       {...rest}
       className={cn(
-        'cursor-grab gap-0 rounded-2xl bg-card p-3 text-left shadow-[0_1px_0_rgb(0_0_0/0.04)] ring-1 ring-border transition-shadow select-none hover:ring-foreground/15 active:cursor-grabbing',
+        'cursor-grab gap-0 rounded-2xl bg-card p-3 text-left shadow-[0_1px_0_rgb(0_0_0/0.04)] ring-1 ring-border transition-shadow select-none hover:ring-foreground/15 focus-visible:outline-offset-0 active:cursor-grabbing',
         dragging && 'opacity-35',
         overlay && 'rotate-[1.5deg] shadow-xl ring-foreground/20',
         className
