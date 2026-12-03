@@ -78,7 +78,12 @@ export function LivePreview({
         title="Прев’ю компонента"
         src={src}
         sandbox="allow-scripts"
-        className="min-h-0 w-full flex-1 border-0 bg-white"
+        // The frame's own backdrop matches what the page inside paints (preview.html): a white backdrop under a dark
+        // preview showed as a light fringe on the antialiased rounded corners of a clipped tile.
+        className={cn(
+          'min-h-0 w-full flex-1 border-0',
+          bg === 'dark' ? 'bg-[#111210]' : 'bg-white'
+        )}
       />
       {/* On a card plate: a tinted status badge didn't read on the white, dark and grid backgrounds of the
           preview. Empty code has nothing to report (the preview reports ok for it). */}
