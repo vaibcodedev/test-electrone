@@ -53,10 +53,10 @@ export interface RegularOccurrence {
   dueAt: number
 }
 
-const MONTH_KEY_RE = /^\d{4}-\d{2}$/
-const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/
-/** A key as the API takes it: a month or a day. */
-export const OCCURRENCE_KEY_RE = /^\d{4}-\d{2}(-\d{2})?$/
+const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/
+const DAY_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+/** A key as the API takes it: a month (01–12) or a day. */
+export const OCCURRENCE_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/
 
 const pad = (n: number): string => String(n).padStart(2, '0')
 

@@ -84,11 +84,15 @@ export class OtherIncome {
 
   /** The income received for an occurrence of a regular income (by its key, not by its date). */
   private receivedFor(regularId: string, key: string): typeof incomes.$inferSelect | undefined {
-    return this.db
-      .select()
-      .from(incomes)
-      .where(and(eq(incomes.regularId, regularId), eq(incomes.regularKey, key)))
-      .get()
+    return (
+      this.db
+        .select()
+        .from(incomes)
+        .where(and(eq(incomes.regularId, regularId), eq(incomes.regularKey, key)))
+        // The same record the month list shows (the first one, if old duplicates exist).
+        .orderBy(asc(incomes.createdAt))
+        .get()
+    )
   }
 
   /**

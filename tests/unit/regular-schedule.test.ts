@@ -124,6 +124,8 @@ describe('keys', () => {
     expect(isOccurrence(sched({ period: 'day' }), '2026-02-30')).toBe(false)
     expect(isOccurrence(sched({ day: 5 }), '2026-03')).toBe(true)
     expect(isOccurrence(sched({ day: 5 }), '2026-03-05')).toBe(false)
+    expect(isOccurrence(sched({ day: 5 }), '2026-13')).toBe(false)
+    expect(isOccurrence(sched({ day: 5 }), '2026-00')).toBe(false)
   })
 
   it('an occurrence the schedule no longer has is still placed: on its day, or on `day` of its month', () => {
