@@ -38,6 +38,8 @@ import { CurrentRecordContext } from '@/hooks/record/use-current-record'
 import { usePublishMode } from '@/components/common/record/detail-pane'
 import { useRecordMode } from '@/components/common/record/use-record-mode'
 import { AttachmentsPanel } from '@/components/common/record/attachments'
+import { TimerButton } from '@/components/common/record/timer'
+import { TimeSection } from '@/components/common/record/time-section'
 import { cn } from '@/lib/utils'
 import { PRIORITY_LABEL } from '../../model/labels'
 import { PRIORITY_DOT } from '@/lib/ui/priority'
@@ -92,9 +94,12 @@ export function CardEditor({
         entity={{ type: 'card', id: card.id }}
         mode={mode}
         extra={
-          <span className="min-w-0 truncate text-caption text-muted-foreground">
-            {card.boardTitle}
-          </span>
+          <>
+            <TimerButton target={self} />
+            <span className="min-w-0 truncate text-caption text-muted-foreground">
+              {card.boardTitle}
+            </span>
+          </>
         }
         onDelete={() => remove.mutate(card.id)}
         onClose={onClose}
@@ -216,6 +221,13 @@ export function CardEditor({
             <LinksPanel entity={{ type: 'card', id: card.id }} />
             <MentionsPanel entity={{ type: 'card', id: card.id }} />
             <AttachmentsPanel entity={{ type: 'card', id: card.id }} />
+            {/* The timer starts from «Таймер» in the header; here — what it recorded, and time added by hand. */}
+            <TimeSection
+              target={self}
+              showBillable={false}
+              withStart={false}
+              emptyText="Часу на картці ще немає. Натисніть «Таймер» угорі або додайте вручну."
+            />
             <div className="text-meta text-muted-foreground">
               Створено {fmtDateTime(card.createdAt)}
               {card.completedAt && ` · виконано ${fmtDateTime(card.completedAt)}`}

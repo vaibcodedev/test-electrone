@@ -55,7 +55,7 @@ test.describe('облік часу', () => {
     const running = await rpc('time.running')
     expect(running).toMatchObject({ projectId: project.id, description: `Верстка ${token}` })
     // The dashboard knows about it too.
-    expect((await rpc('app.dashboard')).timer?.projectId).toBe(project.id)
+    expect((await rpc('app.dashboard')).timer?.entityId).toBe(project.id)
 
     // Pretend it has been running for 90 minutes (a stop under a minute is dropped by design). The bar's clock
     // keeps its cached start (RPC from the test does not refresh renderer queries), «Зупинити» uses the server's.

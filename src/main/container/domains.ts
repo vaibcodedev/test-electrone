@@ -35,7 +35,12 @@ export abstract class ContainerDomains extends ContainerBase {
   readonly ideas = new IdeasModule(this.moduleCtx, this.boards)
   readonly knowledge = new KnowledgeModule(this.moduleCtx)
   readonly media = new MediaModule(this.moduleCtx)
-  readonly crm = new CrmModule(this.moduleCtx, new SecretClipboard(clipboard), new SshTerminal())
+  readonly crm = new CrmModule(
+    this.moduleCtx,
+    this.timer,
+    new SecretClipboard(clipboard),
+    new SshTerminal()
+  )
   readonly checklists = new ChecklistsModule(this.moduleCtx)
   readonly english = new EnglishModule(this.moduleCtx, () => ({
     newPerDay: this.config.settings.englishNewPerDay,
@@ -78,7 +83,7 @@ export abstract class ContainerDomains extends ContainerBase {
   readonly dashboard = new DashboardService(this.db, this.registry, this.pins, {
     boards: this.boards,
     calendar: this.calendar,
-    crm: this.crm,
+    timer: this.timer,
     english: this.english,
     ideas: this.ideas,
     knowledge: this.knowledge,

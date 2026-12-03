@@ -10,9 +10,15 @@ import { SubmitButton } from '@/components/common/form/submit-button'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import { NO_CHANGES } from '@/lib/form/edit-session'
 import { Field as UiField, FieldLabel } from '@/components/ui/field'
-import { draftToNumber, numberToDraft } from '../../model/money'
-import { escapeCloses } from '../../hooks/use-inline-form'
-import { DESC_MAX, startOfDayMs, toRange, type EntryDraft } from '../../model/time-range'
+import { escapeCloses } from '@/hooks/form/use-inline-form'
+import {
+  DESC_MAX,
+  draftToNumber,
+  numberToDraft,
+  startOfDayMs,
+  toRange,
+  type EntryDraft
+} from './time-range'
 
 /** Manual time entry: a day, then «З–До» or a number of minutes. Esc cancels. */
 export function EntryForm({

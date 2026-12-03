@@ -1,7 +1,7 @@
 /** Time tracking on a real database: one running timer, closed with its project. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
-import { timeEntries } from '@main/db/schema'
+import { timeRecords } from '@main/db/schema'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -23,7 +23,7 @@ describe('project in the trash stops its timer', () => {
     await v.api.time.start({ projectId: p.id })
     vi.setSystemTime(Date.now() + 5 * 60_000)
     await v.api.projects.remove(p.id)
-    const entries = v.db.orm.select().from(timeEntries).where(eq(timeEntries.projectId, p.id)).all()
+    const entries = v.db.orm.select().from(timeRecords).where(eq(timeRecords.entityId, p.id)).all()
     expect(entries).toHaveLength(1)
     expect(entries[0].endedAt).not.toBeNull()
     expect(entries[0].minutes).toBe(5)

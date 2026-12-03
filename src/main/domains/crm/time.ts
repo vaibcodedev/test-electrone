@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, lte, or, type SQL } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import type { TimeApi } from '@shared/api'
 import {
@@ -7,17 +7,51 @@ import {
   type RunningTimer,
   type TimeEntry
 } from '@shared/domain/crm'
-import { projects, timeEntries } from '../../db/schema'
+import type { TimeRecord } from '@shared/domain/time'
+import { projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
-import { newId, now, NotFoundError, overlapMinutes, UserError } from '../../core/util'
+import { NotFoundError, UserError } from '../../core/util'
+import type { TimerService } from '../../services/timer/timer-service'
 import { idArg, updateArgs, type ModuleContext } from '../context'
-import { minutesBetween, toTime, type ProjectRepo, type TimeRow } from './shared'
+import type { ProjectRepo } from './shared'
 
-/** Time tracking: one running timer at a time (window and tray), manual entries, minutes per period. */
+/** What CRM needs from the app-wide timer. */
+export type CrmTimer = Pick<
+  TimerService,
+  | 'running'
+  | 'start'
+  | 'stop'
+  | 'stopFor'
+  | 'list'
+  | 'find'
+  | 'recordsOf'
+  | 'create'
+  | 'update'
+  | 'reassign'
+  | 'remove'
+  | 'minutesInRange'
+>
+
+const toEntry = (r: TimeRecord): TimeEntry => ({
+  id: r.id,
+  projectId: r.entityId,
+  description: r.description,
+  startedAt: r.startedAt,
+  endedAt: r.endedAt,
+  minutes: r.minutes,
+  billable: r.billable,
+  createdAt: r.createdAt
+})
+
+/**
+ * The CRM face of the app-wide timer (TimerService): `time.*` keeps its shapes (projectId, RunningTimer) for older
+ * callers and the tray; every record lives in `time_records` with the project as its owner.
+ */
 export class TimeTracker {
   constructor(
     private readonly m: ModuleContext,
-    private readonly projectRepo: ProjectRepo
+    private readonly projectRepo: ProjectRepo,
+    private readonly timer: CrmTimer
   ) {}
 
   private get db(): Orm {
@@ -35,80 +69,31 @@ export class TimeTracker {
       .all()
   }
 
+  /** The running timer when it runs on a project (a card's timer is not a CRM one). */
   running(): RunningTimer | null {
-    const row = this.db
-      .select({ entry: timeEntries, projectTitle: projects.title })
-      .from(timeEntries)
-      .innerJoin(projects, eq(projects.id, timeEntries.projectId))
-      .where(and(isNull(timeEntries.endedAt), isNull(projects.deletedAt)))
-      .orderBy(desc(timeEntries.startedAt))
-      .get()
-    return row ? { ...toTime(row.entry), projectTitle: row.projectTitle } : null
+    const run = this.timer.running()
+    if (!run || run.entityType !== 'project') return null
+    return { ...toEntry(run), projectTitle: run.title }
   }
 
-  stopRunning(): TimeEntry | null {
-    return this.stopWhere()
-  }
-
-  /** A project going to the trash stops its timer — or the next start elsewhere would bill it for days. */
+  /** A project going to the trash stops its timer (or the next start elsewhere would bill it for days). */
   stopRunningOf(projectId: string): void {
-    this.stopWhere(eq(timeEntries.projectId, projectId))
+    this.timer.stopFor({ type: 'project', id: projectId })
   }
 
-  private stopWhere(scope?: SQL): TimeEntry | null {
-    const run = this.db
-      .select()
-      .from(timeEntries)
-      .where(and(isNull(timeEntries.endedAt), scope))
-      .all()
-    let last: TimeEntry | null = null
-    const ts = now()
-    for (const r of run) {
-      // Under a minute = an accidental start/stop: don't keep a «0 хв» entry.
-      if (ts - r.startedAt < 60_000) {
-        this.db.delete(timeEntries).where(eq(timeEntries.id, r.id)).run()
-        continue
-      }
-      const updated = this.db
-        .update(timeEntries)
-        .set({ endedAt: ts, minutes: minutesBetween(r.startedAt, ts) })
-        .where(eq(timeEntries.id, r.id))
-        .returning()
-        .get()
-      last = toTime(updated!)
-    }
-    return last
-  }
-
-  /** Minutes worked inside [from, to]: entries crossing midnight / week boundaries count only their part. */
+  /** Minutes worked on live projects inside [from, to] (CRM overview). */
   minutesInRange(from: number, to: number): number {
-    const at = now()
-    // Projects in the trash don't count (running() already hides them).
-    return this.db
-      .select({
-        startedAt: timeEntries.startedAt,
-        endedAt: timeEntries.endedAt,
-        minutes: timeEntries.minutes
-      })
-      .from(timeEntries)
-      .innerJoin(projects, eq(projects.id, timeEntries.projectId))
-      .where(
-        and(
-          isNull(projects.deletedAt),
-          lte(timeEntries.startedAt, to),
-          or(isNull(timeEntries.endedAt), gte(timeEntries.endedAt, from))
-        )
-      )
-      .all()
-      .reduce((s, t) => s + overlapMinutes(t, from, to, at), 0)
+    return this.timer.minutesInRange(from, to, 'project')
+  }
+
+  /** `time.update` / `remove` act on project records only. */
+  private projectRecord(id: string): TimeRecord {
+    const rec = this.timer.find(id)
+    if (!rec || rec.entityType !== 'project') throw new NotFoundError('Запис часу', id)
+    return rec
   }
 
   api(): TimeApi {
-    const find = (id: string): TimeRow => {
-      const row = this.db.select().from(timeEntries).where(eq(timeEntries.id, id)).get()
-      if (!row) throw new NotFoundError('Запис часу', id)
-      return row
-    }
     return {
       list: async (args) => {
         const q = z
@@ -118,19 +103,9 @@ export class TimeTracker {
             to: z.number().optional()
           })
           .parse(args ?? {})
-        return this.db
-          .select()
-          .from(timeEntries)
-          .where(
-            and(
-              q.projectId ? eq(timeEntries.projectId, q.projectId) : undefined,
-              q.from !== undefined ? gte(timeEntries.startedAt, q.from) : undefined,
-              q.to !== undefined ? lte(timeEntries.startedAt, q.to) : undefined
-            )
-          )
-          .orderBy(desc(timeEntries.startedAt))
-          .all()
-          .map(toTime)
+        return this.timer
+          .list({ type: 'project', id: q.projectId, from: q.from, to: q.to })
+          .map(toEntry)
       },
       running: async () => this.running(),
       start: async (args) => {
@@ -138,75 +113,43 @@ export class TimeTracker {
           .object({ projectId: idArg, description: z.string().max(2000).optional() })
           .parse(args)
         this.projectRepo.rowOrThrow(projectId)
-        this.m.db.tx(() => {
-          this.stopRunning()
-          this.db
-            .insert(timeEntries)
-            .values({
-              id: newId(),
-              projectId,
-              description: description ?? '',
-              startedAt: now(),
-              endedAt: null,
-              minutes: 0,
-              billable: true,
-              createdAt: now()
-            })
-            .run()
-        })
-        this.m.bus.dataChanged(['project'])
+        this.timer.start({ type: 'project', id: projectId }, description)
         return this.running()!
       },
       stop: async () => {
-        const entry = this.stopRunning()
-        this.m.bus.dataChanged(['project'])
-        return entry
+        const rec = this.timer.stop()
+        return rec ? toEntry(rec) : null
       },
       create: async (input) => {
         const data = timeEntryInputSchema.parse(input)
         this.projectRepo.rowOrThrow(data.projectId)
-        const endedAt = data.endedAt ?? data.startedAt
-        if (endedAt < data.startedAt) {
-          throw new UserError('Кінець раніше за початок — виправте дату')
-        }
-        const row = this.db
-          .insert(timeEntries)
-          .values({
-            ...data,
-            id: newId(),
-            endedAt,
-            minutes: minutesBetween(data.startedAt, endedAt),
-            createdAt: now()
-          })
-          .returning()
-          .get()
-        return toTime(row)
+        const rec = this.timer.create({
+          type: 'project',
+          id: data.projectId,
+          description: data.description,
+          startedAt: data.startedAt,
+          endedAt: data.endedAt ?? data.startedAt,
+          billable: data.billable
+        })
+        return toEntry(rec)
       },
       update: async (args) => {
         const { id, patch } = updateArgs(timeEntryPatchSchema).parse(args)
-        const cur = find(id)
+        const cur = this.projectRecord(id)
         // One running timer at a time: reopening a finished entry would start a second one (hours counted twice).
         if (patch.endedAt === null && cur.endedAt !== null)
           throw new UserError('Завершений запис не можна знову запустити — почніть новий таймер')
-        if (patch.projectId) this.projectRepo.rowOrThrow(patch.projectId)
-        const startedAt = patch.startedAt ?? cur.startedAt
-        const endedAt = patch.endedAt !== undefined ? patch.endedAt : cur.endedAt
-        if (endedAt !== null && endedAt < startedAt) {
-          throw new UserError('Кінець раніше за початок — виправте дату')
+        const { projectId, endedAt, ...rest } = patch
+        if (projectId && projectId !== cur.entityId) {
+          this.projectRepo.rowOrThrow(projectId)
+          this.timer.reassign(id, { type: 'project', id: projectId })
         }
-        const row = this.db
-          .update(timeEntries)
-          .set({ ...patch, minutes: endedAt ? minutesBetween(startedAt, endedAt) : 0 })
-          .where(eq(timeEntries.id, id))
-          .returning()
-          .get()
-        return toTime(row!)
+        return toEntry(this.timer.update(id, { ...rest, endedAt: endedAt ?? undefined }))
       },
       remove: async (id) => {
-        this.db
-          .delete(timeEntries)
-          .where(eq(timeEntries.id, idArg.parse(id)))
-          .run()
+        // Gone already (a second click): nothing to do, as before.
+        const rec = this.timer.find(idArg.parse(id))
+        if (rec?.entityType === 'project') this.timer.remove(rec.id)
       }
     }
   }

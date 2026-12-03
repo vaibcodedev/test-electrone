@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Section } from './section'
 
 const meta = {
-  title: 'Domains/Crm/Section',
+  title: 'Common/Record/Section',
   component: Section,
   args: {
     title: 'Проєкти',

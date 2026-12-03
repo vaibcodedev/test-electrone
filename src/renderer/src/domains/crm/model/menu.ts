@@ -80,18 +80,19 @@ export const projectMenu = defineRecordMenu<ProjectSummary>({
     const ref = { type: 'project' as const, id: p.id }
     const update = useApiMutation('projects', 'update')
     const save = (patch: ProjectPatch): void => update.mutate({ id: p.id, patch })
-    const { data: running } = useApi('time', 'running')
-    const start = useApiMutation('time', 'start', { successMessage: 'Таймер запущено' })
-    const stop = useApiMutation('time', 'stop', { successMessage: 'Таймер зупинено' })
+    // The app-wide timer: starting here stops whatever runs elsewhere (a card's too).
+    const { data: running } = useApi('timer', 'running')
+    const start = useApiMutation('timer', 'start', { successMessage: 'Таймер запущено' })
+    const stop = useApiMutation('timer', 'stop', { successMessage: 'Таймер зупинено' })
     const trash = useTrashItem('projects', ref, 'Проєкт переміщено в кошик')
-    const mine = running?.projectId === p.id
+    const mine = running?.entityType === 'project' && running.entityId === p.id
     return {
       open: [
         useOpenItem(ref),
         running !== undefined &&
           (mine
             ? { label: 'Зупинити таймер', icon: Square, run: () => stop.mutate(undefined) }
-            : { label: 'Почати таймер', icon: Play, run: () => start.mutate({ projectId: p.id }) })
+            : { label: 'Почати таймер', icon: Play, run: () => start.mutate(ref) })
       ],
       state: [
         choiceSubmenu(

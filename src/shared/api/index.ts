@@ -57,7 +57,9 @@ import type {
   TextMenuApi,
   UpdatesApi
 } from './system'
+import type { TimerApi } from './time'
 import type { BoardsApi, CardsApi, ChecklistsApi, EventsApi, IdeasApi, NotesApi } from './workspace'
+import type { ActiveTimer, PendingIdle } from '../domain/time'
 
 export interface Api {
   ideas: IdeasApi
@@ -73,6 +75,7 @@ export interface Api {
   projects: ProjectsApi
   credentials: CredentialsApi
   time: TimeApi
+  timer: TimerApi
   payments: PaymentsApi
   checklists: ChecklistsApi
   fixes: FixesApi
@@ -137,6 +140,10 @@ export interface MainEvents {
   'capture:pair': PairRequestView | null
   /** Chromium asked for a context menu in this window (sent to that window only). */
   'text-menu:open': TextMenuRequest
+  /** The running timer changed (started, stopped, cut by «Відкинути»), from any window, the tray or main itself. */
+  'timer:changed': ActiveTimer | null
+  /** Back after being away while the timer ran: the window asks «Вас не було N хв». */
+  'timer:idle': PendingIdle
 }
 
 export type MainEventName = keyof MainEvents
@@ -151,7 +158,9 @@ export const MAIN_EVENTS: MainEventName[] = [
   'dev:status',
   'toast',
   'capture:pair',
-  'text-menu:open'
+  'text-menu:open',
+  'timer:changed',
+  'timer:idle'
 ]
 
 /** Shape of the RPC envelope; errors are serialised explicitly to keep messages intact. */
@@ -212,4 +221,5 @@ export type {
   TextMenuApi,
   SandboxApi
 } from './system'
+export type { TimerApi } from './time'
 export type { IdeasApi, BoardsApi, CardsApi, ChecklistsApi, EventsApi, NotesApi } from './workspace'

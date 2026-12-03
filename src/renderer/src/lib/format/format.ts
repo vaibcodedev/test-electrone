@@ -94,6 +94,13 @@ export function fmtMinutes(min: number): string {
   return m ? `${h} год ${m} хв` : `${h} год`
 }
 
+/** A running clock: «0:03:12», «12:40:05» (seconds, so a fresh timer visibly runs). */
+export function fmtElapsed(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000))
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`
+}
+
 /** A plain number in the uk locale: «9 000 000», «4,9» (up to two decimals). */
 export function fmtNumber(n: number): string {
   return n.toLocaleString('uk-UA', { maximumFractionDigits: 2 })

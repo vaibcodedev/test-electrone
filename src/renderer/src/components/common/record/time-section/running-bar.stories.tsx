@@ -1,10 +1,10 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { RunningBar } from './running-bar'
-import { RUNNING } from '../crm-work.fixtures'
+import { ACTIVE as RUNNING } from './time-section.fixtures'
 
 const meta = {
-  title: 'Domains/Crm/Time/RunningBar',
+  title: 'Common/Record/Time/RunningBar',
   component: RunningBar,
   args: { running: RUNNING },
   decorators: [

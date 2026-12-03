@@ -2,15 +2,23 @@ import { app, Menu, nativeImage, Tray } from 'electron'
 import { showNotification } from '../core/notify'
 import type { ConfigStore } from '../core/config-store'
 import type { ProfileKind } from '@shared/domain/sandbox'
+import { FORGOTTEN_TIMER_MS } from '@shared/domain/time'
 import type { WindowManager } from './window-manager'
 
-/** What the tray needs from time tracking (CRM). */
+/** The running timer as the tray shows it: whose (title), since when, where «Відкрити» leads. */
+export interface TrayRun {
+  title: string
+  startedAt: number
+  route: string
+}
+
+/** What the tray needs from the app-wide timer (starts from the tray go to active CRM projects). */
 export interface TrayTimer {
-  running(): { projectId: string; projectTitle: string; startedAt: number } | null
+  running(): TrayRun | null
   projects(): { id: string; title: string }[]
-  start(projectId: string): Promise<unknown>
-  stop(): Promise<unknown>
-  /** Subscribe to data changes; returns unsubscribe. */
+  start(projectId: string): unknown
+  stop(): unknown
+  /** Subscribe to timer changes; returns unsubscribe. */
   onChange(cb: () => void): () => void
 }
 
@@ -53,20 +61,16 @@ export class TrayController {
   /** Start time of the run we already warned about (one notification per forgotten run). */
   private warnedFor = 0
 
-  /** A timer running 12+ hours is most likely forgotten: say so once, click opens the project. */
-  private warnIfForgotten(run: {
-    projectId: string
-    projectTitle: string
-    startedAt: number
-  }): void {
-    if (Date.now() - run.startedAt < 12 * 3600_000 || this.warnedFor === run.startedAt) return
+  /** A timer running 12+ hours is most likely forgotten: say so once, click opens its record. */
+  private warnIfForgotten(run: TrayRun): void {
+    if (Date.now() - run.startedAt < FORGOTTEN_TIMER_MS || this.warnedFor === run.startedAt) return
     this.warnedFor = run.startedAt
     showNotification(
       {
         title: 'Таймер іде вже понад 12 годин',
-        body: `${run.projectTitle} · ${elapsed(run.startedAt)}. Можливо, його забули зупинити — відкрийте проєкт і виправте час.`
+        body: `${run.title} · ${elapsed(run.startedAt)}. Можливо, його забули зупинити — відкрийте запис і виправте час.`
       },
-      () => this.windows.showMain(`/projects/${run.projectId}`)
+      () => this.windows.showMain(run.route)
     )
   }
 
@@ -75,12 +79,9 @@ export class TrayController {
     const run = this.timer.running()
     if (run) {
       return [
-        { label: `⏱  ${run.projectTitle} · ${elapsed(run.startedAt)}`, enabled: false },
+        { label: `⏱  ${run.title} · ${elapsed(run.startedAt)}`, enabled: false },
         { label: 'Зупинити таймер', click: () => void this.timer!.stop() },
-        {
-          label: 'Відкрити проєкт',
-          click: () => this.windows.showMain(`/projects/${run.projectId}`)
-        }
+        { label: 'Відкрити запис', click: () => this.windows.showMain(run.route) }
       ]
     }
     const list = this.timer.projects()
@@ -111,9 +112,7 @@ export class TrayController {
     if (!this.tray) return
     const run = this.timer?.running()
     const short = this.profile === 'sandbox' ? 'Vault · тест' : 'Vault'
-    this.tray.setToolTip(
-      run ? `${short} · ⏱ ${run.projectTitle} ${elapsed(run.startedAt)}` : this.name
-    )
+    this.tray.setToolTip(run ? `${short} · ⏱ ${run.title} ${elapsed(run.startedAt)}` : this.name)
     if (process.platform !== 'win32') this.tray.setContextMenu(this.menu())
   }
 

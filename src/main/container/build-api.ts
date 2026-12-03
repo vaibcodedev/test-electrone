@@ -11,6 +11,7 @@ import { registryChatBase } from '../services/ai/chat-base'
 import { aiSafeText } from '@shared/wikilinks'
 import { openChromeExtensions } from '../system/browser-launcher'
 import { AppApiFactory } from '../system/app-api'
+import { timerApi } from '../services/timer/timer-api'
 import type { Container } from './index'
 
 /**
@@ -91,6 +92,7 @@ export function buildApi(c: Container): Api {
     projects: c.crm.projectsApi(),
     credentials: c.crm.credentialsApi(),
     time: c.crm.timeApi(),
+    timer: timerApi(c.timer),
     payments: c.crm.paymentsApi(),
     checklists: c.checklists.api(),
     fixes: c.knowledge.fixesApi(),

@@ -40,6 +40,10 @@ export function useMainEventsBridge(): void {
         'updates:status',
         () => void queryClient.invalidateQueries({ queryKey: ['updates'] })
       ),
+      // The title-bar pill and the «Вас не було» question read `timer.running`; the tray and the idle watch
+      // change it without a page action.
+      subscribe('timer:changed', () => void queryClient.invalidateQueries({ queryKey: ['timer'] })),
+      subscribe('timer:idle', () => void queryClient.invalidateQueries({ queryKey: ['timer'] })),
       subscribe('navigate', (p) => {
         const { route } = p as MainEvents['navigate']
         if (route.includes('search=1')) setPaletteOpen(true)

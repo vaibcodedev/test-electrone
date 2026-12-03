@@ -1,13 +1,10 @@
 import { CircleDot, Pencil, Trash2 } from 'lucide-react'
-import { PAYMENT_STATUSES, type Payment, type TimeEntry } from '@shared/domain/crm'
+import { PAYMENT_STATUSES, type Payment } from '@shared/domain/crm'
 import { useApiMutation } from '@/api/query'
-import { fmtDay, fmtMinutes, fmtMoney } from '@/lib/format/format'
+import { fmtMoney } from '@/lib/format/format'
 import { defineRecordMenu } from '@/components/common/record-menu'
 import { choiceSubmenu } from '@/components/common/record-menu'
 import { PAYMENT_STATUS_LABEL } from './labels'
-
-/** "<1 хв" for short entries, otherwise «1 год 5 хв». */
-export const fmtDuration = (min: number): string => (min < 1 ? '<1 хв' : fmtMinutes(min))
 
 /**
  * A project payment's right click (a table row): the pencil, the status select and the trash of the row.
@@ -41,30 +38,6 @@ export const paymentMenu = defineRecordMenu<Payment, { stage: boolean; onEdit: (
             confirmLabel: 'Видалити'
           },
           run: () => remove.mutate(p.id)
-        }
-      ]
-    }
-  }
-})
-
-/** A time entry's right click in the project's history: the same two actions as its buttons. */
-export const timeEntryMenu = defineRecordMenu<TimeEntry, { onEdit: () => void }>({
-  title: (e) => e.description || `${fmtDay(e.startedAt)}, ${fmtDuration(e.minutes)}`,
-  useGroups(e, { onEdit }) {
-    const remove = useApiMutation('time', 'remove')
-    return {
-      open: [{ label: 'Змінити', icon: Pencil, run: onEdit }],
-      danger: [
-        {
-          label: 'Видалити',
-          icon: Trash2,
-          destructive: true,
-          confirm: {
-            title: `Видалити запис ${fmtDuration(e.minutes)}?`,
-            description: 'Відновити не можна.',
-            confirmLabel: 'Видалити'
-          },
-          run: () => remove.mutate(e.id)
         }
       ]
     }

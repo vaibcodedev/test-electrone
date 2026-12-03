@@ -78,6 +78,11 @@ export const credentials = sqliteTable('credentials', {
   subscriptionId: text()
 })
 
+/**
+ * FROZEN: the CRM time log before the app-wide timer. Migration 0022 copied every row into `time_records` (same ids,
+ * source 'crm'); nothing reads or writes it any more and the JSON export skips it. Never remove it from the schema:
+ * drizzle-kit would generate a DROP TABLE.
+ */
 export const timeEntries = sqliteTable(
   'time_entries',
   {

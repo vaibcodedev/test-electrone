@@ -1,20 +1,12 @@
 /** Row types, labels and the money/time helpers shared by the parts of the CRM module. */
-import type {
-  Client,
-  Currency,
-  Payment,
-  PaymentStatus,
-  Project,
-  TimeEntry
-} from '@shared/domain/crm'
-import { clients, credentials, payments, projects, timeEntries } from '../../db/schema'
+import type { Client, Currency, Payment, PaymentStatus, Project } from '@shared/domain/crm'
+import { clients, credentials, payments, projects } from '../../db/schema'
 import type { SoftRepository } from '../../core/soft-repository'
 import { now } from '../../core/util'
 
 export type ClientRow = typeof clients.$inferSelect
 export type ProjectRow = typeof projects.$inferSelect
 export type PaymentRow = typeof payments.$inferSelect
-export type TimeRow = typeof timeEntries.$inferSelect
 export type CredentialRow = typeof credentials.$inferSelect
 export type ClientRepo = SoftRepository<ClientRow, Client>
 export type ProjectRepo = SoftRepository<ProjectRow, Project>
@@ -36,9 +28,6 @@ export function monthsBilled(
   return (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + 1
 }
 
-export const minutesBetween = (a: number, b: number): number =>
-  Math.max(0, Math.round((b - a) / 60_000))
-
 export function toPayment(r: PaymentRow): Payment {
   const open = r.status === 'expected' || r.status === 'invoiced'
   return {
@@ -47,8 +36,4 @@ export function toPayment(r: PaymentRow): Payment {
     status: r.status as PaymentStatus,
     overdue: open && r.dueAt !== null && r.dueAt < now()
   }
-}
-
-export function toTime(r: TimeRow): TimeEntry {
-  return { ...r, minutes: r.endedAt ? r.minutes : minutesBetween(r.startedAt, now()) }
 }

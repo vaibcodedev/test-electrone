@@ -13,7 +13,7 @@ import {
   ideas,
   notes,
   projects,
-  timeEntries,
+  timeRecords,
   weeklyReviews
 } from '../db/schema'
 import { addDays, dayKey, now } from '../core/util'
@@ -82,18 +82,21 @@ export abstract class WeeklyReviewSeries extends WeeklyReviewSnapshot {
       minutes: minutesByWeek(
         this.db
           .select({
-            startedAt: timeEntries.startedAt,
-            endedAt: timeEntries.endedAt,
-            minutes: timeEntries.minutes
+            startedAt: timeRecords.startedAt,
+            endedAt: timeRecords.endedAt,
+            minutes: timeRecords.minutes
           })
-          .from(timeEntries)
-          .innerJoin(projects, eq(projects.id, timeEntries.projectId))
+          .from(timeRecords)
+          .innerJoin(
+            projects,
+            and(eq(timeRecords.entityType, 'project'), eq(projects.id, timeRecords.entityId))
+          )
           .where(
             and(
               isNull(projects.deletedAt),
-              isNotNull(timeEntries.endedAt),
-              lte(timeEntries.startedAt, to),
-              gte(timeEntries.endedAt, from)
+              isNotNull(timeRecords.endedAt),
+              lte(timeRecords.startedAt, to),
+              gte(timeRecords.endedAt, from)
             )
           )
           .all(),

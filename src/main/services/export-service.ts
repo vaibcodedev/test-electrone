@@ -19,6 +19,9 @@ import { markdownLink, refKey, replaceWikiLinks } from '@shared/wikilinks'
 
 const enc = new TextEncoder()
 
+/** Tables kept only for older databases (frozen, copied elsewhere by a migration): not exported twice. */
+const LEGACY = new Set(['time_entries'])
+
 /** Fields that stay out of the markdown body/frontmatter; each type adds its own `systemFields`. */
 const HIDDEN = new Set(['deletedAt', 'secret', 'secrets'])
 
@@ -96,6 +99,7 @@ export class ExportService {
     for (const value of Object.values(schema)) {
       if (!isTable(value)) continue
       const name = getTableName(value)
+      if (LEGACY.has(name)) continue
       const rows = this.ctx.orm.select().from(value).all() as Record<string, unknown>[]
       tables[name] =
         name === 'credentials'

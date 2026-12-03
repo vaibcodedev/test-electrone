@@ -1,7 +1,7 @@
 import type { DueCard } from '@shared/domain/boards'
 import type { Bookmark } from '@shared/domain/bookmarks'
 import type { CalendarItem } from '@shared/domain/calendar'
-import type { RunningTimer } from '@shared/domain/crm'
+import type { ActiveTimer } from '@shared/domain/time'
 import type { EntitySummary } from '@shared/domain/common'
 import type { Idea } from '@shared/domain/ideas'
 import type { Word } from '@shared/domain/english'
@@ -150,16 +150,19 @@ export const WORD: Word = {
   tags: SAMPLE_TAGS.slice(0, 1)
 }
 
-export const TIMER: RunningTimer = {
+export const TIMER: ActiveTimer = {
   id: 'te1',
-  projectId: 'p1',
-  projectTitle: 'Редизайн сайту',
+  entityType: 'project',
+  entityId: 'p1',
+  title: 'Редизайн сайту',
   description: '',
   startedAt: T0 - 95 * 60_000,
   endedAt: null,
-  minutes: 0,
+  minutes: 95,
   billable: true,
-  createdAt: T0 - 95 * 60_000
+  source: 'timer',
+  createdAt: T0 - 95 * 60_000,
+  pendingIdle: null
 }
 
 export const ACTIVITY = Array.from({ length: 14 }, (_, i) => {

@@ -1,15 +1,17 @@
 import { inArray } from 'drizzle-orm'
 import type { Client, ClientSummary, Project, ProjectSummary } from '@shared/domain/crm'
-import { clients, payments, platforms, projects, timeEntries } from '../../db/schema'
+import { clients, payments, platforms, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
-import { monthsBilled, round2, toPayment, toTime, type ProjectRepo } from './shared'
+import { monthsBilled, round2, toPayment, type ProjectRepo } from './shared'
+import type { CrmTimer } from './time'
 
 /** Money math per project (earned, paid, outstanding, effective rate) and its roll-up per client. */
 export class CrmSummaries {
   constructor(
     private readonly m: ModuleContext,
-    private readonly projectRepo: ProjectRepo
+    private readonly projectRepo: ProjectRepo,
+    private readonly timer: Pick<CrmTimer, 'recordsOf'>
   ) {}
 
   private get db(): Orm {
@@ -19,11 +21,7 @@ export class CrmSummaries {
   projects(list: Project[]): ProjectSummary[] {
     if (!list.length) return []
     const ids = list.map((p) => p.id)
-    const times = this.db
-      .select()
-      .from(timeEntries)
-      .where(inArray(timeEntries.projectId, ids))
-      .all()
+    const times = this.timer.recordsOf('project', ids)
     const pays = this.db.select().from(payments).where(inArray(payments.projectId, ids)).all()
     const clientIds = [...new Set(list.map((p) => p.clientId).filter((x): x is string => !!x))]
     const clientNames = new Map(
@@ -44,7 +42,7 @@ export class CrmSummaries {
     return list.map((p) => {
       const platform = p.platformId ? platformById.get(p.platformId) : undefined
       const effectiveFeePercent = p.feePercent ?? platform?.fee ?? 0
-      const mine = times.filter((t) => t.projectId === p.id).map(toTime)
+      const mine = times.filter((t) => t.entityId === p.id)
       const trackedMinutes = mine.reduce((s, t) => s + t.minutes, 0)
       const billableMinutes = mine.filter((t) => t.billable).reduce((s, t) => s + t.minutes, 0)
       const myPays = pays.filter((x) => x.projectId === p.id && x.currency === p.currency)

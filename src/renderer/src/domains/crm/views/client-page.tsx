@@ -24,7 +24,7 @@ import {
   BreadcrumbLink,
   BreadcrumbList
 } from '@/components/ui/breadcrumb'
-import { Section } from '../components/section'
+import { Section } from '@/components/common/record/section'
 import { ProjectRow } from '../components/project/project-row'
 import { ProjectDialog } from '../components/dialogs/project-dialog'
 import { CredentialsSection } from '../components/credentials/credentials-section'

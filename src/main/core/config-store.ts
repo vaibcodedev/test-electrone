@@ -83,7 +83,8 @@ export class ConfigStore {
       aiUsage: aiUsageSchema.safeParse(raw.aiUsage).data ?? structuredClone(DEFAULTS.aiUsage),
       captureClients: Array.isArray(raw.captureClients)
         ? raw.captureClients.filter(isStoredClient).slice(0, 20)
-        : []
+        : [],
+      timerAliveAt: typeof raw.timerAliveAt === 'number' ? raw.timerAliveAt : null
     }
   }
 
@@ -227,6 +228,15 @@ export class ConfigStore {
 
   set lastBackupAt(ts: number | null) {
     this.data.lastBackupAt = ts
+    this.scheduleWrite()
+  }
+
+  get timerAliveAt(): number | null {
+    return this.data.timerAliveAt
+  }
+
+  set timerAliveAt(ts: number | null) {
+    this.data.timerAliveAt = ts
     this.scheduleWrite()
   }
 

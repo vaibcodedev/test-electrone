@@ -2,14 +2,14 @@ import { type ReactElement } from 'react'
 import { format } from 'date-fns'
 import { Square } from 'lucide-react'
 import { toast } from 'sonner'
-import type { RunningTimer } from '@shared/domain/crm'
+import type { ActiveTimer } from '@shared/domain/time'
 import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { DESC_MAX } from '../../model/time-range'
-import { useElapsed } from '../../hooks/use-elapsed'
+import { useElapsed } from '@/hooks/ui/use-elapsed'
+import { DESC_MAX } from './time-range'
 
 function Clock({ ms }: { ms: number }): ReactElement {
   const s = Math.floor(ms / 1000)
@@ -25,11 +25,11 @@ function Clock({ ms }: { ms: number }): ReactElement {
 }
 
 /** Running timer: calm raised bar, elapsed clock, inline-editable description saved to the entry. */
-export function RunningBar({ running }: { running: RunningTimer }): ReactElement {
+export function RunningBar({ running }: { running: ActiveTimer }): ReactElement {
   const elapsed = useElapsed(running.startedAt)
-  const update = useApiMutation('time', 'update', { silent: true })
+  const update = useApiMutation('timer', 'update', { silent: true })
   // The server drops a timer stopped in under a minute and returns null.
-  const stop = useApiMutation('time', 'stop', {
+  const stop = useApiMutation('timer', 'stop', {
     onSuccess: (entry) =>
       entry ? toast.success('Час записано') : toast.info('Менше хвилини — запис не збережено')
   })

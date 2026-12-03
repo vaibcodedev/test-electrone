@@ -8,6 +8,7 @@
  */
 
 export { clients, projects, credentials, timeEntries, payments } from './crm'
+export { timeRecords } from './time'
 export { tags, entityTags, entityLinks, pins, attachments } from './cross-cutting'
 export { debts, debtEntries, finPlans, planContributions, planSettings } from './debts-plans'
 export {
