@@ -46,3 +46,11 @@ export const LongText: Story = { args: tile(BOOKMARK_LONG) }
 export const MissingPicture: Story = {
   args: tile({ ...BOOKMARK, imagePath: 'files/gone.png' })
 }
+/** A picture (the site's or the person's): the media tile. */
+export const WithPicture: Story = {
+  args: tile({ ...BOOKMARK, imagePath: 'files/cover.png', imageCustom: true })
+}
+/** No address: «Додати посилання» in the bottom line. */
+export const NoLink: Story = {
+  args: tile({ ...BOOKMARK_PLAIN, id: 'b6', title: 'Без адреси', url: '', description: '' })
+}

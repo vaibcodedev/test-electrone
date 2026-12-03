@@ -120,7 +120,7 @@ export abstract class KnowledgeEntities {
     const bookmark: EntityDescriptor = {
       type: 'bookmark',
       table: bookmarks,
-      draft: bookmarkDraft(m.db.orm),
+      draft: bookmarkDraft(() => m.db.orm),
       // The description is the person's data (a site's words they kept): searchable and seen by the AI like notes.
       searchDoc: (r) => ({
         title: r.title,

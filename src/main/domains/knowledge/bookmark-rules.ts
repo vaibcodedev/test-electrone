@@ -107,10 +107,11 @@ export const BOOKMARK_SYSTEM_FIELDS = [
 ]
 
 /** An untouched «Нова закладка»: no address or text, and none of the reading marks (numbers, not text). */
-export function bookmarkDraft(orm: Orm): NonNullable<EntityDescriptor['draft']> {
+/** `orm` is read per call: the database is opened after the modules are built. */
+export function bookmarkDraft(orm: () => Orm): NonNullable<EntityDescriptor['draft']> {
   return {
     titleField: 'title',
     contentFields: ['url', 'notes', 'description', 'imagePath'],
-    hasChildren: (id) => isTracked(orm, id)
+    hasChildren: (id) => isTracked(orm(), id)
   }
 }

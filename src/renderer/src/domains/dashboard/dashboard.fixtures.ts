@@ -114,6 +114,7 @@ const bookmark = (id: string, title: string, over: Partial<Bookmark>): Bookmark 
   siteName: null,
   faviconPath: null,
   imagePath: null,
+  imageCustom: false,
   reading: true,
   lastOpenedAt: null,
   metaFetchedAt: null,

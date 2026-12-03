@@ -122,3 +122,116 @@ test.describe('закладки: «У читанні»', () => {
     await expect(pane).toHaveAttribute('data-detail-mode', 'view')
   })
 })
+
+test.describe('закладки: вигляд плитки', () => {
+  test('з картинкою — плитка з обкладинкою, без неї — компактна текстова', async ({ vault }) => {
+    const { win, rpc, go } = vault
+    const token = uid()
+    const withImage = await rpc('bookmarks.createFromUrl', {
+      url: `https://img${token}.example.com/a`
+    })
+    const text = await rpc('bookmarks.createFromUrl', {
+      url: `https://noimage.t${token}.example.net/b`
+    })
+    await expect
+      .poll(async () => (await rpc('bookmarks.get', withImage.bookmark.id)).imagePath)
+      .toBeTruthy()
+    await expect
+      .poll(async () => (await rpc('bookmarks.get', text.bookmark.id)).metaFetchedAt)
+      .toBeTruthy()
+    await go('/bookmarks')
+    await win.locator('[data-page-search]').fill(token)
+    await expect(tiles(win)).toHaveCount(2)
+    await expect(tiles(win).filter({ has: win.locator('[data-slot=link-preview]') })).toHaveCount(1)
+    await expect(win.locator('[data-bookmark-tile][data-tile-kind=media]')).toHaveCount(1)
+    const plain = win.locator('[data-bookmark-tile][data-tile-kind=text]')
+    await expect(plain).toHaveCount(1)
+    await expect(plain.locator('[data-slot=link-preview]')).toHaveCount(0)
+    // Not reading: no status and no progress line.
+    await expect(plain.locator('[role=progressbar]')).toHaveCount(0)
+  })
+})
+
+test.describe('закладки: без посилання', () => {
+  test('«Додати посилання» зберігає адресу по Enter і читає сайт', async ({ vault }) => {
+    const { win, rpc, go } = vault
+    const token = uid()
+    const stub = await rpc('bookmarks.create', { title: `Без адреси ${token}`, url: '' })
+    await go('/bookmarks')
+    await win.locator('[data-page-search]').fill(token)
+    const tile = tiles(win).filter({ hasText: `Без адреси ${token}` })
+    await expect(tile.locator('[data-add-link]')).toBeVisible()
+    await tile.locator('[data-add-link]').click()
+    const field = win.getByRole('textbox', { name: 'Адреса сайту' })
+    await field.fill('не посилання')
+    await field.press('Enter')
+    await expect(win.getByText('Не схоже на посилання')).toBeVisible()
+    expect((await rpc('bookmarks.get', stub.id)).url).toBe('')
+    await field.fill(`https://noimage.s${token}.example.net/x`)
+    await field.press('Enter')
+    await expect
+      .poll(async () => (await rpc('bookmarks.get', stub.id)).url)
+      .toBe(`https://noimage.s${token}.example.net/x`)
+    await expect.poll(async () => (await rpc('bookmarks.get', stub.id)).metaFetchedAt).toBeTruthy()
+    await expect(tile.locator('[data-add-link]')).toHaveCount(0)
+  })
+
+  test('порожні заготовки прибираються підтвердженням, чужі записи лишаються', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const mine = await rpc('bookmarks.create', { title: `Моя без адреси ${uid()}`, url: '' })
+    const stub = await rpc('bookmarks.create', { title: 'Нова закладка', url: '' })
+    await go('/bookmarks')
+    const notice = win.locator('[data-empty-stubs]')
+    await expect(notice).toBeVisible()
+    await notice.getByRole('button', { name: 'Прибрати' }).click()
+    await win
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Прибрати', exact: true })
+      .click()
+    await expect(notice).toHaveCount(0)
+    expect(await rpc('bookmarks.emptyCount')).toBe(0)
+    expect(await rpc('bookmarks.get', stub.id)).toBeNull()
+    expect((await rpc('bookmarks.get', mine.id)).title).toBe(mine.title)
+  })
+})
+
+test.describe('закладки: своя картинка', () => {
+  test('файл стає обкладинкою, «Оновити дані сайту» її не міняє, «Прибрати свою» повертає сайтову', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = uid()
+    const made = await rpc('bookmarks.createFromUrl', { url: `https://own${token}.example.com/p` })
+    const id = made.bookmark.id
+    await expect.poll(async () => (await rpc('bookmarks.get', id)).imagePath).toBeTruthy()
+    const siteImage = (await rpc('bookmarks.get', id)).imagePath
+
+    await go(`/bookmarks?open=${id}`)
+    const pane = win.locator('[data-detail-mode]').first()
+    await pane.locator('[data-edit-detail]').click()
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      'base64'
+    )
+    await pane
+      .locator('[data-bookmark-image-input]')
+      .setInputFiles({ name: 'cover.png', mimeType: 'image/png', buffer: png })
+    await expect.poll(async () => (await rpc('bookmarks.get', id)).imageCustom).toBe(true)
+    const own = (await rpc('bookmarks.get', id)).imagePath
+    expect(own).not.toBe(siteImage)
+
+    await rpc('bookmarks.refreshMeta', id)
+    expect((await rpc('bookmarks.get', id)).imagePath).toBe(own)
+
+    await pane.getByRole('button', { name: 'Прибрати свою' }).click()
+    await expect.poll(async () => (await rpc('bookmarks.get', id)).imageCustom).toBe(false)
+    await expect
+      .poll(async () => {
+        const b = await rpc('bookmarks.get', id)
+        return !!b.imagePath && b.imagePath !== own
+      })
+      .toBe(true)
+  })
+})

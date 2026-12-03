@@ -35,6 +35,7 @@ import { siteLabel } from '../model/site'
 import { useOpenSite } from '../hooks/use-open-site'
 import { LinkPreview } from './link-preview'
 import { NextStepButton } from './next-step-button'
+import { ImageActions } from './image-actions'
 import { ReadingFields } from './reading-fields'
 import { RefreshSiteButton } from './refresh-site-button'
 import { SiteIcon } from './site-icon'
@@ -143,6 +144,7 @@ export function BookmarkDetail({
             </div>
           )
         )}
+        <ImageActions item={item} />
         <AutoTitle
           value={item.title}
           onSave={(title) => save({ title })}

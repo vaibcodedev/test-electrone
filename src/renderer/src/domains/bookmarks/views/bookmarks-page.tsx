@@ -27,6 +27,7 @@ import { BookmarkDetail } from '../components/bookmark-detail'
 import { BookmarkRow } from '../components/bookmark-row'
 import { BookmarkTile } from '../components/bookmark-tile'
 import { BookmarksEmpty } from '../components/bookmarks-empty'
+import { EmptyStubsNotice } from '../components/empty-stubs-notice'
 import { KindFilter } from '../components/kind-filter'
 import { NewLinkInput } from '../components/new-link-input'
 import { ViewControls } from '../components/view-controls'
@@ -153,6 +154,7 @@ export function BookmarksPage(): ReactElement | null {
           list={
             <div className="flex min-h-0 flex-1 flex-col gap-3">
               <NewLinkInput onOpen={setOpen} />
+              <EmptyStubsNotice />
               {tiles ? (
                 <VirtualGrid
                   className="-mx-1 px-1"
