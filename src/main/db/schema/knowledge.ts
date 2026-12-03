@@ -109,7 +109,19 @@ export const bookmarks = sqliteTable(
     progress: integer().notNull().default(0),
     rating: integer().notNull().default(0),
     notes: text().notNull().default(''),
-    finishedAt: integer()
+    finishedAt: integer(),
+    /** What the site says about itself (og:description / meta description), editable. */
+    description: text().notNull().default(''),
+    /** og:site_name; null until the site was read. */
+    siteName: text(),
+    /** Favicon and preview picture downloaded into <data>/files (relative paths), never hotlinked. */
+    faviconPath: text(),
+    imagePath: text(),
+    /** «У читанні»: status, progress and rating are tracked only for these; a plain link otherwise. */
+    reading: integer({ mode: 'boolean' }).notNull().default(false),
+    lastOpenedAt: integer(),
+    /** When the site's data was last read (successfully or not). */
+    metaFetchedAt: integer()
   },
   (t) => [index('bookmarks_status_idx').on(t.status)]
 )

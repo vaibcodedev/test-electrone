@@ -141,7 +141,7 @@ export abstract class WeeklyReviewNumbers {
       ),
       bookmarksDone: this.count(
         bookmarks,
-        and(isNull(bookmarks.deletedAt), inRange(bookmarks.finishedAt))
+        and(isNull(bookmarks.deletedAt), eq(bookmarks.reading, true), inRange(bookmarks.finishedAt))
       ),
       commits
     }

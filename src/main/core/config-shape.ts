@@ -94,6 +94,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weeklyReviewDay: 0,
   weeklyReviewTime: '18:00',
   captureEnabled: true,
+  fetchLinkMeta: true,
   capturePort: 47219,
   hiddenNavHubs: [],
   hiddenNavItems: [],

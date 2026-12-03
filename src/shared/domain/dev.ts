@@ -173,6 +173,13 @@ export const captureSchema = z.object({
   company: z.string().trim().max(200).default(''),
   /** Bookmark: type chosen in the popup (guessed from the site otherwise). */
   kind: z.enum(BOOKMARK_KINDS).optional(),
+  /**
+   * Bookmark: what the page says about itself (og:description, og:site_name, og:image), read by the popup. Lets
+   * the tile be filled when Vault can't read the site; an older Vault drops these fields.
+   */
+  pageDescription: z.string().max(10_000).default(''),
+  siteName: z.string().max(500).default(''),
+  pageImage: z.string().trim().max(2048).default(''),
   /** Snippet: language guessed in the popup and maybe corrected there; a plain «text» snippet without it. */
   language: z.enum(SNIPPET_LANGUAGES).optional(),
   /** Fix: how it was solved (optional: an error without it is saved as unresolved). */

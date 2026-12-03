@@ -4,7 +4,7 @@ import { log } from '../core/logger'
 import { ZodError, type z } from 'zod'
 import { fieldMax, MAX } from '@shared/domain/limits'
 import { libraryInputSchema } from '@shared/domain/libraries'
-import { bookmarkInputSchema, type BookmarkKind } from '@shared/domain/bookmarks'
+import { bookmarkInputSchema } from '@shared/domain/bookmarks'
 import { componentInputSchema } from '@shared/domain/components'
 import { applicationInputSchema } from '@shared/domain/jobs'
 import { snippetInputSchema, type SnippetInput } from '@shared/domain/snippets'
@@ -27,6 +27,9 @@ const CAPTURE_LABEL: Record<string, string> = {
   url: 'Посилання',
   screenshot: 'Скриншот',
   kind: 'Вид закладки',
+  pageDescription: 'Опис сторінки',
+  siteName: 'Назва сайту',
+  pageImage: 'Картинка сторінки',
   language: 'Мова',
   solution: 'Рішення'
 }
@@ -147,21 +150,7 @@ export function fixFrom(input: Capture, tagIds: string[]): FixInput {
   }
 }
 
-/** Fallback for old extension versions: the current popup always sends `kind` itself. */
-export function guessBookmarkKind(url: string): BookmarkKind {
-  const host = hostOf(url) ?? ''
-  let path = ''
-  try {
-    path = new URL(url).pathname
-  } catch {
-    /* no path to look at */
-  }
-  if (/youtube\.com|youtu\.be|vimeo\.com/.test(host)) return 'video'
-  if (/github\.com/.test(host)) return 'repo'
-  if (/udemy|coursera|egghead|frontendmasters/.test(host)) return 'course'
-  if (/^(docs|developer)\./.test(host) || /^\/(docs|reference|api)(\/|$)/.test(path)) return 'docs'
-  return 'article'
-}
+export { guessBookmarkKind } from '@shared/domain/bookmarks'
 
 export interface LibraryPage {
   /** Typed (or page) title without the « - npm» / «| Docs» tail; empty when nothing is left. */

@@ -3,7 +3,7 @@ import type { EntityType } from '@shared/entity-types'
 import type { EntitySummary } from '@shared/domain/common'
 import type { DashboardData } from '@shared/domain/system'
 import type { DbContext } from '../db/client'
-import { bookmarks, cards, ideas } from '../db/schema'
+import { cards, ideas } from '../db/schema'
 import type { AnyRow, EntityRegistry } from '../core/registry'
 import { addDays, dayKey, endOfDay, now, startOfDay, startOfWeek } from '../core/util'
 import type { PinService } from './pin-service'
@@ -110,11 +110,7 @@ export class DashboardService {
       pinned: this.pins.list('pin'),
       recent: this.recent(10),
       inboxIdeas: this.mods.ideas.repo.listWhere([eq(ideas.status, 'inbox')], undefined, 6),
-      reading: this.mods.knowledge.bookmarkRepo.listWhere(
-        [eq(bookmarks.status, 'in_progress')],
-        undefined,
-        5
-      ),
+      reading: this.mods.knowledge.bookmarkLinks.readingNow(5),
       english: {
         due: this.mods.english.dueCount(),
         total: this.counts().word ?? 0,

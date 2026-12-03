@@ -56,6 +56,7 @@ import { SoftRepository } from '../../core/soft-repository'
 import type { EntityDescriptor } from '../../core/registry'
 import { idArg, type ModuleContext } from '../context'
 import { createCrudApi } from '../crud'
+import { BookmarkLinks, NO_LINK_META, type LinkMetaScheduler } from './bookmarks'
 
 /** Entities of the knowledge base and the APIs of the AI base, libraries, snippets and fixes. */
 export abstract class KnowledgeEntities {
@@ -65,9 +66,15 @@ export abstract class KnowledgeEntities {
   private readonly snippetRepo: SoftRepository<typeof snippets.$inferSelect, Snippet>
   private readonly fixRepo: SoftRepository<typeof fixes.$inferSelect, Fix>
   readonly bookmarkRepo: SoftRepository<typeof bookmarks.$inferSelect, Bookmark>
+  /** Bookmarks' links: the store of «Підтягувати дані сайтів» (container) and the bookmarks API. */
+  readonly bookmarkLinks: BookmarkLinks
   protected readonly noteRepo: SoftRepository<typeof notes.$inferSelect, Note>
 
-  constructor(protected readonly m: ModuleContext) {
+  /** `linkMeta` — read lazily: the service is built after the module (it writes through `bookmarkLinks`). */
+  constructor(
+    protected readonly m: ModuleContext,
+    linkMeta: () => LinkMetaScheduler = () => NO_LINK_META
+  ) {
     const claude: EntityDescriptor = {
       type: 'claude',
       table: claudeItems,
@@ -113,9 +120,25 @@ export abstract class KnowledgeEntities {
       type: 'bookmark',
       table: bookmarks,
       draft: { titleField: 'title', contentFields: ['url', 'notes'] },
-      searchDoc: (r) => ({ title: r.title, body: `${r.url}\n${r.notes}` }),
+      // The description is the person's data (a site's words they kept): searchable and seen by the AI like notes.
+      searchDoc: (r) => ({
+        title: r.title,
+        body: `${r.url}\n${r.description}\n${r.notes}`,
+        indexOnly: r.siteName ?? ''
+      }),
       summary: (r) => ({ title: r.title, subtitle: hostOf(r.url) }),
-      textField: { column: 'notes', max: fieldMax(bookmarkInputSchema.shape.notes) }
+      textField: { column: 'notes', max: fieldMax(bookmarkInputSchema.shape.notes) },
+      // Read from the site or set by opening it: never rolled back by «Скасувати», not exported as the person's text.
+      systemFields: ['siteName', 'faviconPath', 'imagePath', 'lastOpenedAt', 'metaFetchedAt'],
+      onPurge: (r) => {
+        m.files.remove(r.faviconPath as string | null)
+        m.files.remove(r.imagePath as string | null)
+      },
+      // «Скасувати» brought an older address back: its site is read again.
+      afterRevert: (r, before) => {
+        if (r.url !== before.url && /^https?:\/\//i.test(String(r.url)))
+          linkMeta().schedule(String(r.id))
+      }
     }
     const note: EntityDescriptor = {
       type: 'note',
@@ -150,6 +173,7 @@ export abstract class KnowledgeEntities {
       status: r.status as BookmarkStatus,
       tags
     }))
+    this.bookmarkLinks = new BookmarkLinks(m, this.bookmarkRepo, linkMeta)
   }
 
   claudeApi(): ClaudeApi {

@@ -27,13 +27,27 @@ import { ChatStore } from '../services/ai/chat-store'
 import { GitClient } from '../services/git-client'
 import { ScriptRunner } from '../system/script-runner'
 import { WeeklyReviewService } from '../services/weekly-review-service'
+import { LinkMetaService, nodeTransport } from '../services/link-meta'
+import { fakeTransport } from '../services/link-meta/fake-transport'
 import { ContainerBase } from './base'
 
 /** Every module of the app and the services built on them (fields keep their order: they build in it). */
 export abstract class ContainerDomains extends ContainerBase {
   readonly boards = new BoardsModule(this.moduleCtx)
   readonly ideas = new IdeasModule(this.moduleCtx, this.boards)
-  readonly knowledge = new KnowledgeModule(this.moduleCtx)
+  readonly knowledge = new KnowledgeModule(this.moduleCtx, () => this.linkMeta)
+  /**
+   * «Підтягувати дані сайтів»: a bookmark's site read in the background, only while the setting is on. e2e and
+   * screenshots of an unpackaged build answer from a pretend internet (VAULT_FAKE_LINK_META=1): never a real request.
+   */
+  readonly linkMeta = new LinkMetaService({
+    store: this.knowledge.bookmarkLinks,
+    files: this.files,
+    transport:
+      !app.isPackaged && process.env.VAULT_FAKE_LINK_META === '1' ? fakeTransport : nodeTransport,
+    enabled: () => this.config.settings.fetchLinkMeta,
+    changed: () => this.bus.dataChanged(['bookmark'])
+  })
   readonly media = new MediaModule(this.moduleCtx)
   readonly crm = new CrmModule(
     this.moduleCtx,
