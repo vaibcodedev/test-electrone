@@ -7,10 +7,10 @@ import {
   type BookmarkStatus
 } from '@shared/domain/bookmarks'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
-import { useUi } from '@/stores/ui-store'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualGrid, VirtualList } from '@/components/common/data/virtual-list'
+import { VirtualCollection } from '@/components/common/data/virtual-list'
+import { useCollectionView } from '@/hooks/ui/use-collection-view'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { FilterBar } from '@/components/common/data/filter-bar'
 import { FilterChips } from '@/components/common/data/filter-chips'
@@ -33,7 +33,7 @@ import { ViewControls } from '../components/view-controls'
 import { useOpenSite } from '../hooks/use-open-site'
 import { STATUS_LABEL } from '../model/labels'
 import { bookmarkMenu } from '../model/menu'
-import { isBookmarkView, VIEW_KEY, type ReadingFilter } from '../model/view'
+import { VIEW_KEY, type ReadingFilter } from '../model/view'
 
 export function BookmarksPage(): ReactElement | null {
   const [reading, setReading] = useState<ReadingFilter | undefined>()
@@ -42,9 +42,7 @@ export function BookmarksPage(): ReactElement | null {
   const [tagId, setTagId] = useState<string | undefined>()
   const [favorite, setFavorite] = useState(false)
   const [sort, setSort] = useState<BookmarkSort>('new')
-  const stored = useUi((s) => s.views[VIEW_KEY])
-  const setView = useUi((s) => s.setView)
-  const view = isBookmarkView(stored) ? stored : 'tiles'
+  const [view, setView] = useCollectionView(VIEW_KEY)
   const [openId, setOpen] = useOpenParam()
   const openSite = useOpenSite()
   const q = useDebounced(search.trim())
@@ -76,8 +74,6 @@ export function BookmarksPage(): ReactElement | null {
 
   const filtered = !!(q || tagId || reading || kind || favorite)
   const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
-  // Tiles need the width: beside an open record the bookmarks stand as a list.
-  const tiles = view === 'tiles' && !openId
   const resetFilters = (): void => {
     setSearch('')
     setTagId(undefined)
@@ -110,12 +106,7 @@ export function BookmarksPage(): ReactElement | null {
         actions={
           <>
             {!emptyBase && (
-              <ViewControls
-                view={view}
-                onView={(v) => setView(VIEW_KEY, v)}
-                sort={sort}
-                onSort={setSort}
-              />
+              <ViewControls view={view} onView={setView} sort={sort} onSort={setSort} />
             )}
             <ImportButton kind="bookmark" onImported={(id) => id && setOpen(id)} />
           </>
@@ -153,22 +144,18 @@ export function BookmarksPage(): ReactElement | null {
           list={
             <div className="flex min-h-0 flex-1 flex-col gap-3">
               <NewLinkInput onOpen={setOpen} />
-              {tiles ? (
-                <VirtualGrid
-                  className="-mx-1 px-1"
-                  items={list.items}
-                  loading={list.isLoading}
-                  getKey={(b) => b.id}
-                  minColumnWidth={232}
-                  rowHeight={268}
-                  gap={12}
-                  hasMore={list.hasMore}
-                  loadingMore={list.loadingMore}
-                  onLoadMore={list.loadMore}
-                  error={list.isError}
-                  onRetry={() => void list.refetch()}
-                  empty={list.showEmpty && empty}
-                  renderItem={(b) => (
+              {/* Tiles need the width: beside an open record the bookmarks stand as a list. */}
+              <VirtualCollection
+                className="-mx-1 px-1"
+                view={view}
+                source={list}
+                getKey={(b) => b.id}
+                activeKey={openId}
+                empty={list.showEmpty && empty}
+                tiles={{
+                  minColumnWidth: 232,
+                  rowHeight: 268,
+                  render: (b) => (
                     <BookmarkTile
                       bookmark={b}
                       active={b.id === openId}
@@ -176,24 +163,12 @@ export function BookmarksPage(): ReactElement | null {
                       onOpenSite={() => openSite(b)}
                       menu={item.menu(b)}
                     />
-                  )}
-                />
-              ) : (
-                <VirtualList
-                  className="-mx-1 px-1"
-                  items={list.items}
-                  loading={list.isLoading}
-                  getKey={(b) => b.id}
-                  estimateSize={84}
-                  gap={8}
-                  hasMore={list.hasMore}
-                  loadingMore={list.loadingMore}
-                  onLoadMore={list.loadMore}
-                  error={list.isError}
-                  onRetry={() => void list.refetch()}
-                  activeKey={openId ?? undefined}
-                  empty={list.showEmpty && empty}
-                  renderItem={(b) => (
+                  )
+                }}
+                rows={{
+                  estimateSize: 84,
+                  gap: 8,
+                  render: (b) => (
                     <BookmarkRow
                       bookmark={b}
                       active={b.id === openId}
@@ -201,9 +176,9 @@ export function BookmarksPage(): ReactElement | null {
                       onOpenSite={() => openSite(b)}
                       menu={item.menu(b)}
                     />
-                  )}
-                />
-              )}
+                  )
+                }}
+              />
             </div>
           }
           detail={

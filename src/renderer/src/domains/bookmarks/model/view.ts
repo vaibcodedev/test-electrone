@@ -1,11 +1,7 @@
 import type { BookmarkSort, BookmarkStatus } from '@shared/domain/bookmarks'
 
-/** «Плитки» or «Список», remembered per module in the UI store. */
-export const BOOKMARK_VIEWS = ['tiles', 'list'] as const
-export type BookmarkView = (typeof BOOKMARK_VIEWS)[number]
+/** «Плитки / Список» of the page in the UI store (`useCollectionView`). */
 export const VIEW_KEY = 'bookmarks'
-export const isBookmarkView = (v: string | undefined): v is BookmarkView =>
-  (BOOKMARK_VIEWS as readonly string[]).includes(v ?? '')
 
 export const SORT_LABEL: Record<BookmarkSort, string> = {
   new: 'Нові',
