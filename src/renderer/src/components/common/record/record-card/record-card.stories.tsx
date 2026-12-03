@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { FileText } from 'lucide-react'
+import { Copy, FileText } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { defineRecordMenu, RecordMenuHost } from '@/components/common/record-menu'
 import type { RecordCardAccent, RecordCardLayout } from './record-card-model'
 import { RecordCard } from './record-card'
@@ -24,6 +25,8 @@ interface Sample {
   badges?: string[]
   progress?: [number, number]
   overdue?: boolean
+  /** An icon action of its own before «⋯» (copy, open, edit-only pencil). */
+  action?: boolean
 }
 const FILLED: Sample = {
   title: 'Редизайн кабінету',
@@ -39,6 +42,7 @@ const STATES: [string, Sample, { archived?: boolean; selected?: boolean }?][] = 
     { ...FILLED, title: LONG, desc: LONG, badges: ['a', 'b', 'c', 'd', 'e', 'f'] }
   ],
   ['Прострочено', { ...FILLED, overdue: true }],
+  ['Дія в куті', { ...FILLED, action: true }],
   ['Архів', FILLED, { archived: true }],
   ['Вибрана', FILLED, { selected: true }]
 ]
@@ -63,7 +67,13 @@ function renderSample(
         </RecordCard.Media>
       )}
       <RecordCard.Title onOpen={() => undefined}>{s.title}</RecordCard.Title>
-      <RecordCard.Menu />
+      <RecordCard.Menu>
+        {s.action && (
+          <IconAction label="Скопіювати">
+            <Copy />
+          </IconAction>
+        )}
+      </RecordCard.Menu>
       <RecordCard.Description>{s.desc}</RecordCard.Description>
       <RecordCard.Badges>
         {s.overdue && <Badge variant="destructive">2 прострочено</Badge>}

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { RecordCardSkeleton } from '@/components/common/record/record-card'
 import { GoalCard } from './goal-card'
 import { GoalMenu } from './goal-menu'
 import { GOAL, GOAL_DONE, GOAL_PROGRESS } from '../freelance.fixtures'
@@ -31,4 +32,20 @@ export const Paused: Story = { args: { g: { ...GOAL_PROGRESS, active: false } } 
 export const AllPlatforms: Story = { args: { platformName: undefined } }
 export const WithMenu: Story = {
   args: { actions: <GoalMenu goal={{ ...GOAL, active: true }} /> }
+}
+/** A long custom name and the biggest sum: the name wraps to two lines, the number keeps its line. */
+export const LongTitleBigSum: Story = {
+  args: {
+    g: {
+      ...GOAL_DONE,
+      title: 'Чистий дохід від усіх платформ і прямих замовлень за весь цей місяць',
+      target: 99_999_999,
+      current: 12_345_678,
+      ratio: 12_345_678 / 99_999_999
+    },
+    actions: <GoalMenu goal={{ ...GOAL, active: true }} />
+  }
+}
+export const Loading: Story = {
+  render: (): ReactElement => <RecordCardSkeleton className="min-h-56" />
 }

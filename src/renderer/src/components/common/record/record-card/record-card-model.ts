@@ -11,6 +11,9 @@ export const recordCardVariants = cva(
     'group/record-card relative isolate grid h-full min-w-0 gap-0 text-card-foreground',
     // Whatever is clickable inside (⋯, a copy button, a badge with a tooltip) sits above the stretched title link.
     "[&_:is(button,a[href],[tabindex='0']):not([data-card-link])]:z-10",
+    // A value with a `title` (the full name, the exact sum, a path) sits above the link too, so its tooltip shows;
+    // a click on it still opens the record (forwardCardClick).
+    '[&_[title]:not(button,a)]:relative [&_[title]:not(button,a)]:z-1',
     // Clickable card (the title is a link or a button, useCardLink): pointer, hover fill and a ≥3:1 ring on
     // hover; the keyboard focus of the title link draws a 2px ring around the whole card.
     'transition-[background-color,box-shadow] duration-150 ease-soft',

@@ -52,6 +52,10 @@ export const WithIconAndDisabled: Story = {
       <Toggle variant="outline" aria-label="Обране">
         <Star />
       </Toggle>
+      {/* A card corner's ★ beside «⋯»: 24px, the hit area 32px. */}
+      <Toggle size="icon-xs" aria-label="Обране" defaultPressed className="on:text-warn">
+        <Star className="fill-current" />
+      </Toggle>
       <Toggle variant="chip" disabled>
         Недоступно
       </Toggle>

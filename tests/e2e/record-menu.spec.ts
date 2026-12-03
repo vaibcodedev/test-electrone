@@ -311,6 +311,14 @@ test('trash: «Видалити назавжди…» asks first; dev project: �
   await card.click({ button: 'right', position: { x: 200, y: 60 } })
   await item(win, 'Копіювати шлях').click()
   await expect.poll(() => readClipboard(vault)).toBe(projects[0].path)
+
+  // The path keeps its tooltip above the card's stretched link, and a click on it still opens the project.
+  const path = card.locator('[data-slot="record-card-description"] [title]')
+  await expect(path).toHaveAttribute('title', projects[0].path)
+  await path.click()
+  await expect(win.getByRole('dialog')).toBeVisible()
+  await win.keyboard.press('Escape')
+  await expect(win.getByRole('dialog')).toBeHidden()
 })
 
 test('gallery: «Копіювати зображення» puts a PNG on the clipboard', async ({ vault }) => {
