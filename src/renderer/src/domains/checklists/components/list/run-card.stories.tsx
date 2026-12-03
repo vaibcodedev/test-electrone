@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { RecordCardSkeleton } from '@/components/common/record/record-card'
 import { RUN_DONE, RUN_EMPTY, RUN_IN_PROGRESS } from '../checklists.fixtures'
 import { RunCard } from './run-card'
 
@@ -29,4 +30,9 @@ export const LongTitle: Story = {
       title: 'Перевірка якості релізу мобільного застосунку на всіх пристроях — 25 листопада'
     }
   }
+}
+/** More ticks than segments: eight segments, the words say the count. */
+export const ManyItems: Story = { args: { item: { ...RUN_IN_PROGRESS, done: 17, total: 40 } } }
+export const Loading: Story = {
+  render: (): ReactElement => <RecordCardSkeleton className="min-h-37.5" />
 }
