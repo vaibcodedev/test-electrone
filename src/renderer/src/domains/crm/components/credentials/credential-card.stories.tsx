@@ -48,3 +48,17 @@ export const WithPayment: Story = {
     }
   }
 }
+/** A long name stops at two lines; the main line stays one, the whole of it on hover. */
+export const LongLabel: Story = {
+  args: {
+    item: {
+      ...database,
+      label:
+        'Продакшн-база магазину з усіма замовленнями, клієнтами й історією платежів за п’ять років',
+      fields: {
+        ...database.fields,
+        host: 'very-long-database-host-name.eu-central-1.rds.amazonaws.com'
+      }
+    }
+  }
+}
