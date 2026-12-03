@@ -49,12 +49,7 @@ function CalendarBadge({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="xs"
-          className="h-6"
-          onClick={() => navigate(`/calendar?open=${eventId}`)}
-        >
+        <Button variant="ghost" size="xs" onClick={() => navigate(`/calendar?open=${eventId}`)}>
           <CalendarCheck className="text-success" /> {label}
         </Button>
       </TooltipTrigger>

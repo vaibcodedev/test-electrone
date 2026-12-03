@@ -1,2 +1,312 @@
 {
+  "src/renderer/src/components/common/data/funnel/with-rate.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/auto-code/auto-code.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/auto-markdown/auto-markdown.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/auto-title/auto-title.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/editor-stack/editor-stack.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/enum-select/enum-select.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/input-field/input-field.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/language-suggestion/language-suggestion.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/autosave/textarea-block/textarea-block.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/editor/live-preview/live-preview.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/feedback/route-error/route-error.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/form/settings-section/settings-section.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record-menu/actions.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record-menu/host.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record/record-card/draggable-record-card.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record/record-card/sortable-record-card.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record/text-tile-footer/text-tile-footer.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record/time-section/time-section.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record/timer/idle-dialog/idle-dialog.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record/timer/timer-button/timer-button.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/common/record/timer/timer-pill/timer-pill.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/components/layouts/app-shell/app-shell.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/client/billing-edit/billing-edit.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/client/billing-view/billing-view.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/client/contacts-edit/contacts-edit.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/client/contacts-view/contacts-view.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/client/source-edit/source-edit.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/client/source-view/source-view.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/credentials/plain-cell/plain-cell.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/credentials/secret-cell/secret-cell.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/credentials/totp-cell/totp-cell.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/crm/components/credentials/value-cell/value-cell.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/english/components/word/rule-fields/rule-fields.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/finance/components/dialogs/regular-schedule-fields/regular-schedule-fields.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/freelance/components/proposals/proposal-bid-section/proposal-bid-section.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/freelance/components/proposals/proposal-client-section/proposal-client-section.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/freelance/components/templates/copy-template-button/copy-template-button.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/freelance/components/templates/copy-template-dialog/copy-template-dialog.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/freelance/components/templates/template-variables/template-variables.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/applications/conditions-section/conditions-section.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/applications/editor-skeleton/editor-skeleton.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/applications/missing-application/missing-application.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/applications/new-application-button/new-application-button.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/applications/sent-section/sent-section.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/applications/stage-section/stage-section.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/board-label/board-label.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/interviews/cut-note/cut-note.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/missing-record/missing-record.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/overview/follow-ups-card/follow-ups-card.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/overview/habit-card/habit-card.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/overview/today-card/today-card.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/overview/upcoming-card/upcoming-card.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/practice/back-to-bank/back-to-bank.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/practice/extra-practice/extra-practice.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/practice/practice-all-done/practice-all-done.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/questions/lang-difficulty-row/lang-difficulty-row.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/questions/question-category/question-category.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/questions/question-text/question-text.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/questions/review-badge/review-badge.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/questions/review-stats/review-stats.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/jobs/components/record-link/record-link.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  },
+  "src/renderer/src/domains/review/components/metric-trend/metric-trend.tsx": {
+    "vault-ui/component-folder": {
+      "count": 1
+    }
+  }
 }

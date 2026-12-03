@@ -1,6 +1,8 @@
 // Local ESLint plugin `vault-ui`: the machine-checkable rules of docs/design-system.md (shadcn only, text roles,
 // state layers, named icon buttons). Part of `npm run lint` and `npm run lint:arch` (so of `npm run build`).
-// components/ui is the reference the rules point to: it is not checked by them.
+// components/ui is the reference the rules point to: it is not checked by them (only by component-folder).
+import fs from 'node:fs'
+import path from 'node:path'
 
 /** Class strings: a className value and the arguments of cn() / cva(), wherever they nest (ternaries, arrays). */
 const CLASS_CALLS = new Set(['cn', 'cva', 'clsx', 'twMerge'])
@@ -209,13 +211,67 @@ const iconButtonName = {
   }
 }
 
+/**
+ * Every component in its own folder (CLAUDE.md «Структура»): `<name>/<name>.tsx` with `<name>.stories.tsx` and
+ * `index.ts` beside it; companion files in the folder start with `<name>-` (record-card/record-card-title.tsx).
+ * Today's leftovers of the move are in eslint-suppressions.json, which may only shrink.
+ */
+const componentFolder = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'One component per folder, with its story and index.ts' },
+    schema: [],
+    messages: {
+      folder:
+        '«{{file}}» лежить не у своїй папці: компонент — у {{name}}/{{name}}.tsx з {{name}}.stories.tsx та index.ts (npm run move).',
+      story: 'У папки «{{name}}» немає {{name}}.stories.tsx: історія лежить поруч із компонентом.',
+      index: 'У папки «{{name}}» немає index.ts.'
+    }
+  },
+  create(context) {
+    const file = context.filename.split('\\').join('/')
+    const dir = path.posix.dirname(file)
+    const name = path.posix.basename(dir)
+    const base = path.posix.basename(file, '.tsx')
+    return {
+      Program(program) {
+        const exportsComponent = program.body.some((s) => {
+          const d = s.type === 'ExportNamedDeclaration' ? s.declaration : null
+          if (d?.type === 'FunctionDeclaration') return /^[A-Z]/.test(d.id?.name ?? '')
+          if (d?.type === 'VariableDeclaration')
+            return d.declarations.some(
+              (v) =>
+                /^[A-Z]/.test(v.id.name ?? '') && /Function|CallExpression/.test(v.init?.type ?? '')
+            )
+          return false
+        })
+        if (!exportsComponent) return
+        const loc = { line: 1, column: 0 }
+        // A part of the folder's component (month-grid/item-chip.tsx): not re-exported by index.ts, no story of
+        // its own — it stays beside the main file (docs/architecture.md «Папка компонента»).
+        const index = path.posix.join(dir, 'index.ts')
+        const indexText = fs.existsSync(index) ? fs.readFileSync(index, 'utf8') : ''
+        const ownStory = fs.existsSync(path.posix.join(dir, `${base}.stories.tsx`))
+        const part = !ownStory && !indexText.includes(`'./${base}'`)
+        if (base !== name && !base.startsWith(`${name}-`) && !part)
+          context.report({ loc, messageId: 'folder', data: { file: base, name: base } })
+        else if (base === name && !fs.existsSync(path.posix.join(dir, `${name}.stories.tsx`)))
+          context.report({ loc, messageId: 'story', data: { name } })
+        else if (base === name && !fs.existsSync(path.posix.join(dir, 'index.ts')))
+          context.report({ loc, messageId: 'index', data: { name } })
+      }
+    }
+  }
+}
+
 const plugin = {
   meta: { name: 'vault-ui' },
   rules: {
     'no-bare-control': noBareControl,
     'text-role': textRole,
     'state-layer-hover': stateLayerHover,
-    'icon-button-name': iconButtonName
+    'icon-button-name': iconButtonName,
+    'component-folder': componentFolder
   }
 }
 
@@ -230,5 +286,15 @@ export const uiRules = [
       'vault-ui/state-layer-hover': 'error',
       'vault-ui/icon-button-name': 'error'
     }
+  },
+  {
+    files: [
+      'src/renderer/src/components/**/*.tsx',
+      'src/renderer/src/domains/*/components/**/*.tsx',
+      'src/renderer/src/domains/*/*/components/**/*.tsx'
+    ],
+    ignores: ['**/*.stories.tsx'],
+    plugins: { 'vault-ui': plugin },
+    rules: { 'vault-ui/component-folder': 'error' }
   }
 ]

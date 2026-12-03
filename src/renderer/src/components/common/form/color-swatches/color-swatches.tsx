@@ -26,7 +26,8 @@ function tickClass(hex: string): string {
  * The chosen one has a ring and a tick, so it doesn't rely on colour alone. The ring uses `on:`, which also
  * matches `aria-checked` (globals.css): under a TooltipTrigger `data-state` is the tooltip's.
  * `colors` defaults to the shared PALETTE. A swatch is named by `names`, then COLOR_NAME, then its hex (e2e finds custom colours by hex).
- * `allowNone` adds «Без кольору» first.
+ * `allowNone` adds «Без кольору» first. A 28px swatch has an invisible 2px ring around it: a 32px target that
+ * stays inside the 6px gap (docs/design-system.md §17).
  */
 export function ColorSwatches({
   colors = PALETTE,
@@ -65,7 +66,7 @@ export function ColorSwatches({
             <ToggleGroupItem
               value={NONE}
               aria-label={noneLabel}
-              className="size-7 min-w-7 rounded-full p-0 ring-1 ring-border on:bg-transparent on:ring-2 on:ring-foreground"
+              className="relative size-7 min-w-7 rounded-full p-0 after:absolute after:-inset-0.5 ring-1 ring-border on:bg-transparent on:ring-2 on:ring-foreground"
             >
               {current === NONE ? (
                 <Check className="size-4 text-foreground" />
@@ -83,7 +84,7 @@ export function ColorSwatches({
             <ToggleGroupItem
               value={c}
               aria-label={nameOf(c)}
-              className="size-7 min-w-7 rounded-full p-0 ring-offset-2 ring-offset-card hover:opacity-90 on:ring-2 on:ring-foreground"
+              className="relative size-7 min-w-7 rounded-full p-0 after:absolute after:-inset-0.5 ring-offset-2 ring-offset-card hover:opacity-90 on:ring-2 on:ring-foreground"
               // A user colour from the data, not a theme token (docs/design-system.md → Цвета).
               style={{ background: c }}
             >
