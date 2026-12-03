@@ -188,7 +188,11 @@ export function TrashPage(): ReactElement {
                       confirmLabel="Видалити назавжди"
                       onConfirm={() => doPurge(item)}
                     >
-                      <IconAction label="Видалити назавжди" className="hover:text-destructive">
+                      <IconAction
+                        label="Видалити назавжди"
+                        size="icon-sm"
+                        className="hover:text-destructive"
+                      >
                         <Trash2 />
                       </IconAction>
                     </Confirm>
