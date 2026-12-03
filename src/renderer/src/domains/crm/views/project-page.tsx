@@ -96,7 +96,6 @@ export function ProjectPage(): ReactElement {
       hourly={hourly}
       secondary={!hourly}
       unpaid={p.billing === 'none'}
-      totalMinutes={p.trackedMinutes}
     />
   )
 

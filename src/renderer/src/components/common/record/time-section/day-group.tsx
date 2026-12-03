@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { format } from 'date-fns'
 import { Pencil, Trash2 } from 'lucide-react'
-import type { TimeEntry } from '@shared/domain/crm'
+import type { TimeRecord } from '@shared/domain/time'
 import { useApiMutation } from '@/api/query'
 import { capitalize, LOCALE, fmtMoney } from '@/lib/format/format'
 import { Confirm } from '@/components/common/feedback/confirm'
@@ -10,16 +10,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
+import { useInlineForm } from '@/hooks/form/use-inline-form'
 import { EntryForm } from './entry-form'
-import { useInlineForm } from '../../hooks/use-inline-form'
-import { draftOf, toRange } from '../../model/time-range'
-import { fmtDuration, timeEntryMenu } from '../../model/money-menu'
+import { draftOf, fmtDuration, toRange } from './time-range'
+import { timeRecordMenu } from './time-menu'
 import { useDetailMode } from '@/components/common/record/detail-mode-model'
 import { RecordMenu } from '@/components/common/record-menu'
 
 /** Rows shown per day before «ще N». */
 const DAY_LIMIT = 8
-const entryKey = (e: TimeEntry): string => e.id
+const entryKey = (e: TimeRecord): string => e.id
 
 /** Shared grid: range · description · money/badge · duration · actions — day totals use the same columns. */
 const ROW_GRID = 'grid grid-cols-[96px_minmax(0,1fr)_auto_84px_56px] items-center gap-3 px-3'
@@ -30,7 +30,7 @@ function EntryRow({
   currency,
   showBillable
 }: {
-  entry: TimeEntry
+  entry: TimeRecord
   rate: number
   currency: string
   showBillable: boolean
@@ -42,8 +42,8 @@ function EntryRow({
     mode.setEditing(true)
     setEditing(true)
   }
-  const update = useApiMutation('time', 'update', { onSuccess: () => setEditing(false) })
-  const remove = useApiMutation('time', 'remove')
+  const update = useApiMutation('timer', 'update', { onSuccess: () => setEditing(false) })
+  const remove = useApiMutation('timer', 'remove')
   if (editing) {
     return (
       <EntryForm
@@ -65,7 +65,7 @@ function EntryRow({
     )
   }
   return (
-    <RecordMenu asChild def={timeEntryMenu} record={entry} ctx={{ onEdit: edit }}>
+    <RecordMenu asChild def={timeRecordMenu} record={entry} ctx={{ onEdit: edit }}>
       <div
         className={cn(
           ROW_GRID,
@@ -132,7 +132,7 @@ export function DayGroup({
   showBillable
 }: {
   day: string
-  entries: TimeEntry[]
+  entries: TimeRecord[]
   rate: number
   currency: string
   showBillable: boolean

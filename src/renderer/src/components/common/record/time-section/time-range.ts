@@ -1,9 +1,20 @@
-/** Pure helpers of the manual time-entry form (unit-tested in tests/unit/time-range.test.ts). */
+/** Pure helpers of the time section: the manual-entry form and durations (unit-tested in validation-fixes.test.ts). */
 import { format } from 'date-fns'
-import { timeEntryInputSchema, type TimeEntry } from '@shared/domain/crm'
+import { timeRecordInputSchema, type TimeRecord } from '@shared/domain/time'
 import { limitsOf } from '@/lib/form/limits'
+import { fmtMinutes } from '@/lib/format/format'
 
-export const DESC_MAX = limitsOf(timeEntryInputSchema).description
+export const DESC_MAX = limitsOf(timeRecordInputSchema).description
+
+/** "<1 хв" for short records, otherwise «1 год 5 хв». */
+export const fmtDuration = (min: number): string => (min < 1 ? '<1 хв' : fmtMinutes(min))
+
+/** String form state ↔ NumberInput value: '' ↔ null. */
+export const draftToNumber = (s: string): number | null => {
+  const t = s.replace(/\s/g, '').replace(',', '.')
+  return t === '' || Number.isNaN(Number(t)) ? null : Number(t)
+}
+export const numberToDraft = (v: number | null): string => (v === null ? '' : String(v))
 
 export interface EntryDraft {
   day: number
@@ -27,7 +38,7 @@ export function emptyDraft(): EntryDraft {
   }
 }
 
-export function draftOf(e: TimeEntry): EntryDraft {
+export function draftOf(e: TimeRecord): EntryDraft {
   return {
     day: startOfDayMs(e.startedAt),
     from: format(e.startedAt, 'HH:mm'),

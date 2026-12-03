@@ -23,7 +23,7 @@ import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import { NO_CHANGES } from '@/lib/form/edit-session'
 import { PAYMENT_STATUS_LABEL } from '../../model/labels'
 import { CURRENCY_SIGN } from '@/lib/format/money'
-import { escapeCloses } from '../../hooks/use-inline-form'
+import { escapeCloses } from '@/hooks/form/use-inline-form'
 
 const NOTE_MAX = limitsOf(paymentInputSchema).note
 

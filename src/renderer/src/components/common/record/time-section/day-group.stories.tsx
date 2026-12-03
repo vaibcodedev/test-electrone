@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { DayGroup } from './day-group'
-import { ENTRIES } from '../crm-work.fixtures'
-import { inRecord } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
+import { RECORDS as ENTRIES } from './time-section.fixtures'
 
 const many = Array.from({ length: 8 }, (_, i) => ({
   ...ENTRIES[0],
@@ -11,7 +11,7 @@ const many = Array.from({ length: 8 }, (_, i) => ({
 }))
 
 const meta = {
-  title: 'Domains/Crm/Time/DayGroup',
+  title: 'Common/Record/Time/DayGroup',
   component: DayGroup,
   args: {
     day: '2026-11-24',

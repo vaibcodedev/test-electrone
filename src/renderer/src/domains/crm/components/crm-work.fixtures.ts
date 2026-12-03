@@ -1,4 +1,4 @@
-import type { CrmOverview, Payment, RunningTimer, TimeEntry } from '@shared/domain/crm'
+import type { CrmOverview, Payment } from '@shared/domain/crm'
 import type { Credential } from '@shared/domain/credentials'
 import { DAY, NOW } from './crm.fixtures'
 
@@ -40,38 +40,6 @@ export const PAYMENTS: Payment[] = [
     overdue: false
   }
 ]
-
-export const ENTRIES: TimeEntry[] = [
-  {
-    id: 'e1',
-    projectId: 'p1',
-    description: 'Верстка каталогу',
-    startedAt: NOW - 5 * 3_600_000,
-    endedAt: NOW - 3 * 3_600_000,
-    minutes: 120,
-    billable: true,
-    createdAt: NOW
-  },
-  {
-    id: 'e2',
-    projectId: 'p1',
-    description: 'Дзвінок із клієнтом',
-    startedAt: NOW - 8 * 3_600_000,
-    endedAt: NOW - 7 * 3_600_000,
-    minutes: 45,
-    billable: false,
-    createdAt: NOW
-  }
-]
-
-export const RUNNING: RunningTimer = {
-  ...ENTRIES[0],
-  id: 'e3',
-  endedAt: null,
-  minutes: 0,
-  startedAt: NOW - 25 * 60_000,
-  projectTitle: 'Редизайн інтернет-магазину'
-}
 
 export const OVERVIEW: CrmOverview = {
   monthMinutes: 4560,

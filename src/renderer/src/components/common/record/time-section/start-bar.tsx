@@ -1,26 +1,27 @@
 import { useState, type ReactElement } from 'react'
 import { Play } from 'lucide-react'
-import type { RunningTimer } from '@shared/domain/crm'
+import type { ActiveTimer, TimerTarget } from '@shared/domain/time'
 import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupInput } from '@/components/ui/input-group'
-import { DESC_MAX } from '../../model/time-range'
+import { DESC_MAX } from './time-range'
 
 /** Idle: one input + «Почати» (Enter starts); recent descriptions as quick-start chips. */
 export function StartBar({
-  projectId,
+  target,
   recent,
   otherRunning
 }: {
-  projectId: string
+  target: TimerTarget
   recent: string[]
-  otherRunning?: RunningTimer | null
+  /** A timer running on another record: starting here stops it. */
+  otherRunning?: ActiveTimer | null
 }): ReactElement {
   const [description, setDescription] = useState('')
-  const start = useApiMutation('time', 'start', { onSuccess: () => setDescription('') })
+  const start = useApiMutation('timer', 'start', { onSuccess: () => setDescription('') })
   const go = (text: string): void => {
     if (start.isPending) return
-    start.mutate({ projectId, description: text.trim() || undefined })
+    start.mutate({ ...target, description: text.trim() || undefined })
   }
   return (
     <div className="flex flex-col gap-2">
@@ -55,7 +56,7 @@ export function StartBar({
           ))}
           {otherRunning && (
             <span className="text-caption text-muted-foreground">
-              Зараз іде таймер у «{otherRunning.projectTitle}» — його буде зупинено
+              Зараз іде таймер у «{otherRunning.title}» — його буде зупинено
             </span>
           )}
         </div>

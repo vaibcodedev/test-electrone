@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { draftOf, emptyDraft } from '../../model/time-range'
+import { draftOf, emptyDraft } from './time-range'
 import { EntryForm } from './entry-form'
-import { ENTRIES } from '../crm-work.fixtures'
+import { RECORDS } from './time-section.fixtures'
 
 const meta = {
-  title: 'Domains/Crm/Time/EntryForm',
+  title: 'Common/Record/Time/EntryForm',
   component: EntryForm,
   args: {
     initial: emptyDraft(),
@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>
 
 export const New: Story = {}
 export const Edit: Story = {
-  args: { initial: draftOf(ENTRIES[0]), edit: true, submitLabel: 'Зберегти' }
+  args: { initial: draftOf(RECORDS[0]), edit: true, submitLabel: 'Зберегти' }
 }
 export const Pending: Story = { args: { pending: true } }
 export const WithoutBillable: Story = { args: { showBillable: false } }

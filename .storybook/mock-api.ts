@@ -10,6 +10,9 @@ function respond(path: string): unknown {
     const dark = document.documentElement.classList.contains('dark')
     return { ...settingsSchema.parse({}), theme: dark ? 'dark' : 'light' }
   }
+  // No timer runs; a record has no time yet (the section reads the numbers, not `null`).
+  if (path === 'timer.running') return null
+  if (path === 'timer.summary') return { totalMinutes: 0, billableMinutes: 0, count: 0 }
   return LIST_LIKE.test(method) ? [] : null
 }
 

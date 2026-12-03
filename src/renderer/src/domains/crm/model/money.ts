@@ -1,13 +1,6 @@
 import { projectInputSchema, type BillingType, type ProjectInput } from '@shared/domain/crm'
 import { fieldMax } from '@shared/domain/limits'
 
-/** String form state ↔ NumberInput value: '' ↔ null. */
-export const draftToNumber = (s: string): number | null => {
-  const t = s.replace(/\s/g, '').replace(',', '.')
-  return t === '' || Number.isNaN(Number(t)) ? null : Number(t)
-}
-export const numberToDraft = (v: number | null): string => (v === null ? '' : String(v))
-
 const RATE_MAX = fieldMax(projectInputSchema.shape.rate)
 const PRICE_MAX = fieldMax(projectInputSchema.shape.fixedPrice)
 
