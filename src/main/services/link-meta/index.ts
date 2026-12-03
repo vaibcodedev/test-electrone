@@ -98,7 +98,7 @@ export class LinkMetaService {
   /** «Оновити дані сайту»: now, waited for. */
   async refresh(id: string): Promise<boolean> {
     if (!this.deps.enabled())
-      throw new UserError('Увімкніть «Підтягувати дані сайтів» у Налаштуваннях → Дані.')
+      throw new UserError('Увімкніть «Підтягувати дані сайтів» у Налаштуваннях → Закладки.')
     const target = this.deps.store.target(id)
     if (!target || !/^https?:\/\//i.test(target.url))
       throw new UserError('У закладки немає посилання на сайт.')

@@ -60,13 +60,19 @@ export function QuickAddForm({
         onSuccess: (created) => {
           const route = ENTITY_META[created.type].route(created.id)
           const title = shortTitle(created.title)
+          const action = onOpen
+            ? { action: { label: 'Відкрити', onClick: () => onOpen(route) } }
+            : undefined
+          // A link that is already a bookmark: nothing new was made — the saved one is offered instead.
+          if (created.existing) toast.info(`Вже збережено: ${title}`, action)
           // Same word as the chip it went with («Завдання», not «Картка»); «ШІ-база» is a place, not a record.
-          toast.success(
-            target === 'claude'
-              ? `Додано в ШІ-базу: ${title}`
-              : `Додано: ${TARGET_LABEL[target]} — ${title}`,
-            onOpen ? { action: { label: 'Відкрити', onClick: () => onOpen(route) } } : undefined
-          )
+          else
+            toast.success(
+              target === 'claude'
+                ? `Додано в ШІ-базу: ${title}`
+                : `Додано: ${TARGET_LABEL[target]} — ${title}`,
+              action
+            )
           setText('')
           onDone()
         }

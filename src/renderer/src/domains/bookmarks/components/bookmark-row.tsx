@@ -1,119 +1,94 @@
 import type { ReactElement } from 'react'
-import { Star } from 'lucide-react'
+import { ArrowUpRight, Star } from 'lucide-react'
 import type { Bookmark } from '@shared/domain/bookmarks'
-import { fmtRelative, hostOf, mdPreview } from '@/lib/format/format'
-import { cn } from '@/lib/utils'
+import { fmtRelative, mdPreview } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
-import { ItemMedia } from '@/components/ui/item'
 import { Progress } from '@/components/ui/progress'
-import { ListItem } from '@/components/common/data/list-item'
+import { IconAction } from '@/components/common/actions/icon-action'
+import { RecordCard } from '@/components/common/record/record-card'
 import { TagList } from '@/components/common/record/tags'
-import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { KIND_ICON, KIND_LABEL, STATUS_BADGE, STATUS_LABEL } from '../model/labels'
-import { bindMenu } from '@/components/common/record-menu'
-import { bookmarkMenu } from '../model/menu'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
+import { STATUS_BADGE, STATUS_LABEL } from '../model/labels'
+import { siteLabel } from '../model/site'
+import { SiteIcon } from './site-icon'
 
-/** One bookmark in the list: kind icon, title, site, rating, reading progress and status. */
+/**
+ * A bookmark in the list: favicon, title, host · description, tags and — for reading ones — status, progress and
+ * rating; «↗» opens the site, a click on the row opens the record.
+ */
 export function BookmarkRow({
   bookmark: b,
   active,
-  onOpen
+  onOpen,
+  onOpenSite,
+  menu
 }: {
   bookmark: Bookmark
   active: boolean
   onOpen: () => void
+  onOpenSite: () => void
+  menu: RecordMenuBinding
 }): ReactElement {
-  const Icon = KIND_ICON[b.kind]
-  const note = mdPreview(b.notes)
-  const reading = b.status === 'in_progress' || b.status === 'done'
+  const host = siteLabel(b.url)
+  const about = b.description || mdPreview(b.notes)
   return (
-    <ListItem
-      active={active}
-      onClick={onOpen}
+    <RecordCard
+      layout="row"
+      density="compact"
+      accent={active ? 'ink' : 'paper'}
+      selected={active}
+      menu={menu}
       className="@container"
-      menu={bindMenu(bookmarkMenu, b, { onOpen })}
+      data-bookmark-row
     >
-      <div className="flex items-center gap-3.5">
-        <ItemMedia
-          variant="icon"
-          className={cn(
-            'size-10 rounded-xl',
-            active ? 'bg-ink-foreground/10 text-ink-foreground' : 'bg-foreground/[0.07]'
-          )}
-        >
-          <Icon />
-        </ItemMedia>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span
-              className={cn(
-                'truncate text-body font-semibold',
-                b.status === 'done' && !active && 'text-muted-foreground'
-              )}
-            >
-              {b.title}
-            </span>
-            <FavoriteMark entity={{ type: 'bookmark', id: b.id }} onInk={active} />
-          </div>
-          <div
-            className={cn(
-              'mt-0.5 flex min-w-0 items-center gap-1.5 text-caption',
-              active ? 'text-ink-muted' : 'text-muted-foreground'
-            )}
-          >
-            <span className="shrink-0">{b.url ? hostOf(b.url) : KIND_LABEL[b.kind]}</span>
-            {/* Wide list only: the note's first line. */}
-            {note && <span className="hidden min-w-0 truncate @2xl:inline">— {note}</span>}
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          {b.rating > 0 && (
-            <span
-              className={cn(
-                'hidden items-center gap-1 text-caption tabular-nums @md:flex',
-                active ? 'text-ink-foreground' : 'text-foreground'
-              )}
-            >
-              <Star className="size-3.5 fill-current text-warn" />
-              {b.rating}
-            </span>
-          )}
-          {reading && (
-            <span className="hidden items-center gap-2 @lg:flex">
-              <Progress
-                value={b.progress}
-                aria-label="Прогрес"
-                className={cn(
-                  // chart-1 is contrast-checked against surfaces; on an ink row the bar uses ink colours.
-                  'h-1.5 w-20',
-                  active
-                    ? 'bg-ink-foreground/15 *:data-[slot=progress-indicator]:bg-ink-foreground'
-                    : 'bg-card *:data-[slot=progress-indicator]:bg-chart-1'
-                )}
-              />
-              <span
-                className={cn(
-                  'w-9 text-right text-caption tabular-nums',
-                  active ? 'text-ink-muted' : 'text-muted-foreground'
-                )}
-              >
-                {b.progress}%
-              </span>
-            </span>
-          )}
+      <RecordCard.Media>
+        <SiteIcon bookmark={b} />
+      </RecordCard.Media>
+      <RecordCard.Title onOpen={onOpen} entity={{ type: 'bookmark', id: b.id }}>
+        {b.title}
+      </RecordCard.Title>
+      <RecordCard.Menu />
+      <RecordCard.Description className="line-clamp-1">
+        {b.url ? <span className="break-all">{host}</span> : 'Без посилання'}
+        {about && <span className="hidden @lg:inline"> · {about}</span>}
+      </RecordCard.Description>
+      <RecordCard.Meta className="mt-2">
+        {b.reading && (
           <Badge variant={active ? 'ink' : STATUS_BADGE[b.status]}>{STATUS_LABEL[b.status]}</Badge>
-          <span
-            className={cn(
-              'hidden w-24 text-right text-meta @3xl:inline',
-              active ? 'text-ink-muted' : 'text-muted-foreground'
-            )}
-          >
-            {fmtRelative(b.createdAt)}
+        )}
+        {b.reading && b.progress > 0 && (
+          <span className="hidden shrink-0 items-center gap-2 @md:flex">
+            <Progress
+              value={b.progress}
+              aria-label={`Прогрес: ${b.progress}%`}
+              className="h-1 w-16"
+            />
+            <span className="tabular-nums">{b.progress}%</span>
           </span>
-        </div>
-      </div>
-      {/* Shown in the active row too (TagList has ink colours): hiding them made the row jump on click. */}
-      {b.tags.length > 0 && <TagList tags={b.tags} className="mt-2 pl-13.5" />}
-    </ListItem>
+        )}
+        {b.reading && b.rating > 0 && (
+          <span className="flex shrink-0 items-center gap-1 tabular-nums">
+            <Star aria-hidden className="size-3.5 fill-current text-warn" />
+            <span className="sr-only">Оцінка</span>
+            {b.rating}
+          </span>
+        )}
+        {b.tags.length > 0 && (
+          <TagList
+            tags={b.tags}
+            max={2}
+            className="min-w-0 shrink-[8] flex-nowrap overflow-hidden"
+          />
+        )}
+        <span className="ml-auto flex shrink-0 items-center gap-3">
+          <span className="hidden @xl:inline">{fmtRelative(b.createdAt)}</span>
+          {b.url && (
+            <IconAction label={`Відкрити ${host}`} onClick={onOpenSite} className="-mr-1">
+              <ArrowUpRight />
+            </IconAction>
+          )}
+        </span>
+      </RecordCard.Meta>
+    </RecordCard>
   )
 }

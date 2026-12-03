@@ -1,20 +1,17 @@
 import { useState, type ReactElement } from 'react'
-import { Bookmark as BookmarkIcon, Plus } from 'lucide-react'
+import { Bookmark as BookmarkIcon } from 'lucide-react'
 import {
-  BOOKMARK_KINDS,
   BOOKMARK_STATUSES,
   type BookmarkKind,
+  type BookmarkSort,
   type BookmarkStatus
 } from '@shared/domain/bookmarks'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useUi } from '@/stores/ui-store'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { accelToKeys, DEFAULT_QUICK_ADD } from '@/app/shortcuts'
-import { VirtualList } from '@/components/common/data/virtual-list'
-import { Button } from '@/components/ui/button'
-import { Kbd, KbdGroup } from '@/components/ui/kbd'
-import { Page, PageBody, PageHeader } from '@/components/layouts/page'
-import { EmptyState } from '@/components/common/feedback/empty-state'
+import { VirtualGrid, VirtualList } from '@/components/common/data/virtual-list'
+import { Page, PageHeader } from '@/components/layouts/page'
 import { FilterBar } from '@/components/common/data/filter-bar'
 import { FilterChips } from '@/components/common/data/filter-chips'
 import { NoResults } from '@/components/common/feedback/no-results'
@@ -24,159 +21,190 @@ import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { ImportButton } from '@/components/common/data/import-dialog'
-import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
+import { noResultsHint } from '@/components/common/data/filter-helpers'
+import { bindMenu } from '@/components/common/record-menu'
 import { BookmarkDetail } from '../components/bookmark-detail'
 import { BookmarkRow } from '../components/bookmark-row'
-import { STATUS_LABEL } from '../model/labels'
+import { BookmarkTile } from '../components/bookmark-tile'
+import { BookmarksEmpty } from '../components/bookmarks-empty'
 import { KindFilter } from '../components/kind-filter'
+import { NewLinkInput } from '../components/new-link-input'
+import { ViewControls } from '../components/view-controls'
+import { useOpenSite } from '../hooks/use-open-site'
+import { STATUS_LABEL } from '../model/labels'
+import { bookmarkMenu } from '../model/menu'
+import { isBookmarkView, VIEW_KEY, type ReadingFilter } from '../model/view'
 
 export function BookmarksPage(): ReactElement | null {
-  const [status, setStatus] = useState<BookmarkStatus | undefined>()
+  const [reading, setReading] = useState<ReadingFilter | undefined>()
   const [kind, setKind] = useState<BookmarkKind | undefined>()
   const [search, setSearch] = useState('')
   const [tagId, setTagId] = useState<string | undefined>()
   const [favorite, setFavorite] = useState(false)
+  const [sort, setSort] = useState<BookmarkSort>('new')
+  const stored = useUi((s) => s.views[VIEW_KEY])
+  const setView = useUi((s) => s.setView)
+  const view = isBookmarkView(stored) ? stored : 'tiles'
   const [openId, setOpen] = useOpenParam()
+  const openSite = useOpenSite()
   const q = useDebounced(search.trim())
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
-  // The chip counters are counted by the server: statuses within the chosen kind, kinds over all of them.
-  const { data: counts, isPending: countsPending } = useApi('bookmarks', 'counts', {
+  const status: BookmarkStatus | undefined = reading === 'reading' ? undefined : reading
+  // The chip counters are counted by the server: statuses among reading ones within the kind, kinds over all.
+  const { data: counts } = useApi('bookmarks', 'counts', { ...base, kind })
+  const list = useInfiniteApi('bookmarks', 'list', {
     ...base,
-    kind
+    kind,
+    reading: reading ? true : undefined,
+    status,
+    sort
   })
-  const list = useInfiniteApi('bookmarks', 'list', { ...base, kind, status })
   const openRecord = useInPlaceApi('bookmarks', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
-  const { data: settings } = useApi('settings', 'get')
-  const create = useApiMutation('bookmarks', 'create')
 
-  const statusCounts = counts?.byStatus ?? {}
   const kindCounts = counts?.byKind ?? {}
-  const usedKinds = BOOKMARK_KINDS.filter((k) => kindCounts[k])
+  const usedKinds = Object.values(kindCounts).filter(Boolean).length
+  // «Усі» · «У читанні N» · its statuses: only when something is being read (a plain link has no status).
+  const readingChips = [
+    { value: 'reading' as const, label: 'У читанні', count: counts?.reading ?? 0 },
+    ...BOOKMARK_STATUSES.map((s) => ({
+      value: s,
+      label: STATUS_LABEL[s],
+      count: counts?.byStatus[s] ?? 0
+    }))
+  ]
 
-  const filtered = !!(search.trim() || tagId || status || kind || favorite)
-  // No row of filters over an empty base (it stays while the counts load: nothing jumps).
-  const showFilters = countsPending || usedKinds.length > 0 || filtered
+  const filtered = !!(q || tagId || reading || kind || favorite)
+  const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
+  // Tiles need the width: beside an open record the bookmarks stand as a list.
+  const tiles = view === 'tiles' && !openId
   const resetFilters = (): void => {
     setSearch('')
     setTagId(undefined)
     setFavorite(false)
-    setStatus(undefined)
+    setReading(undefined)
     setKind(undefined)
   }
-  const addBookmark = async (): Promise<void> => {
-    if (create.isPending) return
-    const created = await create.mutateAsync({
-      title: 'Нова закладка',
-      kind: kind ?? 'article',
-      status: status ?? 'queue'
-    })
-    setOpen(created.id)
+  const item = {
+    open: (id: string) => () => setOpen(id),
+    menu: (b: (typeof list.items)[number]) =>
+      bindMenu(bookmarkMenu, b, { onOpen: () => setOpen(b.id) })
   }
+  const empty =
+    !list.isPlaceholderData &&
+    (filtered ? (
+      <NoResults
+        icon={BookmarkIcon}
+        hint={noResultsHint(q, !!(tagId || reading || kind || favorite))}
+        onReset={resetFilters}
+      />
+    ) : (
+      <BookmarksEmpty />
+    ))
 
   return (
     <Page>
       <PageHeader
         title="Закладки"
-        subtitle="Статті, відео й курси: що прочитати, що читаю, що вже прочитано."
+        subtitle="Корисні сайти, статті й відео під рукою. Що читаєте — позначайте «У читанні»."
         actions={
           <>
+            {!emptyBase && (
+              <ViewControls
+                view={view}
+                onView={(v) => setView(VIEW_KEY, v)}
+                sort={sort}
+                onSort={setSort}
+              />
+            )}
             <ImportButton kind="bookmark" onImported={(id) => id && setOpen(id)} />
-            {/* A failure is toasted by the mutation. */}
-            <Button
-              variant="lime"
-              disabled={create.isPending}
-              onClick={() => void addBookmark().catch(() => undefined)}
-            >
-              <Plus /> Закладка
-            </Button>
           </>
         }
       >
-        {showFilters && (
-          <FilterBar
-            chips={
-              <FilterChips
-                label="Статус"
-                allLabel="Усі"
-                value={status}
-                onChange={setStatus}
-                options={presentChips(
-                  BOOKMARK_STATUSES,
-                  statusCounts,
-                  (s) => STATUS_LABEL[s],
-                  status
-                )}
+        <FilterBar
+          emptyBase={emptyBase}
+          chips={
+            <FilterChips
+              label="Читання"
+              allLabel="Усі"
+              value={reading}
+              onChange={setReading}
+              options={readingChips}
+            />
+          }
+          trailing={
+            <>
+              {(usedKinds > 1 || kind) && (
+                <KindFilter value={kind} counts={kindCounts} onChange={setKind} />
+              )}
+              <FavoriteFilter type="bookmark" value={favorite} onChange={setFavorite} />
+              <TagFilter value={tagId} onChange={setTagId} />
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Назва, сайт, опис, нотатки"
               />
-            }
-            trailing={
-              <>
-                {(usedKinds.length > 1 || kind) && (
-                  <KindFilter value={kind} counts={kindCounts} onChange={setKind} />
-                )}
-                <FavoriteFilter type="bookmark" value={favorite} onChange={setFavorite} />
-                <TagFilter value={tagId} onChange={setTagId} />
-                <SearchInput
-                  value={search}
-                  onChange={setSearch}
-                  placeholder="Назва, сайт, нотатки"
-                />
-              </>
-            }
-          />
-        )}
+            </>
+          }
+        />
       </PageHeader>
-      <PageBody className="flex min-h-0 flex-col">
+      <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail
           list={
-            <VirtualList
-              className="-mx-1 px-1"
-              items={list.items}
-              loading={list.isLoading}
-              getKey={(x) => x.id}
-              estimateSize={88}
-              hasMore={list.hasMore}
-              loadingMore={list.loadingMore}
-              onLoadMore={list.loadMore}
-              empty={
-                !list.isLoading &&
-                (filtered ? (
-                  <NoResults
-                    icon={BookmarkIcon}
-                    hint={noResultsHint(search, !!(tagId || status || kind || favorite))}
-                    onReset={resetFilters}
-                  />
-                ) : (
-                  <EmptyState
-                    illustration="bookmark"
-                    title="Закладок поки немає"
-                    cta={{
-                      label: 'Додати закладку',
-                      icon: Plus,
-                      disabled: create.isPending,
-                      onClick: () => void addBookmark().catch(() => undefined)
-                    }}
-                    hint={
-                      <>
-                        Збережіть статтю чи курс на потім — тут або з{' '}
-                        {/* Kept whole: the line used to break at the hyphen («з будь-» / «якого екрана»). */}
-                        <span className="whitespace-nowrap">будь-якого</span> екрана через швидке
-                        додавання{' '}
-                        <KbdGroup>
-                          {accelToKeys(settings?.quickAddShortcut || DEFAULT_QUICK_ADD).map((k) => (
-                            <Kbd key={k}>{k}</Kbd>
-                          ))}
-                        </KbdGroup>
-                        .
-                      </>
-                    }
-                  />
-                ))
-              }
-              renderItem={(b) => (
-                <BookmarkRow bookmark={b} active={b.id === openId} onOpen={() => setOpen(b.id)} />
+            <div className="flex min-h-0 flex-1 flex-col gap-3">
+              <NewLinkInput onOpen={setOpen} />
+              {tiles ? (
+                <VirtualGrid
+                  className="-mx-1 px-1"
+                  items={list.items}
+                  loading={list.isLoading}
+                  getKey={(b) => b.id}
+                  minColumnWidth={232}
+                  rowHeight={268}
+                  gap={12}
+                  hasMore={list.hasMore}
+                  loadingMore={list.loadingMore}
+                  onLoadMore={list.loadMore}
+                  error={list.isError}
+                  onRetry={() => void list.refetch()}
+                  empty={list.showEmpty && empty}
+                  renderItem={(b) => (
+                    <BookmarkTile
+                      bookmark={b}
+                      active={b.id === openId}
+                      onOpen={item.open(b.id)}
+                      onOpenSite={() => openSite(b)}
+                      menu={item.menu(b)}
+                    />
+                  )}
+                />
+              ) : (
+                <VirtualList
+                  className="-mx-1 px-1"
+                  items={list.items}
+                  loading={list.isLoading}
+                  getKey={(b) => b.id}
+                  estimateSize={92}
+                  gap={8}
+                  hasMore={list.hasMore}
+                  loadingMore={list.loadingMore}
+                  onLoadMore={list.loadMore}
+                  error={list.isError}
+                  onRetry={() => void list.refetch()}
+                  activeKey={openId ?? undefined}
+                  empty={list.showEmpty && empty}
+                  renderItem={(b) => (
+                    <BookmarkRow
+                      bookmark={b}
+                      active={b.id === openId}
+                      onOpen={item.open(b.id)}
+                      onOpenSite={() => openSite(b)}
+                      menu={item.menu(b)}
+                    />
+                  )}
+                />
               )}
-            />
+            </div>
           }
           detail={
             openRecord.failed ? (
@@ -186,7 +214,7 @@ export function BookmarksPage(): ReactElement | null {
             ) : null
           }
         />
-      </PageBody>
+      </div>
     </Page>
   )
 }

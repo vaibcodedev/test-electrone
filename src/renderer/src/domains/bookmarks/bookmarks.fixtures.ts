@@ -52,3 +52,20 @@ export const BOOKMARK_LONG: Bookmark = {
   status: 'dropped',
   tags: SAMPLE_TAGS
 }
+
+/** A plain saved link: not being read, the site gave nothing yet (letter tile, the host as its name). */
+export const BOOKMARK_PLAIN: Bookmark = {
+  ...BOOKMARK,
+  id: 'b5',
+  title: 'github.com',
+  url: 'https://github.com/vitejs/vite',
+  kind: 'repo',
+  description: '',
+  siteName: null,
+  reading: false,
+  metaFetchedAt: null,
+  status: 'queue',
+  progress: 0,
+  notes: '',
+  tags: []
+}
