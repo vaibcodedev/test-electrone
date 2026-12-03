@@ -1,8 +1,9 @@
 import { app, Menu, nativeImage, Tray } from 'electron'
 import { showNotification } from '../core/notify'
+import { log } from '../core/logger'
 import type { ConfigStore } from '../core/config-store'
 import type { ProfileKind } from '@shared/domain/sandbox'
-import { FORGOTTEN_TIMER_MS } from '@shared/domain/time'
+import { FORGOTTEN_TIMER_MS, type TimerTarget } from '@shared/domain/time'
 import type { WindowManager } from './window-manager'
 
 /** The running timer as the tray shows it: whose (title), since when, where «Відкрити» leads. */
@@ -12,11 +13,19 @@ export interface TrayRun {
   route: string
 }
 
-/** What the tray needs from the app-wide timer (starts from the tray go to active CRM projects). */
+/** A record the tray offers to start the timer on. */
+export interface TrayChoice extends TimerTarget {
+  title: string
+}
+
+/**
+ * What the tray needs from the app-wide timer: «Почати таймер» offers the records timed last (a card, a local
+ * project, a run of a checklist…) and the active CRM projects.
+ */
 export interface TrayTimer {
   running(): TrayRun | null
-  projects(): { id: string; title: string }[]
-  start(projectId: string): unknown
+  choices(): { recent: TrayChoice[]; projects: TrayChoice[] }
+  start(target: TimerTarget): unknown
   stop(): unknown
   /** Subscribe to timer changes; returns unsubscribe. */
   onChange(cb: () => void): () => void
@@ -84,14 +93,30 @@ export class TrayController {
         { label: 'Відкрити запис', click: () => this.windows.showMain(run.route) }
       ]
     }
-    const list = this.timer.projects()
+    const { recent, projects } = this.timer.choices()
+    const item = (c: TrayChoice): Electron.MenuItemConstructorOptions => ({
+      label: c.title,
+      click: () => {
+        // The record may have gone to the trash since the menu was built: logged, the menu rebuilds.
+        try {
+          this.timer!.start({ type: c.type, id: c.id })
+        } catch (e) {
+          log.warn('[tray] timer start refused', c.type, e)
+        }
+      }
+    })
+    // A project timed lately is listed once, among the recent ones.
+    const more = projects.filter((p) => !recent.some((r) => r.type === p.type && r.id === p.id))
+    const submenu: Electron.MenuItemConstructorOptions[] = [
+      ...(recent.length ? [{ label: 'Нещодавні', enabled: false }, ...recent.map(item)] : []),
+      ...(recent.length && more.length ? [{ type: 'separator' as const }] : []),
+      ...(more.length ? [{ label: 'Активні проєкти', enabled: false }, ...more.map(item)] : [])
+    ]
     return [
       {
         label: 'Почати таймер',
-        enabled: list.length > 0,
-        submenu: list.length
-          ? list.map((p) => ({ label: p.title, click: () => void this.timer!.start(p.id) }))
-          : [{ label: 'Немає активних проєктів', enabled: false }]
+        enabled: submenu.length > 0,
+        submenu: submenu.length ? submenu : [{ label: 'Ще немає записів часу', enabled: false }]
       }
     ]
   }

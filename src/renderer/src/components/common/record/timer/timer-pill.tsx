@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react'
+import { useNavigate } from 'react-router'
 import { Square } from 'lucide-react'
+import { timerRoute } from '@shared/domain/time'
 import { useApi } from '@/api/query'
 import { useElapsed } from '@/hooks/ui/use-elapsed'
 import { fmtElapsed } from '@/lib/format/format'
-import { useOpenEntity } from '@/components/common/record/use-open-entity'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -16,7 +17,7 @@ import { useStopTimer } from './use-stop-timer'
  */
 export function TimerPill(): ReactElement | null {
   const { data: run } = useApi('timer', 'running')
-  const open = useOpenEntity()
+  const navigate = useNavigate()
   const stop = useStopTimer()
   const elapsed = useElapsed(run?.startedAt)
   if (!run) return null
@@ -28,7 +29,7 @@ export function TimerPill(): ReactElement | null {
             variant="ghost"
             size="sm"
             className="max-w-64 gap-2 bg-card hover:bg-card/80"
-            onClick={() => open({ type: run.entityType, id: run.entityId })}
+            onClick={() => navigate(timerRoute({ type: run.entityType, id: run.entityId }))}
           >
             <span className="size-2 shrink-0 rounded-full bg-lime" aria-hidden />
             <span className="min-w-0 truncate">{run.title}</span>

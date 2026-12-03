@@ -1,6 +1,7 @@
-import type { EntityRef } from '@shared/domain/common'
+import type { EntityType } from '@shared/entity-types'
 import {
-  IDLE_THRESHOLD_MS,
+  DEFAULT_IDLE_MINUTES,
+  idleThresholdMs,
   type ActiveTimer,
   type PendingIdle,
   type TimeRecord,
@@ -16,6 +17,7 @@ import { log } from '../../core/logger'
 import { minutesBetween, now, NotFoundError, UserError } from '../../core/util'
 import { toRecord, type TimeRow } from './time-records'
 import { TimeReads } from './time-reads'
+import { TimerTargets, type TimerOwners } from './timer-targets'
 
 /** Where the timer tells the windows (and the tray, through data:changed) that it changed. */
 export type TimerBus = Pick<EventBus, 'emit' | 'dataChanged'>
@@ -43,9 +45,18 @@ export class TimerService extends TimeReads {
       registry: EntityRegistry
       bus: TimerBus
       alive?: AliveStore
+      /** Modules' own answers about their records (local projects, checklist templates). */
+      owners?: TimerOwners
+      /** «Налаштування → Таймер»: the idle threshold in ms, null — never asked. */
+      idleMs?: () => number | null
     }
   ) {
-    super(deps.ctx, deps.registry)
+    super(deps.ctx, new TimerTargets(deps.registry, deps.owners))
+  }
+
+  /** Away this long → «Вас не було N хв»; null — the question is off (the idle watch reads it too). */
+  idleThresholdMs(): number | null {
+    return this.deps.idleMs ? this.deps.idleMs() : idleThresholdMs(DEFAULT_IDLE_MINUTES)
   }
 
   /** The running timer as it is in the database: no side effects. */
@@ -63,8 +74,8 @@ export class TimerService extends TimeReads {
   running(): ActiveTimer | null {
     const [row] = this.rows.open()
     if (row && !this.isLive(this.targetOf(row))) {
-      const owner = this.deps.registry.findRow(this.targetOf(row), { withDeleted: true })
-      this.deps.ctx.tx(() => this.rows.close(row, owner?.deletedAt ?? now()))
+      const gone = this.targets.deletedAt(this.targetOf(row))
+      this.deps.ctx.tx(() => this.rows.close(row, gone ?? now()))
       this.pending = null
       log.info('[timer] closed: the owner is gone', row.entityType)
       this.changed([row.entityType as TimerType])
@@ -81,7 +92,10 @@ export class TimerService extends TimeReads {
 
   private changed(types: TimerType[]): void {
     this.deps.bus.emit('timer:changed', this.current())
-    this.deps.bus.dataChanged([...new Set(types)])
+    // A local project is no registry entity: its windows refresh on timer:changed alone.
+    this.deps.bus.dataChanged([
+      ...new Set(types.filter((t): t is Extract<TimerType, EntityType> => t !== 'devProject'))
+    ])
     for (const cb of this.listeners) cb()
   }
 
@@ -102,6 +116,8 @@ export class TimerService extends TimeReads {
 
   start(target: TimerTarget, description?: string): ActiveTimer {
     this.requireLive(target)
+    const refusal = this.targets.refusal(target)
+    if (refusal) throw new UserError(refusal)
     const types = this.deps.ctx.tx(() => {
       const at = now()
       const { types } = this.closeOpen(at)
@@ -187,9 +203,14 @@ export class TimerService extends TimeReads {
     this.changed([cur.entityType as TimerType])
   }
 
-  /** «Видалити назавжди» of the owner (TrashService, inside its transaction). */
-  clearFor(ref: EntityRef): void {
-    this.rows.clearFor(ref)
+  /**
+   * «Видалити назавжди» of the owner (TrashService) or a local project removed from Vault: inside the caller's
+   * transaction. A running timer that went with it is announced (the pill and the tray let it go).
+   */
+  clearFor(ref: { type: string; id: string }): void {
+    if (!this.rows.clearFor(ref)) return
+    this.pending = null
+    this.changed([])
   }
 
   /* ───────────── idle ───────────── */
@@ -203,7 +224,8 @@ export class TimerService extends TimeReads {
     if (!row) return
     const from = Math.max(since, row.startedAt)
     const start = this.pending ? Math.min(this.pending.since, from) : from
-    if (until - start < IDLE_THRESHOLD_MS) return
+    const threshold = this.idleThresholdMs()
+    if (threshold === null || until - start < threshold) return
     this.pending = {
       since: start,
       until,
@@ -253,7 +275,8 @@ export class TimerService extends TimeReads {
     const [row] = this.rows.open()
     if (!row || !last || last < row.startedAt) return
     const at = now()
-    if (at - last > IDLE_THRESHOLD_MS) this.reportIdle(last, at, 'closed')
+    const threshold = this.idleThresholdMs()
+    if (threshold !== null && at - last > threshold) this.reportIdle(last, at, 'closed')
   }
 
   /**

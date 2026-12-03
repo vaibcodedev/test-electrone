@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { MAX } from './limits'
 import { idSchema, type EntitySummary } from './common'
 import type { MoneyByCurrency } from './finance'
+import type { TimeByEntry } from './time'
 
 export interface WeekMetric {
   key: string
@@ -41,6 +42,8 @@ export interface WeekSnapshot {
   done: EntitySummary[]
   /** `allDay` is missing in snapshots frozen by older versions. */
   upcoming: { title: string; at: number; route: string; allDay?: boolean }[]
+  /** «Час за дошками й проєктами», most minutes first. Missing in snapshots frozen by older versions. */
+  timeBy?: TimeByEntry[]
 }
 
 export interface WeeklyReview {

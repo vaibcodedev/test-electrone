@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, isNull, lte, sql, type SQL } from 'drizzle-orm'
+import { and, eq, gte, isNull, lte, sql, type SQL } from 'drizzle-orm'
 import { CARD_ON_LIVE_BOARD } from '../domains/boards'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import type { Currency } from '@shared/domain/crm'
@@ -14,13 +14,11 @@ import {
   ideas,
   interviewQuestions,
   notes,
-  projects,
   proposals,
-  timeRecords,
   wordReviews,
   withdrawals
 } from '../db/schema'
-import { now, overlapMinutes } from '../core/util'
+
 import type { FinanceModule } from '../domains/finance'
 import type { CalendarModule } from '../domains/calendar'
 import type { BoardsModule } from '../domains/boards'
@@ -28,6 +26,7 @@ import type { JobsModule } from '../domains/jobs'
 import type { FreelanceModule } from '../domains/freelance'
 import type { DevProjectsModule } from '../domains/dev-projects'
 import type { GitClient } from './git-client'
+import type { TimeReads } from './timer/time-reads'
 
 const add = (m: MoneyByCurrency, c: Currency, v: number): void => {
   m[c] = Math.round(((m[c] ?? 0) + v) * 100) / 100
@@ -45,6 +44,8 @@ export abstract class WeeklyReviewNumbers {
       freelance: FreelanceModule
       dev: DevProjectsModule
       git: GitClient
+      /** Time of every live owner of the timer: cards, CRM and local projects, runs of checklists. */
+      time: Pick<TimeReads, 'minutesInRange' | 'minutesByOwner' | 'titlesOf' | 'liveRows'>
     }
   ) {}
 
@@ -71,29 +72,9 @@ export abstract class WeeklyReviewNumbers {
   protected async numbers(from: number, to: number): Promise<Record<string, number>> {
     const inRange = (col: Parameters<typeof gte>[0]): SQL | undefined =>
       and(gte(col, from), lte(col, to))
-    // Finished entries, only the part inside the week (a session over Sunday midnight is split).
-    // Time of projects in the trash is not counted.
-    const minutes = this.db
-      .select({
-        startedAt: timeRecords.startedAt,
-        endedAt: timeRecords.endedAt,
-        minutes: timeRecords.minutes
-      })
-      .from(timeRecords)
-      .innerJoin(
-        projects,
-        and(eq(timeRecords.entityType, 'project'), eq(projects.id, timeRecords.entityId))
-      )
-      .where(
-        and(
-          isNull(projects.deletedAt),
-          isNotNull(timeRecords.endedAt),
-          lte(timeRecords.startedAt, to),
-          gte(timeRecords.endedAt, from)
-        )
-      )
-      .all()
-      .reduce((s, t) => s + overlapMinutes(t, from, to, now()), 0)
+    // Time of every timer owner, only the part inside the week (a session over Sunday midnight is split, the
+    // running one counts to now); owners in the trash are not counted.
+    const minutes = this.mods.time.minutesInRange(from, to)
     const sentProposals = this.db
       .select()
       .from(proposals)

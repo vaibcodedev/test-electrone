@@ -52,7 +52,7 @@ export abstract class ContainerDomains extends ContainerBase {
   readonly jobs = new JobsModule(this.moduleCtx, this.calendar)
   readonly git = new GitClient()
   readonly scripts = new ScriptRunner(this.bus)
-  readonly devProjects = new DevProjectsModule(this.moduleCtx, this.git, this.scripts)
+  readonly devProjects = new DevProjectsModule(this.moduleCtx, this.git, this.scripts, this.timer)
   readonly github = new GithubService(this.config, this.secrets)
   readonly ai = this.createAi()
   /** ШІ у фінпланах: sums and plan parameters only, shown to the person before they go. */
@@ -65,7 +65,8 @@ export abstract class ContainerDomains extends ContainerBase {
     jobs: this.jobs,
     freelance: this.freelance,
     dev: this.devProjects,
-    git: this.git
+    git: this.git,
+    time: this.timer
   })
 
   readonly exporter = new ExportService(this.db, this.paths, this.registry, this.tags, this.links)

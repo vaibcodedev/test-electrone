@@ -19,6 +19,9 @@ import { TrashService } from '../services/trash-service'
 import { SecretBox } from '../services/secret-box'
 import { TimerService } from '../services/timer/timer-service'
 import type { ModuleContext } from '../domains/context'
+import type { ChecklistsModule } from '../domains/checklists'
+import type { DevProjectsModule } from '../domains/dev-projects'
+import { idleThresholdMs } from '@shared/domain/time'
 
 /** The base of the composition root: paths, config, the database and the cross-cutting services. */
 export abstract class ContainerBase {
@@ -61,6 +64,10 @@ export abstract class ContainerBase {
     this.search,
     this.files
   )
+  /** Built later (ContainerDomains): the timer asks them about their records only once the app runs. */
+  abstract readonly checklists: ChecklistsModule
+  abstract readonly devProjects: DevProjectsModule
+
   /** The app-wide timer: CRM, cards and the title bar share one running record; the trash clears its records. */
   readonly timer = new TimerService({
     ctx: this.db,
@@ -69,7 +76,12 @@ export abstract class ContainerBase {
     alive: {
       get: () => this.config.timerAliveAt,
       set: (ts) => (this.config.timerAliveAt = ts)
-    }
+    },
+    owners: {
+      checklist: () => ({ refuse: (id) => this.checklists.timerRefusal(id) }),
+      devProject: () => this.devProjects.timerOwner()
+    },
+    idleMs: () => idleThresholdMs(this.config.settings.timerIdleMinutes)
   })
   readonly trash = new TrashService(this.db, this.registry, {
     time: this.timer,

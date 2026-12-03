@@ -170,6 +170,13 @@ export abstract class ChecklistsStore {
     return this.withCounts([this.repo.getOrThrow(id)])[0]
   }
 
+  /** The timer runs on a run of a checklist, not on a template (a template is a plan, nobody works on it). */
+  timerRefusal(id: string): string | null {
+    return this.repo.row(id)?.kind === 'template'
+      ? 'Таймер запускається на прогоні чек-листа, а не на шаблоні'
+      : null
+  }
+
   protected reindex(id: string): void {
     const row = this.repo.row(id)
     if (row) {

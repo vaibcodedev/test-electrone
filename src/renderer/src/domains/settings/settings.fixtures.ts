@@ -24,7 +24,8 @@ export const SETTINGS: Settings = {
   englishNewPerDay: 10,
   englishReviewsPerDay: 50,
   englishAccent: 'en-US',
-  englishAutoplay: false
+  englishAutoplay: false,
+  timerIdleMinutes: 10
 }
 
 export const INFO: AppInfo = {
