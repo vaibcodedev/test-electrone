@@ -69,7 +69,11 @@ export function LogsPanel({
           </Button>
         )}
         {runs.some((r) => r.status !== 'running') && (
-          <IconAction label="Прибрати завершені" onClick={() => clear.mutate(undefined)}>
+          <IconAction
+            label="Прибрати завершені"
+            size="icon-sm"
+            onClick={() => clear.mutate(undefined)}
+          >
             <Trash2 />
           </IconAction>
         )}
