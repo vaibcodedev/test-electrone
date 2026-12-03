@@ -50,7 +50,7 @@ export function StartBar({
         <div className="flex flex-wrap items-center gap-1.5">
           {recent.map((r) => (
             <Button key={r} variant="soft" size="xs" className="max-w-56" onClick={() => go(r)}>
-              <Play className="size-3" />
+              <Play />
               <span className="truncate">{r}</span>
             </Button>
           ))}

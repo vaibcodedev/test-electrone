@@ -90,7 +90,7 @@ export function ProposalCard({
           )}
           {p.paymentVerified && (
             <span title={VERIFIED_HINT} className="flex">
-              <BadgeCheck className="size-4 text-success" aria-label="Оплату верифіковано" />
+              <BadgeCheck className="size-3 text-success" aria-label="Оплату верифіковано" />
             </span>
           )}
         </span>

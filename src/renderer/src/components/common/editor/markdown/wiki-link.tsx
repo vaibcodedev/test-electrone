@@ -25,8 +25,11 @@ export function WikiLinkTargets({
   return <TargetsContext.Provider value={value}>{children}</TargetsContext.Provider>
 }
 
-/** Inline icon in running text: the text's own size, sitting on its line. */
-const INLINE_ICON = 'mr-1 inline size-[0.95em] align-[-0.125em]'
+/**
+ * Inline icon in running text: 16 px beside body / lead / caption (docs/design-system.md §3 «Іконки»), its bottom on
+ * the text's descender line, so it centres on the lowercase letters at either size.
+ */
+const INLINE_ICON = 'mr-1 inline size-4 align-text-bottom'
 
 /**
  * A record link inside rendered Markdown (`[Назва](vault:note/<id>)`, typed with «[[»). Live — a link with the
