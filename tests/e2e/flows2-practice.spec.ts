@@ -107,7 +107,7 @@ test.describe('чек-лист: шаблон → прогін', () => {
     await expect.poll(() => hashPath(win)).toBe('/checklists')
     await win.locator('[data-page-search]').fill(token)
     const card = win
-      .getByRole('button')
+      .locator('[data-card="record"]')
       .filter({ hasText: title })
       .filter({ hasText: 'Готово 3 з 3' })
     await expect(card).toBeVisible()
@@ -135,10 +135,7 @@ test.describe('чек-лист: шаблон → прогін', () => {
     await rpc('checklists.addItem', { checklistId: tpl.id, text: 'Мета-теги', section: '' })
     await go('/checklists')
     await win.locator('[data-page-search]').fill(token)
-    const card = win
-      .getByRole('button')
-      .filter({ hasText: `SEO ${token}` })
-      .first()
+    const card = win.locator('[data-card="record"]').filter({ hasText: `SEO ${token}` })
     await expect(card).toBeVisible()
     await card.getByRole('button', { name: 'Запустити' }).click()
     const launch = win.getByRole('dialog', { name: 'Запустити прогін' })
