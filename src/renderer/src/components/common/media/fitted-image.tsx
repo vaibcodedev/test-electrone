@@ -3,16 +3,19 @@ import { cn } from '@/lib/utils'
 
 /**
  * A picture that is smaller than its box (a 16px favicon, a small icon) is shown at its own size in the middle
- * instead of being stretched by `object-cover` into a blurry blow-up.
+ * instead of being stretched by `object-cover` into a blurry blow-up. `onError` — the file is gone or unreadable
+ * (the caller shows its placeholder).
  */
-export function DesignImage({
+export function FittedImage({
   src,
   alt,
-  className
+  className,
+  onError
 }: {
   src: string | undefined
   alt: string
   className?: string
+  onError?: () => void
 }): ReactElement {
   const [small, setSmall] = useState(false)
   return (
@@ -27,6 +30,7 @@ export function DesignImage({
         const img = e.currentTarget
         setSmall(img.naturalWidth < img.clientWidth && img.naturalHeight < img.clientHeight)
       }}
+      onError={onError}
       className={cn(className, 'data-small:object-scale-down data-small:object-center')}
     />
   )

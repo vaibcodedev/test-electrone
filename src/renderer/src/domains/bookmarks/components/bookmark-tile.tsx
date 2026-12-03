@@ -42,7 +42,9 @@ export function BookmarkTile({
       data-bookmark-tile
     >
       <RecordCard.Media>
-        <LinkPreview bookmark={b} />
+        <RecordCard.Frame>
+          <LinkPreview bookmark={b} />
+        </RecordCard.Frame>
       </RecordCard.Media>
       <RecordCard.Title onOpen={onOpen} entity={{ type: 'bookmark', id: b.id }}>
         {b.title}

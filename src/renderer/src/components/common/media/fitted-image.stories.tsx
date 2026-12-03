@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { DesignImage } from './design-image'
+import { FittedImage } from './fitted-image'
 
 const svg = (size: number): string =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -8,8 +8,8 @@ const svg = (size: number): string =>
   )}`
 
 const meta = {
-  title: 'Domains/Designs/DesignImage',
-  component: DesignImage,
+  title: 'Common/Media/FittedImage',
+  component: FittedImage,
   args: { src: svg(600), alt: 'Макет', className: 'size-48 rounded-xl bg-surface' },
   decorators: [
     (Story): ReactElement => (
@@ -18,7 +18,7 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta<typeof DesignImage>
+} satisfies Meta<typeof FittedImage>
 
 export default meta
 type Story = StoryObj<typeof meta>

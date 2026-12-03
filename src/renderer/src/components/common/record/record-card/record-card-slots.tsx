@@ -24,7 +24,8 @@ export function RecordCardMedia({ className, children }: SlotProps): ReactElemen
       data-slot="record-card-media"
       className={cn(
         '[grid-area:media] min-w-0',
-        layout === 'media' && 'mb-3 overflow-hidden rounded-xl',
+        // The clip is the frame's (RecordCard.Frame): a palette strip under the picture stays whole.
+        layout === 'media' && 'mb-3',
         layout === 'row' && 'mr-3 self-start',
         (layout === 'stack' || layout === 'compact') && 'mb-3 justify-self-start',
         className

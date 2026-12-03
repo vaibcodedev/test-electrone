@@ -1,9 +1,8 @@
 import type { ReactElement } from 'react'
-import { fileUrl, thumbUrl } from '@/lib/platform/files'
+import { fileUrl, isVideoPath, thumbUrl } from '@/lib/platform/files'
 import { cn } from '@/lib/utils'
-import { isVideoPath } from '../model/media'
+import { FittedImage } from '@/components/common/media/fitted-image'
 import { DesignVideo } from './design-video'
-import { DesignImage } from './design-image'
 
 /**
  * Image or video of a stored file. A video plays by `play`: «hover» (tiles — the first frame at rest, plays while
@@ -27,5 +26,5 @@ export function DesignMedia({
   if (!path) return <div className={cn('aspect-video bg-surface', className)} />
   if (isVideoPath(path))
     return <DesignVideo src={fileUrl(path)} className={className} play={play} />
-  return <DesignImage src={full ? fileUrl(path) : thumbUrl(path)} alt={alt} className={className} />
+  return <FittedImage src={full ? fileUrl(path) : thumbUrl(path)} alt={alt} className={className} />
 }

@@ -58,7 +58,7 @@ function renderSample(
       {layout !== 'stack' && layout !== 'compact' && (
         <RecordCard.Media>
           {layout === 'media' ? (
-            <div className="aspect-4/3 bg-foreground/10" />
+            <RecordCard.Frame aspect="4/3" className="bg-foreground/10" />
           ) : (
             <span className="grid size-10 place-items-center rounded-xl bg-foreground/7">
               <FileText className="size-4" />

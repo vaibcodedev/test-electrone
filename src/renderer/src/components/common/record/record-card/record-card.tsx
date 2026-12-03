@@ -15,6 +15,13 @@ import {
   RecordCardMeta,
   RecordCardProgress
 } from './record-card-slots'
+import {
+  RecordCardFrame,
+  RecordCardImage,
+  RecordCardOverlay,
+  RecordCardOverlayAction,
+  RecordCardOverlayMenu
+} from './record-card-media'
 
 /**
  * One card of a record (docs/design-system.md §10 «Картка запису»). Compound: the root draws the surface and the
@@ -83,3 +90,9 @@ RecordCard.Badges = RecordCardBadges
 RecordCard.Progress = RecordCardProgress
 RecordCard.Meta = RecordCardMeta
 RecordCard.Menu = RecordCardMenu
+// The picture of a `layout="media"` card: record-card-media.tsx.
+RecordCard.Frame = RecordCardFrame
+RecordCard.Image = RecordCardImage
+RecordCard.Overlay = RecordCardOverlay
+RecordCard.OverlayAction = RecordCardOverlayAction
+RecordCard.OverlayMenu = RecordCardOverlayMenu

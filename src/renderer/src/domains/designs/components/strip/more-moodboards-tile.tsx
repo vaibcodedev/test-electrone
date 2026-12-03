@@ -1,8 +1,10 @@
 import type { ReactElement } from 'react'
-import { Card } from '@/components/ui/card'
-import { clickableProps } from '@/lib/platform/clickable'
+import { RecordCard } from '@/components/common/record/record-card'
 
-/** Last tile of the row when there are more boards than fit: «+N», opens «Усі добірки». */
+/**
+ * Last tile of the row when there are more boards than fit: the same shape as a board tile, «+N» where the mosaic
+ * is, «Усі добірки» as its name; opens the «Усі добірки» dialog.
+ */
 export function MoreMoodboardsTile({
   count,
   onClick
@@ -11,17 +13,20 @@ export function MoreMoodboardsTile({
   onClick: () => void
 }): ReactElement {
   return (
-    <Card
-      {...clickableProps(onClick)}
-      aria-label={`Усі добірки: ще ${count}`}
-      className="tile w-44 shrink-0 items-center justify-center gap-0.5 self-stretch rounded-2xl p-1.5"
-    >
-      <span className="text-lead font-semibold tabular-nums" aria-hidden>
-        +{count}
-      </span>
-      <span className="text-caption text-muted-foreground" aria-hidden>
-        Усі добірки
-      </span>
-    </Card>
+    <RecordCard layout="media" density="compact" className="w-44 shrink-0">
+      <RecordCard.Media>
+        <RecordCard.Frame
+          aspect="video"
+          className="grid place-items-center bg-foreground/5 font-display text-stat-sm tabular-nums"
+        >
+          <span aria-hidden>+{count}</span>
+        </RecordCard.Frame>
+      </RecordCard.Media>
+      <RecordCard.Title onOpen={onClick}>
+        {/* One name for the screen reader: a hidden tail after visible text was read as «Усі добірки : ще N». */}
+        <span aria-hidden>Усі добірки</span>
+        <span className="sr-only">Усі добірки: ще {count}</span>
+      </RecordCard.Title>
+    </RecordCard>
   )
 }

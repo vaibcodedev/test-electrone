@@ -1,11 +1,10 @@
 import type { Design } from '@shared/domain/designs'
 import { api } from '@/api/client'
-import { extractPalette, fileUrl, isImageFile } from '@/lib/platform/files'
+import { extractPalette, fileUrl, isImageFile, isVideoPath } from '@/lib/platform/files'
 
 /** What the file picker and drag&drop accept (the server stores .mov too). */
 export const MEDIA_ACCEPT = 'image/*,video/mp4,video/webm,video/quicktime'
 export const isMediaFile = (f: File): boolean => isImageFile(f) || f.type.startsWith('video/')
-export const isVideoPath = (p: string): boolean => /\.(mp4|webm|mov)$/i.test(p)
 
 /** Designs whose palette was already tried this session (the import, the pane or the gallery backfill). */
 export const paletteTried = new Set<string>()
