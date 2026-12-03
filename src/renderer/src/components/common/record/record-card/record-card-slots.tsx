@@ -1,0 +1,137 @@
+import { Children, type ReactElement, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { CardDescription } from '@/components/ui/card'
+import { SegmentBar } from '@/components/common/data/segment-bar'
+import { RecordMenuButton } from '@/components/common/record-menu'
+import { useRecordCard } from './record-card-context'
+import { BADGES_MAX, CLAMP, PROGRESS_SEGMENTS_MAX, PROGRESS_TONE } from './record-card-model'
+
+interface SlotProps {
+  className?: string
+  children?: ReactNode
+}
+
+/** Nothing to show — no slot at all, so its row collapses (rows have no gap; the margin goes with the slot). */
+const empty = (children: ReactNode): boolean => Children.toArray(children).every((c) => c === '')
+
+/** Picture, avatar, icon or preview: a cover on top (`media`), a chip in the corner (`stack`), the left column (`row`). */
+export function RecordCardMedia({ className, children }: SlotProps): ReactElement | null {
+  const { layout } = useRecordCard()
+  if (empty(children)) return null
+  return (
+    <div
+      data-slot="record-card-media"
+      className={cn(
+        '[grid-area:media] min-w-0',
+        layout === 'media' && 'mb-3 overflow-hidden rounded-xl',
+        layout === 'row' && 'mr-3 self-start',
+        (layout === 'stack' || layout === 'compact') && 'mb-3 justify-self-start',
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** One or two lines that tell records apart (markdown already stripped: `mdPreview`). */
+export function RecordCardDescription({ className, children }: SlotProps): ReactElement | null {
+  const { layout } = useRecordCard()
+  if (empty(children)) return null
+  return (
+    <CardDescription
+      data-slot="record-card-description"
+      className={cn('[grid-area:desc] mt-1 min-w-0', CLAMP[layout].desc, className)}
+    >
+      {children}
+    </CardDescription>
+  )
+}
+
+/** Free content between the text and the footer (a code preview, a list): this row takes the spare height. */
+export function RecordCardBody({ className, children }: SlotProps): ReactElement | null {
+  if (empty(children)) return null
+  return (
+    <div data-slot="record-card-body" className={cn('[grid-area:body] mt-3 min-w-0', className)}>
+      {children}
+    </div>
+  )
+}
+
+/** Status badges and tags in one wrapping row; past `max` the rest fold into «+N». */
+export function RecordCardBadges({
+  max = BADGES_MAX,
+  className,
+  children
+}: SlotProps & { max?: number }): ReactElement | null {
+  const items = Children.toArray(children)
+  if (!items.length) return null
+  const hidden = items.length - max
+  return (
+    <div
+      data-slot="record-card-badges"
+      className={cn(
+        '[grid-area:badges] mt-3 flex min-w-0 flex-wrap items-center gap-1.5',
+        className
+      )}
+    >
+      {hidden > 0 ? items.slice(0, max) : items}
+      {hidden > 0 && <Badge variant="soft">+{hidden}</Badge>}
+    </div>
+  )
+}
+
+/** Progress of the record's items: one segment per item up to 8, nothing at all when there is nothing to count. */
+export function RecordCardProgress({
+  value,
+  total,
+  label,
+  className
+}: {
+  value: number
+  total: number
+  /** «Готово 3 з 5» for screen readers; the visible words go in Meta. */
+  label?: string
+  className?: string
+}): ReactElement | null {
+  const { accent } = useRecordCard()
+  if (total <= 0) return null
+  return (
+    <SegmentBar
+      value={value}
+      total={total}
+      segments={Math.min(total, PROGRESS_SEGMENTS_MAX)}
+      tone={PROGRESS_TONE[accent]}
+      label={label}
+      className={cn('[grid-area:progress] mt-3', className)}
+    />
+  )
+}
+
+/** The bottom line: counts, dates, a small action (`subtle xs`). Children are laid out in a row, gap 12. */
+export function RecordCardMeta({ className, children }: SlotProps): ReactElement | null {
+  if (empty(children)) return null
+  return (
+    <div
+      data-slot="record-card-meta"
+      className={cn(
+        '[grid-area:meta] mt-1.5 flex min-h-6 min-w-0 items-center gap-3 text-meta text-muted-foreground',
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** «⋯» of the card's record menu (RecordCard `menu`), in the top right corner beside the title. */
+export function RecordCardMenu({ className }: { className?: string }): ReactElement | null {
+  const { accent } = useRecordCard()
+  return (
+    <RecordMenuButton
+      onInk={accent === 'ink'}
+      className={cn('[grid-area:menu] -mt-0.5 -mr-1 ml-2 self-start', className)}
+    />
+  )
+}

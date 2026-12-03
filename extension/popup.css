@@ -43,10 +43,10 @@
   --danger: #b02a33;
   --success: #266632;
   --warn: #855505;
-  --text-meta: 11.5px;
-  --text-caption: 12.5px;
-  --text-body: 13.5px;
-  --text-lead: 15px;
+  --text-meta: 12px;
+  --text-caption: 13px;
+  --text-body: 14px;
+  --text-lead: 16px;
   --text-heading: 19px;
   color-scheme: light;
 }

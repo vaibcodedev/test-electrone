@@ -98,7 +98,8 @@ export const vaultTheme = createTheme({
 })
 
 export const baseTheme = EditorView.theme({
-  '&': { fontSize: '12.5px' },
+  // The caption role (13px): code follows the type tokens, never drops under the 12px floor.
+  '&': { fontSize: 'var(--text-caption)' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.65' },
   '.cm-content': { padding: '14px 0' },
   // Gutter width in `ch`: it follows the real mono font. Measured in px it was computed with the fallback font
