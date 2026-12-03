@@ -15,12 +15,10 @@ import { TemplateMenuItems } from './template-menu-items'
 /** «Нова картка з шаблону» beside «Додати картку»: an icon button with the board's templates. */
 export function TemplatePicker({
   columnId,
-  onOpen,
-  size = 'icon-sm'
+  onOpen
 }: {
   columnId: string
   onOpen?: (cardId: string) => void
-  size?: 'icon-sm' | 'icon-xs'
 }): ReactElement | null {
   const ctx = useCardTemplates()
   const pick = useCardFromTemplate(columnId, onOpen)
@@ -32,11 +30,11 @@ export function TemplatePicker({
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              size={size}
+              size="icon-sm"
               aria-label="Нова картка з шаблону"
               className="shrink-0 text-muted-foreground hover:bg-card hover:text-foreground"
             >
-              <LayoutTemplate />
+              <LayoutTemplate className="size-4" />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>

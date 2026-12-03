@@ -99,7 +99,7 @@ export function QuickAddCard({
           Скасувати
         </Button>
         <span className="ml-auto">
-          <TemplatePicker columnId={columnId} onOpen={onOpenCard} size="icon-xs" />
+          <TemplatePicker columnId={columnId} onOpen={onOpenCard} />
         </span>
       </div>
     </UiCard>
