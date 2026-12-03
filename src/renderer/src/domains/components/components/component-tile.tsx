@@ -43,8 +43,9 @@ export function ComponentTile({
         // rounded-2xl (24) = the preview's 18 + the 6px frame: with Card's own 28 the preview's corner looked off.
         className="group tile h-full min-w-0 gap-0 overflow-hidden rounded-2xl p-1.5 text-left"
       >
-        <div className="relative aspect-16/10 overflow-hidden rounded-xl bg-card bg-[conic-gradient(var(--surface)_25%,transparent_0_50%,var(--surface)_0_75%,transparent_0)] bg-size-[16px_16px]">
-          <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]">
+        <div className="relative isolate aspect-16/10 overflow-clip rounded-xl bg-card bg-[conic-gradient(var(--surface)_25%,transparent_0_50%,var(--surface)_0_75%,transparent_0)] bg-size-[16px_16px] [contain:paint]">
+          {/* No hover zoom: a live preview (an iframe) re-rasterised on every frame of the scale and jumped, and a transformed child leaked past the rounded corners. */}
+          <div className="absolute inset-0">
             {hasCode ? (
               <ScaledPreview item={item} onStatus={setStatus} />
             ) : item.coverPath ? (
