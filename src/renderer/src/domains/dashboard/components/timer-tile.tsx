@@ -60,7 +60,8 @@ export function TimerTile({
           // A stat tile without data says so in words (§8), not with a big «0 хв».
           <>
             <CardEmptyText>
-              Цього тижня час ще не засікали — таймер запускається на картці або в контракті.
+              Цього тижня час ще не засікали — таймер запускається на картці, у проєкті чи на
+              прогоні чек-листа.
             </CardEmptyText>
             <Button
               variant="subtle"

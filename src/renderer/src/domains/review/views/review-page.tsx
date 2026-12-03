@@ -20,6 +20,7 @@ import { WeekSwitcher } from '../components/week-switcher'
 import { PendingCard } from '../components/pending-card'
 import { DoneCard } from '../components/done-card'
 import { UpcomingCard } from '../components/upcoming-card'
+import { TimeByCard } from '../components/time-by-card'
 
 export function ReviewPage(): ReactElement {
   const { week, isCurrent, setWeek, shift } = useReviewWeek()
@@ -111,6 +112,9 @@ export function ReviewPage(): ReactElement {
               {unchanged.map((s) => s.title).join(', ')}.
             </p>
           )}
+
+          {/* Frozen weeks of older versions have no breakdown: the card is left out, not shown empty. */}
+          {snapshot.timeBy && <TimeByCard timeBy={snapshot.timeBy} />}
 
           {hasMoney(snapshot.money) && <MoneyCard money={snapshot.money} />}
 

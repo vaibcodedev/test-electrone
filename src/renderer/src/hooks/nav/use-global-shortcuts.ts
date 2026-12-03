@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { GO_TO, isAiChatToggle, isSidebarToggle } from '@/app/shortcuts'
+import { GO_TO, isAiChatToggle, isSidebarToggle, isTimerToggle } from '@/app/shortcuts'
+import { toggleTimer } from '@/components/common/record/timer/toggle-timer'
 import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
 import { useUi } from '@/stores/ui-store'
 import {
@@ -23,6 +24,7 @@ function visible(el: Element | null): el is HTMLElement {
  *          «Англійська»).
  *   - /  → page search field ([data-page-search])
  *   - Esc → close the open detail pane ([data-close-detail])
+ * Ctrl+Shift+T starts / stops the app-wide timer on the open record (toggle-timer.ts).
  */
 export function useGlobalShortcuts(): void {
   const navigate = useNavigate()
@@ -65,6 +67,12 @@ export function useGlobalShortcuts(): void {
       if (isAiChatToggle(e)) {
         e.preventDefault()
         useUi.getState().toggleAiChat()
+        return
+      }
+      // The timer of the open record, from anywhere (a field too): Ctrl+Shift+T again stops it.
+      if (isTimerToggle(e)) {
+        e.preventDefault()
+        void toggleTimer()
         return
       }
 

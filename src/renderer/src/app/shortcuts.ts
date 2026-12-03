@@ -55,6 +55,19 @@ export function isAiChatToggle(
   return (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.repeat && e.code === 'KeyJ'
 }
 
+/** Ctrl+Shift+T: the app-wide timer on the open record (card, project, run of a checklist, local project). */
+export const TIMER_SHORTCUT: ShortcutDef = {
+  keys: ['Ctrl', 'Shift', 'T'],
+  label: 'Таймер: почати на відкритому записі / зупинити'
+}
+
+/** Ctrl+Shift+T by the physical key: works on the Ukrainian layout («е») and in fields, not on auto-repeat. */
+export function isTimerToggle(
+  e: Pick<KeyboardEvent, 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'repeat'>
+): boolean {
+  return (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && !e.repeat && e.code === 'KeyT'
+}
+
 /** G-then-letter navigation (Linear-style). Letter → route. */
 export const GO_TO: Record<string, { route: string; label: string }> = {
   h: { route: '/', label: 'Головна' },
@@ -87,6 +100,7 @@ export function shortcutGroups(quickAddGlobal: string): ShortcutGroup[] {
         { keys: ['Ctrl', ','], label: 'Налаштування' },
         SIDEBAR_SHORTCUT,
         AI_CHAT_SHORTCUT,
+        TIMER_SHORTCUT,
         { keys: ['Ctrl', '/'], label: 'Ця довідка (або ?)' },
         { keys: ['Alt', '1…9'], label: 'Розділи в порядку бічної панелі' },
         { keys: ['[', ']'], label: 'Назад / вперед' }

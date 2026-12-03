@@ -15,8 +15,11 @@ test('weekly series is numbers per week and the tiles show a trend or a quiet no
   expect(data.series.ideas.at(-1)).toBeGreaterThanOrEqual(1)
 
   await go('/review')
+  // A tile with two weeks of data draws its graph; when no tile of «Робота» has them, one quiet note says so.
   const tile = win.getByText('Нових ідей', { exact: true }).locator('..')
   await expect(
-    tile.getByRole('img', { name: /^Нових ідей: .* за 8 тижнів$/ }).or(tile.getByText('Мало даних'))
+    tile
+      .getByRole('img', { name: /^Нових ідей: .* за 8 тижнів$/ })
+      .or(win.getByText('Динаміка з’явиться, коли за кілька тижнів набереться більше даних.'))
   ).toBeVisible()
 })

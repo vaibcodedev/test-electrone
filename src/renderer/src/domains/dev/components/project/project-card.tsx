@@ -41,6 +41,7 @@ import { defaultScript, EDITOR_LABEL } from '../../model/project'
 import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 import { devProjectMenu } from '../../model/menu'
 import { CommitsBadge } from './commits-badge'
+import { TimerButton } from '@/components/common/record/timer'
 
 export function ProjectCard({
   project: p,
@@ -246,6 +247,8 @@ export function ProjectCard({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+
+            <TimerButton target={{ type: 'devProject', id: p.id }} />
 
             {url && (
               <Tooltip>

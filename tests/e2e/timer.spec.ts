@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'fs'
+import { tmpdir } from 'os'
+import { join } from 'path'
 import { expect, test, uid } from './fixtures'
 
 /**
@@ -81,4 +84,116 @@ test('таймер картки → плашка → проєкт зупиняє
   await win.keyboard.press('Escape')
   await rpc('boards.remove', board.id)
   await rpc('projects.remove', project.id)
+})
+
+test('локальний проєкт: ▶ у шторці, Ctrl+Shift+T зупиняє й запускає, «Прибрати з Vault» забирає час', async ({
+  vault
+}) => {
+  test.setTimeout(90_000)
+  const { win, rpc, go } = vault
+  if (await rpc('timer.running')) await rpc('timer.stop')
+  const project = await rpc('devProjects.create', {
+    name: `Локальний ${uid()}`,
+    path: mkdtempSync(join(tmpdir(), 'vault-e2e-dev-'))
+  })
+  const pill = win.locator('[data-timer-pill]')
+  await go(`/dev?open=${project.id}`)
+  const sheet = win.getByRole('dialog')
+  await sheet.locator('[data-timer-button="idle"]').click()
+  await expect(pill).toContainText(project.name)
+  expect(await rpc('timer.running')).toMatchObject({
+    entityType: 'devProject',
+    entityId: project.id,
+    title: project.name
+  })
+
+  // Ctrl+Shift+T by the physical key: stops the running timer (under a minute — not kept)…
+  await win.keyboard.press('Control+Shift+KeyT')
+  await expect(win.getByText('Менше хвилини — запис не збережено')).toBeVisible()
+  await expect(pill).toHaveCount(0)
+  // …and starts it again on the open record (the sheet).
+  await win.keyboard.press('Control+Shift+KeyT')
+  await expect(pill).toContainText(project.name)
+  const run = await rpc('timer.running')
+  await rpc('timer.update', { id: run.id, patch: { startedAt: Date.now() - 20 * 60_000 } })
+  await expect(sheet.locator('[data-time-total]')).toContainText('20 хв')
+
+  // «Прибрати з Vault» says the time goes too, and takes it: no running timer, no records.
+  await sheet.getByRole('button', { name: 'Прибрати з Vault' }).click()
+  const ask = win.getByRole('alertdialog')
+  await expect(ask).toContainText('і записаний час')
+  await ask.getByRole('button', { name: 'Прибрати' }).click()
+  await expect(pill).toHaveCount(0)
+  expect(await rpc('timer.running')).toBeNull()
+  expect(await rpc('timer.list', { type: 'devProject', id: project.id })).toEqual([])
+})
+
+test('прогін чек-листа: таймер у шапці, у шаблона — ні; без відкритого запису Ctrl+Shift+T підказує', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  if (await rpc('timer.running')) await rpc('timer.stop')
+  const template = await rpc('checklists.create', { title: `Реліз ${uid()}`, kind: 'template' })
+  await rpc('checklists.addItem', { checklistId: template.id, text: 'Зібрати' })
+  const run = await rpc('checklists.instantiate', {
+    templateId: template.id,
+    title: `${template.title} — прогін`
+  })
+
+  await go(`/checklists/${template.id}`)
+  await expect(win.getByRole('button', { name: 'Запустити прогін' })).toBeVisible()
+  await expect(win.locator('[data-timer-button]')).toHaveCount(0)
+
+  await go(`/checklists/${run.id}`)
+  await win.locator('[data-timer-button="idle"]').click()
+  await expect(win.locator('[data-timer-pill]')).toContainText(run.title)
+  expect(await rpc('timer.running')).toMatchObject({ entityType: 'checklist', entityId: run.id })
+  await rpc('timer.stop')
+
+  // A page without a timed record: the key says where the timer runs instead of doing nothing.
+  await go('/ideas')
+  await win.keyboard.press('Control+Shift+KeyT')
+  await expect(win.getByText(/Відкрийте картку, проєкт, прогін чек-листа/)).toBeVisible()
+  expect(await rpc('timer.running')).toBeNull()
+  await rpc('checklists.remove', run.id)
+  await rpc('checklists.remove', template.id)
+})
+
+test('«Налаштування → Таймер»: поріг «Вас не було» зберігається', async ({ vault }) => {
+  const { win, rpc, go } = vault
+  await go('/settings#timer')
+  const select = win.locator('[data-timer-idle]')
+  await expect(select).toContainText('Після 10 хв')
+  await select.click()
+  await win.getByRole('option', { name: 'Після 30 хв' }).click()
+  await expect.poll(async () => (await rpc('settings.get')).timerIdleMinutes).toBe(30)
+  await select.click()
+  await win.getByRole('option', { name: 'Не питати' }).click()
+  await expect.poll(async () => (await rpc('settings.get')).timerIdleMinutes).toBe(0)
+  await rpc('settings.update', { timerIdleMinutes: 10 })
+})
+
+test('«Підсумки тижня»: час картки — у рядку її дошки', async ({ vault }) => {
+  test.skip(new Date().getHours() < 1, 'the record would start before the week on Monday night')
+  const { win, rpc, go } = vault
+  const board = await rpc('boards.create', { title: `Тижнева ${uid()}` })
+  const { columns } = await rpc('boards.details', board.id)
+  const card = await rpc('cards.create', {
+    boardId: board.id,
+    columnId: columns[0].id,
+    title: 'Завдання'
+  })
+  const t = Date.now()
+  await rpc('timer.create', {
+    type: 'card',
+    id: card.id,
+    startedAt: t - 40 * 60_000,
+    endedAt: t - 10 * 60_000
+  })
+  await go('/review')
+  const row = win.locator('[data-time-by] li').filter({ hasText: board.title })
+  await expect(row).toContainText('30 хв')
+  await row.getByRole('button', { name: board.title }).click()
+  await expect.poll(() => win.evaluate(() => window.location.hash)).toBe(`#/boards/${board.id}`)
+  await rpc('boards.remove', board.id)
 })

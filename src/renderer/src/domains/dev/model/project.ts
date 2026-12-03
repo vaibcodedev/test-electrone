@@ -12,3 +12,7 @@ export function defaultScript(p: DevProject): string | null {
 export function folderName(path: string): string {
   return path.split(/[\\/]/).filter(Boolean).pop() ?? path
 }
+
+/** «Прибрати з Vault» asks with this (card menu and sheet): the folder stays, the project and its time go. */
+export const REMOVE_DESCRIPTION =
+  'Папку на диску не буде видалено. Запущені скрипти буде зупинено, а з Vault зникне проєкт і записаний час.'
