@@ -229,6 +229,11 @@ export class WindowManager {
     win.on('closed', () => {
       this.quickAdd = null
     })
+    // A hidden window keeps its last frame and is shown before `quick-add:open` arrives: the form is reset as it
+    // hides, so the next opening doesn't flash the previous text and target.
+    win.on('hide', () => {
+      if (!win.isDestroyed()) win.webContents.send('quick-add:hidden', {})
+    })
     loadRoute(win, '/quick-add')
     return win
   }

@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactElement } from 'react'
+import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { QUICK_ADD_TARGETS, type QuickAddTarget } from '@shared/domain/system'
 import { api } from '@/api/client'
+import { useMainEvent } from '@/api/events'
 import { queryClient } from '@/api/query'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { QuickAddForm } from '../components/quick-add-form'
@@ -10,6 +11,14 @@ import { SandboxMark } from '../components/sandbox-mark'
 export function QuickAddWindow(): ReactElement {
   const [key, setKey] = useState(0)
   const [target, setTarget] = useState<QuickAddTarget | undefined>()
+  // A hidden window keeps its last frame, and main shows it before `quick-add:open` arrives: the form is made fresh
+  // as the window hides (main's `quick-add:hidden`; the page's visibilityState stays «visible» in a hidden popup),
+  // so the next opening starts with an empty field, not the last text.
+  const onHidden = useCallback((): void => {
+    setTarget(undefined)
+    setKey((k) => k + 1)
+  }, [])
+  useMainEvent('quick-add:hidden', onHidden)
   useEffect(() => {
     document.documentElement.style.background = 'transparent'
     document.body.style.background = 'transparent'
