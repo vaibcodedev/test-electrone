@@ -1,20 +1,16 @@
 import type { ReactElement } from 'react'
 import type { Library } from '@shared/domain/libraries'
-import { clickableProps } from '@/lib/platform/clickable'
-import { cn } from '@/lib/utils'
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { TagList } from '@/components/common/record/tags'
-import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { RecordCard } from '@/components/common/record/record-card'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
-import { RecordMenuTile } from '@/components/common/record-menu'
+import { libraryLinks } from '../model/constants'
 import { InstallCommand } from './install-command'
 import { LinkButtons } from './link-buttons'
 import { StatusBadge } from './status-badge'
 
 /**
- * Grid card in the same language as snippet cards: equal height (h-full, footer pinned), purpose
- * one line with reserved height, install row when there is a command. With a record open the list turns into
- * compact one-line rows (title + status), so a narrow list pane stays readable.
+ * Grid card: name and status, purpose in one line, the install command, tags and the npm / GitHub / docs buttons.
+ * With a record open the list turns into one-line rows (name + status), so a narrow list pane stays readable.
  */
 export function LibraryCard({
   lib,
@@ -40,65 +36,46 @@ export function LibraryCard({
   onOpen: () => void
   menu: RecordMenuBinding
 }): ReactElement {
-  const muted = active ? 'text-ink-muted' : 'text-muted-foreground'
-  // `tile` brings hover, cursor and the focus ring. The ink card keeps the global :focus-visible outline, only
-  // drawn inside: `outline-none` would set the outline style to none for the focus-visible state too.
-  const base = cn(
-    'h-full min-w-0',
-    active ? 'bg-ink text-ink-foreground focus-visible:-outline-offset-2' : 'tile'
-  )
-  if (compact) {
-    return (
-      <RecordMenuTile
-        menu={menu}
-        onHover
-        onInk={active}
-        buttonClassName="absolute top-1/2 right-3 -mt-3"
-      >
-        <Card
-          {...clickableProps(onOpen)}
-          aria-current={active || undefined}
-          className={cn(base, 'gap-0 py-3 pr-10 pl-4')}
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="truncate text-body font-semibold">{lib.name}</span>
-              <FavoriteMark entity={{ type: 'library', id: lib.id }} onInk={active} />
-            </span>
-            <StatusBadge status={lib.status} onInk={active} />
-          </div>
-        </Card>
-      </RecordMenuTile>
-    )
-  }
   return (
-    <RecordMenuTile menu={menu} onInk={active}>
-      <Card
-        {...clickableProps(onOpen)}
-        aria-current={active || undefined}
-        className={cn(base, 'gap-3 py-4')}
-      >
-        <CardHeader className="gap-1 pr-10 pl-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="truncate text-body font-semibold">{lib.name}</span>
-              <FavoriteMark entity={{ type: 'library', id: lib.id }} onInk={active} />
-            </span>
-            <StatusBadge status={lib.status} onInk={active} />
-          </div>
-          <div className={cn('min-h-5 truncate text-caption', muted)}>{lib.purpose || ' '}</div>
-        </CardHeader>
-        {lib.installCmd.trim() && (
-          <CardContent className="min-w-0 px-4">
-            <InstallCommand cmd={lib.installCmd} onInk={active} />
-          </CardContent>
-        )}
-        {/* Tags on their own row: next to three link buttons they shrank to bare dots. */}
-        <CardFooter className="mt-auto min-w-0 flex-col items-stretch gap-2 px-4">
-          <TagList tags={lib.tags} max={3} className="flex-nowrap overflow-hidden" />
-          <LinkButtons lib={lib} onInk={active} />
-        </CardFooter>
-      </Card>
-    </RecordMenuTile>
+    <RecordCard
+      menu={menu}
+      layout={compact ? 'compact' : 'stack'}
+      density="compact"
+      accent={active ? 'ink' : 'paper'}
+      selected={active}
+    >
+      <RecordCard.Title onOpen={onOpen} entity={{ type: 'library', id: lib.id }}>
+        {lib.name}
+      </RecordCard.Title>
+      {/* The status stays on the name's line in both modes: it is what tells the rows of a narrow list apart. */}
+      <RecordCard.Menu>
+        <StatusBadge status={lib.status} onInk={active} />
+      </RecordCard.Menu>
+      {!compact && (
+        <>
+          {/* The line stays even when empty, so the install commands of a row line up. */}
+          <RecordCard.Description className="line-clamp-1 min-h-5">
+            {lib.purpose || ' '}
+          </RecordCard.Description>
+          {/* Lifted above the card's link: the command is selected and copied, not a way to open the record. */}
+          {lib.installCmd.trim() !== '' && (
+            <RecordCard.Body>
+              <InstallCommand cmd={lib.installCmd} onInk={active} className="relative z-10" />
+            </RecordCard.Body>
+          )}
+          {/* Tags on their own row: next to three link buttons they shrank to bare dots. */}
+          <RecordCard.Badges>
+            {lib.tags.length > 0 && (
+              <TagList tags={lib.tags} max={3} className="flex-nowrap overflow-hidden" />
+            )}
+          </RecordCard.Badges>
+          {libraryLinks(lib).length > 0 && (
+            <RecordCard.Meta>
+              <LinkButtons lib={lib} />
+            </RecordCard.Meta>
+          )}
+        </>
+      )}
+    </RecordCard>
   )
 }

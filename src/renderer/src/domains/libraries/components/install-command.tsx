@@ -9,16 +9,22 @@ import { CopyButton } from '@/components/common/actions/copy-button'
  */
 export function InstallCommand({
   cmd,
-  onInk
+  onInk,
+  className
 }: {
   cmd: string
   onInk?: boolean
+  className?: string
 }): ReactElement | null {
   if (!cmd.trim()) return null
   return (
     <InputGroup
       onClick={(e) => e.stopPropagation()}
-      className={cn('h-8 font-mono', onInk ? 'bg-ink-foreground/8 text-ink-foreground' : 'bg-card')}
+      className={cn(
+        'h-8 font-mono',
+        onInk ? 'bg-ink-foreground/8 text-ink-foreground' : 'bg-card',
+        className
+      )}
     >
       <InputGroupAddon
         className={cn('font-mono', onInk ? 'text-ink-accent' : 'text-muted-foreground')}
