@@ -109,7 +109,8 @@ test('локальний проєкт: ▶ у шторці, Ctrl+Shift+T зуп�
 
   // Ctrl+Shift+T by the physical key: stops the running timer (under a minute — not kept)…
   await win.keyboard.press('Control+Shift+KeyT')
-  await expect(win.getByText('Менше хвилини — запис не збережено')).toBeVisible()
+  // A toast of an earlier spec in the shared app may still be up: the newest one is ours.
+  await expect(win.getByText('Менше хвилини — запис не збережено').last()).toBeVisible()
   await expect(pill).toHaveCount(0)
   // …and starts it again on the open record (the sheet).
   await win.keyboard.press('Control+Shift+KeyT')
