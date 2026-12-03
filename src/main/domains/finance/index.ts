@@ -20,7 +20,7 @@ import {
 import { credentials, expenses, subscriptions, withdrawals } from '../../db/schema'
 import { newId, now, NotFoundError } from '../../core/util'
 import { idArg, updateArgs } from '../context'
-import { monthRange, r2 } from './money'
+import { monthKey, monthRange, r2 } from './money'
 import { FinanceReports } from './hub-reports'
 
 export { monthKey, monthRange } from './money'
@@ -103,36 +103,39 @@ export class FinanceModule extends FinanceReports {
           : this.db.select().from(subscriptions).where(eq(subscriptions.id, id)).get()
         if (!row && !raw) throw new NotFoundError('Регулярний платіж', id)
         const sub = row ?? this.toSub(raw!)
-        const [from, to] = monthRange(month)
-        const ofMonth = and(
-          eq(expenses.subscriptionId, id),
-          gte(expenses.at, from),
-          lte(expenses.at, to)
-        )
-        const existing = this.db.select().from(expenses).where(ofMonth).get()
-        if (paid && existing) {
-          // Already paid: only the amount changes — the title, note and category the person edited stay.
+        // The mark of the month is found by the month it was made for, never by the expense's date.
+        const existing = this.db
+          .select()
+          .from(expenses)
+          .where(and(eq(expenses.subscriptionId, id), eq(expenses.regularMonth, month)))
+          .orderBy(asc(expenses.createdAt))
+          .get()
+        if (!paid) {
+          // Only the record the row shows: nothing of another month, whatever its date.
+          if (existing) this.db.delete(expenses).where(eq(expenses.id, existing.id)).run()
+          return
+        }
+        if (existing) {
+          // Already paid: only the amount changes — the title, note, category and date the person edited stay.
           if (amount !== undefined && amount !== existing.amount)
             this.db.update(expenses).set({ amount }).where(eq(expenses.id, existing.id)).run()
           return
         }
-        this.db.delete(expenses).where(ofMonth).run()
-        if (paid) {
-          this.db
-            .insert(expenses)
-            .values({
-              id: newId(),
-              title: sub.title,
-              amount: amount ?? sub.amount,
-              currency: sub.currency,
-              category: sub.category,
-              at: row?.dueAt ?? from,
-              subscriptionId: id,
-              note: '',
-              createdAt: now()
-            })
-            .run()
-        }
+        this.db
+          .insert(expenses)
+          .values({
+            id: newId(),
+            title: sub.title,
+            amount: amount ?? sub.amount,
+            currency: sub.currency,
+            category: sub.category,
+            at: row?.dueAt ?? monthRange(month)[0],
+            subscriptionId: id,
+            regularMonth: month,
+            note: '',
+            createdAt: now()
+          })
+          .run()
       },
       expenses: async (args) => {
         const { from, to } = range.parse(args)
@@ -143,16 +146,36 @@ export class FinanceModule extends FinanceReports {
         return this.toExpense(
           this.db
             .insert(expenses)
-            .values({ ...data, id: newId(), createdAt: now() })
+            .values({
+              ...data,
+              // Linked to a regular payment by hand: it pays the month of its date, and stays that month's.
+              regularMonth: data.subscriptionId ? monthKey(data.at) : null,
+              id: newId(),
+              createdAt: now()
+            })
             .returning()
             .get()
         )
       },
       updateExpense: async (args) => {
         const { id, patch } = updateArgs(expensePatchSchema).parse(args)
-        const row = this.db.update(expenses).set(patch).where(eq(expenses.id, id)).returning().get()
-        if (!row) throw new NotFoundError('Витрата', id)
-        return this.toExpense(row)
+        const cur = this.db.select().from(expenses).where(eq(expenses.id, id)).get()
+        if (!cur) throw new NotFoundError('Витрата', id)
+        // A new date keeps the month the payment was marked for; only linking to another payment (or unlinking) does.
+        const relinked =
+          patch.subscriptionId !== undefined && patch.subscriptionId !== cur.subscriptionId
+        const regularMonth = relinked
+          ? patch.subscriptionId
+            ? monthKey(patch.at ?? cur.at)
+            : null
+          : cur.regularMonth
+        const row = this.db
+          .update(expenses)
+          .set({ ...patch, regularMonth })
+          .where(eq(expenses.id, id))
+          .returning()
+          .get()
+        return this.toExpense(row!)
       },
       removeExpense: async (id) => {
         this.db

@@ -4,7 +4,7 @@ import type { Currency } from '../crm'
 import { CENT, r2 } from '../debts'
 import { scheduleStart } from '../debt-estimates'
 import { inHandOf, monthDiff, monthOf, type PlanContext, type PlanRepayment } from '../plans'
-import { forecastIncome } from './income'
+import { forecastIncome, regularIncomeByMonth } from './income'
 import { resolveRates, type ResolvedRate } from './rates'
 import type { Prepared } from './state'
 
@@ -25,6 +25,7 @@ export function prepare(ctx: PlanContext, rates: ResolvedRate[]): Prepared {
     sell,
     buy: (c) => rate(c, 'buy'),
     income: forecastIncome(ctx, sell),
+    regularIncome: regularIncomeByMonth(ctx),
     monthlyRegular: ctx.regularPayments.map((s) => ({
       id: s.id,
       title: s.title,

@@ -1,28 +1,32 @@
 /**
- * Income besides contracts: one-off entries and monthly templates. A regular income is only expected; it becomes
- * an income row when marked «Отримано» for a month (one per month — marking again replaces it), like a regular
- * payment becomes an expense. Contract payments are never stored here.
+ * Income besides contracts: one-off entries and regular templates (monthly, weekly, daily). A regular income is only
+ * expected; each occurrence becomes an income row when marked «Отримано» (one per occurrence key — marking again only
+ * changes the amount), like a regular payment becomes an expense. Contract payments are never stored here.
  */
-import { and, asc, desc, eq, gte, lte } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import type { FinanceApi } from '@shared/api'
 import type { Currency } from '@shared/domain/crm'
 import {
-  dueInMonth,
   incomeInputSchema,
   incomePatchSchema,
-  regularIncomeExpected,
+  isOccurrence,
+  OCCURRENCE_KEY_RE,
+  occurrenceDue,
+  occurrenceMonth,
   regularIncomeInputSchema,
   regularIncomePatchSchema,
+  regularOccurrences,
   type Income,
   type IncomeKind,
   type MoneyByCurrency,
   type RegularIncome,
-  type RegularIncomeMonthRow
+  type RegularIncomeMonthRow,
+  type RegularPeriod
 } from '@shared/domain/finance'
 import { incomes, regularIncomes } from '../../db/schema'
 import type { Orm } from '../../db/client'
-import { newId, now, NotFoundError } from '../../core/util'
+import { newId, now, NotFoundError, UserError } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
 import { add, MONTH_RE } from './money'
 
@@ -52,7 +56,12 @@ export class OtherIncome {
   }
 
   private toRegular(r: typeof regularIncomes.$inferSelect): RegularIncome {
-    return { ...r, currency: r.currency as Currency, kind: r.kind as IncomeKind }
+    return {
+      ...r,
+      currency: r.currency as Currency,
+      kind: r.kind as IncomeKind,
+      period: r.period as RegularPeriod
+    }
   }
 
   /** Incomes dated in [from, to], newest first. */
@@ -73,89 +82,106 @@ export class OtherIncome {
     return out
   }
 
-  /** Regular incomes expected in the month (or received there), each with its «Отримано» state. */
-  /** The income received for a regular one in `month` (by the month it was marked for, not by its date). */
-  private receivedFor(regularId: string, month: string): typeof incomes.$inferSelect | undefined {
+  /** The income received for an occurrence of a regular income (by its key, not by its date). */
+  private receivedFor(regularId: string, key: string): typeof incomes.$inferSelect | undefined {
     return this.db
       .select()
       .from(incomes)
-      .where(and(eq(incomes.regularId, regularId), eq(incomes.regularMonth, month)))
+      .where(and(eq(incomes.regularId, regularId), eq(incomes.regularKey, key)))
       .get()
   }
 
   /**
-   * Regular incomes expected in the month (or received for it), each with its «Отримано» state. «Received» is the
-   * month the mark was made for: a salary whose date was moved to the next month still counts as this month's.
+   * Every occurrence of the regular incomes in the month, each with its «Отримано» state, by day. «Received» is the
+   * occurrence the mark was made for: a salary whose date was moved to the next month still counts as this month's. A
+   * record whose occurrence the schedule no longer has (switched off, another weekday or period, a later start) is
+   * still listed, so it can be seen and unmarked.
    */
   regularMonth(month: string): RegularIncomeMonthRow[] {
-    const received = this.db.select().from(incomes).where(eq(incomes.regularMonth, month)).all()
-    return this.db
+    const received = this.db
+      .select()
+      .from(incomes)
+      .where(and(isNotNull(incomes.regularId), eq(incomes.regularMonth, month)))
+      .orderBy(asc(incomes.createdAt))
+      .all()
+    const rows: RegularIncomeMonthRow[] = []
+    const row = (
+      r: RegularIncome,
+      key: string,
+      dueAt: number,
+      got: typeof incomes.$inferSelect | undefined
+    ): RegularIncomeMonthRow => ({
+      ...r,
+      key,
+      dueAt,
+      incomeId: got?.id ?? null,
+      receivedAmount: got?.amount ?? null,
+      receivedCurrency: (got?.currency as Currency | undefined) ?? null,
+      receivedAt: got?.at ?? null
+    })
+    for (const r of this.db
       .select()
       .from(regularIncomes)
-      .orderBy(asc(regularIncomes.day), asc(regularIncomes.title))
       .all()
-      .map((r) => this.toRegular(r))
-      .flatMap((r) => {
-        const got = received.find((i) => i.regularId === r.id)
-        if (!regularIncomeExpected(r, month, !!got)) return []
-        return [
-          {
-            ...r,
-            dueAt: dueInMonth(month, r.day),
-            incomeId: got?.id ?? null,
-            receivedAmount: got?.amount ?? null,
-            receivedCurrency: (got?.currency as Currency | undefined) ?? null,
-            receivedAt: got?.at ?? null
-          }
-        ]
-      })
+      .map((x) => this.toRegular(x))) {
+      // The first record of a key wins, as before (a second one can only be left from long ago).
+      const byKey = new Map<string, typeof incomes.$inferSelect>()
+      for (const i of received) {
+        const key = i.regularKey ?? i.regularMonth
+        if (i.regularId === r.id && key && !byKey.has(key)) byKey.set(key, i)
+      }
+      for (const o of r.active ? regularOccurrences(r, month) : []) {
+        rows.push(row(r, o.key, o.dueAt, byKey.get(o.key)))
+        byKey.delete(o.key)
+      }
+      for (const [key, i] of byKey) rows.push(row(r, key, occurrenceDue(key, r.day), i))
+    }
+    return rows.sort((a, b) => a.dueAt - b.dueAt || a.title.localeCompare(b.title, 'uk'))
   }
 
   /**
-   * «Отримано» for a month: one income per regular income and month, whatever its date. Marking an already received
-   * one only changes the amount (the title, note, kind and date the person edited stay); unmarking removes just
-   * that month's record.
+   * «Отримано» for one occurrence: one income per regular income and key, whatever its date. Marking an already
+   * received one only changes the amount (the title, note, kind and date the person edited stay); unmarking removes
+   * just that occurrence's record. A weekly or daily income is marked only for a day its schedule has.
    */
-  private setReceived(id: string, month: string, received: boolean, amount?: number): void {
+  private setReceived(id: string, key: string, received: boolean, amount?: number): void {
     const raw = this.db.select().from(regularIncomes).where(eq(regularIncomes.id, id)).get()
-    const existing = this.receivedFor(id, month)
+    const existing = this.receivedFor(id, key)
     if (!raw && !existing) throw new NotFoundError('Регулярний дохід', id)
-    this.m.db.tx(() => {
-      if (!received) {
+    if (!received) {
+      if (existing) this.db.delete(incomes).where(eq(incomes.id, existing.id)).run()
+      return
+    }
+    if (existing) {
+      if (amount !== undefined && amount !== existing.amount)
         this.db
-          .delete(incomes)
-          .where(and(eq(incomes.regularId, id), eq(incomes.regularMonth, month)))
+          .update(incomes)
+          .set({ amount, updatedAt: now() })
+          .where(eq(incomes.id, existing.id))
           .run()
-        return
-      }
-      if (existing) {
-        if (amount !== undefined && amount !== existing.amount)
-          this.db
-            .update(incomes)
-            .set({ amount, updatedAt: now() })
-            .where(eq(incomes.id, existing.id))
-            .run()
-        return
-      }
-      const reg = this.toRegular(raw!)
-      const ts = now()
-      this.db
-        .insert(incomes)
-        .values({
-          id: newId(),
-          title: reg.title,
-          amount: amount ?? reg.amount,
-          currency: reg.currency,
-          kind: reg.kind,
-          at: dueInMonth(month, reg.day),
-          regularId: id,
-          regularMonth: month,
-          note: '',
-          createdAt: ts,
-          updatedAt: ts
-        })
-        .run()
-    })
+      return
+    }
+    const reg = this.toRegular(raw!)
+    if (!isOccurrence(reg, key))
+      throw new UserError('Цього дня регулярний дохід не очікується — оновіть сторінку.')
+    const ts = now()
+    this.db
+      .insert(incomes)
+      .values({
+        id: newId(),
+        title: reg.title,
+        amount: amount ?? reg.amount,
+        currency: reg.currency,
+        kind: reg.kind,
+        at: occurrenceDue(key, reg.day),
+        regularId: id,
+        regularMonth: occurrenceMonth(key),
+        regularKey: key,
+        note: '',
+        createdAt: ts,
+        updatedAt: ts
+      })
+      .run()
   }
 
   api(): OtherIncomeApi {
@@ -176,6 +202,7 @@ export class OtherIncome {
               id: newId(),
               regularId: null,
               regularMonth: null,
+              regularKey: null,
               createdAt: ts,
               updatedAt: ts
             })
@@ -204,7 +231,7 @@ export class OtherIncome {
         this.db
           .select()
           .from(regularIncomes)
-          .orderBy(desc(regularIncomes.active), asc(regularIncomes.day))
+          .orderBy(desc(regularIncomes.active), asc(regularIncomes.day), asc(regularIncomes.title))
           .all()
           .map((r) => this.toRegular(r)),
       regularIncomeMonth: async (args) =>
@@ -239,16 +266,16 @@ export class OtherIncome {
           .run()
       },
       setRegularIncomeReceived: async (args) => {
-        const { id, month, received, amount } = z
+        const { id, key, received, amount } = z
           .object({
             id: idArg,
-            month: z.string().regex(MONTH_RE),
+            key: z.string().regex(OCCURRENCE_KEY_RE),
             received: z.boolean(),
             // Becomes an income: the same ceiling as incomeInputSchema.amount.
             amount: incomeInputSchema.shape.amount.optional()
           })
           .parse(args)
-        this.setReceived(id, month, received, amount)
+        this.m.db.tx(() => this.setReceived(id, key, received, amount))
       }
     }
   }

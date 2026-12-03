@@ -16,6 +16,8 @@ export interface Prepared {
   buy: (c: Currency) => number
   income: IncomeForecast
   monthlyRegular: PlanForecast['regular']
+  /** Regular income of a month, occurrence by occurrence (see `regularIncomeByMonth`). */
+  regularIncome: (month: string) => readonly { currency: Currency; amount: number }[]
   day: number
   /** Share of the current month still ahead (today included): 1 on the 1st, ≈ 0,03 on the 31st. */
   rest: number

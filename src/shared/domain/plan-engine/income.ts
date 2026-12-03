@@ -2,7 +2,12 @@
 
 import type { Currency } from '../crm'
 import { r2 } from '../debts'
-import type { ExpenseCategory, MoneyByCurrency } from '../finance'
+import {
+  monthlyAverage,
+  regularOccurrences,
+  type ExpenseCategory,
+  type MoneyByCurrency
+} from '../finance'
 import { HISTORY_MIN, type IncomeMode, type PlanContext } from '../plans'
 import { addTo, median } from './util'
 
@@ -96,10 +101,63 @@ export function forecastIncome(
     fees: usedFees,
     other,
     ownMissing: used === 'own' && !s.incomeOwn,
+    // An average month: a weekly or daily income comes 4–5 or 20–31 times, the run counts each month's own days.
     regular: ctx.regularIncomes
       .filter((r) => r.active)
-      .map((r) => ({ id: r.id, title: r.title, amount: r.amount, currency: r.currency }))
+      .map((r) => ({
+        id: r.id,
+        title: r.title,
+        amount: monthlyAverage(r, r.amount),
+        currency: r.currency
+      }))
   }
+}
+
+/* ───────────── Regular incomes month by month ───────────── */
+
+const receivedKeys = (ctx: PlanContext): Set<string> =>
+  new Set(ctx.current.receivedRegular.map((r) => `${r.id}|${r.key}`))
+
+/**
+ * What regular incomes add to a month: each occurrence of each switched-on income. The current month counts only what
+ * is still to come — an occurrence received, or whose day passed unmarked, is not counted. Remembered per month: the
+ * solver runs the same months many times.
+ */
+export function regularIncomeByMonth(
+  ctx: PlanContext
+): (month: string) => readonly { currency: Currency; amount: number }[] {
+  const received = receivedKeys(ctx)
+  const cache = new Map<string, { currency: Currency; amount: number }[]>()
+  return (month) => {
+    const hit = cache.get(month)
+    if (hit) return hit
+    const current = month === ctx.month
+    const out: { currency: Currency; amount: number }[] = []
+    for (const r of ctx.regularIncomes) {
+      if (!r.active) continue
+      for (const o of regularOccurrences(r, month))
+        if (!(current && (received.has(`${r.id}|${o.key}`) || o.dueAt < ctx.now)))
+          out.push({ currency: r.currency, amount: r.amount })
+    }
+    cache.set(month, out)
+    return out
+  }
+}
+
+/** This month's occurrences whose day passed without «Отримано»: not counted; one line per income, summed. */
+export function missedRegularIncome(
+  ctx: PlanContext
+): { id: string; title: string; amount: number; currency: Currency }[] {
+  const received = receivedKeys(ctx)
+  return ctx.regularIncomes.flatMap((r) => {
+    if (!r.active) return []
+    const missed = regularOccurrences(r, ctx.month).filter(
+      (o) => o.dueAt < ctx.now && !received.has(`${r.id}|${o.key}`)
+    ).length
+    return missed
+      ? [{ id: r.id, title: r.title, amount: r2(r.amount * missed), currency: r.currency }]
+      : []
+  })
 }
 
 /* ───────────── Suggestions from history ───────────── */

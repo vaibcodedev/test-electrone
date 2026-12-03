@@ -2,7 +2,12 @@
 
 import type { Currency } from '../crm'
 import type { DebtTerms } from '../debt-estimates'
-import type { ExpenseCategory, MoneyByCurrency, SubscriptionPeriod } from '../finance'
+import type {
+  ExpenseCategory,
+  MoneyByCurrency,
+  RegularSchedule,
+  SubscriptionPeriod
+} from '../finance'
 import type { Plan, PlanContribution } from './plan'
 import type { CashBalance, PlanSettings } from './settings'
 
@@ -31,16 +36,14 @@ export interface PlanContext {
   /** The current month (yyyy-mm). */
   month: string
   settings: PlanSettings
-  /** Active regular incomes (salary…): added month by month as they are, never inside the median. */
-  regularIncomes: {
+  /** Active regular incomes (salary…): added occurrence by occurrence as they are, never inside the median. */
+  regularIncomes: (RegularSchedule & {
     id: string
     title: string
     amount: number
     currency: Currency
-    day: number
     active: boolean
-    startedAt: number | null
-  }[]
+  })[]
   /**
    * Full past months (oldest first, up to `HISTORY_MONTHS`, not before the first income ever recorded): income that is
    * not a regular income — contract payments net of the platform fee, and one-off incomes.
@@ -84,7 +87,9 @@ export interface PlanContext {
    * marked «Отримано», regular payments marked paid, and what was spent against each living limit.
    */
   current: {
-    receivedRegular: string[]
+    /** Occurrences of this month marked «Отримано»: the regular income and the occurrence's key. */
+    receivedRegular: { id: string; key: string }[]
+    /** Regular payments marked paid for this month (by the month of the mark, not of the expense's date). */
     paidRegular: string[]
     livingSpent: { category: ExpenseCategory; currency: Currency; amount: number }[]
   }

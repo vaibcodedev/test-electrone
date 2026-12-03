@@ -2,7 +2,7 @@
 
 import type { Currency } from '../crm'
 import { CENT, r2 } from '../debts'
-import { dueInMonth, regularIncomeExpected, type MoneyByCurrency } from '../finance'
+import type { MoneyByCurrency } from '../finance'
 import { addMonths, monthDiff, monthEnd, type Plan } from '../plans'
 import { debtApply, debtMonth, newDebtState, type DebtMonth } from './debt-model'
 import { payoffMonth, saveMonth } from './plan-steps'
@@ -32,7 +32,6 @@ export function run(
   const toBase = (c: Currency, v: number): number => (c === base ? v : v * sell(c))
   const toBaseBuy = (c: Currency, v: number): number => (c === base ? v : v * buy(c))
   const debts = new Map(ctx.debts.map((d) => [d.id, newDebtState(d)]))
-  const received = new Set(ctx.current.receivedRegular)
   const paidRegular = new Set(ctx.current.paidRegular)
   const states: PlanState[] = plans.map((p) => {
     const start = p.startMonth > ctx.month ? p.startMonth : ctx.month
@@ -91,13 +90,8 @@ export function run(
     }
     for (const [c, v] of Object.entries(prep.income.other) as [Currency, number][])
       inc(c, r2(v * share))
-    for (const r of ctx.regularIncomes)
-      if (
-        regularIncomeExpected(r, month, false) &&
-        // This month: only what is still to come — received, or its day passed unmarked, it is not counted.
-        !(current && (received.has(r.id) || dueInMonth(month, r.day) < ctx.now))
-      )
-        inc(r.currency, r.amount)
+    // This month: only what is still to come — received, or its day passed unmarked, it is not counted.
+    for (const r of prep.regularIncome(month)) inc(r.currency, r.amount)
     if (extraIncome > 0) inc(base, r2(extraIncome * share))
 
     let regular = 0

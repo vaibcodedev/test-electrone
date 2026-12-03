@@ -91,10 +91,13 @@ export interface FinanceApi {
   updateRegularIncome(args: { id: string; patch: RegularIncomePatch }): Promise<RegularIncome>
   /** Removes the template; incomes already received stay in history. */
   removeRegularIncome(id: string): Promise<void>
-  /** «Отримано» for the month (creates one income, never two) or not (removes it). */
+  /**
+   * «Отримано» for one occurrence (creates one income, never two) or not (removes it). `key` — the row's key: yyyy-mm
+   * for a monthly income, the scheduled yyyy-mm-dd for a weekly or daily one.
+   */
   setRegularIncomeReceived(args: {
     id: string
-    month: string
+    key: string
     received: boolean
     amount?: number
   }): Promise<void>

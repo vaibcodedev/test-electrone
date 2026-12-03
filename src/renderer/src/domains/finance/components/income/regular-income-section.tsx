@@ -29,7 +29,10 @@ import { type IncomeEdit } from '../../model/types'
 import { CARD_TITLE } from '../../model/constants'
 import { RegularRow } from './regular-row'
 
-/** Monthly incomes of the month: expected, and «Отримано» turns each into an income of the month. */
+/**
+ * Regular incomes of the month, one row per occurrence (a weekly one 4–5 times, a daily one every day): expected, and
+ * «Отримано» turns each into an income.
+ */
 export function RegularIncomeSection({
   month,
   onEdit
@@ -76,7 +79,7 @@ export function RegularIncomeSection({
             text={
               all.some((s) => s.active)
                 ? `За ${monthName(month)} регулярних надходжень не очікується`
-                : 'Зарплата, аванс, стипендія: додайте один раз — щомісяця вони чекатимуть позначки «Отримано».'
+                : 'Зарплата, аванс, стипендія: додайте один раз — щомісяця, щотижня чи щодня вони чекатимуть позначки «Отримано».'
             }
             action={
               <Button variant="subtle" size="xs" onClick={add}>
@@ -99,7 +102,7 @@ export function RegularIncomeSection({
             <TableBody>
               {rows.map((r) => (
                 <RegularRow
-                  key={r.id}
+                  key={`${r.id}:${r.key}`}
                   row={r}
                   month={month}
                   onEdit={() => onEdit({ mode: 'regular', regular: r })}

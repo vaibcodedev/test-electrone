@@ -54,7 +54,7 @@ describe('plans: what the engine is handed', () => {
     for (let k = 1; k <= 4; k++)
       await fa.setRegularIncomeReceived({
         id: salary.id,
-        month: addMonths(thisMonth, -k),
+        key: addMonths(thisMonth, -k),
         received: true
       })
     await fa.createIncome({ title: 'Продаж', amount: 5000, at: ago(2) })
@@ -235,7 +235,7 @@ describe('plans: review fixes in main', () => {
   it('the current month says what already happened: received, paid, spent against limits', async () => {
     const fa = fin.api()
     const salary = await fa.createRegularIncome({ title: 'Зарплата', amount: 40000, day: 1 })
-    await fa.setRegularIncomeReceived({ id: salary.id, month: thisMonth, received: true })
+    await fa.setRegularIncomeReceived({ id: salary.id, key: thisMonth, received: true })
     const rent = await fa.createSubscription({ title: 'Оренда', amount: 15000, currency: 'UAH' })
     await fa.setSubscriptionPaid({ id: rent.id, month: thisMonth, paid: true })
     await fa.createLivingLimit({ category: 'groceries', amount: 8000 })
@@ -247,7 +247,7 @@ describe('plans: review fixes in main', () => {
       at: Date.now()
     })
     const cur = (await fin.plans.api().context()).current
-    expect(cur.receivedRegular).toEqual([salary.id])
+    expect(cur.receivedRegular).toEqual([{ id: salary.id, key: thisMonth }])
     expect(cur.paidRegular).toEqual([rent.id])
     expect(cur.livingSpent).toEqual([{ category: 'groceries', currency: 'UAH', amount: 1200 }])
   })

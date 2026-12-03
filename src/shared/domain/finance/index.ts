@@ -1,6 +1,6 @@
 /**
  * Personal finance around freelancing: income (net of platform fees, derived from contract payments) and other
- * income (one-off and regular, marked «Отримано» per month), regular payments (`subscriptions` in code) with a
+ * income (one-off and regular — monthly, weekly or daily — marked «Отримано» per occurrence), regular payments (`subscriptions` in code) with a
  * per-month paid checklist, one-off expenses, «На життя» limits per category, withdrawals with FX.
  */
 
@@ -24,10 +24,23 @@ export {
   incomeInputSchema,
   incomePatchSchema,
   regularIncomeInputSchema,
-  regularIncomePatchSchema,
-  dueInMonth,
-  regularIncomeExpected
+  regularIncomePatchSchema
 } from './income'
+export {
+  REGULAR_PERIODS,
+  REGULAR_PERIOD_LABEL,
+  WEEKDAYS,
+  MAX_EVERY_WEEKS,
+  OCCURRENCE_KEY_RE,
+  dueInMonth,
+  regularOccurrences,
+  occurrenceMonth,
+  occurrenceDue,
+  isOccurrence,
+  monthlyAverage,
+  scheduleLabel
+} from './regular-schedule'
+export type { RegularPeriod, RegularSchedule, RegularOccurrence } from './regular-schedule'
 export type {
   IncomeKind,
   IncomeInput,

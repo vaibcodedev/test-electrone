@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { HandCoins, Pencil, Trash2 } from 'lucide-react'
 import {
   incomeInputSchema,
+  scheduleLabel,
   type RegularIncomeMonthRow,
   INCOME_KIND_LABEL
 } from '@shared/domain/finance'
@@ -39,7 +40,9 @@ export function RegularRow({
     successMessage: 'Регулярний дохід видалено'
   })
   const received = !!r.incomeId
-  const toggle = (on: boolean): void => setReceived.mutate({ id: r.id, month, received: on })
+  // One occurrence: the month of a monthly income, the day of a weekly or daily one.
+  const toggle = (on: boolean): void => setReceived.mutate({ id: r.id, key: r.key, received: on })
+  const occurrence = r.period === 'month' ? monthName(month) : fmtDayFull(r.dueAt)
   // The received record may have been edited: its own currency, and its date when moved out of this month.
   const gotCurrency = r.receivedCurrency ?? r.currency
   const differs =
@@ -80,6 +83,7 @@ export function RegularRow({
             <span className="truncate" title={r.title}>
               {r.title}
             </span>
+            {r.period !== 'month' && <Badge variant="outline">{scheduleLabel(r)}</Badge>}
             {!r.active && <Badge variant="outline">вимкнений</Badge>}
           </div>
         </TableCell>
@@ -103,13 +107,13 @@ export function RegularRow({
             <MarkAmountAction
               label="Отримано іншою сумою"
               icon={<HandCoins />}
-              fieldLabel={`Скільки надійшло за ${monthName(month)}`}
+              fieldLabel={`Скільки надійшло за ${occurrence}`}
               submitLabel="Позначити отриманим"
               currency={gotCurrency}
               initial={r.receivedAmount ?? r.amount}
               range={AMOUNT_RANGE}
               onSubmit={(amount) =>
-                setAmount.mutateAsync({ id: r.id, month, received: true, amount })
+                setAmount.mutateAsync({ id: r.id, key: r.key, received: true, amount })
               }
             />
             <IconAction label="Змінити" onClick={onEdit}>

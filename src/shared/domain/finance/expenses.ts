@@ -82,6 +82,8 @@ export interface Expense {
   category: ExpenseCategory
   at: number
   subscriptionId: string | null
+  /** yyyy-mm a regular payment was marked paid for — not its date: the date may be moved to another month. */
+  regularMonth: string | null
   /**
    * Interest or a fee of a debt («Я винен»): a read-only row derived from the debt's history (its id is the entry's
    * id). It is changed in Борги only; Витрати can't edit or delete it.
