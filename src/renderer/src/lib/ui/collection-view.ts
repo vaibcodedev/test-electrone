@@ -22,16 +22,16 @@ export function collectionView(
 }
 
 /**
- * A text tile (RecordCard `stack`, density `compact`): columns from 248 px and one height for all — title 2 lines,
- * preview 4, one row of badges, the time; nothing grows past it, so every row of the grid is the same.
- * `card` is that height on the card (232 px = `rowHeight`), `preview` the 4 lines, `badges` one row that never wraps.
+ * A text tile (RecordCard `stack`, density `compact`): columns from 248 px and one compact height for all — title
+ * 2 lines, preview 3 lines (`textPreview`: lines kept, title not repeated), one bottom row of badges and the time
+ * (`TextTileFooter`); nothing grows past it, so every row of the grid is the same. `card` is that height on the card
+ * (180 px = `rowHeight`), `preview` the 3 lines, `tags` the tags that give way first in the bottom row.
  */
 export const TEXT_TILE = {
   minColumnWidth: 248,
-  rowHeight: 232,
-  card: 'min-h-58',
-  preview: 'mt-1.5 line-clamp-4 wrap-anywhere',
-  badges: 'flex-nowrap overflow-hidden',
+  rowHeight: 180,
+  card: 'min-h-45',
+  preview: 'mt-1.5 line-clamp-3 whitespace-pre-line wrap-anywhere',
   tags: 'min-w-0 shrink-[8] flex-nowrap overflow-hidden'
 } as const
 

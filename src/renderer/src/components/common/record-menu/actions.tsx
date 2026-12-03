@@ -41,18 +41,36 @@ export function useMenuSession(): MenuSession {
 
 const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex="0"]'
 
+const focusableIn = (el: Element | null | undefined): HTMLElement | null | undefined =>
+  el?.matches(FOCUSABLE) ? (el as HTMLElement) : el?.querySelector<HTMLElement>(FOCUSABLE)
+
 /**
  * Where focus goes once the row the menu came from is gone (trashed): the row after it (before it at the end),
- * else the page heading. Taken before the delete. Only when focus fell with the row: a click elsewhere wins.
+ * else the page heading. In a grid (VirtualGrid: cells `data-row-key` inside a row `data-index`) — the tile after
+ * it (the first of the next row at the row's end), else the one before. Taken before the delete; the neighbour is
+ * found again by its `data-row-key` if the grid re-laid it into another row. Only when focus fell with the row: a
+ * click elsewhere wins.
  */
 export function focusAfterRemoval(origin: HTMLElement): () => void {
   const row =
     origin.closest<HTMLElement>('[data-index]') ?? origin.closest<HTMLElement>('[data-record-menu]')
-  const near = [row?.nextElementSibling, row?.previousElementSibling]
-    .map((r) =>
-      r?.matches(FOCUSABLE) ? (r as HTMLElement) : r?.querySelector<HTMLElement>(FOCUSABLE)
-    )
+  const cell = origin.closest<HTMLElement>('[data-row-key]')
+  const gridCell = cell && cell.parentElement === row ? cell : null
+  const near = [
+    gridCell?.nextElementSibling,
+    row?.nextElementSibling,
+    gridCell?.previousElementSibling,
+    row?.previousElementSibling
+  ]
+    .map(focusableIn)
     .find(Boolean)
+  const nearKey = near?.closest('[data-row-key]')?.getAttribute('data-row-key')
+  const target = (): HTMLElement | null | undefined =>
+    near?.isConnected
+      ? near
+      : nearKey
+        ? focusableIn(document.querySelector(`[data-row-key="${CSS.escape(nearKey)}"]`))
+        : null
   return () => {
     let tries = 0
     const tick = (): void => {
@@ -61,7 +79,8 @@ export function focusAfterRemoval(origin: HTMLElement): () => void {
       const active = document.activeElement
       const lost = !active || active === document.body || active === origin || !active.isConnected
       if (!lost) return
-      if (near?.isConnected) return near.focus({ preventScroll: true })
+      const next = target()
+      if (next) return next.focus({ preventScroll: true })
       const heading = document.querySelector<HTMLElement>('[data-slot="page-header"] h1')
       heading?.focus({ focusVisible: false } as FocusOptions)
     }
