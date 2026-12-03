@@ -140,7 +140,11 @@ test.describe('дизайни: галерея, колір, добірка', () =
     const before = await drafts()
     for (let i = 1; i <= 2; i++) {
       await go('/designs')
-      await win.getByRole('button', { name: 'Нова добірка', exact: true }).click()
+      // The header's button, not the tile of the board saved on the first round (its name is the same).
+      await win
+        .getByRole('button', { name: 'Нова добірка', exact: true })
+        .and(win.locator(':not([data-card-link])'))
+        .click()
       await expect.poll(() => hashPath(win)).toMatch(/^\/designs\/boards\//)
       await win.locator('[data-save]').click()
       await expect(win.getByText('Збережено').first()).toBeVisible()
@@ -316,7 +320,8 @@ test.describe('дизайни: ряд добірок', () => {
       await go('/designs')
       const first = win.locator('[data-slot="strip-item"]').first()
       await expect(first).toContainText(board.title)
-      await expect(first).toContainText('В обраному')
+      // The card's ★ (FavoriteMark): an image named «В обраному», not a hidden text.
+      await expect(first.getByRole('img', { name: 'В обраному' })).toBeVisible()
     } finally {
       if ((await rpc('pins.state', ref)).favorite)
         await rpc('pins.toggle', { ref, kind: 'favorite' })
