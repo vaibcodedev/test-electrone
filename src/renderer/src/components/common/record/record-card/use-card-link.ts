@@ -1,4 +1,4 @@
-import { useContext, type KeyboardEvent } from 'react'
+import { useContext, type KeyboardEvent, type MouseEvent } from 'react'
 import { CardDragContext, useRecordCard } from './record-card-context'
 
 /**
@@ -27,4 +27,21 @@ export function useCardLink(): {
         }
       : undefined
   }
+}
+
+/** Controls and the link itself answer their own clicks. */
+const OWN_CLICK = 'button, a[href], input, textarea, select, label, [tabindex]'
+
+/**
+ * A click on a value lifted above the stretched link for its `title` tooltip (record-card-model.ts) opens the record
+ * all the same — no dead spots in a clickable card. Not after selecting its text, not from a portal (a dropdown
+ * item is a React child of the card, but not inside it), not in a card without a link.
+ */
+export function forwardCardClick(e: MouseEvent<HTMLElement>): void {
+  const target = e.target
+  if (e.defaultPrevented || !(target instanceof Element) || !e.currentTarget.contains(target))
+    return
+  if (!target.closest('[title]') || target.closest(OWN_CLICK)) return
+  if (!(window.getSelection()?.isCollapsed ?? true)) return
+  e.currentTarget.querySelector<HTMLElement>('[data-card-link]')?.click()
 }

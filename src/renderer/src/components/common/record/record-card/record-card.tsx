@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { RecordMenu, type RecordMenuBinding } from '@/components/common/record-menu'
 import { RecordCardContext } from './record-card-context'
 import { recordCardVariants, type RecordCardVariants } from './record-card-model'
+import { forwardCardClick } from './use-card-link'
 import { RecordCardTitle } from './record-card-title'
 import {
   RecordCardBadges,
@@ -30,6 +31,7 @@ export function RecordCard({
   selected = false,
   className,
   children,
+  onClick,
   ...props
 }: RecordCardVariants &
   Omit<ComponentProps<'div'>, 'children'> & {
@@ -51,6 +53,10 @@ export function RecordCard({
       // `in-data-active` of the shared chips (TagList): the ink tone inside an ink card.
       data-active={state.accent === 'ink' || undefined}
       className={cn(recordCardVariants({ layout, density, accent, archived }), className)}
+      onClick={(e) => {
+        onClick?.(e)
+        forwardCardClick(e)
+      }}
     >
       {children}
     </Card>
