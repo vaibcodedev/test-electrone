@@ -4,7 +4,10 @@ import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualList } from '@/components/common/data/virtual-list'
+import { VirtualCollection } from '@/components/common/data/virtual-list'
+import { ViewToggle } from '@/components/common/data/view-toggle'
+import { useCollectionView } from '@/hooks/ui/use-collection-view'
+import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -18,9 +21,10 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { claudeMenu } from '../model/menu'
-import { KIND_LABEL, NEW_TITLE } from '../model/constants'
+import { KIND_LABEL, NEW_TITLE, VIEW_KEY } from '../model/constants'
 import { ClaudeDetail } from '../components/claude-detail'
 import { ClaudeRow } from '../components/claude-row'
+import { ClaudeTile } from '../components/claude-tile'
 import { NewRecordButton } from '../components/new-record-button'
 
 export function ClaudePage(): ReactElement {
@@ -29,6 +33,7 @@ export function ClaudePage(): ReactElement {
   const [tagId, setTagId] = useState<string | undefined>()
   const [favorite, setFavorite] = useState(false)
   const [openId, setOpen] = useOpenParam()
+  const [view, setView] = useCollectionView(VIEW_KEY)
   const q = useDebounced(search.trim())
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
@@ -42,6 +47,7 @@ export function ClaudePage(): ReactElement {
   const kindChips = presentChips(CLAUDE_KINDS, counts, (k) => KIND_LABEL[k], kind)
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || kind || favorite)
+  const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
   const resetFilters = (): void => {
     setSearch('')
     setTagId(undefined)
@@ -66,16 +72,19 @@ export function ClaudePage(): ReactElement {
         title="ШІ-база"
         subtitle="Нотатки, гілки, скіли, плагіни, гайди та промти, що спрацювали."
         actions={
-          <NewRecordButton
-            kind={kind}
-            pending={create.isPending}
-            onCreate={() => void createNew()}
-            onCreateKind={(k) => void createKind(k)}
-          />
+          <>
+            {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+            <NewRecordButton
+              kind={kind}
+              pending={create.isPending}
+              onCreate={() => void createNew()}
+              onCreateKind={(k) => void createKind(k)}
+            />
+          </>
         }
       >
         <FilterBar
-          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          emptyBase={emptyBase}
           chips={
             kindChips.length > 0 && (
               <FilterChips allLabel="Усе" value={kind} onChange={setKind} options={kindChips} />
@@ -93,15 +102,12 @@ export function ClaudePage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualList
+            <VirtualCollection
               className="-mx-1 px-1"
-              items={list.items}
-              loading={list.isLoading}
+              view={view}
+              source={list}
               getKey={(i) => i.id}
-              estimateSize={76}
-              hasMore={list.hasMore}
-              loadingMore={list.loadingMore}
-              onLoadMore={list.loadMore}
+              activeKey={openId}
               empty={
                 // keepPreviousData: right after «Скинути фільтри» the old empty page is still a placeholder —
                 // waiting for the real one keeps the empty-base state from flashing.
@@ -122,16 +128,32 @@ export function ClaudePage(): ReactElement {
                   />
                 ))
               }
-              renderItem={(i) => (
-                <ClaudeRow
-                  item={i}
-                  active={i.id === openId}
-                  showKind={!kind}
-                  onOpen={() => setOpen(i.id)}
-                  onCopied={() => markCopied.mutate(i.id)}
-                  menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
-                />
-              )}
+              tiles={{
+                ...TEXT_TILE,
+                render: (i) => (
+                  <ClaudeTile
+                    item={i}
+                    active={i.id === openId}
+                    showKind={!kind}
+                    onOpen={() => setOpen(i.id)}
+                    onCopied={() => markCopied.mutate(i.id)}
+                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+                  />
+                )
+              }}
+              rows={{
+                estimateSize: 76,
+                render: (i) => (
+                  <ClaudeRow
+                    item={i}
+                    active={i.id === openId}
+                    showKind={!kind}
+                    onOpen={() => setOpen(i.id)}
+                    onCopied={() => markCopied.mutate(i.id)}
+                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+                  />
+                )
+              }}
             />
           }
           detail={

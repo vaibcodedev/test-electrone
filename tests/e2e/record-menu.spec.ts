@@ -33,6 +33,8 @@ test('ideas: right click and «⋯» give the same menu; status submenu, keyboar
   const title = `Меню ідеї ${uid()}`
   const idea = await rpc('ideas.create', { title })
   await go('/ideas')
+  // The row of the list: its «⋯» shows on hover (a tile keeps it visible). The view lives in the worker's store.
+  await win.getByRole('radio', { name: 'Список' }).click()
   const row = area(win, title)
   await expect(row).toBeVisible()
 
@@ -122,6 +124,8 @@ test('ideas: «У кошик» from the menu fades the row, offers «Скасу�
   const a = await rpc('ideas.create', { title: `Кошик A ${tag}` })
   const b = await rpc('ideas.create', { title: `Кошик B ${tag}` })
   await go('/ideas')
+  // Tiles: «A» stands beside «B» in the same grid row, and takes the focus as the row below would in the list.
+  await win.getByRole('radio', { name: 'Плитки' }).click()
   const rowB = area(win, `Кошик B ${tag}`)
   const rowA = area(win, `Кошик A ${tag}`)
   await expect(rowB).toBeVisible()

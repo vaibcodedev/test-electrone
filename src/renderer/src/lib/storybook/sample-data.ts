@@ -11,3 +11,15 @@ export const SAMPLE_TAGS: Tag[] = [
   { id: 't3', name: 'Дуже довга назва мітки для перевірки', color: PALETTE[5], createdAt: 3 },
   { id: 't4', name: 'Без кольору', color: null, createdAt: 4 }
 ]
+
+/** Records at the limits (a tile must hold them): 12 tags, a 200-character title, a 50 000-character text. */
+export const MANY_TAGS: Tag[] = Array.from({ length: 12 }, (_, i) => ({
+  id: `tm${i}`,
+  name: `мітка-${i + 1}`,
+  color: PALETTE[i % PALETTE.length],
+  createdAt: 10 + i
+}))
+export const MONSTER_TITLE = 'Надзвичайнодовгаоднесловобезпробілів'.repeat(6).slice(0, 200)
+export const MONSTER_TEXT = '**Довгий** абзац тексту для перевірки обрізання. '
+  .repeat(1000)
+  .slice(0, 50_000)

@@ -4,7 +4,10 @@ import { NotebookPen, Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualList } from '@/components/common/data/virtual-list'
+import { VirtualCollection } from '@/components/common/data/virtual-list'
+import { ViewToggle } from '@/components/common/data/view-toggle'
+import { useCollectionView } from '@/hooks/ui/use-collection-view'
+import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -19,9 +22,10 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { noteMenu } from '../model/menu'
-import { NEW_TITLE, NO_FOLDER } from '../model/constants'
+import { NEW_TITLE, NO_FOLDER, VIEW_KEY } from '../model/constants'
 import { NoteDetail } from '../components/note-detail'
 import { NoteRow } from '../components/note-row'
+import { NoteTile } from '../components/note-tile'
 
 export function NotesPage(): ReactElement {
   const [search, setSearch] = useState('')
@@ -29,6 +33,7 @@ export function NotesPage(): ReactElement {
   const [favorite, setFavorite] = useState(false)
   const [folder, setFolder] = useState<string | undefined>()
   const [openId, setOpen] = useOpenParam()
+  const [view, setView] = useCollectionView(VIEW_KEY)
   const { data: folders = [] } = useApi('notes', 'folders')
   const q = useDebounced(search.trim())
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
@@ -47,6 +52,7 @@ export function NotesPage(): ReactElement {
   const unfiled = countIn('')
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || folder || favorite)
+  const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
   // The selected folder stays a chip even when it has just been emptied, so the active filter is visible.
   const folderChips = [
     ...folders.map((f) => ({ value: f, label: f, count: countIn(f) })),
@@ -85,13 +91,16 @@ export function NotesPage(): ReactElement {
         title="Нотатки"
         subtitle="Усе, що не про ШІ: домовленості, процеси, чернетки думок."
         actions={
-          <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-            <Plus /> Нотатка
-          </Button>
+          <>
+            {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
+              <Plus /> Нотатка
+            </Button>
+          </>
         }
       >
         <FilterBar
-          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          emptyBase={emptyBase}
           chips={
             folderChips.length > 0 && (
               <FilterChips
@@ -114,15 +123,12 @@ export function NotesPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualList
+            <VirtualCollection
               className="-mx-1 px-1"
-              items={list.items}
-              loading={list.isLoading}
+              view={view}
+              source={list}
               getKey={(x) => x.id}
-              estimateSize={84}
-              hasMore={list.hasMore}
-              loadingMore={list.loadingMore}
-              onLoadMore={list.loadMore}
+              activeKey={openId}
               empty={
                 // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
                 !list.isLoading &&
@@ -142,14 +148,28 @@ export function NotesPage(): ReactElement {
                   />
                 ))
               }
-              renderItem={(n) => (
-                <NoteRow
-                  note={n}
-                  active={n.id === openId}
-                  onOpen={() => setOpen(n.id)}
-                  menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
-                />
-              )}
+              tiles={{
+                ...TEXT_TILE,
+                render: (n) => (
+                  <NoteTile
+                    note={n}
+                    active={n.id === openId}
+                    onOpen={() => setOpen(n.id)}
+                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+                  />
+                )
+              }}
+              rows={{
+                estimateSize: 84,
+                render: (n) => (
+                  <NoteRow
+                    note={n}
+                    active={n.id === openId}
+                    onOpen={() => setOpen(n.id)}
+                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+                  />
+                )
+              }}
             />
           }
           detail={

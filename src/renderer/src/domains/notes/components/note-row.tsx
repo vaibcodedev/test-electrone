@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Note } from '@shared/domain/notes'
-import { fmtRelative, mdPreview } from '@/lib/format/format'
+import { fmtRelative } from '@/lib/format/format'
+import { textPreviewLine } from '@/lib/format/text-preview'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/record/tags'
@@ -20,7 +21,8 @@ export function NoteRow({
   onOpen: () => void
   menu: RecordMenuBinding
 }): ReactElement {
-  const text = mdPreview(note.body)
+  // Plain text without the title repeated; a checklist reads «Готово N з M · …».
+  const text = textPreviewLine(note.body, note.title)
   return (
     <ListItem active={active} onClick={onOpen} menu={menu}>
       <div className="flex min-w-0 items-center gap-1.5">

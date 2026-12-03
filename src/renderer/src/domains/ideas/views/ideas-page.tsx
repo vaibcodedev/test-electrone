@@ -4,7 +4,10 @@ import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { accelToKeys, DEFAULT_QUICK_ADD } from '@/app/shortcuts'
-import { VirtualList } from '@/components/common/data/virtual-list'
+import { VirtualCollection } from '@/components/common/data/virtual-list'
+import { ViewToggle } from '@/components/common/data/view-toggle'
+import { useCollectionView } from '@/hooks/ui/use-collection-view'
+import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -21,12 +24,15 @@ import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { bindMenu } from '@/components/common/record-menu'
 import { IDEA_STATUS_LABEL } from '../model/labels'
 import { ideaMenu } from '../model/menu'
+import { VIEW_KEY } from '../model/constants'
 import { IdeaDetail } from '../components/idea-detail'
 import { IdeaRow } from '../components/idea-row'
+import { IdeaTile } from '../components/idea-tile'
 import { NewIdeaInput } from '../components/new-idea-input'
 
 export function IdeasPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
+  const [view, setView] = useCollectionView(VIEW_KEY)
   const [search, setSearch] = useState('')
   const [tagId, setTagId] = useState<string | undefined>()
   const [status, setStatus] = useState<IdeaStatus | undefined>()
@@ -59,7 +65,12 @@ export function IdeasPage(): ReactElement {
       <PageHeader
         title="Ідеї"
         subtitle="Записуйте все, що спадає на думку. Дозрілу ідею — однією кнопкою в дошку."
-        actions={<ImportButton kind="idea" onImported={(id) => id && setOpen(id)} />}
+        actions={
+          <>
+            {!none && <ViewToggle value={view} onChange={setView} />}
+            <ImportButton kind="idea" onImported={(id) => id && setOpen(id)} />
+          </>
+        }
       >
         {!none && (
           <FilterBar
@@ -88,22 +99,33 @@ export function IdeasPage(): ReactElement {
           list={
             <div className="flex min-h-0 flex-1 flex-col gap-2">
               <NewIdeaInput onCreated={setOpen} />
-              <VirtualList
-                items={list.items}
-                loading={list.isLoading}
+              <VirtualCollection
+                view={view}
+                source={list}
                 getKey={(idea) => idea.id}
-                estimateSize={84}
-                hasMore={list.hasMore}
-                loadingMore={list.loadingMore}
-                onLoadMore={list.loadMore}
-                renderItem={(idea) => (
-                  <IdeaRow
-                    idea={idea}
-                    active={idea.id === open}
-                    onClick={() => setOpen(idea.id)}
-                    menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
-                  />
-                )}
+                activeKey={open}
+                tiles={{
+                  ...TEXT_TILE,
+                  render: (idea) => (
+                    <IdeaTile
+                      idea={idea}
+                      active={idea.id === open}
+                      onOpen={() => setOpen(idea.id)}
+                      menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
+                    />
+                  )
+                }}
+                rows={{
+                  estimateSize: 84,
+                  render: (idea) => (
+                    <IdeaRow
+                      idea={idea}
+                      active={idea.id === open}
+                      onClick={() => setOpen(idea.id)}
+                      menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
+                    />
+                  )
+                }}
                 empty={
                   !list.isLoading &&
                   (filtered ? (
