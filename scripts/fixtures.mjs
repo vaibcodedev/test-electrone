@@ -245,6 +245,14 @@ export async function seedMonsters(rpc) {
     day: 31,
     note: BODY.slice(0, 5000)
   })
+  // Weekly, every 2 weeks: a row per occurrence with the period badge next to the longest title.
+  await rpc('finance.createRegularIncome', {
+    title: LONG,
+    amount: 99_999_999,
+    period: 'week',
+    weekday: 5,
+    everyWeeks: 2
+  })
   // «На життя» with every category limited (the longest list), one far over its limit, one in a second currency.
   const cats = [
     'software',
