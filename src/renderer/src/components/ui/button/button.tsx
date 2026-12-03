@@ -49,7 +49,7 @@ const buttonVariants = cva(
       // yields to a caller's `absolute` (tailwind-merge keeps the later position).
       size: {
         default: 'h-9 px-4 has-[>svg]:px-3.5',
-        xs: "relative h-6 gap-1 px-2.5 text-caption after:absolute after:-inset-y-1 after:inset-x-0 [&_svg:not([class*='size-'])]:size-3",
+        xs: "relative h-6 gap-1 px-2.5 text-caption after:absolute after:-inset-y-1 after:inset-x-0 [&_svg:not([class*='size-'])]:size-4",
         sm: 'h-8 gap-1.5 px-3',
         lg: 'h-11 px-6 text-body',
         icon: 'relative size-9 after:absolute after:-inset-1',
