@@ -3,21 +3,12 @@
  * Each is a descriptor + repository + declarative CRUD API.
  */
 
-import { and, desc, eq, gt, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { BookmarksApi, CopiedItem, KnowledgeApi, NotesApi } from '@shared/api'
-import { chipCountsQuerySchema, type ChipCountsQuery } from '@shared/domain/common'
+import { chipCountsQuerySchema } from '@shared/domain/common'
 import { CLAUDE_KIND_LABEL } from '@shared/domain/claude'
-import {
-  bookmarkInputSchema,
-  bookmarkListQuerySchema,
-  bookmarkPatchSchema,
-  type Bookmark,
-  type BookmarkInput,
-  type BookmarkListQuery,
-  type BookmarkPatch
-} from '@shared/domain/bookmarks'
-import { bookmarks, claudeItems, notes, snippets } from '../../db/schema'
+import { claudeItems, notes, snippets } from '../../db/schema'
 import {
   noteInputSchema,
   noteListQuerySchema,
@@ -27,7 +18,6 @@ import {
   type NoteListQuery,
   type NotePatch
 } from '@shared/domain/notes'
-import { now } from '../../core/util'
 import { createCrudApi } from '../crud'
 import { KnowledgeEntities } from './entities'
 
@@ -70,51 +60,7 @@ export class KnowledgeModule extends KnowledgeEntities {
   }
 
   bookmarksApi(): BookmarksApi {
-    const repo = this.bookmarkRepo
-    const filters = (q: ChipCountsQuery): (SQL | undefined)[] => [
-      repo.hasTag(q.tagId),
-      repo.onlyFavorites(q.favorite),
-      repo.matches(q.search, [bookmarks.title, bookmarks.url, bookmarks.notes])
-    ]
-    return {
-      ...createCrudApi<
-        typeof bookmarks.$inferSelect,
-        Bookmark,
-        BookmarkInput,
-        BookmarkPatch,
-        BookmarkListQuery
-      >({
-        repo,
-        input: bookmarkInputSchema,
-        patch: bookmarkPatchSchema,
-        query: bookmarkListQuerySchema,
-        where: (q) => [
-          q.kind ? eq(bookmarks.kind, q.kind) : undefined,
-          q.status ? eq(bookmarks.status, q.status) : undefined,
-          ...filters(q)
-        ],
-        beforeWrite: (data, current) => {
-          if (data.status === undefined) return data
-          const wasDone = current?.status === 'done'
-          if (data.status === 'done' && !wasDone)
-            return { ...data, finishedAt: now(), progress: 100 }
-          if (data.status !== 'done' && wasDone) return { ...data, finishedAt: null }
-          return data
-        }
-      }),
-      counts: async (query) => {
-        const q = chipCountsQuerySchema
-          .extend({ kind: bookmarkListQuerySchema.shape.kind })
-          .parse(query ?? {})
-        return {
-          byStatus: repo.countBy(bookmarks.status, [
-            q.kind ? eq(bookmarks.kind, q.kind) : undefined,
-            ...filters(q)
-          ]),
-          byKind: repo.countBy(bookmarks.kind, filters(q))
-        }
-      }
-    }
+    return this.bookmarkLinks.api()
   }
 
   /** «Часто копіюю»: copy counters of snippets and prompts, without their code and text. */

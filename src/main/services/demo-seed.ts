@@ -147,6 +147,7 @@ export class DemoSeedService {
       api.bookmarks.create({
         title: 'Чекліст безпеки Electron',
         url: 'https://www.electronjs.org/docs/latest/tutorial/security',
+        reading: true,
         status: 'in_progress',
         progress: 40
       })

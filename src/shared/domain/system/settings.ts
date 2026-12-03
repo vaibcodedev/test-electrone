@@ -75,6 +75,11 @@ export const settingsSchema = z.object({
   weeklyReviewTime: z.string().regex(/^(\d{2}:\d{2})?$/),
   /** Local bridge for the Chrome extension. */
   captureEnabled: z.boolean(),
+  /**
+   * «Підтягувати дані сайтів»: a new or changed bookmark's site is asked for its title, description, favicon and
+   * picture (the same request as opening the page). Off — no request at all.
+   */
+  fetchLinkMeta: z.boolean(),
   capturePort: z.number().int().min(1024).max(65535),
   /**
    * Sidebar groups switched off in «Налаштування → Меню». Only hidden ones are stored, so a new group starts

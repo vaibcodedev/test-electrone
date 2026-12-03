@@ -45,7 +45,7 @@ export class QuickAddService {
     return { boardId: board.id, columnId: col.id }
   }
 
-  async add(input: QuickAddInput): Promise<EntitySummary> {
+  async add(input: QuickAddInput): Promise<EntitySummary & { existing?: boolean }> {
     const { target, text, extra } = quickAddSchema.parse(input)
     const title = text.split('\n')[0].slice(0, MAX.title)
     const rest = [text.split('\n').slice(1).join('\n'), extra].filter(Boolean).join('\n').trim()
@@ -70,15 +70,19 @@ export class QuickAddService {
       case 'bookmark': {
         const isUrl = /^https?:\/\//i.test(title)
         const url = isUrl ? title : (rest.match(/https?:\/\/\S+/)?.[0] ?? '')
-        // A pasted link on the first line: the title is the first line of what follows (a long multi-line
-        // text used to become the title and fail the save); the text itself goes to notes.
-        const name = isUrl ? (rest.split('\n')[0].trim() || title).slice(0, MAX.title) : title
-        const e = await this.api.bookmarks.create({
-          title: name,
+        if (!url) {
+          const e = await this.api.bookmarks.create({ title, url: '', notes: '' })
+          return { type: 'bookmark', id: e.id, title: e.title }
+        }
+        // A pasted link on the first line: the title is the first line of what follows (else the site's own,
+        // read in the background); the text itself goes to notes. The same page saved before is not doubled.
+        const name = isUrl ? rest.split('\n')[0].trim() : title
+        const { bookmark, existing } = await this.api.bookmarks.createFromUrl({
           url,
+          title: name.slice(0, MAX.title),
           notes: isUrl ? rest.slice(0, BOOKMARK_NOTES_MAX) : ''
         })
-        return { type: 'bookmark', id: e.id, title: e.title }
+        return { type: 'bookmark', id: bookmark.id, title: bookmark.title, existing }
       }
       case 'word': {
         // "term — translation" or "term = translation" on one line also works.

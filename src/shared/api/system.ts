@@ -110,7 +110,8 @@ export interface UpdatesApi {
 
 export interface AppApi {
   dashboard(): Promise<DashboardData>
-  quickAdd(input: QuickAddInput): Promise<EntitySummary>
+  /** `existing` — a link already in «Закладки»: nothing new was made, the summary is the saved bookmark. */
+  quickAdd(input: QuickAddInput): Promise<EntitySummary & { existing?: boolean }>
   /** Hides the quick-add window. */
   closeQuickAdd(): Promise<void>
   showMain(args?: { route?: string }): Promise<void>

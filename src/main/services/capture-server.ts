@@ -81,8 +81,10 @@ export class CaptureServer extends CaptureHttp {
         if (!input.success)
           return this.json(res, 400, { ok: false, error: captureIssue(input.error) })
         const saved = await this.capture(input.data)
-        this.bus.dataChanged('all')
         const meta = ENTITY_META[saved.type]
+        // The same page in «Закладки» already: nothing new, the popup says so (old popups show `warning`).
+        if (saved.existing) return this.json(res, 200, { ok: true, ...saved, section: meta.plural })
+        this.bus.dataChanged('all')
         showNotification(
           { title: 'Збережено у Vault', body: `${meta.label}: ${saved.title}`, icon: this.icon },
           () => this.openRoute(meta.route(saved.id))
@@ -142,11 +144,27 @@ export class CaptureServer extends CaptureHttp {
     return ids
   }
 
-  private async capture(
-    input: Capture
-  ): Promise<{ type: EntityType; id: string; title: string; warning?: string }> {
+  private async capture(input: Capture): Promise<{
+    type: EntityType
+    id: string
+    title: string
+    warning?: string
+    existing?: boolean
+  }> {
     const api = this.api()
     const shot = this.screenshotSource(input.screenshot, 'screenshot')
+    // Before the tags are created: a page saved already leaves no orphan tags behind.
+    if (input.target === 'bookmark') {
+      const saved = await api.bookmarks.findByUrl(input.url)
+      if (saved)
+        return {
+          type: 'bookmark',
+          id: saved.id,
+          title: saved.title,
+          existing: true,
+          warning: 'Ця сторінка вже є в закладках — нову не створено.'
+        }
+    }
     // Refusals come before the tags are created: a rejected capture leaves no orphan tags.
     if (input.target === 'design' && !shot) throw new UserError('Для дизайну потрібен скриншот')
     if (input.target === 'snippet') snippetFrom(input, [])
@@ -180,9 +198,12 @@ export class CaptureServer extends CaptureHttp {
           [input.note, input.selection].filter(Boolean).join('\n\n'),
           BOOKMARK_NOTES_MAX
         )
-        const b = await api.bookmarks.create({
-          title,
+        const { bookmark: b } = await api.bookmarks.createFromUrl({
           url: input.url,
+          title,
+          description: input.pageDescription,
+          siteName: input.siteName,
+          imageUrl: input.pageImage,
           kind: input.kind ?? guessBookmarkKind(input.url),
           notes,
           tagIds

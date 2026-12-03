@@ -479,6 +479,46 @@ describe('CaptureServer: the new targets over HTTP', () => {
     expect(design.json.error).toBe('Для дизайну потрібен скриншот')
     expect(api.tags.create).not.toHaveBeenCalled()
   })
+
+  it('a bookmark goes with what the page said; the same page again is not doubled and makes no tags', async () => {
+    const saved = new Map<string, { id: string; title: string }>()
+    const createFromUrl = vi.fn(async (i: { url: string; title: string }) => {
+      const b = { id: `b${saved.size + 1}`, title: i.title }
+      saved.set(i.url, b)
+      return { bookmark: b, existing: false }
+    })
+    Object.assign(api, {
+      bookmarks: {
+        createFromUrl,
+        findByUrl: vi.fn(async (url: string) => saved.get(url) ?? null)
+      }
+    })
+    const page = {
+      target: 'bookmark',
+      url: 'https://site.dev/post',
+      title: 'Пост',
+      pageDescription: 'Опис зі сторінки',
+      siteName: 'Site',
+      pageImage: 'https://site.dev/og.png',
+      tags: ['css']
+    }
+    const first = await post(page)
+    expect(first.json).toMatchObject({ ok: true, type: 'bookmark', id: 'b1' })
+    expect(createFromUrl).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        description: 'Опис зі сторінки',
+        siteName: 'Site',
+        imageUrl: 'https://site.dev/og.png',
+        kind: 'article'
+      })
+    )
+    api.tags.create.mockClear()
+    const again = await post(page)
+    expect(again.json).toMatchObject({ ok: true, id: 'b1', existing: true })
+    expect(again.json.warning).toMatch(/вже є в закладках/)
+    expect(createFromUrl).toHaveBeenCalledTimes(1)
+    expect(api.tags.create).not.toHaveBeenCalled()
+  })
 })
 
 describe('extension: language and target hints', () => {

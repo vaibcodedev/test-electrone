@@ -699,6 +699,51 @@ async function readSelection() {
   }
 }
 
+/**
+ * What the page says about itself (og:description, og:site_name, og:image) for a bookmark: Vault fills the tile
+ * with it even when it can't read the site itself. Text only — nothing from the page runs here.
+ */
+async function readPageMeta() {
+  const none = { pageDescription: '', siteName: '', pageImage: '' }
+  if (isRestricted(state.tab.url)) return none
+  try {
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId: state.tab.id },
+      func: () => {
+        const meta = (...keys) => {
+          for (const key of keys) {
+            const el = document.querySelector(`meta[property="${key}"], meta[name="${key}"]`)
+            const value = el?.getAttribute('content')?.trim()
+            if (value) return value
+          }
+          return ''
+        }
+        let image = meta('og:image:secure_url', 'og:image', 'twitter:image')
+        try {
+          image = image ? new URL(image, document.baseURI).href : ''
+        } catch {
+          image = ''
+        }
+        return {
+          pageDescription: meta('og:description', 'twitter:description', 'description'),
+          siteName: meta('og:site_name', 'application-name'),
+          pageImage: /^https?:/i.test(image) ? image : ''
+        }
+      }
+    })
+    const r = res?.result
+    if (!r || typeof r !== 'object') return none
+    const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '')
+    return {
+      pageDescription: text(r.pageDescription, 10_000),
+      siteName: text(r.siteName, 500),
+      pageImage: text(r.pageImage, 2048)
+    }
+  } catch {
+    return none
+  }
+}
+
 async function startAreaSelection() {
   clearTimeout(state.draftTimer)
   await saveDraft()
@@ -787,7 +832,9 @@ async function send(tags) {
     kind: state.target === 'bookmark' ? state.kind : undefined,
     // Fields an older Vault does not know are dropped by it: they go only with the types that use them.
     language: f.language ? state.language : undefined,
-    solution: state.target === 'fix' ? $('solution').value.trim() : undefined
+    solution: state.target === 'fix' ? $('solution').value.trim() : undefined,
+    // An older Vault drops these; a newer one shows them on the tile until it reads the site itself.
+    ...(state.target === 'bookmark' ? await readPageMeta() : {})
   }
   try {
     // The service worker sends it and clears the draft: the popup may close before the answer.

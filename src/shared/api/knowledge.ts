@@ -45,6 +45,8 @@ import type {
 import type { Fix, FixInput, FixListQuery, FixPatch } from '../domain/fixes'
 import type {
   Bookmark,
+  BookmarkFromUrl,
+  BookmarkFromUrlResult,
   BookmarkInput,
   BookmarkKind,
   BookmarkListQuery,
@@ -154,10 +156,26 @@ export interface BookmarksApi extends CrudApi<
   BookmarkPatch,
   BookmarkListQuery
 > {
-  /** `byStatus` within the chosen kind (as the status chips show it), `byKind` over all kinds. */
-  counts(
-    query?: ChipCountsQuery & { kind?: BookmarkKind }
-  ): Promise<{ byStatus: ChipCounts<BookmarkStatus>; byKind: ChipCounts<BookmarkKind> }>
+  /**
+   * `byStatus` — bookmarks «У читанні» within the chosen kind (the status chips), `reading` — all of them under the
+   * same filters, `byKind` over all kinds.
+   */
+  counts(query?: ChipCountsQuery & { kind?: BookmarkKind }): Promise<{
+    byStatus: ChipCounts<BookmarkStatus>
+    byKind: ChipCounts<BookmarkKind>
+    reading: number
+  }>
+  /**
+   * A pasted link: http(s) only, tracking parameters dropped. Saved already (the same page) — nothing is created,
+   * `existing` says so. The site's data is read in the background when «Підтягувати дані сайтів» is on.
+   */
+  createFromUrl(input: BookmarkFromUrl): Promise<BookmarkFromUrlResult>
+  /** The live bookmark of the same page (duplicates: http/https, «www.», a trailing slash don't count). */
+  findByUrl(url: string): Promise<Bookmark | null>
+  /** «Відкрити сайт» was used: «Нещодавно відкриті». */
+  markOpened(id: string): Promise<void>
+  /** «Оновити дані сайту»: reads the site now; false — it could not be read (the reason is in the log). */
+  refreshMeta(id: string): Promise<{ ok: boolean }>
 }
 
 export interface EnglishApi extends CrudApi<Word, WordInput, WordPatch, WordListQuery> {

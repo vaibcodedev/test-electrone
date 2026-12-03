@@ -48,7 +48,7 @@ const OLD_ROUTES: Old[] = [
     'bookmarks',
     'bookmarks',
     'BookmarksPage',
-    { skeleton: 'list', filters: { chips: 4, tags: true } }
+    { skeleton: 'grid', filters: { chips: 4, tags: true } }
   ],
   ['english', 'english', 'EnglishPage', { skeleton: 'grid', filters: { chips: 5, tags: true } }],
   ['english/review', 'english', 'ReviewPage', { skeleton: 'focus' }],
@@ -222,7 +222,7 @@ describe('domain registry', () => {
 
   it('has unique settings-card and overlay ids; cards come by order', () => {
     const cards = settingsCards()
-    expect(cards.map((c) => c.id)).toEqual(['timer', 'github', 'extension'])
+    expect(cards.map((c) => c.id)).toEqual(['timer', 'github', 'extension', 'bookmarks'])
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length)
     const shown = overlays()
     expect(shown.map((o) => o.id)).toEqual(['platform-dialog'])
