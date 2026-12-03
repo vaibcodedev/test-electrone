@@ -32,8 +32,12 @@ export function ComponentTile({
   const [status, setStatus] = useState<{ ok: boolean; error?: string } | null>(null)
   const hasCode = !!item.code.trim()
   return (
-    // «⋯» on the tags line at the bottom: the preview and the title line stay uncovered.
-    <RecordMenuTile menu={menu} buttonClassName="absolute right-3 bottom-3">
+    // «⋯» over the preview's corner on hover and focus, like the gallery tile (12px in clears the preview's curve).
+    <RecordMenuTile
+      menu={menu}
+      onHover
+      buttonClassName="absolute top-3 right-3 size-8 bg-card text-foreground shadow-sm hover:bg-card"
+    >
       <Card
         {...clickableProps(onOpen)}
         // rounded-2xl (24) = the preview's 18 + the 6px frame: with Card's own 28 the preview's corner looked off.
@@ -83,7 +87,7 @@ export function ComponentTile({
           <div className="min-h-5 truncate text-caption text-muted-foreground">
             {item.description ? mdPreview(item.description) : ' '}
           </div>
-          <div className="mt-auto flex min-h-6 min-w-0 items-center overflow-hidden pt-1 pr-8">
+          <div className="mt-auto flex min-h-6 min-w-0 items-center overflow-hidden pt-1">
             <TagList tags={item.tags} max={3} className="flex-nowrap" />
           </div>
         </div>
