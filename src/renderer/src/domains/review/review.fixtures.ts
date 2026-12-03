@@ -1,9 +1,21 @@
 import type { Board, BoardColumn } from '@shared/domain/boards'
 import type { WeekMetric, WeekSection, WeekSeries, WeekSnapshot } from '@shared/domain/review'
+import type { TimeByEntry } from '@shared/domain/time'
 import { DAY, T0 } from '@/lib/storybook/seed-queries'
 import { ENTITY_BASE } from '@/lib/storybook/sample-data'
 
 export const WEEK = '2026-11-23'
+
+/** «Час за дошками й проєктами»: more groups than the fold shows at first. */
+export const TIME_BY: TimeByEntry[] = [
+  { key: 'project:p1', label: 'Інтернет-магазин', minutes: 760 },
+  { key: 'board:b1', label: 'Розробка', minutes: 425 },
+  { key: 'devProject:d1', label: 'vault', minutes: 310 },
+  { key: 'checklists', label: 'Чек-листи', minutes: 95 },
+  { key: 'board:b2', label: 'Особисте', minutes: 60 },
+  { key: 'other', label: 'Інше', minutes: 25 },
+  { key: 'project:p2', label: 'Лендінг', minutes: 15 }
+]
 
 const metric = (
   key: string,
@@ -65,7 +77,8 @@ export const SNAPSHOT: WeekSnapshot = {
   upcoming: [
     { title: 'Дзвінок із клієнтом', at: T0 + 2 * DAY, route: '/calendar' },
     { title: 'Оплата підписки', at: T0 + 4 * DAY, route: '/finance', allDay: true }
-  ]
+  ],
+  timeBy: TIME_BY
 }
 
 export const EMPTY_SNAPSHOT: WeekSnapshot = {
@@ -74,7 +87,8 @@ export const EMPTY_SNAPSHOT: WeekSnapshot = {
   money: { net: {}, expenses: {}, profit: {} },
   pending: [],
   done: [],
-  upcoming: []
+  upcoming: [],
+  timeBy: []
 }
 
 export const BOARD: Board = {

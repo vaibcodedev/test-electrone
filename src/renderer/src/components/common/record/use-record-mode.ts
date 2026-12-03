@@ -13,6 +13,7 @@ import {
   resetAllAutosaves
 } from '@/hooks/form/use-autosave'
 import { useUi, type CloseAsk } from '@/stores/ui-store'
+import { usePublishOpenRecord } from '@/hooks/record/use-open-record'
 import type { DetailMode } from './detail-mode-model'
 
 /**
@@ -31,6 +32,8 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
     if (isNew) useUi.getState().takeCreated(id)
   }, [id, isNew])
   const [editing, setEditing] = useState(isNew)
+  // The open record of the window: Ctrl+Shift+T starts the timer on it.
+  usePublishOpenRecord(type, id)
   // State, not a ref: the context must see «no longer fresh» after «Зберегти», or a title re-mounted on E
   // would select itself again.
   const [fresh, setFresh] = useState(isNew)

@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { patchOf } from '../common'
 import { ENGLISH_ACCENTS, ENGLISH_NEW_PER_DAY, ENGLISH_REVIEWS_PER_DAY } from '../english'
+import { IDLE_CHOICES } from '../time'
 
 /* ───────────── Settings ───────────── */
 
@@ -90,7 +91,9 @@ export const settingsSchema = z.object({
     .min(ENGLISH_REVIEWS_PER_DAY.min)
     .max(ENGLISH_REVIEWS_PER_DAY.max),
   englishAccent: z.enum(ENGLISH_ACCENTS),
-  englishAutoplay: z.boolean()
+  englishAutoplay: z.boolean(),
+  /** «Налаштування → Таймер»: minutes away before «Вас не було N хв»; 0 — never asked. */
+  timerIdleMinutes: z.literal(IDLE_CHOICES)
 })
 
 export type Settings = z.infer<typeof settingsSchema>

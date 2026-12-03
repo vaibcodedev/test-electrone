@@ -1,5 +1,4 @@
 import { and, desc, eq, gte, inArray, isNull, lte, or } from 'drizzle-orm'
-import type { EntityRef } from '@shared/domain/common'
 import type { TimeRecord, TimerTarget, TimerType, TimeSource } from '@shared/domain/time'
 import { timeRecords } from '../../db/schema'
 import type { Orm } from '../../db/client'
@@ -146,11 +145,23 @@ export class TimeRecordRepo {
       .all()
   }
 
-  /** «Видалити назавжди» of the owner. */
-  clearFor(ref: EntityRef): void {
-    this.db
+  /** The newest records of any owner (the tray's recent owners). */
+  latest(limit: number): TimeRow[] {
+    return this.db
+      .select()
+      .from(timeRecords)
+      .orderBy(desc(timeRecords.startedAt))
+      .limit(limit)
+      .all()
+  }
+
+  /** «Видалити назавжди» of the owner; true — its running record went too. */
+  clearFor(ref: { type: string; id: string }): boolean {
+    const gone = this.db
       .delete(timeRecords)
       .where(and(eq(timeRecords.entityType, ref.type), eq(timeRecords.entityId, ref.id)))
-      .run()
+      .returning({ endedAt: timeRecords.endedAt })
+      .all()
+    return gone.some((r) => r.endedAt === null)
   }
 }

@@ -16,10 +16,12 @@ import { openUrl } from '@/lib/platform/open-url'
 import { copyText } from '@/components/common/actions/copy-text'
 import { defineRecordMenu } from '@/components/common/record-menu'
 import { useOpenItem } from '@/components/common/record-menu'
+import { useTimerMenuItem } from '@/components/common/record/timer'
+import { REMOVE_DESCRIPTION } from './project'
 
 /**
- * A local project's right click and «⋯»: open it in the editor, terminal or Explorer, run a script, its GitHub,
- * its path. «Прибрати з Vault» leaves the folder on disk, but still asks (its scripts stop).
+ * A local project's right click and «⋯»: open it in the editor, terminal or Explorer, the timer, run a script, its
+ * GitHub, its path. «Прибрати з Vault» leaves the folder on disk, but still asks (its scripts stop, its time goes).
  */
 export const devProjectMenu = defineRecordMenu<DevProject, { onOpen: () => void }>({
   title: (p) => p.name,
@@ -34,9 +36,11 @@ export const devProjectMenu = defineRecordMenu<DevProject, { onOpen: () => void 
     const go = (target: 'vscode' | 'cursor' | 'terminal' | 'folder') => () =>
       open.mutate({ projectId: p.id, target })
     const scripts = Object.keys(p.scripts)
+    const timer = useTimerMenuItem({ type: 'devProject', id: p.id })
     return {
       open: [
         useOpenItem(null, onOpen),
+        timer,
         p.exists && { label: 'VS Code', icon: Code2, run: go('vscode') },
         p.exists && { label: 'Cursor', icon: Zap, run: go('cursor') },
         p.exists && { label: 'Термінал', icon: TerminalSquare, run: go('terminal') },
@@ -80,8 +84,7 @@ export const devProjectMenu = defineRecordMenu<DevProject, { onOpen: () => void 
           destructive: true,
           confirm: {
             title: `Прибрати «${p.name}» з Vault?`,
-            description:
-              'Папку на диску не буде видалено — проєкт просто зникне зі списку. Запущені скрипти буде зупинено.',
+            description: REMOVE_DESCRIPTION,
             confirmLabel: 'Прибрати'
           },
           run: () => remove.mutate(p.id)

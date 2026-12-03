@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router'
-import { CircleDot, Copy, FolderPlus, Mail, Play, Square } from 'lucide-react'
+import { CircleDot, Copy, FolderPlus, Mail } from 'lucide-react'
 import {
   CLIENT_STATUSES,
   PROJECT_STATUSES,
@@ -9,8 +9,9 @@ import {
   type ProjectSummary,
   PROJECT_STATUS_LABEL
 } from '@shared/domain/crm'
-import { useApi, useApiMutation } from '@/api/query'
+import { useApiMutation } from '@/api/query'
 import { openUrl } from '@/lib/platform/open-url'
+import { useTimerMenuItem } from '@/components/common/record/timer'
 import { copyText } from '@/components/common/actions/copy-text'
 import {
   defineRecordMenu,
@@ -81,19 +82,10 @@ export const projectMenu = defineRecordMenu<ProjectSummary>({
     const update = useApiMutation('projects', 'update')
     const save = (patch: ProjectPatch): void => update.mutate({ id: p.id, patch })
     // The app-wide timer: starting here stops whatever runs elsewhere (a card's too).
-    const { data: running } = useApi('timer', 'running')
-    const start = useApiMutation('timer', 'start', { successMessage: 'Таймер запущено' })
-    const stop = useApiMutation('timer', 'stop', { successMessage: 'Таймер зупинено' })
+    const timer = useTimerMenuItem(ref)
     const trash = useTrashItem('projects', ref, 'Проєкт переміщено в кошик')
-    const mine = running?.entityType === 'project' && running.entityId === p.id
     return {
-      open: [
-        useOpenItem(ref),
-        running !== undefined &&
-          (mine
-            ? { label: 'Зупинити таймер', icon: Square, run: () => stop.mutate(undefined) }
-            : { label: 'Почати таймер', icon: Play, run: () => start.mutate(ref) })
-      ],
+      open: [useOpenItem(ref), timer],
       state: [
         choiceSubmenu(
           'Статус',

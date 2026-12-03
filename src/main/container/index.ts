@@ -16,7 +16,7 @@ import { WindowManager } from '../system/window-manager'
 import { TextMenuController } from '../system/text-menu'
 import { TrayController } from '../system/tray'
 import { IdleWatch, powerMonitorSource } from '../system/idle-watch'
-import { ENTITY_META } from '@shared/entity-types'
+import { timerRoute } from '@shared/domain/time'
 import { ShortcutController } from '../system/shortcuts'
 import { Updater } from '../system/updater'
 import { applyAutostart } from '../system/autostart'
@@ -105,12 +105,15 @@ export class Container extends ContainerDomains {
             ? {
                 title: run.title,
                 startedAt: run.startedAt,
-                route: ENTITY_META[run.entityType].route(run.entityId)
+                route: timerRoute({ type: run.entityType, id: run.entityId })
               }
             : null
         },
-        projects: () => this.crm.recentActiveProjects(),
-        start: (projectId) => this.timer.start({ type: 'project', id: projectId }),
+        choices: () => ({
+          recent: this.timer.recent(3),
+          projects: this.crm.recentActiveProjects().map((p) => ({ type: 'project', ...p }))
+        }),
+        start: (target) => this.timer.start(target),
         stop: () => this.timer.stop(),
         onChange: (cb) => this.timer.onChange(cb)
       }

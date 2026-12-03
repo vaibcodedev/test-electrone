@@ -36,6 +36,10 @@ import { MediaModule } from '@main/domains/media'
 import { EnglishModule } from '@main/domains/english'
 import { FreelanceModule } from '@main/domains/freelance'
 import { ChecklistsModule } from '@main/domains/checklists'
+import { DevProjectsModule } from '@main/domains/dev-projects'
+import { GitClient } from '@main/services/git-client'
+import { ScriptRunner } from '@main/system/script-runner'
+import { idleThresholdMs } from '@shared/domain/time'
 import type { ModuleContext } from '@main/domains/context'
 import type { Api as ApiContract } from '@shared/api'
 
@@ -56,6 +60,7 @@ type Api = Pick<
   | 'clients'
   | 'templates'
   | 'checklists'
+  | 'devProjects'
 >
 
 export class Vault {
@@ -74,6 +79,8 @@ export class Vault {
   readonly timer: TimerService
   /** What the timer's heartbeat wrote (config.json in the app). */
   aliveAt: number | null = null
+  /** «Налаштування → Таймер»: minutes away before the question, 0 — off. */
+  idleMinutes = 10
   readonly revisions: RevisionService
   readonly importer = new ImportService(this.db)
   readonly boards: BoardsModule
@@ -84,6 +91,8 @@ export class Vault {
   savePath: string | null = null
   readonly jobs: JobsModule
   readonly media: MediaModule
+  readonly checklists: ChecklistsModule
+  readonly devProjects: DevProjectsModule
   readonly api: Api
   /** What modules get from container.ts: a test can build one more module on the same database. */
   readonly m: ModuleContext
@@ -109,7 +118,12 @@ export class Vault {
       ctx: this.db,
       registry: this.registry,
       bus,
-      alive: { get: () => this.aliveAt, set: (ts) => (this.aliveAt = ts) }
+      alive: { get: () => this.aliveAt, set: (ts) => (this.aliveAt = ts) },
+      owners: {
+        checklist: () => ({ refuse: (id) => this.checklists.timerRefusal(id) }),
+        devProject: () => this.devProjects.timerOwner()
+      },
+      idleMs: () => idleThresholdMs(this.idleMinutes)
     })
     const m: ModuleContext = (this.m = {
       db: this.db,
@@ -129,7 +143,8 @@ export class Vault {
     this.media = new MediaModule(m)
     const english = new EnglishModule(m)
     const freelance = new FreelanceModule(m, this.crm)
-    const checklists = new ChecklistsModule(m)
+    const checklists = (this.checklists = new ChecklistsModule(m))
+    this.devProjects = new DevProjectsModule(m, new GitClient(), new ScriptRunner(bus), this.timer)
     for (const d of [
       ...this.boards.descriptors,
       ...this.crm.descriptors,
@@ -168,7 +183,8 @@ export class Vault {
       proposals: freelance.proposalsApi(),
       clients: this.crm.clientsApi(),
       templates: freelance.templatesApi(),
-      checklists: checklists.api()
+      checklists: checklists.api(),
+      devProjects: this.devProjects.api()
     }
   }
 

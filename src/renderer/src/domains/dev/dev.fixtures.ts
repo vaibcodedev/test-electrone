@@ -1,3 +1,5 @@
+import type { ActiveTimer } from '@shared/domain/time'
+import { ACTIVE } from '@/components/common/record/time-section/time-section.fixtures'
 import type {
   CaptureInfo,
   DevProject,
@@ -188,4 +190,12 @@ export const CAPTURE_PAIRED: CaptureInfo = {
       vault: true
     }
   ]
+}
+
+/** The app-wide timer running on PROJECT (its ■ shows the time, the title-bar pill names it). */
+export const DEV_TIMER: ActiveTimer = {
+  ...ACTIVE,
+  entityType: 'devProject',
+  entityId: PROJECT.id,
+  title: PROJECT.name
 }

@@ -2,6 +2,7 @@ import { ENTITY_META } from '@shared/entity-types'
 import type { EntitySummary } from '@shared/domain/common'
 import type { WeekSnapshot } from '@shared/domain/review'
 import { isPlaceShown, isRouteShown, type NavPlace, type NavPrefs } from '@/app/nav-visibility'
+import { timeByRoute } from './time-by'
 
 /**
  * Metric key (weekly-review-service.ts) → the menu place it belongs to. A key not listed here stays visible:
@@ -10,7 +11,6 @@ import { isPlaceShown, isRouteShown, type NavPlace, type NavPrefs } from '@/app/
 export const METRIC_PLACE: Record<string, NavPlace> = {
   cardsDone: { item: '/boards' },
   checksDone: { item: '/checklists' },
-  minutes: { item: '/clients' },
   ideas: { item: '/ideas' },
   notes: { item: '/notes' },
   proposals: { hub: 'freelance' },
@@ -56,6 +56,10 @@ export function visibleSnapshot(s: WeekSnapshot, prefs: NavPrefs): WeekSnapshot 
       .map((g) => ({ ...g, items: g.items.filter((i) => isRouteShown(prefs, routeOf(i))) }))
       .filter((g) => g.items.length > 0),
     done: s.done.filter((i) => isRouteShown(prefs, routeOf(i))),
-    upcoming: s.upcoming.filter((u) => isRouteShown(prefs, u.route))
+    upcoming: s.upcoming.filter((u) => isRouteShown(prefs, u.route)),
+    timeBy: s.timeBy?.filter((g) => {
+      const route = timeByRoute(g.key)
+      return !route || isRouteShown(prefs, route)
+    })
   }
 }

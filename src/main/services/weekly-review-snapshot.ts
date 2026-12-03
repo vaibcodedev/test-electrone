@@ -1,11 +1,13 @@
-import { and, gte, isNull, lte } from 'drizzle-orm'
+import { and, eq, gte, inArray, isNull, lte } from 'drizzle-orm'
 import { CARD_ON_LIVE_BOARD } from '../domains/boards'
 import type { EntitySummary } from '@shared/domain/common'
 import type { WeekMetric, WeekSection, WeekSnapshot, WeeklyReview } from '@shared/domain/review'
 import { calendarItemRoute } from '@shared/domain/calendar'
-import { cards, weeklyReviews } from '../db/schema'
+import type { TimeByEntry } from '@shared/domain/time'
+import { boards, cards, weeklyReviews } from '../db/schema'
 import { addDays, dayKey, startOfWeek } from '../core/util'
 import { WeeklyReviewNumbers } from './weekly-review-numbers'
+import { groupTimeBy } from './weekly-review-time'
 
 /** The snapshot of a week and the review as the renderer gets it. */
 export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
@@ -146,8 +148,26 @@ export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
         { title: 'Неоплачені регулярні платежі', items: summaries(unpaid) }
       ].filter((g) => g.items.length),
       done: summaries(doneCards),
-      upcoming
+      upcoming,
+      timeBy: this.timeBy(from, to)
     }
+  }
+
+  /** «Час за дошками й проєктами»: the week's minutes of every live owner, grouped (groupTimeBy). */
+  protected timeBy(from: number, to: number): TimeByEntry[] {
+    const owners = this.mods.time.minutesByOwner(from, to)
+    const cardIds = owners.filter((o) => o.type === 'card').map((o) => o.id)
+    const boardOf = new Map<string, { id: string; title: string }>()
+    for (let i = 0; i < cardIds.length; i += 500)
+      for (const r of this.db
+        .select({ cardId: cards.id, id: boards.id, title: boards.title })
+        .from(cards)
+        .innerJoin(boards, eq(boards.id, cards.boardId))
+        .where(inArray(cards.id, cardIds.slice(i, i + 500)))
+        .all())
+        boardOf.set(r.cardId, { id: r.id, title: r.title })
+    const named = owners.filter((o) => o.type === 'project' || o.type === 'devProject')
+    return groupTimeBy(owners, { boardOf, titles: this.mods.time.titlesOf(named) })
   }
 
   protected toReview(r: typeof weeklyReviews.$inferSelect, snapshot: WeekSnapshot): WeeklyReview {

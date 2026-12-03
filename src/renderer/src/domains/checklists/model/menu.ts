@@ -6,8 +6,12 @@ import { useApiMutation } from '@/api/query'
 import { copyAsJson } from '@/components/common/actions/copy-json-button'
 import { defineRecordMenu } from '@/components/common/record-menu'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
+import { useTimerMenuItem } from '@/components/common/record/timer'
 import { checklistJson } from './checklist'
-/** A checklist's right click and «⋯» (template and run cards). `onLaunch` — a template's «Запустити прогін». */
+/**
+ * A checklist's right click and «⋯» (template and run cards). `onLaunch` — a template's «Запустити прогін»; a run
+ * has the timer.
+ */
 export const checklistMenu = defineRecordMenu<Checklist, { onLaunch?: () => void }>({
   title: (c) => c.title,
   entity: (c) => ({ type: 'checklist', id: c.id }),
@@ -16,9 +20,11 @@ export const checklistMenu = defineRecordMenu<Checklist, { onLaunch?: () => void
     const ref = { type: 'checklist' as const, id: c.id }
     const update = useApiMutation('checklists', 'update')
     const save = (patch: ChecklistPatch): void => update.mutate({ id: c.id, patch })
+    const timer = useTimerMenuItem(ref, c.kind === 'run')
     return {
       open: [
         useOpenItem(ref, () => navigate(`/checklists/${c.id}`)),
+        timer,
         c.kind === 'template' &&
           !!onLaunch && { label: 'Запустити прогін', icon: Rocket, run: onLaunch }
       ],

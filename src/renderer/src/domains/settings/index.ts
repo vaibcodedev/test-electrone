@@ -8,5 +8,13 @@ export const manifest = defineDomain({
       page: () => import('./views/settings-page').then((m) => m.SettingsPage),
       handle: { skeleton: 'form' }
     }
+  ],
+  settingsCards: [
+    {
+      // The app-wide timer has no section of its own: its one setting lives with the app's settings.
+      id: 'timer',
+      order: 5,
+      load: () => import('./components/timer-section').then((m) => ({ default: m.TimerSection }))
+    }
   ]
 })

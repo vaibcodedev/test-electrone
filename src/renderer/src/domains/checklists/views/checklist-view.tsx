@@ -17,6 +17,7 @@ import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { useRecordMode } from '@/components/common/record/use-record-mode'
 import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { MarkdownField } from '@/components/common/editor/markdown'
+import { TimeSection } from '@/components/common/record/time-section'
 import { Button } from '@/components/ui/button'
 import { LaunchDialog } from '../components/launch-dialog'
 import { RunProgress } from '../components/run-progress'
@@ -105,6 +106,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
                 extra={
                   <ChecklistActions
                     isRun={isRun}
+                    timer={isRun ? { type: 'checklist', id } : undefined}
                     empty={empty}
                     onReset={() => reset.mutate(id)}
                     onLaunch={() => setLaunchOpen(true)}
@@ -157,6 +159,17 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
               />
             ))}
             <AddSectionForm onAdd={drafts.add} />
+
+            {isRun && (
+              <div className="mt-8 max-w-[72ch]">
+                <TimeSection
+                  target={{ type: 'checklist', id }}
+                  showBillable={false}
+                  withStart={false}
+                  emptyText="Часу на цьому прогоні ще немає: натисніть «Таймер» угорі або Ctrl+Shift+T."
+                />
+              </div>
+            )}
           </div>
 
           <aside className={RECORD_PAGE.aside}>

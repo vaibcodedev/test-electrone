@@ -1,23 +1,28 @@
 import type { ReactElement } from 'react'
 import { RotateCcw, Rocket } from 'lucide-react'
+import type { TimerTarget } from '@shared/domain/time'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { Confirm } from '@/components/common/feedback/confirm'
+import { TimerButton } from '@/components/common/record/timer'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 /**
- * The checklist's own actions in the record header: what it is, then «Скинути» for a run or «Запустити прогін»
- * for a template (inactive with a reason while it has no items), and «Скопіювати як JSON».
+ * The checklist's own actions in the record header: what it is, then the timer and «Скинути» for a run or
+ * «Запустити прогін» for a template (inactive with a reason while it has no items), and «Скопіювати як JSON».
  */
 export function ChecklistActions({
   isRun,
+  timer,
   empty,
   onReset,
   onLaunch,
   getJson
 }: {
   isRun: boolean
+  /** A run's own timer (▶ / ■); a template has none. */
+  timer?: TimerTarget
   empty: boolean
   onReset: () => void
   onLaunch: () => void
@@ -26,6 +31,7 @@ export function ChecklistActions({
   return (
     <>
       <Badge variant="outline">{isRun ? 'Прогін' : 'Шаблон'}</Badge>
+      {timer && <TimerButton target={timer} />}
       {isRun ? (
         <Confirm
           title="Зняти всі позначки?"

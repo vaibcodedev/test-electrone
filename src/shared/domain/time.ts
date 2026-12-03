@@ -1,15 +1,27 @@
 /** The app-wide timer: one running timer, time records on any record of a timer type, the idle question. */
 
 import { z } from 'zod'
+import { ENTITY_META } from '../entity-types'
 import { MAX } from './limits'
 import { idSchema, patchOf, timestampSchema } from './common'
 
 /**
  * Types a timer can run on. A new one is one entry here (and its owner gets a TimerButton): never a type kept
- * from AI (`aiPrivate`) — the timer pill shows the record's title.
+ * from AI (`aiPrivate`) — the timer pill shows the record's title. `checklist` — runs only (main refuses a
+ * template); `devProject` — a local project, outside the entity registry (main's TimerTargets know its rows).
  */
-export const TIMER_TYPES = ['card', 'project'] as const
+export const TIMER_TYPES = ['card', 'project', 'checklist', 'devProject'] as const
 export type TimerType = (typeof TIMER_TYPES)[number]
+
+export const isTimerType = (type: string): type is TimerType =>
+  (TIMER_TYPES as readonly string[]).includes(type)
+
+/** Where the record of a timer opens (pill, tray, dashboard): a local project is no registry entity. */
+export function timerRoute(target: { type: TimerType; id: string }): string {
+  return target.type === 'devProject'
+    ? `/dev?open=${target.id}`
+    : ENTITY_META[target.type].route(target.id)
+}
 
 export const timerTargetSchema = z.object({ type: z.enum(TIMER_TYPES), id: idSchema })
 export type TimerTarget = z.infer<typeof timerTargetSchema>
@@ -18,8 +30,17 @@ export type TimerTarget = z.infer<typeof timerTargetSchema>
 export const TIME_SOURCES = ['timer', 'manual', 'crm'] as const
 export type TimeSource = (typeof TIME_SOURCES)[number]
 
-/** Without a mouse or keyboard this long (or locked, asleep, Vault closed) — «Вас не було N хв». */
-export const IDLE_THRESHOLD_MS = 10 * 60_000
+/**
+ * «Налаштування → Таймер»: without a mouse or keyboard this many minutes (or locked, asleep, Vault closed) —
+ * «Вас не було N хв». 0 — never asked.
+ */
+export const IDLE_CHOICES = [0, 5, 10, 15, 30] as const
+export type IdleMinutes = (typeof IDLE_CHOICES)[number]
+export const DEFAULT_IDLE_MINUTES: IdleMinutes = 10
+
+/** The idle threshold in ms, null — the question is off. */
+export const idleThresholdMs = (minutes: number): number | null =>
+  minutes > 0 ? minutes * 60_000 : null
 
 /** A timer running this long is most likely forgotten: the tray says so once. */
 export const FORGOTTEN_TIMER_MS = 12 * 3600_000
@@ -93,4 +114,12 @@ export interface TimeSummary {
   totalMinutes: number
   billableMinutes: number
   count: number
+}
+
+/** «Підсумки тижня → Час за дошками й проєктами»: minutes of one group (a board, a project, «Чек-листи»…). */
+export interface TimeByEntry {
+  /** `board:<id>`, `project:<id>`, `devProject:<id>`, `checklists`, `other`. */
+  key: string
+  label: string
+  minutes: number
 }

@@ -6,8 +6,7 @@
 
 import { dialog, BrowserWindow, shell } from 'electron'
 import { spawn } from 'child_process'
-import { existsSync, readdirSync, statSync } from 'fs'
-import { basename, join } from 'path'
+import { existsSync, statSync } from 'fs'
 import { asc, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import type { DevProjectsApi } from '@shared/api'
@@ -25,8 +24,11 @@ import type { Orm } from '../../db/client'
 import { newId, now, NotFoundError, UserError } from '../../core/util'
 import { githubRepoOf, type GitClient } from '../../services/git-client'
 import type { ScriptRunner } from '../../system/script-runner'
+import type { TimerOwner } from '../../services/timer/timer-targets'
 import { idArg, updateArgs, type ModuleContext } from '../context'
 import { detectFramework, detectPm, readPackage } from './detect'
+import { devProjectTimerOwner } from './timer-owner'
+import { scanFolder, type ScanCandidate } from './scan'
 
 const IS_WIN = process.platform === 'win32'
 
@@ -34,11 +36,17 @@ const SCRIPT_NAME = /^[\w:.\-@/]+$/
 
 type Row = typeof devProjects.$inferSelect
 
+/** What a local project needs from the app-wide timer: its records go when it is removed from Vault. */
+export interface DevProjectTime {
+  clearFor(ref: { type: 'devProject'; id: string }): void
+}
+
 export class DevProjectsModule {
   constructor(
     private readonly m: ModuleContext,
     private readonly gitClient: GitClient,
-    private readonly scripts: ScriptRunner
+    private readonly scripts: ScriptRunner,
+    private readonly time: DevProjectTime
   ) {}
 
   private get db(): Orm {
@@ -113,6 +121,23 @@ export class DevProjectsModule {
     return run
   }
 
+  /**
+   * «Прибрати з Vault»: the folder stays on disk, the project and its recorded time go — in one transaction, so
+   * no hours are left without an owner (a running timer on it stops with them).
+   */
+  remove(id: string): void {
+    this.scripts.killProject(id)
+    this.m.db.tx(() => {
+      this.db.delete(devProjects).where(eq(devProjects.id, id)).run()
+      this.time.clearFor({ type: 'devProject', id })
+    })
+  }
+
+  /** The timer's view of local projects (liveness and names). */
+  timerOwner(): TimerOwner {
+    return devProjectTimerOwner(this.db)
+  }
+
   /* ───────── open in … ───────── */
 
   private openIn(projectId: string, target: 'vscode' | 'cursor' | 'terminal' | 'folder'): void {
@@ -174,7 +199,7 @@ export class DevProjectsModule {
   }
 
   /** Folders under `root` (and root itself) that look like projects and are not added yet. */
-  scan(root: string): { name: string; path: string; hasGit: boolean; hasPackage: boolean }[] {
+  scan(root: string): ScanCandidate[] {
     this.validFolder(root)
     const known = new Set(
       this.db
@@ -183,20 +208,7 @@ export class DevProjectsModule {
         .all()
         .map((r) => r.p.toLowerCase())
     )
-    const candidates = [
-      root,
-      ...readdirSync(root, { withFileTypes: true })
-        .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'node_modules')
-        .map((d) => join(root, d.name))
-    ]
-    return candidates
-      .map((path) => ({
-        name: basename(path),
-        path,
-        hasGit: existsSync(join(path, '.git')),
-        hasPackage: existsSync(join(path, 'package.json'))
-      }))
-      .filter((c) => (c.hasGit || c.hasPackage) && !known.has(c.path.toLowerCase()))
+    return scanFolder(root, known)
   }
 
   api(): DevProjectsApi {
@@ -252,11 +264,7 @@ export class DevProjectsModule {
         if (!row) throw new NotFoundError('Проєкт', id)
         return this.describe(row)
       },
-      remove: async (id) => {
-        const pid = idArg.parse(id)
-        this.scripts.killProject(pid)
-        this.db.delete(devProjects).where(eq(devProjects.id, pid)).run()
-      },
+      remove: async (id) => this.remove(idArg.parse(id)),
       pickFolder: async () => {
         const res = await dialog.showOpenDialog(
           BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0],

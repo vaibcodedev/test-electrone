@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
+import { and, gte, isNull, lte, sql } from 'drizzle-orm'
 import { CARD_ON_LIVE_BOARD } from '../domains/boards'
 import {
   SERIES_KEYS,
@@ -6,16 +6,7 @@ import {
   type WeekSeries,
   type WeekSnapshot
 } from '@shared/domain/review'
-import {
-  cards,
-  checklistItems,
-  checklists,
-  ideas,
-  notes,
-  projects,
-  timeRecords,
-  weeklyReviews
-} from '../db/schema'
+import { cards, checklistItems, checklists, ideas, notes, weeklyReviews } from '../db/schema'
 import { addDays, dayKey, now } from '../core/util'
 import { WeeklyReviewSnapshot } from './weekly-review-snapshot'
 import { countByWeek, minutesByWeek, snapshotValue, weekStarts } from './weekly-review-series-math'
@@ -79,30 +70,8 @@ export abstract class WeeklyReviewSeries extends WeeklyReviewSnapshot {
         ),
         starts
       ),
-      minutes: minutesByWeek(
-        this.db
-          .select({
-            startedAt: timeRecords.startedAt,
-            endedAt: timeRecords.endedAt,
-            minutes: timeRecords.minutes
-          })
-          .from(timeRecords)
-          .innerJoin(
-            projects,
-            and(eq(timeRecords.entityType, 'project'), eq(projects.id, timeRecords.entityId))
-          )
-          .where(
-            and(
-              isNull(projects.deletedAt),
-              isNotNull(timeRecords.endedAt),
-              lte(timeRecords.startedAt, to),
-              gte(timeRecords.endedAt, from)
-            )
-          )
-          .all(),
-        starts,
-        at
-      )
+      // Every live owner of the timer, as «Відпрацьовано» of the week counts it.
+      minutes: minutesByWeek(this.mods.time.liveRows(from, to), starts, at)
     }
     const keys = starts.map((s) => dayKey(s))
     const frozen = new Map(

@@ -15,6 +15,9 @@ import { InlineTitle } from '@/components/common/record/inline-title'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { MarkdownField } from '@/components/common/editor/markdown'
 import { Confirm } from '@/components/common/feedback/confirm'
+import { TimerButton } from '@/components/common/record/timer'
+import { TimeSection } from '@/components/common/record/time-section'
+import { usePublishOpenRecord } from '@/hooks/record/use-open-record'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -38,7 +41,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { defaultScript } from '../../model/project'
+import { defaultScript, REMOVE_DESCRIPTION } from '../../model/project'
 import { repoOk } from '../../model/project-form'
 
 const AUTO = '__auto'
@@ -69,10 +72,18 @@ export function ProjectEditor({
   )
   const scripts = Object.keys(p.scripts)
   const auto = defaultScript({ ...p, mainScript: '' })
+  const timer = { type: 'devProject' as const, id: p.id }
+  // The open record of the window: Ctrl+Shift+T starts the timer on this project.
+  usePublishOpenRecord(timer.type, timer.id)
 
   return (
     <div className="flex flex-col gap-5">
-      <InlineTitle value={name} onChange={setName} maxLength={LIMITS.name} />
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <InlineTitle value={name} onChange={setName} maxLength={LIMITS.name} />
+        </div>
+        <TimerButton target={timer} />
+      </div>
 
       <Field label="Папка">
         <InputGroup>
@@ -209,6 +220,13 @@ export function ProjectEditor({
         )}
       </section>
 
+      <TimeSection
+        target={timer}
+        showBillable={false}
+        withStart={false}
+        emptyText="Часу на цьому проєкті ще немає: натисніть «Таймер» угорі або Ctrl+Shift+T."
+      />
+
       <MarkdownField
         label="Нотатки"
         value={notes}
@@ -224,7 +242,7 @@ export function ProjectEditor({
 
       <Confirm
         title={`Прибрати «${p.name}» з Vault?`}
-        description="Папку на диску не буде видалено — проєкт просто зникне зі списку. Запущені скрипти буде зупинено."
+        description={REMOVE_DESCRIPTION}
         confirmLabel="Прибрати"
         onConfirm={() => {
           remove.mutate(p.id)

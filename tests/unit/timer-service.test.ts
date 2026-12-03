@@ -1,7 +1,7 @@
 /** The app-wide timer on a real database: one running record, reconcile, the idle question, trash and restore. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isNull } from 'drizzle-orm'
-import { timeRecords } from '@main/db/schema'
+import { isNull, sql } from 'drizzle-orm'
+import { devProjects, timeRecords } from '@main/db/schema'
 import { IdleWatch, type IdleSource } from '@main/system/idle-watch'
 import { openVault, type Vault } from './support/vault'
 
@@ -205,5 +205,111 @@ describe('trash', () => {
     await v.api.time.create({ projectId: p.id, startedAt: t - 60 * MIN, endedAt: t })
     expect(v.timer.minutesInRange(t - 120 * MIN, t)).toBe(90)
     expect((await v.api.projects.overview()).weekMinutes).toBe(60)
+  })
+})
+
+/** A local project as «Додати проєкт» leaves it (straight into the table: no folder, no git). */
+function devProject(name: string): { type: 'devProject'; id: string } {
+  const id = `dev-${name}`
+  const t = Date.now()
+  v.db.orm
+    .insert(devProjects)
+    .values({ id, name, path: `C:/code/${name}`, createdAt: t, updatedAt: t })
+    .run()
+  return { type: 'devProject', id }
+}
+
+describe('local projects and checklist runs', () => {
+  it('a local project is timed like any record and «Прибрати з Vault» takes its time along', async () => {
+    const d = devProject('vault')
+    const run = await v.api.timer.start(d)
+    expect(run).toMatchObject({ entityType: 'devProject', title: 'vault' })
+    later(20)
+    expect(v.timer.minutesInRange(Date.now() - 60 * MIN, Date.now())).toBe(20)
+    await v.api.devProjects.remove(d.id)
+    expect(await v.api.timer.running()).toBeNull()
+    expect(v.db.orm.select().from(timeRecords).all()).toEqual([])
+  })
+
+  it('a removal that fails keeps the time: project and records go in one transaction', async () => {
+    const d = devProject('kept')
+    const t = Date.now()
+    await v.api.timer.create({ ...d, startedAt: t - 30 * MIN, endedAt: t })
+    v.db.orm.run(
+      sql.raw(
+        "CREATE TRIGGER no_delete BEFORE DELETE ON time_records BEGIN SELECT RAISE(ABORT, 'kept'); END"
+      )
+    )
+    await expect(v.api.devProjects.remove(d.id)).rejects.toThrow()
+    expect(v.db.orm.select().from(devProjects).all()).toHaveLength(1)
+    expect(await v.api.timer.summary(d)).toMatchObject({ totalMinutes: 30 })
+  })
+
+  it('a checklist run takes the timer, its template refuses it', async () => {
+    const tpl = await v.api.checklists.create({ title: 'Реліз', kind: 'template' })
+    await expect(v.api.timer.start({ type: 'checklist', id: tpl.id })).rejects.toThrow(/прогоні/)
+    const run = await v.api.checklists.instantiate({ templateId: tpl.id, title: 'Реліз 1.0' })
+    expect(await v.api.timer.start({ type: 'checklist', id: run.id })).toMatchObject({
+      title: 'Реліз 1.0'
+    })
+  })
+
+  it('recent owners for the tray: newest first, once each, none in the trash', async () => {
+    const c = await card()
+    const d = devProject('site')
+    const p = await v.api.projects.create({ title: 'CRM' })
+    const t = Date.now()
+    const rec = (
+      target: { type: 'card' | 'project' | 'devProject'; id: string },
+      ago: number
+    ): Promise<unknown> =>
+      v.api.timer.create({
+        type: target.type,
+        id: target.id,
+        startedAt: t - ago * MIN,
+        endedAt: t - ago * MIN + MIN
+      })
+    await rec({ type: 'project', id: p.id }, 300)
+    await rec(c, 200)
+    await rec(d, 100)
+    await rec(c, 50)
+    expect(v.timer.recent(3).map((r) => r.title)).toEqual(['Верстка', 'site', 'CRM'])
+    await v.api.cards.remove(c.id)
+    expect(v.timer.recent(3).map((r) => r.title)).toEqual(['site', 'CRM'])
+  })
+})
+
+describe('idle threshold (Налаштування → Таймер)', () => {
+  it('30 minutes: 20 away is not asked about, 40 is', async () => {
+    v.idleMinutes = 30
+    const c = await card()
+    const start = Date.now()
+    await v.api.timer.start(c)
+    later(60)
+    v.timer.reportIdle(start, start + 20 * MIN, 'idle')
+    expect((await v.api.timer.running())?.pendingIdle).toBeNull()
+    v.timer.reportIdle(start, start + 40 * MIN, 'idle')
+    expect((await v.api.timer.running())?.pendingIdle).toMatchObject({ minutes: 40 })
+  })
+
+  it('off: neither the idle watch nor a closed Vault asks anything', async () => {
+    v.idleMinutes = 0
+    let idle = 0
+    const watch = new IdleWatch(
+      { idleSeconds: () => idle, onAway: () => () => undefined, onBack: () => () => undefined },
+      v.timer
+    )
+    watch.start()
+    const c = await card()
+    await v.api.timer.start(c)
+    later(60)
+    idle = 50 * 60
+    watch.check()
+    idle = 1
+    watch.check()
+    watch.stop()
+    later(120)
+    v.timer.checkClosedGap()
+    expect((await v.api.timer.running())?.pendingIdle).toBeNull()
   })
 })

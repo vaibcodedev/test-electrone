@@ -1,5 +1,5 @@
 import { powerMonitor } from 'electron'
-import { IDLE_THRESHOLD_MS, type PendingIdle } from '@shared/domain/time'
+import type { PendingIdle } from '@shared/domain/time'
 
 /** Where «away» comes from: Electron's powerMonitor in the app, a fake in tests. */
 export interface IdleSource {
@@ -14,6 +14,8 @@ export interface IdleSource {
 /** What the watch needs from the timer. */
 export interface IdleTimer {
   isRunning(): boolean
+  /** «Налаштування → Таймер»: away this long is asked about; null — never (read on every poll). */
+  idleThresholdMs(): number | null
   reportIdle(since: number, until: number, reason: PendingIdle['reason']): void
   onChange(cb: () => void): () => void
 }
@@ -43,7 +45,7 @@ export function powerMonitorSource(): IdleSource {
 }
 
 /**
- * Notices that the person was away while the timer ran: no input for IDLE_THRESHOLD_MS, a locked screen or sleep.
+ * Notices that the person was away while the timer ran: no input for the idle threshold, a locked screen or sleep.
  * Polls every 30 s only while a timer runs; on the return the timer gets [since, until] and asks the question.
  */
 export class IdleWatch {
@@ -98,21 +100,25 @@ export class IdleWatch {
   /** One poll: idle long enough marks the start of being away; input again is the return. */
   check(): void {
     if (!this.timer.isRunning()) return
+    const threshold = this.timer.idleThresholdMs()
+    // Switched off in the settings: an away stretch in progress is forgotten, nothing is asked.
+    if (threshold === null) {
+      this.since = null
+      return
+    }
     const idleMs = this.source.idleSeconds() * 1000
-    if (idleMs >= IDLE_THRESHOLD_MS) {
+    if (idleMs >= threshold) {
       this.since ??= this.now - idleMs
     } else if (this.since !== null) {
-      this.back()
+      this.back(this.since, threshold)
     }
   }
 
   /** Input again after `since`: the return is when it resumed (a poll may come up to 30 s later). */
-  private back(): void {
-    const since = this.since
-    if (since === null) return
+  private back(since: number, threshold: number): void {
     const until = Math.max(since, this.now - this.source.idleSeconds() * 1000)
     this.since = null
-    if (until - since >= IDLE_THRESHOLD_MS && this.timer.isRunning())
+    if (until - since >= threshold && this.timer.isRunning())
       this.timer.reportIdle(since, until, 'idle')
   }
 }

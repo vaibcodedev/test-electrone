@@ -4,6 +4,7 @@ import { DEFAULT_QUICK_ADD_SHORTCUT, settingsSchema, type Settings } from '@shar
 import { DEFAULT_AI_SETTINGS, type AiSettings, type AiUsage } from '@shared/domain/ai'
 import { z } from 'zod'
 import { ENGLISH_NEW_PER_DAY, ENGLISH_REVIEWS_PER_DAY } from '@shared/domain/english'
+import { DEFAULT_IDLE_MINUTES } from '@shared/domain/time'
 import { log } from './logger'
 
 export interface WindowState {
@@ -99,7 +100,8 @@ export const DEFAULT_SETTINGS: Settings = {
   englishNewPerDay: ENGLISH_NEW_PER_DAY.default,
   englishReviewsPerDay: ENGLISH_REVIEWS_PER_DAY.default,
   englishAccent: 'en-US',
-  englishAutoplay: false
+  englishAutoplay: false,
+  timerIdleMinutes: DEFAULT_IDLE_MINUTES
 }
 
 export const DEFAULTS: ConfigShape = {

@@ -27,3 +27,5 @@ type Story = StoryObj<typeof meta>
 export const Template: Story = {}
 export const EmptyTemplate: Story = { args: { empty: true } }
 export const Run: Story = { args: { isRun: true } }
+/** A run with its timer (▶ «Таймер» before «Скинути»). */
+export const RunWithTimer: Story = { args: { isRun: true, timer: { type: 'checklist', id: 'r1' } } }

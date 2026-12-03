@@ -1,9 +1,8 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowRight, Pause } from 'lucide-react'
-import type { ActiveTimer } from '@shared/domain/time'
+import { timerRoute, type ActiveTimer } from '@shared/domain/time'
 import { useApiMutation } from '@/api/query'
-import { useOpenEntity } from '@/components/common/record/use-open-entity'
 import { fmtMinutes } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
@@ -22,7 +21,6 @@ export function TimerTile({
 }): ReactElement {
   const stop = useApiMutation('timer', 'stop', { successMessage: 'Таймер зупинено' })
   const navigate = useNavigate()
-  const open = useOpenEntity()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!timer) return
@@ -45,7 +43,7 @@ export function TimerTile({
               <Button
                 variant="link"
                 className="mt-1 text-caption font-normal text-lime-foreground/75"
-                onClick={() => open({ type: timer.entityType, id: timer.entityId })}
+                onClick={() => navigate(timerRoute({ type: timer.entityType, id: timer.entityId }))}
               >
                 {timer.title}
               </Button>
@@ -62,7 +60,8 @@ export function TimerTile({
           // A stat tile without data says so in words (§8), not with a big «0 хв».
           <>
             <CardEmptyText>
-              Цього тижня час ще не засікали — таймер запускається на картці або в контракті.
+              Цього тижня час ще не засікали — таймер запускається на картці, у проєкті чи на
+              прогоні чек-листа.
             </CardEmptyText>
             <Button
               variant="subtle"
