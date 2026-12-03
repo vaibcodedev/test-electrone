@@ -132,6 +132,8 @@ export interface MainEvents {
   'updates:status': UpdateStatus
   'settings:changed': Settings
   'quick-add:open': { target?: string }
+  /** The quick-add popup was hidden: it makes its form fresh while nobody sees it, for the next opening. */
+  'quick-add:hidden': Record<string, never>
   'dev:log': LogChunk[]
   'dev:status': RunningScript
   /** Messages from background work (e.g. editor not found). */
@@ -154,6 +156,7 @@ export const MAIN_EVENTS: MainEventName[] = [
   'updates:status',
   'settings:changed',
   'quick-add:open',
+  'quick-add:hidden',
   'dev:log',
   'dev:status',
   'toast',

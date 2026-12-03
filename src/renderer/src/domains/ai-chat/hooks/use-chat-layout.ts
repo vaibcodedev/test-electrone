@@ -1,5 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useLocation } from 'react-router'
+import { paneExitMs } from '@/lib/motion/motion'
+import { withViewTransition } from '@/lib/motion/view-transition'
 import { useUi } from '@/stores/ui-store'
 
 /** Remember where focus was before the panel took it; give it back when the panel closes from inside. */
@@ -18,9 +20,33 @@ export function useChatFocusReturn(open: boolean): void {
       ? before.current
       : document.querySelector<HTMLElement>('[data-ai-chat-toggle]')
     before.current = null
-    // Only when the focus went down with the panel: a click elsewhere already moved it on purpose.
-    if (document.activeElement === document.body || !document.activeElement) target?.focus()
+    // Only when the focus went down with the panel: a click elsewhere already moved it on purpose. The panel stays
+    // for its exit motion (inert), so focus may still sit inside it.
+    const active = document.activeElement
+    const inChat = !!active && !!document.getElementById('ai-chat')?.contains(active)
+    if (!active || active === document.body || inChat) target?.focus()
   }, [open])
+}
+
+/**
+ * The panel's own presence: it shows at once on open (its enter motion plays) and stays for its exit motion on
+ * close, inert; then it goes and the page takes the freed width in one cross-fade of `scope` (a view transition
+ * of the layout alone) instead of a jump. True while it is leaving.
+ */
+export function useChatPresence(open: boolean, scope: RefObject<HTMLElement | null>): boolean {
+  const [shown, setShown] = useState(open)
+  // Adjusted during render: no frame without the panel after Ctrl+J.
+  if (open && !shown) setShown(true)
+  const closing = !open && shown
+  useEffect(() => {
+    if (!closing) return
+    const timer = setTimeout(
+      () => withViewTransition(() => setShown(false), scope.current),
+      paneExitMs()
+    )
+    return () => clearTimeout(timer)
+  }, [closing, scope])
+  return closing
 }
 
 /**

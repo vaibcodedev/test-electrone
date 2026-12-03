@@ -1,8 +1,21 @@
-import { lazy, Suspense, useCallback, useRef, type ReactElement, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode
+} from 'react'
+import { cn } from '@/lib/utils'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AI_CHAT_MAX, AI_CHAT_MIN, useUi } from '@/stores/ui-store'
-import { useChatFocusReturn, useLeaveFullOnNavigate } from '../hooks/use-chat-layout'
+import {
+  useChatFocusReturn,
+  useChatPresence,
+  useLeaveFullOnNavigate
+} from '../hooks/use-chat-layout'
 
 // The shell puts the title-bar toggle next to the layout; it takes both from here.
 export { AiChatToggle } from './ai-chat-toggle'
@@ -26,14 +39,24 @@ function PanelSkeleton(): ReactElement {
  * The page and the chat side by side (shadcn Resizable): the chat is a paper panel of its own in the sage frame,
  * like the sidebar on the left — it narrows the page instead of covering it, so the page's own record pane stays
  * readable next to it. The page panel stays mounted when the chat opens or closes (no lost scroll or drafts).
- * Width — dragged, remembered; focus — into the chat on open, back where it was on close.
+ * Width — dragged, remembered; focus — into the chat on open, back where it was on close. Motion — as the record
+ * pane's: `animate-pane` in, `animate-pane-out` out (held, inert), then the page widens in a cross-fade.
  */
 export function ChatLayout({ children }: { children: ReactNode }): ReactElement {
   const open = useUi((s) => s.aiChatOpen)
   const width = useUi((s) => s.aiChatWidth)
   const setWidth = useUi((s) => s.setAiChatWidth)
   const setOpen = useUi((s) => s.setAiChatOpen)
-  const full = useUi((s) => s.aiChatFull) && open
+  const fullNow = useUi((s) => s.aiChatFull) && open
+  // Closing resets «На всю сторінку» at once: the leaving chat keeps the place it had, or it dropped from the
+  // page's area into the narrow panel for its exit.
+  const [wasFull, setWasFull] = useState(fullNow)
+  if (open && wasFull !== fullNow) setWasFull(fullNow)
+  const root = useRef<HTMLDivElement>(null)
+  const closing = useChatPresence(open, root)
+  const shown = open || closing
+  const full = open ? fullNow : closing && wasFull
+  const leave = closing && 'pointer-events-none animate-pane-out'
   const size = useRef(width)
   useChatFocusReturn(open)
   const close = useCallback(() => setOpen(false), [setOpen])
@@ -50,7 +73,7 @@ export function ChatLayout({ children }: { children: ReactNode }): ReactElement 
   // putting it back left the page at 100% plus the chat, wider than the window, and the sidebar slid off the left
   // edge. The chat's draft and thread live outside React (session.ts), so moving its content loses nothing.
   return (
-    <div className="relative flex min-h-0 min-w-0 flex-1">
+    <div ref={root} className="relative flex min-h-0 min-w-0 flex-1">
       <ResizablePanelGroup
         orientation="horizontal"
         style={FILL}
@@ -63,7 +86,7 @@ export function ChatLayout({ children }: { children: ReactNode }): ReactElement 
         <ResizablePanel id="page" minSize="360px" className="flex min-h-0 min-w-0 flex-col">
           {children}
         </ResizablePanel>
-        {open && (
+        {shown && (
           <>
             {/* The 10px gap of the frame is the handle: a thin line shows on hover and focus. */}
             <ResizableHandle
@@ -79,7 +102,8 @@ export function ChatLayout({ children }: { children: ReactNode }): ReactElement 
               onResize={(s) => {
                 size.current = s.inPixels
               }}
-              className="flex min-h-0 min-w-0 flex-col"
+              inert={closing || undefined}
+              className={cn('flex min-h-0 min-w-0 flex-col', leave || 'animate-pane')}
             >
               {full ? <div className="panel h-full" /> : panel}
             </ResizablePanel>
@@ -89,7 +113,10 @@ export function ChatLayout({ children }: { children: ReactNode }): ReactElement 
       {full && (
         // The paper covers the page's area; the chat itself is a centered column — answers and questions
         // spread to both edges of a wide window and its lines ran ~1 500px long.
-        <div className="panel absolute inset-0 flex min-h-0 min-w-0 justify-center">
+        <div
+          inert={closing || undefined}
+          className={cn('panel absolute inset-0 flex min-h-0 min-w-0 justify-center', leave)}
+        >
           <div className="flex h-full min-h-0 w-full max-w-4xl min-w-0 flex-col">{panel}</div>
         </div>
       )}

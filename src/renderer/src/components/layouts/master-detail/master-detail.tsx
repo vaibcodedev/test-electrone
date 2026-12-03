@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { paneExitMs } from '@/lib/motion/motion'
+import { withViewTransition } from '@/lib/motion/view-transition'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { useUi } from '@/stores/ui-store'
 import { DetailShownContext } from './detail-shown'
 import { useOpenParam } from '@/components/common/record/use-open-param'
-import { FILL, HOLD_MS, NOTHING_HELD, exitMs } from './master-detail-model'
+import { FILL, HOLD_MS, NOTHING_HELD } from './master-detail-model'
 
 /**
  * Two-pane layout (shadcn Resizable): list on the left, detail editor on the right.
@@ -35,10 +37,17 @@ export function MasterDetail({
   // closes right after the delete starts): it has faded out already, a second exit would only hold an empty column.
   const closing = !detail && !open && !!held.node
   const heldLeaving = useUi((s) => !!held.open && !!s.leaving[held.open])
+  const group = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!holding && !closing) return
-    const exit = heldLeaving ? 0 : exitMs()
-    const timer = setTimeout(() => setHeld(NOTHING_HELD), holding ? HOLD_MS : exit)
+    const exit = heldLeaving ? 0 : paneExitMs()
+    // The list taking the freed width is cross-faded (a view transition of the group alone), not snapped: its
+    // rows and tiles jumped to the new width the moment the pane went.
+    const release = (): void =>
+      closing
+        ? withViewTransition(() => setHeld(NOTHING_HELD), group.current)
+        : setHeld(NOTHING_HELD)
+    const timer = setTimeout(release, holding ? HOLD_MS : exit)
     return () => clearTimeout(timer)
   }, [holding, closing, heldLeaving])
   const shown = detail ?? (holding || closing ? held.node : null)
@@ -48,6 +57,7 @@ export function MasterDetail({
     // shadow whole; the group's negative margin gives the room back, so the layout doesn't move. Auto size (the
     // library sets 100% inline): at 100% the box stayed the parent's size and lost 8px on one side to the margins.
     <ResizablePanelGroup
+      elementRef={group}
       orientation="horizontal"
       style={FILL}
       className={cn('-m-1 min-h-0 flex-1', className)}

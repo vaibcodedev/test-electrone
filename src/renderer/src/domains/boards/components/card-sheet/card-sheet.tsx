@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { SquareKanban } from 'lucide-react'
 import type { BoardColumn } from '@shared/domain/boards'
 import { useInPlaceApi } from '@/api/query'
@@ -34,8 +34,14 @@ export function CardSheet({
   const retry = record.failed ? record.retry : board.retry
   const modeRef = useModeRef()
   const guard = guardSheet(modeRef, onClose)
+  // The sheet slides in once the card is there (or the load failed or found nothing), as the record pane opens
+  // only with its record: opened at once, «Завантаження» changed to the card halfway through the slide-in. Once
+  // open it stays open while another card loads.
+  const [open, setOpen] = useState(false)
+  if (!cardId && open) setOpen(false)
+  else if (cardId && !isLoading && !open) setOpen(true)
   return (
-    <Sheet open={!!cardId} onOpenChange={guard.onOpenChange}>
+    <Sheet open={open} onOpenChange={guard.onOpenChange}>
       <SheetContent
         onEscapeKeyDown={guard.onEscapeKeyDown}
         side="right"

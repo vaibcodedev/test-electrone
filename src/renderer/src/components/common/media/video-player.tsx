@@ -122,21 +122,29 @@ export function VideoPlayer({
             setVolume(e.currentTarget.volume)
           }}
         />
-        {/* A big ▶ in the middle while paused: the first thing the eye looks for. */}
-        {!playing && (
+        {/* A big ▶ in the middle while paused: the first thing the eye looks for. It fades in and out like the
+            bar (always mounted; inert while playing). Centred by the layer, not by translate: the button's own
+            active:translate-y-px replaced -translate-y-1/2 and the press threw it half its size down. */}
+        <div
+          inert={playing || undefined}
+          className={cn(
+            'pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-200 ease-soft',
+            playing && 'opacity-0'
+          )}
+        >
           <Button
             variant="lime"
             size="icon"
             aria-label="Відтворити"
             onClick={toggle}
-            className="absolute top-1/2 left-1/2 size-14 -translate-x-1/2 -translate-y-1/2 shadow-lg [&_svg:not([class*='size-'])]:size-6"
+            className="pointer-events-auto size-14 shadow-lg [&_svg:not([class*='size-'])]:size-6"
           >
             <Play className="translate-x-0.5 fill-current" />
           </Button>
-        )}
+        </div>
         <div
           className={cn(
-            'absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-black/75 to-transparent px-3 pt-8 pb-2.5 text-white transition-opacity duration-200 [&_button]:text-white [&_button:hover]:bg-white/15',
+            'absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-black/75 to-transparent px-3 pt-8 pb-2.5 text-white transition-opacity duration-200 ease-soft [&_button]:text-white [&_button:hover]:bg-white/15',
             playing &&
               'opacity-0 group-focus-within/player:opacity-100 group-hover/player:opacity-100'
           )}
