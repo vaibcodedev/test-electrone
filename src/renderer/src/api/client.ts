@@ -43,8 +43,7 @@ export const api = createApi()
 
 /* ───── helper types for hooks ───── */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyFn = (arg?: any) => Promise<any>
+type AnyFn = (...args: never[]) => Promise<unknown>
 
 export type MethodOf<N extends ApiNamespace> = {
   [K in keyof Api[N]]: Api[N][K] extends AnyFn ? K : never
@@ -70,6 +69,8 @@ export function call<N extends ApiNamespace, M extends MethodOf<N>>(
   method: M,
   arg?: ArgOf<N, M>
 ): Promise<ResultOf<N, M>> {
-  const fn = (api[ns] as unknown as Record<string, AnyFn>)[method]
+  const fn = (api[ns] as unknown as Record<string, (a?: ArgOf<N, M>) => Promise<ResultOf<N, M>>>)[
+    method
+  ]
   return fn(arg)
 }

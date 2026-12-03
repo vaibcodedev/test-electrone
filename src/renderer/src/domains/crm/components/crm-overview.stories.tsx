@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CrmOverview } from './crm-overview'
 import { OVERVIEW } from './crm-work.fixtures'
-import { seed } from './crm.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Crm/CrmOverview',
@@ -12,10 +12,10 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Loading: Story = {}
-export const WithData: Story = { decorators: [seed([[['projects', 'overview'], OVERVIEW]])] }
+export const WithData: Story = { decorators: [seeded([[['projects', 'overview'], OVERVIEW]])] }
 export const Empty: Story = {
   decorators: [
-    seed([
+    seeded([
       [
         ['projects', 'overview'],
         {

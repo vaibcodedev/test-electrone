@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CreditsRow } from './credits-row'
 import { CREDITS_SUMMARY, PLATFORM } from '../freelance.fixtures'
-import { seed } from '../freelance.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const KEY = ['credits', 'summary', { platformId: 'pl1' }] as const
 
@@ -23,13 +23,13 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Loading: Story = {}
-export const Normal: Story = { decorators: [seed([[KEY, CREDITS_SUMMARY]])] }
+export const Normal: Story = { decorators: [seeded([[KEY, CREDITS_SUMMARY]])] }
 export const Low: Story = {
-  decorators: [seed([[KEY, { ...CREDITS_SUMMARY, balance: 4 }]])]
+  decorators: [seeded([[KEY, { ...CREDITS_SUMMARY, balance: 4 }]])]
 }
 export const NeverBought: Story = {
   decorators: [
-    seed([
+    seeded([
       [
         KEY,
         {

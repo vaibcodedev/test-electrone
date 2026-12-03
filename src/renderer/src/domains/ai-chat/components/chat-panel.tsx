@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useSyncExternalStore,
@@ -78,6 +79,12 @@ export default function AiChatPanel({ onClose }: { onClose: () => void }): React
 
   // Ctrl+K «Спитати ШІ: …»: a new chat with that question, searching the base.
   const ask = useUi((s) => s.aiAsk)
+  // submit reads the latest state itself; the effect runs once per question.
+  const startAsked = useEffectEvent((text: string): void => {
+    newChat()
+    useChatSession.setState({ search: true })
+    submit(text, true)
+  })
   useEffect(() => {
     if (!ask || !status) return
     const taken = useUi.getState().takeAiAsk()
@@ -86,11 +93,7 @@ export default function AiChatPanel({ onClose }: { onClose: () => void }): React
       useChatSession.setState({ draft: taken.text })
       return
     }
-    newChat()
-    useChatSession.setState({ search: true })
-    submit(taken.text, true)
-    // submit reads the latest state itself; the effect runs once per question.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    startAsked(taken.text)
   }, [ask, status])
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>): void => {

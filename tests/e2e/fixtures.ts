@@ -9,7 +9,22 @@ import { mkdtempSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
 import { join, resolve } from 'path'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/** What the page's bridge answers: the raw envelope of an RPC call. */
+export interface RpcReply<T = unknown> {
+  ok: boolean
+  data?: T
+  error?: string
+}
+/** The bridge the preload puts on the page (only what the tests call). */
+export interface VaultBridge {
+  rpc<T = unknown>(path: string, arg?: unknown): Promise<RpcReply<T>>
+}
+/** For `page.evaluate`: the page's `window` with the bridge. */
+export type VaultWindow = Window & { vault: VaultBridge }
+
+// The results of rpc() are untyped JSON that the specs read by property: typing every path from the contract
+// breaks ~170 places, so `any` stays here — the one spot of the e2e suite.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Rpc = <T = any>(path: string, arg?: unknown) => Promise<T>
 
 export interface Vault {
@@ -18,7 +33,8 @@ export interface Vault {
   /** Calls `window.vault.rpc`; throws with the server message when the call fails. */
   rpc: Rpc
   /** Same, but returns the raw `{ ok, data, error }` (for asserting rejections). */
-  rpcRaw: (path: string, arg?: unknown) => Promise<{ ok: boolean; data?: any; error?: string }>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rpcRaw: (path: string, arg?: unknown) => Promise<RpcReply<any>>
   /** Navigates the hash router and waits for the shell to settle. */
   go: (route: string) => Promise<void>
   /** Uncaught page errors and console.error messages since the last `errors.length = 0`. */
@@ -51,10 +67,10 @@ export async function launchVault(opts: { userData: string; args?: string[] }): 
     w.show()
   })
   await win.waitForLoadState('domcontentloaded')
-  await win.waitForFunction(() => typeof (window as any).vault?.rpc === 'function')
+  await win.waitForFunction(() => typeof (window as Partial<VaultWindow>).vault?.rpc === 'function')
 
   const rpcRaw: Vault['rpcRaw'] = (path, arg) =>
-    win.evaluate(([p, a]) => (window as any).vault.rpc(p, a), [path, arg] as const)
+    win.evaluate(([p, a]) => (window as VaultWindow).vault.rpc(p, a), [path, arg] as const)
   const rpc: Rpc = async (path, arg) => {
     const r = await rpcRaw(path, arg)
     if (!r.ok) throw new Error(`${path}: ${r.error}`)
@@ -71,6 +87,7 @@ export async function launchVault(opts: { userData: string; args?: string[] }): 
 
 export const test = base.extend<{ vault: Vault; noErrors: void }, { vaultWorker: Vault }>({
   vaultWorker: [
+    // Playwright reads the dependencies from the destructuring pattern: it must stay, even empty.
     // eslint-disable-next-line no-empty-pattern
     async ({}, provide) => {
       const userData = mkdtempSync(join(tmpdir(), 'vault-e2e-'))

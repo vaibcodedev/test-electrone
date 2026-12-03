@@ -2,14 +2,15 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Terms } from './project-terms'
 import { PLATFORMS, PROJECT, PROJECT_HOURLY } from '../crm.fixtures'
-import { inRecord, seed } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Crm/Project/Terms',
   component: Terms,
   args: { project: PROJECT, patch: () => undefined },
   decorators: [
-    seed([[['platforms', 'list'], PLATFORMS]]),
+    seeded([[['platforms', 'list'], PLATFORMS]]),
     (Story): ReactElement => (
       <div className="w-72">
         <Story />

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CREDENTIALS } from '../crm-work.fixtures'
-import { inRecord } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 import { CredentialBody } from './credential-body'
 
 const [account, , database, , , other] = CREDENTIALS

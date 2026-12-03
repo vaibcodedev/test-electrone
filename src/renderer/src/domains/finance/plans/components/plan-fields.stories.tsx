@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { DEBT_CARD, DEBT_INSTALLMENT } from '../../debts/components/debts.fixtures'
 import type { PlanFieldsValue } from '../model/types'
 import { MONTH } from './plans.fixtures'
@@ -44,7 +44,7 @@ const meta = {
   component: Stateful,
   args: { initial: {} },
   decorators: [
-    withSeed([
+    seeded([
       [
         ['debts', 'list', { direction: 'owe' }],
         [DEBT_CARD, DEBT_INSTALLMENT]

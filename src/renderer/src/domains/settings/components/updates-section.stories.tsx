@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
-import { seeded } from '@/lib/storybook/seed-queries'
+import { seeded } from '@/lib/storybook/seed'
 import { SETTINGS } from '../settings.fixtures'
 import { UpdatesSection } from './updates-section'
 

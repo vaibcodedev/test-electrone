@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { MessageTemplate } from '@shared/domain/freelance'
 import { CoverTemplatePicker } from './cover-template-picker'
 import { DETAILS, NOW } from '../jobs.fixtures'
-import { inRecord, seed } from '../jobs.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
+import { seeded } from '@/lib/storybook/seed'
 
 const LETTER: MessageTemplate = {
   id: 'tp1',
@@ -44,4 +45,4 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const NoTemplates: Story = {}
-export const WithTemplates: Story = { decorators: [seed([[KEY, [LETTER]]])] }
+export const WithTemplates: Story = { decorators: [seeded([[KEY, [LETTER]]])] }

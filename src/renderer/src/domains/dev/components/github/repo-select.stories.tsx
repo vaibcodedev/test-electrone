@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { seeded } from '@/lib/storybook/seed-queries'
+import { seeded } from '@/lib/storybook/seed'
 import { REPOS } from '../../dev.fixtures'
 import { RepoSelect } from './repo-select'
 

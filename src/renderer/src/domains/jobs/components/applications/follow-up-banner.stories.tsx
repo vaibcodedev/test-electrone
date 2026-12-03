@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FollowUpBanner } from './follow-up-banner'
 import { APPLICATIONS } from '../jobs.fixtures'
-import { seed } from '../jobs.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Jobs/Applications/FollowUpBanner',
@@ -21,10 +21,10 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /** Nothing to follow up: the banner draws nothing. */
-export const None: Story = { decorators: [seed([])] }
+export const None: Story = { decorators: [seeded([])] }
 export const One: Story = {
-  decorators: [seed([[['jobs', 'followUps'], APPLICATIONS.slice(1, 2)]])]
+  decorators: [seeded([[['jobs', 'followUps'], APPLICATIONS.slice(1, 2)]])]
 }
 export const Several: Story = {
-  decorators: [seed([[['jobs', 'followUps'], APPLICATIONS.slice(1, 6)]])]
+  decorators: [seeded([[['jobs', 'followUps'], APPLICATIONS.slice(1, 6)]])]
 }

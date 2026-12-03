@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { DEBT_CARD, HISTORY } from './debts.fixtures'
 import { History } from './debt-history'
 
@@ -21,11 +21,11 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const WithEntries: Story = {
-  decorators: [withSeed([[['debts', 'history', DEBT_CARD.id], HISTORY]])]
+  decorators: [seeded([[['debts', 'history', DEBT_CARD.id], HISTORY]])]
 }
 export const Long: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [
         ['debts', 'history', DEBT_CARD.id],
         Array.from({ length: 14 }, (_, i) => ({ ...HISTORY[i % 5], id: `h${i}` }))
@@ -33,4 +33,4 @@ export const Long: Story = {
     ])
   ]
 }
-export const Empty: Story = { decorators: [withSeed([[['debts', 'history', DEBT_CARD.id], []]])] }
+export const Empty: Story = { decorators: [seeded([[['debts', 'history', DEBT_CARD.id], []]])] }

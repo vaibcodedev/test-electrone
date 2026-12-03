@@ -14,7 +14,7 @@ import { Slot } from 'radix-ui'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import type { RecordMenuBinding, RecordMenuDef } from './model'
+import { eraseMenuDef, type RecordMenuBinding, type RecordMenuDef } from './model'
 import {
   isMenuOpenFor,
   openRecordMenu,
@@ -69,13 +69,14 @@ export function RecordMenu<T, C = undefined>({
   children: ReactNode
 } & Omit<ComponentProps<'div'>, 'children' | 'onContextMenu'>): ReactElement {
   const key = useId()
+  const erased = eraseMenuDef(def)
   // An open menu follows the record as this row shows it now (a save that lands while it is open).
-  useLayoutEffect(() => syncRecordMenu(key, def, record, ctx))
+  useLayoutEffect(() => syncRecordMenu(key, erased, record, ctx))
   const value: AreaContext = {
     key,
     title: () => def.title(record),
     open: (anchor, align, origin) =>
-      openRecordMenu({ key, def, record, ctx, anchor, align, origin })
+      openRecordMenu({ key, def: erased, record, ctx, anchor, align, origin })
   }
   const { open } = value
   const Comp = asChild ? Slot.Root : 'div'

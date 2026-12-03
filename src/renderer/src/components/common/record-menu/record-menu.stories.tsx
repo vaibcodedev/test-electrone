@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { defineRecordMenu } from './model'
+import { bindMenu } from './model'
 import { RecordMenu, RecordMenuButton, RecordMenuTile } from './record-menu'
 import { RecordMenuHost } from './host'
 
@@ -83,7 +84,7 @@ export const RowWithButtonOnHover: Story = {
 export const Tile: Story = {
   render: (): ReactElement => (
     <Card className="relative h-24 w-64 p-4">
-      <RecordMenuTile menu={{ def: sampleMenu, record: ROW }} className="h-full">
+      <RecordMenuTile menu={bindMenu(sampleMenu, ROW)} className="h-full">
         <span className="pr-10 text-body">{ROW.title}</span>
       </RecordMenuTile>
     </Card>

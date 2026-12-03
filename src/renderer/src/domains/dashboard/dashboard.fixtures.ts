@@ -6,7 +6,7 @@ import type { EntitySummary } from '@shared/domain/common'
 import type { Idea } from '@shared/domain/ideas'
 import type { Word } from '@shared/domain/english'
 import type { PinnedEntity } from '@shared/domain/system'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 import { ENTITY_BASE, SAMPLE_TAGS } from '@/lib/storybook/sample-data'
 
 const card = (id: string, title: string, over: Partial<DueCard> = {}): DueCard => ({

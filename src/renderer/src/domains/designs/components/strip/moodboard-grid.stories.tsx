@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MOODBOARDS } from '../designs.fixtures'
 import { MoodboardGrid } from './moodboard-grid'
 
@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 
 export const WithBoards: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [['moodboards', 'list', 'infinite', {}, 100], { pages: [MOODBOARDS], pageParams: [0] }]
     ])
   ]

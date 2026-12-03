@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MONTH, OVERVIEW } from '../finance.fixtures'
 import { YearChart } from './year-chart'
 
@@ -21,6 +21,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const WithData: Story = {
-  decorators: [withSeed([[['finance', 'overview', null], OVERVIEW]])]
+  decorators: [seeded([[['finance', 'overview', null], OVERVIEW]])]
 }
 export const NoData: Story = {}

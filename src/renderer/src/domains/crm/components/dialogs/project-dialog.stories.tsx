@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProjectDialog } from './project-dialog'
 import { CLIENT_SUMMARY, PLATFORMS } from '../crm.fixtures'
-import { seed } from '../crm.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Crm/Dialogs/ProjectDialog',
   component: ProjectDialog,
   args: { open: true, onOpenChange: () => undefined },
   decorators: [
-    seed([
+    seeded([
       [['platforms', 'list'], PLATFORMS],
       [['clients', 'get', 'c1'], CLIENT_SUMMARY]
     ])

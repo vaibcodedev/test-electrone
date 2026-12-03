@@ -1,7 +1,7 @@
 import type { Board, BoardColumn } from '@shared/domain/boards'
 import type { WeekMetric, WeekSection, WeekSeries, WeekSnapshot } from '@shared/domain/review'
 import type { TimeByEntry } from '@shared/domain/time'
-import { DAY, T0 } from '@/lib/storybook/seed-queries'
+import { DAY, T0 } from '@/lib/storybook/sample-data'
 import { ENTITY_BASE } from '@/lib/storybook/sample-data'
 
 export const WEEK = '2026-11-23'

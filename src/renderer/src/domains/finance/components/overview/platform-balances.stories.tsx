@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MONTH, OVERVIEW } from '../finance.fixtures'
 import { PlatformBalances } from './platform-balances'
 
@@ -29,15 +29,15 @@ const nothingEarned = OVERVIEW.months.map((m) => ({
 }))
 
 export const WithBalances: Story = {
-  decorators: [withSeed([[['finance', 'overview', null], OVERVIEW]])]
+  decorators: [seeded([[['finance', 'overview', null], OVERVIEW]])]
 }
 export const AllWithdrawn: Story = {
-  decorators: [withSeed([[['finance', 'overview', null], { ...OVERVIEW, platformBalances: [] }]])]
+  decorators: [seeded([[['finance', 'overview', null], { ...OVERVIEW, platformBalances: [] }]])]
 }
 /** A new base: nothing earned, nothing on platforms. */
 export const NewBase: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [['finance', 'overview', null], { ...OVERVIEW, platformBalances: [], months: nothingEarned }]
     ])
   ]

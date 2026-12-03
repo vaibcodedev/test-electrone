@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test, uid, type Vault } from './fixtures'
+import { expect, test, uid, type Vault, type VaultWindow } from './fixtures'
 
 /**
  * The record menu (components/common/record-menu): one declaration per kind of record, two ways to open it — a right
@@ -354,8 +354,7 @@ test('inside a card sheet: menu clicks keep the sheet (view, edit, a confirm on 
   const linked = await rpc('ideas.create', { title: `Пов’язана ${uid()}` })
   await rpc('links.create', { fromType: 'card', fromId: card.id, toType: 'idea', toId: linked.id })
   await win.evaluate(async (id) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const r = await (window as any).vault.rpc('files.add', {
+    const r = await (window as VaultWindow).vault.rpc<{ id: string; title: string }>('files.add', {
       ref: { type: 'card', id },
       source: {
         kind: 'bytes',

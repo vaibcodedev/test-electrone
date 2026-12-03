@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MOODBOARDS } from '../designs.fixtures'
 import { MoodboardSearch } from './moodboard-search'
 
@@ -9,7 +9,7 @@ const meta = {
   component: MoodboardSearch,
   args: { onOpen: () => undefined },
   decorators: [
-    withSeed([
+    seeded([
       [['moodboards', 'list', 'infinite', {}, 100], { pages: [MOODBOARDS], pageParams: [0] }]
     ]),
     (Story): ReactElement => (

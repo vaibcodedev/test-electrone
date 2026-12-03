@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MONTH, SUBSCRIPTION_ROWS } from '../finance.fixtures'
 import { UnpaidSubscriptions } from './unpaid-subscriptions'
 
@@ -20,16 +20,16 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const seeded = (rows: typeof SUBSCRIPTION_ROWS): ReturnType<typeof withSeed> =>
-  withSeed([
+const seedRows = (rows: typeof SUBSCRIPTION_ROWS): ReturnType<typeof seeded> =>
+  seeded([
     [['finance', 'subscriptionMonth', { month: MONTH }], rows],
     [['finance', 'subscriptions', null], rows]
   ])
 
-export const SomeUnpaid: Story = { decorators: [seeded(SUBSCRIPTION_ROWS)] }
+export const SomeUnpaid: Story = { decorators: [seedRows(SUBSCRIPTION_ROWS)] }
 export const AllPaid: Story = {
   decorators: [
-    seeded(SUBSCRIPTION_ROWS.map((r) => ({ ...r, expenseId: 'e', paidAmount: r.amount })))
+    seedRows(SUBSCRIPTION_ROWS.map((r) => ({ ...r, expenseId: 'e', paidAmount: r.amount })))
   ]
 }
-export const NoPayments: Story = { decorators: [seeded([])] }
+export const NoPayments: Story = { decorators: [seedRows([])] }

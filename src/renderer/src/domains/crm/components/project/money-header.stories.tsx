@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { MoneyHeader } from './money-header'
 import { PROJECT, PROJECT_HOURLY } from '../crm.fixtures'
-import { inRecord } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 const meta = {
   title: 'Domains/Crm/Project/MoneyHeader',

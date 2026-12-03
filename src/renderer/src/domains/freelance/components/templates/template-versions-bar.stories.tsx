@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TemplateVersionsBar } from './template-versions-bar'
-import { inRecord } from '../freelance.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 const ALL = [
   { name: 'Українська', body: 'Вітаю!' },

@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { TemplateResults } from './template-results'
 import { TemplateVariables } from './template-variables'
 import { TEMPLATE } from '../freelance.fixtures'
-import { inRecord } from '../freelance.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 /** What a template shows while reading: its results in proposals and its {variables}. */
 const meta = {

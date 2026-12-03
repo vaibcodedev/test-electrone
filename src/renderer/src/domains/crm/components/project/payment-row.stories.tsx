@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Table, TableBody } from '@/components/ui/table'
 import { PaymentRow } from './payment-row'
 import { PAYMENTS } from '../crm-work.fixtures'
-import { inRecord } from '../crm.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 const meta = {
   title: 'Domains/Crm/Project/PaymentRow',

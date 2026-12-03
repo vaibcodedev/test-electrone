@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MOODBOARDS } from '../designs.fixtures'
 import { AllMoodboardsDialog } from './all-moodboards-dialog'
 
@@ -8,7 +8,7 @@ const meta = {
   component: AllMoodboardsDialog,
   args: { open: true, onOpenChange: () => undefined },
   decorators: [
-    withSeed([
+    seeded([
       [['moodboards', 'list', 'infinite', {}, 100], { pages: [MOODBOARDS], pageParams: [0] }]
     ])
   ]

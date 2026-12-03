@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { QuestionCategory } from '@shared/domain/jobs'
 import { QuestionCategoryPicker } from './question-category'
 import { QuestionText } from './question-text'
-import { inRecord } from '../jobs.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 /** Fields of the question form: the category picker and the question text. */
 const meta = {

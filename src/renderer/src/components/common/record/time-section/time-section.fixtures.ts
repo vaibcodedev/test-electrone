@@ -1,5 +1,5 @@
 import type { ActiveTimer, TimeRecord } from '@shared/domain/time'
-import { T0 } from '@/lib/storybook/seed-queries'
+import { T0 } from '@/lib/storybook/sample-data'
 
 const HOUR = 3_600_000
 

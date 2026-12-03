@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ApplicationEditorSheet } from './application-editor-sheet'
 import { BOARDS, DETAILS } from '../jobs.fixtures'
-import { seed } from '../jobs.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Jobs/Applications/ApplicationEditorSheet',
@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 
 export const Open: Story = {
   decorators: [
-    seed([
+    seeded([
       [['jobs', 'get', 'a1'], DETAILS],
       [['jobs', 'boards', { includeInactive: true }], BOARDS]
     ])
@@ -23,5 +23,5 @@ export const Open: Story = {
 /** The record is still loading. */
 export const Loading: Story = {}
 /** The record was moved to the trash. */
-export const Missing: Story = { decorators: [seed([[['jobs', 'get', 'a1'], null]])] }
+export const Missing: Story = { decorators: [seeded([[['jobs', 'get', 'a1'], null]])] }
 export const Closed: Story = { args: { applicationId: null } }

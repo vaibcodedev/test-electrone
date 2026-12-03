@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { seeded } from '@/lib/storybook/seed-queries'
+import { seeded } from '@/lib/storybook/seed'
 import { BOARD, COLUMNS, PLAN, WEEK } from '../review.fixtures'
 import { PlanCardsDialog } from './plan-cards-dialog'
 

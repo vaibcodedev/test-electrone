@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { MOODBOARDS } from '../designs.fixtures'
 import { MoodboardStrip } from './moodboard-strip'
 
@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>
 
 export const WithBoards: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [['moodboards', 'list', { limit: 12 }], MOODBOARDS],
       [['moodboards', 'count', null], MOODBOARDS.length]
     ])
@@ -22,7 +22,7 @@ export const WithBoards: Story = {
 }
 export const ManyBoards: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [
         ['moodboards', 'list', { limit: 12 }],
         Array.from({ length: 12 }, (_, i) => ({ ...MOODBOARDS[i % 3], id: `m${i}` }))
@@ -33,7 +33,7 @@ export const ManyBoards: Story = {
 }
 export const NoBoards: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [['moodboards', 'list', { limit: 12 }], []],
       [['moodboards', 'count', null], 0]
     ])

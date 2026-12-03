@@ -4,16 +4,16 @@ import { Copy, FileText } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { IconAction } from '@/components/common/actions/icon-action'
-import { defineRecordMenu, RecordMenuHost } from '@/components/common/record-menu'
+import { bindMenu, defineRecordMenu, RecordMenuHost } from '@/components/common/record-menu'
 import type { RecordCardAccent, RecordCardLayout } from './record-card-model'
 import { RecordCard } from './record-card'
 import { RecordCardSkeleton } from './record-card-skeleton'
 import { SortableRecordCardOverlay } from './sortable-record-card'
 
-const menu = {
-  def: defineRecordMenu<{ title: string }>({ title: (r) => r.title, useGroups: () => ({}) }),
-  record: { title: 'Запис' }
-}
+const menu = bindMenu(
+  defineRecordMenu<{ title: string }>({ title: (r) => r.title, useGroups: () => ({}) }),
+  { title: 'Запис' }
+)
 const LONG =
   'Дуже довга назва запису, що не вміщується ні в один, ні в два рядки картки й обрізається трикрапкою наприкінці'
 const LAYOUTS: RecordCardLayout[] = ['stack', 'compact', 'row', 'media']

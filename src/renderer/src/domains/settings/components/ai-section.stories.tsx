@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { seeded } from '@/lib/storybook/seed-queries'
+import { seeded } from '@/lib/storybook/seed'
 import { AI_STATUS, AI_STATUS_OFF } from '../settings.fixtures'
 import { AiSection } from './ai-section'
 

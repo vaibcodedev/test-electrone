@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { DESIGNS } from '../designs.fixtures'
 import { DesignPicker } from './design-picker'
 
@@ -18,7 +18,7 @@ const meta = {
   component: Stateful,
   args: { inBoard: ['d1'] },
   decorators: [
-    withSeed([[['designs', 'list', 'infinite', {}, 60], { pages: [DESIGNS], pageParams: [0] }]])
+    seeded([[['designs', 'list', 'infinite', {}, 60], { pages: [DESIGNS], pageParams: [0] }]])
   ]
 } satisfies Meta<typeof Stateful>
 

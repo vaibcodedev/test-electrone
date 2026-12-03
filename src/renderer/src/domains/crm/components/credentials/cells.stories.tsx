@@ -4,7 +4,7 @@ import { PlainCell } from './plain-cell'
 import { SecretCell } from './secret-cell'
 import { TotpCell } from './totp-cell'
 import { ValueCell } from './value-cell'
-import { seed } from '../crm.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 /** The cells of an access card: plain value, hidden secret, 2FA code, and the bare frame. */
 const meta = {
@@ -37,7 +37,7 @@ export const SecretMultiline: Story = {
 }
 export const Totp: Story = {
   decorators: [
-    seed([
+    seeded([
       [
         ['credentials', 'totp', 'k1'],
         { code: '123456', expiresAt: Date.now() + 18_000, period: 30 }

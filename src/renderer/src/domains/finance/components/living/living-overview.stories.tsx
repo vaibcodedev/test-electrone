@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { LIVING_ROWS, MONTH } from '../finance.fixtures'
 import { LivingOverview } from './living-overview'
 
@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>
 
 export const WithLimits: Story = {
   decorators: [
-    withSeed([
+    seeded([
       [
         ['finance', 'living', { month: MONTH }],
         {

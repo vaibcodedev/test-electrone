@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test, uid, type Vault } from './fixtures'
+import { expect, test, uid, type Vault, type VaultWindow } from './fixtures'
 
 /**
  * Media flows, round 2 (docs/quality-pass.md §4, §6): an imported image gets its palette in the gallery, the
@@ -28,12 +28,14 @@ async function importSolidImage(
       ctx.fillRect(0, 0, 160, 120)
       const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), 'image/png'))
       const data = new Uint8Array(await blob.arrayBuffer())
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const res = await (window as any).vault.rpc('designs.importImage', {
-        source: { kind: 'bytes', name: `${n}.png`, mime: 'image/png', data }
-      })
-      if (!res.ok) throw new Error(res.error)
-      return { id: res.data.id as string, title: res.data.title as string }
+      const res = await (window as VaultWindow).vault.rpc<{ id: string; title: string }>(
+        'designs.importImage',
+        {
+          source: { kind: 'bytes', name: `${n}.png`, mime: 'image/png', data }
+        }
+      )
+      if (!res.ok || !res.data) throw new Error(res.error)
+      return res.data
     },
     [name, color] as const
   )
@@ -491,16 +493,18 @@ test.describe('добірка: зв’язки поруч із дизайнам�
         x.fillStyle = ['#f4f4f0', '#335533', '#6f7ff0', '#e8930c', '#555', '#d4f542'][i % 6]
         x.fillRect(0, 0, 400, 300)
         const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'))
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const res = await (window as any).vault.rpc('designs.importImage', {
-          source: {
-            kind: 'bytes',
-            name: `vt ${i}.png`,
-            mime: 'image/png',
-            data: new Uint8Array(await blob.arrayBuffer())
+        const res = await (window as VaultWindow).vault.rpc<{ id: string; title: string }>(
+          'designs.importImage',
+          {
+            source: {
+              kind: 'bytes',
+              name: `vt ${i}.png`,
+              mime: 'image/png',
+              data: new Uint8Array(await blob.arrayBuffer())
+            }
           }
-        })
-        out.push(res.data.id)
+        )
+        out.push(res.data?.id ?? '')
       }
       return out
     })
@@ -632,11 +636,13 @@ test.describe('відео в дизайні', () => {
       rec.stop()
       await new Promise((r) => (rec.onstop = r))
       const data = new Uint8Array(await new Blob(chunks, { type: 'video/webm' }).arrayBuffer())
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const res = await (window as any).vault.rpc('designs.importImage', {
-        source: { kind: 'bytes', name: 'clip.webm', mime: 'video/webm', data }
-      })
-      return res.data.id as string
+      const res = await (window as VaultWindow).vault.rpc<{ id: string; title: string }>(
+        'designs.importImage',
+        {
+          source: { kind: 'bytes', name: 'clip.webm', mime: 'video/webm', data }
+        }
+      )
+      return res.data?.id ?? ''
     })
     await go(`/designs?open=${id}`)
     const dialog = win.getByRole('dialog')

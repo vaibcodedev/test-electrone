@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { RecordMenuDef } from './model'
+import type { ErasedMenuDef } from './model'
 
 /** Where the menu hangs: a point (right click) or the «⋯» button's box. */
 export interface MenuAnchor {
@@ -14,8 +14,7 @@ export interface MenuRequest {
   /** The trigger that asked (its «⋯» stays visible and says «expanded» while the menu is open). */
   key: string
   // The host doesn't know the record's type: each request carries the declaration that does.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  def: RecordMenuDef<any, any>
+  def: ErasedMenuDef
   record: unknown
   ctx: unknown
   anchor: MenuAnchor
@@ -48,8 +47,7 @@ export function openRecordMenu(req: Omit<MenuRequest, 'seq'>): void {
 }
 
 /** Which record it is, as far as the declaration can tell: its entity, else its `id`; null — no way to tell. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function identityOf(def: RecordMenuDef<any, any>, record: unknown): string | null {
+function identityOf(def: ErasedMenuDef, record: unknown): string | null {
   const ref = def.entity?.(record)
   if (ref) return `${ref.type}/${ref.id}`
   const id = (record as { id?: unknown } | null | undefined)?.id
@@ -64,8 +62,7 @@ function identityOf(def: RecordMenuDef<any, any>, record: unknown): string | nul
  */
 export function syncRecordMenu(
   key: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  def: RecordMenuDef<any, any>,
+  def: ErasedMenuDef,
   record: unknown,
   ctx: unknown
 ): void {

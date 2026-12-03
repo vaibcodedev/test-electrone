@@ -2,14 +2,14 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProjectRow } from './project-row'
 import { PLATFORMS, PROJECT, PROJECT_HOURLY, PROJECT_OVERDUE } from '../crm.fixtures'
-import { seed } from '../crm.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const meta = {
   title: 'Domains/Crm/Project/ProjectRow',
   component: ProjectRow,
   args: { project: PROJECT },
   decorators: [
-    seed([[['platforms', 'list'], PLATFORMS]]),
+    seeded([[['platforms', 'list'], PLATFORMS]]),
     (Story): ReactElement => (
       <div className="max-w-3xl">
         <Story />

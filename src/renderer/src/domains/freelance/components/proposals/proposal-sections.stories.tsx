@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProposalBidSection } from './proposal-bid-section'
 import { ProposalClientSection } from './proposal-client-section'
 import { PLATFORM, PROPOSAL, PROPOSAL_BARE } from '../freelance.fixtures'
-import { inRecord } from '../freelance.decorators'
+import { inRecord } from '@/lib/storybook/in-record'
 
 /** The «Ставка» and «Клієнт» sections of the proposal editor. */
 const meta = {

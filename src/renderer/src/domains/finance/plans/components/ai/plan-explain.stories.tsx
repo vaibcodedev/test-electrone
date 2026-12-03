@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { withSeed } from '@/lib/story/seed'
+import { seeded } from '@/lib/storybook/seed'
 import { RESULT_SAVE, RESULT_SHORT } from '../plans.fixtures'
 import { PlanExplain } from './plan-explain'
 
@@ -20,7 +20,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const aiReady = withSeed([[['ai', 'status', null], { ready: true }]])
+const aiReady = seeded([[['ai', 'status', null], { ready: true }]])
 
 /** AI is set up: the «Пояснити розрахунок» button shows (it sends nothing before the preview). */
 export const Ready: Story = { decorators: [aiReady] }

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { StaleBanner } from './stale-banner'
 import { PROPOSAL, PROPOSAL_STATUSES_SAMPLE } from '../freelance.fixtures'
-import { seed } from '../freelance.decorators'
+import { seeded } from '@/lib/storybook/seed'
 
 const KEY = ['proposals', 'stale', { platformId: 'pl1' }] as const
 
@@ -23,6 +23,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /** Nothing stale: the banner draws nothing. */
-export const None: Story = { decorators: [seed([[KEY, []]])] }
-export const One: Story = { decorators: [seed([[KEY, [PROPOSAL]]])] }
-export const Several: Story = { decorators: [seed([[KEY, PROPOSAL_STATUSES_SAMPLE.slice(1, 6)]])] }
+export const None: Story = { decorators: [seeded([[KEY, []]])] }
+export const One: Story = { decorators: [seeded([[KEY, [PROPOSAL]]])] }
+export const Several: Story = {
+  decorators: [seeded([[KEY, PROPOSAL_STATUSES_SAMPLE.slice(1, 6)]])]
+}
