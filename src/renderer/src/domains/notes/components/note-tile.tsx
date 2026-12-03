@@ -39,7 +39,7 @@ export function NoteTile({
       <RecordCard.Title onOpen={onOpen} entity={{ type: 'note', id: note.id }}>
         {note.title}
       </RecordCard.Title>
-      <RecordCard.Menu />
+      <RecordCard.Menu onHover />
       <RecordCard.Description className={TEXT_TILE.preview}>
         {preview || NO_TEXT}
       </RecordCard.Description>

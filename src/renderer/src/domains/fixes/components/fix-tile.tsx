@@ -45,7 +45,7 @@ export function FixTile({
       <RecordCard.Title onOpen={onOpen} entity={{ type: 'fix', id: fix.id }}>
         {fix.title}
       </RecordCard.Title>
-      <RecordCard.Menu />
+      <RecordCard.Menu onHover />
       {error ? (
         <RecordCard.Description className="mt-1.5 line-clamp-2 font-mono text-meta break-all">
           {error}
@@ -60,8 +60,7 @@ export function FixTile({
       {solution && (
         <RecordCard.Body
           className={cn(
-            // self-start: the body row stretches (1fr) and a stretched box shows past its line clamp.
-            'mt-1.5 self-start text-caption wrap-anywhere text-muted-foreground',
+            'mt-1.5 text-caption wrap-anywhere text-muted-foreground',
             error ? 'line-clamp-1' : 'line-clamp-3'
           )}
         >

@@ -92,7 +92,7 @@
    звичайна/порожня/величезна, форми створення, режим правки, порожня база; темна і світла теми) і
    `node scripts/snap-extension.mjs <dir>`. Плюс `scripts/audit-overflow.mjs` (переповнення на екстремальних даних) і
    `audit-empty.mjs` (порожня база, завислі скелетони), `audit-motion.mjs <dir> [light|dark]` (анімації входу і
-   виходу покадрово, «зменшити рух», завантажувач запуску — §13 `design-system.md`).
+   виходу покадрово, «зменшити рух», завантажувач запуску — §13 `design-system.md`). Вузьке вікно з чатом ШІ: `AUDIT_WIDTH=960 AUDIT_CHAT=1 AUDIT_ROUTES=/notes,/claude` для `audit-overflow.mjs`, `SNAP_WIDTH=960 SNAP_CHAT=1` для `snap.mjs`.
 2. **Рев’ю** за зонами паралельно (лише читання): скриншоти + код → знахідки. Скіли:
    `ui-design-review:ui-review`, `design:accessibility-review`, `design:ux-copy`,
    `engineering:architecture` для структури коду.

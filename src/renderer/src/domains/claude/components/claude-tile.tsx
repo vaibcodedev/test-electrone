@@ -50,7 +50,7 @@ export function ClaudeTile({
       <RecordCard.Title onOpen={onOpen} entity={{ type: 'claude', id: item.id }}>
         {item.title}
       </RecordCard.Title>
-      <RecordCard.Menu>
+      <RecordCard.Menu onHover>
         {copyable && (
           <CopyButton
             text={item.content}

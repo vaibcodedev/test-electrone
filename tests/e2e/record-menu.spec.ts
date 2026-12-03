@@ -328,6 +328,8 @@ test('trash: «Видалити назавжди…» asks first; dev project: �
 test('gallery: «Копіювати зображення» puts a PNG on the clipboard', async ({ vault }) => {
   const { win, go } = vault
   await go('/designs')
+  // The seeded icon is the oldest design: in a worker that already holds many, the virtual grid has not mounted it.
+  await win.locator('[data-page-search]').fill('Иконка Vault')
   const tile = area(win, 'Иконка Vault')
   await tile.click({ button: 'right' })
   await item(win, 'Копіювати зображення').click()
@@ -539,6 +541,39 @@ test('pipeline kanbans: proposals and vacancies have «⋯» and the right click
   await win.keyboard.press('Escape')
   await expect(menu(win)).toHaveCount(0)
   await expect(card.getByRole('button', { name: `Дії: ${title}` })).toHaveCount(1)
+})
+
+test('goals: right click and «⋯» give one menu; pause moves the card to «На паузі», «Змінити» is the page’s dialog', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  const title = `Ціль меню ${uid()}`
+  const goal = await rpc('goals.create', { title, metric: 'proposals', period: 'week', target: 7 })
+  await go('/freelance/goals')
+  const card = area(win, title)
+  await card.click({ button: 'right' })
+  expect(await labels(win)).toEqual(['Змінити', '—', 'Призупинити', '—', 'Видалити…'])
+  await win.keyboard.press('Escape')
+  await expect(menu(win)).toHaveCount(0)
+
+  await card.getByRole('button', { name: `Дії: ${title}` }).click()
+  await item(win, 'Змінити').click()
+  const dialog = win.getByRole('dialog')
+  await expect(dialog.getByLabel('Назва (необов’язково)')).toHaveValue(title)
+  await win.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+
+  await card.getByRole('button', { name: `Дії: ${title}` }).click()
+  await item(win, 'Призупинити').click()
+  await expect
+    .poll(async () => (await rpc('goals.list')).find((g) => g.id === goal.id)?.active)
+    .toBe(false)
+  // The paused row has the same menu.
+  await area(win, title).click({ button: 'right' })
+  await expect(item(win, 'Продовжити')).toBeVisible()
+  await item(win, 'Видалити…').click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Видалити' }).click()
+  await expect.poll(async () => (await rpc('goals.list')).some((g) => g.id === goal.id)).toBe(false)
 })
 
 test('client menu «Новий проєкт», then a payment row’s menu on the project', async ({ vault }) => {

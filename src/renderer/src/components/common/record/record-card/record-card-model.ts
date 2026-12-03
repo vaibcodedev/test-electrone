@@ -30,7 +30,7 @@ export const recordCardVariants = cva(
           "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta']",
         // A cover picture edge to edge (concentric: 24 outside, 6 padding, 18 inside), the text below it.
         media:
-          "rounded-2xl grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_media'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'] p-1.5 [&>:not([data-slot=record-card-media]):not([data-slot=record-card-overlay])]:mx-3.5 [&>:last-child]:mb-3.5",
+          "rounded-2xl grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_media'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'] [&>:not([data-slot=record-card-media]):not([data-slot=record-card-overlay])]:mx-3.5 [&>:last-child]:mb-3.5",
         // One line of title and one of description: dense grids, a list beside an open record.
         compact:
           "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta']",
@@ -59,7 +59,8 @@ export const recordCardVariants = cva(
       }
     },
     compoundVariants: [
-      { layout: 'media', density: 'compact', className: 'p-1.5' },
+      // The frame is 6px whatever the density (24 outside → 6 → 18 inside).
+      { layout: 'media', className: 'p-1.5' },
       // A kanban column is 288 wide: 12 around the text, as the column's own add form.
       { accent: 'nested', density: 'compact', className: 'p-3' }
     ],

@@ -78,54 +78,56 @@ export function ClientStats({ c, editing }: { c: ClientSummary; editing: boolean
       <EmptyValue>ще не відстежено</EmptyValue>
     )
   return (
-    <div className="stagger mt-6 grid grid-cols-4 gap-3">
-      <StatTile
-        label="Проєкти в роботі"
-        value={
-          !c.projectCount ? (
-            <EmptyValue>ще немає проєктів</EmptyValue>
-          ) : c.activeProjectCount ? (
-            <span className="text-stat-sm">{c.activeProjectCount}</span>
-          ) : (
-            <EmptyValue>немає активних</EmptyValue>
-          )
-        }
-        hint={c.projectCount ? `з ${c.projectCount} усього` : undefined}
-      />
-      <StatTile
-        label="Оплачено"
-        value={
-          c.paidTotal > 0 ? (
-            <span className="text-stat-sm">
-              <MoneyValue amount={c.paidTotal} currency={c.currency} />
-            </span>
-          ) : (
-            <EmptyValue>ще немає оплат</EmptyValue>
-          )
-        }
-      />
-      <StatTile
-        label="Очікується"
-        tone={c.outstandingTotal > 0 && !editing ? 'lime' : 'surface'}
-        value={
-          c.outstandingTotal > 0 ? (
-            <span className="text-stat-sm">
-              <MoneyValue amount={c.outstandingTotal} currency={c.currency} />
-            </span>
-          ) : (
-            <EmptyValue>нічого не чекаємо</EmptyValue>
-          )
-        }
-      />
-      {c.defaultBilling === 'hourly' ? (
+    <div className="@container mt-6">
+      <div className="stagger grid grid-cols-2 gap-3 @3xl:grid-cols-4">
         <StatTile
-          label="Години"
-          value={hours}
-          hint={c.defaultRate > 0 ? `${fmtMoney(c.defaultRate, c.currency)}/год` : undefined}
+          label="Проєкти в роботі"
+          value={
+            !c.projectCount ? (
+              <EmptyValue>ще немає проєктів</EmptyValue>
+            ) : c.activeProjectCount ? (
+              <span className="text-stat-sm">{c.activeProjectCount}</span>
+            ) : (
+              <EmptyValue>немає активних</EmptyValue>
+            )
+          }
+          hint={c.projectCount ? `з ${c.projectCount} усього` : undefined}
         />
-      ) : (
-        <StatTile label="Відпрацьовано" value={hours} />
-      )}
+        <StatTile
+          label="Оплачено"
+          value={
+            c.paidTotal > 0 ? (
+              <span className="text-stat-sm">
+                <MoneyValue amount={c.paidTotal} currency={c.currency} />
+              </span>
+            ) : (
+              <EmptyValue>ще немає оплат</EmptyValue>
+            )
+          }
+        />
+        <StatTile
+          label="Очікується"
+          tone={c.outstandingTotal > 0 && !editing ? 'lime' : 'surface'}
+          value={
+            c.outstandingTotal > 0 ? (
+              <span className="text-stat-sm">
+                <MoneyValue amount={c.outstandingTotal} currency={c.currency} />
+              </span>
+            ) : (
+              <EmptyValue>нічого не чекаємо</EmptyValue>
+            )
+          }
+        />
+        {c.defaultBilling === 'hourly' ? (
+          <StatTile
+            label="Години"
+            value={hours}
+            hint={c.defaultRate > 0 ? `${fmtMoney(c.defaultRate, c.currency)}/год` : undefined}
+          />
+        ) : (
+          <StatTile label="Відпрацьовано" value={hours} />
+        )}
+      </div>
     </div>
   )
 }

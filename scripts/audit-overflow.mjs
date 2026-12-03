@@ -1,4 +1,4 @@
-// UI audit: extreme data (500-char titles, unbroken words, huge sums) on every route → prints elements that spill out of their box or get cut mid-word, saves screenshots. Usage: npm run build; node scripts/audit-overflow.mjs <outDir> [dark|light]
+// UI audit: extreme data (500-char titles, unbroken words, huge sums) on every route → prints elements that spill out of their box or get cut mid-word, saves screenshots. Usage: npm run build; node scripts/audit-overflow.mjs <outDir> [dark|light]. Env: AUDIT_WIDTH=960 (window width), AUDIT_CHAT=1 (AI chat panel open), AUDIT_ROUTES=/notes,/claude (only these lists)
 import { _electron as electron } from 'playwright-core'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
@@ -7,6 +7,7 @@ import { seed } from './seed.mjs'
 import { makeRpc, seedMonsters } from './fixtures.mjs'
 import { ENTITY_META } from '../src/shared/entity-types.ts'
 
+const width = Number(process.env.AUDIT_WIDTH ?? 1280)
 const out = process.argv[2]
 const theme = process.argv[3] ?? 'dark'
 mkdirSync(out, { recursive: true })
@@ -15,12 +16,13 @@ const app = await electron.launch({
   env: { ...process.env, NODE_ENV: 'production', VAULT_NO_NOTIFY: '1', VAULT_FAKE_LINK_META: '1' }
 })
 const win = await app.firstWindow()
-await app.evaluate(({ BrowserWindow }) => {
+await app.evaluate(({ BrowserWindow }, width) => {
   const w = BrowserWindow.getAllWindows()[0]
-  w.setSize(1280, 820)
+  w.setSize(width, 820)
   w.show()
-})
+}, width)
 await win.waitForLoadState('domcontentloaded')
+if (process.env.AUDIT_CHAT) await win.keyboard.press('Control+J')
 const raw = (p, a) => win.evaluate(([p, a]) => window.vault.rpc(p, a), [p, a])
 const rpc = makeRpc(raw, 'audit-overflow')
 await seed(raw)
@@ -70,11 +72,13 @@ const LISTS = [
   '/settings'
 ]
 // Lists + the detail view of every extreme record + the platform board.
-const ROUTES = [
-  ...LISTS,
-  ...(plat ? [`/freelance/p/${plat.id}`] : []),
-  ...Object.entries(extreme).map(([type, id]) => ENTITY_META[type].route(id))
-]
+const ROUTES = process.env.AUDIT_ROUTES
+  ? process.env.AUDIT_ROUTES.split(',')
+  : [
+      ...LISTS,
+      ...(plat ? [`/freelance/p/${plat.id}`] : []),
+      ...Object.entries(extreme).map(([type, id]) => ENTITY_META[type].route(id))
+    ]
 
 const report = {}
 for (const r of ROUTES) {

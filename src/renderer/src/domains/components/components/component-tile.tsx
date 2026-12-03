@@ -34,7 +34,7 @@ export function ComponentTile({
   const [status, setStatus] = useState<{ ok: boolean; error?: string } | null>(null)
   const hasCode = !!item.code.trim()
   return (
-    <RecordCard layout="media" density="compact" menu={menu}>
+    <RecordCard layout="media" menu={menu}>
       <RecordCard.Media>
         <RecordCard.Frame aspect="16/10" className={CHECKER}>
           {hasCode ? (

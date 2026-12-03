@@ -1,10 +1,11 @@
-import { useState, type ReactNode, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { Check } from 'lucide-react'
 import type { GoalProgress } from '@shared/domain/freelance'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { RecordCard } from '@/components/common/record/record-card'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { GOAL_PERIOD_LABEL } from '../../model/labels'
 import {
   formatGoalValue,
@@ -18,21 +19,21 @@ import {
 export function GoalCard({
   g,
   platformName,
-  actions
+  menu
 }: {
   g: GoalProgress
   platformName?: string
-  /** «⋯» of the goal (GoalMenu); none on the overview. */
-  actions?: ReactNode
+  /** The goal's menu (goalMenu): right click and «⋯»; none on the overview. */
+  menu?: RecordMenuBinding
 }): ReactElement {
   const [now] = useState(() => Date.now())
   const done = g.ratio >= 1
   const status = goalStatus(g, now)
   const value = (n: number): string => formatGoalValue(g.metric, n, g.currency)
   return (
-    <RecordCard>
+    <RecordCard menu={menu}>
       <RecordCard.Title>{goalTitle(g)}</RecordCard.Title>
-      <RecordCard.Menu>{actions}</RecordCard.Menu>
+      <RecordCard.Menu />
       <RecordCard.Body className="flex flex-col gap-3">
         {/* A big sum pushes «з …» whole to the next line, never splits it. */}
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">

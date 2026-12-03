@@ -24,7 +24,7 @@ export function DesignTile({
   const title = designTitle(d)
   const meta = [KIND_LABEL[d.kind], designFileMeta(d)].filter(Boolean).join(' · ')
   return (
-    <RecordCard layout="media" density="compact" menu={bindMenu(designMenu, d, { onOpen })}>
+    <RecordCard layout="media" menu={bindMenu(designMenu, d, { onOpen })}>
       <RecordCard.Media>
         <RecordCard.Frame aspect="4/3">
           <RecordCard.Image path={d.imagePath} alt={title} top />

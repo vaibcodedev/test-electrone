@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { Currency } from '@shared/domain/crm'
+import type { Goal } from '@shared/domain/freelance'
 import { useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -13,7 +14,8 @@ import { GoalCard } from '../components/goals/goal-card'
 import { useNewParam } from '@/hooks/nav/use-new-param'
 import { formatGoalValue, goalTitle } from '../model/goal-format'
 import { GoalDialog } from '../components/goals/goal-dialog'
-import { GoalMenu } from '../components/goals/goal-menu'
+import { goalMenu } from '../model/goal-menu'
+import { bindMenu, RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 
 export function GoalsPage(): ReactElement {
   const { data: progress = [], isLoading: progressLoading } = useApi('goals', 'progress')
@@ -21,6 +23,14 @@ export function GoalsPage(): ReactElement {
   const { data: goals = [], isLoading } = query
   const { data: platformList = [] } = useApi('platforms', 'list')
   const [createOpen, setCreateOpen] = useState(false)
+  // One edit dialog for the page: «Змінити» of any goal's menu opens it for that goal.
+  // The goal stays in state after closing: the dialog keeps its content through the exit animation.
+  const [editing, setEditing] = useState<Goal | undefined>()
+  const [editOpen, setEditOpen] = useState(false)
+  const edit = (goal: Goal): void => {
+    setEditing(goal)
+    setEditOpen(true)
+  }
   // «Поставити ціль» on the overview lands here with ?new=1.
   useNewParam(() => setCreateOpen(true))
   const platformName = (id: string | null): string | undefined =>
@@ -41,6 +51,7 @@ export function GoalsPage(): ReactElement {
         }
       />
       <GoalDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <GoalDialog goal={editing} open={editOpen} onOpenChange={setEditOpen} />
       <PageBody className="flex flex-col gap-6">
         {query.failed ? (
           <LoadError title="Не вдалося завантажити цілі" onRetry={query.retry} />
@@ -60,7 +71,7 @@ export function GoalsPage(): ReactElement {
                   key={g.id}
                   g={g}
                   platformName={platformName(g.platformId)}
-                  actions={goal && <GoalMenu goal={goal} />}
+                  menu={goal && bindMenu(goalMenu, goal, { onEdit: () => edit(goal) })}
                 />
               )
             })}
@@ -78,18 +89,26 @@ export function GoalsPage(): ReactElement {
             <SectionLabel>На паузі</SectionLabel>
             {/* Quieter by colour, not by opacity: a faded row fell below 4.5:1. */}
             {inactive.map((g) => (
-              <Card key={g.id} className="flex-row items-center gap-3 px-5 py-3">
-                <span className="flex-1 truncate text-body text-muted-foreground">
-                  {goalTitle(g)}
-                </span>
-                <span className="text-caption text-muted-foreground">
-                  ціль{' '}
-                  {g.metric === 'net_income' && g.platformId === null
-                    ? fmtNumber(g.target)
-                    : formatGoalValue(g.metric, g.target, platformCurrency(g.platformId))}
-                </span>
-                <GoalMenu goal={g} />
-              </Card>
+              <RecordMenu
+                key={g.id}
+                asChild
+                def={goalMenu}
+                record={g}
+                ctx={{ onEdit: () => edit(g) }}
+              >
+                <Card className="flex-row items-center gap-3 px-5 py-3">
+                  <span className="flex-1 truncate text-body text-muted-foreground">
+                    {goalTitle(g)}
+                  </span>
+                  <span className="text-caption text-muted-foreground">
+                    ціль{' '}
+                    {g.metric === 'net_income' && g.platformId === null
+                      ? fmtNumber(g.target)
+                      : formatGoalValue(g.metric, g.target, platformCurrency(g.platformId))}
+                  </span>
+                  <RecordMenuButton />
+                </Card>
+              </RecordMenu>
             ))}
           </section>
         )}

@@ -34,7 +34,6 @@ export function MoodboardTile({
   return (
     <RecordCard
       layout="media"
-      density="compact"
       menu={bindMenu(moodboardMenu, board, { onOpen: open })}
       // One width for every tile in the strip: a narrower empty tile cut its own title to «Но…».
       className={cn(layout === 'strip' && 'w-44 shrink-0')}
