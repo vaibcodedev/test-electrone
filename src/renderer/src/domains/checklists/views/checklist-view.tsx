@@ -96,7 +96,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
                 className="flex w-fit shrink-0 text-caption text-muted-foreground no-underline hover:text-foreground hover:underline"
               >
                 <Link to={listPath}>
-                  <ArrowLeft className="size-3.5" /> {isRun ? 'Прогони' : 'Чек-листи'}
+                  <ArrowLeft /> {isRun ? 'Прогони' : 'Чек-листи'}
                 </Link>
               </Button>
               <RecordActions

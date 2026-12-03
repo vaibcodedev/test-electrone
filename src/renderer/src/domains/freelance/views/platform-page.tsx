@@ -163,7 +163,7 @@ export function PlatformPage(): React.ReactElement {
           title={
             <span className="flex items-center gap-3">
               <span
-                className="size-3.5 shrink-0 rounded-full"
+                className="size-3 shrink-0 rounded-full"
                 style={{ background: platform.color ?? 'var(--muted-foreground)' }}
               />
               {platform.name}

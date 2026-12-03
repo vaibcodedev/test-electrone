@@ -19,7 +19,7 @@ export function GuideHint(): ReactElement | null {
   return (
     <Card className="col-span-12 flex-row items-center gap-4 bg-lime-soft px-5 py-4">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card">
-        <BookOpen className="size-5" />
+        <BookOpen className="size-6" />
       </span>
       <div className="min-w-0 flex-1">
         <div className="text-lead font-medium">Уперше тут?</div>

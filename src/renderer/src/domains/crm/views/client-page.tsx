@@ -89,7 +89,7 @@ export function ClientPage(): ReactElement {
                   <BreadcrumbItem>
                     <BreadcrumbLink asChild>
                       <Link to="/clients" className="flex items-center gap-1">
-                        <ArrowLeft className="size-3.5" /> Клієнти
+                        <ArrowLeft className="size-4" /> Клієнти
                       </Link>
                     </BreadcrumbLink>
                   </BreadcrumbItem>

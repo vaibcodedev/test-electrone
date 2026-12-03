@@ -58,7 +58,7 @@ export function ProjectRow({
         <Badge variant={PROJECT_STATUS_BADGE[p.status]}>{PROJECT_STATUS_LABEL[p.status]}</Badge>
         {p.dueAt !== null && (
           <span className={cn('flex items-center gap-1.5 whitespace-nowrap', tone)}>
-            <CalendarDays aria-hidden className="size-3.5" />
+            <CalendarDays aria-hidden className="size-4" />
             до {fmtDay(p.dueAt)}
           </span>
         )}

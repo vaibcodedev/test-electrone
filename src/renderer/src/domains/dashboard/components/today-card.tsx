@@ -88,7 +88,7 @@ export function TodayCard({
                 {/* No status colours on ink (§6): «прострочено» is ink-foreground with an icon, only the dot stays red. */}
                 {late ? (
                   <span className="flex shrink-0 items-center gap-1 text-caption text-ink-foreground">
-                    <CircleAlert className="size-3.5" /> прострочено
+                    <CircleAlert className="size-4" /> прострочено
                   </span>
                 ) : (
                   // The board name gives way to the title: it truncates instead of wrapping out of the card.

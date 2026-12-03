@@ -29,7 +29,7 @@ export function ColorFilter({
           <Button variant="soft" size="sm" className={chosen}>
             {value ? (
               <span
-                className="size-3.5 rounded-full ring-1 ring-foreground/30"
+                className="size-3 rounded-full ring-1 ring-foreground/30"
                 style={{ background: value }}
               />
             ) : (

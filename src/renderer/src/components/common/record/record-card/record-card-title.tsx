@@ -81,7 +81,7 @@ export function RecordCardTitle({
         <Check
           aria-hidden
           data-slot="record-card-selected"
-          className="mt-[0.2em] size-3.5 shrink-0"
+          className="mt-[0.2em] size-4 shrink-0"
         />
       )}
     </CardTitle>

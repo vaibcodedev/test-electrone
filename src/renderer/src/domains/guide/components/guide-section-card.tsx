@@ -19,7 +19,7 @@ export function GuideSectionCard({
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-display flex items-center gap-3 text-headline leading-tight">
             <span className="grid size-10 place-items-center rounded-full bg-card">
-              <s.icon className="size-5" />
+              <s.icon className="size-6" />
             </span>
             {s.title}
           </h2>

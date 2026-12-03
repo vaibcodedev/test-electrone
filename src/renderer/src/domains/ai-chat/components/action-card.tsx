@@ -131,7 +131,7 @@ export const ActionCard = memo(function ActionCard({
             <Teaser action={action} />
             {problem && (
               <p className="flex items-start gap-1.5 text-caption text-destructive" role="status">
-                <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 {problem}
               </p>
             )}

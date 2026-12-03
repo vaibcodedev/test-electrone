@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 // shadcn `marker` (registry, chat rules): a note or a divider between turns («Зупинено», «Дію пропущено»).
 
 const markerVariants = cva(
-  "group/marker relative flex min-h-4 w-full items-center gap-2 text-left text-caption text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5",
+  "group/marker relative flex min-h-4 w-full items-center gap-2 text-left text-caption text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -45,7 +45,7 @@ function MarkerIcon({ className, ...props }: React.ComponentProps<'span'>): Reac
     <span
       data-slot="marker-icon"
       aria-hidden="true"
-      className={cn("shrink-0 [&_svg:not([class*='size-'])]:size-3.5", className)}
+      className={cn("shrink-0 [&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     />
   )

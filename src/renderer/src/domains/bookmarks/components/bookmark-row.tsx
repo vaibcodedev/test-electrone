@@ -66,7 +66,7 @@ export function BookmarkRow({
         )}
         {b.reading && b.rating > 0 && (
           <span className="flex shrink-0 items-center gap-1 tabular-nums">
-            <Star aria-hidden className="size-3.5 fill-current text-warn" />
+            <Star aria-hidden className="size-3 fill-current text-warn" />
             <span className="sr-only">Оцінка</span>
             {b.rating}
           </span>

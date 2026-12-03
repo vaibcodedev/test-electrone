@@ -71,7 +71,7 @@ export function CaseCover({ c }: { c: PortfolioCase }): ReactElement | null {
             isOver && 'border-ring bg-lime-soft'
           )}
         >
-          <ImagePlus className="size-5 text-muted-foreground" />
+          <ImagePlus className="size-6 text-muted-foreground" />
           <EmptyDescription className="text-caption">
             Перетягніть скриншот, вставте Ctrl+V або виберіть файл
           </EmptyDescription>

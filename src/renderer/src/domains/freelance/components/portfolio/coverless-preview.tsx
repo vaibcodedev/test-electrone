@@ -9,7 +9,7 @@ export function CoverlessPreview({ c }: { c: PortfolioCase }): ReactElement {
   if (!text)
     return (
       <div className="flex size-full items-center justify-center gap-1.5 p-3 text-caption text-muted-foreground">
-        <BriefcaseBusiness className="size-3.5 shrink-0" />
+        <BriefcaseBusiness className="size-4 shrink-0" />
         Немає опису й скріншота
       </div>
     )

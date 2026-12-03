@@ -111,7 +111,7 @@ export function ProjectPage(): ReactElement {
                   <BreadcrumbItem className="shrink-0">
                     <BreadcrumbLink asChild>
                       <Link to="/clients?tab=projects" className="flex items-center gap-1">
-                        <ArrowLeft className="size-3.5" /> Проєкти
+                        <ArrowLeft className="size-4" /> Проєкти
                       </Link>
                     </BreadcrumbLink>
                   </BreadcrumbItem>

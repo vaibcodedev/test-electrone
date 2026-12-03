@@ -75,13 +75,13 @@ export function AddToMoodboard({ designId }: { designId: string }): ReactElement
                       {b.color ? (
                         <span className="size-2.5 rounded-full" style={{ background: b.color }} />
                       ) : (
-                        <LayoutGrid className="size-3.5 text-muted-foreground" />
+                        <LayoutGrid className="size-4 text-muted-foreground" />
                       )}
                     </span>
                     <span className="flex-1 truncate">{b.title}</span>
                     {b.contains ? (
                       <>
-                        <Check className="size-3.5" aria-hidden />
+                        <Check className="size-4" aria-hidden />
                         <span className="sr-only">(вже в добірці)</span>
                       </>
                     ) : (

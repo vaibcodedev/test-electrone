@@ -9,7 +9,7 @@ export function SuggestTagsButton({ state }: { state: TagSuggestionsState }): Re
   if (!state.available) return null
   return (
     <Button variant="outline" size="xs" disabled={state.pending} onClick={state.ask}>
-      {state.pending ? <Spinner className="size-3.5" /> : <Sparkles />}
+      {state.pending ? <Spinner className="size-3" /> : <Sparkles />}
       Запропонувати мітки
     </Button>
   )

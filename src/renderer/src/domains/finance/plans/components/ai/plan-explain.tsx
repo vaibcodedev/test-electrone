@@ -75,7 +75,7 @@ export function PlanExplain({ r }: { r: PlanResult }): ReactElement | null {
           <Markdown source={shown.text} untrusted className="text-body" />
           {shown.unverified.length > 0 && (
             <p className="flex items-start gap-2 text-caption text-warn" role="note">
-              <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+              <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {`ШІ назвав числа, яких немає в розрахунку Vault: ${shown.unverified.join(', ')}. Це його власні підрахунки — не покладайтеся на них.`}
             </p>
           )}
