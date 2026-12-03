@@ -16,11 +16,11 @@ const app = await electron.launch({
   env: { ...process.env, NODE_ENV: 'production', VAULT_NO_NOTIFY: '1', VAULT_FAKE_LINK_META: '1' }
 })
 const win = await app.firstWindow()
-await app.evaluate(({ BrowserWindow }) => {
+await app.evaluate(({ BrowserWindow }, width) => {
   const w = BrowserWindow.getAllWindows()[0]
   w.setSize(width, 820)
   w.show()
-})
+}, width)
 await win.waitForLoadState('domcontentloaded')
 if (process.env.AUDIT_CHAT) await win.keyboard.press('Control+J')
 const raw = (p, a) => win.evaluate(([p, a]) => window.vault.rpc(p, a), [p, a])

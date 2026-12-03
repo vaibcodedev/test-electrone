@@ -23,7 +23,7 @@ export function PageHeader({
       className={cn('flex shrink-0 flex-col gap-4 px-8 pt-7 pb-5', className)}
     >
       {/* min-h-10: as tall without actions (/trash) as with them, so the subtitle does not jump between pages. */}
-      <div className="flex min-h-10 items-start justify-between gap-6">
+      <div className="flex min-h-10 flex-wrap items-start justify-between gap-x-6 gap-y-3">
         {/* tabIndex -1: a page may move focus here (after emptying the trash); never a Tab stop. */}
         <h1
           tabIndex={-1}
@@ -31,7 +31,11 @@ export function PageHeader({
         >
           {title}
         </h1>
-        {actions && <div className="flex shrink-0 items-center gap-2 pt-1">{actions}</div>}
+        {actions && (
+          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 pt-1">
+            {actions}
+          </div>
+        )}
       </div>
       {/* Under the title row, not beside the actions: four header buttons no longer squeeze it onto two
           lines. -mt-2 keeps the 8px from the title; 110ch keeps a two-clause subtitle on one line at 1440. */}
