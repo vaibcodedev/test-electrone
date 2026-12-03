@@ -36,3 +36,37 @@ export const LongTitle: Story = {
     }
   }
 }
+/** No price, nothing paid, no platform, no deadline: the words of the project header instead of zeros. */
+export const NearlyEmpty: Story = {
+  args: {
+    project: {
+      ...PROJECT,
+      fixedPrice: 0,
+      paidAmount: 0,
+      outstandingAmount: 0,
+      platformId: null,
+      platformName: null,
+      clientName: null,
+      dueAt: null,
+      status: 'lead'
+    }
+  }
+}
+export const Overpaid: Story = {
+  args: { project: { ...PROJECT, paidAmount: 3500, outstandingAmount: 0 } }
+}
+export const Retainer: Story = {
+  args: { project: { ...PROJECT, billing: 'retainer', fixedPrice: 800, retainerMonths: 6 } }
+}
+/** Sums of the limits: compact in the row, the exact ones in the tooltip. */
+export const HugeSums: Story = {
+  args: {
+    project: {
+      ...PROJECT,
+      fixedPrice: 100_000_000,
+      paidAmount: 55_000_000,
+      outstandingAmount: 45_000_000,
+      clientName: 'Міжнародна корпорація глобальних рішень «Горизонт-Плюс»'
+    }
+  }
+}
