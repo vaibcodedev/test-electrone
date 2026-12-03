@@ -50,7 +50,7 @@ export function CardTile({
         {/* Said in words too (WCAG 1.4.1), after the name: the link's name starts with what it shows. */}
         {priority && <span className="sr-only">, пріоритет: {priority.toLowerCase()}</span>}
       </RecordCard.Title>
-      <RecordCard.Menu />
+      <RecordCard.Menu onHover />
       <RecordCard.Description>{mdPreview(card.description)}</RecordCard.Description>
       <RecordCard.Badges max={4}>
         {card.dueAt && <DueChip dueAt={card.dueAt} done={done} />}

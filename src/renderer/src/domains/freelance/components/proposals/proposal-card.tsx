@@ -38,7 +38,7 @@ export function ProposalCard({
       >
         {p.jobTitle}
       </RecordCard.Title>
-      <RecordCard.Menu>
+      <RecordCard.Menu onHover>
         {p.starred && (
           <span title="Сильний відгук" className="flex size-6 items-center justify-center">
             <Award role="img" aria-label="Сильний відгук" className="size-3.5 text-warn" />

@@ -48,7 +48,7 @@ export function LibraryCard({
         {lib.name}
       </RecordCard.Title>
       {/* The status stays on the name's line in both modes: it is what tells the rows of a narrow list apart. */}
-      <RecordCard.Menu>
+      <RecordCard.Menu onHover>
         <StatusBadge status={lib.status} onInk={active} />
       </RecordCard.Menu>
       {!compact && (

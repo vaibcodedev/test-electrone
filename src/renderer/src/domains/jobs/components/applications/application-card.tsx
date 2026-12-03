@@ -41,7 +41,7 @@ export function ApplicationCard({
       >
         {a.title}
       </RecordCard.Title>
-      <RecordCard.Menu />
+      <RecordCard.Menu onHover />
       <RecordCard.Description>{a.company}</RecordCard.Description>
       <RecordCard.Badges>
         {/* Interview / test status but nothing in the calendar yet. */}
