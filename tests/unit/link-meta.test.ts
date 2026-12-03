@@ -409,7 +409,8 @@ describe('LinkMetaService', () => {
     })
     const { bookmark: b2 } = await api.createFromUrl({ url: 'https://example.com/always' })
     expect(await service.refresh(b2.id)).toBe(false)
-    expect(calls).toBe(3)
+    // Three asks for the page, plus the one for /favicon.ico (the icon does not wait for the page).
+    expect(calls).toBe(4)
     calls = 0
     net = transport(() => {
       calls++
@@ -424,7 +425,29 @@ describe('LinkMetaService', () => {
       sleep: async (ms) => void waits.push(ms)
     })
     expect(await service.refresh(b2.id)).toBe(false)
-    expect(calls).toBe(1)
+    expect(calls).toBe(2)
+  })
+
+  it('a site that turns the page away still gets its /favicon.ico', async () => {
+    net = transport((url) =>
+      url.pathname === '/favicon.ico'
+        ? { status: 200, headers: { 'content-type': 'image/png' }, body: PNG }
+        : { status: 403, headers: {}, body: Buffer.alloc(0) }
+    )
+    service = new LinkMetaService({
+      store: knowledge.bookmarkLinks,
+      files: v.files,
+      transport: net,
+      enabled: () => true,
+      changed: () => undefined
+    })
+    const api = knowledge.bookmarksApi()
+    const { bookmark } = await api.createFromUrl({ url: 'https://blocked.example.com/post' })
+    expect(await service.refresh(bookmark.id)).toBe(false)
+    const after = await api.get(bookmark.id)
+    expect(after?.faviconPath).toMatch(/.png$/)
+    // What the page would have said is not invented: the title stays the one the app put there.
+    expect(after?.title).toBe('blocked.example.com')
   })
 
   it('a picture the person chose is kept by «Оновити дані сайту»; removing it brings the site one back', async () => {

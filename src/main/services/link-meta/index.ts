@@ -159,10 +159,12 @@ export class LinkMetaService {
     const imageUrl = target.customImage ? null : (meta?.image ?? (hints?.imageUrl || null))
     const [imagePath, faviconPath] = await Promise.all([
       imageUrl ? this.download(imageUrl, LINK_LIMITS.image, host) : null,
-      pageUrl && meta ? this.firstIcon(iconCandidates(meta.icons, pageUrl), host) : null
+      // The icon does not depend on the page: a site that turned the page away (429, a bot check) still serves its
+      // /favicon.ico, so the tile gets its icon anyway.
+      this.firstIcon(iconCandidates(meta?.icons ?? [], pageUrl ?? new URL(target.url)), host)
     ])
     const found: LinkMetaFound | null =
-      meta || imagePath
+      meta || imagePath || faviconPath
         ? {
             title: meta?.title ?? '',
             description: meta?.description ?? '',
