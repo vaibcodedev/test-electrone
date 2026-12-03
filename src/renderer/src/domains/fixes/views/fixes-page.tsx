@@ -3,7 +3,10 @@ import { Bug, Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualList } from '@/components/common/data/virtual-list'
+import { VirtualCollection } from '@/components/common/data/virtual-list'
+import { ViewToggle } from '@/components/common/data/view-toggle'
+import { useCollectionView } from '@/hooks/ui/use-collection-view'
+import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -18,9 +21,15 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { fixMenu } from '../model/menu'
-import { RESOLVED_FILTER_LABEL, RESOLVED_FILTERS, type ResolvedFilter } from '../model/constants'
+import {
+  RESOLVED_FILTER_LABEL,
+  RESOLVED_FILTERS,
+  VIEW_KEY,
+  type ResolvedFilter
+} from '../model/constants'
 import { FixDetail } from '../components/fix-detail'
 import { FixRow } from '../components/fix-row'
+import { FixTile } from '../components/fix-tile'
 
 export function FixesPage(): ReactElement {
   const [search, setSearch] = useState('')
@@ -28,6 +37,7 @@ export function FixesPage(): ReactElement {
   const [favorite, setFavorite] = useState(false)
   const [resolved, setResolved] = useState<ResolvedFilter | undefined>()
   const [openId, setOpen] = useOpenParam()
+  const [view, setView] = useCollectionView(VIEW_KEY)
   const q = useDebounced(search.trim())
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
@@ -48,6 +58,7 @@ export function FixesPage(): ReactElement {
   )
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || resolved || favorite)
+  const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
   const resetFilters = (): void => {
     setSearch('')
     setTagId(undefined)
@@ -71,13 +82,16 @@ export function FixesPage(): ReactElement {
         title="Фікси"
         subtitle="Що зламалося і як це виправити — щоб удруге не шукати."
         actions={
-          <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-            <Plus /> Помилка
-          </Button>
+          <>
+            {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
+              <Plus /> Помилка
+            </Button>
+          </>
         }
       >
         <FilterBar
-          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+          emptyBase={emptyBase}
           chips={
             stateChips.length > 0 && (
               <FilterChips
@@ -104,15 +118,12 @@ export function FixesPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualList
+            <VirtualCollection
               className="-mx-1 px-1"
-              items={list.items}
-              loading={list.isLoading}
+              view={view}
+              source={list}
               getKey={(x) => x.id}
-              estimateSize={76}
-              hasMore={list.hasMore}
-              loadingMore={list.loadingMore}
-              onLoadMore={list.loadMore}
+              activeKey={openId}
               empty={
                 // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
                 !list.isLoading &&
@@ -132,14 +143,28 @@ export function FixesPage(): ReactElement {
                   />
                 ))
               }
-              renderItem={(f) => (
-                <FixRow
-                  fix={f}
-                  active={f.id === openId}
-                  onOpen={() => setOpen(f.id)}
-                  menu={bindMenu(fixMenu, f, { onOpen: () => setOpen(f.id) })}
-                />
-              )}
+              tiles={{
+                ...TEXT_TILE,
+                render: (f) => (
+                  <FixTile
+                    fix={f}
+                    active={f.id === openId}
+                    onOpen={() => setOpen(f.id)}
+                    menu={bindMenu(fixMenu, f, { onOpen: () => setOpen(f.id) })}
+                  />
+                )
+              }}
+              rows={{
+                estimateSize: 76,
+                render: (f) => (
+                  <FixRow
+                    fix={f}
+                    active={f.id === openId}
+                    onOpen={() => setOpen(f.id)}
+                    menu={bindMenu(fixMenu, f, { onOpen: () => setOpen(f.id) })}
+                  />
+                )
+              }}
             />
           }
           detail={

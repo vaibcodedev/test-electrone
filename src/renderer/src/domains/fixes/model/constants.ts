@@ -3,6 +3,11 @@ import { limitsOf } from '@/lib/form/limits'
 
 export const LIMITS = limitsOf(fixInputSchema)
 
+/** The tile of an error without its text and solution: said in words, not an empty hole. */
+export const NO_DETAILS = 'Текст помилки й рішення ще не додано'
+/** «Плитки / Список» of the page in the UI store. */
+export const VIEW_KEY = 'fixes'
+
 export type ResolvedFilter = 'open' | 'resolved'
 
 export const RESOLVED_FILTERS = ['open', 'resolved'] as const
