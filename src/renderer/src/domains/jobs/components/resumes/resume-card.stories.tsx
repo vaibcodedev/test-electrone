@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { RecordCardSkeleton } from '@/components/common/record/record-card'
 import { ResumeCard } from './resume-card'
 import { BOARDS, RESUME } from '../jobs.fixtures'
 
@@ -38,4 +39,18 @@ export const NonPdf: Story = {
 }
 export const LongNotes: Story = {
   args: { resume: { ...RESUME, changes: 'Переписано досвід та проєкти. '.repeat(12) } }
+}
+/** A long version name wraps beside «поточна»; the sites to update wrap inside their badge. */
+export const LongTitle: Story = {
+  args: {
+    resume: {
+      ...RESUME,
+      title: 'Senior Frontend / React Native — версія для продуктових компаній з фінтеху',
+      boards: []
+    }
+  }
+}
+export const NoSites: Story = { args: { boards: [] } }
+export const Loading: Story = {
+  render: (): ReactElement => <RecordCardSkeleton className="min-h-65" />
 }
