@@ -26,7 +26,9 @@ export function RecordCardFrame({
     <div
       data-slot="record-card-frame"
       className={cn(
-        'relative isolate w-full overflow-clip rounded-xl bg-card [contain:paint]',
+        // A tint of the card's own text colour: the well under a transparent picture or a placeholder reads on
+        // paper, ink and lime alike (an ink card remaps `foreground`; a fixed bg-card lost its muted text).
+        'relative isolate w-full overflow-clip rounded-xl bg-foreground/5 [contain:paint]',
         aspect && FRAME_ASPECT[aspect],
         className
       )}
@@ -62,7 +64,7 @@ export function RecordCardImage({
     return (
       <>
         {fallback ?? (
-          <div className="grid size-full place-items-center bg-foreground/5 text-muted-foreground">
+          <div className="grid size-full place-items-center text-muted-foreground">
             <ImageOff aria-hidden className="size-6" />
           </div>
         )}

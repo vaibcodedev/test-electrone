@@ -10,20 +10,11 @@ import { FilterChips } from '@/components/common/data/filter-chips'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { capitalize } from '@/lib/format/format'
-import { clickableProps } from '@/lib/platform/clickable'
-import { thumbUrl } from '@/lib/platform/files'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
-import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { bindMenu } from '@/components/common/record-menu'
-import { RecordMenuTile } from '@/components/common/record-menu'
-import { caseMenu } from '../model/case-menu'
-import { CoverlessPreview } from '../components/portfolio/coverless-preview'
+import { CaseTile } from '../components/portfolio/case-tile'
 import { CaseDetail } from '../components/portfolio/case-detail'
 
 export function PortfolioPage(): React.ReactElement {
@@ -110,60 +101,7 @@ export function PortfolioPage(): React.ReactElement {
                 ))
               }
               renderItem={(c) => (
-                // «⋯» on the niche line at the bottom: the cover and the title stay uncovered.
-                <RecordMenuTile
-                  menu={bindMenu(caseMenu, c, { onOpen: () => setOpen(c.id) })}
-                  buttonClassName="absolute right-3 bottom-3"
-                >
-                  <Card
-                    {...clickableProps(() => setOpen(c.id))}
-                    className={cn(
-                      // Same tile language as Галерея: a surface frame, so a dark cover never melts into the page.
-                      // rounded-2xl (24) = the cover's 18 + the 6px frame (concentric corners, as in Галерея).
-                      'tile h-full gap-0 overflow-hidden rounded-2xl bg-surface p-1.5 outline-2 -outline-offset-2 outline-foreground/0',
-                      c.id === open && 'outline-foreground/40'
-                    )}
-                  >
-                    <div className="aspect-16/10 overflow-hidden rounded-xl bg-card ring-1 ring-foreground/8 ring-inset">
-                      {c.coverPath ? (
-                        <img
-                          src={thumbUrl(c.coverPath)}
-                          alt=""
-                          decoding="async"
-                          className="size-full object-cover object-top"
-                        />
-                      ) : (
-                        // No screenshot: the case's own words instead of an empty frame on every tile.
-                        <CoverlessPreview c={c} />
-                      )}
-                    </div>
-                    <CardContent className="flex flex-1 flex-col gap-1.5 px-2.5 pt-3 pb-1.5">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-body font-semibold">{c.title}</span>
-                        <FavoriteMark entity={{ type: 'case', id: c.id }} />
-                      </div>
-                      {/* Reserved line: cards stay the same height with or without niche/stack. */}
-                      <div className="flex h-6 min-w-0 items-center gap-1.5 pr-7">
-                        {c.niche && (
-                          // The stack gives way first: shrinking together left the type as «тип…».
-                          <Badge
-                            variant="soft"
-                            truncate
-                            className={cn('shrink-0', c.stack && 'max-w-3/5')}
-                            title={`Тип завдання: ${c.niche}`}
-                          >
-                            {c.niche}
-                          </Badge>
-                        )}
-                        {c.stack && (
-                          <span className="min-w-0 truncate text-meta text-muted-foreground">
-                            {c.stack}
-                          </span>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </RecordMenuTile>
+                <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
               )}
             />
           }
