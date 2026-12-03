@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test, uid } from './fixtures'
+import { expect, test, uid, type VaultWindow } from './fixtures'
 
 /**
  * Media tiles on RecordCard `layout="media"` (docs/design-system.md §10 «Картка запису» → Медіа): the whole tile
@@ -30,12 +30,14 @@ async function importImage(win: Page, name: string): Promise<{ id: string; title
     g.fillRect(0, 0, 320, 240)
     const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'))
     const data = new Uint8Array(await blob.arrayBuffer())
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const res = await (window as any).vault.rpc('designs.importImage', {
-      source: { kind: 'bytes', name: `${n}.png`, mime: 'image/png', data }
-    })
-    if (!res.ok) throw new Error(res.error)
-    return { id: res.data.id as string, title: res.data.title as string }
+    const res = await (window as VaultWindow).vault.rpc<{ id: string; title: string }>(
+      'designs.importImage',
+      {
+        source: { kind: 'bytes', name: `${n}.png`, mime: 'image/png', data }
+      }
+    )
+    if (!res.ok || !res.data) throw new Error(res.error)
+    return res.data
   }, name)
 }
 

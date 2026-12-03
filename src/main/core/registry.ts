@@ -13,6 +13,8 @@ export type SoftTable = SQLiteTable & {
   deletedAt: SQLiteColumn
 }
 
+// Intentionally untyped: descriptors of every table read their own columns from it (typing it per table means
+// a generic descriptor and an erased registry). Kept as the one `any` of the registry.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyRow = Record<string, any> & {
   id: string

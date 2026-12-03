@@ -3,22 +3,26 @@ import { expect, test, uid } from './fixtures'
 
 /** A record that failed to load says so where it would be, and «Повторити» brings it back. */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/** The two Electron internals the test reaches into: ipcMain's handler table and the saved real handler. */
+interface IpcInternals {
+  _invokeHandlers: Map<string, (...args: unknown[]) => unknown>
+}
+type WithSavedRpc = typeof globalThis & { __realRpc?: (...args: unknown[]) => unknown }
 
 /** Makes one RPC method fail in main; the returned function puts the real handler back. */
 async function breakRpc(app: ElectronApplication, method: string): Promise<() => Promise<void>> {
   await app.evaluate(({ ipcMain }, broken) => {
-    const real = (ipcMain as any)._invokeHandlers.get('vault:rpc')
-    ;(globalThis as any).__realRpc = real
+    const real = (ipcMain as unknown as IpcInternals)._invokeHandlers.get('vault:rpc')
+    ;(globalThis as WithSavedRpc).__realRpc = real
     ipcMain.removeHandler('vault:rpc')
     ipcMain.handle('vault:rpc', (event, path, arg) =>
-      path === broken ? { ok: false, error: 'Тестовий збій' } : real(event, path, arg)
+      path === broken ? { ok: false, error: 'Тестовий збій' } : real?.(event, path, arg)
     )
   }, method)
   return () =>
     app.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('vault:rpc')
-      ipcMain.handle('vault:rpc', (globalThis as any).__realRpc)
+      ipcMain.handle('vault:rpc', (globalThis as WithSavedRpc).__realRpc as never)
     })
 }
 

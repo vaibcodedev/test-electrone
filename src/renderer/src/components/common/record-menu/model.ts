@@ -113,11 +113,18 @@ export function menuGroups(groups: RecordMenuGroups, shared: Entry[] = []): Show
     .filter((g) => g.length > 0)
 }
 
+/** A declaration with its record and context types erased: what the host and the store hold. */
+export type ErasedMenuDef = RecordMenuDef<unknown, unknown>
+
+/** The one place the types are erased: callers have already checked the record against its own declaration. */
+export function eraseMenuDef<T, C>(def: RecordMenuDef<T, C>): ErasedMenuDef {
+  return def as unknown as ErasedMenuDef
+}
+
 /** A row's menu handed to a shared row component (ListItem): the declaration with its record and context. */
 export interface RecordMenuBinding {
   // The row component doesn't know the record's type; bindMenu checked it.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  def: RecordMenuDef<any, any>
+  def: ErasedMenuDef
   record: unknown
   ctx?: unknown
 }
@@ -127,5 +134,5 @@ export function bindMenu<T, C = undefined>(
   record: T,
   ...ctx: C extends undefined ? [] : [C]
 ): RecordMenuBinding {
-  return { def, record, ctx: ctx[0] }
+  return { def: eraseMenuDef(def), record, ctx: ctx[0] }
 }

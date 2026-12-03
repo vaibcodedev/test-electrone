@@ -81,8 +81,21 @@ test.describe('deleting a board hides its cards everywhere', () => {
     const mine = (list: { id: string }[]): string[] =>
       list.map((x) => x.id).filter((id) => ours.has(id))
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const snapshot = async (): Promise<Record<string, any>> => {
+    interface Snapshot {
+      today: string[]
+      overdue: string[]
+      recent: string[]
+      pinned: string[]
+      activityToday: number
+      cardCount: number
+      reviewDone: string[]
+      reviewPending: string[]
+      cardsDoneMetric: number
+      feed: string[]
+      due: string[]
+      search: string[]
+    }
+    const snapshot = async (): Promise<Snapshot> => {
       const dash = await rpc('app.dashboard')
       const review = await rpc('review.get')
       const feed = await rpc('events.feed', {

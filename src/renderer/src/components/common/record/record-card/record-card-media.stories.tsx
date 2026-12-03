@@ -2,15 +2,15 @@ import type { ReactElement, ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AlertTriangle, FolderOpen, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { defineRecordMenu, RecordMenuHost } from '@/components/common/record-menu'
+import { bindMenu, defineRecordMenu, RecordMenuHost } from '@/components/common/record-menu'
 import { RecordCard } from './record-card'
 import { RecordCardSkeleton } from './record-card-skeleton'
 import type { FrameAspect } from './record-card-media-model'
 
-const menu = {
-  def: defineRecordMenu<{ title: string }>({ title: (r) => r.title, useGroups: () => ({}) }),
-  record: { title: 'Запис' }
-}
+const menu = bindMenu(
+  defineRecordMenu<{ title: string }>({ title: (r) => r.title, useGroups: () => ({}) }),
+  { title: 'Запис' }
+)
 const LONG =
   'Дуже довга назва запису, що не вміщується ні в один, ні в два рядки плитки й обрізається трикрапкою наприкінці'
 /** Files of the app's data folder don't load in the catalogue: a painted «screenshot» stands for a picture. */

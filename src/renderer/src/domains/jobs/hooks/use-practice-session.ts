@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { InterviewQuestion, QuestionCategory, QuestionGroup } from '@shared/domain/jobs'
 import { api } from '@/api/client'
@@ -109,12 +109,15 @@ export function usePracticeSession({
     setQueue(initial)
     setUniqueTotal(initial.length)
   }
+  // Once, when the empty due queue and the bank are known.
+  const autoStartExtra = useEffectEvent((): void => {
+    toast.info('На сьогодні все повторено — тренуємо наперед')
+    void startExtra(10)
+  })
   useEffect(() => {
     if (!waitsForExtra || !anyInFilter?.length || autoStarted.current) return
     autoStarted.current = true
-    toast.info('На сьогодні все повторено — тренуємо наперед')
-    void startExtra(10)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the empty due queue and the bank are known
+    autoStartExtra()
   }, [waitsForExtra, anyInFilter])
 
   const current = queue?.[index]
