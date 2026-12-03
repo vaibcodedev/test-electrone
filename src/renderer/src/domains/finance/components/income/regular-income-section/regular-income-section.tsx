@@ -1,0 +1,156 @@
+import type { ReactElement } from 'react'
+import { Plus } from 'lucide-react'
+import { KEEP_PERIOD, useApi, useInPlaceApi } from '@/api/query'
+import { LoadError } from '@/components/common/feedback/load-error'
+import { MoneyLines } from '@/components/common/data/money-value'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@/components/ui/table'
+import { Skeleton } from '@/components/ui/skeleton'
+import { CardState } from '../../card-state'
+import { sumByCurrency } from '@/lib/format/money'
+import { monthName } from '@/lib/format/month'
+import { type IncomeEdit } from '../../../model/types'
+import { CARD_TITLE } from '../../../model/constants'
+import { RegularRow } from '../regular-row'
+
+/**
+ * Regular incomes of the month, one row per occurrence (a weekly one 4–5 times, a daily one every day): expected, and
+ * «Отримано» turns each into an income.
+ */
+export function RegularIncomeSection({
+  month,
+  onEdit
+}: {
+  month: string
+  onEdit: (edit: IncomeEdit) => void
+}): ReactElement {
+  const query = useInPlaceApi('finance', 'regularIncomeMonth', { month }, KEEP_PERIOD)
+  const { data: rows } = query
+  const { data: all = [] } = useApi('finance', 'regularIncomes')
+  const add = (): void => onEdit({ mode: 'regular' })
+  const expected = sumByCurrency(rows, (r) => [r.currency, r.amount])
+  const received = sumByCurrency(
+    rows?.filter((r) => r.incomeId),
+    (r) => [r.receivedCurrency ?? r.currency, r.receivedAmount ?? r.amount]
+  )
+  // Switched off and not received this month: reachable for editing below the table.
+  const inactive = all.filter((s) => !s.active && !rows?.some((r) => r.id === s.id))
+
+  return (
+    <Card className="@container">
+      <CardHeader>
+        <CardTitle className={CARD_TITLE}>Регулярні доходи на {monthName(month)}</CardTitle>
+        {rows && rows.length > 0 && (
+          <>
+            <CardDescription>
+              Позначте «Отримано», коли гроші надійшли: тоді дохід увійде в підсумки місяця.
+            </CardDescription>
+            <CardAction>
+              <Button variant="subtle" size="xs" onClick={add}>
+                <Plus /> Додати регулярний
+              </Button>
+            </CardAction>
+          </>
+        )}
+      </CardHeader>
+      <CardContent className="px-2">
+        {query.failed ? (
+          <LoadError title="Не вдалося завантажити регулярні доходи" onRetry={query.retry} />
+        ) : !rows ? (
+          <Skeleton className="mx-3 h-24 rounded-2xl" />
+        ) : rows.length === 0 ? (
+          <CardState
+            text={
+              all.some((s) => s.active)
+                ? `За ${monthName(month)} регулярних надходжень не очікується`
+                : 'Зарплата, аванс, стипендія: додайте один раз — щомісяця, щотижня чи щодня вони чекатимуть позначки «Отримано».'
+            }
+            action={
+              <Button variant="subtle" size="xs" onClick={add}>
+                <Plus /> Додати регулярний
+              </Button>
+            }
+          />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-0 whitespace-nowrap">Отримано</TableHead>
+                <TableHead>Дохід</TableHead>
+                <TableHead>Надходить</TableHead>
+                <TableHead className="hidden @2xl:table-cell">Вид</TableHead>
+                <TableHead className="text-right">Сума</TableHead>
+                <TableHead className="w-28" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <RegularRow
+                  key={`${r.id}:${r.key}`}
+                  row={r}
+                  month={month}
+                  onEdit={() => onEdit({ mode: 'regular', regular: r })}
+                />
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={3}>Очікується за місяць</TableCell>
+                <TableCell className="hidden @2xl:table-cell" />
+                <TableCell className="text-right">
+                  <MoneyLines value={expected} className="items-end" />
+                </TableCell>
+                <TableCell />
+              </TableRow>
+              <TableRow>
+                <TableCell colSpan={3}>Отримано</TableCell>
+                <TableCell className="hidden @2xl:table-cell" />
+                <TableCell className="text-right">
+                  <MoneyLines
+                    value={received}
+                    className="items-end text-muted-foreground"
+                    emptyLabel="ще нічого"
+                  />
+                </TableCell>
+                <TableCell />
+              </TableRow>
+            </TableFooter>
+          </Table>
+        )}
+        {inactive.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 px-3 text-caption text-muted-foreground">
+            Вимкнені:
+            {inactive.map((s) => (
+              <Button
+                key={s.id}
+                variant="soft"
+                size="xs"
+                className="max-w-[24ch]"
+                title={s.title}
+                onClick={() => onEdit({ mode: 'regular', regular: s })}
+              >
+                <span className="truncate">{s.title}</span>
+              </Button>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
