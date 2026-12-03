@@ -1,0 +1,87 @@
+import { cva, type VariantProps } from 'class-variance-authority'
+
+/**
+ * RecordCard (docs/design-system.md → §10 «Картка запису»): one record card on shadcn `Card`. The root is a grid
+ * with named areas, every slot takes its own area, so the slots can come in any order and an absent slot leaves
+ * no gap: rows have no `gap`, a present slot brings its own margin. The `body` row is `1fr`: cards of one grid
+ * row have the same height and the badges, progress and meta sit on the bottom edge.
+ */
+export const recordCardVariants = cva(
+  [
+    'group/record-card relative isolate grid h-full min-w-0 gap-0 text-card-foreground',
+    // Whatever is clickable inside (⋯, a copy button, a badge with a tooltip) sits above the stretched title link.
+    "[&_:is(button,a[href],[tabindex='0']):not([data-card-link])]:z-10",
+    // Clickable card (the title is a link or a button, useCardLink): pointer, hover fill and a ≥3:1 ring on
+    // hover; the keyboard focus of the title link draws a 2px ring around the whole card.
+    'transition-[background-color,box-shadow] duration-150 ease-soft',
+    'has-data-[card-link]:cursor-pointer has-data-[card-link]:hover:inset-ring has-data-[card-link]:hover:inset-ring-(--card-ring)',
+    'has-[[data-card-link]:focus-visible]:inset-ring-2 has-[[data-card-link]:focus-visible]:inset-ring-ring',
+    // Sortable: the placeholder left in the list fades, the copy under the pointer (DragOverlay) lifts.
+    'in-data-dragging:opacity-40 in-data-drag-overlay:shadow-xl in-data-drag-overlay:inset-ring-2 in-data-drag-overlay:inset-ring-ring'
+  ],
+  {
+    variants: {
+      layout: {
+        // Title on top, then description; the body stretches; badges, progress and meta at the bottom.
+        stack:
+          "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta']",
+        // A cover picture edge to edge (concentric: 24 outside, 6 padding, 18 inside), the text below it.
+        media:
+          "rounded-2xl grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_media'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'] p-1.5 [&>:not([data-slot=record-card-media])]:mx-3.5 [&>:last-child]:mb-3.5",
+        // One line of title and one of description: dense grids, a list beside an open record.
+        compact:
+          "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta']",
+        // Media (avatar, icon, preview) on the left through all rows, the text on the right.
+        row: "grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_title_menu'_'media_desc_desc'_'media_body_body'_'media_badges_badges'_'media_progress_progress'_'media_meta_meta']"
+      },
+      density: {
+        default: 'p-5',
+        compact: 'p-4'
+      },
+      // The tokens are remapped inside, so every child (muted text, soft buttons, tags, focus) follows the surface
+      // without classes of its own.
+      accent: {
+        paper: 'bg-surface has-data-[card-link]:hover:bg-(--tile-hover)',
+        ink: 'bg-ink text-ink-foreground [--foreground:var(--ink-foreground)] [--muted-foreground:var(--ink-muted)] [--ring:var(--ink-accent)] [--input:color-mix(in_oklab,var(--ink-foreground)_25%,transparent)] [--card-ring:color-mix(in_oklab,var(--ink),var(--ink-foreground)_50%)]',
+        lime: 'bg-lime text-lime-foreground [--foreground:var(--lime-foreground)] [--muted-foreground:color-mix(in_oklab,var(--lime),var(--lime-foreground)_80%)] has-data-[card-link]:hover:brightness-97'
+      },
+      // Archived: no fill, a hairline instead — the text keeps its contrast (opacity dropped it below 4.5:1); the
+      // word «Архів» is a badge the tile adds.
+      archived: {
+        true: 'bg-transparent inset-ring inset-ring-foreground/15',
+        false: ''
+      }
+    },
+    compoundVariants: [{ layout: 'media', density: 'compact', className: 'p-1.5' }],
+    defaultVariants: { layout: 'stack', density: 'default', accent: 'paper', archived: false }
+  }
+)
+
+export type RecordCardVariants = VariantProps<typeof recordCardVariants>
+export type RecordCardLayout = NonNullable<RecordCardVariants['layout']>
+export type RecordCardAccent = NonNullable<RecordCardVariants['accent']>
+
+/** Title type by layout: the board's display title, a body-size title in dense cards. */
+export const TITLE_TYPE: Record<RecordCardLayout, string> = {
+  stack: 'text-lead font-semibold',
+  media: 'text-body font-semibold',
+  compact: 'text-body font-semibold',
+  row: 'text-body font-semibold'
+}
+
+/** Lines of the title and of the description (compact: one each). */
+export const CLAMP: Record<RecordCardLayout, { title: string; desc: string }> = {
+  stack: { title: 'line-clamp-2', desc: 'line-clamp-2' },
+  media: { title: 'line-clamp-2', desc: 'line-clamp-2' },
+  compact: { title: 'line-clamp-1', desc: 'line-clamp-1' },
+  row: { title: 'line-clamp-2', desc: 'line-clamp-2' }
+}
+
+/** Badges shown before «+N». */
+export const BADGES_MAX = 3
+
+/** SegmentBar tone on each surface (docs/design-system.md §7). */
+export const PROGRESS_TONE = { paper: 'lime', ink: 'on-ink', lime: 'ink' } as const
+
+/** Segments of the progress bar: one per item up to 8 (§7: never more segments than items). */
+export const PROGRESS_SEGMENTS_MAX = 8
