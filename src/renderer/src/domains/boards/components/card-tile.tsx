@@ -1,79 +1,72 @@
-import { forwardRef, type HTMLAttributes } from 'react'
+import type { ReactElement } from 'react'
 import { ListChecks } from 'lucide-react'
 import type { Card } from '@shared/domain/boards'
 import { mdPreview } from '@/lib/format/format'
-import { TagList } from '@/components/common/record/tags'
+import { PRIORITY_DOT } from '@/lib/ui/priority'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { Card as UiCard } from '@/components/ui/card'
-import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { TagList } from '@/components/common/record/tags'
+import { RecordCard } from '@/components/common/record/record-card'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { PRIORITY_LABEL } from '../model/labels'
-import { PRIORITY_DOT } from '@/lib/ui/priority'
 import { DueChip } from './due-chip'
 import { RepeatChip } from './repeat-chip'
 
-/** Compact kanban card. Presentational: drag props are passed in by the sortable wrapper. */
-export const CardTile = forwardRef<
-  HTMLDivElement,
-  HTMLAttributes<HTMLDivElement> & {
-    card: Card
-    done: boolean
-    dragging?: boolean
-    overlay?: boolean
-  }
->(function CardTile({ card, done, dragging, overlay, className, ...rest }, ref) {
+/**
+ * A kanban card (RecordCard, compact, on its column's surface). Dragging is `SortableRecordCard` around it; the
+ * copy under the pointer comes without `onOpen` and `menu` — a picture, nothing to press.
+ */
+export function CardTile({
+  card,
+  done,
+  onOpen,
+  menu
+}: {
+  card: Card
+  done: boolean
+  onOpen?: () => void
+  menu?: RecordMenuBinding
+}): ReactElement {
+  const checklistDone = card.checklistDone === card.checklistTotal
+  const priority = card.priority === 'none' ? null : PRIORITY_LABEL[card.priority]
   return (
-    <UiCard
-      ref={ref}
-      {...rest}
-      className={cn(
-        'cursor-grab gap-0 rounded-2xl bg-card p-3 text-left shadow-[0_1px_0_rgb(0_0_0/0.04)] ring-1 ring-border transition-shadow select-none hover:ring-foreground/15 focus-visible:outline-offset-0 active:cursor-grabbing',
-        dragging && 'opacity-35',
-        overlay && 'rotate-[1.5deg] shadow-xl ring-foreground/20',
-        className
-      )}
-    >
-      <div className="flex items-start gap-2">
-        {card.priority !== 'none' && (
+    <RecordCard density="compact" accent="nested" menu={menu}>
+      <RecordCard.Title
+        onOpen={onOpen}
+        entity={{ type: 'card', id: card.id }}
+        className={cn('text-body', done && 'text-muted-foreground line-through')}
+      >
+        {priority && (
           <span
-            title={PRIORITY_LABEL[card.priority]}
-            className={cn('mt-1.25 size-2 shrink-0 rounded-full', PRIORITY_DOT[card.priority])}
+            aria-hidden
+            title={priority}
+            className={cn(
+              'mr-1.5 mb-px inline-block size-2 rounded-full align-middle',
+              PRIORITY_DOT[card.priority]
+            )}
           />
         )}
-        <span
-          className={cn(
-            'line-clamp-4 min-w-0 flex-1 text-body leading-snug wrap-anywhere',
-            done && 'text-muted-foreground line-through'
-          )}
-        >
-          {card.title}
-        </span>
-        <FavoriteMark entity={{ type: 'card', id: card.id }} className="mt-0.5" />
-      </div>
-      {card.description.trim() && (
-        <p className={cn('mt-1 line-clamp-2 text-caption text-muted-foreground')}>
-          {mdPreview(card.description)}
-        </p>
-      )}
-      {card.tags.length > 0 && <TagList tags={card.tags} max={3} className="mt-2" />}
-      {(card.dueAt || card.checklistTotal > 0 || card.repeat) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {card.dueAt && <DueChip dueAt={card.dueAt} done={done} />}
-          {card.repeat && <RepeatChip rule={card.repeat} />}
-          {card.checklistTotal > 0 && (
-            <Badge
-              variant={card.checklistDone === card.checklistTotal ? 'success' : 'soft'}
-              className={cn(
-                'h-5 px-2 text-meta',
-                card.checklistDone !== card.checklistTotal && 'text-muted-foreground'
-              )}
-            >
-              <ListChecks />
-              {card.checklistDone}/{card.checklistTotal}
-            </Badge>
-          )}
-        </div>
-      )}
-    </UiCard>
+        {card.title}
+        {/* Said in words too (WCAG 1.4.1), after the name: the link's name starts with what it shows. */}
+        {priority && <span className="sr-only">, пріоритет: {priority.toLowerCase()}</span>}
+      </RecordCard.Title>
+      <RecordCard.Menu onHover />
+      <RecordCard.Description>{mdPreview(card.description)}</RecordCard.Description>
+      <RecordCard.Badges max={4}>
+        {card.dueAt && <DueChip dueAt={card.dueAt} done={done} />}
+        {card.repeat && <RepeatChip rule={card.repeat} />}
+        {card.checklistTotal > 0 && (
+          <Badge
+            variant={checklistDone ? 'success' : 'soft'}
+            className={cn('h-5 px-2', !checklistDone && 'text-muted-foreground')}
+          >
+            <ListChecks aria-hidden />
+            <span className="sr-only">Підзавдання: </span>
+            {card.checklistDone}/{card.checklistTotal}
+          </Badge>
+        )}
+        {card.tags.length > 0 && <TagList tags={card.tags} max={3} />}
+      </RecordCard.Badges>
+    </RecordCard>
   )
-})
+}

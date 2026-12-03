@@ -5,7 +5,6 @@ import {
   DragOverlay,
   KeyboardSensor,
   PointerSensor,
-  useDraggable,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -23,7 +22,11 @@ import { Card } from '@/components/ui/card'
 import { ACTIVE_APP_STATUSES, APP_STATUS_LABEL, CLOSED_APP_STATUSES } from '../../model/labels'
 import { ApplicationCard } from './application-card'
 import { applicationMenu } from '../../model/application-menu'
-import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
+import { bindMenu } from '@/components/common/record-menu'
+import {
+  DraggableRecordCard,
+  SortableRecordCardOverlay
+} from '@/components/common/record/record-card'
 import { promptAfterStatusChange } from '../../model/schedule-stage'
 import { dropAnimation } from '@/lib/motion/motion'
 
@@ -38,35 +41,16 @@ function DraggableApplication({
   now: number
   onOpen: () => void
 }): ReactElement {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: application.id })
-  // As on the boards' kanban: «⋯» is a sibling of the card (dnd-kit listens on the card only).
   return (
-    <RecordMenu def={applicationMenu} record={application} ctx={{ onOpen }} className="shrink-0">
+    <DraggableRecordCard id={application.id}>
       <ApplicationCard
-        ref={setNodeRef}
         application={application}
         board={board}
         now={now}
-        dragging={isDragging}
-        onClick={onOpen}
-        className="pr-10"
-        {...attributes}
-        {...listeners}
-        // After the dnd-kit listeners: theirs would otherwise replace this handler. Enter opens, Space drags.
-        // Keys of a nested control («Запланувати») and Enter mid keyboard-drag are not the card's (as in
-        // clickableProps); the KeyboardSensor ignores events from anything but the card itself.
-        onKeyDown={(e) => {
-          if (e.target !== e.currentTarget || isDragging) return listeners?.onKeyDown?.(e)
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            onOpen()
-            return
-          }
-          listeners?.onKeyDown?.(e)
-        }}
+        onOpen={onOpen}
+        menu={bindMenu(applicationMenu, application, { onOpen })}
       />
-      {!isDragging && <RecordMenuButton className="absolute top-2.5 right-2.5" />}
-    </RecordMenu>
+    </DraggableRecordCard>
   )
 }
 
@@ -244,12 +228,13 @@ export function ApplicationBoard({
       </div>
       <DragOverlay dropAnimation={dropAnimation()}>
         {active ? (
-          <ApplicationCard
-            application={active}
-            board={active.boardId ? boardById.get(active.boardId) : undefined}
-            now={now}
-            className="w-61 rotate-2 shadow-xl"
-          />
+          <SortableRecordCardOverlay>
+            <ApplicationCard
+              application={active}
+              board={active.boardId ? boardById.get(active.boardId) : undefined}
+              now={now}
+            />
+          </SortableRecordCardOverlay>
         ) : null}
       </DragOverlay>
     </DndContext>

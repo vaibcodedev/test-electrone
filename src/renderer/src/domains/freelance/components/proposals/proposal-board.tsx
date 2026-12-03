@@ -5,7 +5,6 @@ import {
   DragOverlay,
   KeyboardSensor,
   PointerSensor,
-  useDraggable,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -28,7 +27,11 @@ import {
 } from '../../model/proposal-labels'
 import { ProposalCard } from './proposal-card'
 import { proposalMenu } from '../../model/proposal-menu'
-import { RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
+import { bindMenu } from '@/components/common/record-menu'
+import {
+  DraggableRecordCard,
+  SortableRecordCardOverlay
+} from '@/components/common/record/record-card'
 import { dropAnimation } from '@/lib/motion/motion'
 
 const PAGE = 30
@@ -53,35 +56,22 @@ function DraggableProposal({
   now: number
   onOpen: () => void
 }): React.ReactElement {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: proposal.id })
-  // As on the boards' kanban: «⋯» is a sibling of the card (dnd-kit listens on the card only).
   return (
-    <RecordMenu def={proposalMenu} record={proposal} ctx={{ onOpen }} className="shrink-0">
+    <DraggableRecordCard id={proposal.id}>
       <ProposalCard
-        ref={setNodeRef}
         proposal={proposal}
         currency={currency}
         creditsName={creditsName}
         now={now}
-        dragging={isDragging}
-        onClick={onOpen}
-        className="pr-10"
-        {...attributes}
-        {...listeners}
-        // After the spread: dnd-kit's own onKeyDown would replace this one. Enter opens, Space picks up.
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && e.target === e.currentTarget && !isDragging) {
-            e.preventDefault()
-            onOpen()
-            return
-          }
-          listeners?.onKeyDown?.(e)
-        }}
+        onOpen={onOpen}
+        menu={bindMenu(proposalMenu, proposal, { onOpen })}
       />
-      {!isDragging && <RecordMenuButton className="absolute top-2.5 right-2.5" />}
-    </RecordMenu>
+    </DraggableRecordCard>
   )
 }
+
+/** Enter opens a card, so only Space picks it up for a keyboard drag. */
+const KEYBOARD_CODES = { start: ['Space'], cancel: ['Escape'], end: ['Space'] }
 
 /**
  * Proposals kanban: one column per pipeline status plus a collapsed «Закрытые» lane.
@@ -118,7 +108,7 @@ export function ProposalBoard({
   const update = useApiMutation('proposals', 'update', { onError: (_e, vars) => drop(vars.id) })
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor)
+    useSensor(KeyboardSensor, { keyboardCodes: KEYBOARD_CODES })
   )
 
   const byStatus = useMemo(() => {
@@ -243,12 +233,14 @@ export function ProposalBoard({
       </div>
       <DragOverlay dropAnimation={dropAnimation()}>
         {active ? (
-          <ProposalCard
-            proposal={active}
-            currency={currency}
-            now={now}
-            className="w-61 rotate-2 shadow-xl"
-          />
+          <SortableRecordCardOverlay>
+            <ProposalCard
+              proposal={active}
+              currency={currency}
+              creditsName={creditsName}
+              now={now}
+            />
+          </SortableRecordCardOverlay>
         ) : null}
       </DragOverlay>
     </DndContext>

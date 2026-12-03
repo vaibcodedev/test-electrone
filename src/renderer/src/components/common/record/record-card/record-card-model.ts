@@ -46,7 +46,10 @@ export const recordCardVariants = cva(
       accent: {
         paper: 'bg-surface has-data-[card-link]:hover:bg-(--tile-hover)',
         ink: 'bg-ink text-ink-foreground [--foreground:var(--ink-foreground)] [--muted-foreground:var(--ink-muted)] [--ring:var(--ink-accent)] [--input:color-mix(in_oklab,var(--ink-foreground)_25%,transparent)] [--card-ring:color-mix(in_oklab,var(--ink),var(--ink-foreground)_50%)]',
-        lime: 'bg-lime text-lime-foreground [--foreground:var(--lime-foreground)] [--muted-foreground:color-mix(in_oklab,var(--lime),var(--lime-foreground)_80%)] has-data-[card-link]:hover:brightness-97'
+        lime: 'bg-lime text-lime-foreground [--foreground:var(--lime-foreground)] [--muted-foreground:color-mix(in_oklab,var(--lime),var(--lime-foreground)_80%)] has-data-[card-link]:hover:brightness-97',
+        // A mini-card inside a surface tile (a kanban column, §4): the page's paper, one radius step down.
+        nested:
+          'rounded-2xl bg-card has-data-[card-link]:hover:bg-[color-mix(in_oklab,var(--card),var(--foreground)_7%)]'
       },
       // Archived: no fill, a hairline instead — the text keeps its contrast (opacity dropped it below 4.5:1); the
       // word «Архів» is a badge the tile adds.
@@ -55,7 +58,11 @@ export const recordCardVariants = cva(
         false: ''
       }
     },
-    compoundVariants: [{ layout: 'media', density: 'compact', className: 'p-1.5' }],
+    compoundVariants: [
+      { layout: 'media', density: 'compact', className: 'p-1.5' },
+      // A kanban column is 288 wide: 12 around the text, as the column's own add form.
+      { accent: 'nested', density: 'compact', className: 'p-3' }
+    ],
     defaultVariants: { layout: 'stack', density: 'default', accent: 'paper', archived: false }
   }
 )
@@ -84,7 +91,7 @@ export const CLAMP: Record<RecordCardLayout, { title: string; desc: string }> = 
 export const BADGES_MAX = 3
 
 /** SegmentBar tone on each surface (docs/design-system.md §7). */
-export const PROGRESS_TONE = { paper: 'lime', ink: 'on-ink', lime: 'ink' } as const
+export const PROGRESS_TONE = { paper: 'lime', ink: 'on-ink', lime: 'ink', nested: 'lime' } as const
 
 /** Segments of the progress bar: one per item up to 8 (§7: never more segments than items). */
 export const PROGRESS_SEGMENTS_MAX = 8

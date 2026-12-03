@@ -63,7 +63,7 @@ export function ProjectRow({
           </span>
         )}
       </RecordCard.Meta>
-      <RecordCard.Menu className="mt-0 self-center" />
+      <RecordCard.Menu onHover className="mt-0 self-center" />
     </RecordCard>
   )
 }

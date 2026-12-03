@@ -126,13 +126,30 @@ export const Matrix: Story = {
   )
 }
 
-/** Surfaces: paper, ink (the record open beside the list), lime (one per screen), and the copy being dragged. */
+/**
+ * Surfaces: paper, ink (the record open beside the list), lime (one per screen), nested (a compact card in a
+ * kanban column's surface), and the copy being dragged.
+ */
 export const Accents: Story = {
   render: (): ReactElement => (
-    <div className="grid w-[56rem] grid-cols-4 gap-3">
+    <div className="grid w-[72rem] grid-cols-5 items-start gap-3">
       {ACCENTS.map((a) => (
         <div key={a}>{renderSample(FILLED, 'stack', a)}</div>
       ))}
+      <div className="rounded-3xl bg-surface p-2.5">
+        <RecordCard density="compact" accent="nested" menu={menu}>
+          <RecordCard.Title onOpen={() => undefined} className="text-body">
+            {FILLED.title}
+          </RecordCard.Title>
+          <RecordCard.Menu onHover />
+          <RecordCard.Description>{FILLED.desc}</RecordCard.Description>
+          <RecordCard.Badges>
+            {FILLED.badges?.map((b) => (
+              <Badge key={b}>{b}</Badge>
+            ))}
+          </RecordCard.Badges>
+        </RecordCard>
+      </div>
       <SortableRecordCardOverlay>
         {renderSample(FILLED, 'stack', 'paper')}
       </SortableRecordCardOverlay>

@@ -1,61 +1,54 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { VERIFIED_HINT } from '@shared/domain/freelance'
-import { forwardRef, type ComponentProps } from 'react'
+import type { ReactElement } from 'react'
 import { Award, BadgeCheck, Coins, Star } from 'lucide-react'
-import type { Proposal } from '@shared/domain/freelance'
+import { VERIFIED_HINT, type Proposal } from '@shared/domain/freelance'
 import type { Currency } from '@shared/domain/crm'
 import { fmtMoney, fmtNumber, mdPreview } from '@/lib/format/format'
-import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { Card } from '@/components/ui/card'
+import { RecordCard } from '@/components/common/record/record-card'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { sentLabel } from '../../model/proposal-labels'
-import { FavoriteMark } from '@/components/common/record/favorite-mark'
 
-/** Compact proposal tile used on the kanban (composed of shadcn Card + Badge). */
-export const ProposalCard = forwardRef<
-  HTMLDivElement,
-  ComponentProps<'div'> & {
-    proposal: Proposal
-    currency: Currency
-    now: number
-    dragging?: boolean
-    creditsName?: string
-  }
->(function ProposalCard(
-  { proposal: p, currency, now, dragging, creditsName, className, ...rest },
-  ref
-) {
+/**
+ * A proposal on the pipeline kanban (RecordCard, compact, on its column's surface). Dragging is
+ * `DraggableRecordCard` around it; the copy under the pointer comes without `onOpen` and `menu`. Hints are `title`s:
+ * the root lifts them above the stretched link, a click on them still opens the proposal.
+ */
+export function ProposalCard({
+  proposal: p,
+  currency,
+  now,
+  creditsName,
+  onOpen,
+  menu
+}: {
+  proposal: Proposal
+  currency: Currency
+  now: number
+  creditsName?: string
+  onOpen?: () => void
+  menu?: RecordMenuBinding
+}): ReactElement {
   const credits = p.credits + p.boostCredits
-  const description = mdPreview(p.jobDescription)
-
   return (
-    <Card
-      ref={ref}
-      role="button"
-      tabIndex={0}
-      className={cn(
-        'cursor-pointer gap-2 rounded-2xl bg-card px-3.5 py-3 ring-1 ring-border transition-shadow outline-none hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring',
-        dragging && 'opacity-40',
-        className
-      )}
-      {...rest}
-    >
-      <div className="flex items-start gap-2">
-        <span className="line-clamp-2 min-w-0 flex-1 text-body leading-snug font-medium">
-          {p.jobTitle}
-        </span>
-        <FavoriteMark entity={{ type: 'proposal', id: p.id }} className="mt-0.5" />
+    <RecordCard density="compact" accent="nested" menu={menu}>
+      <RecordCard.Title
+        onOpen={onOpen}
+        entity={{ type: 'proposal', id: p.id }}
+        className="text-body"
+      >
+        {p.jobTitle}
+      </RecordCard.Title>
+      <RecordCard.Menu onHover>
         {p.starred && (
-          <Award className="mt-0.5 size-3.5 shrink-0 text-warn" aria-label="Сильний відгук" />
+          <span title="Сильний відгук" className="flex size-6 items-center justify-center">
+            <Award role="img" aria-label="Сильний відгук" className="size-3.5 text-warn" />
+          </span>
         )}
-      </div>
-      {description && (
-        // No Tooltip: the card is a button, a nested trigger can't take focus. The whole text is in the record.
-        <p className="line-clamp-2 text-caption wrap-anywhere text-muted-foreground">
-          {description}
-        </p>
-      )}
-      <div className="flex min-w-0 flex-wrap items-center gap-1">
+      </RecordCard.Menu>
+      <RecordCard.Description className="wrap-anywhere">
+        {mdPreview(p.jobDescription)}
+      </RecordCard.Description>
+      <RecordCard.Badges>
         {p.niche && (
           <Badge variant="soft" truncate>
             {p.niche}
@@ -68,7 +61,6 @@ export const ProposalCard = forwardRef<
           </Badge>
         )}
         {credits > 0 && (
-          // A title, like the rating below: the card is a button, a Tooltip on a span never gets focus.
           <Badge
             variant="outline"
             title={creditsName || undefined}
@@ -79,11 +71,12 @@ export const ProposalCard = forwardRef<
             {p.boostCredits > 0 && `+${p.boostCredits}`}
           </Badge>
         )}
-      </div>
-      <div className="flex items-center gap-2 text-meta text-muted-foreground">
-        <span>{p.sentAt ? sentLabel(p.sentAt, now) : 'не надіслано'}</span>
-        <span className="ml-auto flex items-center gap-1.5">
-          {/* A title, not a Tooltip: the card is a button, a nested span can't take focus. */}
+      </RecordCard.Badges>
+      <RecordCard.Meta>
+        <span className="min-w-0 truncate">
+          {p.sentAt ? sentLabel(p.sentAt, now) : 'не надіслано'}
+        </span>
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
           {/* 0 is «no rating yet» (old records): the rating is 1–5. */}
           {!!p.clientRating && (
             <span
@@ -96,15 +89,12 @@ export const ProposalCard = forwardRef<
             </span>
           )}
           {p.paymentVerified && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <BadgeCheck className="size-3.5 text-success" aria-label="Оплату верифіковано" />
-              </TooltipTrigger>
-              <TooltipContent className="max-w-72">{VERIFIED_HINT}</TooltipContent>
-            </Tooltip>
+            <span title={VERIFIED_HINT} className="flex">
+              <BadgeCheck className="size-3.5 text-success" aria-label="Оплату верифіковано" />
+            </span>
           )}
         </span>
-      </div>
-    </Card>
+      </RecordCard.Meta>
+    </RecordCard>
   )
-})
+}

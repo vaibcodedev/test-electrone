@@ -130,14 +130,21 @@ const CORNER = '[grid-area:menu] -mt-0.5 -mr-1 ml-2 self-start'
 /**
  * The top right corner beside the title: «⋯» of the card's record menu (RecordCard `menu`; none without it) and,
  * before it, the card's own icon actions (`IconAction`: copy, open, edit-only pencil) — one row, gap 4.
+ * `onHover` — dense lists (kanban, rows beside a record): «⋯» shows on hover, focus inside or with its menu open,
+ * so a column of «⋯» doesn't become noise; the right click works as always.
  */
-export function RecordCardMenu({ className, children }: SlotProps): ReactElement | null {
+export function RecordCardMenu({
+  onHover,
+  className,
+  children
+}: SlotProps & { onHover?: boolean }): ReactElement | null {
   const onInk = useRecordCard().accent === 'ink'
-  if (empty(children)) return <RecordMenuButton onInk={onInk} className={cn(CORNER, className)} />
+  if (empty(children))
+    return <RecordMenuButton onInk={onInk} onHover={onHover} className={cn(CORNER, className)} />
   return (
     <div data-slot="record-card-menu" className={cn(CORNER, 'flex items-center gap-1', className)}>
       {children}
-      <RecordMenuButton onInk={onInk} />
+      <RecordMenuButton onInk={onInk} onHover={onHover} />
     </div>
   )
 }
