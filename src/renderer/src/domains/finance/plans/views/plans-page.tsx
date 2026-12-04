@@ -119,25 +119,23 @@ function PlanRow({
               className="mt-0.5"
             />
           </div>
-          {/* The verdict under the title, not beside it: a narrow list keeps the title readable. */}
           <div
-            className={cn(
-              'mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption',
-              active ? 'text-ink-muted' : 'text-muted-foreground'
-            )}
+            className={cn('mt-1 text-caption', active ? 'text-ink-muted' : 'text-muted-foreground')}
           >
-            {status && (
-              <Badge variant={active ? 'soft' : status.variant} className={ink}>
-                {status.label}
-              </Badge>
-            )}
-            <span>
-              {[KIND_LABEL[p.kind], `до ${monthText(p.deadline)}`, perMonth]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
+            {[KIND_LABEL[p.kind], `до ${monthText(p.deadline)}`, perMonth]
+              .filter(Boolean)
+              .join(' · ')}
           </div>
         </div>
+        {/* The verdict top right, as on the overview and in the debts list; a long one wraps, the title keeps room. */}
+        {status && (
+          <Badge
+            variant={active ? 'soft' : status.variant}
+            className={cn('h-auto max-w-36 shrink-0 text-center whitespace-normal', ink)}
+          >
+            {status.label}
+          </Badge>
+        )}
       </div>
     </ListItem>
   )

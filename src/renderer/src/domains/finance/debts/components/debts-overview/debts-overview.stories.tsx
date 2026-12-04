@@ -22,6 +22,17 @@ type Story = StoryObj<typeof meta>
 export const WithDebts: Story = {
   decorators: [seeded([[['debts', 'summary', null], SUMMARY]])]
 }
+/** Big sums are shortened («100 млн USD»), the exact amount is in the tooltip. */
+export const HugeSums: Story = {
+  decorators: [
+    seeded([
+      [
+        ['debts', 'summary', null],
+        { ...SUMMARY, owe: { USD: 100_000_299, UAH: 8930 }, owed: { UAH: 100_001_999 } }
+      ]
+    ])
+  ]
+}
 export const NothingDue: Story = {
   decorators: [seeded([[['debts', 'summary', null], { ...SUMMARY, dueThisMonth: {}, next: null }]])]
 }
