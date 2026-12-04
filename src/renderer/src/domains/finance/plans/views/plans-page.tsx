@@ -111,6 +111,7 @@ function PlanRow({
           {index + 1}
         </span>
         <div className="min-w-0 flex-1">
+          {/* The verdict top right, as on the overview and in the debts list; the meta keeps the whole width. */}
           <div className="flex min-w-0 items-start gap-1.5">
             <div className="line-clamp-2 min-w-0 text-body font-medium">{p.title}</div>
             <FavoriteMark
@@ -118,6 +119,17 @@ function PlanRow({
               onInk={active}
               className="mt-0.5"
             />
+            {status && (
+              <Badge
+                variant={active ? 'soft' : status.variant}
+                className={cn(
+                  'ml-auto h-auto max-w-36 shrink-0 text-center whitespace-normal',
+                  ink
+                )}
+              >
+                {status.label}
+              </Badge>
+            )}
           </div>
           <div
             className={cn('mt-1 text-caption', active ? 'text-ink-muted' : 'text-muted-foreground')}
@@ -127,15 +139,6 @@ function PlanRow({
               .join(' · ')}
           </div>
         </div>
-        {/* The verdict top right, as on the overview and in the debts list; a long one wraps, the title keeps room. */}
-        {status && (
-          <Badge
-            variant={active ? 'soft' : status.variant}
-            className={cn('h-auto max-w-36 shrink-0 text-center whitespace-normal', ink)}
-          >
-            {status.label}
-          </Badge>
-        )}
       </div>
     </ListItem>
   )
