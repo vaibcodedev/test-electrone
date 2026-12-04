@@ -3,7 +3,7 @@ import type { BoardSummary } from '@shared/domain/boards'
 import { fmtRelative, mdPreview } from '@/lib/format/format'
 import { TagList } from '@/components/common/record/tags'
 import { Badge } from '@/components/ui/badge'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 
 /** A board in the grid: title, description, marks, progress of its cards. */
@@ -27,7 +27,9 @@ export function BoardTile({
         {board.title}
       </RecordCard.Title>
       <RecordCard.Menu />
-      <RecordCard.Description>{mdPreview(board.description)}</RecordCard.Description>
+      <RecordCard.Description>
+        {mdPreview(board.description) || NO_DESCRIPTION}
+      </RecordCard.Description>
       <RecordCard.Badges>
         {board.overdueCount > 0 && (
           <Badge variant="destructive">{board.overdueCount} прострочено</Badge>
