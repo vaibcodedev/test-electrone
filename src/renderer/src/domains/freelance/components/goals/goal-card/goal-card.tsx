@@ -19,12 +19,15 @@ import {
 export function GoalCard({
   g,
   platformName,
-  menu
+  menu,
+  to
 }: {
   g: GoalProgress
   platformName?: string
-  /** The goal's menu (goalMenu): right click and «⋯»; none on the overview. */
+  /** The goal's menu (goalMenu): right click and «⋯». */
   menu?: RecordMenuBinding
+  /** Where the name leads (the overview → «Цілі»); none on «Цілі» itself. */
+  to?: string
 }): ReactElement {
   const [now] = useState(() => Date.now())
   const done = g.ratio >= 1
@@ -32,7 +35,7 @@ export function GoalCard({
   const value = (n: number): string => formatGoalValue(g.metric, n, g.currency)
   return (
     <RecordCard menu={menu}>
-      <RecordCard.Title>{goalTitle(g)}</RecordCard.Title>
+      <RecordCard.Title to={to}>{goalTitle(g)}</RecordCard.Title>
       <RecordCard.Menu />
       <RecordCard.Body className="flex flex-col gap-3">
         {/* A big sum pushes «з …» whole to the next line, never splits it. */}

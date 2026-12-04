@@ -14,6 +14,8 @@ import { cn } from '@/lib/utils'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { bindMenu } from '@/components/common/record-menu'
+import { resumeMenu } from '../model/resume-menu'
 import { useFilePicker } from '../hooks/use-file-picker'
 import { ResumeCard } from '../components/resumes/resume-card'
 import { NewVersionDialog } from '../components/resumes/new-version-dialog'
@@ -93,7 +95,12 @@ export function ResumesPage(): ReactElement {
                 )
                 .map((r) => (
                   <div key={`${r.id}:${r.isCurrent ? 'current' : 'old'}`} className="animate-enter">
-                    <ResumeCard resume={r} boards={boards} onPreview={() => setPreview(r)} />
+                    <ResumeCard
+                      resume={r}
+                      boards={boards}
+                      onPreview={() => setPreview(r)}
+                      menu={bindMenu(resumeMenu, r, { onPreview: () => setPreview(r) })}
+                    />
                   </div>
                 ))}
             </div>

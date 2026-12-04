@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useFilePicker } from '../../../hooks/use-file-picker'
+import { canPreviewResume } from '../../../model/resume-file'
 
 /** The version's file: its name (a PDF opens in the preview), size, «Відкрити», «Замінити / Прикріпити файл». */
 export function ResumeFileRow({
@@ -20,8 +21,7 @@ export function ResumeFileRow({
   const picker = useFilePicker(
     (sources) => sources[0] && replace.mutate({ id: resume.id, source: sources[0] })
   )
-  const isPdf = resume.mime === 'application/pdf' || /\.pdf$/i.test(resume.fileName)
-  const viewable = !!resume.filePath && isPdf
+  const viewable = canPreviewResume(resume)
   return (
     <div className="flex items-center gap-2 rounded-xl bg-card px-3 py-2">
       <FileText className="size-4 shrink-0 text-muted-foreground" />
