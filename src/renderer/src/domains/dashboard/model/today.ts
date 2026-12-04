@@ -12,9 +12,13 @@ export const GROUPS = [
 
 const TASKS: [string, string, string] = ['завдання', 'завдання', 'завдань']
 
-/** What the day holds: today's tasks; only when there are none — the late ones. */
+/**
+ * What is left to do today, the same set the badge «зроблено/усього» and the sidebar count: today's tasks with the
+ * late ones (named by their own group below). Only late ones left — said so.
+ */
 export function headline(today: number, late: number, all: number): string {
-  if (today > 0) return `${today} ${plural(today, TASKS)} на сьогодні`
+  const open = today + late
+  if (today > 0) return `${open} ${plural(open, TASKS)} на сьогодні`
   if (late > 0) return `${late} ${plural(late, TASKS)} прострочено`
   return all > 0 ? 'Усе зроблено' : 'Вільний день'
 }
