@@ -166,14 +166,12 @@ export function ApplicationBoard({
                   {list.length}
                 </span>
               </div>
-              <DropZone id={`status:${status}`} className="overflow-y-auto">
-                {list.length === 0 ? (
-                  <p className="px-2 py-3 text-meta text-muted-foreground">
-                    Перетягніть сюди картку
-                  </p>
-                ) : (
-                  <PagedCards items={list} render={renderCard} />
-                )}
+              <DropZone
+                id={`status:${status}`}
+                className="overflow-y-auto"
+                empty={list.length === 0}
+              >
+                <PagedCards items={list} render={renderCard} />
               </DropZone>
             </Card>
           )
