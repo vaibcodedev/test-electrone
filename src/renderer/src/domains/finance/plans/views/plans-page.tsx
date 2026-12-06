@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { BalancesDialog } from '../components/balances-dialog'
-import { KIND_LABEL, money, monthText, STATUS } from '../model/labels'
+import { KIND_LABEL, money, monthText, startsLater, STATUS } from '../model/labels'
 import { planMenu } from '../model/menu'
 import { PlanDetail } from '../components/plan-detail'
 import { PlanDialog } from '../components/plan-dialog'
@@ -75,6 +75,7 @@ function PlanRow({
   plan: p,
   index,
   result: r,
+  month,
   active,
   onOpen,
   onUp,
@@ -83,6 +84,7 @@ function PlanRow({
   plan: Plan
   index: number
   result: PlanResult | undefined
+  month: string
   active: boolean
   onOpen: () => void
   onUp?: () => void
@@ -134,7 +136,12 @@ function PlanRow({
           <div
             className={cn('mt-1 text-caption', active ? 'text-ink-muted' : 'text-muted-foreground')}
           >
-            {[KIND_LABEL[p.kind], `до ${monthText(p.deadline)}`, perMonth]
+            {[
+              KIND_LABEL[p.kind],
+              startsLater(p, month) ? `стартує з ${monthText(p.startMonth)}` : null,
+              `до ${monthText(p.deadline)}`,
+              perMonth
+            ]
               .filter(Boolean)
               .join(' · ')}
           </div>
@@ -242,6 +249,7 @@ export function PlansPage(): ReactElement {
                       plan={p}
                       index={order.indexOf(p.id)}
                       result={f?.plans.find((r) => r.id === p.id)}
+                      month={ctx?.month ?? ''}
                       active={p.id === open}
                       onOpen={() => setOpen(p.id)}
                       onUp={move(p.id, -1)}

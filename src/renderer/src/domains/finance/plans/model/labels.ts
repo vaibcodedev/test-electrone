@@ -76,3 +76,7 @@ export function monthGen(month: string): string {
   const [y, m] = month.split('-').map(Number)
   return format(new Date(y, m - 1, 1), 'MMMM', { locale: LOCALE })
 }
+
+/** The plan has not started yet: its month share is not counted, so lists show «Стартує з …» instead of a month bar. */
+export const startsLater = (p: { startMonth: string }, current: string): boolean =>
+  current !== '' && p.startMonth > current

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { monthName } from '@/lib/format/month'
-import { KIND_LABEL, money, monthText, STATUS } from '../../model/labels'
+import { KIND_LABEL, money, monthText, startsLater, STATUS } from '../../model/labels'
 import { useForecast } from '../../hooks/use-forecast'
 
 /** Plans shown on the overview; the rest — «Усі плани». */
@@ -55,7 +55,7 @@ export function PlansOverview({ className }: { className?: string }): ReactEleme
                     {status.label}
                   </Badge>
                 </div>
-                {m ? (
+                {m && !startsLater(p, ctx.month) ? (
                   <ProgressLine
                     continuous
                     wrapLabel
@@ -66,7 +66,9 @@ export function PlansOverview({ className }: { className?: string }): ReactEleme
                   />
                 ) : (
                   <span className="text-caption text-muted-foreground">
-                    {`${KIND_LABEL[p.kind]} · з ${monthText(r.start)} до ${monthText(r.deadline)}`}
+                    {startsLater(p, ctx.month)
+                      ? `Стартує з ${monthText(p.startMonth)} · до ${monthText(r.deadline)}`
+                      : `${KIND_LABEL[p.kind]} · з ${monthText(r.start)} до ${monthText(r.deadline)}`}
                   </span>
                 )}
               </li>
