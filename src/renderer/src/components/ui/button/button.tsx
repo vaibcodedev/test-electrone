@@ -41,7 +41,9 @@ const buttonVariants = cva(
           'justify-start rounded-xl border border-input bg-foreground/4 font-normal text-foreground hover:border-foreground/40 hover:bg-foreground/4 aria-invalid:border-destructive disabled:opacity-50',
         // On a code block (ink in both themes): «Форматувати», copy code.
         code: 'bg-(--code-control) text-(--code-fg) hover:bg-(--code-control-hover) disabled:opacity-50',
-        link: 'h-auto rounded-none px-0 text-foreground underline decoration-current/30 underline-offset-4 hover:decoration-current disabled:opacity-50'
+        // A link is text, so it gives way in a tight row (the base `shrink-0` made `min-w-0 truncate` do nothing and a
+        // long name stuck out of its card). With `truncate` it becomes a block: «…» doesn't work on a flex box.
+        link: 'h-auto shrink rounded-none px-0 text-foreground underline decoration-current/30 underline-offset-4 hover:decoration-current disabled:opacity-50 [&.truncate]:block [&.truncate]:max-w-full [&.truncate]:text-left'
       },
       // Small buttons keep their look but get an invisible hit area 4px around (docs/design-system.md →
       // Доступність): «⋯», pin and ✕ at 24px become 32px targets, xs text buttons 32px tall. 4px, not more: with

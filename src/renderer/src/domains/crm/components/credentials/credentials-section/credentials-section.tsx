@@ -81,8 +81,11 @@ export function CredentialsSection({
               >
                 <SectionLabel>
                   {g.project ? (
-                    <Button variant="link" className="text-caption font-semibold" asChild>
-                      <Link to={ENTITY_META.project.route(g.project.id)}>
+                    <Button variant="link" className="truncate text-caption font-semibold" asChild>
+                      <Link
+                        to={ENTITY_META.project.route(g.project.id)}
+                        title={`Проєкт: ${g.project.title}`}
+                      >
                         Проєкт: {g.project.title}
                       </Link>
                     </Button>

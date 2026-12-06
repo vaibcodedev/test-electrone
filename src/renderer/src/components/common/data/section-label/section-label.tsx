@@ -10,7 +10,7 @@ export function SectionLabel({
 }): ReactElement {
   return (
     <div className="flex min-h-6 items-center justify-between gap-2">
-      <h3 className="text-caption font-semibold text-muted-foreground">{children}</h3>
+      <h3 className="min-w-0 text-caption font-semibold text-muted-foreground">{children}</h3>
       {action}
     </div>
   )
