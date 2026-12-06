@@ -1,5 +1,5 @@
 import { useRef, type ReactElement } from 'react'
-import { ExternalLink, FolderOpen, Paperclip, Trash2 } from 'lucide-react'
+import { ExternalLink, FolderOpen, ImageOff, Paperclip, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { EntityRef } from '@shared/domain/common'
 import type { Attachment } from '@shared/domain/system'
@@ -21,6 +21,7 @@ import {
   ItemTitle
 } from '@/components/ui/item'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { FittedImage } from '@/components/common/media/fitted-image'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { SectionLabel } from '@/components/common/data/section-label'
@@ -91,7 +92,19 @@ export function AttachmentsPanel({ entity }: { entity: EntityRef }): ReactElemen
             <Item size="xs" className="group hover:bg-(--tile-hover)">
               <ItemMedia variant="image" className="size-8">
                 {f.mime.startsWith('image/') ? (
-                  <img src={fileUrl(f.path)} alt="" />
+                  <FittedImage
+                    src={fileUrl(f.path)}
+                    alt=""
+                    fallback={
+                      <ImageOff
+                        role="img"
+                        aria-label="Файл не знайдено"
+                        className="size-4 text-muted-foreground"
+                      >
+                        <title>Файл не знайдено</title>
+                      </ImageOff>
+                    }
+                  />
                 ) : (
                   <Paperclip className="size-4" />
                 )}

@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode
+} from 'react'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Slider } from '@/components/ui/slider'
 import { IconAction } from '@/components/common/actions/icon-action'
+import { MissingFile, useMissingFile } from '@/components/common/media/missing-file'
 import { EditableScope } from '@/components/common/record/editable-scope'
 
 /** 0:07, 1:02, 1:02:03. */
@@ -24,11 +32,15 @@ function fmtTime(s: number): string {
  */
 export function VideoPlayer({
   src,
-  className
+  className,
+  fallback
 }: {
   src: string | undefined
   className?: string
+  /** The file is gone: this instead of a dead player (by default `MissingFile`). */
+  fallback?: ReactNode
 }): ReactElement {
+  const { missing, onError } = useMissingFile(src)
   const frame = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -89,6 +101,7 @@ export function VideoPlayer({
   }
 
   const shown = scrub ?? time
+  if (missing) return <>{fallback ?? <MissingFile className={className} />}</>
   return (
     // A player, not a field of the record: its sliders must move while the record is only being read (view mode
     // disables choice controls through useReadOnly).
@@ -107,6 +120,7 @@ export function VideoPlayer({
         <video
           ref={video}
           src={src}
+          onError={onError}
           className="max-h-[inherit] w-full cursor-pointer object-contain"
           preload="metadata"
           playsInline

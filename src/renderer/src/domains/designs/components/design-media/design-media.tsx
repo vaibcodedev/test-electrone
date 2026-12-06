@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { fileUrl, isVideoPath, thumbUrl } from '@/lib/platform/files'
 import { cn } from '@/lib/utils'
 import { FittedImage } from '@/components/common/media/fitted-image'
@@ -24,17 +24,16 @@ export function DesignMedia({
   /** The original picture (the open design); tiles take the thumbnail. */
   full?: boolean
 }): ReactElement {
-  // The file was removed from the data folder: the picture says so instead of a broken-image icon.
-  const [failed, setFailed] = useState<string | null>(null)
   if (!path) return <div className={cn('aspect-video bg-surface', className)} />
-  if (failed === path) return <MissingFile label={full} className={className} />
+  // The file was removed from the data folder: the picture says so instead of a broken-image icon.
+  const missing = <MissingFile label={full} className={className} />
   if (isVideoPath(path))
-    return <DesignVideo src={fileUrl(path)} className={className} play={play} />
+    return <DesignVideo src={fileUrl(path)} className={className} play={play} fallback={missing} />
   return (
     <FittedImage
       src={full ? fileUrl(path) : thumbUrl(path)}
       alt={alt}
-      onError={() => setFailed(path)}
+      fallback={missing}
       className={className}
     />
   )

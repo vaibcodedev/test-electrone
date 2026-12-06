@@ -22,7 +22,7 @@ export function ValueCell({
     <div
       className={cn(
         'flex min-w-0 items-center gap-2 rounded-xl bg-card px-3 py-2',
-        wide && 'sm:col-span-2'
+        wide && 'col-span-full'
       )}
     >
       <div className="min-w-0 flex-1">
