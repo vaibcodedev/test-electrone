@@ -74,14 +74,21 @@ function TodayRow({ board }: { board: DailyBoard }): ReactElement {
 }
 
 /** «Сьогодні»: the boards expected today with their marks, plus the evening reminder. */
-export function TodayCard({ today }: { today: DailyBoard[] }): ReactElement {
+export function TodayCard({
+  today,
+  className
+}: {
+  today: DailyBoard[]
+  /** Place on the overview grid (gridRow). */
+  className?: string
+}): ReactElement {
   const navigate = useNavigate()
   const { data: settings } = useApi('settings', 'get')
   const expected = today.filter((b) => b.today.expected)
   const pending = expected.filter((b) => !b.today.done)
   const reminder = settings?.jobReminderTime
   return (
-    <Card className="col-span-5">
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Сьогодні, {format(new Date(), 'd MMMM', { locale: LOCALE })}</CardTitle>
         <CardDescription>
@@ -111,11 +118,12 @@ export function TodayCard({ today }: { today: DailyBoard[] }): ReactElement {
             ))}
           </ItemGroup>
         )}
-        <div className="mt-4 flex items-center gap-3 border-t pt-4">
+        {/* Wraps: in a narrow card the button goes under the text instead of squeezing it to a column. */}
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4">
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card">
             <BellRing className="size-4 text-muted-foreground" />
           </span>
-          <p className="min-w-0 flex-1 text-caption leading-snug text-muted-foreground">
+          <p className="min-w-0 flex-[1_1_10rem] text-caption leading-snug text-muted-foreground">
             {reminder ? (
               <>
                 Нагадаю о{' '}

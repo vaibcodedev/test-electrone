@@ -4,9 +4,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { DailyHeatmap } from '../daily-heatmap'
 
 /** Heatmap of the last four weeks of the board habit. */
-export function HabitCard({ today }: { today: DailyBoard[] }): ReactElement {
+export function HabitCard({
+  today,
+  className
+}: {
+  today: DailyBoard[]
+  /** Place on the overview grid (gridRow). */
+  className?: string
+}): ReactElement {
   return (
-    <Card className="col-span-7">
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Останні 4 тижні</CardTitle>
         <CardDescription>

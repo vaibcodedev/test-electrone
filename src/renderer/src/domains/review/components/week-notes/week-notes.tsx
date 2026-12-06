@@ -24,7 +24,7 @@ export function WeekNotes({
   const [cardsOpen, setCardsOpen] = useState(false)
   const hasTasks = useMemo(() => planTasks(p).length > 0, [p])
   return (
-    <div className="col-span-12 grid grid-cols-2 gap-3">
+    <div className="col-span-12 grid grid-cols-1 gap-3 @4xl/page-grid:grid-cols-2">
       <Card>
         <CardContent>
           <MarkdownField

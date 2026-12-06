@@ -6,7 +6,7 @@ import { DoneCard } from './'
 const meta = {
   title: 'Domains/Review/DoneCard',
   component: DoneCard,
-  args: { done: SNAPSHOT.done },
+  args: { done: SNAPSHOT.done, className: 'col-span-3' },
   decorators: [
     (Story): ReactElement => (
       <div className="grid w-4xl grid-cols-12 gap-3">

@@ -24,15 +24,18 @@ import { NoRows } from '../no-rows'
 export function MostCopiedCard({
   items,
   query,
-  onCopy
+  onCopy,
+  className
 }: {
   items: CopiedItem[]
   query: ListQuery
   onCopy: (item: CopiedItem) => void
+  /** Place on the page grid (gridRow). */
+  className?: string
 }): ReactElement {
   const navigate = useNavigate()
   return (
-    <ListCard title="Часто копіюю" className="col-span-6">
+    <ListCard title="Часто копіюю" className={className}>
       {items.length ? (
         <ItemGroup className="gap-1.5">
           {items.map((x) => {

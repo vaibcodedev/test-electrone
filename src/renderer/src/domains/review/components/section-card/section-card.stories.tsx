@@ -9,7 +9,7 @@ const meta = {
   args: { section: SECTION_WORK, wide: false },
   decorators: [
     (Story): ReactElement => (
-      <div className="grid w-3xl grid-cols-2 gap-3">
+      <div className="@container/page-grid grid w-3xl grid-cols-2 gap-3">
         <Story />
       </div>
     )

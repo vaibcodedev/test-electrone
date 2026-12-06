@@ -6,7 +6,7 @@ import { PendingCard } from './'
 const meta = {
   title: 'Domains/Review/PendingCard',
   component: PendingCard,
-  args: { pending: SNAPSHOT.pending },
+  args: { pending: SNAPSHOT.pending, className: 'col-span-5' },
   decorators: [
     (Story): ReactElement => (
       <div className="grid w-4xl grid-cols-12 gap-3">

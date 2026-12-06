@@ -16,7 +16,8 @@ export function SectionCards({
 }): ReactElement {
   const navigate = useNavigate()
   return (
-    <div className="stagger grid grid-cols-4 gap-3">
+    // A row of the page grid: two a row on a narrow page, four from 36rem.
+    <div className="stagger col-span-12 grid grid-cols-2 gap-3 @xl/page-grid:grid-cols-4">
       {SECTIONS.map((s) => {
         const Icon = ENTITY_ICON[s.type]
         const count = counts?.[s.type] ?? 0

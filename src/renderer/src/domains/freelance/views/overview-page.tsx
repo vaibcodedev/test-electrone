@@ -12,6 +12,7 @@ import { ItemGroup } from '@/components/ui/item'
 import { MoneyValue } from '@/components/common/data/money-value'
 import { StatTile } from '@/components/common/data/stat-tile'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { PageGrid, gridRow, gridTile } from '@/components/layouts/page-grid'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { EmptyValue } from '@/components/common/data/empty-value'
 import { GoalCard } from '../components/goals/goal-card'
@@ -61,6 +62,8 @@ export function FreelanceOverviewPage(): React.ReactElement {
   const go = (platformId: string): void => void navigate(`/freelance/p/${platformId}?tab=stats`)
   const netEntries = Object.entries(month?.net ?? {}) as [Currency, number][]
   const totals = stats?.totals
+  const [moneyTile, funnelCard] = gridRow([4, 8])
+  const [staleCard, creditsCard] = gridRow([6, 6])
 
   return (
     <Page>
@@ -70,11 +73,11 @@ export function FreelanceOverviewPage(): React.ReactElement {
         actions={<NewProposalAction platforms={platformList} />}
       />
       <PageBody>
-        <div className="stagger grid grid-cols-12 gap-3">
+        <PageGrid className="stagger">
           {/* Money and contracts */}
           <StatTile
             tone="ink"
-            className="col-span-4"
+            className={moneyTile}
             label="На руки цього місяця"
             value={
               netEntries.length ? (
@@ -98,7 +101,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
             }
           />
 
-          <Card className="col-span-8">
+          <Card className={funnelCard}>
             <CardHeader>
               <CardTitle>Воронка за 30 днів</CardTitle>
               {stats?.avgReplyHours != null && (
@@ -127,7 +130,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
           </Card>
 
           {/* Attention */}
-          <Card className="col-span-6">
+          <Card className={staleCard}>
             <CardHeader>
               <CardTitle>Час нагадати</CardTitle>
               <CardDescription>Відгуки без відповіді понад 3 дні.</CardDescription>
@@ -150,7 +153,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
             </CardContent>
           </Card>
 
-          <Card className="col-span-6">
+          <Card className={creditsCard}>
             <CardHeader>
               <CardTitle>Баланс кредитів</CardTitle>
               <CardDescription>Попередження, коли лишилося менше {LOW_CREDITS}.</CardDescription>
@@ -184,7 +187,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
           </div>
           {goals.length === 0 ? (
             <Card className="col-span-12">
-              <CardContent className="flex items-center justify-between gap-4">
+              <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <p className="text-body text-muted-foreground">
                   Поставте ціль — наприклад, 10 відгуків на тиждень.
                 </p>
@@ -199,7 +202,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
             </Card>
           ) : (
             goals.map((g) => (
-              <div key={g.id} className="col-span-4">
+              <div key={g.id} className={gridTile(4)}>
                 <GoalCard g={g} platformName={platformName(g.platformId)} />
               </div>
             ))
@@ -212,7 +215,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
               onRestore={(id) => unarchive.mutate({ id, patch: { archived: false } })}
             />
           )}
-        </div>
+        </PageGrid>
       </PageBody>
     </Page>
   )

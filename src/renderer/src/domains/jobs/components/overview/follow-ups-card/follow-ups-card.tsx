@@ -16,14 +16,17 @@ import {
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
 
 export function FollowUpsCard({
-  followUps
+  followUps,
+  className
 }: {
   followUps: JobsOverview['followUps']
+  /** Place on the overview grid (gridRow). */
+  className?: string
 }): ReactElement {
   const navigate = useNavigate()
   const [now] = useState(() => Date.now())
   return (
-    <Card className="col-span-6">
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Нагадати про себе</CardTitle>
         <CardDescription>Настав час нагадування або немає відповіді тиждень.</CardDescription>

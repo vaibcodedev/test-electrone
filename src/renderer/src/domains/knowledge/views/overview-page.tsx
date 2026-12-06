@@ -6,6 +6,7 @@ import { useApi, useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format/format'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { PageGrid, gridRow } from '@/components/layouts/page-grid'
 import { KNOWLEDGE_TYPES, SECTIONS } from '../model/sections'
 import { useCopyItem } from '../hooks/use-copy-item'
 import { SectionCards } from '../components/section-cards'
@@ -28,6 +29,8 @@ export function KnowledgeOverviewPage(): ReactElement {
   const counts = dash.data?.counts
   const total = SECTIONS.reduce((s, x) => s + (counts?.[x.type] ?? 0), 0)
   const allResolved = !!fixCounts.data && fixCounts.data.open === 0 && fixCounts.data.resolved > 0
+  // Two a row on a page from 36rem, one when narrow (PageGrid).
+  const lists = [...gridRow([6, 6]), ...gridRow([6, 6])]
 
   if (!dash.data && dash.isError)
     return (
@@ -55,29 +58,34 @@ export function KnowledgeOverviewPage(): ReactElement {
         }
       />
       <PageBody>
-        <div className="flex flex-col gap-3">
+        <PageGrid className="stagger">
           <SectionCards counts={counts} />
-          <div className="stagger grid grid-cols-12 gap-3">
-            <RecentCard
-              items={recent}
-              query={recentQuery}
-              onNewNote={counts && total === 0 ? newNote : undefined}
-              creating={createNote.isPending}
-            />
-            <MostCopiedCard items={top.data ?? []} query={top} onCopy={(x) => void copy(x)} />
-            <OpenFixesCard
-              fixes={fixes.data ?? []}
-              openCount={fixCounts.data?.open ?? 0}
-              allResolved={allResolved}
-              query={{
-                isLoading: fixes.isLoading || fixCounts.isLoading,
-                isError: fixes.isError,
-                refetch: fixes.refetch
-              }}
-            />
-            <WantLibrariesCard libraries={libs.data ?? []} query={libs} />
-          </div>
-        </div>
+          <RecentCard
+            className={lists[0]}
+            items={recent}
+            query={recentQuery}
+            onNewNote={counts && total === 0 ? newNote : undefined}
+            creating={createNote.isPending}
+          />
+          <MostCopiedCard
+            className={lists[1]}
+            items={top.data ?? []}
+            query={top}
+            onCopy={(x) => void copy(x)}
+          />
+          <OpenFixesCard
+            className={lists[2]}
+            fixes={fixes.data ?? []}
+            openCount={fixCounts.data?.open ?? 0}
+            allResolved={allResolved}
+            query={{
+              isLoading: fixes.isLoading || fixCounts.isLoading,
+              isError: fixes.isError,
+              refetch: fixes.refetch
+            }}
+          />
+          <WantLibrariesCard className={lists[3]} libraries={libs.data ?? []} query={libs} />
+        </PageGrid>
       </PageBody>
     </Page>
   )

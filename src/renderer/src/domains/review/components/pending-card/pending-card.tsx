@@ -7,10 +7,17 @@ import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 
 /** «Висить»: unanswered proposals, overdue tasks and the like, by group. */
-export function PendingCard({ pending }: { pending: WeekSnapshot['pending'] }): ReactElement {
+export function PendingCard({
+  pending,
+  className
+}: {
+  pending: WeekSnapshot['pending']
+  /** Place on the page grid (gridRow). */
+  className?: string
+}): ReactElement {
   const navigate = useNavigate()
   return (
-    <ListCard title="Висить" className="col-span-5">
+    <ListCard title="Висить" className={className}>
       {pending.length === 0 ? (
         <CardEmptyText>Нічого не висить — на відгуки відповіли, завдання вчасно.</CardEmptyText>
       ) : (

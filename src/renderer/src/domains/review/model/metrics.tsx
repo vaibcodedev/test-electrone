@@ -27,13 +27,23 @@ export function keepHyphenated(text: string): ReactNode {
  * tiles with no hole (5 → 3 + 2 on a 6-column grid). Static classes: Tailwind only sees literal class names.
  */
 export function metricLayout(n: number): { grid: string; tile: (i: number) => string } {
+  // Narrower than 24rem (a narrow page) two a row, the odd last tile takes both: three a row cut the labels.
   if (n === 5)
     return {
-      grid: 'grid-cols-6 @2xl:grid-cols-5',
-      tile: (i) => (i < 3 ? 'col-span-2 @2xl:col-span-1' : 'col-span-3 @2xl:col-span-1')
+      grid: 'grid-cols-2 @sm:grid-cols-6 @2xl:grid-cols-5',
+      tile: (i) =>
+        i < 3
+          ? '@sm:col-span-2 @2xl:col-span-1'
+          : i === 4
+            ? 'col-span-2 @sm:col-span-3 @2xl:col-span-1'
+            : '@sm:col-span-3 @2xl:col-span-1'
     }
   if (n === 4) return { grid: 'grid-cols-2 @md:grid-cols-4', tile: () => '' }
-  if (n === 3) return { grid: 'grid-cols-3', tile: () => '' }
+  if (n === 3)
+    return {
+      grid: 'grid-cols-2 @sm:grid-cols-3',
+      tile: (i) => (i === 2 ? 'col-span-2 @sm:col-span-1' : '')
+    }
   if (n === 2) return { grid: 'grid-cols-2', tile: () => '' }
   return { grid: 'grid-cols-1', tile: () => '' }
 }
