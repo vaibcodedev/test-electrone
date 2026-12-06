@@ -6,6 +6,7 @@ import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
+import { FIT_SHRINK } from '@/components/common/data/fit-row'
 import { TagList } from '@/components/common/record/tags'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { NO_TEXT } from '../../model/constants'
@@ -45,7 +46,7 @@ export function NoteTile({
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(note.updatedAt)}>
         {note.folder && (
-          <Badge variant="outline" truncate className="min-w-0 shrink">
+          <Badge variant="outline" truncate className={FIT_SHRINK}>
             {note.folder}
           </Badge>
         )}

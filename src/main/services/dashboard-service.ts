@@ -2,6 +2,7 @@ import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm'
 import type { EntityType } from '@shared/entity-types'
 import type { EntitySummary } from '@shared/domain/common'
 import type { DashboardData } from '@shared/domain/system'
+import { isOverdue } from '@shared/due'
 import type { DbContext } from '../db/client'
 import { cards, ideas } from '../db/schema'
 import type { AnyRow, EntityRegistry } from '../core/registry'
@@ -94,11 +95,12 @@ export class DashboardService {
     const t = now()
     const todayStart = startOfDay(t)
     const todayEnd = endOfDay(t)
-    const dueToday = this.mods.boards.due({ from: todayStart, to: todayEnd })
-    const overdue = this.mods.boards
-      .due({ from: 0, to: todayStart - 1 })
-      .filter((c) => !c.columnIsDone)
-      .slice(-20)
+    const due = this.mods.boards.due({ from: 0, to: todayEnd })
+    // Today's card whose hour has passed is already late: it moves from today's group to the late one.
+    const late = due.filter((c) => isOverdue(c.dueAt, c.columnIsDone, t))
+    const lateIds = new Set(late.map((c) => c.id))
+    const dueToday = due.filter((c) => c.dueAt! >= todayStart && !lateIds.has(c.id))
+    const overdue = late.slice(-20)
     return {
       today: {
         cards: dueToday,

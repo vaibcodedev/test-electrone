@@ -92,6 +92,17 @@ for (const r of ROUTES) {
     const res = []
     const desc = (el) =>
       `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 4).join('.')} «${(el.textContent || '').trim().slice(0, 40)}»`
+    // Where the element's right edge is really seen: an overflow-hidden / clip ancestor cuts it off. The walk stops
+    // at a scroller — beyond its edge the content can be scrolled to, so it does spill.
+    const visibleRight = (el) => {
+      let right = el.getBoundingClientRect().right
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        const x = getComputedStyle(p).overflowX
+        if (x === 'auto' || x === 'scroll') break
+        if (x === 'hidden' || x === 'clip') right = Math.min(right, p.getBoundingClientRect().right)
+      }
+      return right
+    }
     for (const el of document.querySelectorAll(
       'main *, [data-slot=app-sidebar] *, [data-slot=sidebar] *, [data-slot=card] *'
     )) {
@@ -103,8 +114,9 @@ for (const r of ROUTES) {
       if (!rc.width || !rc.height) continue
       // A tile half past the edge of a horizontal scroll row (the «Добірки» row) is clipped by the row, not the window.
       const inRow = el.closest('[data-scroll-row]')
-      if (!inRow && rc.right > vw + 2 && rc.left < vw)
-        res.push(['window', desc(el), Math.round(rc.right - vw)])
+      const right = visibleRight(el)
+      if (!inRow && right > vw + 2 && rc.left < vw)
+        res.push(['window', desc(el), Math.round(right - vw)])
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
       if (!hasText) continue
       const over = el.scrollWidth - el.clientWidth

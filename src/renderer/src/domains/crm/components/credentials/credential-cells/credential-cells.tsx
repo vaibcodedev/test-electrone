@@ -39,7 +39,7 @@ export function cellsOf(item: Credential): ReactElement[] {
   }
   switch (item.kind) {
     case 'account':
-      plain('Логін', item.login)
+      // The login is the main line already (with its own «Скопіювати логін»).
       password()
       if (has('totp')) cells.push(<TotpCell key="totp" id={item.id} />)
       if (has('backupCodes')) secret('Резервні коди', 'backupCodes', true)

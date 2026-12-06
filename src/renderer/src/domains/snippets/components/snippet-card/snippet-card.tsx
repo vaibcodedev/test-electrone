@@ -3,11 +3,13 @@ import type { Snippet } from '@shared/domain/snippets'
 import { cn } from '@/lib/utils'
 import { fmtRelative, mdPreview, plural } from '@/lib/format/format'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
+import { FitRow } from '@/components/common/data/fit-row'
 import { TagList } from '@/components/common/record/tags'
 import { CopyButton } from '@/components/common/actions/copy-button'
 import { CodeBlock } from '@/components/common/editor/code-block'
 import { RecordCard } from '@/components/common/record/record-card'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
+import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { LANGUAGE_COLOR, TIMES } from '../../model/constants'
 
 /**
@@ -73,7 +75,8 @@ export function SnippetCard({
           )}
         </RecordCard.Body>
       )}
-      <RecordCard.Meta className="mt-3">
+      {/* A narrow card moves «Скопіювати» to a second line rather than cut the language or the time. */}
+      <RecordCard.Meta className="mt-3 flex-wrap gap-y-2">
         <span className="flex shrink-0 items-center gap-1.5">
           <span
             aria-hidden
@@ -82,15 +85,11 @@ export function SnippetCard({
           />
           {LANGUAGE_LABEL[item.language]}
         </span>
-        {/* Tags give way first: the date or the copy count stays whole. */}
-        {!compact && (
-          <TagList
-            tags={item.tags}
-            max={2}
-            className="min-w-0 shrink-[8] flex-nowrap overflow-hidden"
-          />
-        )}
-        <span className="min-w-0 truncate">
+        {/* Tags only get what is left over (basis 0): they give way first, the date or the copy count stays whole. */}
+        <FitRow className="flex-1 basis-0">
+          {!compact && <TagList tags={item.tags} max={2} className={TEXT_TILE.tags} />}
+        </FitRow>
+        <span className="shrink-0">
           {item.copyCount > 0
             ? `скопійовано ${item.copyCount} ${plural(item.copyCount, TIMES)}`
             : fmtRelative(item.updatedAt)}

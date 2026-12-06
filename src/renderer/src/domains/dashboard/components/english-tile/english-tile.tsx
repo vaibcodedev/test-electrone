@@ -34,7 +34,7 @@ export function EnglishTile({
         {word ? (
           <Button
             variant="link"
-            className="flex-col items-start gap-1 text-left whitespace-normal no-underline"
+            className="max-w-full flex-col items-start gap-1 text-left whitespace-normal wrap-anywhere no-underline"
             onClick={() => navigate(ENTITY_META.word.route(word.id))}
           >
             <span className="font-display text-headline leading-tight">{word.term}</span>

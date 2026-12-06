@@ -4,6 +4,7 @@ import type { EntitySummary } from '@shared/domain/common'
 import type { WeekMetric, WeekSection, WeekSnapshot, WeeklyReview } from '@shared/domain/review'
 import { calendarItemRoute } from '@shared/domain/calendar'
 import type { TimeByEntry } from '@shared/domain/time'
+import { isOverdue } from '@shared/due'
 import { boards, cards, weeklyReviews } from '../db/schema'
 import { addDays, dayKey, startOfWeek } from '../core/util'
 import { WeeklyReviewNumbers } from './weekly-review-numbers'
@@ -104,8 +105,8 @@ export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
       subtitle: a.company || undefined
     }))
     const overdue = this.mods.boards
-      .due({ from: 0, to: Date.now() - 1 })
-      .filter((c) => !c.columnIsDone)
+      .due({ from: 0, to: Date.now() })
+      .filter((c) => isOverdue(c.dueAt, c.columnIsDone))
       .map((c): EntitySummary => ({
         type: 'card',
         id: c.id,

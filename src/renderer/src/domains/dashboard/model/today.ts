@@ -1,4 +1,4 @@
-import { differenceInCalendarDays } from 'date-fns'
+import { differenceInCalendarDays, format } from 'date-fns'
 import { plural } from '@/lib/format/format'
 
 /** One limit of rows for the late and today's groups together. */
@@ -19,8 +19,9 @@ export function headline(today: number, late: number, all: number): string {
   return all > 0 ? 'Усе зроблено' : 'Вільний день'
 }
 
-/** «вчора», «3 дні тому»: calendar days, so a clock change never shifts the count. */
-export function daysLate(todayStart: number, dueAt: number): string {
-  const n = Math.max(1, differenceInCalendarDays(todayStart, dueAt))
+/** «о 09:30» for a deadline missed today, else «вчора», «3 дні тому»: calendar days, safe over a clock change. */
+export function lateText(todayStart: number, dueAt: number): string {
+  if (dueAt >= todayStart) return `о ${format(dueAt, 'HH:mm')}`
+  const n = differenceInCalendarDays(todayStart, dueAt)
   return n === 1 ? 'вчора' : `${n} ${plural(n, ['день', 'дні', 'днів'])} тому`
 }
