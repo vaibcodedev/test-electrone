@@ -27,16 +27,17 @@ import { ExpenseDialog } from '../components/dialogs/expense-dialog'
 type AddKind = 'subscription' | 'expense'
 
 /**
- * Five tiles without holes: 2 columns (the last tile spans the row), then 3 + 2 on a 6-column grid,
- * then one row. The skeleton uses the same spans, so nothing jumps when data arrives.
+ * Five tiles without holes: one column on a narrow page (two cut the sums), 2 columns from 24rem (the last
+ * tile spans the row), then 3 + 2 on a 6-column grid, then one row. The skeleton uses the same spans, so
+ * nothing jumps when data arrives.
  */
-const TILE_GRID = 'stagger grid grid-cols-2 gap-3 @2xl:grid-cols-6 @5xl:grid-cols-5'
+const TILE_GRID = 'stagger grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-6 @5xl:grid-cols-5'
 const TILE_SPANS = [
   '@2xl:col-span-2 @5xl:col-span-1',
   '@2xl:col-span-2 @5xl:col-span-1',
   '@2xl:col-span-2 @5xl:col-span-1',
   '@2xl:col-span-3 @5xl:col-span-1',
-  'col-span-2 @2xl:col-span-3 @5xl:col-span-1'
+  '@sm:col-span-2 @2xl:col-span-3 @5xl:col-span-1'
 ]
 
 export function FinanceOverviewPage(): ReactElement {
@@ -143,9 +144,9 @@ export function FinanceOverviewPage(): ReactElement {
           {/* Outside the `report` branch: chart and cards have their own queries and skeletons, so the
               page doesn't jump when they all appear at once. */}
           <YearChart month={month} />
-          {/* Equal-height cards; empty ones centre their compact state. Two across, the third one
-              takes the whole second row instead of leaving half of it empty. */}
-          <div className="grid grid-cols-1 items-stretch gap-3 @2xl:grid-cols-2 @4xl:grid-cols-3">
+          {/* Cards as tall as their lists (a one-row list next to a long one is not stretched into an empty
+              card). Two across, the third one takes the whole second row instead of leaving half of it empty. */}
+          <div className="grid grid-cols-1 items-start gap-3 @2xl:grid-cols-2 @4xl:grid-cols-3">
             <UnpaidSubscriptions month={month} onAdd={() => add.openWith('subscription')} />
             <PlatformBalances month={month} />
             <ExpensesByCategory

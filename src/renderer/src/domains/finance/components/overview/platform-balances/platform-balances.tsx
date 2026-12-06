@@ -33,7 +33,7 @@ export function PlatformBalances({ month }: { month: string }): ReactElement {
   // A new base: the empty state explains itself and has its own action, so no second one up here.
   const started = earned || list.length > 0
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle>Гроші на платформах</CardTitle>
         {started && (

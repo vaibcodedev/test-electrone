@@ -43,7 +43,7 @@ export function UnpaidSubscriptions({
     `${ts < today ? 'мало списатися' : 'спишеться'} ${fmtDay(ts)}`
   const unpaid = rows?.filter((r) => !r.expenseId) ?? []
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle>Не оплачено за {monthName(month)}</CardTitle>
         {/* No regular payments at all: the empty state's «Додати платіж» is the only action. */}
