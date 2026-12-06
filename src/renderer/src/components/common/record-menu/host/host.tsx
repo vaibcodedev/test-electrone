@@ -14,9 +14,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { MenuSessionContext, useSharedItems, type MenuSession } from './actions'
-import { menuGroups, shownLabel, type MenuItemSpec, type Shown } from './model'
-import { markRecordMenuClosed, useMenuRequest, type MenuRequest } from './store'
+import { MenuSessionContext, useSharedItems, type MenuSession } from '../actions/actions'
+import { menuGroups, shownLabel, type MenuItemSpec, type Shown } from '../model'
+import { markRecordMenuClosed, useMenuRequest, type MenuRequest } from '../store'
 
 /** The menu's own content (also the test hook). */
 export const RECORD_MENU_CONTENT = 'data-record-menu-content'

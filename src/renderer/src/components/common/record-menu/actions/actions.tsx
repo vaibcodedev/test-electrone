@@ -22,7 +22,7 @@ import { useUi } from '@/stores/ui-store'
 import { copyText } from '@/components/common/actions/copy-text'
 import { toastPinToggled } from '@/components/common/record/pin-buttons'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
-import type { Entry, MenuItemSpec, SubmenuSpec } from './model'
+import type { Entry, MenuItemSpec, SubmenuSpec } from '../model'
 
 /** The open menu: where it was opened from (focus goes there, or next to it once the record is gone). */
 export interface MenuSession {

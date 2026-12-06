@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useDraggable } from '@dnd-kit/core'
-import { DragShell } from './drag-shell'
+import { DragShell } from '../drag-shell'
 
 /**
  * A RecordCard dropped onto columns that decide its value (a status pipeline: no order inside a column). The card

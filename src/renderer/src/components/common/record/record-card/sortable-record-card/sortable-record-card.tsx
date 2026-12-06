@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { SORTABLE_TRANSITION } from '@/lib/motion/motion'
-import { DragShell } from './drag-shell'
+import { DragShell } from '../drag-shell'
 
 /**
  * A RecordCard in a dnd-kit sortable list (SortableContext around, DragOverlay with `SortableRecordCardOverlay`):

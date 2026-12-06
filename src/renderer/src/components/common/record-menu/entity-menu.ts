@@ -5,7 +5,7 @@ import { api } from '@/api/client'
 import { invalidateAll, useApiMutation } from '@/api/query'
 import { reportError } from '@/api/errors'
 import { defineRecordMenu } from './model'
-import { useOpenItem } from './actions'
+import { useOpenItem } from './actions/actions'
 
 /** What the row's place adds: its own open handler, the link it stands for, the tag whose list it is in. */
 export interface EntityMenuContext {
