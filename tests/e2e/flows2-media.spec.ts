@@ -1,3 +1,5 @@
+import { rmSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { expect, test, uid, type Vault, type VaultWindow } from './fixtures'
 
@@ -65,6 +67,33 @@ async function stubOpenExternal(
 }
 
 test.describe('дизайни: галерея, колір, добірка', () => {
+  // The picture file was deleted from the data folder by hand: the tile and the open design say so
+  // (MissingFile), not the browser's broken-image icon; the record itself stays.
+  test('файл картинки видалено з диска → плитка й дизайн показують «Файл не знайдено»', async ({
+    vault
+  }) => {
+    const { win, rpc, go, app } = vault
+    const token = uid()
+    const design = await importSolidImage(win, `gone-${token}`, '#00ffff')
+    const imagePath: string = (await rpc('designs.get', design.id)).imagePath
+    const userData = await app.evaluate(({ app: a }) => a.getPath('userData'))
+    rmSync(join(userData, 'data', 'files', imagePath), { force: true })
+
+    await go('/designs')
+    const tile = win.locator('[data-slot="card"]').filter({ hasText: design.title })
+    await expect(tile.getByRole('img', { name: 'Файл не знайдено' })).toBeVisible()
+    await tile.click()
+    await expect(
+      win.getByRole('dialog').getByRole('img', { name: 'Файл не знайдено' })
+    ).toBeVisible()
+    await expect(win.getByRole('dialog').getByText('Файл не знайдено')).toBeVisible()
+    // The 404s of the deleted file are what this test provokes: leave the gallery, let them arrive, drop them.
+    await win.keyboard.press('Escape')
+    await go('/')
+    await win.waitForTimeout(1000)
+    vault.errors.length = 0
+  })
+
   test('картинка → палітра в галереї → «Колір» лишає лише її → «У добірку» → добірка показує її', async ({
     vault
   }) => {

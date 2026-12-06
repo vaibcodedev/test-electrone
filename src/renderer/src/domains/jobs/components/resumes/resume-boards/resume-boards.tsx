@@ -26,7 +26,7 @@ export function ResumeBoards({
           const id = `rb-${resume.id}-${b.id}`
           const at = uploadedOn.get(b.id)
           return (
-            <div key={b.id} className="flex items-center gap-2">
+            <div key={b.id} className="flex min-h-8 items-center gap-2">
               <Checkbox
                 id={id}
                 checked={!!at}

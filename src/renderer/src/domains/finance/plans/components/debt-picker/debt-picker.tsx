@@ -53,7 +53,7 @@ export function DebtPicker({
       {chosen !== null && !!debts?.length && (
         <div className="flex flex-col gap-2" role="group" aria-label="Борги плану">
           {debts.map((d) => (
-            <div key={d.id} className="flex items-center gap-3">
+            <div key={d.id} className="flex min-h-8 items-center gap-3">
               <Checkbox
                 id={`${id}-${d.id}`}
                 checked={chosen.includes(d.id)}

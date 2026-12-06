@@ -14,13 +14,14 @@ import { Checkbox as CheckboxPrimitive } from 'radix-ui'
 const checkboxVariants = cva(
   // Unchecked border foreground/50 (≥3:1): the empty square is the only sign of the control. Focus — the
   // global :focus-visible outline (globals.css).
-  'peer size-4 shrink-0 rounded-[4px] border border-foreground/50 shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary',
+  // `after`: an invisible click zone around the box — 32px for the 16px square, 34px for the 22px circle (§17).
+  'peer relative size-4 shrink-0 after:absolute after:-inset-2 after:content-[""] rounded-[4px] border border-foreground/50 shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary',
   {
     variants: {
       variant: {
         default: '',
         round:
-          'size-5.5 rounded-full bg-card data-[state=checked]:border-lime data-[state=checked]:bg-lime data-[state=checked]:text-lime-foreground dark:data-[state=checked]:bg-lime'
+          'size-5.5 rounded-full bg-card after:-inset-1.5 data-[state=checked]:border-lime data-[state=checked]:bg-lime data-[state=checked]:text-lime-foreground dark:data-[state=checked]:bg-lime'
       }
     },
     defaultVariants: { variant: 'default' }
