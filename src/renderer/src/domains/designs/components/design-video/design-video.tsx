@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { VideoPlayer } from '@/components/common/media/video-player'
 import { MutedVideo } from '@/components/common/media/muted-video'
 
@@ -6,12 +6,15 @@ import { MutedVideo } from '@/components/common/media/muted-video'
 export function DesignVideo({
   src,
   className,
-  play
+  play,
+  fallback
 }: {
   src: string | undefined
   className?: string
   play: 'hover' | 'controls' | 'none' | 'auto'
+  fallback?: ReactNode
 }): ReactElement {
-  if (play === 'controls') return <VideoPlayer src={src} className={className} />
-  return <MutedVideo src={src} className={className} play={play} />
+  if (play === 'controls')
+    return <VideoPlayer src={src} className={className} fallback={fallback} />
+  return <MutedVideo src={src} className={className} play={play} fallback={fallback} />
 }

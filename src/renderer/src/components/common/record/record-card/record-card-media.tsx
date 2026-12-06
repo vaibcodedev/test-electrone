@@ -1,4 +1,4 @@
-import { Children, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
+import { Children, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { ImageOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { fileUrl, isVideoPath, thumbUrl } from '@/lib/platform/files'
@@ -58,25 +58,28 @@ export function RecordCardImage({
   fallback?: ReactNode
   className?: string
 }): ReactElement {
-  const [failed, setFailed] = useState<string | null>(null)
   const fill = cn('size-full object-cover', className)
-  if (!path || failed === path)
-    return (
-      <>
-        {fallback ?? (
-          <div className="grid size-full place-items-center text-muted-foreground">
-            <ImageOff aria-hidden className="size-6" />
-          </div>
-        )}
-      </>
-    )
+  // No path — a quiet icon; a file that is gone — `fallback` or `MissingFile` (icon only: a tile has no room for the sentence).
+  const empty = fallback ?? (
+    <div className="grid size-full place-items-center text-muted-foreground">
+      <ImageOff aria-hidden className="size-6" />
+    </div>
+  )
+  if (!path) return <>{empty}</>
   if (isVideoPath(path))
-    return <MutedVideo src={fileUrl(path)} play="hover" className={cn(fill, top && 'object-top')} />
+    return (
+      <MutedVideo
+        src={fileUrl(path)}
+        play="hover"
+        fallback={fallback}
+        className={cn(fill, top && 'object-top')}
+      />
+    )
   return (
     <FittedImage
       src={thumbUrl(path)}
       alt={alt}
-      onError={() => setFailed(path)}
+      fallback={fallback}
       className={cn(fill, top && 'data-tall:object-top')}
     />
   )

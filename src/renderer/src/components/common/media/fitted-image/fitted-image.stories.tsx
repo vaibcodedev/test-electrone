@@ -34,3 +34,6 @@ export const TallKeepsTop: Story = {
 /** A 16px favicon stays at its own size in the middle, not stretched. */
 export const Small: Story = { args: { src: svg(16) } }
 export const NoSource: Story = { args: { src: undefined } }
+
+/** The file is gone: the placeholder instead of a broken-image icon. */
+export const FileMissing: Story = { args: { src: 'vault-file://missing/none.png' } }

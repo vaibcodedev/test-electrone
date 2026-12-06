@@ -11,6 +11,8 @@ import { SectionLabel } from '@/components/common/data/section-label'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { FittedImage } from '@/components/common/media/fitted-image'
+import { MissingFile } from '@/components/common/media/missing-file'
 import { Empty, EmptyDescription, EmptyMedia } from '@/components/ui/empty'
 
 /** Screenshot / GIF of the component: drop, paste (Ctrl+V) or take from clipboard — while editing. */
@@ -43,7 +45,12 @@ export function CoverField({
               isOver && 'ring-2 ring-inset ring-ring'
             )}
           >
-            <img src={fileUrl(item.coverPath)} alt="" className="max-h-48 w-full object-cover" />
+            <FittedImage
+              src={fileUrl(item.coverPath)}
+              alt=""
+              fallback={<MissingFile />}
+              className="max-h-48 w-full object-cover"
+            />
             {!readOnly && (
               // A card plate over the screenshot: a bare ghost icon would vanish on a busy image.
               <IconAction

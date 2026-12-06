@@ -47,7 +47,9 @@ export function CredentialBody({
         </div>
       )}
       {cells.length > 0 ? (
-        <div className="grid gap-2 sm:grid-cols-2">{cells}</div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2">
+          {cells}
+        </div>
       ) : (
         // Editing: the pencil is right above, so the hint only says what is missing.
         <p className="text-caption text-muted-foreground">

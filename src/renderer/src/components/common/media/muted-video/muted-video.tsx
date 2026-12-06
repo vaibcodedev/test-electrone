@@ -1,15 +1,20 @@
-import { useEffect, useRef, type ReactElement } from 'react'
+import { useEffect, useRef, type ReactElement, type ReactNode } from 'react'
+import { MissingFile, useMissingFile } from '@/components/common/media/missing-file'
 
 /** Tiles and pickers: muted, looping, no controls; «hover» plays while the card is pointed at or focused. */
 export function MutedVideo({
   src,
   className,
-  play
+  play,
+  fallback
 }: {
   src: string | undefined
   className?: string
   play: 'hover' | 'none' | 'auto'
+  /** The file is gone: this instead of a black box (by default `MissingFile`). */
+  fallback?: ReactNode
 }): ReactElement {
+  const { missing, onError } = useMissingFile(src)
   const ref = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const video = ref.current
@@ -32,12 +37,15 @@ export function MutedVideo({
       card.removeEventListener('focusout', stop)
     }
   }, [play])
+  if (missing)
+    return <>{fallback ?? <MissingFile label={false} className="size-full aspect-auto" />}</>
   return (
     <video
       ref={ref}
       // #t=0.1: the first frame shows at rest instead of a black box.
       src={play === 'auto' ? src : src && `${src}#t=0.1`}
       className={className}
+      onError={onError}
       muted
       loop
       autoPlay={play === 'auto'}

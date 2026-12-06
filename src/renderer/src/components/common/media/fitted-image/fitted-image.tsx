@@ -1,25 +1,29 @@
-import { useState, type ReactElement } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { MissingFile, useMissingFile } from '@/components/common/media/missing-file'
 
 /**
  * A picture that is smaller than its box (a 16px favicon, a small icon) is shown at its own size in the middle
  * instead of being stretched by `object-cover` into a blurry blow-up. `data-tall` marks a picture taller than it
- * is wide (a long screenshot: a caller may keep its top). `onError` — the file is gone or unreadable (the caller
- * shows its placeholder).
+ * is wide (a long screenshot: a caller may keep its top). The file is gone or unreadable — `fallback` (by default
+ * `MissingFile`), never a broken-image icon.
  */
 export function FittedImage({
   src,
   alt,
   className,
-  onError
+  fallback
 }: {
   src: string | undefined
   alt: string
   className?: string
-  onError?: () => void
+  fallback?: ReactNode
 }): ReactElement {
   const [small, setSmall] = useState(false)
   const [tall, setTall] = useState(false)
+  const { missing, onError } = useMissingFile(src)
+  if (missing)
+    return <>{fallback ?? <MissingFile label={false} className="size-full aspect-auto" />}</>
   return (
     <img
       src={src}

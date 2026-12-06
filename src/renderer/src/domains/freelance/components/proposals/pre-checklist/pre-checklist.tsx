@@ -56,12 +56,11 @@ export function PreChecklist({
         {platform.preChecklist.map((c) => {
           const id = `check-${proposal.id}-${c.id}`
           return (
-            <li key={c.id} className="flex items-start gap-2.5">
+            <li key={c.id} className="flex min-h-8 items-center gap-2.5">
               <Checkbox
                 id={id}
                 checked={checked.has(c.id)}
                 onCheckedChange={(v) => toggle(c.id, !!v)}
-                className="mt-0.5"
               />
               <Label
                 htmlFor={id}
