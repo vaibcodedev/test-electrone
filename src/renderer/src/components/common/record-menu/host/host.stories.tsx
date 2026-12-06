@@ -54,15 +54,13 @@ export const Idle: Story = {}
 /** A right click on the row opens the menu in the host. */
 export const Open: Story = {
   play: ({ canvasElement }): void => {
-    canvasElement
-      .querySelector('[data-record-menu]')
-      ?.dispatchEvent(
-        new MouseEvent('contextmenu', {
-          bubbles: true,
-          cancelable: true,
-          clientX: 160,
-          clientY: 60
-        })
-      )
+    canvasElement.querySelector('[data-record-menu]')?.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 160,
+        clientY: 60
+      })
+    )
   }
 }

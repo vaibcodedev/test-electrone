@@ -66,15 +66,13 @@ export const SharedItems: Story = {
     </RecordMenu>
   ),
   play: ({ canvasElement }): void => {
-    canvasElement
-      .querySelector('[data-record-menu]')
-      ?.dispatchEvent(
-        new MouseEvent('contextmenu', {
-          bubbles: true,
-          cancelable: true,
-          clientX: 160,
-          clientY: 60
-        })
-      )
+    canvasElement.querySelector('[data-record-menu]')?.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 160,
+        clientY: 60
+      })
+    )
   }
 }
