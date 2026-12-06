@@ -1,13 +1,12 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { SourceEdit } from './source-edit'
 import { SourceView } from './source-view'
-import { CLIENT, CLIENT_BARE, PLATFORMS } from '../crm.fixtures'
+import { CLIENT, CLIENT_BARE, PLATFORMS } from '../../crm.fixtures'
 import { seeded } from '@/lib/storybook/seed'
 
-/** «Платформа» of the client: where they came from and the profile signals. */
+/** «Платформа» of the client: where they came from and the profile signals (read-only). */
 const meta = {
-  title: 'Domains/Crm/Client/Source',
+  title: 'Domains/Crm/Client/SourceView',
   component: SourceView,
   args: { c: CLIENT },
   decorators: [
@@ -24,10 +23,4 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const View: Story = {}
-export const ViewDirect: Story = { args: { c: CLIENT_BARE } }
-export const Edit: Story = {
-  render: (args): ReactElement => <SourceEdit c={args.c} patch={() => undefined} />
-}
-export const EditDirect: Story = {
-  render: (): ReactElement => <SourceEdit c={CLIENT_BARE} patch={() => undefined} />
-}
+export const Direct: Story = { args: { c: CLIENT_BARE } }
