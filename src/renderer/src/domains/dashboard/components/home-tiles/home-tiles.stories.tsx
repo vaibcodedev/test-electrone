@@ -19,11 +19,24 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const TwoColumns: Story = {}
+export const TwoColumns: Story = {
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-md">
+        <Story />
+      </div>
+    )
+  ]
+}
 /** An odd last tile takes both columns: no hole is left. */
-export const OddCount: Story = { args: { tiles: QUICK_TILES.slice(0, 3) } }
+export const OddCount: Story = {
+  args: { tiles: QUICK_TILES.slice(0, 3) },
+  decorators: TwoColumns.decorators
+}
+/** Narrower than 24rem: one column, the labels stay readable. */
+export const Narrow: Story = {}
+/** From 56rem the strip puts every tile in one row. */
 export const WideStrip: Story = {
-  args: { wide: true },
   decorators: [
     (Story): ReactElement => (
       <div className="w-4xl">

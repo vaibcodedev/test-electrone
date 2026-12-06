@@ -7,9 +7,15 @@ import { ListCard } from '@/components/common/data/list-card'
 import { LIST_LIMIT } from '../../model/home-lists'
 
 /** The records changed last, newest first. */
-export function RecentCard({ recent }: Pick<DashboardData, 'recent'>): ReactElement {
+export function RecentCard({
+  recent,
+  className
+}: Pick<DashboardData, 'recent'> & {
+  /** Place on the home grid (gridRow). */
+  className?: string
+}): ReactElement {
   return (
-    <ListCard title="Нещодавно змінювалось" className="col-span-4">
+    <ListCard title="Нещодавно змінювалось" className={className}>
       {recent.length ? (
         <div className="-mx-2.5 flex flex-col">
           {recent.slice(0, LIST_LIMIT).map((r) => (

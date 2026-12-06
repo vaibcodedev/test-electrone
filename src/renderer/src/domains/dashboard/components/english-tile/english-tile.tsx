@@ -34,11 +34,16 @@ export function EnglishTile({
         {word ? (
           <Button
             variant="link"
-            className="flex-col items-start gap-1 text-left whitespace-normal no-underline"
+            // max-w-full + wrap-anywhere: a long word or phrase wraps inside the tile instead of widening the page.
+            className="max-w-full flex-col items-start gap-1 text-left whitespace-normal no-underline"
             onClick={() => navigate(ENTITY_META.word.route(word.id))}
           >
-            <span className="font-display text-headline leading-tight">{word.term}</span>
-            <span className="text-body font-normal text-muted-foreground">{word.translation}</span>
+            <span className="line-clamp-2 max-w-full font-display text-headline leading-tight wrap-anywhere">
+              {word.term}
+            </span>
+            <span className="line-clamp-3 max-w-full text-body font-normal wrap-anywhere text-muted-foreground">
+              {word.translation}
+            </span>
           </Button>
         ) : (
           <CardEmptyText>Додайте слова з робочого листування — тут щодня буде одне.</CardEmptyText>

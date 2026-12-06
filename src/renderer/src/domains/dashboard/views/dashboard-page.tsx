@@ -15,34 +15,34 @@ import { QuickTiles } from '../components/home-tiles'
 import { TimerTile } from '../components/timer-tile'
 import { EnglishTile } from '../components/english-tile'
 import { QUICK_TILES } from '../model/quick-tiles'
-import { COL_SPAN, rowSpans } from '../model/layout'
 import { TodayCard } from '../components/today-card'
+import { PageGrid, gridRow } from '@/components/layouts/page-grid'
 
-/** A home tile of a row: its base width on the 12-column grid and how it renders with the span it got. */
+/** A home tile of a row: its base width on the 12-column grid and how it renders with the classes it got. */
 interface Tile {
   key: string
   base: number
   /** false — its section is switched off in «Налаштування → Меню». */
   shown: boolean
-  render: (span: number) => ReactNode
+  render: (className: string) => ReactNode
 }
 
-/** The shown tiles of one row share all 12 columns; a row with none renders nothing. */
+/** The shown tiles of one row share the grid (gridRow); a row with none renders nothing. */
 function Row({ tiles }: { tiles: Tile[] }): ReactElement | null {
   const shown = tiles.filter((t) => t.shown)
-  const spans = rowSpans(shown.map((t) => t.base))
+  const classes = gridRow(shown.map((t) => t.base))
   if (shown.length === 0) return null
   return (
     <>
       {shown.map((t, i) => (
-        <Fragment key={t.key}>{t.render(spans[i])}</Fragment>
+        <Fragment key={t.key}>{t.render(classes[i])}</Fragment>
       ))}
     </>
   )
 }
 
 /**
- * Home: loads the dashboard once (refreshed every minute) and lays the tiles out on a 12-column grid.
+ * Home: loads the dashboard once (refreshed every minute) and lays the tiles out on the page grid (PageGrid).
  * Tiles of sections switched off in the menu drop out and the rest of their row widens; the cross-module rows
  * (pinned, recent, activity) always stay.
  */
@@ -57,10 +57,12 @@ export function DashboardPage(): ReactElement {
   if (!data) return <PageSkeleton kind="dashboard" />
 
   const quick = QUICK_TILES.filter((q) => isShown(QUICK_ADD_PLACE[q.target]))
+  // The cross-module lists always stay: three a row on a wide page.
+  const lists = gridRow([4, 4, 4])
 
   return (
     <div className="h-full overflow-y-auto p-6">
-      <div className="stagger grid grid-cols-12 gap-3">
+      <PageGrid className="stagger">
         <GuideHint />
         <Row
           tiles={[
@@ -68,11 +70,11 @@ export function DashboardPage(): ReactElement {
               key: 'today',
               base: 7,
               shown: isShown('/boards'),
-              render: (span) => (
+              render: (className) => (
                 <TodayCard
                   cards={data.today.cards}
                   overdue={data.today.overdue}
-                  className={COL_SPAN[span]}
+                  className={className}
                 />
               )
             },
@@ -80,7 +82,7 @@ export function DashboardPage(): ReactElement {
               key: 'agenda',
               base: 5,
               shown: isShown('/calendar'),
-              render: (span) => <Agenda items={data.today.agenda} className={COL_SPAN[span]} />
+              render: (className) => <Agenda items={data.today.agenda} className={className} />
             }
           ]}
         />
@@ -91,20 +93,18 @@ export function DashboardPage(): ReactElement {
               key: 'quick',
               base: 6,
               shown: quick.length > 0,
-              render: (span) => (
-                <QuickTiles tiles={quick} wide={span === 12} className={COL_SPAN[span]} />
-              )
+              render: (className) => <QuickTiles tiles={quick} className={className} />
             },
             {
               key: 'timer',
               base: 3,
               // A running timer is shown even with «Клієнти» off: it must stay stoppable.
               shown: isShown('/clients') || data.timer != null,
-              render: (span) => (
+              render: (className) => (
                 <TimerTile
                   timer={data.timer}
                   weekMinutes={data.weekMinutes}
-                  className={COL_SPAN[span]}
+                  className={className}
                 />
               )
             },
@@ -112,20 +112,20 @@ export function DashboardPage(): ReactElement {
               key: 'english',
               base: 3,
               shown: isShown('/english'),
-              render: (span) => (
+              render: (className) => (
                 <EnglishTile
                   due={data.english.due}
                   word={data.english.wordOfDay}
-                  className={COL_SPAN[span]}
+                  className={className}
                 />
               )
             }
           ]}
         />
 
-        <PinnedCard pinned={data.pinned} />
-        <RecentCard recent={data.recent} />
-        <Activity data={data.activity} />
+        <PinnedCard pinned={data.pinned} className={lists[0]} />
+        <RecentCard recent={data.recent} className={lists[1]} />
+        <Activity data={data.activity} className={lists[2]} />
 
         <Row
           tiles={[
@@ -133,19 +133,19 @@ export function DashboardPage(): ReactElement {
               key: 'inbox',
               base: 6,
               shown: isShown('/ideas'),
-              render: (span) => (
-                <InboxIdeasCard ideas={data.inboxIdeas} className={COL_SPAN[span]} />
+              render: (className) => (
+                <InboxIdeasCard ideas={data.inboxIdeas} className={className} />
               )
             },
             {
               key: 'reading',
               base: 6,
               shown: isShown('/bookmarks'),
-              render: (span) => <ReadingCard reading={data.reading} className={COL_SPAN[span]} />
+              render: (className) => <ReadingCard reading={data.reading} className={className} />
             }
           ]}
         />
-      </div>
+      </PageGrid>
     </div>
   )
 }
