@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ItemContent, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
-import { GROUPS, TODAY_LIMIT, daysLate, headline } from '../../model/today'
+import { GROUPS, TODAY_LIMIT, headline, lateText } from '../../model/today'
 import { RowLink } from '../row-link'
 import { RecordMenu } from '@/components/common/record-menu'
 import { entityMenu } from '@/components/common/record-menu'
@@ -36,6 +36,7 @@ export function TodayCard({
   const open = [...lateOpen, ...todayOpen]
   // One limit for both groups; the late ones come first, so today's never push them out.
   const shown = open.slice(0, TODAY_LIMIT)
+  const lateIds = new Set(lateOpen.map((c) => c.id))
   const named = lateOpen.length > 0 && todayOpen.length > 0
   const [todayStart] = useState(() => new Date().setHours(0, 0, 0, 0))
   const navigate = useNavigate()
@@ -65,7 +66,7 @@ export function TodayCard({
       <div className="mt-4 flex flex-col gap-3">
         {GROUPS.map(({ key, label }) => {
           const late = key === 'late'
-          const rows = shown.filter((c) => c.dueAt! < todayStart === late)
+          const rows = shown.filter((c) => lateIds.has(c.id) === late)
           if (!rows.length) return null
           return (
             <section key={key} aria-label={label}>
@@ -112,7 +113,7 @@ export function TodayCard({
                         className="max-w-[40%] min-w-0 shrink-0 truncate text-caption text-ink-muted"
                         title={late ? undefined : c.boardTitle}
                       >
-                        {late ? daysLate(todayStart, c.dueAt!) : c.boardTitle}
+                        {late ? lateText(todayStart, c.dueAt!) : c.boardTitle}
                       </span>
                     </RowLink>
                   </RecordMenu>

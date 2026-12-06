@@ -15,7 +15,7 @@ import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { PageGrid, gridRow, gridTile } from '@/components/layouts/page-grid'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { EmptyValue } from '@/components/common/data/empty-value'
-import { GoalCard } from '../components/goals/goal-card'
+import { OverviewGoal } from '../components/overview/overview-goal'
 import { NewProposalAction } from '../components/overview/new-proposal-action'
 import { RowsSkeleton } from '../components/overview/rows-skeleton'
 import { LOW_CREDITS } from '../model/constants'
@@ -203,7 +203,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
           ) : (
             goals.map((g) => (
               <div key={g.id} className={gridTile(4)}>
-                <GoalCard g={g} platformName={platformName(g.platformId)} />
+                <OverviewGoal g={g} platformName={platformName(g.platformId)} />
               </div>
             ))
           )}

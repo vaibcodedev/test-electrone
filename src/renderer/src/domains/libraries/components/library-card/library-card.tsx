@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Library } from '@shared/domain/libraries'
 import { TagList } from '@/components/common/record/tags'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { libraryLinks } from '../../model/constants'
 import { InstallCommand } from '../install-command'
@@ -57,9 +57,9 @@ export function LibraryCard({
       </RecordCard.Menu>
       {!compact && (
         <>
-          {/* The line stays even when empty, so the install commands of a row line up. */}
-          <RecordCard.Description className="line-clamp-1 min-h-5">
-            {lib.purpose || ' '}
+          {/* One line even without a purpose: the install commands of a row line up. */}
+          <RecordCard.Description className="line-clamp-1">
+            {lib.purpose || NO_DESCRIPTION}
           </RecordCard.Description>
           {/* Lifted above the card's link: the command is selected and copied, not a way to open the record. */}
           {lib.installCmd.trim() !== '' && (

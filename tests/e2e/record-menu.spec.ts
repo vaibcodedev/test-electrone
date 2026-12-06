@@ -638,3 +638,48 @@ test('home rows and Ctrl+K results have the record menu', async ({ vault }) => {
   await expect(palette).toHaveCount(0)
   await expect.poll(() => win.evaluate(() => location.hash)).toContain(`open=${idea.id}`)
 })
+
+test('a goal on the freelance overview has the goals page’s menu; its name leads there', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  const title = `Ціль огляду ${uid()}`
+  const goal = await rpc('goals.create', { title, metric: 'proposals', period: 'week', target: 3 })
+  try {
+    await go('/freelance')
+    const card = area(win, title)
+    await card.click({ button: 'right' })
+    expect(await labels(win)).toEqual(['Змінити', '—', 'Призупинити', '—', 'Видалити…'])
+    await win.keyboard.press('Escape')
+    await expect(menu(win)).toHaveCount(0)
+    await card.getByRole('button', { name: `Дії: ${title}` }).click()
+    await item(win, 'Змінити').click()
+    const dialog = win.getByRole('dialog')
+    await expect(dialog.getByLabel('Назва (необов’язково)')).toHaveValue(title)
+    await win.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await card.getByRole('link', { name: title }).click()
+    await expect.poll(() => win.evaluate(() => location.hash)).toBe('#/freelance/goals')
+  } finally {
+    await rpc('goals.remove', goal.id)
+  }
+})
+
+test('a resume version: right click and «⋯»; deleting asks first', async ({ vault }) => {
+  const { win, rpc, go } = vault
+  const title = `Резюме меню ${uid()}`
+  const resume = await rpc('jobs.createResume', { input: { title } })
+  await go('/jobs/resumes')
+  const card = area(win, title)
+  await card.click({ button: 'right' })
+  expect(await labels(win)).toContain('Видалити версію…')
+  await win.keyboard.press('Escape')
+  await expect(menu(win)).toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Видалити версію' })).toHaveCount(0)
+  await card.getByRole('button', { name: `Дії: ${title}` }).click()
+  await item(win, 'Видалити версію…').click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Видалити' }).click()
+  await expect
+    .poll(async () => (await rpc('jobs.resumes')).some((r) => r.id === resume.id))
+    .toBe(false)
+})

@@ -35,7 +35,7 @@ export function EnglishTile({
           <Button
             variant="link"
             // max-w-full + wrap-anywhere: a long word or phrase wraps inside the tile instead of widening the page.
-            className="max-w-full flex-col items-start gap-1 text-left whitespace-normal no-underline"
+            className="max-w-full flex-col items-start gap-1 text-left whitespace-normal wrap-anywhere no-underline"
             onClick={() => navigate(ENTITY_META.word.route(word.id))}
           >
             <span className="line-clamp-2 max-w-full font-display text-headline leading-tight wrap-anywhere">

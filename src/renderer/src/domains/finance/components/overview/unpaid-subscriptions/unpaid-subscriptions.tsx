@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router'
 import { startOfDay } from 'date-fns'
 import { Check, Plus, Receipt } from 'lucide-react'
 import { KEEP_PERIOD, useApi, useApiMutation } from '@/api/query'
+import { isOverdue } from '@shared/due'
 import { fmtDay } from '@/lib/format/format'
 import { MoneyValue } from '@/components/common/data/money-value'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -36,11 +38,11 @@ export function UnpaidSubscriptions({
     successMessage: 'Платіж позначено оплаченим'
   })
   const navigate = useNavigate()
-  // dueAt is noon of the billing day: compare with the start of today, so today stays «спишеться».
+  // A billing day is a date, not a moment: missed once the day is over, so today stays «спишеться».
+  const missed = (ts: number): boolean => isOverdue(startOfDay(ts).getTime(), false)
   // A past date «мало списатися»: the row is unpaid, «списання було» read as if the money was taken.
-  const today = startOfDay(new Date()).getTime()
   const dueText = (ts: number): string =>
-    `${ts < today ? 'мало списатися' : 'спишеться'} ${fmtDay(ts)}`
+    `${missed(ts) ? 'мало списатися' : 'спишеться'} ${fmtDay(ts)}`
   const unpaid = rows?.filter((r) => !r.expenseId) ?? []
   return (
     <Card>
@@ -93,8 +95,10 @@ export function UnpaidSubscriptions({
                     {!s.ownExpense && 'Платить клієнт · '}
                     <MoneyValue amount={s.amount} currency={s.currency} />
                   </ItemDescription>
-                  <ItemDescription className="line-clamp-1 text-caption" title={dueText(s.dueAt)}>
-                    {dueText(s.dueAt)}
+                  {/* The date is never cut: with the badge it wraps instead. */}
+                  <ItemDescription className="line-clamp-none flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption">
+                    {missed(s.dueAt) && <Badge variant="destructive">Прострочено</Badge>}
+                    <span>{dueText(s.dueAt)}</span>
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>

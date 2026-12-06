@@ -34,6 +34,10 @@ export const AllPlatforms: Story = { args: { platformName: undefined } }
 export const WithMenu: Story = {
   args: { menu: bindMenu(goalMenu, GOAL, { onEdit: () => undefined }) }
 }
+/** On the freelance overview the name leads to «Цілі». */
+export const LinkedFromOverview: Story = {
+  args: { to: '/freelance/goals', menu: bindMenu(goalMenu, GOAL, { onEdit: () => undefined }) }
+}
 /** A long custom name and the biggest sum: the name wraps to two lines, the number keeps its line. */
 export const LongTitleBigSum: Story = {
   args: {

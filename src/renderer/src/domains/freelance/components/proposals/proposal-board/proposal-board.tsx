@@ -156,7 +156,11 @@ export function ProposalBoard({
                   {list.length}
                 </span>
               </div>
-              <DropZone id={`status:${status}`} className="overflow-y-auto">
+              <DropZone
+                id={`status:${status}`}
+                className="overflow-y-auto"
+                empty={list.length === 0}
+              >
                 {visible(status, list).map((p) => (
                   <DraggableProposal
                     key={p.id}

@@ -15,7 +15,9 @@ import type { PinnedEntity } from './records'
 
 export interface DashboardData {
   today: {
+    /** Due today and not missed. */
     cards: DueCard[]
+    /** Missed deadlines (`isOverdue`), today's passed ones among them. */
     overdue: DueCard[]
     agenda: CalendarItem[]
   }

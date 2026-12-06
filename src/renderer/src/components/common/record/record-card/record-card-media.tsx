@@ -53,13 +53,13 @@ export function RecordCardImage({
 }: {
   path: string | null | undefined
   alt?: string
-  /** Screenshots: keep the top of a long page, not its middle. */
+  /** Screenshots: keep the top of a long page, not its middle; a square or wide picture stays centred. */
   top?: boolean
   fallback?: ReactNode
   className?: string
 }): ReactElement {
   const [failed, setFailed] = useState<string | null>(null)
-  const fill = cn('size-full object-cover', top && 'object-top', className)
+  const fill = cn('size-full object-cover', className)
   if (!path || failed === path)
     return (
       <>
@@ -70,9 +70,15 @@ export function RecordCardImage({
         )}
       </>
     )
-  if (isVideoPath(path)) return <MutedVideo src={fileUrl(path)} play="hover" className={fill} />
+  if (isVideoPath(path))
+    return <MutedVideo src={fileUrl(path)} play="hover" className={cn(fill, top && 'object-top')} />
   return (
-    <FittedImage src={thumbUrl(path)} alt={alt} onError={() => setFailed(path)} className={fill} />
+    <FittedImage
+      src={thumbUrl(path)}
+      alt={alt}
+      onError={() => setFailed(path)}
+      className={cn(fill, top && 'data-tall:object-top')}
+    />
   )
 }
 

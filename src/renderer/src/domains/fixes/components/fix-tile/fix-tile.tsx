@@ -7,6 +7,7 @@ import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
+import { FIT_SHRINK } from '@/components/common/data/fit-row'
 import { TagList } from '@/components/common/record/tags'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { firstLine } from '../../model/first-line'
@@ -70,7 +71,7 @@ export function FixTile({
       <TextTileFooter time={fmtRelative(fix.updatedAt)}>
         {!fix.resolved && <Badge variant={active ? 'soft' : 'destructive'}>Не вирішено</Badge>}
         {fix.context && (
-          <Badge variant="outline" truncate className="min-w-0 shrink">
+          <Badge variant="outline" truncate className={FIT_SHRINK}>
             {fix.context}
           </Badge>
         )}

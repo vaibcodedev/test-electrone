@@ -32,7 +32,8 @@ export const TEXT_TILE = {
   rowHeight: 180,
   card: 'min-h-45',
   preview: 'mt-1.5 line-clamp-3 whitespace-pre-line wrap-anywhere',
-  tags: 'min-w-0 shrink-[8] flex-nowrap overflow-hidden'
+  // The chips join the footer's `FitRow` one by one: a long name shortens, one without room leaves whole.
+  tags: 'contents *:max-w-max *:grow *:basis-20'
 } as const
 
 /** Tiles are drawn only when chosen and no record pane stands beside them. */

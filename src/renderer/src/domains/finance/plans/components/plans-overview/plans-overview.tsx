@@ -45,7 +45,7 @@ export function PlansOverview({ className }: { className?: string }): ReactEleme
                 <div className="flex min-w-0 items-start justify-between gap-3">
                   <Button
                     variant="link"
-                    className="block min-w-0 truncate text-left text-body font-medium no-underline hover:underline"
+                    className="min-w-0 truncate text-body font-medium no-underline hover:underline"
                     title={p.title}
                     onClick={() => navigate(`/finance/plans?open=${p.id}`)}
                   >

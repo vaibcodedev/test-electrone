@@ -19,6 +19,6 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The current version: only «Видалити версію». */
+/** The current version has no quick action. */
 export const Current: Story = {}
 export const Old: Story = { args: { resume: { ...RESUME, isCurrent: false } } }

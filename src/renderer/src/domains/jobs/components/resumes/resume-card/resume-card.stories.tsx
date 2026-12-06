@@ -1,17 +1,25 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { RecordCardSkeleton } from '@/components/common/record/record-card'
+import { bindMenu, RecordMenuHost } from '@/components/common/record-menu'
+import { resumeMenu } from '../../../model/resume-menu'
 import { ResumeCard } from './'
 import { BOARDS, RESUME } from '../../jobs.fixtures'
 
 const meta = {
   title: 'Domains/Jobs/Resumes/ResumeCard',
   component: ResumeCard,
-  args: { resume: RESUME, boards: BOARDS, onPreview: () => undefined },
+  args: {
+    resume: RESUME,
+    boards: BOARDS,
+    onPreview: () => undefined,
+    menu: bindMenu(resumeMenu, RESUME, { onPreview: () => undefined })
+  },
   decorators: [
     (Story): ReactElement => (
       <div className="max-w-xl">
         <Story />
+        <RecordMenuHost />
       </div>
     )
   ]

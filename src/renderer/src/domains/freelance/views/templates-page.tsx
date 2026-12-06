@@ -30,6 +30,7 @@ import { ImportButton } from '@/components/common/data/import-dialog'
 import { bindMenu } from '@/components/common/record-menu'
 import { templateMenu } from '../model/template-menu'
 import { PURPOSE_COLOR } from '../model/purpose-colors'
+import { directionOptions } from '../model/direction-options'
 import { SituationFilter } from '../components/templates/situation-filter'
 import { CopyTemplateDialog } from '../components/templates/copy-template-dialog'
 import { TemplateDetail } from '../components/templates/template-detail'
@@ -111,9 +112,7 @@ export function TemplatesPage(): React.ReactElement {
   ].map((s) => ({ value: s, count: counts.get(s) ?? 0 }))
   // Templates without «Для чого» come only from a main older than the field (dev before a restart): it ignores the
   // direction too, so the switch would show zeros and filter nothing — it is not offered then.
-  const directions = all.some((t) => t.purpose)
-  const directionCount = (d: TemplateDirection): number =>
-    all.filter((t) => purposeFits(t.purpose, d)).length
+  const directions = all.some((t) => t.purpose) || direction ? directionOptions(all, direction) : []
   // A situation with no templates in the new direction goes with it: the filter would not offer it there.
   const setDirection = (d: TemplateDirection | undefined): void =>
     setFilter({
@@ -144,7 +143,7 @@ export function TemplatesPage(): React.ReactElement {
             // Two steps in one row: first for what, then the situation of that direction.
             chips={
               <>
-                {(directions || direction) && (
+                {directions.length > 0 && (
                   <Segmented
                     label="Для чого"
                     value={direction ?? ALL_DIRECTIONS}
@@ -153,15 +152,15 @@ export function TemplatesPage(): React.ReactElement {
                     }
                     options={[
                       { value: ALL_DIRECTIONS, label: 'Усі', count: all.length },
-                      ...TEMPLATE_DIRECTIONS.map((d) => ({
-                        value: d,
+                      ...directions.map(({ value, count }) => ({
+                        value,
                         label: (
                           <>
-                            <TagDot color={PURPOSE_COLOR[d]} />
-                            {PURPOSE_LABEL[d]}
+                            <TagDot color={PURPOSE_COLOR[value]} />
+                            {PURPOSE_LABEL[value]}
                           </>
                         ),
-                        count: directionCount(d)
+                        count
                       }))
                     ]}
                   />

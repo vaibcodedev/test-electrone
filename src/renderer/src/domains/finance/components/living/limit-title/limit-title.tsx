@@ -1,11 +1,14 @@
 import { type ReactElement } from 'react'
 import { type LivingRow, EXPENSE_CATEGORY_LABEL } from '@shared/domain/finance'
-import { fmtMoney } from '@/lib/format/format'
+import { fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
-/** The category name, and «понад ліміт» by how much — a badge next to it, so a narrow tile never cuts it. */
+/**
+ * The category name, and «понад ліміт» by how much — a badge next to it, so a narrow tile never cuts it. A big sum
+ * is shortened in the badge; the exact one is in its tooltip.
+ */
 export function LimitTitle({
   row: r,
   className
@@ -28,7 +31,7 @@ export function LimitTitle({
               tabIndex={0}
               aria-label={`Понад ліміт на ${fmtMoney(over, r.currency)}`}
             >
-              +{fmtMoney(over, r.currency)}
+              +{fmtMoneyCompact(over, r.currency)}
             </Badge>
           </TooltipTrigger>
           <TooltipContent>Понад ліміт на {fmtMoney(over, r.currency)}</TooltipContent>

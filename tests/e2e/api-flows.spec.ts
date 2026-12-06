@@ -51,6 +51,31 @@ test.describe('search is case-insensitive for Cyrillic', () => {
   })
 })
 
+test.describe('a deadline with a passed hour is overdue the same day', () => {
+  test('board tile and home «Прострочено» agree', async ({ vault }) => {
+    const { rpc } = vault
+    // A minute ago, but never midnight itself (a date-only deadline) or yesterday.
+    const midnight = new Date().setHours(0, 0, 0, 0)
+    const dueAt = Math.max(Date.now() - 60_000, midnight + 60_000)
+    test.skip(dueAt >= Date.now(), 'the first minutes of a day')
+    const board = await rpc('boards.create', { title: `Година ${uid()}` })
+    const { columns } = await rpc('boards.details', board.id)
+    const card = await rpc('cards.create', {
+      boardId: board.id,
+      columnId: columns[0].id,
+      title: 'Минула година',
+      dueAt
+    })
+    const [tile] = await rpc('boards.list', { ids: [board.id] })
+    expect(tile.overdueCount).toBe(1)
+    const { today } = await rpc('app.dashboard')
+    const ids = (list: { id: string }[]): string[] => list.map((c) => c.id)
+    expect(ids(today.overdue)).toContain(card.id)
+    expect(ids(today.cards)).not.toContain(card.id)
+    await rpc('boards.remove', board.id)
+  })
+})
+
 test.describe('deleting a board hides its cards everywhere', () => {
   test('dashboard, weekly review, calendar, due list, pins, search', async ({ vault }) => {
     const { rpc } = vault

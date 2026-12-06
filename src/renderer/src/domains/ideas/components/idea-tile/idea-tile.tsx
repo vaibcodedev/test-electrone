@@ -1,17 +1,17 @@
 import type { ReactElement } from 'react'
-import { Flame, SquareKanban } from 'lucide-react'
+import { SquareKanban } from 'lucide-react'
 import type { Idea } from '@shared/domain/ideas'
 import { cn } from '@/lib/utils'
 import { fmtRelative } from '@/lib/format/format'
 import { textPreviewLines } from '@/lib/format/text-preview'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Badge } from '@/components/ui/badge'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
 import { TagList } from '@/components/common/record/tags'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
-import { IDEA_STATUS_BADGE, IDEA_STATUS_LABEL, IMPACT_LABEL } from '../../model/labels'
-import { NO_TEXT } from '../../model/constants'
+import { IDEA_STATUS_BADGE, IDEA_STATUS_LABEL } from '../../model/labels'
+import { ImpactFlames } from '../impact-flames'
 
 /**
  * An idea in the grid («Плитки»): title with its impact (flames, one per level, the word in the tooltip) in the
@@ -29,9 +29,6 @@ export function IdeaTile({
   onOpen: () => void
   menu: RecordMenuBinding
 }): ReactElement {
-  // One flame per level (0–3); an out-of-range value from an old import stops at the top level.
-  const level = Math.min(idea.impact, IMPACT_LABEL.length - 1)
-  const impact = IMPACT_LABEL[level]
   return (
     <RecordCard
       density="compact"
@@ -45,17 +42,10 @@ export function IdeaTile({
         {idea.title}
       </RecordCard.Title>
       <RecordCard.Menu onHover>
-        {level > 0 && (
-          <Badge variant="soft" title={impact} className="gap-0 px-1.5">
-            {Array.from({ length: level }, (_, i) => (
-              <Flame key={i} aria-hidden />
-            ))}
-            <span className="sr-only">{impact}</span>
-          </Badge>
-        )}
+        <ImpactFlames impact={idea.impact} />
       </RecordCard.Menu>
       <RecordCard.Description className={TEXT_TILE.preview}>
-        {textPreviewLines(idea.body, idea.title) || NO_TEXT}
+        {textPreviewLines(idea.body, idea.title) || NO_DESCRIPTION}
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(idea.updatedAt)}>
         <Badge

@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { VirtualGrid } from '@/components/common/data/virtual-list'
+import { VirtualCollection } from '@/components/common/data/virtual-list'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
 import { FilterChips } from '@/components/common/data/filter-chips'
@@ -15,6 +15,7 @@ import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { CaseTile } from '../components/portfolio/case-tile'
+import { CaseRow } from '../components/portfolio/case-row'
 import { CaseDetail } from '../components/portfolio/case-detail'
 
 export function PortfolioPage(): React.ReactElement {
@@ -70,19 +71,15 @@ export function PortfolioPage(): React.ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualGrid
+            // Tiles need the width: beside an open case the same cases stand as compact rows.
+            <VirtualCollection
               className="pr-1"
+              view="tiles"
+              source={list}
               activeKey={open}
-              items={list.items}
-              loading={list.isLoading}
               getKey={(c) => c.id}
-              minColumnWidth={220}
-              rowHeight={230}
-              hasMore={list.hasMore}
-              loadingMore={list.loadingMore}
-              onLoadMore={list.loadMore}
               empty={
-                !list.isLoading &&
+                list.showEmpty &&
                 (search.trim() || niche ? (
                   <NoResults
                     hint={`${capitalize(filterHint)} кейсів немає.`}
@@ -100,9 +97,18 @@ export function PortfolioPage(): React.ReactElement {
                   />
                 ))
               }
-              renderItem={(c) => (
-                <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
-              )}
+              tiles={{
+                minColumnWidth: 220,
+                rowHeight: 230,
+                render: (c) => (
+                  <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
+                )
+              }}
+              rows={{
+                estimateSize: 96,
+                gap: 8,
+                render: (c) => <CaseRow c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
+              }}
             />
           }
           detail={

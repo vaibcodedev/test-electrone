@@ -3,6 +3,7 @@ import { showNotification } from '../core/notify'
 import { eq } from 'drizzle-orm'
 import { ENTITY_META } from '@shared/entity-types'
 import { fmtWhen } from '@shared/dates'
+import { hasTime } from '@shared/due'
 import { events } from '../db/schema'
 import type { DbContext } from '../db/client'
 import type { CalendarModule } from '../domains/calendar'
@@ -17,11 +18,6 @@ const TICK_MS = 30_000
 const STALE_MS = 15 * 60_000
 /** All-day card deadlines (stored as 00:00) are announced in the morning, not at midnight. */
 const CARD_DAY_NUDGE_HOUR = 9
-
-const isAllDay = (ts: number): boolean => {
-  const d = new Date(ts)
-  return d.getHours() === 0 && d.getMinutes() === 0
-}
 
 /** What the morning finance reminder asks of Фінанси: counts only (no names or sums in a system notification). */
 export interface FinanceReminders {
@@ -94,7 +90,7 @@ export class ReminderService {
       }
     }
     for (const c of this.boards.due({ from: Math.max(this.lastTick, t - STALE_MS), to: t })) {
-      if (c.columnIsDone || c.dueAt! <= this.lastTick || isAllDay(c.dueAt!)) continue
+      if (c.columnIsDone || c.dueAt! <= this.lastTick || !hasTime(c.dueAt!)) continue
       this.notify(`Дедлайн: ${c.title}`, c.boardTitle, ENTITY_META.card.route(c.id))
     }
     this.cardDayNudge(t)
@@ -155,7 +151,7 @@ export class ReminderService {
     const day = startOfDay(t)
     const due = this.boards
       .due({ from: day, to: addDays(day, 1) - 1 })
-      .filter((c) => !c.columnIsDone && isAllDay(c.dueAt!))
+      .filter((c) => !c.columnIsDone && !hasTime(c.dueAt!))
     if (!due.length) return
     const route = due.length === 1 ? ENTITY_META.card.route(due[0].id) : '/boards'
     const names = due
