@@ -8,6 +8,7 @@ import {
   type DueCard
 } from '@shared/domain/boards'
 import { z } from 'zod'
+import { hasTime } from '@shared/due'
 import type { CalendarItem } from '@shared/domain/calendar'
 import { boardColumns, boards, cardChecklist, cards } from '../../db/schema'
 import { newId, now } from '../../core/util'
@@ -202,7 +203,7 @@ export abstract class BoardsCards extends BoardsStore {
       title: c.title,
       startAt: c.dueAt!,
       endAt: null,
-      allDay: new Date(c.dueAt!).getHours() === 0 && new Date(c.dueAt!).getMinutes() === 0,
+      allDay: !hasTime(c.dueAt!),
       color: null,
       done: c.columnIsDone
     }))

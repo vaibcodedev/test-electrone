@@ -9,7 +9,7 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { provided } from '@/registry'
 import { groupByDay, MonthGrid } from '@/components/common/data/month-grid'
-import { hasTime, isOverdue } from '../../model/due'
+import { hasTime, isOverdue } from '@shared/due'
 
 /** Month grid of this board's cards by due date: the calendar's own grid, read-only, overdue cards in red. */
 export function CalendarView({

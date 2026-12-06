@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, lt, sql } from 'drizzle-orm'
 import {
   boardInputSchema,
   cardInputSchema,
@@ -10,12 +10,13 @@ import {
   type CardTemplate
 } from '@shared/domain/boards'
 import { z } from 'zod'
+import { isOverdue } from '@shared/due'
 import { fieldMax } from '@shared/domain/limits'
 import { boardColumns, boards, cardChecklist, cards } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { SoftRepository } from '../../core/soft-repository'
 import type { EntityDescriptor } from '../../core/registry'
-import { excerpt, newId, now, NotFoundError, startOfDay, UserError } from '../../core/util'
+import { excerpt, newId, now, NotFoundError, UserError } from '../../core/util'
 import { nextPosition } from '../../core/ordering'
 import { splitTags, type ModuleContext } from '../context'
 import { parseRepeat } from '../card-repeat'
@@ -126,25 +127,17 @@ export abstract class BoardsStore {
       opts.offset
     )
     if (!list.length) return []
-    const todayStart = startOfDay(now())
+    const ids = list.map((b) => b.id)
+    const overdue = this.overdueByBoard(ids)
     const stats = this.db
       .select({
         boardId: cards.boardId,
         total: sql<number>`count(*)`,
-        done: sql<number>`sum(CASE WHEN ${boardColumns.isDone} THEN 1 ELSE 0 END)`,
-        overdue: sql<number>`sum(CASE WHEN NOT ${boardColumns.isDone} AND ${cards.dueAt} IS NOT NULL AND ${cards.dueAt} < ${todayStart} THEN 1 ELSE 0 END)`
+        done: sql<number>`sum(CASE WHEN ${boardColumns.isDone} THEN 1 ELSE 0 END)`
       })
       .from(cards)
       .innerJoin(boardColumns, eq(boardColumns.id, cards.columnId))
-      .where(
-        and(
-          isNull(cards.deletedAt),
-          inArray(
-            cards.boardId,
-            list.map((b) => b.id)
-          )
-        )
-      )
+      .where(and(isNull(cards.deletedAt), inArray(cards.boardId, ids)))
       .groupBy(cards.boardId)
       .all()
     const byBoard = new Map(stats.map((s) => [s.boardId, s]))
@@ -154,9 +147,31 @@ export abstract class BoardsStore {
         ...b,
         cardCount: s?.total ?? 0,
         doneCount: s?.done ?? 0,
-        overdueCount: s?.overdue ?? 0
+        overdueCount: overdue.get(b.id) ?? 0
       }
     })
+  }
+
+  /** Missed deadlines per board, by the shared rule (`isOverdue`): SQL only narrows to the unfinished past ones. */
+  private overdueByBoard(ids: string[]): Map<string, number> {
+    const t = now()
+    const rows = this.db
+      .select({ boardId: cards.boardId, dueAt: cards.dueAt })
+      .from(cards)
+      .innerJoin(boardColumns, eq(boardColumns.id, cards.columnId))
+      .where(
+        and(
+          isNull(cards.deletedAt),
+          inArray(cards.boardId, ids),
+          eq(boardColumns.isDone, false),
+          lt(cards.dueAt, t)
+        )
+      )
+      .all()
+    const out = new Map<string, number>()
+    for (const r of rows)
+      if (isOverdue(r.dueAt, false, t)) out.set(r.boardId, (out.get(r.boardId) ?? 0) + 1)
+    return out
   }
 
   columns(boardId: string): BoardColumn[] {

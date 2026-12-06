@@ -4,7 +4,7 @@ import { CalendarClock, CircleAlert } from 'lucide-react'
 import { fmtDay } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { hasTime, isOverdue } from '../../model/due'
+import { hasTime, isOverdue } from '@shared/due'
 
 /** A card's deadline: red with an icon and words once overdue, green once the card is done. */
 export function DueChip({
