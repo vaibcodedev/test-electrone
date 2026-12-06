@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { defineRecordMenu } from './model'
 import { bindMenu } from './model'
 import { RecordMenu, RecordMenuButton, RecordMenuTile } from './record-menu'
-import { RecordMenuHost } from './host'
+import { RecordMenuHost } from './host/host'
 
 interface Row {
   id: string
