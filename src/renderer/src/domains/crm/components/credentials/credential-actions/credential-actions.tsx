@@ -22,10 +22,15 @@ export function CredentialActions({
   onEdit: () => void
 }): ReactElement {
   const remove = useApiMutation('credentials', 'remove', { successMessage: 'Доступ видалено' })
+  // An account's main line is its login (no cell of its own): the copy is named after it.
+  const isLogin = item.kind === 'account' && !!item.login && line === item.login
   return (
     <>
       {line && (
-        <IconAction label="Скопіювати головний рядок" onClick={() => void copyText(line)}>
+        <IconAction
+          label={isLogin ? 'Скопіювати логін' : 'Скопіювати головний рядок'}
+          onClick={() => void copyText(line, isLogin ? 'Логін скопійовано' : undefined)}
+        >
           <Copy />
         </IconAction>
       )}
