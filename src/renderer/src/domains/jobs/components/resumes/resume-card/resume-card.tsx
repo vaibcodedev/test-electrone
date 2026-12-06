@@ -3,6 +3,7 @@ import type { JobBoard, Resume } from '@shared/domain/jobs'
 import { fmtDateTime, fmtPercent } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard } from '@/components/common/record/record-card'
+import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { ResumeActions } from '../resume-actions'
 import { ResumeBoards } from '../resume-boards'
 import { ResumeFileRow } from '../resume-file-row'
@@ -11,17 +12,20 @@ import { ResumeFileRow } from '../resume-file-row'
 export function ResumeCard({
   resume,
   boards,
-  onPreview
+  onPreview,
+  menu
 }: {
   resume: Resume
   boards: JobBoard[]
   onPreview: () => void
+  /** The version's menu (resumeMenu): right click and «⋯». */
+  menu: RecordMenuBinding
 }): ReactElement {
   const uploadedOn = new Map(resume.boards.map((b) => [b.boardId, b.uploadedAt]))
   const missing = boards.filter((b) => b.active && !uploadedOn.has(b.id))
   return (
     // «поточна» is the badge and the first place in the grid; no extra ring around the card.
-    <RecordCard>
+    <RecordCard menu={menu}>
       <RecordCard.Title className="font-display text-heading font-normal">
         {resume.title}
         {resume.isCurrent && (

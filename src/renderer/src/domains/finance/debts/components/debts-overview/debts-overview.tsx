@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { useApi } from '@/api/query'
-import { fmtDay, fmtMoney } from '@/lib/format/format'
+import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { MoneyLines } from '@/components/common/data/money-value'
 import { moneyEntries } from '@/lib/format/money'
@@ -25,7 +25,8 @@ function Cell({
 
 /**
  * «Борги» on the overview: totals per currency and the nearest payment — only while open debts exist (nothing to say
- * otherwise; the page itself invites to add one).
+ * otherwise; the page itself invites to add one). Sums are shortened as in every stat tile and on «Борги»; the exact
+ * amount is in the tooltip.
  */
 export function DebtsOverview({ className }: { className?: string }): ReactElement | null {
   const { data } = useApi('debts', 'summary')
@@ -45,14 +46,14 @@ export function DebtsOverview({ className }: { className?: string }): ReactEleme
       <CardContent className="@container">
         <div className="grid grid-cols-1 gap-2 @lg:grid-cols-2 @3xl:grid-cols-4">
           <Cell label="Я винен">
-            <MoneyLines value={data.owe} emptyLabel="нічого" />
+            <MoneyLines value={data.owe} compact emptyLabel="нічого" />
           </Cell>
           <Cell label="Мені винні">
-            <MoneyLines value={data.owed} emptyLabel="нічого" />
+            <MoneyLines value={data.owed} compact emptyLabel="нічого" />
           </Cell>
           <Cell label="До сплати цього місяця">
             {moneyEntries(data.dueThisMonth).length ? (
-              <MoneyLines value={data.dueThisMonth} />
+              <MoneyLines value={data.dueThisMonth} compact emptyLabel="нічого" />
             ) : (
               'усе сплачено'
             )}
@@ -62,10 +63,14 @@ export function DebtsOverview({ className }: { className?: string }): ReactEleme
               <Button
                 variant="link"
                 className="block max-w-full truncate text-left font-medium no-underline hover:underline"
-                title={next.title}
+                title={
+                  next.amount
+                    ? `${next.title} · ≈ ${fmtMoney(next.amount, next.currency)}`
+                    : next.title
+                }
                 onClick={() => navigate(`/finance/debts?open=${next.id}`)}
               >
-                {`${fmtDay(next.at)} · ${next.amount ? `≈ ${fmtMoney(next.amount, next.currency)}` : next.title}`}
+                {`${fmtDay(next.at)} · ${next.amount ? `≈ ${fmtMoneyCompact(next.amount, next.currency)}` : next.title}`}
               </Button>
             ) : (
               'немає'

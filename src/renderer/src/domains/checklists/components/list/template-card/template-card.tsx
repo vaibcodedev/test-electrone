@@ -5,7 +5,7 @@ import type { Checklist } from '@shared/domain/checklists'
 import { mdPreview, plural } from '@/lib/format/format'
 import { TagList } from '@/components/common/record/tags'
 import { Button } from '@/components/ui/button'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
 import { bindMenu } from '@/components/common/record-menu'
 import { checklistMenu } from '../../../model/menu'
 
@@ -31,7 +31,7 @@ export function TemplateCard({
       <RecordCard.Menu />
       {/* Three lines: two left the cards half empty. */}
       <RecordCard.Description className="line-clamp-3">
-        {mdPreview(item.description)}
+        {mdPreview(item.description) || NO_DESCRIPTION}
       </RecordCard.Description>
       <RecordCard.Badges>
         {item.tags.length > 0 && <TagList tags={item.tags} max={3} />}

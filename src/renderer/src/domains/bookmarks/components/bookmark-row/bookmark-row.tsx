@@ -50,7 +50,10 @@ export function BookmarkRow({
       <RecordCard.Menu />
       {about && <RecordCard.Description className="line-clamp-1">{about}</RecordCard.Description>}
       <RecordCard.Meta>
-        <span className="min-w-0 shrink truncate">{b.url ? host : 'Без посилання'}</span>
+        {/* The host is what tells sites apart: it keeps its width (up to 3/5 of the line), the tags give way. */}
+        <span className="max-w-3/5 shrink-0 truncate" title={b.url ? host : undefined}>
+          {b.url ? host : 'Без посилання'}
+        </span>
         {b.reading && (
           <Badge variant={active ? 'ink' : STATUS_BADGE[b.status]}>{STATUS_LABEL[b.status]}</Badge>
         )}

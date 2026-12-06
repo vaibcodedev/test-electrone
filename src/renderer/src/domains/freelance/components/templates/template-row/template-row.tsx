@@ -69,7 +69,7 @@ export function TemplateRow({
           className={cn('shrink-0', active && 'bg-ink-foreground/12 text-ink-foreground')}
           title={`Контракти: ${t.hired} з ${t.usedIn} ${plural(t.usedIn, ['відгуку', 'відгуків', 'відгуків'])}`}
         >
-          {fmtPercent((t.hired / t.usedIn) * 100)}
+          Контракти {fmtPercent((t.hired / t.usedIn) * 100)}
         </Badge>
       )}
     </div>

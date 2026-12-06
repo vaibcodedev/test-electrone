@@ -32,7 +32,8 @@ export const WithCards: Story = {
   )
 }
 
-export const Empty: Story = {}
+/** A funnel column with no cards. */
+export const Empty: Story = { args: { empty: true } }
 
 /** `compact`: a lane inside the collapsed «Закриті» column. */
 export const Compact: Story = {

@@ -72,11 +72,9 @@ export function ProposalCard({
           </Badge>
         )}
       </RecordCard.Badges>
-      <RecordCard.Meta>
-        <span className="min-w-0 truncate">
-          {p.sentAt ? sentLabel(p.sentAt, now) : 'не надіслано'}
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+      {/* The time stands on the right, as on a vacancy card and in every list. */}
+      <RecordCard.Meta className="justify-between">
+        <span className="flex shrink-0 items-center gap-1.5">
           {/* 0 is «no rating yet» (old records): the rating is 1–5. */}
           {!!p.clientRating && (
             <span
@@ -93,6 +91,9 @@ export function ProposalCard({
               <BadgeCheck className="size-3 text-success" aria-label="Оплату верифіковано" />
             </span>
           )}
+        </span>
+        <span className="ml-auto min-w-0 truncate">
+          {p.sentAt ? sentLabel(p.sentAt, now) : 'не надіслано'}
         </span>
       </RecordCard.Meta>
     </RecordCard>

@@ -72,6 +72,9 @@ export type RecordCardVariants = VariantProps<typeof recordCardVariants>
 export type RecordCardLayout = NonNullable<RecordCardVariants['layout']>
 export type RecordCardAccent = NonNullable<RecordCardVariants['accent']>
 
+/** What a grid tile says instead of the missing description (§10: tiles say it in words, list rows stay silent). */
+export const NO_DESCRIPTION = 'Опису ще немає'
+
 /** Title type by layout: the board's display title, a body-size title in dense cards. */
 export const TITLE_TYPE: Record<RecordCardLayout, string> = {
   stack: 'text-lead font-semibold',
