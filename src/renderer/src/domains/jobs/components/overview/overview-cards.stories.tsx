@@ -15,7 +15,7 @@ const meta = {
   decorators: [
     seeded([]),
     (Story): ReactElement => (
-      <div className="grid max-w-5xl grid-cols-12 gap-3">
+      <div className="flex max-w-xl flex-col gap-3">
         <Story />
       </div>
     )

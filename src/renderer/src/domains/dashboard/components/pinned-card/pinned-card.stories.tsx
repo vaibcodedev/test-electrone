@@ -6,7 +6,7 @@ import { PinnedCard } from './'
 const meta = {
   title: 'Domains/Dashboard/PinnedCard',
   component: PinnedCard,
-  args: { pinned: PINNED },
+  args: { pinned: PINNED, className: 'col-span-4' },
   decorators: [
     (Story): ReactElement => (
       <div className="grid w-4xl grid-cols-12 gap-3">

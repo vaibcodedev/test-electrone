@@ -19,8 +19,9 @@ export function CreditsRow({ platform }: { platform: Platform }): ReactElement {
   const started = s.spent > 0 || s.balance > 0
   const low = started && s.balance < LOW_CREDITS
   return (
+    // Item wraps: with less than 10rem left for the name, the balance and the button go to a line of their own.
     <Item size="sm" variant="muted" className="gap-4 bg-card px-4 py-3">
-      <ItemContent className="min-w-0 gap-1">
+      <ItemContent className="min-w-0 flex-[1_1_10rem] gap-1">
         <ItemTitle className="w-full truncate">{platform.name}</ItemTitle>
         <ItemDescription className="text-caption">
           {!started
@@ -30,7 +31,7 @@ export function CreditsRow({ platform }: { platform: Platform }): ReactElement {
               : 'контрактів поки немає'}
         </ItemDescription>
       </ItemContent>
-      <ItemActions className="gap-4">
+      <ItemActions className="ml-auto gap-4">
         <div className={cn('flex flex-col items-end gap-0.5', low && 'text-warn')}>
           <span className="flex items-center gap-1 font-display text-stat-sm leading-none tabular-nums">
             {low && <AlertTriangle className="size-4" aria-label="Мало на балансі" />}

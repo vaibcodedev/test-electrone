@@ -62,7 +62,7 @@ export function ExpensesByCategory({
     share > 0 && share < 0.5 ? '<1%' : fmtPercent(Math.round(share))
 
   return (
-    <Card className={cn('h-full', className)}>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Витрати за категоріями</CardTitle>
         {groups.length > 0 && (

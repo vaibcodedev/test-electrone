@@ -12,22 +12,25 @@ import { FollowUpsCard } from '../components/overview/follow-ups-card'
 import { HabitCard } from '../components/overview/habit-card'
 import { TodayCard } from '../components/overview/today-card'
 import { UpcomingCard } from '../components/overview/upcoming-card'
+import { PageGrid, gridRow } from '@/components/layouts/page-grid'
 
 function Counter({
   label,
   value,
   hint,
   onClick,
-  accent
+  accent,
+  className
 }: {
   label: string
   value: number
   hint?: string
   onClick?: () => void
   accent?: boolean
+  className?: string
 }): ReactElement {
   return (
-    <Card className={cn('gap-3 py-4', accent && 'bg-ink text-ink-foreground')}>
+    <Card className={cn('gap-3 py-4', accent && 'bg-ink text-ink-foreground', className)}>
       <CardContent className="flex flex-col gap-2">
         <span
           className={cn(
@@ -37,7 +40,8 @@ function Counter({
         >
           {label}
         </span>
-        <div className="flex items-end justify-between gap-3">
+        {/* Wraps: in a narrow counter the button goes under the number instead of out of the card. */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <span className="font-display text-stat leading-none tabular-nums">{value}</span>
           {hint && onClick && (
             <Button
@@ -66,6 +70,9 @@ export function JobsOverviewPage(): ReactElement {
   if (overview.failed)
     return <LoadError title="Не вдалося завантажити огляд" onRetry={overview.retry} />
   if (!data) return <PageSkeleton kind="overview" />
+  const [today, habit] = gridRow([5, 7])
+  const counters = gridRow([4, 4, 4])
+  const [upcoming, followUps] = gridRow([6, 6])
 
   return (
     <Page>
@@ -84,38 +91,39 @@ export function JobsOverviewPage(): ReactElement {
         }
       />
       <PageBody>
-        <div className="stagger grid grid-cols-12 gap-3">
-          <TodayCard today={data.today} />
-          <HabitCard today={data.today} />
+        <PageGrid className="stagger">
+          <TodayCard today={data.today} className={today} />
+          <HabitCard today={data.today} className={habit} />
 
-          <div className="col-span-12 grid grid-cols-3 gap-3">
-            <Counter
-              label="Активних вакансій"
-              value={data.activeCount}
-              hint="Відкрити вакансії"
-              onClick={() => navigate('/jobs/applications')}
-            />
-            {/* With no offers there is nothing to look at, and the move would repeat «Відкрити вакансії». */}
-            <Counter
-              label="Оферів"
-              value={data.offers}
-              accent={data.offers > 0}
-              hint={data.offers > 0 ? 'Переглянути' : undefined}
-              onClick={data.offers > 0 ? () => navigate('/jobs/applications') : undefined}
-            />
-            <Counter
-              label="Питань до повторення"
-              value={data.questionsDue}
-              hint={data.questionsDue ? 'Почати тренування' : 'Усі питання'}
-              onClick={() =>
-                navigate(data.questionsDue ? '/jobs/questions/practice' : '/jobs/questions')
-              }
-            />
-          </div>
+          <Counter
+            className={counters[0]}
+            label="Активних вакансій"
+            value={data.activeCount}
+            hint="Відкрити вакансії"
+            onClick={() => navigate('/jobs/applications')}
+          />
+          {/* With no offers there is nothing to look at, and the move would repeat «Відкрити вакансії». */}
+          <Counter
+            className={counters[1]}
+            label="Оферів"
+            value={data.offers}
+            accent={data.offers > 0}
+            hint={data.offers > 0 ? 'Переглянути' : undefined}
+            onClick={data.offers > 0 ? () => navigate('/jobs/applications') : undefined}
+          />
+          <Counter
+            className={counters[2]}
+            label="Питань до повторення"
+            value={data.questionsDue}
+            hint={data.questionsDue ? 'Почати тренування' : 'Усі питання'}
+            onClick={() =>
+              navigate(data.questionsDue ? '/jobs/questions/practice' : '/jobs/questions')
+            }
+          />
 
-          <UpcomingCard upcoming={data.upcoming} />
-          <FollowUpsCard followUps={data.followUps} />
-        </div>
+          <UpcomingCard upcoming={data.upcoming} className={upcoming} />
+          <FollowUpsCard followUps={data.followUps} className={followUps} />
+        </PageGrid>
       </PageBody>
     </Page>
   )

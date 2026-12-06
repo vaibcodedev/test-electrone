@@ -40,3 +40,27 @@ export const WithAction: Story = {
     )
   }
 }
+
+/** Narrower than 18rem: the action goes under the title instead of squeezing it. */
+export const NarrowWithAction: Story = {
+  args: { ...WithAction.args, title: 'Нещодавно змінювалось' },
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-60">
+        <Story />
+      </div>
+    )
+  ]
+}
+
+/** In a grid row next to a long list: as tall as its own list, not stretched into an empty card. */
+export const NextToLongList: Story = {
+  render: (args): ReactElement => (
+    <div className="grid w-2xl grid-cols-2 gap-3">
+      <ListCard {...args} title="Закріплено">
+        <p className="text-body">Один запис</p>
+      </ListCard>
+      <ListCard {...args} />
+    </div>
+  )
+}

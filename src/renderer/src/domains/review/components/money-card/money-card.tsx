@@ -9,7 +9,8 @@ export function MoneyCard({ money }: { money: WeekSnapshot['money'] }): ReactEle
   const saved = moneyEntries(money.saved).length > 0
   const repaid = moneyEntries(money.repaid).length > 0
   return (
-    <div className="col-span-12 grid grid-cols-3 gap-3">
+    // Steps of the page grid: one tile a row on a narrow page, three from 36rem.
+    <div className="col-span-12 grid grid-cols-1 gap-3 @xl/page-grid:grid-cols-3">
       <StatTile
         label="На руки"
         value={<MoneyLines value={money.net} compact emptyLabel="ще немає надходжень" />}
@@ -26,7 +27,7 @@ export function MoneyCard({ money }: { money: WeekSnapshot['money'] }): ReactEle
         }
       />
       {(saved || repaid) && (
-        <div className="col-span-3 grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 @xl/page-grid:col-span-3 @xl/page-grid:grid-cols-2">
           <StatTile
             label="Відкладено на фінплани"
             hint="не витрата"

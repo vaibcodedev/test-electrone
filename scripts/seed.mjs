@@ -289,9 +289,12 @@ export default function Demo() {
     weekday: 6,
     startedAt: t - 90 * 86400000
   })
+  let lessonsReceived = 0
   for (const r of await call('finance.regularIncomeMonth', { month: monthKey }))
-    if (r.id === lessons.id && r.dueAt < Date.now())
+    if (r.id === lessons.id && r.dueAt < Date.now()) {
       await call('finance.setRegularIncomeReceived', { id: r.id, key: r.key, received: true })
+      lessonsReceived++
+    }
   await call('finance.createIncome', {
     title: 'Продаж старого монітора',
     amount: 4500,
@@ -331,7 +334,8 @@ export default function Demo() {
   })
   const rep = await call('finance.month', { month: monthKey })
   if (rep.net.USD !== 1040) throw new Error('net wrong ' + JSON.stringify(rep.net))
-  if (rep.otherIncome.UAH !== 36500)
+  // Salary + the monitor, plus the Saturday lessons already past this month (none before the first Saturday).
+  if (rep.otherIncome.UAH !== 36500 + 1200 * lessonsReceived)
     throw new Error('other income wrong ' + JSON.stringify(rep.otherIncome))
   const invoices = await call('notes.create', {
     title: 'Как оформлять счета',

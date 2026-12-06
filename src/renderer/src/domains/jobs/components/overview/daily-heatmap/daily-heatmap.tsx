@@ -86,8 +86,9 @@ export function DailyHeatmap({ boards }: { boards: DailyBoard[] }): ReactElement
   const cols = `minmax(84px, 112px) repeat(${weeks.length}, minmax(0, 1fr)) 56px`
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
-      <div className="grid grid-cols-3 gap-2">
+    <div className="@container/heatmap flex flex-1 flex-col gap-5">
+      {/* Three in a row from 24rem; a narrow card stacks them instead of cutting the labels. */}
+      <div className="grid grid-cols-1 gap-2 @sm/heatmap:grid-cols-3">
         <Stat label="Відгуків" value={String(applied)} />
         <Stat
           label="Днів із нормою"
@@ -102,52 +103,55 @@ export function DailyHeatmap({ boards }: { boards: DailyBoard[] }): ReactElement
         />
       </div>
 
+      {/* min-w-md: a narrow card scrolls the grid sideways instead of squeezing the weeks to a few pixels. */}
       <div className="flex flex-col gap-2 overflow-x-auto overflow-y-hidden">
-        <div className="grid items-end gap-x-2.5" style={{ gridTemplateColumns: cols }}>
-          <span />
-          {weeks.map((w) => (
-            <span key={w[0].day} className="text-meta text-muted-foreground tabular-nums">
-              {format(parseDay(w[0].day), 'd MMM', { locale: LOCALE })}
-            </span>
-          ))}
-          <span className="text-right text-meta text-muted-foreground">серія</span>
+        <div className="flex min-w-md flex-col gap-2">
+          <div className="grid items-end gap-x-2.5" style={{ gridTemplateColumns: cols }}>
+            <span />
+            {weeks.map((w) => (
+              <span key={w[0].day} className="text-meta text-muted-foreground tabular-nums">
+                {format(parseDay(w[0].day), 'd MMM', { locale: LOCALE })}
+              </span>
+            ))}
+            <span className="text-right text-meta text-muted-foreground">серія</span>
+          </div>
+          {boards.map((b) => {
+            const boardExpected = b.history.filter((d) => d.expected).length
+            const boardDone = b.history.filter((d) => d.expected && d.done).length
+            return (
+              <div
+                key={b.id}
+                className="grid items-center gap-x-2.5"
+                style={{ gridTemplateColumns: cols }}
+              >
+                {/* One Tab stop per board (not per cell): the row name carries the summary; cells keep hover tooltips. */}
+                <span
+                  tabIndex={0}
+                  aria-label={`${b.name}: норму виконано ${boardDone} з ${daysWord(boardExpected)}, серія ${daysWord(b.streak)}`}
+                  className="flex min-w-0 items-center gap-2 rounded-md text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <BoardDot color={b.color} />
+                  <span className="truncate">{b.name}</span>
+                </span>
+                {chunk(b.history, 7).map((w) => (
+                  <div key={w[0].day} className="grid grid-cols-7 gap-0.75">
+                    {w.map((d) => (
+                      <Cell key={d.day} board={b} day={d} />
+                    ))}
+                  </div>
+                ))}
+                <span
+                  className={cn(
+                    'text-right text-caption tabular-nums',
+                    b.streak ? 'font-semibold' : 'text-muted-foreground'
+                  )}
+                >
+                  {b.streak ? daysWord(b.streak) : '—'}
+                </span>
+              </div>
+            )
+          })}
         </div>
-        {boards.map((b) => {
-          const boardExpected = b.history.filter((d) => d.expected).length
-          const boardDone = b.history.filter((d) => d.expected && d.done).length
-          return (
-            <div
-              key={b.id}
-              className="grid items-center gap-x-2.5"
-              style={{ gridTemplateColumns: cols }}
-            >
-              {/* One Tab stop per board (not per cell): the row name carries the summary; cells keep hover tooltips. */}
-              <span
-                tabIndex={0}
-                aria-label={`${b.name}: норму виконано ${boardDone} з ${daysWord(boardExpected)}, серія ${daysWord(b.streak)}`}
-                className="flex min-w-0 items-center gap-2 rounded-md text-body font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <BoardDot color={b.color} />
-                <span className="truncate">{b.name}</span>
-              </span>
-              {chunk(b.history, 7).map((w) => (
-                <div key={w[0].day} className="grid grid-cols-7 gap-0.75">
-                  {w.map((d) => (
-                    <Cell key={d.day} board={b} day={d} />
-                  ))}
-                </div>
-              ))}
-              <span
-                className={cn(
-                  'text-right text-caption tabular-nums',
-                  b.streak ? 'font-semibold' : 'text-muted-foreground'
-                )}
-              >
-                {b.streak ? daysWord(b.streak) : '—'}
-              </span>
-            </div>
-          )
-        })}
       </div>
 
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted-foreground">

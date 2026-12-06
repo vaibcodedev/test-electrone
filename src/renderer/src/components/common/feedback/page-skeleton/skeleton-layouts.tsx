@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { PageGrid, gridRow } from '@/components/layouts/page-grid'
 import { RowSkeleton } from '../row-skeleton'
 import { CardSkeleton } from '../card-skeleton'
 import type { SkeletonKind, SkeletonLayoutProps as LayoutProps } from './page-skeleton-model'
@@ -111,37 +112,42 @@ function CalendarLayout({ header = true }: LayoutProps): ReactElement {
 }
 
 function DashboardLayout(): ReactElement {
+  const [today, agenda] = gridRow([7, 5])
+  const [quick, timer, english] = gridRow([6, 3, 3])
   return (
-    <div className="grid grid-cols-12 gap-3">
+    <PageGrid>
       <Skeleton className="col-span-12 h-16 rounded-3xl" />
-      <Skeleton className="col-span-8 h-72 rounded-3xl" />
-      <Skeleton className="col-span-4 h-72 rounded-3xl" />
-      <div className="col-span-6 grid grid-cols-2 gap-3">
+      <Skeleton className={cn(today, 'h-72 rounded-3xl')} />
+      <Skeleton className={cn(agenda, 'h-72 rounded-3xl')} />
+      <div className={cn(quick, 'grid grid-cols-2 gap-3')}>
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-28 rounded-3xl" />
         ))}
       </div>
-      <Skeleton className="col-span-3 h-59 rounded-3xl" />
-      <Skeleton className="col-span-3 h-59 rounded-3xl" />
-    </div>
+      <Skeleton className={cn(timer, 'h-59 rounded-3xl')} />
+      <Skeleton className={cn(english, 'h-59 rounded-3xl')} />
+    </PageGrid>
   )
 }
 
 function OverviewLayout({ header = true }: LayoutProps): ReactElement {
+  const [wide, narrow] = gridRow([7, 5])
+  const halves = gridRow([6, 6])
   return (
     <div className="flex flex-col gap-5">
       {header && <HeaderStub actions={2} />}
-      <div className="grid grid-cols-4 gap-3">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-28 rounded-3xl" />
+      <PageGrid>
+        <div className="col-span-12 grid grid-cols-2 gap-3 @xl/page-grid:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-28 rounded-3xl" />
+          ))}
+        </div>
+        <Skeleton className={cn(wide, 'h-64 rounded-3xl')} />
+        <Skeleton className={cn(narrow, 'h-64 rounded-3xl')} />
+        {halves.map((span, i) => (
+          <Skeleton key={i} className={cn(span, 'h-40 rounded-3xl')} />
         ))}
-      </div>
-      <div className="grid grid-cols-12 gap-3">
-        <Skeleton className="col-span-7 h-64 rounded-3xl" />
-        <Skeleton className="col-span-5 h-64 rounded-3xl" />
-        <Skeleton className="col-span-6 h-40 rounded-3xl" />
-        <Skeleton className="col-span-6 h-40 rounded-3xl" />
-      </div>
+      </PageGrid>
     </div>
   )
 }

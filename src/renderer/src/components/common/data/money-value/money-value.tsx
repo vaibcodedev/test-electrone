@@ -6,11 +6,31 @@ import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 /**
- * Never wider than its tile: a long sum ends with «…» (the exact amount is in the tooltip). overflow-x: clip
- * cuts only sideways — `truncate` (overflow: hidden) also cut the comma tail and «р» below 1em in big type.
+ * Never wider than its tile: a narrow tile breaks the line before the currency («100 млн» / «USD», never inside
+ * the number), and only a number wider than the tile itself ends with «…» (the exact amount is in the tooltip).
+ * overflow-x: clip cuts only sideways — `truncate` (overflow: hidden) also cut the comma tail and «р» below 1em.
  */
-const FIT =
-  'inline-block max-w-full overflow-x-clip text-ellipsis whitespace-nowrap align-bottom tabular-nums'
+const FIT = 'inline-block max-w-full overflow-x-clip text-ellipsis align-bottom tabular-nums'
+
+/** «100 млн USD» → [«100 млн», «USD»]: the last word, when it has no digits, is the currency. */
+function splitCurrency(text: string): [string, string] | null {
+  const at = text.search(/\s\S+$/)
+  if (at <= 0) return null
+  const currency = text.slice(at + 1)
+  return /\d/.test(currency) ? null : [text.slice(0, at), currency]
+}
+
+/** The amount and the currency as two unbreakable parts with one breakable space between them. */
+function Amount({ text }: { text: string }): ReactElement {
+  const parts = splitCurrency(text)
+  if (!parts) return <span className="whitespace-nowrap">{text}</span>
+  return (
+    <>
+      <span className="whitespace-nowrap">{parts[0]}</span>{' '}
+      <span className="whitespace-nowrap">{parts[1]}</span>
+    </>
+  )
+}
 
 /**
  * A money amount for stat tiles: big sums are shortened («55 млн USD») so they never overflow the tile,
@@ -31,7 +51,7 @@ export function MoneyValue({
   if (Math.abs(amount) < COMPACT_FROM)
     return (
       <span className={FIT} title={`${prefix}${fmtMoney(amount, currency)}`}>
-        {short}
+        <Amount text={short} />
       </span>
     )
   return (
@@ -46,7 +66,7 @@ export function MoneyValue({
             'cursor-help rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
           )}
         >
-          {short}
+          <Amount text={short} />
         </span>
       </TooltipTrigger>
       <TooltipContent>{`${prefix}${fmtMoney(amount, currency)}`}</TooltipContent>

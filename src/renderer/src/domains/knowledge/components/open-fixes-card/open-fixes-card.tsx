@@ -13,17 +13,20 @@ export function OpenFixesCard({
   fixes,
   openCount,
   allResolved,
-  query
+  query,
+  className
 }: {
   fixes: Pick<Fix, 'id' | 'title' | 'context' | 'updatedAt'>[]
   openCount: number
   allResolved: boolean
   query: ListQuery
+  /** Place on the page grid (gridRow). */
+  className?: string
 }): ReactElement {
   return (
     <ListCard
       title="Невирішені помилки"
-      className="col-span-6"
+      className={className}
       action={
         openCount > 0 && (
           <Badge variant="destructive">

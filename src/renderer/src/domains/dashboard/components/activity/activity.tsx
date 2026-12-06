@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { parseISO } from 'date-fns'
 import { Bar, BarChart, XAxis } from 'recharts'
 import { fmtDayFull } from '@/lib/format/format'
+import { cn } from '@/lib/utils'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import {
@@ -20,14 +21,22 @@ const activityConfig = {
  * draw no bar, so the baseline and a tick for every day carry the 14 slots: without them one active day reads
  * as a block floating in an empty card. The plot takes whatever height the row gives the card.
  */
-export function Activity({ data }: { data: { day: string; count: number }[] }): ReactElement {
+export function Activity({
+  data,
+  className
+}: {
+  data: { day: string; count: number }[]
+  /** Place on the home grid (gridRow). */
+  className?: string
+}): ReactElement {
   const total = data.reduce((s, d) => s + d.count, 0)
   const rows = data.map((d) => ({ ...d, label: fmtDayFull(parseISO(d.day).getTime()) }))
   const today = data.at(-1)?.day
   return (
     <ListCard
       title="Зроблено за 2 тижні"
-      className="col-span-4"
+      // h-auto: the chart takes the height of its row (a list card is only as tall as its list).
+      className={cn('h-auto', className)}
       contentClassName="flex flex-1 flex-col"
     >
       {total === 0 ? (

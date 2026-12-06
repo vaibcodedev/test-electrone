@@ -9,10 +9,17 @@ import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/comp
 import { STAGE_KIND_LABEL, stageDate, stageRowText } from '../../../model/labels'
 import { EventDate } from '@/components/common/data/event-date'
 
-export function UpcomingCard({ upcoming }: { upcoming: JobsOverview['upcoming'] }): ReactElement {
+export function UpcomingCard({
+  upcoming,
+  className
+}: {
+  upcoming: JobsOverview['upcoming']
+  /** Place on the overview grid (gridRow). */
+  className?: string
+}): ReactElement {
   const navigate = useNavigate()
   return (
-    <Card className="col-span-6">
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Найближчі співбесіди й тестові</CardTitle>
         <CardAction>

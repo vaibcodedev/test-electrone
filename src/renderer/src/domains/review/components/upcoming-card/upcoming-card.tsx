@@ -7,10 +7,17 @@ import { ListCard } from '@/components/common/data/list-card'
 import { EventDate } from '@/components/common/data/event-date'
 
 /** «Наступного тижня»: what the calendar holds for the coming week; a row opens its page. */
-export function UpcomingCard({ upcoming }: { upcoming: WeekSnapshot['upcoming'] }): ReactElement {
+export function UpcomingCard({
+  upcoming,
+  className
+}: {
+  upcoming: WeekSnapshot['upcoming']
+  /** Place on the page grid (gridRow). */
+  className?: string
+}): ReactElement {
   const navigate = useNavigate()
   return (
-    <ListCard title="Наступного тижня" className="col-span-4">
+    <ListCard title="Наступного тижня" className={className}>
       {upcoming.length ? (
         <ItemGroup className="-mx-2.5 gap-1">
           {upcoming.map((u, idx) => (

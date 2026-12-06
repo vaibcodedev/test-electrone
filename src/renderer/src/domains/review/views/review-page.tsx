@@ -5,6 +5,7 @@ import { LoadError } from '@/components/common/feedback/load-error'
 import { dayKey } from '@/lib/format/format'
 import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { PageGrid, gridRow } from '@/components/layouts/page-grid'
 import { Illustration } from '@/components/common/feedback/illustration'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { WEEK_SERIES_DEFAULT } from '@shared/domain/review'
@@ -52,6 +53,7 @@ export function ReviewPage(): ReactElement {
     return <LoadError title="Не вдалося завантажити підсумки" onRetry={review.retry} />
   // The route's own skeleton, delayed: a fast load doesn't flash. Switching weeks keeps the old one (KEEP_PERIOD).
   if (isLoading || !data || !snapshot) return <PageSkeleton kind="overview" />
+  const [pendingCard, doneCard, upcomingCard] = gridRow([5, 3, 4])
 
   return (
     <Page>
@@ -77,10 +79,11 @@ export function ReviewPage(): ReactElement {
         }
       />
       <PageBody>
-        <div className="stagger grid grid-cols-12 gap-3">
+        <PageGrid className="stagger">
           <div className="col-span-12 flex items-start justify-between gap-6 pb-2">
             <div className="min-w-0">
-              <h2 className="font-display max-w-[28ch] text-title leading-[1.08] text-balance">
+              {/* A smaller size on a narrow page: a fact like «100 млн USD на руки» never breaks inside. */}
+              <h2 className="font-display max-w-[28ch] text-headline leading-[1.08] text-balance wrap-break-word @xl/page-grid:text-title">
                 {title}
               </h2>
               {quiet && (
@@ -89,11 +92,11 @@ export function ReviewPage(): ReactElement {
                 </p>
               )}
             </div>
-            {quiet && <Illustration name="moon" className="mr-2" />}
+            {quiet && <Illustration name="moon" className="mr-2 hidden @xl/page-grid:block" />}
           </div>
 
           {filled.length > 0 && (
-            <div className="col-span-12 grid grid-flow-dense grid-cols-2 gap-3">
+            <div className="col-span-12 grid grid-flow-dense grid-cols-1 gap-3 @xl/page-grid:grid-cols-2">
               {filled.map((s) => (
                 <SectionCard
                   key={s.id}
@@ -118,9 +121,9 @@ export function ReviewPage(): ReactElement {
 
           {hasMoney(snapshot.money) && <MoneyCard money={snapshot.money} />}
 
-          <PendingCard pending={snapshot.pending} />
-          <DoneCard done={snapshot.done} />
-          <UpcomingCard upcoming={snapshot.upcoming} />
+          <PendingCard pending={snapshot.pending} className={pendingCard} />
+          <DoneCard done={snapshot.done} className={doneCard} />
+          <UpcomingCard upcoming={snapshot.upcoming} className={upcomingCard} />
 
           <WeekNotes
             key={data.weekStart}
@@ -128,7 +131,7 @@ export function ReviewPage(): ReactElement {
             summary={data.summary}
             plan={data.plan}
           />
-        </div>
+        </PageGrid>
       </PageBody>
     </Page>
   )

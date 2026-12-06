@@ -12,16 +12,19 @@ import { NoRows } from '../no-rows'
 /** Libraries marked «Хочу спробувати», as chips that open the record. */
 export function WantLibrariesCard({
   libraries,
-  query
+  query,
+  className
 }: {
   libraries: Pick<Library, 'id' | 'name'>[]
   query: ListQuery
+  /** Place on the page grid (gridRow). */
+  className?: string
 }): ReactElement {
   const navigate = useNavigate()
   return (
     <ListCard
       title="Хочу спробувати"
-      className="col-span-6"
+      className={className}
       action={
         <Button variant="subtle" size="xs" onClick={() => navigate('/libraries')}>
           Усі бібліотеки

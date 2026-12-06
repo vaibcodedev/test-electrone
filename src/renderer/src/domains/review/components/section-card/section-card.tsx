@@ -25,7 +25,8 @@ export function SectionCard({
   // Every metric has a series but none has two weeks with data yet: say it once instead of on every tile.
   const noTrendYet = trends.some(Boolean) && !trends.some((t) => t && hasTrend(t.points))
   return (
-    <Card className={cn(wide && 'col-span-2')}>
+    // The sections grid is one column on a narrow page: the wide span only where there are two.
+    <Card className={cn(wide && '@xl/page-grid:col-span-2')}>
       <CardHeader>
         <CardTitle>{section.title}</CardTitle>
       </CardHeader>

@@ -17,15 +17,18 @@ export function RecentCard({
   items,
   query,
   onNewNote,
-  creating
+  creating,
+  className
 }: {
   items: EntitySummary[]
   query: ListQuery
   onNewNote?: () => void
   creating: boolean
+  /** Place on the page grid (gridRow). */
+  className?: string
 }): ReactElement {
   return (
-    <ListCard title="Нещодавнє" className="col-span-6">
+    <ListCard title="Нещодавнє" className={className}>
       {items.length ? (
         <div className="-mx-2.5 flex flex-col">
           {items.map((r) => (

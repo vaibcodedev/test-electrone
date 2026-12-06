@@ -6,7 +6,7 @@ import { RecentCard } from './'
 const meta = {
   title: 'Domains/Dashboard/RecentCard',
   component: RecentCard,
-  args: { recent: RECENT },
+  args: { recent: RECENT, className: 'col-span-4' },
   decorators: [
     (Story): ReactElement => (
       <div className="grid w-4xl grid-cols-12 gap-3">

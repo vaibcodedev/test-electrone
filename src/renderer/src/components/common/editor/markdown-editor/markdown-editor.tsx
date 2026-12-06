@@ -46,10 +46,12 @@ export function MarkdownEditor({
       >
         <div ref={host} className="min-w-0" />
         {/* «[[» and «/» work in any text, but nothing said so. Inside the frame, under the text: under the field it
-            hung out of a card whose last field it was. A click on it is a click on the empty end of the text. */}
+            hung out of a card whose last field it was. A click on it is a click on the empty end of the text.
+            Two whole parts that wrap: in a narrow field the second one drops to a hidden line instead of being cut
+            mid-word (the height stays one line). */}
         <p
           id={hintId}
-          className="flex h-7 shrink-0 cursor-text items-center gap-1 overflow-hidden px-4 pb-1 text-meta whitespace-nowrap text-muted-foreground opacity-0 transition-opacity group-focus-within/md:opacity-100"
+          className="flex h-7 shrink-0 cursor-text flex-wrap content-start items-center gap-x-1 overflow-hidden px-4 pt-0.5 pb-1 text-meta whitespace-nowrap text-muted-foreground opacity-0 transition-opacity group-focus-within/md:opacity-100"
           onMouseDown={(e) => {
             e.preventDefault()
             const view = viewRef.current
@@ -58,7 +60,12 @@ export function MarkdownEditor({
             view.dispatch({ selection: { anchor: view.state.doc.length }, scrollIntoView: true })
           }}
         >
-          <Kbd>[[</Kbd> — посилання на запис · <Kbd>/</Kbd> — меню блоків
+          <span className="flex items-center gap-1">
+            <Kbd>[[</Kbd> — посилання на запис
+          </span>
+          <span className="flex items-center gap-1">
+            · <Kbd>/</Kbd> — меню блоків
+          </span>
         </p>
       </div>
       <LinkChipIcons ref={icons} />

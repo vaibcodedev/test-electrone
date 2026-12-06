@@ -9,14 +9,20 @@ import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
 import { LIST_LIMIT, pinKey } from '../../model/home-lists'
 
 /** Records pinned to the home page (★ is the section's own order, not here); past seven the rest unfolds in place. */
-export function PinnedCard({ pinned }: Pick<DashboardData, 'pinned'>): ReactElement {
+export function PinnedCard({
+  pinned,
+  className
+}: Pick<DashboardData, 'pinned'> & {
+  /** Place on the home grid (gridRow). */
+  className?: string
+}): ReactElement {
   const [expanded, setExpanded] = useState(false)
   const all = pinned
   // Memoised (usePresenceList compares the array): «Ще N» unfolds the rest in place, «Згорнути» folds it away.
   const shown = useMemo(() => (expanded ? all : all.slice(0, LIST_LIMIT)), [expanded, all])
   const rows = usePresenceList(shown, pinKey)
   return (
-    <ListCard title="Закріплено" className="col-span-4">
+    <ListCard title="Закріплено" className={className}>
       {all.length ? (
         <>
           <div className="-mx-2.5 flex flex-col">

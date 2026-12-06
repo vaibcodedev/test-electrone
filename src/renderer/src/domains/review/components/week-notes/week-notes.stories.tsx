@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { PageGrid } from '@/components/layouts/page-grid'
 import { PLAN, WEEK } from '../../review.fixtures'
 import { WeekNotes } from './'
 
@@ -13,9 +14,9 @@ const meta = {
   },
   decorators: [
     (Story): ReactElement => (
-      <div className="grid w-4xl grid-cols-12 gap-3">
+      <PageGrid className="w-4xl">
         <Story />
-      </div>
+      </PageGrid>
     )
   ]
 } satisfies Meta<typeof WeekNotes>

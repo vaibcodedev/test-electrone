@@ -15,10 +15,16 @@ export const QUICK_TILES: QuickTile[] = [
   { target: 'word', label: 'Нове слово', type: 'word' }
 ]
 
-/** Tailwind sees only whole class names: one per column count of a single-row strip. */
-export const QUICK_ROW_COLS: Record<number, string> = {
+/**
+ * Columns of the quick-add strip by its own width (container `quick`): one under 24rem (two columns left the
+ * labels ~40px), two up to 56rem, all in one row from 56rem. Tailwind sees only whole class names.
+ */
+export const QUICK_COLS: Record<number, string> = {
   1: 'grid-cols-1',
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-4'
+  2: 'grid-cols-1 @sm/quick:grid-cols-2',
+  3: 'grid-cols-1 @sm/quick:grid-cols-2 @4xl/quick:grid-cols-3',
+  4: 'grid-cols-1 @sm/quick:grid-cols-2 @4xl/quick:grid-cols-4'
 }
+
+/** An odd last tile of the two-column step takes both columns, so no hole is left. */
+export const QUICK_FILL = '@sm/quick:col-span-2 @4xl/quick:col-span-1'
