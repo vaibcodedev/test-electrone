@@ -87,10 +87,13 @@ test.describe('дизайни: галерея, колір, добірка', () =
       win.getByRole('dialog').getByRole('img', { name: 'Файл не знайдено' })
     ).toBeVisible()
     await expect(win.getByRole('dialog').getByText('Файл не знайдено')).toBeVisible()
-    // The 404s of the deleted file are what this test provokes: leave the gallery, let them arrive, drop them.
+    // The 404s of the deleted file are what this test provokes. Remove the design (the other tests' gallery must
+    // not show a dead picture), wait until the gallery has dropped its tile, then forget the 404s.
     await win.keyboard.press('Escape')
-    await go('/')
-    await win.waitForTimeout(1000)
+    await expect(win.getByRole('dialog')).toBeHidden()
+    await rpc('designs.remove', design.id)
+    await expect(tile).toBeHidden()
+    await win.waitForTimeout(500)
     vault.errors.length = 0
   })
 
