@@ -32,6 +32,7 @@ export function ApplicationEditorHeader({
   const stillOpen = useStillCurrent(a.id)
   const remove = useApiMutation('jobs', 'remove', {
     successMessage: 'Вакансію переміщено в кошик',
+    trashUndo: 'application',
     onSuccess: () => stillOpen() && onClose()
   })
   const statusId = useId()

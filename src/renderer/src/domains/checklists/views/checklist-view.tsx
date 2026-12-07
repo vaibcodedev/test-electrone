@@ -49,6 +49,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
   }
   const remove = useApiMutation('checklists', 'remove', {
     successMessage: 'Чек-лист переміщено в кошик',
+    trashUndo: 'checklist',
     onSuccess: toList
   })
   const [launchOpen, setLaunchOpen] = useState(false)

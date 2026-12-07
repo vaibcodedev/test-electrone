@@ -16,6 +16,8 @@ import {
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import type { ApiNamespace } from '@shared/api'
+import type { EntityRef } from '@shared/domain/common'
+import type { EntityType } from '@shared/entity-types'
 import { ApiError, call, type ArgOf, type MethodOf, type ResultOf } from './client'
 import { useUi } from '@/stores/ui-store'
 import { reportError } from './errors'
@@ -173,6 +175,21 @@ export function useInPlaceApi<N extends ApiNamespace, M extends MethodOf<N>>(
   return { ...query, failed, retry: () => void query.refetch() }
 }
 
+/** «<Що> переміщено в кошик» with «Скасувати»: a missed click on the trash comes back right in the toast. */
+export function toastTrashed(message: string, entity: EntityRef): void {
+  const ref = { type: entity.type, id: entity.id }
+  toast.success(message, {
+    action: {
+      label: 'Скасувати',
+      onClick: () =>
+        void call('trash', 'restore', ref).then(invalidateAll, (e: unknown) => {
+          toast.error('Не вдалося повернути запис. Відновіть його на сторінці «Кошик».')
+          reportError(e, 'trash-toast:restore')
+        })
+    }
+  })
+}
+
 /** useMutation bound to an API method. Errors are toasted; success refreshes active queries. */
 export function useApiMutation<N extends ApiNamespace, M extends MethodOf<N>>(
   ns: N,
@@ -185,9 +202,12 @@ export function useApiMutation<N extends ApiNamespace, M extends MethodOf<N>>(
      * not in «Редагувати» with «Зберегти / Скасувати», which made it look unsaved.
      */
     openInEdit?: boolean
+    /** A `remove` into the trash: `successMessage` gets «Скасувати» restoring this type's record (toastTrashed). */
+    trashUndo?: EntityType
   }
 ): UseMutationResult<ResultOf<N, M>, Error, ArgOf<N, M>> {
-  const { successMessage, silent, onSuccess, onError, openInEdit = true, ...rest } = options ?? {}
+  const { trashUndo, ...opts } = options ?? {}
+  const { successMessage, silent, onSuccess, onError, openInEdit = true, ...rest } = opts
   return useMutation<ResultOf<N, M>, Error, ArgOf<N, M>>({
     mutationFn: (arg) => {
       // Pending edits of the open editor go first (IPC keeps order), so the new record is the newest one.
@@ -205,7 +225,9 @@ export function useApiMutation<N extends ApiNamespace, M extends MethodOf<N>>(
         typeof created.id === 'string'
       )
         useUi.getState().markCreated(created.id)
-      if (successMessage) toast.success(successMessage)
+      if (successMessage && trashUndo && typeof args[1] === 'string')
+        toastTrashed(successMessage, { type: trashUndo, id: args[1] })
+      else if (successMessage) toast.success(successMessage)
       return onSuccess?.(...args)
     },
     onError: (error, ...args) => {

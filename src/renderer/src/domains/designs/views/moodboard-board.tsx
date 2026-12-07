@@ -32,7 +32,8 @@ import { isMediaFile } from '../model/media'
 export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactElement | null {
   const navigate = useNavigate()
   const remove = useApiMutation('moodboards', 'remove', {
-    successMessage: 'Добірку переміщено в кошик — дизайни залишилися в галереї'
+    successMessage: 'Добірку переміщено в кошик — дизайни залишилися в галереї',
+    trashUndo: 'moodboard'
   })
   const addDesigns = useApiMutation('moodboards', 'addDesigns', { silent: true })
   const add = (designIds: string[]): Promise<unknown> =>

@@ -55,6 +55,7 @@ export function ProjectPage(): ReactElement {
   const stillHere = useStillCurrent(id)
   const remove = useApiMutation('projects', 'remove', {
     successMessage: 'Проєкт переміщено в кошик',
+    trashUndo: 'project',
     onSuccess: () => stillHere() && navigate('/clients?tab=projects')
   })
   const p = data?.project

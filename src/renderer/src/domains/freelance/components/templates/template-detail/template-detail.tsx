@@ -62,7 +62,8 @@ export function TemplateDetail({
 }): React.ReactElement {
   const update = useApiMutation('templates', 'update')
   const remove = useApiMutation('templates', 'remove', {
-    successMessage: 'Шаблон переміщено в кошик'
+    successMessage: 'Шаблон переміщено в кошик',
+    trashUndo: 'template'
   })
   const save = (patch: TemplatePatch): void => update.mutate({ id: t.id, patch })
   const entity = { type: 'template' as const, id: t.id }

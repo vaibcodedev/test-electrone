@@ -68,7 +68,10 @@ function EventDialogForm({
   const [baseline] = useState(() => (event ? JSON.stringify(fromEvent(event)) : null))
   const create = useApiMutation('events', 'create', { successMessage: 'Подію додано' })
   const update = useApiMutation('events', 'update', { successMessage: 'Збережено' })
-  const remove = useApiMutation('events', 'remove', { successMessage: 'Подію переміщено в кошик' })
+  const remove = useApiMutation('events', 'remove', {
+    successMessage: 'Подію переміщено в кошик',
+    trashUndo: 'event'
+  })
 
   const linked = !!event?.sourceType
   const set = <K extends keyof FormState>(key: K, value: FormState[K]): void =>

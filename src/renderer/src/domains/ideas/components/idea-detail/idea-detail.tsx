@@ -28,7 +28,10 @@ import { LIMITS } from '../../model/constants'
 export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void }): ReactElement {
   const navigate = useNavigate()
   const update = useApiMutation('ideas', 'update', { silent: false })
-  const remove = useApiMutation('ideas', 'remove', { successMessage: 'Ідею переміщено в кошик' })
+  const remove = useApiMutation('ideas', 'remove', {
+    successMessage: 'Ідею переміщено в кошик',
+    trashUndo: 'idea'
+  })
   const convert = useApiMutation('ideas', 'convertToBoard', {
     onSuccess: (board) => {
       toast.success('Дошку створено')

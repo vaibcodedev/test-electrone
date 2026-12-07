@@ -19,7 +19,10 @@ import { WordFields } from '../word-fields'
 
 export function WordDetail({ word, onClose }: { word: Word; onClose: () => void }): ReactElement {
   const update = useApiMutation('english', 'update')
-  const remove = useApiMutation('english', 'remove', { successMessage: 'Слово переміщено в кошик' })
+  const remove = useApiMutation('english', 'remove', {
+    successMessage: 'Слово переміщено в кошик',
+    trashUndo: 'word'
+  })
   const initial = useMemo(() => toWordForm(word), [word])
   const [form, setForm] = useAutosave<WordForm>(initial, (next) => {
     // An emptied term is not saved, but the other fields are: closing the pane must not lose them.

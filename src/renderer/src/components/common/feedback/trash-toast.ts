@@ -1,23 +1,5 @@
-import { toast } from 'sonner'
-import type { EntityRef } from '@shared/domain/common'
-import { api } from '@/api/client'
-import { invalidateAll } from '@/api/query'
-import { reportError } from '@/api/errors'
-
 /**
- * «<Що> переміщено в кошик» with «Скасувати»: a missed click on the trash comes back right in the toast, not only
- * through the «Кошик» page. For a module's `remove` onSuccess in place of a plain toast.success.
+ * «<Що> переміщено в кошик» with «Скасувати». Lives next to useApiMutation (its `trashUndo` option shows the same
+ * toast); re-exported here for the modules that call it from their own onSuccess.
  */
-export function toastTrashed(message: string, entity: EntityRef): void {
-  const ref = { type: entity.type, id: entity.id }
-  toast.success(message, {
-    action: {
-      label: 'Скасувати',
-      onClick: () =>
-        void api.trash.restore(ref).then(invalidateAll, (e) => {
-          toast.error('Не вдалося повернути запис. Відновіть його на сторінці «Кошик».')
-          reportError(e, 'trash-toast:restore')
-        })
-    }
-  })
-}
+export { toastTrashed } from '@/api/query'

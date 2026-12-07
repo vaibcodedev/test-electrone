@@ -110,7 +110,10 @@ export function CaseDetail({
   onClose: () => void
 }): React.ReactElement {
   const update = useApiMutation('cases', 'update')
-  const remove = useApiMutation('cases', 'remove', { successMessage: 'Кейс переміщено в кошик' })
+  const remove = useApiMutation('cases', 'remove', {
+    successMessage: 'Кейс переміщено в кошик',
+    trashUndo: 'case'
+  })
   const save = (patch: CasePatch): void => update.mutate({ id: c.id, patch })
   const entity = { type: 'case' as const, id: c.id }
   // Without any text the copy would be just the title: the button waits for content.

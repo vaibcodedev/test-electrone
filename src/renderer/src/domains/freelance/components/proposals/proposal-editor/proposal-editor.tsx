@@ -62,6 +62,7 @@ export function ProposalEditor({
   const stillOpen = useStillCurrent(p.id)
   const remove = useApiMutation('proposals', 'remove', {
     successMessage: 'Відгук переміщено в кошик',
+    trashUndo: 'proposal',
     onSuccess: () => stillOpen() && onClose()
   })
   const toTemplate = useApiMutation('proposals', 'toTemplate', {

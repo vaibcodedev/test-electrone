@@ -49,6 +49,7 @@ export function ClientPage(): ReactElement {
   const stillHere = useStillCurrent(id)
   const remove = useApiMutation('clients', 'remove', {
     successMessage: 'Клієнта переміщено в кошик',
+    trashUndo: 'client',
     onSuccess: () => stillHere() && navigate('/clients')
   })
   const [projectOpen, setProjectOpen] = useState(false)

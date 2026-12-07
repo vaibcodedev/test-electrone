@@ -53,7 +53,8 @@ export function BookmarkDetail({
 }): ReactElement {
   const update = useApiMutation('bookmarks', 'update')
   const remove = useApiMutation('bookmarks', 'remove', {
-    successMessage: 'Закладку переміщено в кошик'
+    successMessage: 'Закладку переміщено в кошик',
+    trashUndo: 'bookmark'
   })
   const openSite = useOpenSite()
   const save = (patch: BookmarkPatch): void => update.mutate({ id: item.id, patch })

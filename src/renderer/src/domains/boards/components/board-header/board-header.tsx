@@ -1,7 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Archive, ArchiveRestore, Info, LayoutTemplate, MoreHorizontal, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 import type { Board } from '@shared/domain/boards'
 import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/form/use-autosave'
@@ -39,8 +38,9 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
   const [infoOpen, setInfoOpen] = useState(false)
   const update = useApiMutation('boards', 'update')
   const remove = useApiMutation('boards', 'remove', {
+    successMessage: 'Дошку переміщено в кошик',
+    trashUndo: 'board',
     onSuccess: () => {
-      toast.success('Дошку переміщено в кошик')
       navigate('/boards')
     }
   })

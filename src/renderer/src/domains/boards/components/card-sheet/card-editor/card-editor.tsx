@@ -1,7 +1,6 @@
 import { type ReactElement, useMemo, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { SquareKanban } from 'lucide-react'
-import { toast } from 'sonner'
 import {
   PRIORITIES,
   type BoardColumn,
@@ -71,8 +70,9 @@ export function CardEditor({
   // Closes after the request: not if another card was opened meanwhile.
   const stillOpen = useStillCurrent(card.id)
   const remove = useApiMutation('cards', 'remove', {
+    successMessage: 'Картку переміщено в кошик',
+    trashUndo: 'card',
     onSuccess: () => {
-      toast.success('Картку переміщено в кошик')
       if (stillOpen()) onClose()
     }
   })

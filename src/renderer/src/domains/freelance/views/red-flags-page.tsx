@@ -126,7 +126,8 @@ function SeverityField({
 function FlagDetail({ flag, onClose }: { flag: RedFlag; onClose: () => void }): ReactElement {
   const update = useApiMutation('redflags', 'update')
   const remove = useApiMutation('redflags', 'remove', {
-    successMessage: 'Прапорець переміщено в кошик'
+    successMessage: 'Прапорець переміщено в кошик',
+    trashUndo: 'redflag'
   })
   const save = (patch: RedFlagPatch): void => update.mutate({ id: flag.id, patch })
   const entity = { type: 'redflag' as const, id: flag.id }
