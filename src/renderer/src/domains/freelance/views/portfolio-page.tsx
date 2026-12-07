@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { naturalCompare } from '@shared/natural-sort'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualCollection } from '@/components/common/data/virtual-list'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
-import { FilterChips } from '@/components/common/data/filter-chips'
+import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { capitalize } from '@/lib/format/format'
@@ -29,7 +30,7 @@ export function PortfolioPage(): React.ReactElement {
   const create = useApiMutation('cases', 'create', { onSuccess: (c) => setOpen(c.id) })
   const openRecord = useInPlaceApi('cases', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
-  const niches = [...new Set(sample.map((c) => c.niche).filter(Boolean))]
+  const niches = [...new Set(sample.map((c) => c.niche).filter(Boolean))].sort(naturalCompare)
   const add = (): void => create.mutate({ title: 'Новий кейс' })
   const filterHint = [
     search.trim() && `За запитом «${search.trim()}»`,
@@ -54,11 +55,13 @@ export function PortfolioPage(): React.ReactElement {
           <FilterBar
             chips={
               niches.length > 0 && (
-                <FilterChips
-                  allLabel="Усі"
+                <ValueFilter
                   value={niche}
                   onChange={setNiche}
                   options={niches.map((n) => ({ value: n, label: n }))}
+                  allLabel="Усі типи"
+                  searchPlaceholder="Знайти тип…"
+                  resetLabel="Скинути тип"
                 />
               )
             }

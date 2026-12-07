@@ -20,6 +20,7 @@ import {
 } from '@shared/domain/notes'
 import { createCrudApi } from '../crud'
 import { KnowledgeEntities } from './entities'
+import { naturalCompare } from '@shared/natural-sort'
 
 export class KnowledgeModule extends KnowledgeEntities {
   notesApi(): NotesApi {
@@ -44,7 +45,7 @@ export class KnowledgeModule extends KnowledgeEntities {
           .where(and(isNull(notes.deletedAt), sql`${notes.folder} != ''`))
           .all()
           .map((r) => r.folder)
-          .sort((a, b) => a.localeCompare(b, 'uk')),
+          .sort(naturalCompare),
       folderCounts: async (query) => {
         const q = chipCountsQuerySchema.parse(query ?? {})
         const where = [
@@ -54,7 +55,7 @@ export class KnowledgeModule extends KnowledgeEntities {
         ]
         return Object.entries(repo.countBy(notes.folder, where))
           .map(([folder, count]) => ({ folder, count }))
-          .sort((a, b) => a.folder.localeCompare(b.folder, 'uk'))
+          .sort((a, b) => naturalCompare(a.folder, b.folder))
       }
     }
   }

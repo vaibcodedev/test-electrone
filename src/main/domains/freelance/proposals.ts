@@ -18,6 +18,7 @@ import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
 import type { Platforms } from './platforms'
 import type { Templates } from './templates'
 import { REPLIED_STATUSES, type ProposalCrm, type ProposalRepo, type ProposalRow } from './shared'
+import { naturalCompare } from '@shared/natural-sort'
 
 const PROJECT_RATE_MAX = fieldMax(projectInputSchema.shape.rate)
 const PROJECT_PRICE_MAX = fieldMax(projectInputSchema.shape.fixedPrice)
@@ -106,7 +107,7 @@ export class Proposals {
           .where(and(isNull(proposals.deletedAt), sql`${proposals.niche} != ''`))
           .all()
           .map((r) => r.niche)
-          .sort((a, b) => a.localeCompare(b, 'uk')),
+          .sort(naturalCompare),
       stale: async (args) => {
         const { days, platformId } = z
           .object({

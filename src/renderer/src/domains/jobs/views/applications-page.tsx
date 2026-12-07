@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { FileUser, Kanban, List } from 'lucide-react'
+import { naturalCompare } from '@shared/natural-sort'
 import { useApi, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
@@ -13,7 +14,7 @@ import { Segmented } from '@/components/common/form/segmented'
 import { TagFilter } from '@/components/common/record/tags'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
-import { Choice } from '@/components/common/form/choice'
+import { ValueFilter } from '@/components/common/data/value-filter'
 import { ApplicationBoard } from '../components/applications/application-board'
 import { ApplicationList } from '../components/applications/application-list'
 import { ApplicationEditorSheet } from '../components/applications/application-editor-sheet'
@@ -136,26 +137,27 @@ export function ApplicationsPage(): ReactElement {
           secondary={
             (companies.length > 0 || resumes.length > 0) && (
               <div className="flex flex-wrap gap-2">
-                {companies.length > 0 && (
-                  <Choice
-                    size="sm"
-                    value={companyId}
-                    onChange={setCompanyId}
-                    none="Усі компанії"
-                    options={companies.map((c) => ({ value: c.id, label: c.name }))}
-                    className="w-44"
-                  />
-                )}
-                {resumes.length > 0 && (
-                  <Choice
-                    size="sm"
-                    value={resumeId}
-                    onChange={setResumeId}
-                    none="Будь-яке резюме"
-                    options={resumes.map((r) => ({ value: r.id, label: r.title }))}
-                    className="w-44"
-                  />
-                )}
+                {/* The person adds companies and résumés without limit: a searchable list, not a plain select. */}
+                <ValueFilter
+                  value={companyId ?? undefined}
+                  onChange={(v) => setCompanyId(v ?? null)}
+                  options={companies
+                    .map((c) => ({ value: c.id, label: c.name }))
+                    .sort((a, b) => naturalCompare(a.label, b.label))}
+                  allLabel="Усі компанії"
+                  searchPlaceholder="Знайти компанію…"
+                  resetLabel="Скинути компанію"
+                />
+                <ValueFilter
+                  value={resumeId ?? undefined}
+                  onChange={(v) => setResumeId(v ?? null)}
+                  options={resumes
+                    .map((r) => ({ value: r.id, label: r.title }))
+                    .sort((a, b) => naturalCompare(a.label, b.label))}
+                  allLabel="Будь-яке резюме"
+                  searchPlaceholder="Знайти резюме…"
+                  resetLabel="Скинути резюме"
+                />
               </div>
             )
           }

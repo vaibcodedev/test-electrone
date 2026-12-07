@@ -19,6 +19,7 @@ import { schedule } from '../../core/srs'
 import { now } from '../../core/util'
 import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
 import type { QuestionRepo } from './shared'
+import { naturalCompare } from '@shared/natural-sort'
 
 type QuestionsApi = Pick<
   JobsApi,
@@ -139,7 +140,7 @@ export class Questions {
           .where(and(isNull(interviewQuestions.deletedAt), sql`${interviewQuestions.topic} != ''`))
           .all()
           .map((r) => r.topic)
-          .sort((a, b) => a.localeCompare(b, 'uk')),
+          .sort(naturalCompare),
       practiceQueue: async (args) => {
         const q = z
           .object({ limit: z.number().int().min(1).max(200).optional(), ...practiceFilter })

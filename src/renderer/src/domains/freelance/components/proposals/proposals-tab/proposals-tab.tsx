@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { Award, Kanban, List, Plus } from 'lucide-react'
 import { type Platform } from '@shared/domain/freelance'
+import { naturalCompare } from '@shared/natural-sort'
 import { useApi, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
@@ -8,7 +9,7 @@ import { capitalize } from '@/lib/format/format'
 import { Toggle } from '@/components/ui/toggle'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
-import { FilterChips } from '@/components/common/data/filter-chips'
+import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { Segmented } from '@/components/common/form/segmented'
@@ -48,7 +49,7 @@ export function ProposalsTab({
     const counts = new Map<string, number>()
     for (const p of all) if (p.niche) counts.set(p.niche, (counts.get(p.niche) ?? 0) + 1)
     return [...counts.entries()]
-      .sort((a, b) => b[1] - a[1])
+      .sort((a, b) => naturalCompare(a[0], b[0]))
       .map(([value, count]) => ({ value, label: value, count }))
   }, [all])
 
@@ -105,13 +106,13 @@ export function ProposalsTab({
         }
         secondary={
           niches.length > 0 && (
-            <FilterChips
-              tone="neutral"
-              options={niches}
+            <ValueFilter
               value={niche}
               onChange={setNiche}
-              allLabel="Усі типи"
-              label="Тип завдання"
+              options={niches}
+              allLabel="Усі типи завдань"
+              searchPlaceholder="Знайти тип завдання…"
+              resetLabel="Скинути тип завдання"
             />
           )
         }

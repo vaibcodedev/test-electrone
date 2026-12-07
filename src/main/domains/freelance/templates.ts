@@ -19,6 +19,7 @@ import type { Orm } from '../../db/client'
 import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
 import { UserError } from '../../core/util'
 import type { TemplateRepo } from './shared'
+import { naturalCompare } from '@shared/natural-sort'
 
 /**
  * Groups follow the chips (TEMPLATE_SITUATIONS), not the English enum keys; the person's own situations come after
@@ -171,7 +172,7 @@ export class Templates {
           )
           .all()
           .map((r) => r.situation)
-          .sort((a, b) => a.localeCompare(b, 'uk')),
+          .sort(naturalCompare),
       markCopied: async (id) => {
         this.db
           .update(messageTemplates)

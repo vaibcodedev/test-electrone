@@ -66,7 +66,7 @@ const OLD_ROUTES: Old[] = [
     'freelance/portfolio',
     'freelance',
     'PortfolioPage',
-    { skeleton: 'grid', filters: { chips: 3 } }
+    { skeleton: 'grid', filters: { chips: 1 } }
   ],
   ['freelance/flags', 'freelance', 'RedFlagsPage', { skeleton: 'list', filters: { chips: 0 } }],
   ['freelance/goals', 'freelance', 'GoalsPage', { skeleton: 'grid' }],
@@ -97,7 +97,7 @@ const OLD_ROUTES: Old[] = [
     { skeleton: 'list', filters: { chips: 3 }, hub: 'finance' }
   ],
   ['finance/plans', 'finance', 'PlansPage', { skeleton: 'list', hub: 'finance' }],
-  ['notes', 'notes', 'NotesPage', { skeleton: 'list', filters: { chips: 4, tags: true } }],
+  ['notes', 'notes', 'NotesPage', { skeleton: 'list', filters: { chips: 1, tags: true } }],
   ['knowledge', 'knowledge', 'KnowledgeOverviewPage', { skeleton: 'overview' }],
   ['jobs', 'jobs', 'JobsOverviewPage', { skeleton: 'overview' }],
   ['jobs/applications', 'jobs', 'ApplicationsPage', { skeleton: 'board' }],

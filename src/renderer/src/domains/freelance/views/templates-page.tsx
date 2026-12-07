@@ -11,6 +11,7 @@ import {
   type MessageTemplate,
   type TemplateDirection
 } from '@shared/domain/freelance'
+import { naturalCompare } from '@shared/natural-sort'
 import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/data/virtual-list'
@@ -105,7 +106,7 @@ export function TemplatesPage(): React.ReactElement {
   const counts = countIn(direction)
   // Built-in situations in their order, then the person's own ones alphabetically; the chosen one always stays.
   const own = [...new Set(all.map((t) => t.situation).filter((s) => !isBuiltinSituation(s)))].sort(
-    (a, b) => a.localeCompare(b, 'uk')
+    naturalCompare
   )
   const situationOptions = [
     ...new Set<string>([...TEMPLATE_SITUATIONS, ...own, ...(situation ? [situation] : [])])

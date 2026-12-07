@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
-import { FilterChips } from '@/components/common/data/filter-chips'
+import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { TagFilter } from '@/components/common/record/tags'
@@ -27,6 +27,9 @@ import { NoteDetail } from '../components/note-detail'
 import { NoteRow } from '../components/note-row'
 import { NoteTile } from '../components/note-tile'
 
+/** Stable empty value of the folder counters (a fresh `[]` per render would change every derived list). */
+const NO_COUNTS: { folder: string; count: number }[] = []
+
 export function NotesPage(): ReactElement {
   const [search, setSearch] = useState('')
   const [tagId, setTagId] = useState<string | undefined>()
@@ -34,32 +37,31 @@ export function NotesPage(): ReactElement {
   const [folder, setFolder] = useState<string | undefined>()
   const [openId, setOpen] = useOpenParam()
   const [view, setView] = useCollectionView(VIEW_KEY)
-  const { data: folders = [] } = useApi('notes', 'folders')
   const q = useDebounced(search.trim())
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   const list = useInfiniteApi('notes', 'list', {
     ...base,
     folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
   })
-  // Folder counters under the same search and tag, so the chips never promise notes the result lacks
-  // (notes.folderCounts takes no filters yet).
-  const { data: all = [] } = useApi('notes', 'list', base)
+  // Folder counters under the same search, tag and «Обране», so the filter never promises notes the result lacks.
+  const { data: counts = NO_COUNTS } = useApi('notes', 'folderCounts', base)
   const openRecord = useInPlaceApi('notes', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   const create = useApiMutation('notes', 'create')
 
-  const countIn = (f: string): number => all.filter((n) => n.folder === f).length
-  const unfiled = countIn('')
+  const named = counts.filter((c) => c.folder !== '')
+  const unfiled = counts.find((c) => c.folder === '')?.count ?? 0
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || folder || favorite)
   const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
-  // The selected folder stays a chip even when it has just been emptied, so the active filter is visible.
-  const folderChips = [
-    ...folders.map((f) => ({ value: f, label: f, count: countIn(f) })),
-    ...(folder && folder !== NO_FOLDER && !folders.includes(folder)
+  // In natural order from main («Папка 2» before «Папка 10»). The selected folder stays even when it has just
+  // been emptied, so the active filter is visible.
+  const folderOptions = [
+    ...named.map((c) => ({ value: c.folder, label: c.folder, count: c.count })),
+    ...(folder && folder !== NO_FOLDER && !named.some((c) => c.folder === folder)
       ? [{ value: folder, label: folder, count: 0 }]
       : []),
-    ...((folders.length && unfiled) || folder === NO_FOLDER
+    ...((named.length && unfiled) || folder === NO_FOLDER
       ? [{ value: NO_FOLDER, label: 'Без теки', count: unfiled }]
       : [])
   ]
@@ -102,12 +104,14 @@ export function NotesPage(): ReactElement {
         <FilterBar
           emptyBase={emptyBase}
           chips={
-            folderChips.length > 0 && (
-              <FilterChips
-                allLabel="Усі"
+            folderOptions.length > 0 && (
+              <ValueFilter
                 value={folder}
                 onChange={setFolder}
-                options={folderChips}
+                options={folderOptions}
+                allLabel="Усі теки"
+                searchPlaceholder="Знайти теку…"
+                resetLabel="Скинути теку"
               />
             )
           }

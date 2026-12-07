@@ -6,7 +6,7 @@ export const manifest = defineDomain({
     {
       path: 'notes',
       page: () => import('./views').then((m) => m.NotesPage),
-      handle: { skeleton: 'list', filters: { chips: 4, tags: true } }
+      handle: { skeleton: 'list', filters: { chips: 1, tags: true } }
     }
   ]
 })

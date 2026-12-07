@@ -26,7 +26,7 @@ export const manifest = defineDomain({
     {
       path: 'freelance/portfolio',
       page: () => import('./views').then((m) => m.PortfolioPage),
-      handle: { skeleton: 'grid', filters: { chips: 3 } }
+      handle: { skeleton: 'grid', filters: { chips: 1 } }
     },
     {
       path: 'freelance/flags',

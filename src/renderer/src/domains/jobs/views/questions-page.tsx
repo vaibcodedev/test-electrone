@@ -9,7 +9,7 @@ import { useDebounced } from '@/hooks/ui/use-debounced'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
-import { FilterChips } from '@/components/common/data/filter-chips'
+import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { ListItem } from '@/components/common/data/list-item'
@@ -170,13 +170,13 @@ export function QuestionsPage(): ReactElement {
           }
           secondary={
             topics.length > 0 && (
-              <FilterChips
-                tone="neutral"
-                label="Тема"
-                allLabel="Усі теми"
+              <ValueFilter
                 value={topic}
                 onChange={setTopic}
                 options={topics.map((t) => ({ value: t, label: t }))}
+                allLabel="Усі теми"
+                searchPlaceholder="Знайти тему…"
+                resetLabel="Скинути тему"
               />
             )
           }
