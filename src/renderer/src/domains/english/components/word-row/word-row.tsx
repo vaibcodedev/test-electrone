@@ -42,8 +42,11 @@ export function WordRow({
       <div className="flex items-baseline gap-2">
         <span className="font-display min-w-0 truncate text-heading leading-tight">{w.term}</span>
         <FavoriteMark entity={{ type: 'word', id: w.id }} onInk={active} className="self-center" />
+        {/* Keeps its width (up to 2/5 of the line), the long term gives way: both shrinking left a lone «[». */}
         {w.transcription && (
-          <span className={cn('truncate text-caption', muted)}>{w.transcription}</span>
+          <span className={cn('max-w-2/5 shrink-0 truncate text-caption', muted)}>
+            {w.transcription}
+          </span>
         )}
       </div>
       {w.translation ? (
