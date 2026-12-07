@@ -42,43 +42,42 @@ export function RecordActions({
   return (
     // Wide: one row that never wraps — the extras shrink (a breadcrumb truncates) and wrap inside their own slot.
     // Narrow: the extras move to a full-width second row instead of drawing over «Редагувати» and the trash.
-    <div
-      className={cn(
-        '@container/rec flex flex-wrap items-center gap-2 @xl/rec:flex-nowrap',
-        className
-      )}
-    >
-      <PinButtons entity={entity} />
-      {/* No extra wider than its row: a long button («Перетворити на дошку» in a narrow pane) wraps its words
+    // The container is the outer box and the row is inside it: a container query never styles the container itself,
+    // so `@xl/rec:flex-nowrap` on one element never applied and ✕ wrapped to a row of its own in edit mode.
+    <div className={cn('@container/rec min-w-0', className)}>
+      <div className="flex flex-wrap items-center gap-2 @xl/rec:flex-nowrap">
+        <PinButtons entity={entity} />
+        {/* No extra wider than its row: a long button («Перетворити на дошку» in a narrow pane) wraps its words
           inside the pill instead of being cut at the pane's edge. */}
-      <div className="order-last flex min-w-0 basis-full flex-wrap items-center gap-2 empty:hidden *:max-w-full *:data-[slot=button]:h-auto *:data-[slot=button]:min-h-8 *:data-[slot=button]:py-1 *:data-[slot=button]:whitespace-normal @xl/rec:order-0 @xl/rec:basis-auto">
-        {extra}
+        <div className="order-last flex min-w-0 basis-full flex-wrap items-center gap-2 empty:hidden *:max-w-full *:data-[slot=button]:h-auto *:data-[slot=button]:min-h-8 *:data-[slot=button]:py-1 *:data-[slot=button]:whitespace-normal @xl/rec:order-0 @xl/rec:basis-auto">
+          {extra}
+        </div>
+        <div className="flex-1" />
+        {onDelete && deleteConfirm ? (
+          <Confirm
+            {...deleteConfirm}
+            confirmLabel={deleteConfirm.confirmLabel ?? 'У кошик'}
+            onConfirm={onDelete}
+          >
+            {trash}
+          </Confirm>
+        ) : (
+          trash
+        )}
+        {/* E edits, Esc leaves edit mode first and closes the record on the second press. */}
+        <EditToggle mode={mode} onClose={onClose} />
+        {onClose && (
+          <IconAction
+            size="icon-sm"
+            label="Закрити"
+            shortcut={mode.editing ? undefined : 'Esc'}
+            data-close-detail={mode.editing ? undefined : true}
+            onClick={() => (mode.confirmClose ? mode.confirmClose(onClose) : onClose())}
+          >
+            <X />
+          </IconAction>
+        )}
       </div>
-      <div className="flex-1" />
-      {onDelete && deleteConfirm ? (
-        <Confirm
-          {...deleteConfirm}
-          confirmLabel={deleteConfirm.confirmLabel ?? 'У кошик'}
-          onConfirm={onDelete}
-        >
-          {trash}
-        </Confirm>
-      ) : (
-        trash
-      )}
-      {/* E edits, Esc leaves edit mode first and closes the record on the second press. */}
-      <EditToggle mode={mode} onClose={onClose} />
-      {onClose && (
-        <IconAction
-          size="icon-sm"
-          label="Закрити"
-          shortcut={mode.editing ? undefined : 'Esc'}
-          data-close-detail={mode.editing ? undefined : true}
-          onClick={() => (mode.confirmClose ? mode.confirmClose(onClose) : onClose())}
-        >
-          <X />
-        </IconAction>
-      )}
     </div>
   )
 }
