@@ -543,6 +543,7 @@
 | Зайві скролбари | `node scripts/audit-scroll.mjs <dir> [dark\|light]` |
 | Контраст токенів | `node scripts/audit-contrast.mjs` |
 | Рух | `node scripts/audit-motion.mjs <dir> [light\|dark]` |
+| Клавіатура й фокус, зони натискання, зум 125–200 % | `node scripts/audit-interactive.mjs <dir> [light|dark]` (знахідки перевіряти очима: відкрита підказка дає хибне «covered») |
 | Іконки | `npm run check:icons` |
 | Правила UI | `npm run lint` (`vault-ui/*`) |
 | Скриншоти всіх станів | `node scripts/snap-all.mjs <dir>`; одна сторінка — `SNAP_SEED=1 SNAP_WIDTH=960 SNAP_CHAT=1 SNAP_MONSTERS=1 SNAP_THEME=dark node scripts/snap.mjs <dir> "/projects/{project}"` (Git Bash — з `MSYS_NO_PATHCONV=1`) |
