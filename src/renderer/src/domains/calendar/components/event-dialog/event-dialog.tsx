@@ -1,4 +1,4 @@
-import { type ReactElement, useState } from 'react'
+import { type ReactElement, useId, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import {
   RECURRENCES,
@@ -29,6 +29,8 @@ import {
 import { ColorSwatches } from '@/components/common/form/color-swatches'
 import { SubmitButton } from '@/components/common/form/submit-button'
 import { NO_CHANGES } from '@/lib/form/edit-session'
+import { FILL_REQUIRED } from '@/lib/form/form-validity'
+import { cn } from '@/lib/utils'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import { PALETTE } from '@shared/colors'
@@ -83,6 +85,7 @@ function EventDialogForm({
   // An empty title (required) or a field showing an error: «Додати» is off and Enter sends nothing (useFormGate).
   const { attach, reason: gateReason, attempted, submit } = useFormGate(open)
   const reason = gateReason ?? (unchanged ? NO_CHANGES : undefined)
+  const reasonId = useId()
   // A colour outside the palette (older data) stays visible and chosen, first in the row.
   const swatches: readonly string[] =
     form.color && !(PALETTE as readonly string[]).includes(form.color)
@@ -122,7 +125,11 @@ function EventDialogForm({
             {event ? 'Подія' : 'Нова подія'}
           </DialogTitle>
         </DialogHeader>
-        <form ref={attach} className="flex min-h-0 flex-col" onSubmit={(e) => submit(e, save)}>
+        <form
+          ref={attach}
+          className="group/form flex min-h-0 flex-col"
+          onSubmit={(e) => submit(e, save)}
+        >
           <FormAttemptContext.Provider value={attempted}>
             {/* Only the fields scroll; the footer sits below them, outside the scroll area. */}
             <DialogBody className="my-0 flex flex-1 flex-col gap-4">
@@ -208,7 +215,18 @@ function EventDialogForm({
                   <Trash2 /> У кошик
                 </Button>
               ) : (
-                <span />
+                // Why «Додати» is off, as in every form dialog (FormDialog): a live region, always mounted.
+                <p
+                  id={reasonId}
+                  aria-live="polite"
+                  className={cn(
+                    'text-caption text-muted-foreground',
+                    reason === FILL_REQUIRED &&
+                      'group-has-aria-invalid/form:hidden group-has-data-[invalid=true]/form:hidden'
+                  )}
+                >
+                  {reason}
+                </p>
               )}
               <div className="flex gap-2">
                 <Button type="button" variant="soft" onClick={() => onOpenChange(false)}>
@@ -218,6 +236,7 @@ function EventDialogForm({
                   variant="lime"
                   reason={reason}
                   disabled={invalid}
+                  aria-describedby={!event && reason ? reasonId : undefined}
                   pending={create.isPending || update.isPending}
                 >
                   {event ? 'Зберегти' : 'Додати'}

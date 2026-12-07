@@ -1,0 +1,74 @@
+import type { ElectronApplication, Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+
+/**
+ * A short window (960×640): a page whose header (tiles, filters, the add form) leaves the list too little height
+ * scrolls as one area — the list is reachable, there is no second scroll inside it, and an opened record covers what
+ * is on screen. The window is put back to 1440×900 after each test (one window for the run).
+ */
+
+const resize = (app: ElectronApplication, width: number, height: number): Promise<void> =>
+  app.evaluate(
+    ({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h),
+    [width, height] as const
+  )
+
+/** Scroll areas inside the page that really scroll, and how many sit inside another one. */
+const scrollAreas = (win: Page): Promise<{ count: number; nested: number }> =>
+  win.evaluate(() => {
+    const all = [...document.querySelectorAll('[data-slot=page] *')].filter(
+      (el) =>
+        /(auto|scroll)/.test(getComputedStyle(el).overflowY) &&
+        el.scrollHeight > el.clientHeight + 2 &&
+        el.clientHeight > 0
+    )
+    return {
+      count: all.length,
+      nested: all.filter((a) => all.some((b) => b !== a && b.contains(a))).length
+    }
+  })
+
+test.describe('коротке вікно: сторінка прокручується цілком', () => {
+  test.afterEach(async ({ vault }) => resize(vault.app, 1440, 900))
+
+  for (const [route, name] of [
+    ['/clients', 'клієнти'],
+    ['/english', 'слова']
+  ] as const)
+    test(`960×640: ${name} досяжні, без вкладеного скролу`, async ({ vault }) => {
+      const { app, win, go } = vault
+      await resize(app, 960, 640)
+      await go(route)
+      const scroller = win.locator('[data-page-scroller]')
+      const row = win.locator('[data-slot=page] [data-row-key]').first()
+      await expect(row).toBeAttached()
+      // Either the list has a real height under the header, or the page scrolls as one and brings it into view.
+      const listShown = async (): Promise<boolean> => {
+        const box = await row.boundingBox()
+        const page = await scroller.boundingBox()
+        return !!box && !!page && box.y + 40 < page.y + page.height && box.height > 40
+      }
+      if (!(await listShown())) {
+        await expect(scroller).toHaveAttribute('data-page-whole', 'true')
+        await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
+        await expect.poll(listShown).toBe(true)
+      }
+      expect((await scrollAreas(win)).nested).toBe(0)
+    })
+
+  test('960×640: відкрите слово закриває видиму частину сторінки', async ({ vault }) => {
+    const { app, win, go } = vault
+    await resize(app, 960, 640)
+    await go('/english')
+    const scroller = win.locator('[data-page-scroller]')
+    await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
+    await win.locator('[data-slot=page] [data-row-key]').first().click()
+    const pane = win.locator('[data-detail-overlay="open"]')
+    await expect(pane).toBeVisible()
+    const box = await pane.boundingBox()
+    const page = await win.locator('[data-slot=page]').boundingBox()
+    expect(box && page && Math.abs(box.y - page.y)).toBeLessThan(2)
+    await win.keyboard.press('Escape')
+    await expect(pane).toHaveCount(0)
+  })
+})

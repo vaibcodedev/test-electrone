@@ -38,7 +38,7 @@ export function BillingPicker({
             className="data-[state=checked]:border-transparent data-[state=checked]:bg-lime [&_svg]:fill-lime-foreground [&_svg]:stroke-none"
           />
           {/* A narrow aside moves the hint under the label whole: truncated it read «за весь про…». */}
-          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-body font-medium whitespace-nowrap text-foreground">
               {BILLING_LABEL[b]}
             </span>

@@ -104,7 +104,8 @@ function TermsEditor({
         value={project.billing}
         onChange={(billing: BillingType) => patch({ billing, ...amountPatch(billing, amount) })}
       />
-      <div className="grid grid-cols-2 items-start gap-2">
+      {/* items-end: in a narrow pane «Ретейнер на місяць» takes two lines and «Валюта» one — the inputs stay level. */}
+      <div className="grid grid-cols-2 items-end gap-2">
         {amountLabel && (
           <NumberField
             key={`amount-${project.billing}`}

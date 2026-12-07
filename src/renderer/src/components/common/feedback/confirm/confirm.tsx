@@ -67,8 +67,11 @@ export function Confirm({
         }}
       >
         <AlertDialogHeader>
-          {/* A file name or title without spaces wraps instead of leaving the dialog. */}
-          <AlertDialogTitle className="wrap-anywhere">{title}</AlertDialogTitle>
+          {/* A file name or title without spaces wraps instead of leaving the dialog; a 200-character name stops at
+              three lines (the whole question in the tooltip), not six that push the buttons down. */}
+          <AlertDialogTitle className="line-clamp-3 wrap-anywhere" title={title}>
+            {title}
+          </AlertDialogTitle>
           {description && (
             <AlertDialogDescription className="wrap-anywhere">{description}</AlertDialogDescription>
           )}

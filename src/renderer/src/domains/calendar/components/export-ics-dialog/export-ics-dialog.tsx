@@ -5,6 +5,7 @@ import { useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format/format'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -52,7 +53,8 @@ function ExportIcsDialogForm({
     )
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl p-6 sm:max-w-120">
+      {/* Never taller than the window: the list scrolls, «Зберегти файл» stays in view (960×640). */}
+      <DialogContent className="flex flex-col overflow-hidden rounded-3xl p-6 sm:max-w-120">
         <DialogHeader>
           <DialogTitle className="font-display text-heading">Експорт календаря</DialogTitle>
           <DialogDescription>
@@ -61,38 +63,40 @@ function ExportIcsDialogForm({
           </DialogDescription>
         </DialogHeader>
         <form
-          className="flex flex-col gap-5"
+          className="flex min-h-0 flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault()
             if (!picked.length || exportIcs.isPending) return
             exportIcs.mutate({ sources: picked })
           }}
         >
-          <FieldSet>
-            <FieldLegend variant="label" className="mb-1">
-              Що додати
-            </FieldLegend>
-            <FieldGroup data-slot="checkbox-group" className="gap-3">
-              {ICS_SOURCES.map((s) => (
-                <Field key={s} orientation="horizontal">
-                  <Checkbox
-                    id={`${id}-${s}`}
-                    checked={picked.includes(s)}
-                    onCheckedChange={(on) => toggle(s, on === true)}
-                  />
-                  <FieldContent>
-                    <FieldLabel htmlFor={`${id}-${s}`} className="font-normal">
-                      {ICS_SOURCE_TEXT[s].label}
-                    </FieldLabel>
-                    <FieldDescription>{ICS_SOURCE_TEXT[s].hint}</FieldDescription>
-                  </FieldContent>
-                </Field>
-              ))}
-            </FieldGroup>
-          </FieldSet>
-          <p className="text-caption text-muted-foreground">
-            Дати з інших розділів — від місяця тому до року вперед, без уже виконаних.
-          </p>
+          <DialogBody className="flex flex-col gap-5">
+            <FieldSet>
+              <FieldLegend variant="label" className="mb-1">
+                Що додати
+              </FieldLegend>
+              <FieldGroup data-slot="checkbox-group" className="gap-3">
+                {ICS_SOURCES.map((s) => (
+                  <Field key={s} orientation="horizontal">
+                    <Checkbox
+                      id={`${id}-${s}`}
+                      checked={picked.includes(s)}
+                      onCheckedChange={(on) => toggle(s, on === true)}
+                    />
+                    <FieldContent>
+                      <FieldLabel htmlFor={`${id}-${s}`} className="font-normal">
+                        {ICS_SOURCE_TEXT[s].label}
+                      </FieldLabel>
+                      <FieldDescription>{ICS_SOURCE_TEXT[s].hint}</FieldDescription>
+                    </FieldContent>
+                  </Field>
+                ))}
+              </FieldGroup>
+            </FieldSet>
+            <p className="text-caption text-muted-foreground">
+              Дати з інших розділів — від місяця тому до року вперед, без уже виконаних.
+            </p>
+          </DialogBody>
           <DialogFooter className="gap-2">
             <Button type="button" variant="soft" onClick={() => onOpenChange(false)}>
               Скасувати

@@ -77,6 +77,7 @@ function LinkSubscriptionDialog({
             value={picked}
             onChange={(v) => setPicked(v ?? '')}
             options={options}
+            placeholder="Оберіть платіж"
           />
         </Field>
       ) : (

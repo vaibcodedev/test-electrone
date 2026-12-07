@@ -107,7 +107,7 @@ export function ProjectPage(): ReactElement {
           <div className={RECORD_PAGE.body} key={p.id}>
             {/* Actions get their own row in the DS §8 order (RecordActions); the page has no ✕ — the breadcrumb leads back. */}
             <div className="mb-4 flex items-center gap-4">
-              <Breadcrumb className="min-w-0 max-w-1/2">
+              <Breadcrumb className="min-w-0">
                 <BreadcrumbList className="flex-nowrap text-caption">
                   <BreadcrumbItem className="shrink-0">
                     <BreadcrumbLink asChild>
@@ -135,10 +135,11 @@ export function ProjectPage(): ReactElement {
                   )}
                 </BreadcrumbList>
               </Breadcrumb>
-              {/* Never under 12rem: on a narrow page (the AI chat at 960) half the row wrapped the four icons onto two
-                  rows; the breadcrumb truncates instead. */}
+              {/* The actions claim the room their words need first (28rem — narrower, «Скасувати» / «Зберегти» turn to
+                  icons): a long client name in a breadcrumb capped at half the row took them to icons at 1440. On a
+                  narrow page (the AI chat at 960) they leave «← Проєкти» its 7rem; the breadcrumb truncates. */}
               <RecordActions
-                className="flex-[1_0_12rem]"
+                className="flex-[1_0_min(28rem,calc(100%-7rem))]"
                 entity={{ type: 'project', id }}
                 mode={mode}
                 onDelete={() => remove.mutate(id)}

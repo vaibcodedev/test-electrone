@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement } from 'react'
+import { useEffect, useRef, type ReactElement } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { Settings, Tags, Trash2 } from 'lucide-react'
 import { GUIDE, HOME, hubOf, isAt, type NavItem } from '@/app/navigation'
@@ -59,6 +59,13 @@ export function AppSidebar(): ReactElement {
     if (current) setHubOpen(current, true)
   }, [current, setHubOpen])
 
+  // The open section stays in view: folded in a short window (960×640) the strip of icons scrolls, and the active one
+  // stood half under the fade at the bottom. `nearest` + scroll-margin: nothing moves while it is already clear.
+  const content = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    content.current?.querySelector('[data-active=true]')?.scrollIntoView({ block: 'nearest' })
+  }, [pathname, collapsed])
+
   return (
     <div
       id="app-sidebar"
@@ -72,9 +79,10 @@ export function AppSidebar(): ReactElement {
       <Sidebar collapsible="none" className="min-h-0 w-full flex-1 overflow-hidden rounded-3xl">
         {/* The menu of sections is the app's navigation landmark: a screen reader jumps to it with one key. */}
         <SidebarContent
+          ref={content}
           role="navigation"
           aria-label="Розділи"
-          className="gap-0 px-1 py-2 mask-[linear-gradient(to_bottom,transparent,black_10px,black_calc(100%-18px),transparent)] scrollbar-gutter-auto scrollbar-none group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:py-1 [&::-webkit-scrollbar]:hidden"
+          className="gap-0 px-1 py-2 mask-[linear-gradient(to_bottom,transparent,black_10px,black_calc(100%-18px),transparent)] scrollbar-gutter-auto scrollbar-none [&_[data-active=true]]:scroll-my-6 group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:py-1 [&::-webkit-scrollbar]:hidden"
         >
           <SidebarGroup className="py-1">
             <SidebarMenu className="gap-0.5">

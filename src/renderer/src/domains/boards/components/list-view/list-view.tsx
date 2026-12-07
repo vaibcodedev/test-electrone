@@ -84,6 +84,13 @@ export function ListView({
                                 <span className="truncate">{c.title}</span>
                                 <FavoriteMark entity={{ type: 'card', id: c.id }} />
                               </span>
+                              {/* A narrow list (960 with the AI chat): the deadline goes under the title, not into a
+                                  160px column that left the title «Картка: …». */}
+                              {c.dueAt && (
+                                <span className="mt-1 flex no-underline @md:hidden">
+                                  <DueChip dueAt={c.dueAt} done={col.isDone} />
+                                </span>
+                              )}
                             </TableCell>
                             <TableCell className="hidden w-52 @2xl:table-cell">
                               <TagList tags={c.tags} max={2} className="flex-nowrap" />
@@ -96,7 +103,7 @@ export function ListView({
                                 </span>
                               )}
                             </TableCell>
-                            <TableCell className="w-40 pr-4 text-right">
+                            <TableCell className="hidden w-40 pr-4 text-right @md:table-cell">
                               {c.dueAt && <DueChip dueAt={c.dueAt} done={col.isDone} />}
                             </TableCell>
                           </TableRow>

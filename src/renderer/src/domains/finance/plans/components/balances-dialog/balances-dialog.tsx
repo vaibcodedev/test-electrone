@@ -95,7 +95,6 @@ function AddBalance(): ReactElement {
         <Field label="Де гроші" required={REQ.name} htmlFor={`${id}-name`}>
           <Input
             id={`${id}-name`}
-            autoFocus
             value={name}
             maxLength={L.name}
             onChange={(e) => setName(e.target.value)}
@@ -141,7 +140,17 @@ export function BalancesDialog({
   for (const b of list) totals.set(b.currency, (totals.get(b.currency) ?? 0) + b.amount)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex flex-col overflow-hidden sm:max-w-150">
+      {/* Focus goes to the first field without scrolling: «Додати залишок» under a long list scrolled the dialog
+          to its bottom on open, past the list and the total. */}
+      <DialogContent
+        className="flex flex-col overflow-hidden sm:max-w-150"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          const content = e.currentTarget
+          if (content instanceof HTMLElement)
+            content.querySelector<HTMLElement>('input')?.focus({ preventScroll: true })
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="font-display text-heading">Скільки є зараз</DialogTitle>
           <DialogDescription>

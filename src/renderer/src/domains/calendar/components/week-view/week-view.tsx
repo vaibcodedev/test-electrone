@@ -41,7 +41,8 @@ export function WeekView({
               // Today = lime frame + lime date pill, same language as the month grid (an inverted ink column
               // turned into a blinding light strip in the dark theme).
               className={cn(
-                'min-h-0 gap-0 rounded-3xl p-3',
+                // Seven columns at 1280 leave ~128px each: a tighter padding there keeps whole words on a line.
+                'min-h-0 gap-0 rounded-3xl p-3 @3xl/week:p-2',
                 today && 'ring-2 ring-lime/70 ring-inset',
                 // Windows high contrast drops the ring: today is outlined in Highlight.
                 today &&
@@ -85,7 +86,9 @@ export function WeekView({
                       onClick={() => onItemClick(item)}
                       className={cn(
                         // Full column width, a calm radius, bar + time + title: reads like an agenda row.
-                        'relative h-auto w-full flex-col items-start gap-0.5 rounded-xl bg-card py-2 pr-3 pl-5 text-left font-normal text-foreground whitespace-normal wrap-anywhere hover:bg-(--tile-hover) hover:text-foreground',
+                        // break-word, not anywhere: a word moves to the next line whole and is split only when it alone is wider than
+                        // the column («Регулярни|й» at 1280).
+                        'relative h-auto w-full flex-col items-start gap-0.5 rounded-xl bg-card py-2 pr-3 pl-5 text-left font-normal text-foreground whitespace-normal wrap-break-word hover:bg-(--tile-hover) hover:text-foreground @3xl/week:pr-2 @3xl/week:pl-4',
                         item.done && 'opacity-60'
                       )}
                     >

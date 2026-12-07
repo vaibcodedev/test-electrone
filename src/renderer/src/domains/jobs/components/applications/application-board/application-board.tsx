@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode, type ReactElement } from 'react'
+import { usePageFill } from '@/components/layouts/page'
 import {
   closestCorners,
   DndContext,
@@ -98,6 +99,9 @@ export function ApplicationBoard({
   onOpen: (id: string) => void
 }): ReactElement {
   const { overrides, set, drop } = useStatusOverrides<ApplicationStatus>(applications)
+  // A page too short for its header and the board scrolls as one; the board then fills the visible height and keeps
+  // its own columns' scroll (a banner above left it 40px).
+  const { ref: fillRef, style: fillStyle } = usePageFill('bounded')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [closedOpen, setClosedOpen] = useState(false)
   const [now] = useState(() => Date.now())
@@ -155,7 +159,11 @@ export function ApplicationBoard({
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      <div className="flex h-full min-h-0 gap-3 overflow-x-auto pb-2">
+      <div
+        ref={fillRef}
+        style={fillStyle}
+        className="flex h-full min-h-0 gap-3 overflow-x-auto pb-2"
+      >
         {ACTIVE_APP_STATUSES.map((status) => {
           const list = byStatus.get(status) ?? []
           return (

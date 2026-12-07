@@ -5,7 +5,8 @@
  */
 
 /** Surface of a menu and of its submenu: radius 18 around 12 px items with 6 px padding (concentric). */
-export const MENU_SURFACE = 'rounded-xl border bg-popover p-1.5 text-popover-foreground'
+export const MENU_SURFACE =
+  'rounded-xl border border-overlay-edge bg-popover p-1.5 text-popover-foreground'
 
 /** Submenu position: its first item stands level with the row that opened it (padding 6 + border 1). */
 export const SUBMENU_OFFSET = { sideOffset: 8, alignOffset: -7 } as const

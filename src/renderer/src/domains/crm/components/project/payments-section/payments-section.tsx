@@ -75,7 +75,11 @@ export function PaymentsSection({
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-5">Сума</TableHead>
-                {hasNotes && <TableHead>{stages ? 'Етап' : 'Коментар'}</TableHead>}
+                {hasNotes && (
+                  <TableHead className="hidden @md:table-cell">
+                    {stages ? 'Етап' : 'Коментар'}
+                  </TableHead>
+                )}
                 <TableHead className="hidden @md:table-cell">Дата</TableHead>
                 <TableHead>Статус</TableHead>
                 <TableHead className="hidden @md:table-cell" />

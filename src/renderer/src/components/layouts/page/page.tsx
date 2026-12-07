@@ -1,6 +1,8 @@
 /** Page frame: header, scrollable body and the column around them. */
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { PageFrameContext, usePageFill } from './page-frame'
+import { usePageFit } from './use-page-fit'
 
 /** Page title block: big display type, optional subtitle and actions on the right. */
 export function PageHeader({
@@ -18,15 +20,9 @@ export function PageHeader({
 }): ReactElement {
   return (
     // shrink-0: in a short window the Page column must not squeeze the header (the filters drew over the list).
-    // A narrow page (960 with the AI chat) stacks the header's tiles and filters into a column taller than the
-    // window, and the list under it got no height at all: there the header stops at 55% of the page and scrolls.
-    // *:shrink-0: inside the capped header its rows keep their height and scroll, instead of squeezing over each other.
     <header
       data-slot="page-header"
-      className={cn(
-        'flex shrink-0 flex-col gap-4 px-8 pt-7 pb-5 *:shrink-0 @max-2xl/page:max-h-[55%] @max-2xl/page:overflow-y-auto @max-2xl/page:scrollbar-gutter-auto',
-        className
-      )}
+      className={cn('flex shrink-0 flex-col gap-4 px-8 pt-7 pb-5', className)}
     >
       {/* min-h-10: as tall without actions (/trash) as with them, so the subtitle does not jump between pages. */}
       <div className="flex min-h-10 flex-wrap items-start justify-between gap-x-6 gap-y-3">
@@ -57,7 +53,8 @@ export function PageHeader({
 
 /**
  * Scrollable page body inside the main panel. With an empty state as its child it becomes a flex column, so the
- * state takes the free height and is centred in it (docs/design-system.md → Пустые состояния).
+ * state takes the free height and is centred in it (docs/design-system.md → Пустые состояния). It is the page's
+ * free-height region: when the header leaves it too little, the whole page scrolls instead (Page).
  */
 export function PageBody({
   children,
@@ -66,8 +63,10 @@ export function PageBody({
   children: ReactNode
   className?: string
 }): ReactElement {
+  const { ref } = usePageFill()
   return (
     <div
+      ref={ref}
       className={cn(
         'min-h-0 flex-1 overflow-y-auto px-8 pb-8 has-[>[data-slot=empty]]:flex has-[>[data-slot=empty]]:flex-col',
         className
@@ -85,15 +84,31 @@ export function Page({
   children: ReactNode
   className?: string
 }): ReactElement {
-  // relative: on a narrow page MasterDetail lays the open record over the whole page, header included.
+  const [frame, scrollerRef] = usePageFit()
+  // relative: on a narrow page MasterDetail lays the open record over the whole page, header included. It stays on
+  // this outer box, not on the scroll area: the record covers what is on screen and doesn't scroll away with the list.
   // @container/page: a page's own layout follows its width (`@2xl/page:`), not the window's — next to the AI chat a
   // 960 window leaves the page ~360px (docs/design-system.md «Сітка огляду»).
+  // The scroll area: a column whose list region (PageBody, VirtualList…) takes the free height and scrolls itself.
+  // When the header and that region don't fit the height together (960×640, the AI chat open), the area turns into
+  // a plain block that scrolls as one: everything takes its natural height and the lists follow this scroll
+  // (usePageFill) — one scroll, never a list squeezed to nothing or a scroll inside a scroll.
   return (
     <div
       data-slot="page"
       className={cn('@container/page relative flex h-full min-h-0 flex-col', className)}
     >
-      {children}
+      <div
+        ref={scrollerRef}
+        data-page-scroller=""
+        data-page-whole={frame.whole || undefined}
+        className={cn(
+          'flex min-h-0 flex-1 flex-col',
+          frame.whole && 'block overflow-x-hidden overflow-y-auto'
+        )}
+      >
+        <PageFrameContext.Provider value={frame}>{children}</PageFrameContext.Provider>
+      </div>
     </div>
   )
 }

@@ -222,7 +222,7 @@ export function precisionText(precision: number): string {
  * Nothing is cut: the person decides what to remove.
  */
 export function overLimitText(length: number, max: number): string {
-  return `Текст задовгий: ${fmtNumber(length)} із ${fmtNumber(max)} символів. Скоротіть його, щоб зберегти зміни`
+  return `Текст задовгий: ${fmtNumber(length)} із ${fmtNumber(max)} символів — скоротіть його`
 }
 
 /** Loose "is this a link" check for URL fields: scheme or a domain-looking host, no spaces. */

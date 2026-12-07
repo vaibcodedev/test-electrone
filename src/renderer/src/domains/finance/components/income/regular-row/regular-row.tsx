@@ -113,7 +113,7 @@ export function RegularRow({
         </TableCell>
         <TableCell className="w-full max-w-0 font-medium">
           {/* Narrow card: the title takes its line, the badges and the date go under it (wrapping, never cut). */}
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @lg:flex-nowrap">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span className="min-w-0 truncate @max-lg:basis-full" title={r.title}>
               {r.title}
             </span>

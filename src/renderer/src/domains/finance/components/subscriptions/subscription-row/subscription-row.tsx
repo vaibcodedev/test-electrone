@@ -132,9 +132,9 @@ export function SubscriptionRow({
           />
         </TableCell>
         <TableCell className="w-full max-w-0 font-medium">
-          {/* Narrow card: the name takes its line, the badges and the date go under it (wrapping, never cut) —
-              in one row the badges left the name no room at all. */}
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @lg:flex-nowrap">
+          {/* The name first: the badges go under it when both don't fit (at any width — in one row «можна
+              скоротити» left the name «Х…»); a narrow card also puts the date there. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span className="min-w-0 truncate @max-lg:basis-full" title={r.title}>
               {r.title}
             </span>

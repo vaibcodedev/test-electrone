@@ -36,6 +36,8 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
   const view = useBoardView()
   const setView = useUi((s) => s.setView)
   const [infoOpen, setInfoOpen] = useState(false)
+  // Asked outside the ⋯ menu: an item that kept the menu open (preventDefault) left it standing under the question.
+  const [asking, setAsking] = useState(false)
   const update = useApiMutation('boards', 'update')
   const remove = useApiMutation('boards', 'remove', {
     successMessage: 'Дошку переміщено в кошик',
@@ -125,18 +127,19 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
               </span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <Confirm
-              title={`Видалити дошку «${board.title}»?`}
-              description="Дошка та її картки підуть у кошик на 30 днів."
-              confirmLabel="У кошик"
-              onConfirm={() => remove.mutate(board.id)}
-            >
-              <DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}>
-                <Trash2 /> Видалити дошку
-              </DropdownMenuItem>
-            </Confirm>
+            <DropdownMenuItem variant="destructive" onSelect={() => setAsking(true)}>
+              <Trash2 /> Видалити дошку
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <Confirm
+          open={asking}
+          onOpenChange={setAsking}
+          title={`Видалити дошку «${board.title}»?`}
+          description="Дошка та її картки підуть у кошик на 30 днів."
+          confirmLabel="У кошик"
+          onConfirm={() => remove.mutate(board.id)}
+        />
         {/* Last, by the right edge (DS §8); cancelling a just-created board leaves its page for the list. */}
         <EditToggle mode={mode} onClose={() => navigate('/boards')} />
       </div>

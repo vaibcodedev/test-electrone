@@ -90,7 +90,20 @@ export function FormDialog({
   const blocked = invalid || !!gateReason || unchanged || pending
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn('flex flex-col overflow-hidden sm:max-w-130', className)}>
+      <DialogContent
+        className={cn('flex flex-col overflow-hidden sm:max-w-130', className)}
+        // Radix focuses the first tabbable element: a form whose field comes a moment later (a list loaded from
+        // Finance) had only «Скасувати» to land on. The first control of the form, else the dialog itself.
+        onOpenAutoFocus={(e) => {
+          const content = e.currentTarget
+          if (!(content instanceof HTMLElement)) return
+          e.preventDefault()
+          const field = content.querySelector<HTMLElement>(
+            '[data-slot=dialog-body] :is(input, textarea, button, [tabindex]):not(:disabled, [tabindex="-1"], [type=hidden])'
+          )
+          ;(field ?? content).focus()
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="font-display text-heading">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}

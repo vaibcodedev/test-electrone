@@ -2,7 +2,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
   type ReactElement,
   type ReactNode
@@ -15,7 +14,8 @@ import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { Delayed } from '@/components/common/feedback/delayed'
 import { ListEnd } from '../list-end'
 import { ListError } from '../list-error'
-import { useEntering, useScrollToActive } from '../use-virtual-rows'
+import { useEntering, useKeepPlace, useScrollToActive } from '../use-virtual-rows'
+import { useListScroller } from '../use-list-scroller'
 import { END_NOTE_FROM, LIST_SKELETON_DELAY, type InfiniteProps } from '../virtual-list-model'
 
 /**
@@ -38,7 +38,8 @@ export function VirtualGrid<T>({
   onLoadMore,
   error,
   onRetry,
-  activeKey
+  activeKey,
+  ownScroll
 }: {
   items: T[]
   getKey: (item: T) => string
@@ -53,8 +54,11 @@ export function VirtualGrid<T>({
   empty?: ReactNode
   /** First page is loading: skeleton rows/cards of the real size instead of an empty state. */
   loading?: boolean
+  /** A grid with its own bounded height never follows the page's scroll (see VirtualList). */
+  ownScroll?: boolean
 } & InfiniteProps): ReactElement {
-  const parentRef = useRef<HTMLDivElement | null>(null)
+  const scroll = useListScroller(ownScroll)
+  const scrollBox = scroll.box
   // The scroll container appears only after the first page (a skeleton is shown before): a plain ref +
   // effect ran while it was missing and never observed it, so every grid stayed at the initial 3 columns.
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
@@ -70,13 +74,13 @@ export function VirtualGrid<T>({
   // ResizeObserver drew a first frame of 3 columns, and the cards remounted and played their entrance twice.
   const setParent = useCallback(
     (el: HTMLDivElement | null) => {
-      parentRef.current = el
+      scrollBox(el)
       setScrollEl(el)
       if (!el) return
       const style = getComputedStyle(el)
       fit(el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight))
     },
-    [fit]
+    [fit, scrollBox]
   )
 
   useEffect(() => {
@@ -95,7 +99,8 @@ export function VirtualGrid<T>({
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual returns mutable functions by design
   const virtualizer = useVirtualizer({
     count,
-    getScrollElement: () => parentRef.current,
+    getScrollElement: () => scroll.page ?? scroll.boxRef.current,
+    scrollMargin: scroll.margin,
     estimateSize: () => rowHeight,
     overscan: 3,
     gap
@@ -113,10 +118,14 @@ export function VirtualGrid<T>({
     [virtualizer, columns]
   )
   useScrollToActive(activeKey, activeIndex, scrollTo)
+  useKeepPlace(!!scroll.page, virtualizer.range?.startIndex ?? 0, (row) =>
+    virtualizer.scrollToIndex(row, { align: 'start' })
+  )
 
   if (loading && !items.length)
     return (
       <div
+        ref={scrollBox}
         className={cn('min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable', className)}
         aria-busy="true"
       >
@@ -141,7 +150,10 @@ export function VirtualGrid<T>({
   if (!items.length && !hasMore)
     return (
       // A flex column, so the empty state takes the free height and sits in the middle of it.
-      <div className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', className)}>
+      <div
+        ref={scrollBox}
+        className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', className)}
+      >
         {error ? <ListError onRetry={onRetry} /> : empty}
       </div>
     )
@@ -151,7 +163,11 @@ export function VirtualGrid<T>({
       ref={setParent}
       className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto', className)}
     >
-      <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
+      <div
+        ref={scroll.inner}
+        className="relative w-full"
+        style={{ height: virtualizer.getTotalSize() }}
+      >
         {virtualRows.map((row) => {
           const start = row.index * columns
           const slice = items.slice(start, start + columns)
@@ -162,7 +178,7 @@ export function VirtualGrid<T>({
               ref={virtualizer.measureElement}
               className="absolute top-0 left-0 grid w-full"
               style={{
-                transform: `translateY(${row.start}px)`,
+                transform: `translateY(${row.start - scroll.margin}px)`,
                 gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                 gap
               }}
