@@ -36,7 +36,9 @@ const itemVariants = cva(
         outline: 'border-border',
         muted: 'bg-surface [a]:hover:bg-(--tile-hover) [button]:hover:bg-(--tile-hover)',
         // Selected row in master lists (reference: black "Item return" row).
-        active: 'bg-ink text-ink-foreground **:data-[slot=item-description]:text-ink-muted'
+        // Windows high contrast drops the ink fill: the selected row is outlined in Highlight instead.
+        active:
+          'bg-ink text-ink-foreground **:data-[slot=item-description]:text-ink-muted forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
       },
       size: {
         default: 'gap-4 p-4',

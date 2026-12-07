@@ -15,7 +15,7 @@ import { Toggle as TogglePrimitive } from 'radix-ui'
  *  - status:  outline toggle of a record state («Працює», «Вирішено»), pressed = success tint
  */
 const toggleVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 rounded-full text-body font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex items-center justify-center gap-1.5 rounded-full text-body font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 forced-colors:on:bg-[Highlight]! forced-colors:on:text-[HighlightText]! forced-colors:on:forced-color-adjust-none",
   {
     variants: {
       variant: {

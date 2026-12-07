@@ -23,13 +23,15 @@ function Progress({
       className={cn(
         // Neutral track visible on any surface; fill = chart-1 (contrast-checked). docs/design-system.md → Прогресс.
         'relative h-2 w-full overflow-hidden rounded-full bg-foreground/10',
+        // Windows high contrast drops both fills: the track gets an outline, the filled part Highlight.
+        'forced-colors:outline forced-colors:outline-[CanvasText]',
         className
       )}
       {...props}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className="h-full w-full flex-1 bg-chart-1 transition-all"
+        className="h-full w-full flex-1 bg-chart-1 transition-all forced-colors:bg-[Highlight]! forced-colors:forced-color-adjust-none"
         style={{ transform: `translateX(-${100 - ((shown ?? 0) / limit) * 100}%)` }}
       />
     </ProgressPrimitive.Root>

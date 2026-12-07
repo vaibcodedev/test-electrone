@@ -7,6 +7,9 @@ function Card({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot="card"
       className={cn(
         'flex flex-col gap-4 rounded-3xl bg-surface py-5 text-card-foreground',
+        // Windows high contrast drops the fill that tells a card from the page: a hairline outline instead (no
+        // layout change, nothing in the usual themes).
+        'forced-colors:outline forced-colors:-outline-offset-1',
         className
       )}
       {...props}

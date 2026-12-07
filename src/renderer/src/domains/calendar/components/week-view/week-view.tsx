@@ -42,7 +42,10 @@ export function WeekView({
               // turned into a blinding light strip in the dark theme).
               className={cn(
                 'min-h-0 gap-0 rounded-3xl p-3',
-                today && 'ring-2 ring-lime/70 ring-inset'
+                today && 'ring-2 ring-lime/70 ring-inset',
+                // Windows high contrast drops the ring: today is outlined in Highlight.
+                today &&
+                  'forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]'
               )}
             >
               <div className="flex items-center justify-between px-1">
@@ -58,7 +61,9 @@ export function WeekView({
                 <span
                   className={cn(
                     'font-display rounded-full px-2 py-0.5 text-stat-sm leading-none tabular-nums',
-                    today && 'bg-lime text-lime-foreground'
+                    today && 'bg-lime text-lime-foreground',
+                    today &&
+                      'forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none'
                   )}
                   aria-current={today ? 'date' : undefined}
                 >

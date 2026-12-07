@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { CSSProperties, ReactElement } from 'react'
 import { Check } from 'lucide-react'
 import { COLOR_NAME, PALETTE, type PaletteColor } from '@shared/colors'
 import { cn } from '@/lib/utils'
@@ -84,9 +84,11 @@ export function ColorSwatches({
             <ToggleGroupItem
               value={c}
               aria-label={nameOf(c)}
-              className="relative size-7 min-w-7 rounded-full p-0 after:absolute after:-inset-0.5 ring-offset-2 ring-offset-card hover:opacity-90 on:ring-2 on:ring-foreground"
+              // Windows high contrast keeps the swatch's own colour (it is the information here), outlines every
+              // swatch in the text colour and the chosen one with a thicker outline instead of the ring.
+              className="relative size-7 min-w-7 rounded-full p-0 after:absolute after:-inset-0.5 ring-offset-2 ring-offset-card hover:opacity-90 on:ring-2 on:ring-foreground forced-colors:outline forced-colors:outline-[CanvasText] forced-colors:forced-color-adjust-none forced-colors:on:bg-(color:--swatch)! forced-colors:on:outline-2 forced-colors:on:outline-offset-2"
               // A user colour from the data, not a theme token (docs/design-system.md → Цвета).
-              style={{ background: c }}
+              style={{ background: c, '--swatch': c } as CSSProperties}
             >
               {current === c && <Check className={cn('size-4', tickClass(c))} />}
             </ToggleGroupItem>

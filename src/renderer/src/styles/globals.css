@@ -406,6 +406,22 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Windows high contrast (forced colours) removes box-shadow, and most focus rings here are box-shadow rings
+     (`ring-*` beside `outline-none`): the focus would vanish. There every focused control gets a real outline. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-style: solid !important;
+      outline-width: 2px !important;
+      outline-color: Highlight !important;
+    }
+    /* Colour dots (tags, priorities, stages, languages, event colours) are empty round spans with a background,
+       which forced colours paint over: they keep their own colour (it is the information) with an outline in the
+       text colour, so even a light dot reads on the system background. */
+    span.rounded-full:empty {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+    }
+  }
   /* Thin overlay-style scrollbar: invisible at rest (a bar on every panel that could scroll read as clutter),
      shown while the area scrolls (`data-scrolling`, lib/scroll-activity.ts) and while the thumb is under the
      pointer or grabbed. The lane stays (classic scrollbars take it anyway), only the thumb fades. */

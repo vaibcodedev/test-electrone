@@ -20,7 +20,9 @@ export const recordCardVariants = cva(
     'has-data-[card-link]:cursor-pointer has-data-[card-link]:hover:inset-ring has-data-[card-link]:hover:inset-ring-(--card-ring)',
     'has-[[data-card-link]:focus-visible]:inset-ring-2 has-[[data-card-link]:focus-visible]:inset-ring-ring',
     // Sortable: the placeholder left in the list fades, the copy under the pointer (DragOverlay) lifts.
-    'in-data-dragging:opacity-40 in-data-drag-overlay:shadow-xl in-data-drag-overlay:inset-ring-2 in-data-drag-overlay:inset-ring-ring'
+    'in-data-dragging:opacity-40 in-data-drag-overlay:shadow-xl in-data-drag-overlay:inset-ring-2 in-data-drag-overlay:inset-ring-ring',
+    // Windows high contrast: the record open beside the list is outlined in Highlight (its ink fill is dropped).
+    'forced-colors:data-selected:outline-2 forced-colors:data-selected:-outline-offset-2 forced-colors:data-selected:outline-[Highlight]'
   ],
   {
     variants: {
