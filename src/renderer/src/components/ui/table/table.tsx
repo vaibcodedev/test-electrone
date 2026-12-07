@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    // scroll-fade-x (globals.css): a table wider than its card fades at the edge that still scrolls.
+    <div data-slot="table-container" className="relative w-full overflow-x-auto scroll-fade-x">
       <table
         data-slot="table"
         className={cn('w-full caption-bottom text-body', className)}
