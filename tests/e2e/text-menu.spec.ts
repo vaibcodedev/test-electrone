@@ -166,6 +166,8 @@ test('a textarea that closes when left stays open; a card keeps its own menu, ne
       const input = document.createElement('input')
       input.setAttribute('data-probe', '')
       input.value = 'поле в картці'
+      // Above the card's stretched link, as any real control inside a card is.
+      input.style.cssText = 'position:relative;z-index:10'
       el.appendChild(input)
     })
     const probe = win.locator('input[data-probe]')
