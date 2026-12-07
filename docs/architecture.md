@@ -20,18 +20,19 @@ Renderer і main залежать від контракту `shared/api`, а н�
 src/
   shared/                      контракт main↔renderer, без залежностей від них
     api/                       index.ts (тип Api) + файл на групу доменів (finance.ts, crm.ts, …) з вузькими інтерфейсами
-    domain/<д>.ts | <д>/       schema (zod), types, limits, labels, чиста логіка (складний домен — папкою)
+    domain/<д>.ts | <д>/       schema (zod), types, limits, labels, чиста логіка (складний домен — папкою; plan-engine/ — рушій фінпланів)
     *.ts                       наскрізне: colors, dates, wikilinks, entity-types, app-map, bridge, url…
   preload/                     rpc, on(whitelist), pathForFile
   main/
     container/                 composition root: index, base, domains, build-api, register-calendar
     core/                      paths, config-store, registry, soft-repository, ordering, srs, logger…
-    db/                        client, migrations/, schema/<група>.ts
-    ipc/                       rpc.ts, rpc-utils.ts (READ_METHODS)
-    system/                    вікна, трей, автозапуск, апдейтер, текст-меню
-    services/                  наскрізні: backup-*, search-index, tags, links, pins, trash, ai/, pdf-text/ …
+    db/                        client (DbContext), migrations/ (drizzle-kit + custom FTS5), schema/<група>.ts (drizzle)
+    ipc/                       rpc.ts (rpc("ns.method", arg) + перевірка відправника), rpc-utils.ts (READ_METHODS)
+    system/                    app-api (налаштування, оновлення, shell), вікна, трей, глобальний хоткей, автозапуск, протоколи, апдейтер, текст-меню
+    services/                  наскрізні: backup-*, search-index, files, tags, links, pins, trash, revisions, export, import, reminders, dashboard, weekly-review, github, secret-box, extension, capture, ai/, pdf-text/ …
     domains/<д>/               бекенд домену: дескриптор, репозиторій, сервіс, api, сиди (великий домен — папкою, малий — одним файлом);
                                context.ts і crud.ts — спільна основа модулів (рахуються ядром)
+  renderer/preview.html, preview/   пісочниця превʼю компонентів (iframe sandbox, свій CSP)
   renderer/src/
     app/                       router, shell, navigation, shortcuts — збираються з реєстру
     registry/                  types.ts (контракт маніфесту) + index.ts (збирає маніфести доменів)
