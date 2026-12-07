@@ -1,11 +1,15 @@
-import type { Currency } from '@shared/domain/crm'
+import { CURRENCIES, type Currency } from '@shared/domain/crm'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 
-/** Non-zero entries of a per-currency amount, largest first. */
+/**
+ * Non-zero entries of a per-currency amount, always in the order of CURRENCIES (USD, EUR, UAH, PLN, GBP). Not
+ * «largest first»: amounts in different currencies don't compare, and the tiles side by side listed the same
+ * currencies in different orders.
+ */
 export function moneyEntries(m: MoneyByCurrency | undefined): [Currency, number][] {
   return (Object.entries(m ?? {}) as [Currency, number][])
     .filter(([, v]) => Math.abs(v ?? 0) >= 0.005)
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .sort((a, b) => CURRENCIES.indexOf(a[0]) - CURRENCIES.indexOf(b[0]))
 }
 
 /** Sign of a currency for input suffixes and chart axes: «₴», «$». */
