@@ -111,10 +111,11 @@ export function Schedule({
             <TableHead className="hidden text-right @3xl:table-cell">Дохід</TableHead>
             <TableHead className="hidden text-right @3xl:table-cell">Обов’язкове</TableHead>
             <TableHead className="hidden text-right @lg:table-cell">Вільно</TableHead>
-            <TableHead className="text-right">
+            {/* Two-word headers wrap on a narrow table: on one line «Лишилось боргів» pushed the column out of view. */}
+            <TableHead className="text-right whitespace-normal">
               {r.kind === 'payoff' ? 'Понад мінімум' : 'Цьому плану'}
             </TableHead>
-            <TableHead className="text-right">
+            <TableHead className="text-right whitespace-normal">
               {r.kind === 'payoff' ? 'Лишилось боргів' : 'Накопичено'}
             </TableHead>
             <TableHead className="hidden @xl:table-cell">Події</TableHead>

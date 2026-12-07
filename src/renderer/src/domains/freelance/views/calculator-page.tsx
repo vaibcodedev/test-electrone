@@ -224,7 +224,10 @@ export function CalculatorPage(): ReactElement {
                       <ItemContent>
                         <ItemTitle className="font-normal">{b.label}</ItemTitle>
                       </ItemContent>
-                      <span className="text-body tabular-nums">{usd(b.amount)}</span>
+                      {/* A sum beside its label never breaks before the currency («24,00 / USD»). */}
+                      <span className="shrink-0 text-body whitespace-nowrap tabular-nums">
+                        {usd(b.amount)}
+                      </span>
                     </Item>
                   ))}
                   <Separator className="my-1" />
@@ -232,7 +235,9 @@ export function CalculatorPage(): ReactElement {
                     <ItemContent>
                       <ItemTitle>Треба заробити</ItemTitle>
                     </ItemContent>
-                    <span className="text-body font-medium tabular-nums">{usd(r.grossNeeded)}</span>
+                    <span className="shrink-0 text-body font-medium whitespace-nowrap tabular-nums">
+                      {usd(r.grossNeeded)}
+                    </span>
                   </Item>
                 </ItemGroup>
               </CardContent>

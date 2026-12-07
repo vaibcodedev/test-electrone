@@ -83,42 +83,45 @@ export function CompanyEditor({
         placeholder="Назва компанії"
         maxLength={COMPANY_L.name}
       />
-      <div className="mt-5 grid grid-cols-2 items-start gap-4">
-        <Field label="Сайт">
-          <LinkInput value={c.website} onSave={(website) => patch({ website })} />
-        </Field>
-        <Field label="Думки працівників">
-          <LinkInput
-            value={c.reviewsUrl}
-            onSave={(reviewsUrl) => patch({ reviewsUrl })}
-            placeholder="Сторінка на DOU або Glassdoor"
+      {/* Two columns only from 28rem of the editor: narrower, two columns cut the site to «https://ac…». */}
+      <div className="@container mt-5">
+        <div className="grid grid-cols-1 items-start gap-4 @md:grid-cols-2">
+          <Field label="Сайт">
+            <LinkInput value={c.website} onSave={(website) => patch({ website })} />
+          </Field>
+          <Field label="Думки працівників">
+            <LinkInput
+              value={c.reviewsUrl}
+              onSave={(reviewsUrl) => patch({ reviewsUrl })}
+              placeholder="Сторінка на DOU або Glassdoor"
+            />
+          </Field>
+          <TextField
+            label="Стек"
+            value={c.stack}
+            onSave={(stack) => patch({ stack })}
+            placeholder="Напр.: React, Node.js, AWS"
+            className="@md:col-span-2"
+            maxLength={COMPANY_L.stack}
           />
-        </Field>
-        <TextField
-          label="Стек"
-          value={c.stack}
-          onSave={(stack) => patch({ stack })}
-          placeholder="Напр.: React, Node.js, AWS"
-          className="col-span-2"
-          maxLength={COMPANY_L.stack}
-        />
-        <BucketField
-          id={`company-size-${c.id}`}
-          label="Розмір"
-          value={c.size}
-          buckets={COMPANY_SIZES}
-          labels={COMPANY_SIZE_LABEL}
-          bucketOf={companySizeOf}
-          placeholder="Скільки людей"
-          onChange={(size) => patch({ size })}
-        />
-        <TextField
-          label="Де"
-          value={c.location}
-          onSave={(location) => patch({ location })}
-          placeholder="Напр.: Київ, віддалено"
-          maxLength={COMPANY_L.location}
-        />
+          <BucketField
+            id={`company-size-${c.id}`}
+            label="Розмір"
+            value={c.size}
+            buckets={COMPANY_SIZES}
+            labels={COMPANY_SIZE_LABEL}
+            bucketOf={companySizeOf}
+            placeholder="Скільки людей"
+            onChange={(size) => patch({ size })}
+          />
+          <TextField
+            label="Де"
+            value={c.location}
+            onSave={(location) => patch({ location })}
+            placeholder="Напр.: Київ, віддалено"
+            maxLength={COMPANY_L.location}
+          />
+        </div>
       </div>
       <Field
         label="Контакти HR і команди"

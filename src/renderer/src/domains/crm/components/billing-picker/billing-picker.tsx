@@ -7,7 +7,7 @@ import { BILLING_HINT } from '../../model/labels'
 
 /**
  * Billing type as a vertical radio list (shadcn RadioGroup + Label): one compact row per option —
- * radio, label (nowrap), one-line muted hint. Selected row is a neutral raised surface, not a coloured
+ * radio, label (nowrap), muted hint beside it (or under it when narrow). Selected row is a neutral raised surface, not a coloured
  * card, so it reads the same in narrow asides and in dialogs (docs/design-system.md → Формы).
  */
 export function BillingPicker({
@@ -37,14 +37,12 @@ export function BillingPicker({
             id={`${idPrefix}-${b}`}
             className="data-[state=checked]:border-transparent data-[state=checked]:bg-lime [&_svg]:fill-lime-foreground [&_svg]:stroke-none"
           />
-          <span className="shrink-0 text-body font-medium whitespace-nowrap text-foreground">
-            {BILLING_LABEL[b]}
-          </span>
-          <span
-            className="min-w-0 truncate text-caption text-muted-foreground"
-            title={BILLING_HINT[b]}
-          >
-            {BILLING_HINT[b]}
+          {/* A narrow aside moves the hint under the label whole: truncated it read «за весь про…». */}
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <span className="text-body font-medium whitespace-nowrap text-foreground">
+              {BILLING_LABEL[b]}
+            </span>
+            <span className="text-caption text-muted-foreground">{BILLING_HINT[b]}</span>
           </span>
         </Label>
       ))}
