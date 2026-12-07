@@ -37,7 +37,6 @@ export function ListItem({
       className={cn(
         top && 'items-stretch',
         // Still the hovered row while the pointer is on its «⋯».
-        menu && 'pr-10',
         menu && !active && 'group-hover/record-menu:bg-(--tile-hover)',
         className
       )}
@@ -49,7 +48,16 @@ export function ListItem({
         aria-current={active || undefined}
       >
         {/* overflow-wrap: one long word (a pasted URL, «аааа…») wraps instead of widening the row. */}
-        <div className={cn('w-full min-w-0 wrap-anywhere', top && 'flex flex-col')}>{children}</div>
+        {/* Room for «⋯» beside the lines it covers; the last line (meta, time) reaches the row's right edge. */}
+        <div
+          className={cn(
+            'w-full min-w-0 wrap-anywhere',
+            top && 'flex flex-col',
+            menu && '[&>*:first-child]:pr-7 [&>*:not(:last-child)]:pr-7'
+          )}
+        >
+          {children}
+        </div>
       </button>
     </Item>
   )
