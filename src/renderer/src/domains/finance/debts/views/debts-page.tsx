@@ -13,6 +13,7 @@ import { FilterBar } from '@/components/common/data/filter-bar'
 import { FilterChips } from '@/components/common/data/filter-chips'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
+import { MoneyLines } from '@/components/common/data/money-value'
 import { ListItem } from '@/components/common/data/list-item'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
@@ -32,15 +33,6 @@ import { DIRECTION_LABEL, KIND_LABEL } from '../model/labels'
 
 type StatusFilter = 'open' | 'closed'
 
-/** Sums per currency in one line, shortened from 100 тис. (the exact ones on hover). */
-function inline(m: MoneyByCurrency): { short: string; exact: string } {
-  const e = moneyEntries(m)
-  return {
-    short: e.map(([c, v]) => fmtMoneyCompact(v, c)).join(' · '),
-    exact: e.map(([c, v]) => fmtMoney(v, c)).join(' · ')
-  }
-}
-
 function SummaryCell({
   label,
   value,
@@ -50,19 +42,16 @@ function SummaryCell({
   value: MoneyByCurrency
   empty: string
 }): ReactElement {
-  const v = inline(value)
+  // One line per currency (as «Борги» on the overview): joined in one line, 3–5 currencies ended with «…».
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
       <span className="text-caption text-muted-foreground">{label}</span>
-      <span
-        className={cn(
-          'truncate text-body tabular-nums',
-          v.short ? 'font-semibold' : 'text-muted-foreground'
-        )}
-        title={v.exact || undefined}
-      >
-        {v.short || empty}
-      </span>
+      <MoneyLines
+        value={value}
+        compact
+        emptyLabel={empty}
+        className={cn('text-body', moneyEntries(value).length && 'font-semibold')}
+      />
     </div>
   )
 }
