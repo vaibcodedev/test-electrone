@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { usePageFill } from '@/components/layouts/page'
 import {
   closestCorners,
   DndContext,
@@ -84,6 +85,9 @@ export function ProposalBoard({
   onOpen
 }: BoardProps): React.ReactElement {
   const { overrides, set, drop } = useStatusOverrides<ProposalStatus>(proposals)
+  // A page too short for its header and the board scrolls as one; the board then fills the visible height and keeps
+  // its own columns' scroll (a banner above left it 40px).
+  const { ref: fillRef, style: fillStyle } = usePageFill('bounded')
   const [activeId, setActiveId] = useState<string | null>(null)
   const [closedOpen, setClosedOpen] = useState(false)
   // Columns render in pages of 30: big pipelines stay fast and the column stays scannable.
@@ -145,7 +149,11 @@ export function ProposalBoard({
       onDragEnd={onDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      <div className="flex h-full min-h-0 gap-3 overflow-x-auto pb-2">
+      <div
+        ref={fillRef}
+        style={fillStyle}
+        className="flex h-full min-h-0 gap-3 overflow-x-auto pb-2"
+      >
         {ACTIVE_STATUSES.map((status) => {
           const list = byStatus.get(status) ?? []
           return (

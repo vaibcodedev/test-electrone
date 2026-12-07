@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useRef, type ReactElement, type ReactNode } from 'react'
+import { useCallback, useEffect, type ReactElement, type ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { cn } from '@/lib/utils'
 import { Delayed } from '@/components/common/feedback/delayed'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { ListEnd } from './list-end'
 import { ListError } from './list-error'
-import { useEntering, useScrollToActive } from './use-virtual-rows'
+import { useEntering, useKeepPlace, useScrollToActive } from './use-virtual-rows'
+import { useListScroller } from './use-list-scroller'
 import { END_NOTE_FROM, LIST_SKELETON_DELAY, type InfiniteProps } from './virtual-list-model'
 
 /**
  * Virtualized vertical list (TanStack Virtual) with dynamic row heights and infinite loading.
- * Owns its scroll container — give it a bounded height (flex-1/min-h-0 or h-…).
+ * Owns its scroll container — give it a bounded height (flex-1/min-h-0 or h-…). Inside a Page that scrolls as one
+ * (its header leaves the list too little height) the list follows the page's scroll instead; `ownScroll` keeps a
+ * list with its own bounded height (inside a card) scrolling itself.
  */
 export function VirtualList<T>({
   items,
@@ -28,7 +31,8 @@ export function VirtualList<T>({
   onLoadMore,
   error,
   onRetry,
-  activeKey
+  activeKey,
+  ownScroll
 }: {
   items: T[]
   getKey: (item: T, index: number) => string
@@ -41,8 +45,9 @@ export function VirtualList<T>({
   empty?: ReactNode
   /** First page is loading: skeleton rows/cards of the real size instead of an empty state. */
   loading?: boolean
+  ownScroll?: boolean
 } & InfiniteProps): ReactElement {
-  const parentRef = useRef<HTMLDivElement>(null)
+  const scroll = useListScroller(ownScroll)
   // Last row: "loading more" while pages remain, «Усього N записів» once a long list is complete.
   const showEnd = !hasMore && items.length >= END_NOTE_FROM
   const count = items.length + (hasMore || showEnd ? 1 : 0)
@@ -50,7 +55,8 @@ export function VirtualList<T>({
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual returns mutable functions by design
   const virtualizer = useVirtualizer({
     count,
-    getScrollElement: () => parentRef.current,
+    getScrollElement: () => scroll.page ?? scroll.boxRef.current,
+    scrollMargin: scroll.margin,
     estimateSize: () => estimateSize,
     overscan,
     gap,
@@ -69,11 +75,15 @@ export function VirtualList<T>({
     [virtualizer]
   )
   useScrollToActive(activeKey, activeIndex, scrollTo)
+  useKeepPlace(!!scroll.page, virtualizer.range?.startIndex ?? 0, (i) =>
+    virtualizer.scrollToIndex(i, { align: 'start' })
+  )
 
   // scrollbar-gutter: the skeleton keeps the 8px the list keeps for its scrollbar, so the right edge doesn't jump.
   if (loading && !items.length)
     return (
       <div
+        ref={scroll.box}
         className={cn('min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable', className)}
         aria-busy="true"
       >
@@ -89,7 +99,10 @@ export function VirtualList<T>({
   if (!items.length && !hasMore)
     return (
       // A flex column, so the empty state takes the free height and sits in the middle of it.
-      <div className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', className)}>
+      <div
+        ref={scroll.box}
+        className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', className)}
+      >
         {error ? <ListError onRetry={onRetry} /> : empty}
       </div>
     )
@@ -97,10 +110,11 @@ export function VirtualList<T>({
   return (
     // overflow-x-hidden: overflow-y:auto alone turns x into auto too, and a too-wide row gave a horizontal bar.
     <div
-      ref={parentRef}
+      ref={scroll.box}
       className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto', className)}
     >
       <div
+        ref={scroll.inner}
         className={cn('relative w-full', innerClassName)}
         style={{ height: virtualizer.getTotalSize() }}
       >
@@ -110,7 +124,7 @@ export function VirtualList<T>({
             data-index={row.index}
             ref={virtualizer.measureElement}
             className="absolute top-0 left-0 w-full"
-            style={{ transform: `translateY(${row.start}px)` }}
+            style={{ transform: `translateY(${row.start - scroll.margin}px)` }}
           >
             {row.index < items.length ? (
               // Inner wrapper animates: the outer one is positioned with transform by the virtualizer. data-row-key

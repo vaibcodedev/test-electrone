@@ -36,6 +36,7 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-overlay-edge: var(--overlay-edge);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -199,6 +200,8 @@
   --destructive: #b02a33;
   --destructive-foreground: #ffffff;
   --border: rgb(20 22 15 / 0.09);
+  /* Edge of popovers, menus and select lists: the line between them and the cards they open over. */
+  --overlay-edge: var(--border);
   --input: rgb(20 22 15 / 0.2);
   /* Focus ring: ≥3:1 to surface, card and the lime chip (the old #9bbb12 was 1.9:1). */
   --ring: #55700a;
@@ -246,6 +249,8 @@
   /* White on the bright dark-theme red was 3:1; ink text gives ≈6:1. */
   --destructive-foreground: #14160f;
   --border: rgb(255 255 255 / 0.08);
+  /* A filter's popover over a card two steps darker: at 8% its edge all but vanished. */
+  --overlay-edge: rgb(255 255 255 / 0.16);
   --input: rgb(255 255 255 / 0.2);
   --ring: #d4f542;
 
@@ -652,7 +657,8 @@
    has come in (the delay = the pane's 0.22s entry), what it covers leaves the tab order and the accessibility tree,
    so Tab and «/» don't land on hidden controls; on close the rule stops matching and it is back at once, under the
    fading pane. */
-[data-slot='page']:has([data-detail-overlay='open']) > :not(:has([data-detail-overlay])),
+:is([data-slot='page'], [data-page-scroller]):has([data-detail-overlay='open'])
+  > :not(:has([data-detail-overlay])),
 [data-slot='page'] :has(> [data-group] > [data-detail-overlay='open']) > :not([data-group]),
 [data-panel]:has(~ [data-detail-overlay='open']) {
   visibility: hidden;

@@ -1,4 +1,5 @@
 import { type ReactElement, useMemo, useState } from 'react'
+import { usePageFill } from '@/components/layouts/page'
 import {
   closestCorners,
   DndContext,
@@ -35,6 +36,9 @@ export function KanbanView({
   onOpenCard: (id: string) => void
 }): ReactElement {
   const [layout, setLayout] = useState<Layout>(() => buildLayout(details))
+  // A page too short for its header and the board scrolls as one; the board then fills the visible height and keeps
+  // its own columns' scroll (a banner above left it 40px).
+  const { ref: fillRef, style: fillStyle } = usePageFill('bounded')
   const [activeId, setActiveId] = useState<string | null>(null)
   // Column whose «Додати картку» field is open; N opens the first one (the board has no lime header button).
   const [quickAdd, setQuickAdd] = useState<string | null>(null)
@@ -130,7 +134,11 @@ export function KanbanView({
         setLayout(buildLayout(details))
       }}
     >
-      <div className="flex h-full min-h-0 items-start gap-3 overflow-x-auto px-8 pb-6">
+      <div
+        ref={fillRef}
+        style={fillStyle}
+        className="flex h-full min-h-0 items-start gap-3 overflow-x-auto px-8 pb-6"
+      >
         {details.columns.map((col) => (
           <KanbanColumn
             key={col.id}

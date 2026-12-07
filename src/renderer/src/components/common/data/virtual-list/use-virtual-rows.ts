@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useUi } from '@/stores/ui-store'
 import { ENTER_WINDOW_MS, NONE_FRESH, freshKeys } from './virtual-list-model'
 
@@ -45,4 +45,25 @@ export function useScrollToActive(
     done.current = activeKey
     scrollTo(index)
   }, [activeKey, index, scrollTo])
+}
+
+/**
+ * Keeps the reading place when a list switches between its own scroll and the page's (the window or the AI chat
+ * changed the page's height): the row that was first on screen is first again, not the top of the list.
+ * `first` — the first rendered row now; `scrollToRow` scrolls a row to the top.
+ */
+export function useKeepPlace(
+  followsPage: boolean,
+  first: number,
+  scrollToRow: (row: number) => void
+): void {
+  const anchor = useRef(0)
+  const was = useRef(followsPage)
+  useLayoutEffect(() => {
+    if (was.current !== followsPage) {
+      was.current = followsPage
+      if (anchor.current > 0) scrollToRow(anchor.current)
+    }
+    anchor.current = first
+  })
 }

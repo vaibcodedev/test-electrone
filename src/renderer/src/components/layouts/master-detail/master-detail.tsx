@@ -8,6 +8,7 @@ import { DetailShownContext } from './detail-shown'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { DETAIL_MIN_PX, FILL, HOLD_MS, LIST_MIN_PX, NOTHING_HELD } from './master-detail-model'
 import { useOverlayMode } from './use-overlay-mode'
+import { usePageFrame } from '@/components/layouts/page'
 
 /**
  * Two-pane layout (shadcn Resizable): list on the left, detail editor on the right.
@@ -40,7 +41,11 @@ export function MasterDetail({
   const closing = !detail && !open && !!held.node
   const heldLeaving = useUi((s) => !!held.open && !!s.leaving[held.open])
   const group = useRef<HTMLDivElement>(null)
-  const [overlay, measureRef] = useOverlayMode(group)
+  const [narrow, measureRef] = useOverlayMode(group)
+  const frame = usePageFrame()
+  // A page that scrolls as one (too short for its header and the list): a pane beside the list would scroll away
+  // with it, so the record covers the page, as on a narrow one.
+  const overlay = narrow || !!frame?.whole
   useEffect(() => {
     if (!holding && !closing) return
     const exit = heldLeaving ? 0 : paneExitMs()

@@ -34,6 +34,7 @@ import {
 import { plural } from '@/lib/format/format'
 import { limitsOf } from '@/lib/form/limits'
 import { cn } from '@/lib/utils'
+import { useRevealPicked } from '../hooks/use-reveal-picked'
 import { tagInputSchema } from '@shared/domain/system'
 import { PALETTE } from '@shared/colors'
 
@@ -52,6 +53,7 @@ function TaggedRecords({ tagId, tagName }: { tagId: string; tagName: string }): 
     // Height follows the content up to 60vh, then scrolls; rows are virtualized. Beside the list (two columns) the
     // card stays in view, so the rows stop where the window ends.
     <VirtualList
+      ownScroll
       className="-mx-2.5 max-h-[60vh] flex-none @2xl/page:max-h-[max(14rem,calc(100vh-33rem))]"
       items={page.items}
       loading={page.isLoading}
@@ -80,6 +82,7 @@ export function TagsPage(): ReactElement {
   const remove = useApiMutation('tags', 'remove', { successMessage: 'Мітку видалено' })
   const [name, setName] = useState('')
   const current = tags.find((t) => t.id === selected)
+  const { card: pickedCard, pick } = useRevealPicked(current?.id)
   // An imported colour outside the palette stays visible and selected, first in the row.
   const custom =
     current?.color && !(PALETTE as readonly string[]).includes(current.color) ? current.color : null
@@ -159,7 +162,10 @@ export function TagsPage(): ReactElement {
                         <button
                           type="button"
                           className="w-full text-left"
-                          onClick={() => setParams({ tag: t.id })}
+                          onClick={() => {
+                            pick(t.id)
+                            setParams({ tag: t.id })
+                          }}
                           aria-current={active || undefined}
                         >
                           <ItemMedia>
@@ -195,6 +201,7 @@ export function TagsPage(): ReactElement {
 
           {/* With nothing picked the card takes the full height: its empty state sits in the middle of the page. */}
           <Card
+            ref={pickedCard}
             className={cn(
               'order-first gap-4 @2xl/page:order-none',
               !current && 'self-stretch',

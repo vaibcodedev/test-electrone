@@ -175,9 +175,11 @@ export function PlatformPage(): React.ReactElement {
     return <LoadError title="Не вдалося завантажити платформу" onRetry={record.retry} />
   if (isLoading) {
     return (
-      <Page className="gap-4 p-8">
-        <Skeleton className="h-12 w-72 rounded-2xl" />
-        <Skeleton className="h-96 rounded-3xl" />
+      <Page>
+        <div className="flex flex-col gap-4 p-8">
+          <Skeleton className="h-12 w-72 rounded-2xl" />
+          <Skeleton className="h-96 rounded-3xl" />
+        </div>
       </Page>
     )
   }
