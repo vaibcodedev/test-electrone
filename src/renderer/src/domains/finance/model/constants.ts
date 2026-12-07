@@ -1,4 +1,7 @@
 export const CARD_TITLE = 'font-display text-heading text-foreground'
+/** A header action that goes under the title in a narrow card, instead of squeezing a long title into a column. */
+export const CARD_ACTION_STACK =
+  '@max-md/card-header:col-start-1 @max-md/card-header:row-start-2 @max-md/card-header:justify-self-start'
 
 /** Removal is permanent (unlike «У кошик»), and the confirm says so. */
 export const REMOVE_SUB_TEXT =

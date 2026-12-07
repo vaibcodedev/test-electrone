@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { fmtDayFull, fmtMoney } from '@/lib/format/format'
-import { MoneyLines } from '@/components/common/data/money-value'
+import { MoneyLines, MoneyValue } from '@/components/common/data/money-value'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
@@ -72,90 +72,109 @@ export function OtherIncomeSection({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Дата</TableHead>
+                <TableHead className="hidden @lg:table-cell">Дата</TableHead>
                 <TableHead>Дохід</TableHead>
                 <TableHead className="hidden @2xl:table-cell">Вид</TableHead>
                 <TableHead className="text-right">Сума</TableHead>
-                <TableHead className="w-20" />
+                <TableHead className="hidden w-20 @lg:table-cell" />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((r) => (
-                <RecordMenu
-                  asChild
-                  key={r.id}
-                  def={rowMenu}
-                  record={r}
-                  ctx={{
-                    onEdit: () => onEdit({ mode: 'once', income: r }),
-                    onRemove: () => remove.mutate(r.id),
-                    removeConfirm: {
-                      title: 'Видалити дохід?',
-                      description: removeIncomeText(r.title),
-                      confirmLabel: 'Видалити'
-                    }
-                  }}
-                >
-                  <TableRow>
-                    <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
-                      {fmtDayFull(r.at)}
-                    </TableCell>
-                    <TableCell className="w-full max-w-0 font-medium">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="truncate" title={r.title}>
-                          {r.title}
-                        </span>
-                        {r.regularId && <Badge variant="soft">регулярний</Badge>}
-                      </div>
-                      {r.note && (
-                        <div
-                          className="truncate text-caption font-normal text-muted-foreground"
-                          title={r.note}
-                        >
-                          {r.note}
+              {rows.map((r) => {
+                // Beside the amount (wide card) or under it (narrow): drawn where the card has room for it.
+                const actions = (
+                  <div className="flex justify-end">
+                    <IconAction label="Змінити" onClick={() => onEdit({ mode: 'once', income: r })}>
+                      <Pencil />
+                    </IconAction>
+                    <Confirm
+                      title="Видалити дохід?"
+                      description={removeIncomeText(r.title)}
+                      onConfirm={() => remove.mutate(r.id)}
+                    >
+                      <IconAction
+                        label="Видалити дохід"
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 />
+                      </IconAction>
+                    </Confirm>
+                  </div>
+                )
+                return (
+                  <RecordMenu
+                    asChild
+                    key={r.id}
+                    def={rowMenu}
+                    record={r}
+                    ctx={{
+                      onEdit: () => onEdit({ mode: 'once', income: r }),
+                      onRemove: () => remove.mutate(r.id),
+                      removeConfirm: {
+                        title: 'Видалити дохід?',
+                        description: removeIncomeText(r.title),
+                        confirmLabel: 'Видалити'
+                      }
+                    }}
+                  >
+                    <TableRow>
+                      <TableCell className="hidden whitespace-nowrap text-muted-foreground tabular-nums @lg:table-cell">
+                        {fmtDayFull(r.at)}
+                      </TableCell>
+                      <TableCell className="w-full max-w-0 font-medium">
+                        {/* Narrow card: the title takes its line, the badge and the date go under it (never cut). */}
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @lg:flex-nowrap">
+                          <span className="min-w-0 truncate @max-lg:basis-full" title={r.title}>
+                            {r.title}
+                          </span>
+                          {r.regularId && <Badge variant="soft">регулярний</Badge>}
+                          <span className="text-caption font-normal text-muted-foreground tabular-nums @lg:hidden">
+                            {fmtDayFull(r.at)}
+                          </span>
                         </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground @2xl:table-cell">
-                      {INCOME_KIND_LABEL[r.kind]}
-                    </TableCell>
-                    <TableCell className="text-right whitespace-nowrap tabular-nums">
-                      {fmtMoney(r.amount, r.currency)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex justify-end">
-                        <IconAction
-                          label="Змінити"
-                          onClick={() => onEdit({ mode: 'once', income: r })}
-                        >
-                          <Pencil />
-                        </IconAction>
-                        <Confirm
-                          title="Видалити дохід?"
-                          description={removeIncomeText(r.title)}
-                          onConfirm={() => remove.mutate(r.id)}
-                        >
-                          <IconAction
-                            label="Видалити дохід"
-                            className="text-muted-foreground hover:text-destructive"
+                        {r.note && (
+                          <div
+                            className="truncate text-caption font-normal text-muted-foreground"
+                            title={r.note}
                           >
-                            <Trash2 />
-                          </IconAction>
-                        </Confirm>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                </RecordMenu>
-              ))}
+                            {r.note}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="hidden text-muted-foreground @2xl:table-cell">
+                        {INCOME_KIND_LABEL[r.kind]}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums @lg:whitespace-nowrap">
+                        {/* Narrow card: a big sum shortened («100 млн USD», exact in the tooltip), the currency may wrap. */}
+                        <span className="@max-lg:hidden">{fmtMoney(r.amount, r.currency)}</span>
+                        <span className="@lg:hidden">
+                          <MoneyValue amount={r.amount} currency={r.currency} />
+                        </span>
+                        {/* Narrow card: the actions under the amount, not in a column of their own. */}
+                        <div className="@lg:hidden">{actions}</div>
+                      </TableCell>
+                      <TableCell className="hidden @lg:table-cell">{actions}</TableCell>
+                    </TableRow>
+                  </RecordMenu>
+                )
+              })}
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={2}>Разом</TableCell>
+                <TableCell>Разом</TableCell>
+                <TableCell className="hidden @lg:table-cell" />
                 <TableCell className="hidden @2xl:table-cell" />
                 <TableCell className="text-right font-semibold">
-                  <MoneyLines value={total} className="items-end" />
+                  {/* Narrow card: shortened sums (exact in the tooltip) — a full one widened the column past the card. */}
+                  <MoneyLines value={total} className="items-end @max-lg:hidden" />
+                  <MoneyLines
+                    value={total}
+                    compact
+                    emptyLabel="—"
+                    className="items-end @lg:hidden"
+                  />
                 </TableCell>
-                <TableCell />
+                <TableCell className="hidden @lg:table-cell" />
               </TableRow>
             </TableFooter>
           </Table>

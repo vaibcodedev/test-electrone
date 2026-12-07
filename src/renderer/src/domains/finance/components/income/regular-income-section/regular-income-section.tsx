@@ -26,7 +26,7 @@ import { CardState } from '../../card-state'
 import { sumByCurrency } from '@/lib/format/money'
 import { monthName } from '@/lib/format/month'
 import { type IncomeEdit } from '../../../model/types'
-import { CARD_TITLE } from '../../../model/constants'
+import { CARD_ACTION_STACK, CARD_TITLE } from '../../../model/constants'
 import { RegularRow } from '../regular-row'
 
 /**
@@ -61,7 +61,7 @@ export function RegularIncomeSection({
             <CardDescription>
               Позначте «Отримано», коли гроші надійшли: тоді дохід увійде в підсумки місяця.
             </CardDescription>
-            <CardAction>
+            <CardAction className={CARD_ACTION_STACK}>
               <Button variant="subtle" size="xs" onClick={add}>
                 <Plus /> Додати регулярний
               </Button>
@@ -91,12 +91,15 @@ export function RegularIncomeSection({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-0 whitespace-nowrap">Отримано</TableHead>
+                <TableHead className="w-0 whitespace-nowrap">
+                  {/* Narrow card: the column is only as wide as its checkboxes (they carry their own names). */}
+                  <span className="@max-lg:sr-only">Отримано</span>
+                </TableHead>
                 <TableHead>Дохід</TableHead>
-                <TableHead>Надходить</TableHead>
+                <TableHead className="hidden @lg:table-cell">Надходить</TableHead>
                 <TableHead className="hidden @2xl:table-cell">Вид</TableHead>
                 <TableHead className="text-right">Сума</TableHead>
-                <TableHead className="w-28" />
+                <TableHead className="hidden w-28 @lg:table-cell" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -111,24 +114,39 @@ export function RegularIncomeSection({
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={3}>Очікується за місяць</TableCell>
+                <TableCell colSpan={2}>Очікується за місяць</TableCell>
+                <TableCell className="hidden @lg:table-cell" />
                 <TableCell className="hidden @2xl:table-cell" />
                 <TableCell className="text-right">
-                  <MoneyLines value={expected} className="items-end" />
+                  {/* Narrow card: shortened sums (exact in the tooltip) — a full one widened the column past the card. */}
+                  <MoneyLines value={expected} className="items-end @max-lg:hidden" />
+                  <MoneyLines
+                    value={expected}
+                    compact
+                    emptyLabel="—"
+                    className="items-end @lg:hidden"
+                  />
                 </TableCell>
-                <TableCell />
+                <TableCell className="hidden @lg:table-cell" />
               </TableRow>
               <TableRow>
-                <TableCell colSpan={3}>Отримано</TableCell>
+                <TableCell colSpan={2}>Отримано</TableCell>
+                <TableCell className="hidden @lg:table-cell" />
                 <TableCell className="hidden @2xl:table-cell" />
                 <TableCell className="text-right">
                   <MoneyLines
                     value={received}
-                    className="items-end text-muted-foreground"
+                    className="items-end text-muted-foreground @max-lg:hidden"
+                    emptyLabel="ще нічого"
+                  />
+                  <MoneyLines
+                    value={received}
+                    compact
+                    className="items-end text-muted-foreground @lg:hidden"
                     emptyLabel="ще нічого"
                   />
                 </TableCell>
-                <TableCell />
+                <TableCell className="hidden @lg:table-cell" />
               </TableRow>
             </TableFooter>
           </Table>
