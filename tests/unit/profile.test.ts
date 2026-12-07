@@ -249,3 +249,24 @@ describe('маркер, очищення й видалення', () => {
     expect(await dirSize(join(root, 'missing'))).toBe(0)
   })
 })
+
+describe('набір даних з аргументу', () => {
+  const main = join(tmpdir(), 'Vault-seed-arg')
+  it('лише в тестовому профілі й лише відомий набір', () => {
+    const seed = (argv: string[]): unknown => resolveProfile(['e', ...argv], main).seed
+    expect(seed([SANDBOX_ARG, '--vault-sandbox-seed=many'])).toBe('many')
+    expect(seed(['--vault-sandbox-seed=many'])).toBeNull()
+    expect(seed([SANDBOX_ARG, '--vault-sandbox-seed=all'])).toBeNull()
+    expect(seed([SANDBOX_ARG, '--vault-sandbox-seed=empty'])).toBeNull()
+    expect(seed([SANDBOX_ARG])).toBeNull()
+  })
+  it('relaunchArgs кладе набір лише для тестового профілю й не тягне старий', () => {
+    const argv = ['Vault.exe', SANDBOX_ARG, '--vault-sandbox-seed=demo']
+    expect(relaunchArgs(argv, 'sandbox', { reset: true, seed: 'states' })).toEqual([
+      SANDBOX_ARG,
+      SANDBOX_RESET_ARG,
+      '--vault-sandbox-seed=states'
+    ])
+    expect(relaunchArgs(argv, 'main', { seed: 'states' })).toEqual([])
+  })
+})

@@ -1,22 +1,13 @@
 /**
- * «Заповнити демо-даними», the money and the job search: finance, debts, plans, a company and a vacancy.
- * Nothing here uses the records made before it (demo-seed.ts).
+ * «Звичайна», the money and the job search: finance, debts, plans, a company and a vacancy.
+ * Nothing here uses the records made before it (demo.ts).
  */
-import type { Api } from '@shared/api'
-import { addDays, startOfDay } from '../core/util'
+import type { SeedContext, SeedStep } from './types'
 
-/** Local time `hour`:00, `days` from today (DST-safe: addDays, not + n * DAY_MS). */
-export function at(days: number, hour: number): number {
-  const d = new Date(addDays(startOfDay(Date.now()), days))
-  d.setHours(hour, 0, 0, 0)
-  return d.getTime()
-}
-
-/** Finance, debts, plans and job search, in that order. */
-export async function seedMoney(api: Api, add: <T>(p: Promise<T>) => Promise<T>): Promise<void> {
+async function money(ctx: SeedContext): Promise<void> {
+  const { api, add, at } = ctx
   // Finance: a salary expected monthly (this month received), weekly lessons, a one-off income, regular payments, «На життя».
-  const today = new Date()
-  const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+  const month = ctx.month(0)
   const salary = await add(
     api.finance.createRegularIncome({
       title: 'Зарплата',
@@ -86,7 +77,10 @@ export async function seedMoney(api: Api, add: <T>(p: Promise<T>) => Promise<T>)
       at: at(-2, 20)
     })
   )
+}
 
+async function debtsAndPlans(ctx: SeedContext): Promise<void> {
+  const { api, add, at } = ctx
   // Debts: a credit card with its history, a loan in dollars, money a friend owes.
   const card = await add(
     api.debts.create({
@@ -135,10 +129,7 @@ export async function seedMoney(api: Api, add: <T>(p: Promise<T>) => Promise<T>)
   )
 
   // Finance plans: save for a car, pay the debts off; income beyond the salary and the dollar rates set by hand.
-  const ahead = (n: number): string => {
-    const d = new Date(today.getFullYear(), today.getMonth() + n, 1)
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-  }
+  const ahead = ctx.month
   await api.plans.setAssumptions({
     incomeMode: 'own',
     incomeOwn: 45000,
@@ -180,7 +171,10 @@ export async function seedMoney(api: Api, add: <T>(p: Promise<T>) => Promise<T>)
   })
   await api.plans.contribute({ planId: cushion.id, amount: 5000, at: at(0, 9) })
   await api.plans.createBalance({ name: 'Картка Приват', amount: 18000 })
+}
 
+async function jobs(ctx: SeedContext): Promise<void> {
+  const { api, add } = ctx
   // Job search: a company, a vacancy on a seeded board, a question to practise.
   const company = await add(api.jobs.createCompany({ name: 'Grammarly', stack: 'React, TS' }))
   const djinni = (await api.jobs.boards()).find((b) => b.name === 'Djinni')
@@ -203,3 +197,9 @@ export async function seedMoney(api: Api, add: <T>(p: Promise<T>) => Promise<T>)
     })
   )
 }
+
+export const DEMO_MONEY_STEPS: readonly SeedStep[] = [
+  { label: 'Фінанси', run: money },
+  { label: 'Борги й плани', run: debtsAndPlans },
+  { label: 'Пошук роботи', run: jobs }
+]

@@ -21,7 +21,11 @@ import { ShortcutController } from '../system/shortcuts'
 import { Updater } from '../system/updater'
 import { applyAutostart } from '../system/autostart'
 import { SandboxService } from '../system/sandbox-service'
-import { DemoSeedService } from '../services/demo-seed'
+import { SeedService } from '../services/seed-service'
+import { mockPng } from '../services/seed'
+import { makeBackdate } from '../services/seed/history'
+import { PALETTE } from '@shared/colors'
+import { MAX } from '@shared/domain/limits'
 import type { Profile } from '../core/profile'
 import { buildApi } from './build-api'
 import { ContainerDomains } from './domains'
@@ -132,13 +136,24 @@ export class Container extends ContainerDomains {
     )
     this.sandbox = new SandboxService({
       profile,
-      ledger: this.config,
       backup: this.backup,
       scripts: this.scripts,
       updater: this.updater,
       bus: this.bus,
       dispose: () => this.dispose(),
-      demo: new DemoSeedService(() => this.api, this.config, this.bus, iconPath)
+      seed: new SeedService({
+        api: () => this.api,
+        ledger: this.config,
+        bus: this.bus,
+        context: {
+          palette: PALETTE,
+          max: MAX,
+          png: mockPng,
+          workDir: join(this.paths.dataDir, 'seed-projects'),
+          backdate: makeBackdate(this.db)
+        },
+        muteLinkMeta: () => this.linkMeta.mute()
+      })
     })
     // The folder Chrome loads lives in the REAL profile; the test profile only reads it.
     this.extensionFolder = new ExtensionFolder({

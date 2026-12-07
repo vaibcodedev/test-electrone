@@ -2,13 +2,19 @@ import { app } from 'electron'
 import { existsSync, statSync } from 'fs'
 import { join } from 'path'
 import type { SandboxApi } from '@shared/api'
-import type { ProfileKind, SandboxInfo } from '@shared/domain/sandbox'
-import type { SeedLedger } from '../core/config-store'
+import { z } from 'zod'
+import {
+  SEED_SET_META,
+  SEED_SETS,
+  type ProfileKind,
+  type SandboxInfo,
+  type SeedSet
+} from '@shared/domain/sandbox'
 import type { EventBus } from '../core/event-bus'
 import { log } from '../core/logger'
 import { canRelaunch, dirSize, relaunchArgs, removeSandbox, type Profile } from '../core/profile'
 import { UserError } from '../core/util'
-import { DEMO_SEED_KEY, type DemoSeedService } from '../services/demo-seed'
+import type { SeedService } from '../services/seed-service'
 
 export type Relaunch = (args: string[]) => void
 
@@ -24,6 +30,8 @@ export const electronRelaunch: Relaunch = (args) => {
 
 /** Time for the RPC answer to reach the window before the process goes away. */
 const RELAUNCH_DELAY_MS = 50
+const seedSetSchema = z.enum(SEED_SETS)
+const FILLING_MESSAGE = 'Зачекайте, поки заповниться набір даних'
 const BUSY_MESSAGE = 'Зачекайте, поки завершиться бекап або відновлення, і спробуйте ще раз'
 /**
  * The test folder's size stays valid this long unless the folder's mtime changes first. From the main profile
@@ -33,14 +41,13 @@ const SIZE_TTL_MS = 60_000
 
 export interface SandboxDeps {
   profile: Profile
-  ledger: SeedLedger
   backup: { isBusy(): boolean }
   scripts: { runningCount(): number }
   updater: { holdInstall(): void }
   bus: EventBus
   /** Container.dispose(): idempotent, each step on its own. */
   dispose: () => void
-  demo: Pick<DemoSeedService, 'fill'>
+  seed: Pick<SeedService, 'fill' | 'seeded' | 'current'>
   /** Injected in tests; electronRelaunch otherwise. */
   relaunch?: Relaunch
   /** app.isPackaged; injected in tests. */
@@ -48,13 +55,17 @@ export interface SandboxDeps {
   argv?: readonly string[]
 }
 
-/** «Тестовий режим»: switching profiles (a relaunch), clearing the test folder, demo data. */
+/** «Тестовий режим»: switching profiles (a relaunch), clearing the test folder, data sets. */
 export class SandboxService {
   private switching = false
+  /** Started with a set to write that has not run yet: shown as filling, so the window polls from its first look. */
+  private pendingSeed: SeedSet | null
   private size: { bytes: number; at: number; mtime: number } | null = null
   private sizing: Promise<number> | null = null
 
-  constructor(private readonly deps: SandboxDeps) {}
+  constructor(private readonly deps: SandboxDeps) {
+    this.pendingSeed = deps.profile.kind === 'sandbox' ? deps.profile.seed : null
+  }
 
   private get kind(): ProfileKind {
     return this.deps.profile.kind
@@ -65,7 +76,7 @@ export class SandboxService {
   }
 
   async info(): Promise<SandboxInfo> {
-    const { profile, ledger, scripts } = this.deps
+    const { profile, seed, scripts } = this.deps
     const dir = profile.sandboxUserData
     const exists = existsSync(dir)
     const main = this.kind === 'main'
@@ -77,10 +88,16 @@ export class SandboxService {
       // thousands of Chromium cache files — walking them on every toggle in Налаштування loads the CPU.
       sizeBytes: main ? (exists ? await this.sandboxSize(dir) : 0) : null,
       canSwitch: this.canSwitch,
-      demoFilled: !main && ledger.isSeeded(DEMO_SEED_KEY),
+      seeded: main ? [] : seed.seeded(),
+      filling: main ? null : (seed.current() ?? this.pendingProgress()),
       runningScripts: scripts.runningCount(),
       mainBackupsDir: main ? null : join(profile.mainUserData, 'data', 'backups')
     }
+  }
+
+  private pendingProgress(): SandboxInfo['filling'] {
+    const set = this.pendingSeed
+    return set ? { set, done: 0, total: 1, step: 'Підготовка' } : null
   }
 
   /** dirSize with a TTL + mtime fingerprint and one shared walk for concurrent requests. */
@@ -121,6 +138,7 @@ export class SandboxService {
     }
     if (this.switching) throw new UserError('Vault уже перезапускається')
     if (this.deps.backup.isBusy()) throw new UserError(BUSY_MESSAGE)
+    if (this.deps.seed.current() || this.pendingSeed) throw new UserError(FILLING_MESSAGE)
   }
 
   enter(): void {
@@ -150,11 +168,52 @@ export class SandboxService {
     this.switchTo('sandbox', { reset: true })
   }
 
-  async fillDemo(): Promise<{ created: number }> {
-    return this.deps.demo.fill(this.kind)
+  /** Sandbox only: writes a set into the open test database (no relaunch: works under npm run dev too). */
+  async fill(arg: unknown): Promise<{ created: number }> {
+    if (this.kind !== 'sandbox')
+      throw new UserError('Набори даних додаються лише в тестовому режимі')
+    return this.deps.seed.fill(this.kind, seedSetSchema.parse(arg))
   }
 
-  private switchTo(target: ProfileKind, opts: { reset?: boolean } = {}): void {
+  /** Sandbox only: «Заповнити заново» — wipe the test data and relaunch into it with `set` written on the start. */
+  reseed(arg: unknown): void {
+    if (this.kind !== 'sandbox')
+      throw new UserError('Набори даних додаються лише в тестовому режимі')
+    const set = seedSetSchema.parse(arg)
+    this.guard('sandbox')
+    this.switchTo('sandbox', { reset: true, seed: set })
+  }
+
+  /**
+   * After a start with SANDBOX_SEED_PREFIX: writes the set once the window is up (index.ts calls it). Not after a
+   * failed wipe — the old data is still there. The result comes as a toast.
+   */
+  async seedOnStart(opts: { resetFailed: boolean }): Promise<void> {
+    const set = this.pendingSeed
+    if (this.kind !== 'sandbox' || !set) return
+    if (opts.resetFailed || this.deps.seed.seeded().includes(set)) {
+      this.pendingSeed = null
+      return
+    }
+    try {
+      const started = this.deps.seed.fill(this.kind, set)
+      this.pendingSeed = null
+      const { created } = await started
+      this.deps.bus.emit('toast', {
+        kind: 'success',
+        message: `Набір «${SEED_SET_META[set].label}» додано, записів: ${created}`
+      })
+    } catch (e) {
+      log.error('[sandbox] seed on start', e)
+      this.deps.bus.emit('toast', {
+        kind: 'error',
+        message:
+          e instanceof UserError ? e.message : 'Не вдалося заповнити набір — подробиці в журналі'
+      })
+    }
+  }
+
+  private switchTo(target: ProfileKind, opts: { reset?: boolean; seed?: SeedSet } = {}): void {
     this.switching = true
     const args = relaunchArgs(this.deps.argv ?? process.argv, target, opts)
     setTimeout(() => {
@@ -164,7 +223,9 @@ export class SandboxService {
         this.deps.bus.emit('toast', { kind: 'error', message: BUSY_MESSAGE })
         return
       }
-      log.info(`[sandbox] relaunch → ${target}${opts.reset ? ' (reset)' : ''}`)
+      log.info(
+        `[sandbox] relaunch → ${target}${opts.reset ? ' (reset)' : ''}${opts.seed ? ` seed ${opts.seed}` : ''}`
+      )
       if (this.kind === 'main') this.deps.updater.holdInstall()
       try {
         this.deps.dispose()
@@ -181,7 +242,8 @@ export class SandboxService {
       enter: async () => this.enter(),
       exit: async () => this.exit(),
       clear: async () => this.clear(),
-      fillDemo: () => this.fillDemo()
+      fill: (set) => this.fill(set),
+      reseed: async (set) => this.reseed(set)
     }
   }
 }

@@ -15,7 +15,7 @@ import type {
   WeekSeriesInput,
   WeeklyReview
 } from '../domain/review'
-import type { SandboxInfo } from '../domain/sandbox'
+import type { SandboxInfo, SeedSet } from '../domain/sandbox'
 import type { ImportKind, ImportResult } from '../domain/import'
 import type {
   AppInfo,
@@ -147,6 +147,8 @@ export interface SandboxApi {
   exit(): Promise<void>
   /** Main: delete the test folder (only with its own marker). Sandbox: relaunch with a fresh test database. */
   clear(): Promise<void>
-  /** Sandbox only, once per test database: example records in every section. */
-  fillDemo(): Promise<{ created: number }>
+  /** Sandbox only, each set once per test database: writes it into the open database (no relaunch). */
+  fill(set: SeedSet): Promise<{ created: number }>
+  /** Sandbox only: «Заповнити заново» — relaunch with a wiped test database and `set` written on the start. */
+  reseed(set: SeedSet): Promise<void>
 }

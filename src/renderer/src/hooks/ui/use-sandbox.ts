@@ -1,10 +1,12 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import type { SandboxInfo } from '@shared/domain/sandbox'
+import { SEED_SET_META, type SandboxInfo, type SeedSet } from '@shared/domain/sandbox'
 import { flushAndSettle, useApi, useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format/format'
 
 const RECORD_FORMS: [string, string, string] = ['запис', 'записи', 'записів']
+/** While a set is written, the state is asked this often (progress in the settings and on the sidebar plate). */
+const FILL_POLL_MS = 700
 
 /** Texts of the «Перейти» / «Вийти» confirms: one source for the settings section and the sidebar plate. */
 export function switchConfirmText(info: SandboxInfo | undefined): {
@@ -41,29 +43,39 @@ export interface SandboxState {
   resetSandbox: () => void
   /** Main only: delete the test folder now (nothing to save first: it is not open). */
   clearSandbox: () => void
-  fillDemo: () => void
+  /** Sandbox only: write a set into the open test database (no relaunch). */
+  fillSet: (set: SeedSet) => void
+  /** Sandbox only: relaunch with a wiped test database and `set` written on the start. */
+  reseed: (set: SeedSet) => void
+  /** A fill was asked or is running in main (also after a relaunch with a set). */
   filling: boolean
   clearing: boolean
   switching: boolean
 }
 
 export function useSandbox(): SandboxState {
-  const info = useApi('sandbox', 'info')
+  const info = useApi('sandbox', 'info', undefined, {
+    refetchInterval: (q) => (q.state.data?.filling ? FILL_POLL_MS : false)
+  })
   const enter = useApiMutation('sandbox', 'enter')
   const exit = useApiMutation('sandbox', 'exit')
   const clear = useApiMutation('sandbox', 'clear')
-  const fillDemo = useApiMutation('sandbox', 'fillDemo', {
-    onSuccess: ({ created }) =>
-      toast.success(`Демо-дані додано: ${created} ${plural(created, RECORD_FORMS)}`)
+  const reseed = useApiMutation('sandbox', 'reseed')
+  const fill = useApiMutation('sandbox', 'fill', {
+    onSuccess: ({ created }, set) =>
+      toast.success(
+        `Набір «${SEED_SET_META[set].label}» додано: ${created} ${plural(created, RECORD_FORMS)}`
+      )
   })
 
-  const relaunch = async (action: 'switch' | 'reset'): Promise<void> => {
+  const relaunch = async (action: 'switch' | 'reset' | SeedSet): Promise<void> => {
     const { failed } = await flushAndSettle()
     if (failed > 0) {
       toast.error('Не всі зміни збережено — перевірте відкриті записи й спробуйте ще раз')
       return
     }
     if (action === 'reset') clear.mutate(undefined)
+    else if (action !== 'switch') reseed.mutate(action)
     else if (info.data?.profile === 'sandbox') exit.mutate(undefined)
     else enter.mutate(undefined)
   }
@@ -74,9 +86,14 @@ export function useSandbox(): SandboxState {
     resetSandbox: () => void relaunch('reset'),
     clearSandbox: () =>
       clear.mutate(undefined, { onSuccess: () => toast.success('Тестові дані очищено') }),
-    fillDemo: () => fillDemo.mutate(undefined),
-    filling: fillDemo.isPending,
-    clearing: clear.isPending,
-    switching: enter.isPending || exit.isPending
+    fillSet: (set) => {
+      fill.mutate(set)
+      // Main marks the set as being written before its first await: the progress polling starts at once.
+      void info.refetch()
+    },
+    reseed: (set) => void relaunch(set),
+    filling: fill.isPending || !!info.data?.filling,
+    clearing: clear.isPending || reseed.isPending,
+    switching: enter.isPending || exit.isPending || reseed.isPending
   }
 }

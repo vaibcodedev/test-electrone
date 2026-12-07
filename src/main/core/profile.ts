@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { lstat, readdir } from 'fs/promises'
 import { basename, join, relative, resolve, isAbsolute } from 'path'
-import type { ProfileKind } from '@shared/domain/sandbox'
+import { SEED_SETS, type ProfileKind, type SeedSet } from '@shared/domain/sandbox'
 import { HIDDEN_ARG } from '../system/autostart'
 import { log } from './logger'
 import { isBusyError, retryBusy, UserError } from './util'
@@ -18,6 +18,11 @@ import { isBusyError, retryBusy, UserError } from './util'
 export const SANDBOX_ARG = '--vault-sandbox'
 /** With SANDBOX_ARG: the test data is wiped before the start («Очистити тестові дані» inside the sandbox). */
 export const SANDBOX_RESET_ARG = '--vault-sandbox-reset'
+/**
+ * With SANDBOX_ARG: fill the test database with this set once the app has started (after a reset: «Заповнити заново»).
+ * `npm run dev -- -- --vault-sandbox --vault-sandbox-reset --vault-sandbox-seed=many` does the same under dev.
+ */
+export const SANDBOX_SEED_PREFIX = '--vault-sandbox-seed='
 export const SANDBOX_SUFFIX = '-sandbox'
 /** Written by the sandbox on its first start; removal refuses a folder without it. */
 export const SANDBOX_MARKER = 'vault-sandbox.json'
@@ -31,6 +36,8 @@ export interface Profile {
   sandboxUserData: string
   /** Wipe the test data before opening it. */
   reset: boolean
+  /** Sandbox only: the set to fill the test database with after the start. */
+  seed: SeedSet | null
 }
 
 export function sandboxDirOf(mainUserData: string): string {
@@ -43,8 +50,18 @@ export function resolveProfile(argv: readonly string[], mainUserData: string): P
     kind,
     mainUserData: resolve(mainUserData),
     sandboxUserData: sandboxDirOf(mainUserData),
-    reset: kind === 'sandbox' && argv.includes(SANDBOX_RESET_ARG)
+    reset: kind === 'sandbox' && argv.includes(SANDBOX_RESET_ARG),
+    seed: kind === 'sandbox' ? seedArg(argv) : null
   }
+}
+
+/** The set named by SANDBOX_SEED_PREFIX; an unknown name (or `empty`) is no set. */
+function seedArg(argv: readonly string[]): SeedSet | null {
+  const value = argv
+    .find((a) => a.startsWith(SANDBOX_SEED_PREFIX))
+    ?.slice(SANDBOX_SEED_PREFIX.length)
+  const set = SEED_SETS.find((s) => s === value)
+  return set && set !== 'empty' ? set : null
 }
 
 const norm = (p: string): string => {
@@ -112,19 +129,21 @@ export function hasOwnMarker(p: Profile): boolean {
 }
 
 /**
- * Arguments for app.relaunch: the current ones without --hidden and the profile flags, plus the target's.
+ * Arguments for app.relaunch: the current ones without --hidden and the profile flags (a seed set is used once),
+ * plus the target's.
  * `--user-data-dir=…` stays, so a test instance relaunches into `${tmp}-sandbox`, not the real data.
  */
 export function relaunchArgs(
   argv: readonly string[],
   target: ProfileKind,
-  opts: { reset?: boolean } = {}
+  opts: { reset?: boolean; seed?: SeedSet } = {}
 ): string[] {
   const drop = new Set([HIDDEN_ARG, SANDBOX_ARG, SANDBOX_RESET_ARG])
-  const args = argv.slice(1).filter((a) => !drop.has(a))
+  const args = argv.slice(1).filter((a) => !drop.has(a) && !a.startsWith(SANDBOX_SEED_PREFIX))
   if (target === 'sandbox') {
     args.push(SANDBOX_ARG)
     if (opts.reset) args.push(SANDBOX_RESET_ARG)
+    if (opts.seed && opts.seed !== 'empty') args.push(SANDBOX_SEED_PREFIX + opts.seed)
   }
   return args
 }

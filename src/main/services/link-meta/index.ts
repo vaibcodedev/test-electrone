@@ -97,14 +97,28 @@ export class LinkMetaService {
   private readonly queue = new Map<string, LinkHints | undefined>()
   private readonly inFlight = new Map<string, Promise<boolean>>()
   private running = 0
+  private muted = 0
 
   constructor(private readonly deps: LinkMetaDeps) {}
 
-  /** Reads the bookmark's site in the background (new or changed address). Off in Settings — nothing. */
+  /** Reads the bookmark's site in the background (new or changed address). Off in Settings or muted — nothing. */
   schedule(id: string, hints?: LinkHints): void {
-    if (!this.deps.enabled()) return
+    if (!this.deps.enabled() || this.muted > 0) return
     this.queue.set(id, hints)
     this.pump()
+  }
+
+  /**
+   * While test data sets are written («Тестовий режим»): their bookmarks are never read from the network.
+   * Returns the unmute (safe to call twice).
+   */
+  mute(): () => void {
+    this.muted++
+    let on = true
+    return () => {
+      if (on) this.muted--
+      on = false
+    }
   }
 
   /** «Оновити дані сайту»: now, waited for. */

@@ -1,10 +1,12 @@
 import type { ReactElement } from 'react'
 import { FlaskConical, LogOut } from 'lucide-react'
+import { SEED_SET_META } from '@shared/domain/sandbox'
 import { isSandbox } from '@/lib/platform/profile'
 import { switchConfirmText, useSandbox } from '@/hooks/ui/use-sandbox'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Spinner } from '@/components/ui/spinner'
 import { useSidebar } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -71,6 +73,15 @@ function SandboxPlate(): ReactElement {
         <div className="min-w-0 flex-1">
           <div className="truncate text-caption font-semibold">Тестовий режим</div>
           <div className="text-meta text-ink-muted">Ваші дані закриті й не змінюються</div>
+          {info?.filling && (
+            <div className="flex items-center gap-1.5 text-meta text-ink-foreground" role="status">
+              <Spinner className="size-3" />
+              <span className="truncate">
+                Заповнюємо «{SEED_SET_META[info.filling.set].label}» · {info.filling.done} з{' '}
+                {info.filling.total}
+              </span>
+            </div>
+          )}
         </div>
       </div>
       {/* Full width under the text, like UpdateBanner: beside it the title was cut to «Тестовий …». */}

@@ -175,6 +175,11 @@ if (!gotLock) {
         )
       )
     }
+    // Started with a data set to write («Заповнити заново», or the dev command): once the window listens to toasts.
+    if (profile.seed)
+      main.webContents.once('did-finish-load', () =>
+        setTimeout(() => void c.sandbox.seedOnStart({ resetFailed }), 300)
+      )
     if (!c.shortcuts.register()) {
       log.warn('[shortcut]', c.shortcuts.lastError)
       // The renderer subscribes to toasts after its first render, a moment after the page has loaded.

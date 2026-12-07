@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { FlaskConical, LogOut, Sparkles } from 'lucide-react'
+import { FlaskConical, LogOut } from 'lucide-react'
 import { fmtBytes } from '@/lib/format/format'
 import { isSandbox } from '@/lib/platform/profile'
 import { switchConfirmText, useSandbox } from '@/hooks/ui/use-sandbox'
@@ -7,8 +7,8 @@ import { Confirm } from '@/components/common/feedback/confirm'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { Button } from '@/components/ui/button'
-import { Spinner } from '@/components/ui/spinner'
 import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
+import { SeedSetRow } from '../seed-set-row'
 
 const DEV_ENTER =
   'У режимі розробки перезапуск не працює: закрийте Vault і запустіть npm run dev -- -- --vault-sandbox'
@@ -119,23 +119,13 @@ export function SandboxSection(): ReactElement {
             </Button>
           )}
         </SettingsRow>
-        <SettingsRow
-          label="Заповнити демо-даними"
-          hint={
-            info.demoFilled
-              ? 'Демо-дані вже додано'
-              : 'Приклади в усіх розділах: ідеї з дошкою, сніпети, бібліотеки, клієнт із проєктом, відгуки, вакансії, слова, події.'
-          }
-        >
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={info.demoFilled || s.filling}
-            onClick={s.fillDemo}
-          >
-            {s.filling ? <Spinner /> : <Sparkles />} Заповнити
-          </Button>
-        </SettingsRow>
+        <SeedSetRow
+          info={info}
+          filling={s.filling}
+          busy={s.switching || s.clearing}
+          onFill={s.fillSet}
+          onReseed={s.reseed}
+        />
         <SettingsRow
           label="Очистити тестові дані"
           hint={info.canSwitch ? 'Почати з порожньої бази. Vault перезапуститься.' : DEV_ENTER}
@@ -146,7 +136,11 @@ export function SandboxSection(): ReactElement {
             confirmLabel="Очистити й перезапустити"
             onConfirm={s.resetSandbox}
           >
-            <Button variant="outline" size="sm" disabled={!info.canSwitch || s.clearing}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!info.canSwitch || s.clearing || s.filling}
+            >
               Очистити тестові дані
             </Button>
           </Confirm>

@@ -4,7 +4,8 @@
  * Env: SNAP_THEME=dark|light, SNAP_SEED=1 to create demo data first, SNAP_SCROLL=1 to add `<name>_end.png` (page
  * scrolled to the bottom; SNAP_SCROLL=3 — shots at a third, two thirds and the end), SNAP_SANDBOX=1 to open «Тестовий режим»
  * (its data goes to `${userData}-sandbox`, removed afterwards), SNAP_MONSTERS=1 to add records at the limits,
- * SNAP_WIDTH=960 for the window width, SNAP_CHAT=1 to open the AI chat panel (Ctrl+J).
+ * SNAP_WIDTH=960 for the window width, SNAP_CHAT=1 to open the AI chat panel (Ctrl+J), SNAP_SET=demo|states|many
+ * (with SNAP_SANDBOX=1) to fill the test database with a «Тестовий режим» data set first.
  */
 import { _electron as electron } from 'playwright-core'
 import { mkdirSync, mkdtempSync, rmSync } from 'fs'
@@ -50,6 +51,10 @@ if (process.env.SNAP_THEME) await rpc('settings.update', { theme: process.env.SN
 if (process.env.SNAP_SEED) {
   const { seed } = await import('./seed.mjs')
   await seed(rpc)
+}
+if (process.env.SNAP_SET) {
+  const r = await win.evaluate((set) => window.vault.rpc('sandbox.fill', set), process.env.SNAP_SET)
+  console.log(r.ok ? `set ${process.env.SNAP_SET}: ${r.data.created} records` : `set: ${r.error}`)
 }
 // SNAP_MONSTERS=1: records at the limits on top (long names, the biggest sums, long histories) — scripts/fixtures.mjs.
 if (process.env.SNAP_MONSTERS) {

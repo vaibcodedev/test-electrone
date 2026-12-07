@@ -76,7 +76,7 @@ test('основний профіль: запис і відбиток основ
   hashes = mainFiles()
 })
 
-test('тестовий режим: окремі дані, позначки, демо-дані', async () => {
+test('тестовий режим: окремі дані, позначки, набір даних', async () => {
   const v = await launchVault({ userData, args: ['--vault-sandbox'] })
   const { win, app, rpc, rpcRaw } = v
   try {
@@ -100,12 +100,6 @@ test('тестовий режим: окремі дані, позначки, де
     expect(ideas.some((i) => i.title === mainIdea)).toBe(false)
     await rpc('ideas.create', { title: testIdea })
 
-    const { created } = await rpc('sandbox.fillDemo')
-    expect(created).toBeGreaterThan(0)
-    const again = await rpcRaw('sandbox.fillDemo')
-    expect(again.ok).toBe(false)
-    expect(again.error).toMatch(/Демо-дані вже додано/)
-
     // Both «Вийти» confirms open and close without a relaunch.
     await confirmAndCancel(
       win,
@@ -114,7 +108,27 @@ test('тестовий режим: окремі дані, позначки, де
     )
     await v.go('/settings#sandbox')
     const section = win.locator('#sandbox')
-    await expect(section.getByText('Демо-дані вже додано')).toBeVisible()
+    // «Набір даних»: an untouched test database is filled in place, without a relaunch.
+    await expect(section.getByText('Зараз: набір не додано.', { exact: false })).toBeVisible()
+    await section.getByRole('combobox', { name: 'Набір даних' }).click()
+    await win.getByRole('option', { name: 'Звичайна' }).click()
+    const fill = section.getByRole('button', { name: 'Заповнити', exact: true })
+    await fill.click()
+    await expect(
+      win.locator('[data-sonner-toast]').filter({ hasText: 'Набір «Звичайна» додано' })
+    ).toBeVisible({ timeout: 30_000 })
+    await expect(section.getByText('Зараз: «Звичайна».', { exact: false })).toBeVisible()
+    const again = await rpcRaw('sandbox.fill', 'demo')
+    expect(again.ok).toBe(false)
+    expect(again.error).toMatch(/уже додано/)
+    // A filled database is refilled only through a wipe and a relaunch: the confirm says so (cancelled here).
+    await confirmAndCancel(
+      win,
+      () => section.getByRole('button', { name: 'Заповнити заново' }).click(),
+      'Заповнити тестову базу заново?'
+    )
+    const ideas2 = (await rpc('ideas.list', {})) as { title: string }[]
+    expect(ideas2.some((i) => i.title === 'Курс з Electron і SQLite')).toBe(true)
     await confirmAndCancel(
       win,
       () => section.getByRole('button', { name: 'Вийти з тестового режиму' }).click(),
@@ -194,7 +208,38 @@ test('знову основний: тестових записів немає, �
     expect(r.ok).toBe(false)
     expect(r.error).toMatch(/Цю папку створив не тестовий режим Vault/)
     expect(existsSync(join(sandboxDir, 'keep'))).toBe(true)
+    // A data set can never reach the real data: main refuses it, not only the screen.
+    for (const path of ['sandbox.fill', 'sandbox.reseed']) {
+      const refused = await rpcRaw(path, 'demo')
+      expect(refused.ok).toBe(false)
+      expect(refused.error).toMatch(/лише в тестовому режимі/)
+    }
+    const after = (await rpc('ideas.list', {})) as { title: string }[]
+    expect(after.some((i) => i.title === 'Курс з Electron і SQLite')).toBe(false)
   } finally {
     await v.app.close()
   }
+})
+
+test('старт із набором: тестова база очищується й заповнюється, основні дані не змінюються', async () => {
+  rmSync(sandboxDir, { recursive: true, force: true, maxRetries: 3 })
+  const before = mainFiles()
+  const v = await launchVault({
+    userData,
+    args: ['--vault-sandbox', '--vault-sandbox-reset', '--vault-sandbox-seed=states']
+  })
+  try {
+    expect(await profileOf(v.win)).toBe('sandbox')
+    await expect(
+      v.win.locator('[data-sonner-toast]').filter({ hasText: 'Набір «Усі стани» додано' })
+    ).toBeVisible({ timeout: 60_000 })
+    const ideas = (await v.rpc('ideas.list', {})) as { title: string }[]
+    expect(ideas.some((i) => i.title === 'Ідея без опису')).toBe(true)
+    expect(ideas.some((i) => i.title === mainIdea)).toBe(false)
+    const info = (await v.rpc('sandbox.info')) as { seeded: string[]; filling: unknown }
+    expect(info).toMatchObject({ seeded: ['states'], filling: null })
+  } finally {
+    await v.app.close()
+  }
+  expect(mainFiles()).toEqual(before)
 })
