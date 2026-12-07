@@ -120,7 +120,7 @@ describe('stored text longer than a lowered limit', () => {
 
   it('the field explains it under itself, without cutting anything', () => {
     expect(sp(overLimitText(60_000, 5_000))).toBe(
-      'Текст задовгий: 60 000 із 5 000 символів. Скоротіть його, щоб зберегти зміни'
+      'Текст задовгий: 60 000 із 5 000 символів — скоротіть його'
     )
   })
 

@@ -23,7 +23,8 @@ const toText = (v: number | null | undefined): string =>
 
 /** "Від 0 до 100 %", "Не більше 5", "Не менше 0" — called only when a bound was crossed. */
 function rangeText(min: number | undefined, max: number | undefined, unit?: string): string {
-  const u = unit ? ` ${unit}` : ''
+  // No-break space: in a narrow field the currency sign wrapped onto a line of its own.
+  const u = unit ? `\u00A0${unit}` : ''
   if (min !== undefined && max !== undefined)
     return `Від ${fmtNumber(min)} до ${fmtNumber(max)}${u}`
   if (max !== undefined) return `Не більше ${fmtNumber(max)}${u}`

@@ -73,12 +73,20 @@ export function PlanDetail({
         <>
           <Badge variant="outline">{KIND_LABEL[p.kind]}</Badge>
           <Badge variant={status.variant}>{status.label}</Badge>
-          <IconAction size="icon-sm" label="Підняти пріоритет" disabled={!onUp} onClick={onUp}>
-            <ArrowUp />
-          </IconAction>
-          <IconAction size="icon-sm" label="Опустити пріоритет" disabled={!onDown} onClick={onDown}>
-            <ArrowDown />
-          </IconAction>
+          {/* One unit: in a narrow header the pair moved to a new row together, not one arrow per row. */}
+          <div role="group" aria-label="Пріоритет" className="flex shrink-0 items-center">
+            <IconAction size="icon-sm" label="Підняти пріоритет" disabled={!onUp} onClick={onUp}>
+              <ArrowUp />
+            </IconAction>
+            <IconAction
+              size="icon-sm"
+              label="Опустити пріоритет"
+              disabled={!onDown}
+              onClick={onDown}
+            >
+              <ArrowDown />
+            </IconAction>
+          </div>
         </>
       }
       aside={<EntityAside entity={entity} createdAt={p.createdAt} updatedAt={p.updatedAt} />}
