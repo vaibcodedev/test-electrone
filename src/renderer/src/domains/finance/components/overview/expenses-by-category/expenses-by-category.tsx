@@ -64,7 +64,9 @@ export function ExpensesByCategory({
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>Витрати за категоріями</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          Витрати за категоріями
+        </CardTitle>
         {groups.length > 0 && (
           <CardAction>
             <Button

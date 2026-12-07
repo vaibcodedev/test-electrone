@@ -39,7 +39,10 @@ export function KanbanColumn({
   // never blocked. The counter in the header says why.
   const over = wipExceeded(column, cardIds.length)
   return (
+    // A named group: a screen reader says which column a card is in ('Беклог, група').
     <UiCard
+      role="group"
+      aria-label={column.title}
       data-column={column.title}
       data-wip-over={over || undefined}
       className={cn(

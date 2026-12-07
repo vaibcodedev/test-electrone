@@ -63,6 +63,7 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
             onChange={setTitle}
             maxLength={BOARD_LIMITS.title}
             placeholder="Назва дошки"
+            level={1}
             className={mode.editing ? undefined : 'line-clamp-2'}
           />
           {board.archived && (

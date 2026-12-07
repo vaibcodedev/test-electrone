@@ -39,7 +39,9 @@ export function LivingOverview({
   return (
     <Card className={cn('@container', className)}>
       <CardHeader>
-        <CardTitle>На життя за {monthName(month)}</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          На життя за {monthName(month)}
+        </CardTitle>
         <CardDescription>Витрачено {totalsText(data.spent, data.budget)}</CardDescription>
         <CardAction>
           <Button

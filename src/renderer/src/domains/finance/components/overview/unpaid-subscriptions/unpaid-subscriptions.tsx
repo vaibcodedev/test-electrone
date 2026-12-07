@@ -47,7 +47,9 @@ export function UnpaidSubscriptions({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Не оплачено за {monthName(month)}</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          Не оплачено за {monthName(month)}
+        </CardTitle>
         {/* No regular payments at all: the empty state's «Додати платіж» is the only action. */}
         {all.length > 0 && (
           <CardAction>

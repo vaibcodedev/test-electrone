@@ -14,7 +14,8 @@ export function InlineTitle({
   className,
   maxLength = MAX.title,
   invalid,
-  describedBy
+  describedBy,
+  level = 2
 }: {
   value: string
   onChange: (value: string) => void
@@ -26,6 +27,8 @@ export function InlineTitle({
   invalid?: boolean
   /** id of the text that explains the error (the FieldError under the title): read out with the field. */
   describedBy?: string
+  /** 1 where the title is the page's own heading (a board): the record panes beside a list keep 2. */
+  level?: 1 | 2
 }): ReactElement {
   const readOnly = useReadOnly()
   const { fresh } = useDetailMode()
@@ -41,10 +44,11 @@ export function InlineTitle({
     if (draft) field.current.select()
     else field.current.setSelectionRange(value.length, value.length)
   }, [fresh, readOnly, value])
+  const Heading = level === 1 ? 'h1' : 'h2'
   if (readOnly) {
     return (
       // A 500-character title used to fill the screen: 4 lines while reading, 6 while editing (scrolls once focused).
-      <h2
+      <Heading
         title={value || undefined}
         // my-1 pr-7: the same text box as the textarea below (py-1), so E doesn't re-wrap or shift the title.
         // Margin, not padding: line-clamp clips at the padding box, a bottom padding showed the 5th line's tops.
@@ -55,13 +59,15 @@ export function InlineTitle({
         )}
       >
         {value || placeholder}
-      </h2>
+      </Heading>
     )
   }
   // Editable-in-place affordance: tint + pencil on hover, tint while editing. Without it a borderless
   // title reads as static text (docs/design-system.md → Формы).
   return (
     <div className="group/title relative -mx-2 min-w-0 flex-1">
+      {/* The page keeps its heading for a screen reader while the name is being edited. */}
+      {level === 1 && <h1 className="sr-only">{value || placeholder}</h1>}
       <Textarea
         ref={field}
         rows={1}

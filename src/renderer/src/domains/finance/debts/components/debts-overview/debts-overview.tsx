@@ -37,7 +37,9 @@ export function DebtsOverview({ className }: { className?: string }): ReactEleme
   return (
     <Card className={cn('h-full', className)}>
       <CardHeader>
-        <CardTitle>Борги</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          Борги
+        </CardTitle>
         <CardAction>
           <Button variant="subtle" size="xs" onClick={() => navigate('/finance/debts')}>
             Усі борги

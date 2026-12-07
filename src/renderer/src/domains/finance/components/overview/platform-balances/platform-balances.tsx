@@ -35,7 +35,9 @@ export function PlatformBalances({ month }: { month: string }): ReactElement {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Гроші на платформах</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          Гроші на платформах
+        </CardTitle>
         {started && (
           <>
             <CardDescription>Зароблено після комісії мінус виведено</CardDescription>

@@ -23,7 +23,9 @@ export function PlansOverview({ className }: { className?: string }): ReactEleme
   return (
     <Card className={cn('h-full', className)}>
       <CardHeader>
-        <CardTitle>Фінплани</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          Фінплани
+        </CardTitle>
         <CardAction>
           <Button variant="subtle" size="xs" onClick={() => navigate('/finance/plans')}>
             Усі плани

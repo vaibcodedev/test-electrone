@@ -24,16 +24,17 @@ export function SegmentBar({
   tone?: 'lime' | 'ink' | 'on-ink'
   /** Checklists (≤ 12 items): one segment per item, filled exactly where that item is done. More — one bar. */
   states?: boolean[]
-  /** Name of the bar for screen readers («Готово 3 з 5»). */
+  /** Name of the bar for screen readers; «Готово 3 з 5» when left out (a progressbar must have a name). */
   label?: string
 }): ReactElement {
+  const name = label ?? `Готово ${value} з ${total}`
   const ratio = total ? Math.min(1, value / total) : 0
   const fill = SEGMENT_FILL[tone]
   if (states && states.length > SEGMENTS_MAX) {
     return (
       <Progress
         value={ratio * 100}
-        aria-label={label}
+        aria-label={name}
         className={cn('h-1.5 bg-current/15', fill, className)}
       />
     )
@@ -45,7 +46,7 @@ export function SegmentBar({
     <div
       className={cn('flex gap-1', className)}
       role="progressbar"
-      aria-label={label}
+      aria-label={name}
       aria-valuemin={0}
       aria-valuenow={value}
       aria-valuemax={total}

@@ -70,7 +70,12 @@ export function AppSidebar(): ReactElement {
     >
       <SidebarIdentity />
       <Sidebar collapsible="none" className="min-h-0 w-full flex-1 overflow-hidden rounded-3xl">
-        <SidebarContent className="gap-0 px-1 py-2 mask-[linear-gradient(to_bottom,transparent,black_10px,black_calc(100%-18px),transparent)] scrollbar-gutter-auto scrollbar-none group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:py-1 [&::-webkit-scrollbar]:hidden">
+        {/* The menu of sections is the app's navigation landmark: a screen reader jumps to it with one key. */}
+        <SidebarContent
+          role="navigation"
+          aria-label="Розділи"
+          className="gap-0 px-1 py-2 mask-[linear-gradient(to_bottom,transparent,black_10px,black_calc(100%-18px),transparent)] scrollbar-gutter-auto scrollbar-none group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:py-1 [&::-webkit-scrollbar]:hidden"
+        >
           <SidebarGroup className="py-1">
             <SidebarMenu className="gap-0.5">
               <SidebarMenuItem>

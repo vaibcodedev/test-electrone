@@ -87,7 +87,9 @@ export function YearChart({ month }: { month: string }): ReactElement {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Доходи й витрати за рік</CardTitle>
+        <CardTitle role="heading" aria-level={2}>
+          Доходи й витрати за рік
+        </CardTitle>
         <CardDescription>{description}</CardDescription>
         {currencies.length > 1 && (
           <CardAction>

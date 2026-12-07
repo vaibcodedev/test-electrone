@@ -28,7 +28,10 @@ export function SettingsSection({
   return (
     <Card id={id} className="scroll-mt-4 gap-3">
       <CardHeader>
-        <CardTitle className="text-lead text-foreground">{title}</CardTitle>
+        {/* A heading under the page's h1: a screen reader lists the sections and jumps between them. */}
+        <CardTitle role="heading" aria-level={2} className="text-lead text-foreground">
+          {title}
+        </CardTitle>
         {hint && <CardDescription className="text-caption">{hint}</CardDescription>}
         {action && <CardAction>{action}</CardAction>}
       </CardHeader>
