@@ -25,7 +25,7 @@ export function ComponentSidePanel({
     save({ description })
   )
   return (
-    <Card className="w-70 shrink-0 gap-6 overflow-y-auto px-4 py-4">
+    <Card className="w-70 shrink-0 gap-6 overflow-y-auto px-4 py-4 @max-3xl:w-full @max-3xl:overflow-visible">
       {/* Reading: plain text — a read-only textarea kept its own scrollbar inside the scrolling column.
           A long one folds, so «Джерело», tags and links stay within reach. */}
       {readOnly ? (

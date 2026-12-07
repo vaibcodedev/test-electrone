@@ -91,74 +91,80 @@ export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
         }}
       />
 
-      <div className="flex min-h-0 flex-1 gap-3 p-3">
-        {showCode && (
-          <RecordMode mode={mode}>
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              {emptyView ? (
-                <Empty className="min-w-0 flex-1 border border-dashed border-input">
-                  <EmptyDescription className="text-body">
-                    Коду ще немає. <EditHintText action="вставити компонент" />
-                  </EmptyDescription>
-                </Empty>
-              ) : (
-                <>
-                  {noCode && (
-                    <Button
-                      variant="soft"
-                      size="xs"
-                      className="self-start"
-                      onClick={() => setCode(STARTER[item.language])}
-                    >
-                      <Sparkles /> Вставити приклад
-                    </Button>
-                  )}
-                  <CodeEditor
-                    value={code}
-                    onChange={setCode}
-                    language={item.language}
-                    minHeight={editorHeight}
-                    maxLength={LIMITS.code}
-                    maxHeight={editorHeight}
-                    className="flex-1"
-                  />
-                </>
-              )}
-              <LanguageSuggestion
-                code={item.code}
-                language={item.language}
-                languages={COMPONENT_LANGUAGES}
-                onSwitch={(language) => save({ language })}
-              />
-            </div>
-          </RecordMode>
-        )}
-        {/* The preview and its background are a way of looking at the record: always available. */}
-        {showPreview && (
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1">
-                <span className="text-caption font-medium text-muted-foreground">Живе прев’ю</span>
-                <PreviewImportsInfo />
+      {/* Narrow page (AI chat, small window): code, preview and the side card stack and scroll instead of
+          squeezing into slivers. */}
+      <div className="@container flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="flex flex-1 flex-col gap-3 p-3 @3xl:min-h-0 @3xl:flex-row">
+          {showCode && (
+            <RecordMode mode={mode}>
+              <div className="flex min-w-0 flex-1 flex-col gap-2 @max-3xl:min-h-80 @max-3xl:flex-none">
+                {emptyView ? (
+                  <Empty className="min-w-0 flex-1 border border-dashed border-input">
+                    <EmptyDescription className="text-body">
+                      Коду ще немає. <EditHintText action="вставити компонент" />
+                    </EmptyDescription>
+                  </Empty>
+                ) : (
+                  <>
+                    {noCode && (
+                      <Button
+                        variant="soft"
+                        size="xs"
+                        className="self-start"
+                        onClick={() => setCode(STARTER[item.language])}
+                      >
+                        <Sparkles /> Вставити приклад
+                      </Button>
+                    )}
+                    <CodeEditor
+                      value={code}
+                      onChange={setCode}
+                      language={item.language}
+                      minHeight={editorHeight}
+                      maxLength={LIMITS.code}
+                      maxHeight={editorHeight}
+                      className="flex-1"
+                    />
+                  </>
+                )}
+                <LanguageSuggestion
+                  code={item.code}
+                  language={item.language}
+                  languages={COMPONENT_LANGUAGES}
+                  onSwitch={(language) => save({ language })}
+                />
               </div>
-              <Segmented<PreviewBackground>
-                size="xs"
-                value={item.previewBg}
-                onChange={(previewBg) => save({ previewBg })}
-                options={PREVIEW_BACKGROUNDS.map((b) => ({ value: b, label: BG_LABEL[b] }))}
+            </RecordMode>
+          )}
+          {/* The preview and its background are a way of looking at the record: always available. */}
+          {showPreview && (
+            <div className="flex min-w-0 flex-1 flex-col gap-2 @max-3xl:h-96 @max-3xl:flex-none">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1">
+                  <span className="text-caption font-medium text-muted-foreground">
+                    Живе прев’ю
+                  </span>
+                  <PreviewImportsInfo />
+                </div>
+                <Segmented<PreviewBackground>
+                  size="xs"
+                  value={item.previewBg}
+                  onChange={(previewBg) => save({ previewBg })}
+                  options={PREVIEW_BACKGROUNDS.map((b) => ({ value: b, label: BG_LABEL[b] }))}
+                />
+              </div>
+              <LivePreview
+                code={code}
+                language={item.language}
+                bg={item.previewBg}
+                className="flex-1"
               />
             </div>
-            <LivePreview
-              code={code}
-              language={item.language}
-              bg={item.previewBg}
-              className="flex-1"
-            />
-          </div>
-        )}
-        <RecordMode mode={mode}>
-          <ComponentSidePanel item={item} save={save} />
-        </RecordMode>
+          )}
+          <RecordMode mode={mode}>
+            <ComponentSidePanel item={item} save={save} />
+          </RecordMode>
+        </div>
       </div>
     </div>
   )

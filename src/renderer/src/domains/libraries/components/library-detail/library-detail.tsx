@@ -8,7 +8,7 @@ import {
 } from '@shared/domain/libraries'
 import { useApiMutation } from '@/api/query'
 import { Field } from '@/components/common/form/field'
-import { Segmented } from '@/components/common/form/segmented'
+import { Choice } from '@/components/common/form/choice'
 import { LinkInput } from '@/components/common/form/link-input'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { DetailPane } from '@/components/common/record/detail-pane'
@@ -110,13 +110,11 @@ export function LibraryDetail({
           maxLength={LIMITS.purpose}
           placeholder="Форми, анімації, слайдери…"
         />
-        {/* A record value, not a screen filter: segments; reading shows only the selected one. */}
+        {/* A select, not segments: five statuses never fit one row of the record column. */}
         <Field label="Статус">
-          <Segmented<LibraryStatus>
-            size="xs"
-            className="data-[variant=segment]:flex-wrap"
+          <Choice<LibraryStatus>
             value={lib.status}
-            onChange={(status) => save({ status })}
+            onChange={(status) => status && save({ status })}
             options={LIBRARY_STATUSES.map((s) => ({ value: s, label: LIBRARY_STATUS_LABEL[s] }))}
           />
         </Field>

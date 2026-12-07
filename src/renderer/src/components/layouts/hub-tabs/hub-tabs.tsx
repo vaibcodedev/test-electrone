@@ -14,7 +14,7 @@ export function HubTabs({ hub }: { hub: NavHubId }): ReactElement {
   return (
     <nav
       aria-label={hubTabsLabel(hub)}
-      className="flex w-fit flex-wrap gap-1 rounded-full bg-surface p-1"
+      className="flex w-fit flex-wrap gap-1 rounded-3xl bg-surface p-1"
     >
       {hubTabs(hub).map((l) => (
         <Button

@@ -42,7 +42,7 @@ export function ComponentToolbar({
 }): ReactElement {
   return (
     // items-start: with a two-line title the controls stay next to its first line.
-    <header className="flex items-start gap-3 border-b border-border px-6 py-3">
+    <header className="flex flex-wrap items-start gap-3 border-b border-border px-6 py-3">
       <IconAction
         size="icon-sm"
         label="До всіх компонентів"
@@ -55,7 +55,7 @@ export function ComponentToolbar({
       </IconAction>
       <RecordMode mode={mode}>
         {/* Two lines at most: a 500-character title no longer pushes the editor half a screen down. */}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_14rem]">
           <InlineTitle
             value={title}
             onChange={onTitle}
@@ -64,7 +64,7 @@ export function ComponentToolbar({
           />
         </div>
         {/* Every control is centred on the title's first line (h-9): the language badge and the layout switch sat at different heights. */}
-        <div className="flex h-9 items-center">
+        <div className="ml-auto flex h-9 items-center">
           <Segmented<ComponentLanguage>
             size="xs"
             value={item.language}
@@ -74,7 +74,7 @@ export function ComponentToolbar({
         </div>
       </RecordMode>
       {/* Outside RecordMode: view mode would hide the unselected layouts, and layout never changes the record. */}
-      <div className="flex h-9 items-center gap-3">
+      <div className="ml-auto flex min-h-9 flex-wrap items-center justify-end gap-3">
         <Segmented<Layout>
           value={layout}
           onChange={onLayout}

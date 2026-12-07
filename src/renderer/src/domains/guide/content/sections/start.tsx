@@ -27,7 +27,9 @@ export const startSection: GuideSection = {
           <>
             <b>Швидке додавання.</b> Спробуйте <QuickKeys /> з будь-якої програми: запишіть думку,
             виберіть тип і натисніть <Keys keys={['Enter']} />. Усередині Vault те саме —{' '}
-            <Keys keys={['Ctrl', 'N']} />.
+            <span className="whitespace-nowrap">
+              <Keys keys={['Ctrl', 'N']} />.
+            </span>
           </>,
           <>
             <b>Перша ідея й дошка.</b> Додайте кілька ідей у «Розробка → Ідеї». Ту, що дозріла,

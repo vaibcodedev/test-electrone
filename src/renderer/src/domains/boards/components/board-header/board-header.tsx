@@ -53,9 +53,10 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
   const templates = useCardTemplates()
 
   return (
-    <header className="flex items-start gap-4 px-8 pt-6 pb-4">
+    // Wraps: on a narrow page (the AI chat open) the actions go under the name, which was squeezed to a letter.
+    <header className="flex flex-wrap items-start gap-4 px-8 pt-6 pb-4">
       <RecordMode mode={mode}>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_14rem]">
           {/* Two lines while reading so a long name never pushes the kanban down; the whole name while editing. */}
           <InlineTitle
             value={title}
@@ -72,7 +73,7 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
           {board.projectId && <BoardProjectLink projectId={board.projectId} />}
         </div>
       </RecordMode>
-      <div className="flex shrink-0 items-center gap-2 pt-1">
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 pt-1">
         <Segmented
           value={view}
           onChange={(v) => setView('board', v)}
