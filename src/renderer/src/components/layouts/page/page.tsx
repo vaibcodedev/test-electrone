@@ -18,9 +18,15 @@ export function PageHeader({
 }): ReactElement {
   return (
     // shrink-0: in a short window the Page column must not squeeze the header (the filters drew over the list).
+    // A narrow page (960 with the AI chat) stacks the header's tiles and filters into a column taller than the
+    // window, and the list under it got no height at all: there the header stops at 55% of the page and scrolls.
+    // *:shrink-0: inside the capped header its rows keep their height and scroll, instead of squeezing over each other.
     <header
       data-slot="page-header"
-      className={cn('flex shrink-0 flex-col gap-4 px-8 pt-7 pb-5', className)}
+      className={cn(
+        'flex shrink-0 flex-col gap-4 px-8 pt-7 pb-5 *:shrink-0 @max-2xl/page:max-h-[55%] @max-2xl/page:overflow-y-auto @max-2xl/page:scrollbar-gutter-auto',
+        className
+      )}
     >
       {/* min-h-10: as tall without actions (/trash) as with them, so the subtitle does not jump between pages. */}
       <div className="flex min-h-10 flex-wrap items-start justify-between gap-x-6 gap-y-3">
