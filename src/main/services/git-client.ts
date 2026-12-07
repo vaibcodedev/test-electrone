@@ -7,6 +7,8 @@ import type { GitInfo } from '@shared/domain/dev'
 const execFileAsync = promisify(execFile)
 /** Short cache: lists refresh after every mutation; three git processes per project each time is too much. */
 const GIT_TTL_MS = 15_000
+/** git processes at once over many folders (the weekly review): parallel, without flooding the machine. */
+const GIT_PARALLEL = 4
 
 /** owner/repo from a GitHub remote URL (https or ssh). */
 export function githubRepoOf(remote: string | null): string {
@@ -68,18 +70,24 @@ export class GitClient {
     }
   }
 
-  /** Commits in all folders between two dates (for the weekly review). */
+  /**
+   * Commits in all folders between two dates (for the weekly review). Only folders with `.git` (as `info`): a git
+   * process per plain folder, one after another and twice (this and last week), kept «Підсумки тижня» on the
+   * skeleton for 2.5 s with the «Багато» test set. A few processes at a time, not all at once.
+   */
   async commitsBetween(paths: string[], from: number, to: number): Promise<number> {
+    const repos = paths.filter((p) => existsSync(join(p, '.git')))
+    const args = [
+      'log',
+      '--all',
+      `--since=${new Date(from).toISOString()}`,
+      `--until=${new Date(to).toISOString()}`,
+      '--oneline'
+    ]
     let total = 0
-    for (const p of paths) {
-      const out = await this.git(p, [
-        'log',
-        '--all',
-        `--since=${new Date(from).toISOString()}`,
-        `--until=${new Date(to).toISOString()}`,
-        '--oneline'
-      ])
-      if (out) total += out.split('\n').filter(Boolean).length
+    for (let i = 0; i < repos.length; i += GIT_PARALLEL) {
+      const outs = await Promise.all(repos.slice(i, i + GIT_PARALLEL).map((p) => this.git(p, args)))
+      for (const out of outs) if (out) total += out.split('\n').filter(Boolean).length
     }
     return total
   }
