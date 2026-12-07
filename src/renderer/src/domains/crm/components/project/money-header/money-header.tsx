@@ -140,10 +140,11 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
         )
       }
       hint={
-        overdue ? (
-          <span className="text-warn">є прострочені оплати</span>
-        ) : p.outstandingAmount > 0 && otherNote ? (
-          otherNote
+        overdue || (p.outstandingAmount > 0 && otherNote) ? (
+          <>
+            {overdue && <span className="block text-warn">є прострочені оплати</span>}
+            {p.outstandingAmount > 0 && otherNote && <span className="block">{otherNote}</span>}
+          </>
         ) : undefined
       }
     />
