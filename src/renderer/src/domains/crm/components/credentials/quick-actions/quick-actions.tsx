@@ -52,13 +52,17 @@ export function QuickActions({ item }: { item: Credential }): ReactElement | nul
     )
   if (item.kind === 'database' && item.fields.host)
     return (
-      <ButtonGroup>
+      // Never wider than the card: in a narrow one (960 with the AI chat) the pair stuck out by 6px and the whole
+      // project page scrolled sideways; the label truncates instead.
+      <ButtonGroup className="max-w-full">
         <Button
           variant="soft"
           size="xs"
+          className="min-w-0 shrink"
+          title="Скопіювати рядок підключення"
           onClick={() => void copyText(connectionString(item), 'Рядок підключення скопійовано')}
         >
-          <Copy /> Скопіювати рядок підключення
+          <Copy /> <span className="truncate">Скопіювати рядок підключення</span>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -12,7 +13,8 @@ export function Segmented<T extends string>({
   onChange,
   className,
   size = 'sm',
-  label
+  label,
+  wrap
 }: {
   options: { value: T; label: ReactNode; title?: string; count?: number }[]
   value: T
@@ -21,6 +23,8 @@ export function Segmented<T extends string>({
   size?: 'sm' | 'xs' | 'default'
   /** Name of the group for screen readers («Для чого»). */
   label?: string
+  /** Options go onto a second row when the group doesn't fit (a form field on a narrow page) — no side scroll. */
+  wrap?: boolean
 }): ReactElement {
   return (
     <ToggleGroup
@@ -29,7 +33,7 @@ export function Segmented<T extends string>({
       size={size}
       value={value}
       onValueChange={(v) => v && onChange(v as T)}
-      className={className}
+      className={cn(wrap && 'data-[variant=segment]:flex-wrap', className)}
       aria-label={label}
     >
       {options.map((o) => {

@@ -32,9 +32,10 @@ export function ItemChip({
         onOpen(item)
       }}
       // main already starts the title with its type («Платіж: …»); the bar colour and the legend say it too.
-      title={item.title}
+      // The time too: a narrow cell shows only the bar and the title.
+      title={time ? `${time} ${item.title}` : item.title}
       className={cn(
-        'h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-normal active:translate-y-0',
+        '@container/chip h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-normal active:translate-y-0',
         (item.done || dim) && 'text-muted-foreground',
         item.done && 'line-through'
       )}
@@ -44,7 +45,12 @@ export function ItemChip({
         className="h-3 w-1 shrink-0 rounded-full ring-1 ring-foreground/20"
         style={{ background: itemColor(item) }}
       />
-      {time && <span className="shrink-0 text-muted-foreground tabular-nums">{time}</span>}
+      {/* Only where it fits whole: in a cell of 960 with the AI chat it was cut in the middle of its digits. */}
+      {time && (
+        <span className="hidden shrink-0 text-muted-foreground tabular-nums @[5.5rem]/chip:inline">
+          {time}
+        </span>
+      )}
       <span className="truncate">{item.title}</span>
     </Button>
   )

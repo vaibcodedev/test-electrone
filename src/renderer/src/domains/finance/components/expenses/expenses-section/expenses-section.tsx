@@ -153,7 +153,7 @@ export function ExpensesSection({
                         {fmtDayFull(e.at)}
                       </TableCell>
                       <TableCell className="w-full max-w-0 font-medium">
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @lg:flex-nowrap">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="min-w-0 truncate @max-lg:basis-full" title={e.title}>
                             {e.title}
                           </span>
@@ -196,7 +196,7 @@ export function ExpensesSection({
                           {fmtDayFull(e.at)}
                         </TableCell>
                         <TableCell className="w-full max-w-0 font-medium">
-                          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @lg:flex-nowrap">
+                          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="min-w-0 truncate @max-lg:basis-full" title={e.title}>
                               {e.title}
                             </span>

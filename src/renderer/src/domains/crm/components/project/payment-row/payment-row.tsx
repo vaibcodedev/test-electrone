@@ -78,15 +78,27 @@ export function PaymentRow({
     // A table row: right click (Shift+F10) only, its buttons are in sight.
     <RecordMenu asChild def={paymentMenu} record={payment} ctx={{ stage, onEdit: edit }}>
       <TableRow className={cn('group', payment.overdue && 'bg-destructive/5')}>
-        <TableCell className="font-display text-heading tabular-nums">
+        {/* Narrow card: the stage and the date go under the amount instead of columns of their own — beside the
+            status they pushed it past the card's edge (960 with the AI chat). The amount itself may wrap. */}
+        <TableCell className="font-display text-heading tabular-nums @max-md:whitespace-normal">
           {fmtMoney(payment.amount, payment.currency)}
-          {/* Narrow card: the date goes under the amount instead of a column of its own. */}
+          {showNote && payment.note && (
+            <span
+              className="line-clamp-2 font-sans text-caption wrap-anywhere text-foreground @md:hidden"
+              title={payment.note}
+            >
+              {payment.note}
+            </span>
+          )}
           <span className={cn('block font-sans text-caption @md:hidden', dateTone)}>
             {dateText}
           </span>
         </TableCell>
         {showNote && (
-          <TableCell className="max-w-0 truncate" title={payment.note || undefined}>
+          <TableCell
+            className="hidden max-w-0 truncate @md:table-cell"
+            title={payment.note || undefined}
+          >
             {payment.note}
           </TableCell>
         )}
