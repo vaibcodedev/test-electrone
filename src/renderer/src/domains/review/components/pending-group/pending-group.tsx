@@ -24,7 +24,10 @@ export function PendingGroup({ group }: { group: WeekSnapshot['pending'][number]
             <EntityRow
               key={`${i.type}:${i.id}`}
               item={i}
+              kind={i.kind}
               onOpen={route ? () => navigate(route) : undefined}
+              // A page, not a record: no record menu (it would act on an event that doesn't exist).
+              menu={route ? false : undefined}
             />
           )
         })}

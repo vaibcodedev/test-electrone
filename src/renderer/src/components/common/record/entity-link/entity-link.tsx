@@ -28,9 +28,12 @@ export function EntityRow({
   trailing,
   className,
   onOpen,
-  menu
+  menu,
+  kind
 }: {
   item: EntitySummary
+  /** What the row is, instead of the type's name: a regular payment borrows the event type in «Підсумки тижня». */
+  kind?: string
   trailing?: ReactNode
   className?: string
   onOpen?: () => void
@@ -38,7 +41,7 @@ export function EntityRow({
 }): ReactElement {
   const open = useOpenEntity()
   const Icon = ENTITY_ICON[item.type]
-  const meta = [ENTITY_META[item.type].label, item.subtitle].filter(Boolean).join(' · ')
+  const meta = [kind ?? ENTITY_META[item.type].label, item.subtitle].filter(Boolean).join(' · ')
   const row = (
     <Item
       size="xs"

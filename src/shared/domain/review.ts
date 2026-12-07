@@ -37,7 +37,8 @@ export interface WeekSnapshot {
     repaid?: MoneyByCurrency
   }
   /** Things still hanging: stale proposals, applications without answer, overdue cards, unpaid subscriptions. */
-  pending: { title: string; items: (EntitySummary & { route?: string })[] }[]
+  /** `route` and `kind`: rows that are no record of their own (regular payments) open a page and say what they are. */
+  pending: { title: string; items: (EntitySummary & { route?: string; kind?: string })[] }[]
   /** Finished this week (cards, checklists, contracts…). */
   done: EntitySummary[]
   /** `allDay` is missing in snapshots frozen by older versions. */

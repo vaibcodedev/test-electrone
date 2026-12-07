@@ -125,6 +125,8 @@ export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
         id: s.id,
         title: `${s.title} · ${s.amount} ${s.currency}`,
         subtitle: 'Платіж не позначено',
+        // Not «Подія»: the row borrows the event type only for its icon.
+        kind: 'Регулярний платіж',
         route: `/finance/expenses?month=${dayKey(s.dueAt).slice(0, 7)}`
       }))
     const upcoming = this.mods.calendar
