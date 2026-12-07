@@ -91,7 +91,7 @@ export function WithdrawalsPage(): ReactElement {
           <div className="flex flex-col gap-3">
             {/* Three across when there is room; narrower, «Надійшло» takes the second row, so no sum is cut. */}
             <div className="@container">
-              <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-3">
                 <MoneyStatTile
                   label="Виведено"
                   value={totals.amount}

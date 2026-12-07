@@ -84,7 +84,7 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
     // Every grid here follows the tab's own width (container queries), not the window's: the chat panel and a small
     // window made fixed columns overlap.
     <div className="@container flex flex-col gap-5">
-      <div className="stagger grid grid-cols-2 gap-3 @2xl:grid-cols-3 @6xl:grid-cols-6">
+      <div className="stagger grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-3 @6xl:grid-cols-6">
         <StatTile tone="ink" label="Баланс" value={s?.balance ?? 0} hint={name} />
         <StatTile
           label="Куплено"

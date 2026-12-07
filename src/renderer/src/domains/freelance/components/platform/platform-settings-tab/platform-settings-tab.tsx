@@ -32,7 +32,9 @@ export function PlatformSettingsTab({ platform }: { platform: Platform }): React
   const noName = !name.trim()
 
   return (
-    <div className="grid max-w-5xl grid-cols-2 gap-3">
+    // Two cards side by side from @3xl of the page, fields in pairs from @md: next to the AI chat at 960 the pairs
+    // squeezed labels into a column and the inputs to their first letters.
+    <div className="grid grid-cols-1 max-w-5xl gap-3 @3xl/page:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>Основне</CardTitle>
@@ -50,7 +52,7 @@ export function PlatformSettingsTab({ platform }: { platform: Platform }): React
               aria-invalid={noName || undefined}
             />
           </Field>
-          <div className="grid grid-cols-2 items-start gap-4">
+          <div className="grid grid-cols-1 items-start gap-4 @md/page:grid-cols-2">
             <Field label="Валюта">
               <Choice
                 value={platform.currency}

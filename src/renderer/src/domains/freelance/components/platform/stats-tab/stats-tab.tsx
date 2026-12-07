@@ -64,9 +64,9 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
       <Delayed delay={150}>
         <div className="flex flex-col gap-4">
           <Skeleton className="h-8 w-64 rounded-full" />
-          <div className="grid grid-cols-12 gap-3">
-            <CardSkeleton height={280} className="col-span-5" />
-            <CardSkeleton height={280} className="col-span-7" />
+          <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-12">
+            <CardSkeleton height={280} className="@3xl/page:col-span-5" />
+            <CardSkeleton height={280} className="@3xl/page:col-span-7" />
           </div>
         </div>
       </Delayed>
@@ -81,7 +81,7 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
   // min-h-full without data: the empty state is centred under the period switch.
   return (
     <div className={cn('flex flex-col gap-4', t.sent === 0 && 'min-h-full')}>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Segmented
           className="w-fit"
           value={range}
@@ -103,8 +103,9 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
         />
       ) : (
         <>
-          <div className="stagger grid grid-cols-12 gap-3">
-            <Card className="col-span-5">
+          {/* Side by side from @3xl of the page: narrower (960, the AI chat) the funnel and the chart stack. */}
+          <div className="stagger grid grid-cols-1 gap-3 @3xl/page:grid-cols-12">
+            <Card className="@3xl/page:col-span-5">
               <CardHeader>
                 <CardTitle>Воронка</CardTitle>
                 <CardDescription>
@@ -123,7 +124,7 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
                 />
               </CardContent>
             </Card>
-            <Card className="col-span-7">
+            <Card className="@3xl/page:col-span-7">
               <CardHeader>
                 <CardTitle>За тижнями</CardTitle>
                 <CardDescription>Скільки відгуків надіслано й на скільки відповіли</CardDescription>
@@ -153,7 +154,7 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
               </CardContent>
             </Card>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-2">
             <FunnelTable
               title="За типами завдань"
               description="Де вас частіше обирають"

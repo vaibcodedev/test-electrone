@@ -74,7 +74,7 @@ export function ResumesPage(): ReactElement {
             <LoadError title="Не вдалося завантажити резюме" onRetry={query.retry} />
           ) : isLoading ? (
             <Delayed delay={150}>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 @2xl/page:grid-cols-2">
                 <CardSkeleton height={260} />
                 <CardSkeleton height={260} />
               </div>
@@ -87,7 +87,7 @@ export function ResumesPage(): ReactElement {
               cta={{ label: 'Завантажити версію', icon: Upload, onClick: picker.open }}
             />
           ) : (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 @2xl/page:grid-cols-2">
               {/* Current version first, then newest; the key changes with «current» so the moved card replays its entrance. */}
               {[...resumes]
                 .sort(

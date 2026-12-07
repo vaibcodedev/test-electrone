@@ -96,7 +96,9 @@ export function PaymentForm({
     <Card className="p-4">
       <form
         ref={attach}
-        className="grid grid-cols-[minmax(180px,220px)_100px_170px_1fr] items-start gap-3"
+        // Four in a row from @3xl of the record's page; narrower (the AI chat at 960) — two by two: 470px of fixed
+        // columns ran past the page.
+        className="grid grid-cols-2 items-start gap-3 @3xl:grid-cols-[minmax(180px,220px)_100px_170px_1fr]"
         onKeyDown={escapeCloses(onDone)}
         onSubmit={(e) =>
           submit(e, () => {
@@ -145,7 +147,11 @@ export function PaymentForm({
           <Field label="Термін">
             <DatePicker value={due} onChange={setDue} placeholder="Без терміну" />
           </Field>
-          <Field label={stage ? 'Етап' : 'Коментар'} htmlFor={`${uid}-note`} className="col-span-4">
+          <Field
+            label={stage ? 'Етап' : 'Коментар'}
+            htmlFor={`${uid}-note`}
+            className="col-span-2 @3xl:col-span-4"
+          >
             <Input
               id={`${uid}-note`}
               value={note}
@@ -154,7 +160,7 @@ export function PaymentForm({
               placeholder={stage ? 'Напр.: Передоплата 50%' : 'Напр.: за листопад'}
             />
           </Field>
-          <div className="col-span-4 flex justify-end gap-2">
+          <div className="col-span-2 flex justify-end gap-2 @3xl:col-span-4">
             <Button type="button" variant="ghost" onClick={onDone}>
               Скасувати
             </Button>

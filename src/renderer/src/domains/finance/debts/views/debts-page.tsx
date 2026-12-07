@@ -67,7 +67,7 @@ function Summary(): ReactElement | null {
   const next = data.next
   return (
     <div className="@container">
-      <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @3xl:grid-cols-4">
         <SummaryCell label="Я винен" value={data.owe} empty="нічого" />
         <SummaryCell label="Мені винні" value={data.owed} empty="нічого" />
         <SummaryCell

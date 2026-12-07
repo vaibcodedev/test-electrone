@@ -84,7 +84,7 @@ export function DevProjectsPage(): ReactElement {
       ) : isLoading ? (
         // Cards of the real grid (the page header is already there): no blank body while loading.
         <Delayed delay={150}>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] gap-3">
             {Array.from({ length: 4 }, (_, i) => (
               <CardSkeleton key={i} height={200} />
             ))}
@@ -113,7 +113,7 @@ export function DevProjectsPage(): ReactElement {
           />
         )
       ) : (
-        <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-3">
+        <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(min(360px,100%),1fr))] gap-3">
           {filtered.map((p) => (
             <ProjectCard key={p.id} project={p} onOpen={() => setOpen(p.id)} />
           ))}

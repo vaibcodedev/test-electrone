@@ -63,7 +63,7 @@ export function GoalsPage(): ReactElement {
             cta={{ label: 'Поставити ціль', icon: Plus, onClick: () => setCreateOpen(true) }}
           />
         ) : progress.length > 0 ? (
-          <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3">
+          <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-3">
             {progress.map((g) => {
               const goal = goals.find((x) => x.id === g.id)
               return (

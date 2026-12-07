@@ -14,7 +14,7 @@ export function CrmOverview(): ReactElement {
   if (!data)
     return (
       <div className="@container">
-        <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @3xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <StatTile
               key={i}
@@ -30,7 +30,7 @@ export function CrmOverview(): ReactElement {
   const owed = moneyEntries(data.outstanding).length > 0
   return (
     <div className="@container">
-      <div className="stagger grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+      <div className="stagger grid grid-cols-1 gap-3 @sm:grid-cols-2 @3xl:grid-cols-4">
         {/* The bright tile is earned by money that came in: an empty month isn't the screen's highlight. */}
         <StatTile
           tone={paid ? 'ink' : 'surface'}

@@ -134,8 +134,10 @@ export function ProjectPage(): ReactElement {
                   )}
                 </BreadcrumbList>
               </Breadcrumb>
+              {/* Never under 12rem: on a narrow page (the AI chat at 960) half the row wrapped the four icons onto two
+                  rows; the breadcrumb truncates instead. */}
               <RecordActions
-                className="flex-1"
+                className="flex-[1_0_12rem]"
                 entity={{ type: 'project', id }}
                 mode={mode}
                 onDelete={() => remove.mutate(id)}

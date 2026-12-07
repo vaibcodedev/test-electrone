@@ -79,7 +79,7 @@ export function JobStatsPage(): ReactElement {
           <LoadError title="Не вдалося завантажити статистику" onRetry={query.retry} />
         ) : !data ? (
           <Delayed delay={150}>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-2">
               {Array.from({ length: 6 }, (_, i) => (
                 <CardSkeleton key={i} height={280} />
               ))}
@@ -93,7 +93,7 @@ export function JobStatsPage(): ReactElement {
             cta={{ label: 'До вакансій', onClick: () => navigate('/jobs/applications') }}
           />
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Воронка</CardTitle>

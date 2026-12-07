@@ -65,7 +65,7 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
       className={cn('gap-0 py-4', isDragging && 'z-10 shadow-lg')}
     >
       <CardContent className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -83,14 +83,14 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
             defaultValue={board.name}
             aria-label="Назва сайту"
             maxLength={BOARD_L.name}
-            className="font-display h-10 max-w-xs bg-transparent text-heading"
+            className="font-display h-10 max-w-xs min-w-0 flex-[1_1_10rem] bg-transparent text-heading"
             onBlur={(e) =>
               e.target.value.trim() &&
               e.target.value !== board.name &&
               save({ name: e.target.value.trim() })
             }
           />
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {/* A mark, not a counter: outline, unlike the stats badge next to it. */}
             {!board.active && <Badge variant="outline">Вимкнено</Badge>}
             {stats && (
@@ -115,7 +115,7 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
             </Confirm>
           </div>
         </div>
-        <div className="grid grid-cols-[1fr_200px] gap-4">
+        <div className="grid grid-cols-1 gap-4 @xl/page:grid-cols-[minmax(0,1fr)_200px]">
           <LinkInput
             label="Посилання"
             value={board.url}
@@ -141,7 +141,7 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
               type="multiple"
               variant="segment"
               size="sm"
-              className="data-[variant=segment]:bg-foreground/6"
+              className="max-w-full data-[variant=segment]:flex-wrap data-[variant=segment]:bg-foreground/6"
               value={board.weekdays.map(String)}
               onValueChange={(v) => save({ weekdays: v.map(Number) })}
             >
@@ -217,7 +217,7 @@ export function JobBoardsPage(): ReactElement {
         actions={
           <form
             ref={attach}
-            className="flex gap-2"
+            className="flex max-w-full flex-wrap gap-2"
             onSubmit={(e) =>
               gate(e, () => {
                 if (create.isPending) return
@@ -234,7 +234,7 @@ export function JobBoardsPage(): ReactElement {
               onChange={(e) => setName(e.target.value)}
               placeholder="Новий сайт, напр. Djinni"
               aria-label="Назва нового сайту"
-              className="w-64"
+              className="w-64 max-w-full"
               maxLength={BOARD_L.name}
             />
             {/* Off with the reason while the name is empty; on, it says what comes after adding. */}
