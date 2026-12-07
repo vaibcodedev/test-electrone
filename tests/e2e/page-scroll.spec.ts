@@ -50,10 +50,12 @@ test.describe('коротке вікно: сторінка прокручуєт�
       }
       if (!(await listShown())) {
         await expect(scroller).toHaveAttribute('data-page-whole', 'true')
-        await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
+        // To the row itself, not to the end: with many records the first row leaves the virtual list there.
+        await row.evaluate((el) => el.scrollIntoView({ block: 'center' }))
         await expect.poll(listShown).toBe(true)
       }
-      expect((await scrollAreas(win)).nested).toBe(0)
+      // The page picks its mode after measuring (ResizeObserver): wait for it to settle.
+      await expect.poll(async () => (await scrollAreas(win)).nested).toBe(0)
     })
 
   test('960×640: відкрите слово закриває видиму частину сторінки', async ({ vault }) => {
