@@ -67,31 +67,33 @@ export function PaymentRow({
       </TableRow>
     )
   const what = stage ? 'етап' : 'оплату'
+  const dateText =
+    payment.status === 'paid' && payment.paidAt
+      ? `оплачено ${fmtDay(payment.paidAt)}`
+      : payment.dueAt
+        ? `${payment.overdue ? 'прострочено, термін ' : 'до '}${fmtDay(payment.dueAt)}`
+        : 'без терміну'
+  const dateTone = payment.overdue ? 'text-destructive' : 'text-muted-foreground'
   return (
     // A table row: right click (Shift+F10) only, its buttons are in sight.
     <RecordMenu asChild def={paymentMenu} record={payment} ctx={{ stage, onEdit: edit }}>
       <TableRow className={cn('group', payment.overdue && 'bg-destructive/5')}>
         <TableCell className="font-display text-heading tabular-nums">
           {fmtMoney(payment.amount, payment.currency)}
+          {/* Narrow card: the date goes under the amount instead of a column of its own. */}
+          <span className={cn('block font-sans text-caption @md:hidden', dateTone)}>
+            {dateText}
+          </span>
         </TableCell>
         {showNote && (
           <TableCell className="max-w-0 truncate" title={payment.note || undefined}>
             {payment.note}
           </TableCell>
         )}
-        <TableCell
-          className={cn(
-            'text-caption',
-            payment.overdue ? 'text-destructive' : 'text-muted-foreground'
-          )}
-        >
-          {payment.status === 'paid' && payment.paidAt
-            ? `оплачено ${fmtDay(payment.paidAt)}`
-            : payment.dueAt
-              ? `${payment.overdue ? 'прострочено, термін ' : 'до '}${fmtDay(payment.dueAt)}`
-              : 'без терміну'}
+        <TableCell className={cn('hidden whitespace-normal text-caption @md:table-cell', dateTone)}>
+          {dateText}
         </TableCell>
-        <TableCell className="w-42.5">
+        <TableCell className="@md:w-42.5">
           {/* Marking a stage paid is a quick action (docs/design-system.md §8): it works in view mode too. */}
           <EditableScope>
             <Choice
@@ -109,7 +111,7 @@ export function PaymentRow({
             />
           </EditableScope>
         </TableCell>
-        <TableCell className="w-16">
+        <TableCell className="hidden w-16 @md:table-cell">
           <span
             data-edit-only
             className="flex justify-end opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"

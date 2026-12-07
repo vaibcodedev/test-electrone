@@ -70,15 +70,15 @@ export function PaymentsSection({
         />
       )}
       {payments.length > 0 && (
-        <Card className="py-2">
+        <Card className="@container py-2">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-5">Сума</TableHead>
                 {hasNotes && <TableHead>{stages ? 'Етап' : 'Коментар'}</TableHead>}
-                <TableHead>Дата</TableHead>
+                <TableHead className="hidden @md:table-cell">Дата</TableHead>
                 <TableHead>Статус</TableHead>
-                <TableHead />
+                <TableHead className="hidden @md:table-cell" />
               </TableRow>
             </TableHeader>
             <TableBody className="[&_td:first-child]:pl-5">

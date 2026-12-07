@@ -242,8 +242,8 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
       break
   }
   return (
-    <Card className="mt-6 gap-5 p-6">
-      <div className="grid grid-cols-4 gap-6">{cells}</div>
+    <Card className="@container mt-6 gap-5 p-6">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 @2xl:grid-cols-4">{cells}</div>
       {bar}
     </Card>
   )
