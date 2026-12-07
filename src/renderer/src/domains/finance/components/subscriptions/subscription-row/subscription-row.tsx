@@ -13,6 +13,7 @@ import { useApiMutation } from '@/api/query'
 import { fmtDayFull, fmtMoney } from '@/lib/format/format'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
+import { MoneyValue } from '@/components/common/data/money-value'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -60,6 +61,49 @@ export function SubscriptionRow({
   const navigate = useNavigate()
   const paid = !!r.expenseId
   const owner = r.credential?.owner
+  // Beside the amount (wide card) or under it (narrow): one element, drawn where the card has room for it.
+  const actions = (
+    <div className="flex justify-end">
+      {r.url && (
+        <IconAction label="Відкрити сайт" onClick={() => void openUrl(r.url)}>
+          <ExternalLink />
+        </IconAction>
+      )}
+      {r.credential && owner && (
+        <IconAction
+          label={`Доступ «${r.credential.label}»`}
+          onClick={() => navigate(ENTITY_META[owner.type].route(owner.id))}
+        >
+          <KeyRound />
+        </IconAction>
+      )}
+      <MarkAmountAction
+        label="Оплачено іншою сумою"
+        icon={<HandCoins />}
+        fieldLabel={`Скільки списали за ${monthName(month)}`}
+        submitLabel="Позначити оплаченим"
+        currency={r.currency}
+        initial={r.paidAmount ?? r.amount}
+        range={AMOUNT_RANGE}
+        onSubmit={(amount) => setPaidAmount.mutateAsync({ id: r.id, month, paid: true, amount })}
+      />
+      <IconAction label="Змінити" onClick={onEdit}>
+        <Pencil />
+      </IconAction>
+      <Confirm
+        title={`Видалити платіж «${r.title}»?`}
+        description={REMOVE_SUB_TEXT}
+        onConfirm={onRemove}
+      >
+        <IconAction
+          label="Видалити платіж"
+          className="text-muted-foreground hover:text-destructive"
+        >
+          <Trash2 />
+        </IconAction>
+      </Confirm>
+    </div>
+  )
   return (
     <RecordMenu
       asChild
@@ -88,74 +132,42 @@ export function SubscriptionRow({
           />
         </TableCell>
         <TableCell className="w-full max-w-0 font-medium">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate" title={r.title}>
+          {/* Narrow card: the name takes its line, the badges and the date go under it (wrapping, never cut) —
+              in one row the badges left the name no room at all. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 @lg:flex-nowrap">
+            <span className="min-w-0 truncate @max-lg:basis-full" title={r.title}>
               {r.title}
             </span>
             {r.period === 'yearly' && <Badge variant="soft">раз на рік</Badge>}
             {!r.active && <Badge variant="outline">вимкнений</Badge>}
             {!r.essential && <OptionalBadge />}
             {!r.ownExpense && <ClientPaysBadge />}
+            <span className="text-caption font-normal text-muted-foreground tabular-nums @lg:hidden">
+              {fmtDayFull(r.dueAt)}
+            </span>
           </div>
         </TableCell>
-        <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
+        <TableCell className="hidden whitespace-nowrap text-muted-foreground tabular-nums @lg:table-cell">
           {fmtDayFull(r.dueAt)}
         </TableCell>
-        <TableCell className="text-muted-foreground">
+        <TableCell className="hidden text-muted-foreground @2xl:table-cell">
           {EXPENSE_CATEGORY_LABEL[r.category]}
         </TableCell>
-        <TableCell className="text-right tabular-nums">
-          {fmtMoney(r.amount, r.currency)}
+        <TableCell className="text-right tabular-nums @lg:whitespace-nowrap">
+          {/* Narrow card: a big sum shortened (exact in the tooltip), the currency may wrap. */}
+          <span className="@max-lg:hidden">{fmtMoney(r.amount, r.currency)}</span>
+          <span className="@lg:hidden">
+            <MoneyValue amount={r.amount} currency={r.currency} />
+          </span>
           {r.paidAmount !== null && r.paidAmount !== r.amount && (
             <div className="text-caption text-muted-foreground">
               сплачено {fmtMoney(r.paidAmount, r.currency)}
             </div>
           )}
+          {/* Narrow card: the actions under the amount instead of a column the name had to give way to. */}
+          <div className="@lg:hidden">{actions}</div>
         </TableCell>
-        <TableCell>
-          <div className="flex justify-end">
-            {r.url && (
-              <IconAction label="Відкрити сайт" onClick={() => void openUrl(r.url)}>
-                <ExternalLink />
-              </IconAction>
-            )}
-            {r.credential && owner && (
-              <IconAction
-                label={`Доступ «${r.credential.label}»`}
-                onClick={() => navigate(ENTITY_META[owner.type].route(owner.id))}
-              >
-                <KeyRound />
-              </IconAction>
-            )}
-            <MarkAmountAction
-              label="Оплачено іншою сумою"
-              icon={<HandCoins />}
-              fieldLabel={`Скільки списали за ${monthName(month)}`}
-              submitLabel="Позначити оплаченим"
-              currency={r.currency}
-              initial={r.paidAmount ?? r.amount}
-              range={AMOUNT_RANGE}
-              onSubmit={(amount) =>
-                setPaidAmount.mutateAsync({ id: r.id, month, paid: true, amount })
-              }
-            />
-            <IconAction label="Змінити" onClick={onEdit}>
-              <Pencil />
-            </IconAction>
-            <Confirm
-              title={`Видалити платіж «${r.title}»?`}
-              description={REMOVE_SUB_TEXT}
-              onConfirm={onRemove}
-            >
-              <IconAction
-                label="Видалити платіж"
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 />
-              </IconAction>
-            </Confirm>
-          </div>
-        </TableCell>
+        <TableCell className="hidden @lg:table-cell">{actions}</TableCell>
       </TableRow>
     </RecordMenu>
   )

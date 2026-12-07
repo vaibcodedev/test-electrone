@@ -31,7 +31,7 @@ import { monthName } from '@/lib/format/month'
 import { noSubscriptionsDue } from '../../../model/month-texts'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { SubscriptionRow } from '../subscription-row'
-import { REMOVE_SUB_TEXT } from '../../../model/constants'
+import { CARD_ACTION_STACK, CARD_TITLE, REMOVE_SUB_TEXT } from '../../../model/constants'
 
 export function SubscriptionsSection({ month }: { month: string }): ReactElement {
   const { data: rows } = useApi('finance', 'subscriptionMonth', { month }, KEEP_PERIOD)
@@ -52,18 +52,18 @@ export function SubscriptionsSection({ month }: { month: string }): ReactElement
   )
 
   return (
-    <Card>
+    // @container: the columns follow the card's width, as in «Регулярні доходи» — at 960 the badges and the
+    // date squeezed the payment's name to nothing.
+    <Card className="@container">
       <CardHeader>
-        <CardTitle className="font-display text-heading text-foreground">
-          Регулярні платежі на {monthName(month)}
-        </CardTitle>
+        <CardTitle className={CARD_TITLE}>Регулярні платежі на {monthName(month)}</CardTitle>
         {/* Empty: no table to explain, and the button lives in the card's empty state, not twice. */}
         {rows && rows.length > 0 && (
           <>
             <CardDescription>
               Позначте, що вже списалося: позначка стає витратою за {monthName(month)}.
             </CardDescription>
-            <CardAction>
+            <CardAction className={CARD_ACTION_STACK}>
               <Button variant="subtle" size="xs" onClick={() => dialog.openWith(null)}>
                 <Plus /> Додати платіж
               </Button>
@@ -92,12 +92,15 @@ export function SubscriptionsSection({ month }: { month: string }): ReactElement
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-0 whitespace-nowrap">Оплачено</TableHead>
+                <TableHead className="w-0 whitespace-nowrap">
+                  {/* Narrow card: the checkbox column keeps its name for a screen reader only. */}
+                  <span className="@max-lg:sr-only">Оплачено</span>
+                </TableHead>
                 <TableHead>Платіж</TableHead>
-                <TableHead>Списання</TableHead>
-                <TableHead>Категорія</TableHead>
+                <TableHead className="hidden @lg:table-cell">Списання</TableHead>
+                <TableHead className="hidden @2xl:table-cell">Категорія</TableHead>
                 <TableHead className="text-right">Сума</TableHead>
-                <TableHead className="w-28" />
+                <TableHead className="hidden w-28 @lg:table-cell" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -113,22 +116,39 @@ export function SubscriptionsSection({ month }: { month: string }): ReactElement
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={4}>Усього за місяць</TableCell>
+                <TableCell colSpan={2}>Усього за місяць</TableCell>
+                <TableCell className="hidden @lg:table-cell" />
+                <TableCell className="hidden @2xl:table-cell" />
                 <TableCell className="text-right">
-                  <MoneyLines value={total} className="items-end" />
+                  {/* Narrow card: shortened sums (exact in the tooltip), as in «Регулярні доходи». */}
+                  <MoneyLines value={total} className="items-end @max-lg:hidden" />
+                  <MoneyLines
+                    value={total}
+                    compact
+                    emptyLabel="—"
+                    className="items-end @lg:hidden"
+                  />
                 </TableCell>
-                <TableCell />
+                <TableCell className="hidden @lg:table-cell" />
               </TableRow>
               <TableRow>
-                <TableCell colSpan={4}>Оплачено</TableCell>
+                <TableCell colSpan={2}>Оплачено</TableCell>
+                <TableCell className="hidden @lg:table-cell" />
+                <TableCell className="hidden @2xl:table-cell" />
                 <TableCell className="text-right">
                   <MoneyLines
                     value={paidTotal}
-                    className="items-end text-muted-foreground"
+                    className="items-end text-muted-foreground @max-lg:hidden"
                     emptyLabel="ще нічого"
                   />
+                  <MoneyLines
+                    value={paidTotal}
+                    compact
+                    className="items-end text-muted-foreground @lg:hidden"
+                    emptyLabel="—"
+                  />
                 </TableCell>
-                <TableCell />
+                <TableCell className="hidden @lg:table-cell" />
               </TableRow>
             </TableFooter>
           </Table>
