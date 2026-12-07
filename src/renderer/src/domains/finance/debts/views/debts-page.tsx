@@ -76,10 +76,7 @@ function Summary(): ReactElement | null {
           empty={moneyEntries(data.owe).length ? 'усе сплачено' : 'нічого'}
         />
         <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
-          <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-            Найближчий платіж
-            {next?.overdue && <Badge variant="destructive">Прострочено</Badge>}
-          </span>
+          <span className="text-caption text-muted-foreground">Найближчий платіж</span>
           <span className="truncate text-body" title={next ? next.title : undefined}>
             {next ? (
               <>
@@ -96,6 +93,12 @@ function Summary(): ReactElement | null {
               <span className="text-muted-foreground">немає</span>
             )}
           </span>
+          {/* Under the line, not beside the label: the label wrapped on a quarter-width cell. */}
+          {next?.overdue && (
+            <Badge variant="destructive" className="w-fit">
+              Прострочено
+            </Badge>
+          )}
         </div>
       </div>
     </div>
