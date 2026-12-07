@@ -47,7 +47,7 @@ export function SortableDesign({
         // A name of its own: in a view transition (the links list unfolding beside the grid) the tile glides to its
         // new cell instead of cross-fading in place.
         style={{
-          transform: CSS.Transform.toString(transform),
+          transform: CSS.Translate.toString(transform),
           transition,
           viewTransitionName: `mb-${design.id}`
         }}

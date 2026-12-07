@@ -7,6 +7,7 @@ import { NO_SECTION } from '../../../model/checklist'
 import { ItemRow } from '../../item-row'
 import { AddItem } from '../../add-item'
 import { SectionTitle } from '../../section-title'
+import { SORTABLE_LIST } from '@/lib/motion/motion'
 
 /** The items by section, sortable across sections; a run counts what is done in each. */
 export function ItemSections({
@@ -19,7 +20,12 @@ export function ItemSections({
   isRun: boolean
 }): ReactElement {
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={onDragEnd}
+      modifiers={SORTABLE_LIST}
+    >
       <SortableContext
         items={items.map((i: ChecklistItem) => i.id)}
         strategy={verticalListSortingStrategy}

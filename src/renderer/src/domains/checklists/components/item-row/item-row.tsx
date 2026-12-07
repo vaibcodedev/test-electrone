@@ -72,7 +72,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
     >
       <li
         ref={setNodeRef}
-        style={{ transform: CSS.Transform.toString(transform), transition }}
+        style={{ transform: CSS.Translate.toString(transform), transition }}
         className={cn(
           'group relative flex items-start gap-3 rounded-2xl px-2 py-2',
           // A template step while reading has nothing to press: no hover tint there.

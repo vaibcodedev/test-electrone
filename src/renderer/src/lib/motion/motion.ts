@@ -1,4 +1,4 @@
-import type { DropAnimation } from '@dnd-kit/core'
+import type { DropAnimation, Modifier } from '@dnd-kit/core'
 
 /**
  * Motion that runs from JS (Web Animations, dnd-kit) — docs/design-system.md §13 «Движение». The CSS rule for
@@ -20,6 +20,40 @@ export const paneExitMs = (): number => (reducedMotion() ? 0 : 160)
 
 /** Neighbours of a dragged item make room on the house curve (dnd-kit's default was 250ms `ease`). */
 export const SORTABLE_TRANSITION = { duration: 200, easing: EASE_SOFT } as const
+
+/**
+ * Keeps an item dragged in place (no DragOverlay) inside the visible part of its scroll container. A transformed
+ * item past the bottom made the content taller, auto-scroll followed it, and the page scrolled on into emptiness.
+ */
+const restrictToScrollport: Modifier = ({
+  transform,
+  draggingNodeRect,
+  scrollableAncestorRects
+}) => {
+  const box = scrollableAncestorRects[0]
+  if (!draggingNodeRect || !box) return transform
+  const y = Math.min(
+    Math.max(transform.y, box.top - draggingNodeRect.top),
+    box.bottom - draggingNodeRect.bottom
+  )
+  const x = Math.min(
+    Math.max(transform.x, box.left - draggingNodeRect.left),
+    box.right - draggingNodeRect.right
+  )
+  return { ...transform, x, y }
+}
+
+/** A vertical list moves only up and down: the row never drifts sideways out of its column. */
+const lockToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 })
+
+/**
+ * `modifiers` of a DndContext whose items move in place (checklist items, job boards). Pair with
+ * `CSS.Translate` on the item: `CSS.Transform` also scales it to the row it passes, and rows of other heights
+ * stretched and squeezed it.
+ */
+export const SORTABLE_LIST: Modifier[] = [lockToVerticalAxis, restrictToScrollport]
+/** The same for a grid of tiles (a moodboard): both axes, inside the scroll container. */
+export const SORTABLE_GRID: Modifier[] = [restrictToScrollport]
 
 /**
  * The dragged copy (DragOverlay) settling into its place after the drop; none with reduced motion (dnd-kit plays

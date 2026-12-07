@@ -12,10 +12,11 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { toast } from 'sonner'
 import type { Design, MoodboardDetails } from '@shared/domain/designs'
 import { useApiMutation } from '@/api/query'
+import { SORTABLE_GRID } from '@/lib/motion/motion'
 
 type DndProps = Pick<
   ComponentProps<typeof DndContext>,
-  'sensors' | 'collisionDetection' | 'onDragStart' | 'onDragEnd' | 'onDragCancel'
+  'sensors' | 'collisionDetection' | 'modifiers' | 'onDragStart' | 'onDragEnd' | 'onDragCancel'
 >
 
 /**
@@ -87,6 +88,7 @@ export function useBoardDesigns(
     dndProps: {
       sensors,
       collisionDetection: closestCenter,
+      modifiers: SORTABLE_GRID,
       onDragStart: () => {
         dragged.current = true
       },

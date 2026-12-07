@@ -43,7 +43,7 @@ import { WEEKDAYS } from '../model/labels'
 import { BOARD_L, BOARD_R } from '../model/limits'
 import { BOARD_COLORS, nextBoardColor } from '../model/constants'
 import { BoardDot } from '../components/board-label'
-import { SORTABLE_TRANSITION } from '@/lib/motion/motion'
+import { SORTABLE_LIST, SORTABLE_TRANSITION } from '@/lib/motion/motion'
 
 function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }): ReactElement {
   const update = useApiMutation('jobs', 'updateBoard')
@@ -61,7 +61,7 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
   return (
     <Card
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn('gap-0 py-4', isDragging && 'z-10 shadow-lg')}
     >
       <CardContent className="flex flex-col gap-4">
@@ -168,6 +168,8 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
   )
 }
 
+/** A list moved in place: kept inside its scroll container and on its axis (lib/motion SORTABLE_LIST). */
+const SORTABLE_DND = { collisionDetection: closestCenter, modifiers: SORTABLE_LIST }
 /** One empty list for every render while loading: the local drag order compares the array itself. */
 const NO_BOARDS: JobBoard[] = []
 
@@ -274,7 +276,7 @@ export function JobBoardsPage(): ReactElement {
               hint="Впишіть назву вгорі — Djinni, DOU, LinkedIn — і задайте норму відгуків на день."
             />
           ) : (
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <DndContext sensors={sensors} onDragEnd={onDragEnd} {...SORTABLE_DND}>
               <SortableContext
                 items={sorted.map((b) => b.id)}
                 strategy={verticalListSortingStrategy}
