@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { Fragment, type ReactElement } from 'react'
 import type { ClientSummary, Currency } from '@shared/domain/crm'
 import { fmtHours, fmtMoney, fmtMoneyCompact, plural } from '@/lib/format/format'
 import { moneyEntries } from '@/lib/format/money'
@@ -27,15 +27,22 @@ function projectsLine(c: ClientSummary): string {
 function money(label: string, value: Partial<Record<Currency, number>>): ReactElement | null {
   const entries = moneyEntries(value)
   if (!entries.length) return null
+  // A narrow tile breaks the line only between currencies («+ 400,00 EUR» goes down whole), never inside a sum or
+  // between the label and the first sum: «100 млн USD + 400,00 / EUR» read as cut.
   return (
-    <span>
-      {label}{' '}
-      <span
-        className="text-foreground tabular-nums"
-        title={entries.map(([c, v]) => fmtMoney(v, c)).join(' + ')}
-      >
-        {entries.map(([c, v]) => fmtMoneyCompact(v, c)).join(' + ')}
-      </span>
+    <span
+      className="min-w-0 text-foreground tabular-nums"
+      title={entries.map(([c, v]) => fmtMoney(v, c)).join(' + ')}
+    >
+      {entries.map(([c, v], i) => (
+        <Fragment key={c}>
+          {i > 0 && ' '}
+          <span className="whitespace-nowrap">
+            {i === 0 ? <span className="text-muted-foreground">{label} </span> : '+ '}
+            {fmtMoneyCompact(v, c)}
+          </span>
+        </Fragment>
+      ))}
     </span>
   )
 }

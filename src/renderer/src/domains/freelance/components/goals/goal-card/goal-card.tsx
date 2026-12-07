@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { RecordCard } from '@/components/common/record/record-card'
+import { MoneyValue } from '@/components/common/data/money-value'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { GOAL_PERIOD_LABEL } from '../../../model/labels'
 import {
@@ -39,12 +40,23 @@ export function GoalCard({
       <RecordCard.Menu />
       <RecordCard.Body className="flex flex-col gap-3">
         {/* A big sum pushes «з …» whole to the next line, never splits it. */}
-        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="font-display text-stat leading-none tabular-nums">
-            {value(g.current)}
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+          {/* Money is shortened like on stat tiles («100 млн USD», the exact sum in the tooltip): the full
+              «100 000 269,00 USD» ran out of the card. */}
+          <span className="max-w-full min-w-0 font-display text-stat leading-none tabular-nums">
+            {g.metric === 'net_income' ? (
+              <MoneyValue amount={g.current} currency={g.currency ?? 'USD'} />
+            ) : (
+              value(g.current)
+            )}
           </span>
-          <span className="text-body whitespace-nowrap text-muted-foreground">
-            з {value(g.target)}
+          <span className="max-w-full min-w-0 text-body whitespace-nowrap text-muted-foreground">
+            з{' '}
+            {g.metric === 'net_income' ? (
+              <MoneyValue amount={g.target} currency={g.currency ?? 'USD'} />
+            ) : (
+              value(g.target)
+            )}
           </span>
         </p>
         <Progress
