@@ -85,7 +85,12 @@ export function MasterDetail({
       {shown && (
         <>
           {/* `false` keeps the record panel at the same place in the tree when the divider goes. */}
-          {!overlay && <ResizableHandle className="bg-transparent hover:bg-border" />}
+          {!overlay && (
+            <ResizableHandle
+              aria-label="Ширина списку"
+              className="bg-transparent hover:bg-border"
+            />
+          )}
           <ResizablePanel
             id="detail"
             minSize={overlay ? undefined : `${DETAIL_MIN_PX}px`}

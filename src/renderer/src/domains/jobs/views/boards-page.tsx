@@ -116,17 +116,17 @@ function BoardCard({ board, stats }: { board: JobBoard; stats?: JobFunnelRow }):
           </div>
         </div>
         <div className="grid grid-cols-[1fr_200px] gap-4">
-          <Field label="Посилання">
-            <LinkInput
-              value={board.url}
-              onSave={(url) => save({ url })}
-              placeholder="https://djinni.co/jobs/?primary_keyword=React"
-              maxLength={BOARD_L.url}
-              openLabel={`Відкрити ${board.name}`}
-            />
-          </Field>
-          <Field label="Відгуків на день">
+          <LinkInput
+            label="Посилання"
+            value={board.url}
+            onSave={(url) => save({ url })}
+            placeholder="https://djinni.co/jobs/?primary_keyword=React"
+            maxLength={BOARD_L.url}
+            openLabel={`Відкрити ${board.name}`}
+          />
+          <Field label="Відгуків на день" htmlFor={`daily-${board.id}`}>
             <NumberInput
+              id={`daily-${board.id}`}
               integer
               {...BOARD_R.dailyTarget}
               value={board.dailyTarget}

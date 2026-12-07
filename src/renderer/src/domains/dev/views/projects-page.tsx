@@ -175,7 +175,7 @@ export function DevProjectsPage(): ReactElement {
             <ResizablePanel defaultSize="60%" minSize="25%" className="flex min-h-0 flex-col">
               {list}
             </ResizablePanel>
-            <ResizableHandle withHandle />
+            <ResizableHandle aria-label="Ширина списку проєктів" withHandle />
             <ResizablePanel defaultSize="40%" minSize="15%" className="flex min-h-0 flex-col">
               <LogsPanel runs={runs} projects={projects} />
             </ResizablePanel>
