@@ -23,15 +23,20 @@ import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { RecordMenu } from '@/components/common/record-menu'
 import { proposalMenu } from '../../../model/proposal-menu'
 
-/** Fixed column widths: every virtual row is its own table, so columns must line up without auto layout. */
+/**
+ * Fixed column widths: every virtual row is its own table, so columns must line up without auto layout. Columns come
+ * in by the list's own width (container query — the window, the chat and the pane beside change it), so the job title
+ * keeps ~270px or more: the client, the type and the bid go under it while their columns are hidden.
+ */
 const COL = {
-  status: 'w-32',
-  niche: 'w-[15%]',
-  bid: 'w-28',
-  credits: 'w-24',
-  client: 'w-[18%]',
+  // The last visible column keeps the row's right padding (pr-4) at every width.
+  status: 'w-32 @max-3xl:pr-4',
+  niche: 'hidden w-[15%] @6xl:table-cell',
+  bid: 'hidden w-32 @3xl:table-cell @max-4xl:pr-4',
+  credits: 'hidden w-24 @7xl:table-cell',
+  client: 'hidden w-[18%] @5xl:table-cell',
   // Room for «30 листопада 2025»: older proposals carry the year.
-  sent: 'w-40'
+  sent: 'hidden w-40 @4xl:table-cell'
 } as const
 
 /**
@@ -61,8 +66,10 @@ export function ProposalList({
   onLoadMore?: () => void
 }): React.ReactElement {
   const [now] = useState(() => Date.now())
+  const bid = (p: Proposal): string =>
+    `${fmtMoney(p.bidAmount, currency)}${p.bidType === 'hourly' ? '/год' : ''}`
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl ring-1 ring-border">
+    <div className="@container flex h-full min-h-0 flex-col overflow-hidden rounded-2xl ring-1 ring-border">
       <Table className="table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -110,8 +117,20 @@ export function ProposalList({
                       {p.starred && (
                         <Award className="size-4 shrink-0 text-warn" aria-label="Сильний відгук" />
                       )}
-                      <span className="truncate font-medium">{p.jobTitle}</span>
+                      <span className="truncate font-medium" title={p.jobTitle}>
+                        {p.jobTitle}
+                      </span>
                       <FavoriteMark entity={{ type: 'proposal', id: p.id }} />
+                    </div>
+                    {/* What the narrow list has no columns for, each part only while its column is hidden. */}
+                    <div className="flex min-w-0 gap-x-3 text-caption text-muted-foreground @6xl:hidden">
+                      {p.clientName && (
+                        <span className="min-w-0 shrink truncate @5xl:hidden">{p.clientName}</span>
+                      )}
+                      {p.niche && <span className="min-w-0 shrink truncate">{p.niche}</span>}
+                      {p.bidAmount > 0 && (
+                        <span className="shrink-0 tabular-nums @3xl:hidden">{bid(p)}</span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className={COL.status}>
@@ -123,9 +142,7 @@ export function ProposalList({
                     {p.niche || '—'}
                   </TableCell>
                   <TableCell className={cn(COL.bid, 'truncate text-right tabular-nums')}>
-                    {p.bidAmount
-                      ? `${fmtMoney(p.bidAmount, currency)}${p.bidType === 'hourly' ? '/год' : ''}`
-                      : '—'}
+                    {p.bidAmount ? bid(p) : '—'}
                   </TableCell>
                   {creditsName && (
                     <TableCell className={cn(COL.credits, 'text-right tabular-nums')}>

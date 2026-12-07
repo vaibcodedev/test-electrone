@@ -25,14 +25,19 @@ import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { RecordMenu } from '@/components/common/record-menu'
 import { applicationMenu } from '../../../model/application-menu'
 
-/** Fixed column widths: every virtual row is its own table, so columns must line up without auto layout. */
+/**
+ * Fixed column widths: every virtual row is its own table, so columns must line up without auto layout. The columns
+ * come in by the list's own width (a container query: the window, the chat panel and the pane beside all change it),
+ * so «Вакансія» keeps ~300px or more at any width: below `@3xl` the company, the next stage and the salary go under
+ * the title (the pattern of the income/expense tables), the site and the date are dropped first.
+ */
 const COL = {
-  company: 'w-[18%]',
+  company: 'hidden w-[18%] @3xl:table-cell',
   status: 'w-32',
-  next: 'w-52',
-  salary: 'w-36',
-  board: 'w-36',
-  applied: 'w-32'
+  next: 'hidden w-52 @5xl:table-cell',
+  salary: 'hidden w-36 @6xl:table-cell',
+  board: 'hidden w-36 @7xl:table-cell',
+  applied: 'hidden w-32 @4xl:table-cell'
 } as const
 
 /**
@@ -60,7 +65,7 @@ export function ApplicationList({
 }): ReactElement {
   const boardById = new Map(boards.map((b) => [b.id, b]))
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="@container flex h-full min-h-0 flex-col">
       <Table className="table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -108,8 +113,24 @@ export function ApplicationList({
                   >
                     <TableCell className="font-medium">
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate">{a.title}</span>
+                        <span className="truncate" title={a.title}>
+                          {a.title}
+                        </span>
                         <FavoriteMark entity={{ type: 'application', id: a.id }} />
+                      </span>
+                      {/* What the narrow list has no columns for, each part only while its column is hidden. */}
+                      <span className="flex min-w-0 gap-x-3 text-caption font-normal text-muted-foreground @6xl:hidden">
+                        {a.company && (
+                          <span className="min-w-0 shrink truncate @3xl:hidden">{a.company}</span>
+                        )}
+                        {next && (
+                          <span className="min-w-0 shrink truncate @5xl:hidden">{next}</span>
+                        )}
+                        {salary && (
+                          <span className="min-w-0 shrink-0 truncate tabular-nums">
+                            {salaryLabel(a.salaryMin, a.salaryMax, a.currency, true)}
+                          </span>
+                        )}
                       </span>
                     </TableCell>
                     <TableCell className={cn(COL.company, 'truncate')}>
