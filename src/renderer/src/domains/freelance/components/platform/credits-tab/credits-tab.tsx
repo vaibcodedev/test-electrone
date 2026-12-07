@@ -1,6 +1,6 @@
 import { type ReactElement, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import {
   CREDIT_KINDS,
   creditTxInputSchema,
@@ -12,36 +12,20 @@ import { limitsOf, rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/form/number-field'
 import { StatTile } from '@/components/common/data/stat-tile'
 import { MoneyValue } from '@/components/common/data/money-value'
-import { fmtDate, fmtMoney, fmtNumber } from '@/lib/format/format'
+import { fmtNumber } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Field } from '@/components/common/form/field'
 import { Segmented } from '@/components/common/form/segmented'
-import { Confirm } from '@/components/common/feedback/confirm'
-import { IconAction } from '@/components/common/actions/icon-action'
 import { EmptyValue } from '@/components/common/data/empty-value'
+import { CREDIT_KIND_LABEL } from '../../../model/labels'
+import { CreditsLedger } from '../credits-ledger'
 
 const NOTE_MAX = limitsOf(creditTxInputSchema).note
 const CREDIT_R = rangesOf(creditTxInputSchema)
-
-const KIND_LABEL: Record<CreditKind, string> = {
-  purchase: 'Купівля',
-  bonus: 'Бонус',
-  refund: 'Повернення',
-  adjust: 'Коригування'
-}
 
 const AMOUNT_ID = 'credit-amount'
 
@@ -50,7 +34,6 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
   const { data: s } = useApi('credits', 'summary', { platformId: platform.id })
   const { data: txs = [] } = useApi('credits', 'list', { platformId: platform.id })
   const add = useApiMutation('credits', 'add')
-  const remove = useApiMutation('credits', 'remove')
   const [kind, setKind] = useState<CreditKind>('purchase')
   const [amount, setAmount] = useState<number | null>(null)
   const [cost, setCost] = useState<number | null>(null)
@@ -98,8 +81,10 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="stagger grid grid-cols-3 gap-3 xl:grid-cols-6">
+    // Every grid here follows the tab's own width (container queries), not the window's: the chat panel and a small
+    // window made fixed columns overlap.
+    <div className="@container flex flex-col gap-5">
+      <div className="stagger grid grid-cols-2 gap-3 @2xl:grid-cols-3 @6xl:grid-cols-6">
         <StatTile tone="ink" label="Баланс" value={s?.balance ?? 0} hint={name} />
         <StatTile
           label="Куплено"
@@ -150,21 +135,23 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
             повернення.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+        <CardContent className="@container flex flex-col gap-2">
           <form
-            // One baseline: labels above, every control h-9 with the standard field look.
-            className="grid grid-cols-[auto_140px_170px_190px_minmax(0,1fr)_auto] items-end gap-3"
+            // One baseline: labels above, every control h-9 with the standard field look. Narrow: the type on its own
+            // row, then the numbers and the date, then the comment with «Додати»; one row only when the comment still
+            // gets room (@7xl).
+            className="grid grid-cols-2 items-end gap-3 @xl:grid-cols-3 @7xl:grid-cols-[auto_140px_170px_190px_minmax(0,1fr)_auto]"
             onSubmit={(e) => {
               e.preventDefault()
               submit()
             }}
           >
-            <Field label="Тип">
+            <Field label="Тип" className="col-span-full min-w-0 @7xl:col-span-1">
               <Segmented
-                className="w-fit"
+                className="w-fit max-w-full"
                 value={kind}
                 onChange={setKind}
-                options={CREDIT_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
+                options={CREDIT_KINDS.map((k) => ({ value: k, label: CREDIT_KIND_LABEL[k] }))}
               />
             </Field>
             <NumberField
@@ -197,10 +184,10 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
                   : '0'
               }
             />
-            <Field label="Дата">
+            <Field label="Дата" className="col-span-full @xl:col-span-1">
               <DatePicker value={at} onChange={setAt} clearable={false} />
             </Field>
-            <Field label="Коментар">
+            <Field label="Коментар" className="col-span-full @xl:col-span-2 @7xl:col-span-1">
               <Input
                 value={note}
                 maxLength={NOTE_MAX}
@@ -208,7 +195,7 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
                 placeholder="Необов’язково"
               />
             </Field>
-            <Button type="submit" disabled={!valid || add.isPending}>
+            <Button type="submit" className="justify-self-start" disabled={!valid || add.isPending}>
               <Plus /> Додати
             </Button>
           </form>
@@ -234,63 +221,7 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
           }}
         />
       ) : (
-        <Card className="py-2">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-5">Дата</TableHead>
-                <TableHead>Тип</TableHead>
-                <TableHead className="text-right">Кількість</TableHead>
-                <TableHead className="text-right">Вартість</TableHead>
-                <TableHead>Коментар</TableHead>
-                <TableHead className="w-12 pr-5" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {txs.map((t) => (
-                <TableRow key={t.id} className="group">
-                  <TableCell className="pl-5 tabular-nums">{fmtDate(t.at)}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        t.kind === 'purchase' ? 'soft' : t.kind === 'bonus' ? 'success' : 'outline'
-                      }
-                    >
-                      {KIND_LABEL[t.kind]}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right font-medium tabular-nums">
-                    {t.amount > 0 ? `+${t.amount}` : t.amount}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {t.cost ? (
-                      fmtMoney(t.cost, platform.currency)
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="max-w-0 truncate text-muted-foreground">
-                    {t.note || '—'}
-                  </TableCell>
-                  <TableCell className="pr-5 text-right">
-                    <Confirm
-                      title="Видалити запис?"
-                      description="Баланс перерахується. Відновити не можна."
-                      onConfirm={() => remove.mutate(t.id)}
-                    >
-                      <IconAction
-                        label="Видалити запис"
-                        className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100"
-                      >
-                        <Trash2 />
-                      </IconAction>
-                    </Confirm>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+        <CreditsLedger platform={platform} txs={txs} />
       )}
     </div>
   )
