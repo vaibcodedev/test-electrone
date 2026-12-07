@@ -16,11 +16,15 @@ import {
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import type { ApiNamespace } from '@shared/api'
-import { call, type ArgOf, type MethodOf, type ResultOf } from './client'
+import { ApiError, call, type ArgOf, type MethodOf, type ResultOf } from './client'
 import { useUi } from '@/stores/ui-store'
 import { reportError } from './errors'
 import { flushAllAutosaves, isAutosaving, noteAutosaveSent } from '@/hooks/form/use-autosave'
 import { editSignal } from '../lib/form/edit-session'
+
+/** main's NotFoundError: the record asked for by id no longer exists (deleted or in the trash). */
+export const isRecordGone = (error: unknown): boolean =>
+  error instanceof ApiError && error.code === 'NOT_FOUND'
 
 /**
  * A failed read used to look like an empty list («Нічого немає»). Now every failed query says so once,
@@ -28,6 +32,10 @@ import { editSignal } from '../lib/form/edit-session'
  */
 const queryCache = new QueryCache({
   onError: (error, query) => {
+    // A read of a record that is gone (deleted from its own open pane, trashed in another window): its history,
+    // links or totals by id fail with NOT_FOUND on every refetch until the pane closes. Not a failure to load —
+    // the record's own `get` turns null and the screen says «не знайдено». main has logged it already.
+    if (isRecordGone(error)) return
     reportError(error, `query:${String(query.queryKey[0])}.${String(query.queryKey[1])}`)
     // A query that shows its own error next to the control (the model list in Settings → ШІ) opts out with
     // `meta: { inlineError: true }`: a toast over it only repeated the same words.

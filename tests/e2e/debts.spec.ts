@@ -145,4 +145,33 @@ test.describe('фінанси: борги', () => {
     await expect.poll(uah).toBe(before + 120)
     await rpc('debts.remove', debt.id)
   })
+
+  test('«У кошик» з відкритого запису — без тосту «Не вдалося завантажити дані»', async ({
+    vault
+  }) => {
+    test.setTimeout(60_000)
+    const { win, rpc, go } = vault
+    const name = `Позика ${uid()}`
+    const debt = await rpc('debts.create', {
+      title: name,
+      currency: 'UAH',
+      startBalance: 3000,
+      startAt: Date.now() - 86_400_000
+    })
+    // A history to read by id: the pane asks for it again after every change.
+    await rpc('debts.addEntry', { debtId: debt.id, kind: 'repay', at: Date.now(), amount: 500 })
+    await go(`/finance/debts?open=${debt.id}`)
+    const pane = win.locator('[data-detail-mode]')
+    await expect(pane.getByRole('heading', { name })).toBeVisible()
+    await expect(pane.getByText('Платіж').first()).toBeVisible()
+
+    await pane.getByRole('button', { name: 'У кошик' }).click()
+    await expect(pane).toHaveCount(0)
+    await expect.poll(async () => await rpc('debts.get', debt.id)).toBeNull()
+    // Another change refetches everything active: the gone record's reads stay quiet.
+    await rpc('debts.create', { title: `Ще ${uid()}`, startBalance: 10, startAt: Date.now() })
+    await win.waitForTimeout(800)
+    await expect(win.getByText('Не вдалося завантажити дані')).toHaveCount(0)
+    await expect(win.getByText(/запис не знайдено/)).toHaveCount(0)
+  })
 })

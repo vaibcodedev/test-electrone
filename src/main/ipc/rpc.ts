@@ -44,7 +44,8 @@ export function registerRpc(api: Api, bus: EventBus): void {
     const fn = target && Object.hasOwn(target, method) ? target[method] : undefined
     if (typeof fn !== 'function') {
       log.warn(`[rpc] unknown method ${path}`)
-      return { ok: false, error: restart, code: 'NOT_FOUND' }
+      // Not NOT_FOUND: that code means «the record is gone», which a read may meet quietly (query.ts).
+      return { ok: false, error: restart, code: 'UNKNOWN_METHOD' }
     }
     try {
       const data = await (fn as (a: unknown) => unknown).call(target, arg)
