@@ -65,8 +65,8 @@ export function WordRow({
         <div className={cn('mt-1.5 truncate text-caption italic', muted)}>«{example}»</div>
       )}
       {/* Quiet text, no badge: a warm badge on every row was louder than the word itself. */}
-      {/* -mr-7 takes back the room the card keeps for «⋯» (pr-10): that button is only at the top. */}
-      <div className={cn('mt-auto -mr-7 flex items-center gap-3 pt-2.5 text-meta', muted)}>
+      {/* The last line: ListItem leaves it the full width (the room for «⋯» is kept only beside the lines above). */}
+      <div className={cn('mt-auto flex items-center gap-3 pt-2.5 text-meta', muted)}>
         <span className="flex shrink-0 items-center gap-1.5">
           <span className={cn('size-2 rounded-full', STAGE_COLOR[w.stage])} />
           {STAGE_LABEL_ONE[w.stage]}
