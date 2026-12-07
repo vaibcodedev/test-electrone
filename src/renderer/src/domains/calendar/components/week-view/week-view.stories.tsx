@@ -29,3 +29,13 @@ type Story = StoryObj<typeof meta>
 
 export const Busy: Story = {}
 export const EmptyWeek: Story = { args: { byDay: new Map() } }
+/** Next to the AI chat at 960: a list of days instead of seven columns. */
+export const Narrow: Story = {
+  decorators: [
+    (Story): ReactElement => (
+      <div className="flex h-130 w-90 flex-col">
+        <Story />
+      </div>
+    )
+  ]
+}

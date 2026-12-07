@@ -10,7 +10,8 @@ export function useCellCapacity(rows: number): [(el: HTMLDivElement | null) => v
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const cell = rows ? (height - (rows - 1) * 6) / rows : 0
+  // Rows never go below CELL.min: a lower grid scrolls (MonthGrid), so a cell is at least that tall.
+  const cell = rows ? Math.max(CELL.min, (height - (rows - 1) * 6) / rows) : 0
   const room = cell - CELL.pad - CELL.header
   return [ref, Math.max(1, Math.floor((room + CELL.gap) / (CELL.line + CELL.gap)))]
 }

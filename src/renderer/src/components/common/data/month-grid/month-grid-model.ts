@@ -5,8 +5,11 @@ import type { RecordMenuDef } from '@/components/common/record-menu/model'
 /** Column heads of the month grid. */
 export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']
 
-/** Month cell geometry (px) for the «how many lines fit» count: padding, day header, one item line, gap. */
-export const CELL = { pad: 16, header: 26, line: 19, gap: 2 }
+/**
+ * Month cell geometry (px) for the «how many lines fit» count: padding, day header, one item line, gap; `min` — the
+ * lowest row (a low window scrolls the grid instead of laying the cells over each other).
+ */
+export const CELL = { pad: 16, header: 26, line: 19, gap: 2, min: 92 }
 
 /** The right-click menu of an item in a cell (the calendar's own, or the one it provides to other domains). */
 export type MonthItemMenu = RecordMenuDef<CalendarItem, { onOpen: () => void }>

@@ -98,7 +98,9 @@ export function CalendarPage(): ReactElement {
           <h1 className="font-display text-title">{title}</h1>
           <CalendarLegend items={items} />
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        {/* The controls wrap among themselves too: next to the chat at 960 the page is ~360px, and «Подія» with the
+            export ran past the edge. */}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <Segmented<CalendarView>
             options={VIEW_OPTIONS}
             value={view}
