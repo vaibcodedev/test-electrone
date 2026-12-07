@@ -1,0 +1,10 @@
+#!/bin/sh
+# Conventional Commits: «type(scope): what». Enable once per clone: git config core.hooksPath .githooks
+first=$(head -n 1 "$1")
+case "$first" in
+  "Merge "* | "Revert "* | fixup!* | squash!*) exit 0 ;;
+esac
+if ! printf '%s' "$first" | grep -qE '^(feat|update|fix|refactor|style|docs|test|build|chore|perf)(\([a-z0-9-]+\))?: .+'; then
+  echo "Повідомлення коміту не за форматом «<тип>: <що зроблено>» (CLAUDE.md → Коміти): $first" >&2
+  exit 1
+fi
