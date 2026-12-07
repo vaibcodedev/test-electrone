@@ -34,7 +34,11 @@ export function TodayPanel({ stats }: { stats: EnglishStats }): ReactElement {
           <TodayRing done={done} total={done + left} />
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="text-lead font-medium">
-              Сьогодні: {t.newDone} з {t.newGoal} {plural(t.newGoal, ['нового', 'нових', 'нових'])}{' '}
+              {/* Past the goal (it was lowered after studying), «12 з 10 нових» read like an error. */}
+              Сьогодні:{' '}
+              {t.newDone > t.newGoal
+                ? `${t.newDone} ${plural(t.newDone, ['нове', 'нових', 'нових'])} (ціль — ${t.newGoal})`
+                : `${t.newDone} з ${t.newGoal} ${plural(t.newGoal, ['нового', 'нових', 'нових'])}`}{' '}
               · {t.reviewsDone} {plural(t.reviewsDone, ['повторення', 'повторення', 'повторень'])}
             </div>
             <div className="text-caption text-muted-foreground">

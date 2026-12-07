@@ -5,7 +5,15 @@
  */
 import { eq, sql } from 'drizzle-orm'
 import type { DbContext } from '../../db/client'
-import { applications, cards, checklistItems, ideas, notes, words } from '../../db/schema'
+import {
+  applications,
+  cards,
+  checklistItems,
+  ideas,
+  notes,
+  wordReviews,
+  words
+} from '../../db/schema'
 import type { BackdateTarget } from './types'
 
 export function makeBackdate(
@@ -25,6 +33,27 @@ export function makeBackdate(
         return
       case 'checkDone':
         orm.update(checklistItems).set({ doneAt: at }).where(eq(checklistItems.id, id)).run()
+        return
+      case 'wordReviewed':
+        // The answers the seed gives «now» moved to that day, a minute apart: otherwise every word studied by the
+        // seed counted as new today («Сьогодні: 95 з 10 нових»).
+        {
+          const rows = orm
+            .select({ id: wordReviews.id })
+            .from(wordReviews)
+            .where(eq(wordReviews.wordId, id))
+            .orderBy(wordReviews.reviewedAt, sql`rowid`)
+            .all()
+          rows.forEach((r, n) =>
+            orm
+              .update(wordReviews)
+              .set({ reviewedAt: at + n * 60_000 })
+              .where(eq(wordReviews.id, r.id))
+              .run()
+          )
+          const last = at + Math.max(0, rows.length - 1) * 60_000
+          orm.update(words).set({ lastReviewedAt: last }).where(eq(words.id, id)).run()
+        }
         return
       case 'wordDue':
         // Reviewed days ago and due since `at`: «Повторити» has words waiting.

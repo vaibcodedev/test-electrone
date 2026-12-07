@@ -175,6 +175,9 @@ async function english(ctx: SeedContext): Promise<void> {
     const reviews = i % 4
     for (let r = 0; r < reviews; r++)
       await api.english.review({ id: word.id, grade: r === 0 && i % 8 === 1 ? 0 : 3 })
+    // Studied on the 12 days before today (every day: a streak), a few today: «Сьогодні» shows a part of the daily goal.
+    if (reviews && i % 16 !== 3)
+      ctx.backdate?.('wordReviewed', word.id, ctx.at(-1 - (Math.floor(i / 4) % 12), 10))
     // Half of the reviewed ones are due again: «Повторити» has a queue.
     if (reviews && i % 2 === 0) ctx.backdate?.('wordDue', word.id, ctx.at(-1 - (i % 5), 9))
   }

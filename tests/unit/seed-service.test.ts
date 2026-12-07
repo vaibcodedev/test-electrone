@@ -168,6 +168,7 @@ describe('SeedService', () => {
         'noteCreated',
         'cardCompleted',
         'checkDone',
+        'wordReviewed',
         'wordDue',
         'applicationApplied'
       ])

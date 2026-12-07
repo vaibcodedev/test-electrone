@@ -47,7 +47,13 @@ export interface SeedContext {
 }
 
 export type BackdateTarget =
-  'ideaCreated' | 'noteCreated' | 'cardCompleted' | 'checkDone' | 'wordDue' | 'applicationApplied'
+  | 'ideaCreated'
+  | 'noteCreated'
+  | 'cardCompleted'
+  | 'checkDone'
+  | 'wordReviewed'
+  | 'wordDue'
+  | 'applicationApplied'
 
 export interface SeedStep {
   /** The section, shown as progress: «Ідеї», «Гроші»… */
