@@ -21,8 +21,14 @@ import { RecordMenu } from '@/components/common/record-menu'
 const DAY_LIMIT = 8
 const entryKey = (e: TimeRecord): string => e.id
 
-/** Shared grid: range · description · money/badge · duration · actions — day totals use the same columns. */
-const ROW_GRID = 'grid grid-cols-[96px_minmax(0,1fr)_auto_84px_56px] items-center gap-3 px-3'
+/**
+ * Shared grid: range · description · money/badge · duration · actions — day totals use the same columns. Narrower
+ * than @md (a record body beside the AI chat, ~230px) the row folds into three columns: range over description ·
+ * duration over money · actions (the wrappers are `contents` on a wide row).
+ */
+const ROW_GRID =
+  'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 px-3 @md:grid-cols-[96px_minmax(0,1fr)_auto_84px_56px] @md:gap-3'
+const NARROW_STACK = 'flex min-w-0 flex-col @md:contents'
 
 function EntryRow({
   entry,
@@ -72,27 +78,32 @@ function EntryRow({
           'group min-h-10 rounded-xl py-1.5 transition-colors hover:bg-foreground/5'
         )}
       >
-        <span className="text-caption text-muted-foreground tabular-nums">
-          {format(entry.startedAt, 'HH:mm')}–{entry.endedAt ? format(entry.endedAt, 'HH:mm') : '…'}
+        <span className={NARROW_STACK}>
+          <span className="text-caption text-muted-foreground tabular-nums">
+            {format(entry.startedAt, 'HH:mm')}–
+            {entry.endedAt ? format(entry.endedAt, 'HH:mm') : '…'}
+          </span>
+          <span
+            className={cn('truncate text-body', !entry.description && 'text-muted-foreground')}
+            title={entry.description || undefined}
+          >
+            {entry.description || 'без опису'}
+          </span>
         </span>
-        <span
-          className={cn('truncate text-body', !entry.description && 'text-muted-foreground')}
-          title={entry.description || undefined}
-        >
-          {entry.description || 'без опису'}
+        <span className={cn(NARROW_STACK, 'items-end')}>
+          <span className="order-1 text-right @md:order-none">
+            {showBillable && !entry.billable ? (
+              <Badge variant="soft">не оплачується</Badge>
+            ) : (
+              rate > 0 && (
+                <span className="text-caption text-muted-foreground tabular-nums">
+                  {fmtMoney((entry.minutes / 60) * rate, currency)}
+                </span>
+              )
+            )}
+          </span>
+          <span className="text-right text-body tabular-nums">{fmtDuration(entry.minutes)}</span>
         </span>
-        <span className="text-right">
-          {showBillable && !entry.billable ? (
-            <Badge variant="soft">не оплачується</Badge>
-          ) : (
-            rate > 0 && (
-              <span className="text-caption text-muted-foreground tabular-nums">
-                {fmtMoney((entry.minutes / 60) * rate, currency)}
-              </span>
-            )
-          )}
-        </span>
-        <span className="text-right text-body tabular-nums">{fmtDuration(entry.minutes)}</span>
         <span
           data-edit-only
           className="flex justify-end opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
@@ -146,9 +157,9 @@ export function DayGroup({
   )
   const rows = usePresenceList(shown, entryKey)
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="@container flex flex-col gap-0.5">
       <div className={cn(ROW_GRID, 'pb-1 text-caption')}>
-        <span className="col-span-3 font-medium text-muted-foreground">{dayTitle(day)}</span>
+        <span className="font-medium text-muted-foreground @md:col-span-3">{dayTitle(day)}</span>
         <span className="text-right font-semibold tabular-nums">{fmtDuration(total)}</span>
         <span />
       </div>
