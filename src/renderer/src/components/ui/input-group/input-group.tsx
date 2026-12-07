@@ -40,10 +40,12 @@ const inputGroupAddonVariants = cva(
     variants: {
       align: {
         // `>span>button`: a disabled button sits inside DisabledHint's span and must not move for that.
+        // A button or kbd sits nearer the edge by a smaller padding, not a negative margin: the margin pushed the
+        // addon's box 7px out of the field and gave the list a few pixels of sideways scroll.
         'inline-start':
-          'order-first pl-3 has-[>button]:ml-[-0.45rem] has-[>span>button]:ml-[-0.45rem] has-[>kbd]:ml-[-0.35rem]',
+          'order-first pl-3 has-[>button]:pl-[0.3rem] has-[>span>button]:pl-[0.3rem] has-[>kbd]:pl-[0.4rem]',
         'inline-end':
-          'order-last pr-3 has-[>button]:mr-[-0.45rem] has-[>span>button]:mr-[-0.45rem] has-[>kbd]:mr-[-0.35rem]',
+          'order-last pr-3 has-[>button]:pr-[0.3rem] has-[>span>button]:pr-[0.3rem] has-[>kbd]:pr-[0.4rem]',
         'block-start':
           'order-first w-full justify-start px-3 pt-3 group-has-[>input]/input-group:pt-2.5 [.border-b]:pb-3',
         'block-end':
