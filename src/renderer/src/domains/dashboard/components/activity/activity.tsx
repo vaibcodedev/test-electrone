@@ -2,7 +2,6 @@ import type { ReactElement } from 'react'
 import { parseISO } from 'date-fns'
 import { Bar, BarChart, XAxis } from 'recharts'
 import { fmtDayFull } from '@/lib/format/format'
-import { cn } from '@/lib/utils'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import {
@@ -36,7 +35,7 @@ export function Activity({
     <ListCard
       title="Зроблено за 2 тижні"
       // h-auto: the chart takes the height of its row (a list card is only as tall as its list).
-      className={cn('h-auto', className)}
+      className={className}
       contentClassName="flex flex-1 flex-col"
     >
       {total === 0 ? (

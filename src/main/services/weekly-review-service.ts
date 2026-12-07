@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm'
 import type { ReviewApi } from '@shared/api'
 import { MAX } from '@shared/domain/limits'
+import type { EntitySummary } from '@shared/domain/common'
 import { linkedPlanLength, linkPlanTasks, planTasks } from '@shared/plan-tasks'
 import {
   planCardsSchema,
@@ -27,7 +28,7 @@ export class WeeklyReviewService extends WeeklyReviewSeries {
       .get()
     const finished = addDays(startOfWeek(start), 7) <= now()
     if (existing?.snapshot && finished)
-      return this.toReview(existing, existing.snapshot as WeekSnapshot)
+      return this.toReview(existing, this.liveOnly(existing.snapshot as WeekSnapshot))
     const snapshot = await this.snapshot(start)
     const ts = now()
     if (existing) {
@@ -53,6 +54,22 @@ export class WeeklyReviewService extends WeeklyReviewSeries {
       .returning()
       .get()
     return this.toReview(row, snapshot)
+  }
+
+  /**
+   * A frozen week keeps its numbers, but its lists drop records deleted since: such a row opened «не знайдено».
+   * Rows with a route of their own (a regular payment) open a page, not a record.
+   */
+  private liveOnly(snapshot: WeekSnapshot): WeekSnapshot {
+    const alive = <T extends EntitySummary & { route?: string }>(items: T[]): T[] =>
+      items.filter((i) => i.route || this.mods.registry.liveIds(i.type, [i.id]).has(i.id))
+    return {
+      ...snapshot,
+      pending: snapshot.pending
+        .map((g) => ({ ...g, items: alive(g.items) }))
+        .filter((g) => g.items.length),
+      done: alive(snapshot.done)
+    }
   }
 
   saveNotes(weekStart: string, patch: { summary?: string; plan?: string }): void {

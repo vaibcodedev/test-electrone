@@ -1,3 +1,4 @@
+import type { EntityRegistry } from '../core/registry'
 import { and, eq, gte, isNull, lte, sql, type SQL } from 'drizzle-orm'
 import { CARD_ON_LIVE_BOARD } from '../domains/boards'
 import type { MoneyByCurrency } from '@shared/domain/finance'
@@ -37,6 +38,7 @@ export abstract class WeeklyReviewNumbers {
   constructor(
     protected readonly ctx: DbContext,
     protected readonly mods: {
+      registry: EntityRegistry
       finance: FinanceModule
       calendar: CalendarModule
       boards: BoardsModule

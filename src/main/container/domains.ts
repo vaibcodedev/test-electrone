@@ -73,6 +73,7 @@ export abstract class ContainerDomains extends ContainerBase {
   readonly planAi = new PlanAiService({ ai: this.ai, plans: this.finance.plans })
   readonly aiChats = new ChatStore(this.paths.aiChatsFile)
   readonly review = new WeeklyReviewService(this.db, {
+    registry: this.registry,
     finance: this.finance,
     calendar: this.calendar,
     boards: this.boards,

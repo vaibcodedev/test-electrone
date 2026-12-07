@@ -32,13 +32,13 @@ export function WeekSwitcher({
       {/* Children stay direct Buttons: ButtonGroup joins only its direct children. The current week is a
           plain label (the subtitle already says «Поточний тиждень»); a past week jumps back on click. */}
       {isCurrent ? (
-        <Button variant="soft" asChild className="pointer-events-none min-w-36">
+        <Button variant="soft" asChild className="pointer-events-none min-w-52">
           <span>{weekLabel(week)}</span>
         </Button>
       ) : (
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="soft" className="min-w-36" onClick={onToCurrent}>
+            <Button variant="soft" className="min-w-52" onClick={onToCurrent}>
               {weekLabel(week)}
             </Button>
           </TooltipTrigger>

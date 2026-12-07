@@ -4,8 +4,8 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 
 /**
  * A card with a short list (dashboard, «Знання», «Підсумки тижня»): readable title, an optional action on the right.
- * As tall as its list (`h-fit`): a one-row list next to a long one no longer stretches into an empty card
- * (docs/design-system.md → «Сітка огляду»); a card whose content takes the row's height (a chart) passes `h-auto`.
+ * As tall as its row (the grid stretches it): short cards beside a long one left holes in the page. Long lists
+ * fold (`useFold`), so the row stays short; an empty card centres its sentence (docs/design-system.md → «Сітка огляду»).
  * Narrower than 18rem the action goes under the title instead of squeezing it (container `list-card`).
  */
 export function ListCard({
@@ -23,7 +23,7 @@ export function ListCard({
   contentClassName?: string
 }): ReactElement {
   return (
-    <Card className={cn('@container/list-card h-fit', className)}>
+    <Card className={cn('@container/list-card', className)}>
       <CardHeader className="has-data-[slot=card-action]:grid-cols-1 @2xs/list-card:has-data-[slot=card-action]:grid-cols-[1fr_auto]">
         <CardTitle>{title}</CardTitle>
         {action && (
@@ -32,7 +32,7 @@ export function ListCard({
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className={contentClassName}>{children}</CardContent>
+      <CardContent className={cn('flex flex-1 flex-col', contentClassName)}>{children}</CardContent>
     </Card>
   )
 }
