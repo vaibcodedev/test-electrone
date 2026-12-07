@@ -13,6 +13,7 @@ import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { Delayed } from '@/components/common/feedback/delayed'
 import { LOCALE, fmtReplyTime, fmtPercent } from '@/lib/format/format'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Y_AXIS } from '@/lib/ui/chart-axis'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   ChartContainer,
@@ -131,7 +132,7 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
                 <ChartContainer config={weeklyConfig} className="aspect-auto h-52 w-full">
                   <BarChart
                     data={weekly}
-                    margin={{ top: 4, right: 4, bottom: 0, left: -20 }}
+                    margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
                     barGap={2}
                   >
                     <CartesianGrid vertical={false} strokeDasharray="3 3" />
@@ -142,7 +143,7 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
                       tickMargin={8}
                       minTickGap={16}
                     />
-                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
+                    <YAxis allowDecimals={false} {...Y_AXIS} />
                     <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
                     <ChartLegend content={<ChartLegendContent />} />
                     <Bar dataKey="sent" fill="var(--color-sent)" radius={[4, 4, 0, 0]} />

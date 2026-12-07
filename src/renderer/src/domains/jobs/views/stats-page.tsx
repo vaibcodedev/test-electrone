@@ -13,6 +13,7 @@ import { WithRate } from '@/components/common/data/funnel'
 import { type FunnelColumn } from '@/components/common/data/funnel'
 import { fmtReplyTime, LOCALE } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
+import { Y_AXIS } from '@/lib/ui/chart-axis'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import {
@@ -122,7 +123,7 @@ export function JobStatsPage(): ReactElement {
                 <ChartContainer config={weeklyConfig} className="aspect-auto h-52 w-full">
                   <BarChart
                     data={weekly}
-                    margin={{ top: 4, right: 4, bottom: 0, left: -20 }}
+                    margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
                     barGap={2}
                   >
                     <CartesianGrid vertical={false} strokeDasharray="3 3" />
@@ -133,7 +134,7 @@ export function JobStatsPage(): ReactElement {
                       tickMargin={8}
                       minTickGap={16}
                     />
-                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
+                    <YAxis allowDecimals={false} {...Y_AXIS} />
                     <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
                     <ChartLegend content={<ChartLegendContent />} />
                     <Bar dataKey="applied" fill="var(--color-applied)" radius={[4, 4, 0, 0]} />

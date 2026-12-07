@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import type { Currency } from '@shared/domain/crm'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
+import { Y_AXIS } from '@/lib/ui/chart-axis'
 import { moneyEntries, CURRENCY_SIGN } from '@/lib/format/money'
 import { capitalize, fmtMoney } from '@/lib/format/format'
 import { Segmented } from '@/components/common/form/segmented'
@@ -79,11 +80,9 @@ export function YearChart({ month }: { month: string }): ReactElement {
   const what = 'доходи після комісій платформ і всі витрати, включно з конектами'
   const description =
     rows.length > 0 ? `${rows[0].full} — ${rows[rows.length - 1].full}: ${what}` : capitalize(what)
-  // Compact ticks («50 млн $», «3,5 тис. $») and an axis wide enough for the longest one; tooltips keep exact amounts.
+  // Compact ticks («50 млн $», «3,5 тис. $»; the axis measures them, Y_AXIS); tooltips keep exact amounts.
   const sign = (CURRENCY_SIGN as Record<string, string>)[currency] ?? currency
   const tick = (v: number): string => `${COMPACT.format(v)} ${sign}`
-  const top = Math.max(0, ...rows.map((r) => Math.max(r.income, r.expenses)))
-  const axisWidth = Math.max(40, tick(top).length * 8 + 8)
 
   return (
     <Card>
@@ -107,7 +106,7 @@ export function YearChart({ month }: { month: string }): ReactElement {
           <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full">
             <BarChart
               data={rows}
-              margin={{ top: 8, right: 4, bottom: 0, left: 4 }}
+              margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
               barGap={2}
               barCategoryGap="22%"
             >
@@ -136,7 +135,7 @@ export function YearChart({ month }: { month: string }): ReactElement {
                   )
                 }}
               />
-              <YAxis tickLine={false} axisLine={false} width={axisWidth} tickFormatter={tick} />
+              <YAxis {...Y_AXIS} tickFormatter={tick} />
               <ChartTooltip
                 cursor={false}
                 content={
