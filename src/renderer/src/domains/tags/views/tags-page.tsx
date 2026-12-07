@@ -107,7 +107,10 @@ export function TagsPage(): ReactElement {
       <PageBody>
         <div
           className={cn(
-            'grid grid-cols-[minmax(280px,360px)_minmax(0,1fr)] items-start gap-3',
+            // Two columns from @2xl of the page; narrower (960 with the AI chat) the picked tag goes first, over
+            // the list — side by side its records were cut off entirely.
+            // grid-cols-1, not the implicit auto track: a long unbroken tag name widened it past the page.
+            'grid grid-cols-1 items-start gap-3 @2xl/page:grid-cols-[minmax(220px,280px)_minmax(0,1fr)] @4xl/page:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]',
             !current && 'min-h-full'
           )}
         >
@@ -190,7 +193,14 @@ export function TagsPage(): ReactElement {
           </Card>
 
           {/* With nothing picked the card takes the full height: its empty state sits in the middle of the page. */}
-          <Card className={cn('gap-4', !current && 'self-stretch')}>
+          <Card
+            className={cn(
+              'order-first gap-4 @2xl/page:order-none',
+              !current && 'self-stretch',
+              // «Виберіть мітку» beside the list, not over it: on a narrow page it would push the list down.
+              !current && !noTags && 'hidden @2xl/page:flex'
+            )}
+          >
             {noTags ? (
               <EmptyState
                 illustration="pin"
@@ -208,7 +218,7 @@ export function TagsPage(): ReactElement {
             ) : (
               <>
                 <CardHeader>
-                  <CardTitle className="font-display text-stat-sm text-foreground">
+                  <CardTitle className="font-display text-stat-sm wrap-anywhere text-foreground">
                     {current.name}
                   </CardTitle>
                   <CardDescription>

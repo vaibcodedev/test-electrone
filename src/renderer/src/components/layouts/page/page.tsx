@@ -80,8 +80,13 @@ export function Page({
   className?: string
 }): ReactElement {
   // relative: on a narrow page MasterDetail lays the open record over the whole page, header included.
+  // @container/page: a page's own layout follows its width (`@2xl/page:`), not the window's — next to the AI chat a
+  // 960 window leaves the page ~360px (docs/design-system.md «Сітка огляду»).
   return (
-    <div data-slot="page" className={cn('relative flex h-full min-h-0 flex-col', className)}>
+    <div
+      data-slot="page"
+      className={cn('@container/page relative flex h-full min-h-0 flex-col', className)}
+    >
       {children}
     </div>
   )
