@@ -127,6 +127,14 @@ export function fmtMoney(amount: number, currency: string): string {
   }
 }
 
+/**
+ * fmtMoney with an ordinary space before the currency (Intl puts a no-break one there): a narrow box breaks the line
+ * before «грн», never inside it («99 999 999,00 г / рн» under wrap-anywhere). The number itself stays whole.
+ */
+export function fmtMoneyWrap(amount: number, currency: string): string {
+  return fmtMoney(amount, currency).replace(/[\u00a0\u202f](\D+)$/, ' $1')
+}
+
 /** Amounts from 100 000 up are shortened for stat tiles: «250 тис. USD», «55 млн USD», «5,9 млн EUR». */
 export const COMPACT_FROM = 100_000
 

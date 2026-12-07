@@ -1,12 +1,13 @@
 import type { ReactElement } from 'react'
 import { type Debt } from '@shared/domain/debts'
-import { fmtDay, fmtMoney } from '@/lib/format/format'
+import { fmtDay, fmtMoneyWrap } from '@/lib/format/format'
 import { ProgressLine } from '@/components/common/data/progress-line'
 import { monthName, currentMonth } from '@/lib/format/month'
 
 /** Balance, status and this month's payment: the head of the record. */
 export function BalanceBlock({ debt: d }: { debt: Debt }): ReactElement {
-  const money = (n: number): string => fmtMoney(n, d.currency)
+  // A narrow pane breaks before the currency, never inside «грн».
+  const money = (n: number): string => fmtMoneyWrap(n, d.currency)
   return (
     <div className="flex flex-col gap-3 rounded-3xl bg-ink p-5 text-ink-foreground">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

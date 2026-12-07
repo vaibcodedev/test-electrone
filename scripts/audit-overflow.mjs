@@ -110,6 +110,8 @@ for (const r of ROUTES) {
       if (el.closest('.sr-only, [data-collapsible=icon] [data-sidebar=menu-button]')) continue
       const cs = getComputedStyle(el)
       if (cs.display === 'none' || cs.visibility === 'hidden') continue
+      // sr-only by a variant (`@max-xs/rec:sr-only`: a narrow row keeps the icon, the word is read aloud).
+      if (cs.clipPath === 'inset(50%)' && cs.position === 'absolute') continue
       const rc = el.getBoundingClientRect()
       if (!rc.width || !rc.height) continue
       // A tile half past the edge of a horizontal scroll row (the «Добірки» row) is clipped by the row, not the window.

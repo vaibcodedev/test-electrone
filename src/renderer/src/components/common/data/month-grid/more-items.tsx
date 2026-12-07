@@ -28,11 +28,14 @@ export function MoreItems({
           variant="ghost"
           size="xs"
           onClick={(e) => e.stopPropagation()}
-          className="h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-medium text-muted-foreground hover:text-foreground"
+          aria-label={`ще ${count}`}
+          className="h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-medium text-muted-foreground hover:text-foreground @max-[3.5rem]/day:justify-center @max-[3.5rem]/day:px-0"
         >
           {/* Same column as the item bars, so «ще 2» lines up with the titles above. */}
-          <span className="w-1 shrink-0" />
-          ще {count}
+          <span className="w-1 shrink-0 @max-[3.5rem]/day:hidden" />
+          {/* A day too narrow for «ще 4» (it stuck out of the cell): «+4», the full words in the button's name. */}
+          <span className="@max-[3.5rem]/day:hidden">ще {count}</span>
+          <span className="hidden @max-[3.5rem]/day:inline">+{count}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 p-2" onClick={(e) => e.stopPropagation()}>

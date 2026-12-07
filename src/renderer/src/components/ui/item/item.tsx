@@ -105,7 +105,12 @@ function ItemContent({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="item-content"
-      className={cn('flex flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none', className)}
+      // flex-basis 6rem, not 0: the row (flex-wrap) moves the actions under the content once the content would get
+      // less than that — with basis 0 nothing ever wrapped and «Прострочено» was cut in a 67px column (AI chat open).
+      className={cn(
+        'flex flex-[1_1_6rem] flex-col gap-1 [&+[data-slot=item-content]]:flex-none',
+        className
+      )}
       {...props}
     />
   )

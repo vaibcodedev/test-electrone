@@ -2,7 +2,7 @@ import { type ReactElement, useEffect, useState } from 'react'
 import { NumberField } from '@/components/common/form/number-field'
 import { calculateRate, type RateCalcInput } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
-import { fmtMoney, plural } from '@/lib/format/format'
+import { fmtMoneyWrap, plural } from '@/lib/format/format'
 import { Slider } from '@/components/ui/slider'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -45,7 +45,8 @@ export function CalculatorPage(): ReactElement {
   }, [input])
 
   const r = calculateRate(input)
-  const usd = (n: number): string => fmtMoney(n, 'USD')
+  // A narrow column breaks a long sum before «USD», not inside the number.
+  const usd = (n: number): string => fmtMoneyWrap(n, 'USD')
   const billableHours = Math.round(r.billableHoursPerMonth)
   const fixedBase = r.hourlyRate * fixedHours
 
@@ -55,15 +56,16 @@ export function CalculatorPage(): ReactElement {
         title="Калькулятор ставки"
         subtitle="Скільки брати за годину, щоб після комісій і податків лишалася потрібна сума."
       />
-      <PageBody>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-4">
+      {/* By the page's own width: with the AI chat open the two columns squeezed every label into a word per line. */}
+      <PageBody className="@container">
+        <div className="grid grid-cols-1 items-start gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-4">
             <Card>
               <CardHeader>
                 <CardTitle>Вхідні дані</CardTitle>
                 <CardDescription>Зберігаються на цьому комп’ютері.</CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col gap-4">
+              <CardContent className="@container/inputs flex flex-col gap-4">
                 <NumberField
                   id="rc-target"
                   label="Хочу на руки за місяць"
@@ -109,7 +111,7 @@ export function CalculatorPage(): ReactElement {
                     Решта — відгуки, дзвінки, правки без оплати, навчання.
                   </FieldDescription>
                 </Field>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3 @md/inputs:grid-cols-3">
                   <NumberField
                     id="rc-fee"
                     label="Комісія платформи"
@@ -160,7 +162,7 @@ export function CalculatorPage(): ReactElement {
                 <CardTitle>Проєкт за фіксовану ціну</CardTitle>
                 <CardDescription>Скільки просити за проєкт за оцінкою в годинах.</CardDescription>
               </CardHeader>
-              <CardContent className="flex items-end gap-4">
+              <CardContent className="flex flex-wrap items-end gap-4">
                 <div className="w-32">
                   <NumberField
                     id="rc-fixed"
@@ -196,8 +198,8 @@ export function CalculatorPage(): ReactElement {
                   Ставка за годину
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col gap-2">
-                <div className="font-display text-display leading-none tabular-nums">
+              <CardContent className="@container/rate flex flex-col gap-2">
+                <div className="font-display text-stat leading-none tabular-nums wrap-anywhere @md/rate:text-display">
                   {usd(r.hourlyRate)}
                 </div>
                 <div className="text-body text-ink-muted">

@@ -65,7 +65,8 @@ export function MonthGrid({
               onClick={onDayClick && (() => onDayClick(day))}
               className={cn(
                 // overflow-clip (not hidden): never becomes a scroll container, so no flash of a scrollbar on click.
-                'group min-h-23 gap-0.5 overflow-clip rounded-2xl p-2 transition-colors',
+                // @container/day: a narrow day (small window, AI chat open) shortens «ще 3» to «+3» (MoreItems).
+                'group @container/day min-h-23 gap-0.5 overflow-clip rounded-2xl p-2 transition-colors',
                 onDayClick && 'cursor-pointer',
                 // Neighbouring month: no fill and a muted number instead of opacity, so titles keep their contrast.
                 inMonth ? 'bg-surface/60' : 'bg-transparent',
