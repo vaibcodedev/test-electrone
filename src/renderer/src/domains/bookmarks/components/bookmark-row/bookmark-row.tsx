@@ -7,6 +7,8 @@ import { Progress } from '@/components/ui/progress'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { RecordCard } from '@/components/common/record/record-card'
 import { TagList } from '@/components/common/record/tags'
+import { FitRow } from '@/components/common/data/fit-row'
+import { TEXT_TILE } from '@/lib/ui/collection-view'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { STATUS_BADGE, STATUS_LABEL } from '../../model/labels'
 import { siteLabel } from '../../model/site'
@@ -74,13 +76,11 @@ export function BookmarkRow({
             {b.rating}
           </span>
         )}
-        {b.tags.length > 0 && (
-          <TagList
-            tags={b.tags}
-            max={2}
-            className="min-w-0 shrink-[8] flex-nowrap overflow-hidden"
-          />
-        )}
+        {/* Tags get only what is left (basis 0) and leave whole when it is not enough, like on the snippet card:
+            squeezed into the line they shrank to «e…» stubs. */}
+        <FitRow className="flex-1 basis-0">
+          {b.tags.length > 0 && <TagList tags={b.tags} max={2} className={TEXT_TILE.tags} />}
+        </FitRow>
         <span className="ml-auto flex shrink-0 items-center gap-3">
           <span className="hidden @xl:inline">{fmtRelative(b.createdAt)}</span>
           {b.url && (
