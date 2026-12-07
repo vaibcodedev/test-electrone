@@ -1,6 +1,7 @@
 import type { ReactNode, ReactElement } from 'react'
 import type { ProjectSummary } from '@shared/domain/crm'
-import { MoneyValue } from '@/components/common/data/money-value'
+import { MoneyLines, MoneyValue } from '@/components/common/data/money-value'
+import { moneyEntries } from '@/lib/format/money'
 import { ProgressLine } from '@/components/common/data/progress-line'
 import { useDetailMode } from '@/components/common/record/detail-mode-model'
 import { fmtHours, fmtMoney } from '@/lib/format/format'
@@ -9,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import {
   budgetShareLabel,
   NOT_TRACKED,
+  otherPaidNote,
   paidShareLabel,
   PRICE_MISSING,
   RETAINER_MISSING,
@@ -106,18 +108,21 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
       hint={p.trackedMinutes > 0 ? `за ${fmtHours(p.trackedMinutes)}` : undefined}
     />
   )
+  // Every currency the client paid in, one line each and never converted (summaries.ts → `paid`).
   const paid = (
     <Money
       label="Оплачено"
       value={
-        p.paidAmount > 0 ? (
-          <MoneyValue amount={p.paidAmount} currency={p.currency} />
+        moneyEntries(p.paid).length ? (
+          <MoneyLines value={p.paid} compact emptyLabel="ще немає оплат" />
         ) : (
           <EmptyValue>ще немає оплат</EmptyValue>
         )
       }
     />
   )
+  // «Залишилося отримати» is counted in the project's currency: payments in another one are not subtracted.
+  const otherNote = otherPaidNote(p)
   const owed = (
     <Money
       label={p.billing === 'fixed' ? 'Залишилося отримати' : 'Очікується'}
@@ -134,7 +139,13 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
           </EmptyValue>
         )
       }
-      hint={overdue ? <span className="text-warn">є прострочені оплати</span> : undefined}
+      hint={
+        overdue ? (
+          <span className="text-warn">є прострочені оплати</span>
+        ) : p.outstandingAmount > 0 && otherNote ? (
+          otherNote
+        ) : undefined
+      }
     />
   )
   let cells: ReactNode = null

@@ -13,6 +13,13 @@ export type ProjectRepo = SoftRepository<ProjectRow, Project>
 
 export const round2 = (n: number): number => Math.round(n * 100) / 100
 
+/** Money per currency (never converted). */
+export type Money = Partial<Record<Currency, number>>
+
+export function addMoney(map: Money, currency: Currency, amount: number): void {
+  map[currency] = round2((map[currency] ?? 0) + amount)
+}
+
 /** Months a retainer has been billed: every started calendar month from start until due/now. */
 export function monthsBilled(
   start: number,

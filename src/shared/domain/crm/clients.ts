@@ -79,10 +79,13 @@ export interface ClientSummary extends Client {
   projectCount: number
   activeProjectCount: number
   trackedMinutes: number
-  paidTotal: number
-  outstandingTotal: number
+  /**
+   * Sums over all the client's projects per currency, never converted — the same numbers as the project pages and
+   * the CRM overview. paid / overdue — by the payment's currency; outstanding — by the project's currency.
+   */
+  paid: Partial<Record<Currency, number>>
+  outstanding: Partial<Record<Currency, number>>
   /** Expected or invoiced payments past their due date, over all the client's projects. */
   overduePayments: number
-  /** Their sum in the client's currency (projects in other currencies are left out, as in outstandingTotal). */
-  overdueTotal: number
+  overdue: Partial<Record<Currency, number>>
 }

@@ -23,7 +23,7 @@ type Story = StoryObj<typeof meta>
 export const Fixed: Story = {}
 export const NoPrice: Story = { args: { p: { ...PROJECT, fixedPrice: 0, outstandingAmount: 0 } } }
 export const Overpaid: Story = {
-  args: { p: { ...PROJECT, paidAmount: 3500, outstandingAmount: 0 } }
+  args: { p: { ...PROJECT, paidAmount: 3500, paid: { USD: 3500 }, outstandingAmount: 0 } }
 }
 export const Hourly: Story = { args: { p: PROJECT_HOURLY } }
 export const HourlyNotTracked: Story = { args: { p: { ...PROJECT_HOURLY, trackedMinutes: 0 } } }

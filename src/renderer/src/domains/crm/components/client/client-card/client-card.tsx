@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
-import type { ClientSummary } from '@shared/domain/crm'
+import type { ClientSummary, Currency } from '@shared/domain/crm'
 import { fmtHours, fmtMoney, fmtMoneyCompact, plural } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard } from '@/components/common/record/record-card'
@@ -19,13 +20,21 @@ function projectsLine(c: ClientSummary): string {
   return `${c.activeProjectCount} у роботі з ${c.projectCount}`
 }
 
-/** «оплачено 1,2 тис. USD»: compact sum, the exact one in `title` (docs/design-system.md → Числа в тексті). */
-function money(label: string, amount: number, currency: string): ReactElement {
+/**
+ * «оплачено 1,2 тис. USD + 300 EUR»: compact sums per currency (never converted), the exact ones in `title`
+ * (docs/design-system.md → Числа в тексті). Nothing — no line.
+ */
+function money(label: string, value: Partial<Record<Currency, number>>): ReactElement | null {
+  const entries = moneyEntries(value)
+  if (!entries.length) return null
   return (
     <span>
       {label}{' '}
-      <span className="text-foreground tabular-nums" title={fmtMoney(amount, currency)}>
-        {fmtMoneyCompact(amount, currency)}
+      <span
+        className="text-foreground tabular-nums"
+        title={entries.map(([c, v]) => fmtMoney(v, c)).join(' + ')}
+      >
+        {entries.map(([c, v]) => fmtMoneyCompact(v, c)).join(' + ')}
       </span>
     </span>
   )
@@ -62,8 +71,8 @@ export function ClientCard({ client }: { client: ClientSummary }): ReactElement 
       {/* Waiting for money is the usual state: warn is kept for real problems. */}
       <RecordCard.Meta className="flex-wrap gap-x-4 gap-y-1 text-caption">
         <span>{projectsLine(client)}</span>
-        {client.paidTotal > 0 && money('оплачено', client.paidTotal, client.currency)}
-        {client.outstandingTotal > 0 && money('чекаємо', client.outstandingTotal, client.currency)}
+        {money('оплачено', client.paid)}
+        {money('чекаємо', client.outstanding)}
         {client.defaultBilling === 'hourly' && client.trackedMinutes > 0 && (
           <span>{fmtHours(client.trackedMinutes)}</span>
         )}

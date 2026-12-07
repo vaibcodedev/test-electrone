@@ -97,8 +97,8 @@ export interface ProjectSummary extends Project {
   platformName: string | null
   /** Fee actually applied: contract value or platform default. */
   effectiveFeePercent: number
-  /** Paid amount after the platform fee — money that reached you. */
-  netPaidAmount: number
+  /** Paid payments after the platform fee, per currency — money that reached you. */
+  netPaid: Partial<Record<Currency, number>>
   trackedMinutes: number
   /** Value of the work so far: hours × rate (hourly), price (fixed), fee × months (retainer), 0 (none). */
   earnedAmount: number
@@ -106,10 +106,17 @@ export interface ProjectSummary extends Project {
   effectiveRate: number | null
   /** Retainer only: number of billed months so far. */
   retainerMonths: number
+  /**
+   * Paid in the project's currency — the base of the progress («Оплачено X%»), «Залишилося отримати» and the rate.
+   * Payments in other currencies are never converted into it: they are in `paid` only.
+   */
   paidAmount: number
+  /** Paid payments per currency, the project's own included (`paid[currency] === paidAmount`). */
+  paid: Partial<Record<Currency, number>>
+  /** In the project's currency: max(earned − paidAmount, open payments in that currency). */
   outstandingAmount: number
-  /** Expected or invoiced payments of this project past their due date (project currency). */
+  /** Expected or invoiced payments of this project past their due date (any currency). */
   overduePayments: number
-  /** Their sum in the project currency. */
-  overdueAmount: number
+  /** Their sums per currency. */
+  overdue: Partial<Record<Currency, number>>
 }

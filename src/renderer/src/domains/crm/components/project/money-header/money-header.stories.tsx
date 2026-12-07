@@ -28,8 +28,16 @@ export const Retainer: Story = {
   args: { p: { ...PROJECT, billing: 'retainer', fixedPrice: 800, retainerMonths: 3 } }
 }
 export const FreeProject: Story = {
-  args: { p: { ...PROJECT, billing: 'none', fixedPrice: 0, paidAmount: 0, outstandingAmount: 0 } }
+  args: {
+    p: { ...PROJECT, billing: 'none', fixedPrice: 0, paidAmount: 0, paid: {}, outstandingAmount: 0 }
+  }
 }
 export const NoAmountYet: Story = {
-  args: { p: { ...PROJECT, fixedPrice: 0, paidAmount: 0, outstandingAmount: 0, earnedAmount: 0 } }
+  args: {
+    p: { ...PROJECT, fixedPrice: 0, paidAmount: 0, paid: {}, outstandingAmount: 0, earnedAmount: 0 }
+  }
+}
+/** Part paid in another currency: «Оплачено» lists both, the progress and «Залишилося отримати» stay in USD. */
+export const OtherCurrency: Story = {
+  args: { p: { ...PROJECT, paid: { USD: 1600, EUR: 400 }, netPaid: { USD: 1440, EUR: 360 } } }
 }

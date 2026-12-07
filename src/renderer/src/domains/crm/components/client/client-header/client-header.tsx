@@ -11,7 +11,8 @@ import { EditableScope } from '@/components/common/record/editable-scope'
 import { InlineTitle } from '@/components/common/record/inline-title'
 import { Choice } from '@/components/common/form/choice'
 import { EmptyValue } from '@/components/common/data/empty-value'
-import { MoneyValue } from '@/components/common/data/money-value'
+import { MoneyLines } from '@/components/common/data/money-value'
+import { moneyEntries } from '@/lib/format/money'
 import { StatTile } from '@/components/common/data/stat-tile'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -96,10 +97,13 @@ export function ClientStats({ c, editing }: { c: ClientSummary; editing: boolean
         <StatTile
           label="Оплачено"
           value={
-            c.paidTotal > 0 ? (
-              <span className="text-stat-sm">
-                <MoneyValue amount={c.paidTotal} currency={c.currency} />
-              </span>
+            moneyEntries(c.paid).length ? (
+              <MoneyLines
+                value={c.paid}
+                compact
+                emptyLabel="ще немає оплат"
+                className="text-stat-sm"
+              />
             ) : (
               <EmptyValue>ще немає оплат</EmptyValue>
             )
@@ -107,12 +111,15 @@ export function ClientStats({ c, editing }: { c: ClientSummary; editing: boolean
         />
         <StatTile
           label="Очікується"
-          tone={c.outstandingTotal > 0 && !editing ? 'lime' : 'surface'}
+          tone={moneyEntries(c.outstanding).length && !editing ? 'lime' : 'surface'}
           value={
-            c.outstandingTotal > 0 ? (
-              <span className="text-stat-sm">
-                <MoneyValue amount={c.outstandingTotal} currency={c.currency} />
-              </span>
+            moneyEntries(c.outstanding).length ? (
+              <MoneyLines
+                value={c.outstanding}
+                compact
+                emptyLabel="нічого не чекаємо"
+                className="text-stat-sm"
+              />
             ) : (
               <EmptyValue>нічого не чекаємо</EmptyValue>
             )

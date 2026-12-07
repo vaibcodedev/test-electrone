@@ -1,9 +1,11 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { ProjectSummary } from '@shared/domain/crm'
 import { fmtHours, fmtMoney, fmtMoneyCompact, fmtPercent } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
 import {
   budgetShareLabel,
   NOT_TRACKED,
+  otherPaid,
   paidShareLabel,
   PRICE_MISSING,
   RETAINER_MISSING,
@@ -12,6 +14,10 @@ import {
 import { Meter } from '../../meter'
 
 const muted = (text: string): ReactNode => <span className="text-muted-foreground">{text}</span>
+
+/** «400 EUR + 50 USD»: per currency, never converted. */
+const join = (entries: [string, number][], fmt: (v: number, c: string) => string): string =>
+  entries.map(([c, v]) => fmt(v, c)).join(' + ')
 
 /**
  * Middle zone: one money/time line, a thin bar under it, and «чекаємо» only when something is owed.
@@ -25,14 +31,20 @@ export function ProjectMoney({ p }: { p: ProjectSummary }): ReactElement {
   let line: ReactNode
   let full: string
   let bar: ReactNode = null
+  // Payments in other currencies are not part of «X з ціни» (counted in the project's currency): said after it.
+  const others = otherPaid(p)
+  const allPaid = moneyEntries(p.paid)
   if (p.billing === 'fixed') {
     if (p.fixedPrice > 0) {
       line = (
         <>
           {m(p.paidAmount)} <span className="text-muted-foreground">з {m(p.fixedPrice)}</span>
+          {others.length > 0 && muted(` · також ${join(others, fmtMoneyCompact)}`)}
         </>
       )
-      full = `${fm(p.paidAmount)} з ${fm(p.fixedPrice)}`
+      full =
+        `${fm(p.paidAmount)} з ${fm(p.fixedPrice)}` +
+        (others.length ? ` · також ${join(others, fmtMoney)} (не входить у відсоток)` : '')
       bar = (
         <Meter
           value={p.paidAmount}
@@ -41,14 +53,14 @@ export function ProjectMoney({ p }: { p: ProjectSummary }): ReactElement {
           className="mt-1.5"
         />
       )
-    } else if (p.paidAmount > 0) {
+    } else if (allPaid.length) {
       line = (
         <>
-          оплачено {m(p.paidAmount)}
+          оплачено {join(allPaid, fmtMoneyCompact)}
           {muted(` · ${PRICE_MISSING}`)}
         </>
       )
-      full = `оплачено ${fm(p.paidAmount)} · ${PRICE_MISSING}`
+      full = `оплачено ${join(allPaid, fmtMoney)} · ${PRICE_MISSING}`
     } else {
       full = PRICE_MISSING
       line = muted(full)
@@ -97,9 +109,10 @@ export function ProjectMoney({ p }: { p: ProjectSummary }): ReactElement {
   }
   // The share after the platform's fee goes into the same native tooltip: inside a clickable card a focusable
   // Tooltip trigger is not allowed (docs/design-system.md → Числа в тексті).
+  const net = moneyEntries(p.netPaid)
   const fee =
-    p.billing !== 'none' && p.effectiveFeePercent > 0
-      ? `\nНа руки після комісії ${fmtPercent(p.effectiveFeePercent)}: ${fm(p.netPaidAmount)}`
+    p.billing !== 'none' && p.effectiveFeePercent > 0 && net.length
+      ? `\nНа руки після комісії ${fmtPercent(p.effectiveFeePercent)}: ${join(net, fmtMoney)}`
       : ''
   return (
     <div className="min-w-0">

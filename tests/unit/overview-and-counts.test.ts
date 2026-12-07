@@ -105,9 +105,9 @@ describe('crm overview', () => {
     await payments.create({ projectId: p.id, amount: 300, dueAt: Date.now() - 3 * DAY })
     await payments.create({ projectId: p.id, amount: 200, dueAt: Date.now() + 3 * DAY })
     const project = await v.api.projects.get(p.id)
-    expect(project).toMatchObject({ overduePayments: 1, overdueAmount: 300 })
+    expect(project).toMatchObject({ overduePayments: 1, overdue: { USD: 300 } })
     const client = await v.api.clients.get(c.id)
-    expect(client).toMatchObject({ overduePayments: 1, overdueTotal: 300 })
+    expect(client).toMatchObject({ overduePayments: 1, overdue: { USD: 300 } })
   })
 })
 

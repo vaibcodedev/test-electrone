@@ -1,9 +1,9 @@
 import { inArray } from 'drizzle-orm'
-import type { Client, ClientSummary, Project, ProjectSummary } from '@shared/domain/crm'
+import type { Client, ClientSummary, Currency, Project, ProjectSummary } from '@shared/domain/crm'
 import { clients, payments, platforms, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
-import { monthsBilled, round2, toPayment, type ProjectRepo } from './shared'
+import { addMoney, monthsBilled, round2, toPayment, type Money, type ProjectRepo } from './shared'
 import type { CrmTimer } from './time'
 
 /** Money math per project (earned, paid, outstanding, effective rate) and its roll-up per client. */
@@ -45,9 +45,22 @@ export class CrmSummaries {
       const mine = times.filter((t) => t.entityId === p.id)
       const trackedMinutes = mine.reduce((s, t) => s + t.minutes, 0)
       const billableMinutes = mine.filter((t) => t.billable).reduce((s, t) => s + t.minutes, 0)
-      const myPays = pays.filter((x) => x.projectId === p.id && x.currency === p.currency)
-      const overdue = myPays.map(toPayment).filter((x) => x.overdue)
-      const paidAmount = myPays.filter((x) => x.status === 'paid').reduce((s, x) => s + x.amount, 0)
+      // Payments in every currency, never converted: the project-currency part drives the progress, «Залишилося
+      // отримати» and the rate; the rest is shown beside it (`paid`), so «Оплачено» is never «ще немає оплат».
+      const allPays = pays.filter((x) => x.projectId === p.id).map(toPayment)
+      const myPays = allPays.filter((x) => x.currency === p.currency)
+      const overdue = allPays.filter((x) => x.overdue)
+      const paid: Money = {}
+      const netPaid: Money = {}
+      const overdueBy: Money = {}
+      for (const x of allPays) {
+        if (x.status === 'paid') {
+          addMoney(paid, x.currency, x.amount)
+          addMoney(netPaid, x.currency, x.amount * (1 - effectiveFeePercent / 100))
+        }
+        if (x.overdue) addMoney(overdueBy, x.currency, x.amount)
+      }
+      const paidAmount = round2(paid[p.currency] ?? 0)
       const openAmount = myPays
         .filter((x) => x.status === 'expected' || x.status === 'invoiced')
         .reduce((s, x) => s + x.amount, 0)
@@ -75,15 +88,16 @@ export class CrmSummaries {
         clientName: p.clientId ? (clientNames.get(p.clientId) ?? null) : null,
         platformName: platform?.name ?? null,
         effectiveFeePercent,
-        netPaidAmount: round2(paidAmount * (1 - effectiveFeePercent / 100)),
+        netPaid,
         trackedMinutes,
         earnedAmount,
         effectiveRate,
         retainerMonths,
         paidAmount,
+        paid,
         outstandingAmount,
         overduePayments: overdue.length,
-        overdueAmount: round2(overdue.reduce((s, x) => s + x.amount, 0))
+        overdue: overdueBy
       }
     })
   }
@@ -100,16 +114,26 @@ export class CrmSummaries {
     )
     return list.map((c) => {
       const mine = projectsOf.filter((p) => p.clientId === c.id)
-      const sameCur = mine.filter((p) => p.currency === c.currency)
+      // Per currency over all the client's projects — the same sums as the project pages and the CRM overview.
+      const paid: Money = {}
+      const outstanding: Money = {}
+      const overdue: Money = {}
+      for (const p of mine) {
+        for (const [cur, v] of Object.entries(p.paid) as [Currency, number][])
+          addMoney(paid, cur, v)
+        for (const [cur, v] of Object.entries(p.overdue) as [Currency, number][])
+          addMoney(overdue, cur, v)
+        if (p.outstandingAmount > 0) addMoney(outstanding, p.currency, p.outstandingAmount)
+      }
       return {
         ...c,
         projectCount: mine.length,
         activeProjectCount: mine.filter((p) => p.status === 'active').length,
         trackedMinutes: mine.reduce((s, p) => s + p.trackedMinutes, 0),
-        paidTotal: sameCur.reduce((s, p) => s + p.paidAmount, 0),
-        outstandingTotal: sameCur.reduce((s, p) => s + p.outstandingAmount, 0),
+        paid,
+        outstanding,
         overduePayments: mine.reduce((s, p) => s + p.overduePayments, 0),
-        overdueTotal: round2(sameCur.reduce((s, p) => s + p.overdueAmount, 0))
+        overdue
       }
     })
   }

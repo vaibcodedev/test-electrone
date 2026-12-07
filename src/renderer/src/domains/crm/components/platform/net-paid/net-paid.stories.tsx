@@ -14,4 +14,4 @@ type Story = StoryObj<typeof meta>
 export const WithFee: Story = {}
 export const NoFee: Story = { args: { project: { ...PROJECT, effectiveFeePercent: 0 } } }
 /** Nothing paid yet: the component draws nothing. */
-export const NothingPaid: Story = { args: { project: { ...PROJECT, netPaidAmount: 0 } } }
+export const NothingPaid: Story = { args: { project: { ...PROJECT, netPaid: {} } } }

@@ -74,10 +74,10 @@ const SUMMARY = {
   projectCount: 4,
   activeProjectCount: 2,
   trackedMinutes: 5430,
-  paidTotal: 4200,
-  outstandingTotal: 1300,
+  paid: { USD: 4200 },
+  outstanding: { USD: 1300 },
   overduePayments: 0,
-  overdueTotal: 0
+  overdue: {}
 }
 
 export const CLIENT_SUMMARY: ClientSummary = { ...CLIENT, ...SUMMARY }
@@ -104,8 +104,8 @@ export const CLIENT_BARE: ClientSummary = {
   projectCount: 0,
   activeProjectCount: 0,
   trackedMinutes: 0,
-  paidTotal: 0,
-  outstandingTotal: 0
+  paid: {},
+  outstanding: {}
 }
 export const CLIENT_AVOID: ClientSummary = {
   ...CLIENT_SUMMARY,
@@ -114,7 +114,7 @@ export const CLIENT_AVOID: ClientSummary = {
   name: 'Максим Дуже-Довгопрізвищенко-Старомиколаївський',
   company: 'Міжнародна корпорація глобальних рішень «Горизонт-Плюс»',
   overduePayments: 2,
-  overdueTotal: 900
+  overdue: { USD: 900 }
 }
 
 export const PROJECT: ProjectSummary = {
@@ -142,15 +142,16 @@ export const PROJECT: ProjectSummary = {
   clientName: 'Northwind Studio',
   platformName: 'Upwork',
   effectiveFeePercent: 10,
-  netPaidAmount: 1440,
+  netPaid: { USD: 1440 },
   trackedMinutes: 3600,
   earnedAmount: 2000,
   effectiveRate: 33,
   retainerMonths: 0,
   paidAmount: 1600,
+  paid: { USD: 1600 },
   outstandingAmount: 1600,
   overduePayments: 0,
-  overdueAmount: 0
+  overdue: {}
 }
 export const PROJECT_HOURLY: ProjectSummary = {
   ...PROJECT,
@@ -168,5 +169,5 @@ export const PROJECT_OVERDUE: ProjectSummary = {
   id: 'p3',
   dueAt: NOW - 5 * DAY,
   overduePayments: 1,
-  overdueAmount: 800
+  overdue: { USD: 800 }
 }

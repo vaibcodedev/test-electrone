@@ -1,6 +1,13 @@
 import { fmtPercent, plural } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
 import type { StatusTone } from '@/lib/ui/status-tone'
-import type { BillingType, ClientStatus, PaymentStatus, ProjectSummary } from '@shared/domain/crm'
+import type {
+  BillingType,
+  ClientStatus,
+  Currency,
+  PaymentStatus,
+  ProjectSummary
+} from '@shared/domain/crm'
 
 export const CLIENT_STATUS_LABEL: Record<ClientStatus, string> = {
   lead: 'Потенційний',
@@ -52,9 +59,22 @@ export const NOT_TRACKED = 'ще не відстежено'
 const share = (value: number, total: number): string =>
   fmtPercent(Math.min(100, Math.round((value / total) * 100)))
 
-/** «Оплачено 50%» — the bar of a fixed price (fixedPrice > 0). */
+/**
+ * Paid in currencies other than the project's: never converted, so they are not in the progress, «Залишилося
+ * отримати» or the rate — shown beside them as they are.
+ */
+export const otherPaid = (p: ProjectSummary): [Currency, number][] =>
+  moneyEntries(p.paid).filter(([c]) => c !== p.currency)
+
+/** «оплати в EUR не враховано» — the note next to project-currency figures when other currencies were paid. */
+export function otherPaidNote(p: ProjectSummary): string | null {
+  const other = otherPaid(p)
+  return other.length ? `оплати в ${other.map(([c]) => c).join(', ')} не враховано` : null
+}
+
+/** «Оплачено 50%» — the bar of a fixed price (fixedPrice > 0); counted in the project's currency only. */
 export const paidShareLabel = (p: ProjectSummary): string =>
-  `Оплачено ${share(p.paidAmount, p.fixedPrice)}`
+  `Оплачено ${share(p.paidAmount, p.fixedPrice)}${otherPaid(p).length ? ` (у ${p.currency})` : ''}`
 
 /** «Відпрацьовано 15% бюджету» — the bar of an hourly budget (budgetHours > 0). */
 export const budgetShareLabel = (p: ProjectSummary): string =>

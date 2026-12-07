@@ -43,6 +43,7 @@ export const NearlyEmpty: Story = {
       ...PROJECT,
       fixedPrice: 0,
       paidAmount: 0,
+      paid: {},
       outstandingAmount: 0,
       platformId: null,
       platformName: null,
@@ -53,7 +54,7 @@ export const NearlyEmpty: Story = {
   }
 }
 export const Overpaid: Story = {
-  args: { project: { ...PROJECT, paidAmount: 3500, outstandingAmount: 0 } }
+  args: { project: { ...PROJECT, paidAmount: 3500, paid: { USD: 3500 }, outstandingAmount: 0 } }
 }
 export const Retainer: Story = {
   args: { project: { ...PROJECT, billing: 'retainer', fixedPrice: 800, retainerMonths: 6 } }
@@ -65,6 +66,7 @@ export const HugeSums: Story = {
       ...PROJECT,
       fixedPrice: 100_000_000,
       paidAmount: 55_000_000,
+      paid: { USD: 55_000_000 },
       outstandingAmount: 45_000_000,
       clientName: 'Міжнародна корпорація глобальних рішень «Горизонт-Плюс»'
     }

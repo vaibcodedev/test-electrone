@@ -7,6 +7,8 @@ import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Button } from '@/components/ui/button'
 import { fmtMoney, fmtPercent } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -21,7 +23,7 @@ import {
 import { Page, PageHeader } from '@/components/layouts/page'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { PROJECT_STATUS_BADGE } from '@/lib/ui/status-tone'
-import { BILLING_LABEL, PROJECT_STATUS_LABEL } from '@shared/domain/crm'
+import { BILLING_LABEL, PROJECT_STATUS_LABEL, type Currency } from '@shared/domain/crm'
 import { NewProposalButton } from '../components/proposals/new-proposal-button'
 import { ProposalsTab } from '../components/proposals/proposals-tab'
 import { useNewParam } from '@/hooks/nav/use-new-param'
@@ -30,6 +32,23 @@ import { StatsTab } from '../components/platform/stats-tab'
 import { PlatformSettingsTab } from '../components/platform/platform-settings-tab'
 
 type Tab = 'proposals' | 'contracts' | 'credits' | 'stats' | 'settings'
+
+/** What «Вартість» counts, in the words of the project page (money-header): the work's value, not money received. */
+const VALUE_HINT =
+  'Фікс — вартість проєкту, погодинна — відстежені години × ставка, ретейнер — сума × місяці. Це ще не гроші: отримане — в «Оплачено».'
+
+/** Per currency, one line each — never converted; nothing yet is «—». */
+function MoneyCell({ value }: { value: Partial<Record<Currency, number>> }): React.ReactElement {
+  const entries = moneyEntries(value)
+  if (!entries.length) return <span className="text-muted-foreground">—</span>
+  return (
+    <span className="flex flex-col">
+      {entries.map(([c, v]) => (
+        <span key={c}>{fmtMoney(v, c)}</span>
+      ))}
+    </span>
+  )
+}
 
 function ContractsTab({ platform }: { platform: Platform }): React.ReactElement {
   const navigate = useNavigate()
@@ -47,17 +66,29 @@ function ContractsTab({ platform }: { platform: Platform }): React.ReactElement 
     )
   }
   return (
-    <div className="overflow-hidden rounded-2xl ring-1 ring-border">
+    // Narrow (a small window, the chat open): the contract keeps its room, the client and the billing type go under
+    // its name, the fee into «На руки».
+    <div className="@container overflow-hidden rounded-2xl ring-1 ring-border">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="pl-4">Контракт</TableHead>
-            <TableHead>Клієнт</TableHead>
+            <TableHead className="hidden @3xl:table-cell">Клієнт</TableHead>
             <TableHead>Статус</TableHead>
-            <TableHead>Оплата</TableHead>
-            <TableHead className="text-right">Зароблено</TableHead>
+            <TableHead className="hidden @4xl:table-cell">Оплата</TableHead>
+            <TableHead className="text-right">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span tabIndex={0} className="cursor-help">
+                    Вартість
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-72">{VALUE_HINT}</TooltipContent>
+              </Tooltip>
+            </TableHead>
+            <TableHead className="text-right">Оплачено</TableHead>
             <TableHead className="text-right">На руки</TableHead>
-            <TableHead className="pr-4 text-right">Комісія</TableHead>
+            <TableHead className="hidden pr-4 text-right @2xl:table-cell">Комісія</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -69,22 +100,41 @@ function ContractsTab({ platform }: { platform: Platform }): React.ReactElement 
               onClick={() => navigate(`/projects/${p.id}`)}
               onKeyDown={(e) => e.key === 'Enter' && navigate(`/projects/${p.id}`)}
             >
-              <TableCell className="max-w-75 truncate pl-4 font-medium">{p.title}</TableCell>
-              <TableCell className="text-muted-foreground">{p.clientName ?? '—'}</TableCell>
+              <TableCell className="max-w-75 pl-4">
+                <span className="block truncate font-medium">{p.title}</span>
+                <span className="block truncate text-caption text-muted-foreground @3xl:hidden">
+                  {[p.clientName, BILLING_LABEL[p.billing]].filter(Boolean).join(' · ')}
+                </span>
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground @3xl:table-cell">
+                {p.clientName ?? '—'}
+              </TableCell>
               <TableCell>
                 <Badge variant={PROJECT_STATUS_BADGE[p.status]}>
                   {PROJECT_STATUS_LABEL[p.status]}
                 </Badge>
               </TableCell>
-              <TableCell className="text-muted-foreground">{BILLING_LABEL[p.billing]}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {fmtMoney(p.earnedAmount, p.currency)}
+              <TableCell className="hidden text-muted-foreground @4xl:table-cell">
+                {BILLING_LABEL[p.billing]}
               </TableCell>
               <TableCell className="text-right tabular-nums">
-                {fmtMoney(p.netPaidAmount, p.currency)}
+                {p.billing === 'none' || p.earnedAmount === 0 ? (
+                  <span className="text-muted-foreground">—</span>
+                ) : (
+                  fmtMoney(p.earnedAmount, p.currency)
+                )}
               </TableCell>
-              <TableCell className="pr-4 text-right text-muted-foreground tabular-nums">
-                {p.effectiveFeePercent}%
+              <TableCell className="text-right tabular-nums">
+                <MoneyCell value={p.paid} />
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                <MoneyCell value={p.netPaid} />
+                <span className="block text-caption text-muted-foreground @2xl:hidden">
+                  −{fmtPercent(p.effectiveFeePercent)}
+                </span>
+              </TableCell>
+              <TableCell className="hidden pr-4 text-right text-muted-foreground tabular-nums @2xl:table-cell">
+                {fmtPercent(p.effectiveFeePercent)}
               </TableCell>
             </TableRow>
           ))}
