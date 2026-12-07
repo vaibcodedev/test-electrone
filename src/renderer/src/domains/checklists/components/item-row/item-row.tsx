@@ -87,7 +87,13 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
           data-edit-only
           {...attributes}
           {...listeners}
-          className={cn('absolute top-2.5 -left-7 cursor-grab active:cursor-grabbing', ROW_ACTION)}
+          // Half-visible at rest (not only on hover): the steps can be reordered, and that should be seen without
+          // hunting for it with the pointer.
+          className={cn(
+            'absolute top-2.5 -left-7 cursor-grab active:cursor-grabbing',
+            ROW_ACTION,
+            'opacity-50'
+          )}
           aria-label="Перетягнути"
         >
           <GripVertical />
