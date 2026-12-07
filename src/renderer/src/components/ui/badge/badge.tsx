@@ -64,7 +64,12 @@ function Badge({
     <Comp
       data-slot="badge"
       title={title ?? (text || undefined)}
-      className={cn(badgeVariants({ variant }), 'min-w-0 shrink justify-start', className)}
+      // Shrinks, but keeps a few letters: squeezed to nothing it was an empty circle of padding.
+      className={cn(
+        badgeVariants({ variant }),
+        'min-w-[min(100%,4rem)] shrink justify-start',
+        className
+      )}
       {...props}
     >
       {lead}

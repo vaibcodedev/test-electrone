@@ -38,7 +38,8 @@ export function TemplateRow({
             <ItemDescription className="mt-1 line-clamp-2 text-caption">{t.body}</ItemDescription>
           )
         )}
-        <div className="mt-1.5 flex min-w-0 items-center gap-2">
+        {/* Badges wrap to a second line rather than squeeze the situation into a circle. */}
+        <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <PurposeBadge purpose={t.purpose} onInk={active} />
           {/* With a situation filter on, the situation would only repeat the chip. */}
           {showSituation && (
