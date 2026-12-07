@@ -42,7 +42,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** 60 rows: scroll to the end for the «Це всі 60 записів» note. */
+/** 60 rows: scroll to the end for the «Усього 60 записів» note. */
 export const Default: Story = {}
 
 export const ActiveRow: Story = { args: { activeKey: 'r30' } }

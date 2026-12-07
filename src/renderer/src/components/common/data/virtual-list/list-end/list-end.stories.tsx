@@ -10,7 +10,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A long list is complete: «Це всі 57 записів». */
+/** A long list is complete: «Усього 57 записів». */
 export const Complete: Story = {}
 
 export const OneRecord: Story = { args: { total: 1 } }

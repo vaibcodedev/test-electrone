@@ -43,7 +43,7 @@ export function VirtualList<T>({
   loading?: boolean
 } & InfiniteProps): ReactElement {
   const parentRef = useRef<HTMLDivElement>(null)
-  // Last row: "loading more" while pages remain, «Це всі N записів» once a long list is complete.
+  // Last row: "loading more" while pages remain, «Усього N записів» once a long list is complete.
   const showEnd = !hasMore && items.length >= END_NOTE_FROM
   const count = items.length + (hasMore || showEnd ? 1 : 0)
   const entering = useEntering(items.slice(0, 12).map((it, i) => getKey(it, i)))
