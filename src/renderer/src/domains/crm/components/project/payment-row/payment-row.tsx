@@ -112,7 +112,8 @@ export function PaymentRow({
               size="sm"
               aria-label={stage ? 'Статус етапу' : 'Статус оплати'}
               className={cn(
-                'border-transparent bg-transparent shadow-none hover:bg-foreground/6 dark:bg-transparent',
+                // Narrow card: «Рахунок виставлено» truncates (full in the list) instead of leaving the card's edge.
+                'max-w-32 border-transparent bg-transparent shadow-none hover:bg-foreground/6 @md:max-w-none dark:bg-transparent',
                 STATUS_TONE[payment.status]
               )}
               value={payment.status}
