@@ -9,3 +9,4 @@ tsconfig.*.json
 **/*.md
 src/main/db/migrations
 eslint-suppressions.json
+.visual

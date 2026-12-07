@@ -10,7 +10,16 @@ import { uiRules } from './eslint/ui-rules.mjs'
 
 export default defineConfig(
   {
-    ignores: ['**/node_modules', '**/dist', '**/out', '**/storybook-static', '.agents', '.claude']
+    ignores: [
+      '**/node_modules',
+      '**/dist',
+      '**/out',
+      '**/storybook-static',
+      '.agents',
+      '.claude',
+      // Local visual baselines: the app writes its extension into the test data folder there.
+      '.visual'
+    ]
   },
   tseslint.configs.recommended,
   eslintPluginReact.configs.flat.recommended,

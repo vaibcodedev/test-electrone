@@ -19,6 +19,8 @@
     "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "npm run build && node scripts/playwright.mjs test",
     "test:e2e:only": "node scripts/playwright.mjs test",
+    "visual:base": "npm run build && node scripts/visual.mjs base",
+    "test:visual": "npm run build && node scripts/visual.mjs check",
     "start": "node scripts/electron-vite.mjs preview",
     "dev": "node scripts/electron-vite.mjs dev",
     "build": "npm run typecheck && npm run lint:arch && npm run check:icons && node scripts/electron-vite.mjs build",

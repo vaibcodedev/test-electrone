@@ -19,3 +19,6 @@ storybook-static
 .claude/worktrees/
 .claude/scheduled_tasks.lock
 .playwright-mcp
+
+# local visual baselines (tests/visual)
+.visual
