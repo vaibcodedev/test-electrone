@@ -76,7 +76,7 @@ export function PortfolioPage(): React.ReactElement {
           list={
             // Tiles need the width: beside an open case the same cases stand as compact rows.
             <VirtualCollection
-              className="pr-1"
+              className="-mx-1 px-1"
               view="tiles"
               source={list}
               activeKey={open}

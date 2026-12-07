@@ -215,7 +215,7 @@ export function DebtsPage(): ReactElement {
         <MasterDetail
           list={
             <VirtualList
-              className="pr-1"
+              className="-mx-1 px-1"
               activeKey={open}
               items={list.items}
               loading={list.isLoading}

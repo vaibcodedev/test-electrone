@@ -187,7 +187,7 @@ export function QuestionsPage(): ReactElement {
           listSize="38%"
           list={
             <VirtualList
-              className="pr-1"
+              className="-mx-1 px-1"
               items={list.items}
               loading={list.isLoading}
               getKey={(q) => q.id}

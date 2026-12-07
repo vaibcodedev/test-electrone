@@ -427,8 +427,13 @@
     background-color: color-mix(in oklab, var(--foreground) 28%, transparent);
   }
   /* A page body holding master-detail panels never scrolls itself (the list and the pane do): a reserved
-     lane there pushed the pane's right edge ~16px left of the header. */
-  [class*='overflow-y-auto']:has(> [data-slot='resizable-panel-group']) {
+     lane there pushed the pane's right edge ~16px left of the header. The same for a page body whose list scrolls
+     itself (a VirtualGrid / VirtualList right in PageBody): two lanes put its right edge 16px from the header's,
+     8px further than every other list. */
+  [class*='overflow-y-auto']:has(
+    > [data-slot='resizable-panel-group'],
+    > [class*='overflow-y-auto']
+  ) {
     scrollbar-gutter: auto;
   }
   ::-webkit-scrollbar-track {

@@ -94,7 +94,7 @@ export function EnglishPage(): ReactElement {
           listSize="36%"
           list={
             <VirtualGrid
-              className="pr-1"
+              className="-mx-1 px-1"
               items={list.items}
               loading={list.isLoading}
               getKey={(w) => w.id}
