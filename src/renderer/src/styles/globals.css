@@ -570,6 +570,17 @@
   display: block;
 }
 
+/* MasterDetail on a narrow page (components/layouts/master-detail): the open record covers the whole Page. Once it
+   has come in (the delay = the pane's 0.22s entry), what it covers leaves the tab order and the accessibility tree,
+   so Tab and «/» don't land on hidden controls; on close the rule stops matching and it is back at once, under the
+   fading pane. */
+[data-slot='page']:has([data-detail-overlay='open']) > :not(:has([data-detail-overlay])),
+[data-slot='page'] :has(> [data-group] > [data-detail-overlay='open']) > :not([data-group]),
+[data-panel]:has(~ [data-detail-overlay='open']) {
+  visibility: hidden;
+  transition: visibility 0s 0.22s;
+}
+
 /* Focus on an ink card: --ring is 1.1:1 on the dark-theme ink, ink-accent is 6:1 (14:1 in light). Set on the
    focused element itself, not on the ink card: the card's own outer ring sits on --card, where ink-accent fails. */
 .bg-ink :focus-visible {

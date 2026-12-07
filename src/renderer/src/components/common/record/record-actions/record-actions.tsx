@@ -11,7 +11,8 @@ import { IconAction } from '@/components/common/actions/icon-action'
 /**
  * Record header actions in one fixed order (DetailPane, record sheets, record pages): pin/favourite →
  * module extras → (gap) → trash → «Редагувати» / «Скасувати»·«Зберегти» → ✕.
- * Narrower than @xl, the module extras take a second row of their own; trash, edit and ✕ stay on the right.
+ * Narrower than @xl, the module extras take a second row of their own; trash, edit and ✕ stay on the right
+ * (narrower still, «Редагувати» / «Скасувати» / «Зберегти» keep only their icons — EditToggle).
  * Without `onClose` (a record that is a page of its own) there is no ✕.
  */
 export function RecordActions({
@@ -48,7 +49,9 @@ export function RecordActions({
       )}
     >
       <PinButtons entity={entity} />
-      <div className="order-last flex min-w-0 basis-full flex-wrap items-center gap-2 empty:hidden @xl/rec:order-0 @xl/rec:basis-auto">
+      {/* No extra wider than its row: a long button («Перетворити на дошку» in a narrow pane) wraps its words
+          inside the pill instead of being cut at the pane's edge. */}
+      <div className="order-last flex min-w-0 basis-full flex-wrap items-center gap-2 empty:hidden *:max-w-full *:data-[slot=button]:h-auto *:data-[slot=button]:min-h-8 *:data-[slot=button]:py-1 *:data-[slot=button]:whitespace-normal @xl/rec:order-0 @xl/rec:basis-auto">
         {extra}
       </div>
       <div className="flex-1" />

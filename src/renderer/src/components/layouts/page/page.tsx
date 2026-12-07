@@ -79,5 +79,10 @@ export function Page({
   children: ReactNode
   className?: string
 }): ReactElement {
-  return <div className={cn('flex h-full min-h-0 flex-col', className)}>{children}</div>
+  // relative: on a narrow page MasterDetail lays the open record over the whole page, header included.
+  return (
+    <div data-slot="page" className={cn('relative flex h-full min-h-0 flex-col', className)}>
+      {children}
+    </div>
+  )
 }

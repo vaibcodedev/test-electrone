@@ -6,11 +6,13 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { useUi } from '@/stores/ui-store'
 import { DetailShownContext } from './detail-shown'
 import { useOpenParam } from '@/components/common/record/use-open-param'
-import { FILL, HOLD_MS, NOTHING_HELD } from './master-detail-model'
+import { DETAIL_MIN_PX, FILL, HOLD_MS, LIST_MIN_PX, NOTHING_HELD } from './master-detail-model'
+import { useOverlayMode } from './use-overlay-mode'
 
 /**
  * Two-pane layout (shadcn Resizable): list on the left, detail editor on the right.
  * The detail pane appears only when something is open; the divider can be dragged.
+ * Narrower than a readable list plus a record (by the group's width), the record opens over the page instead.
  */
 export function MasterDetail({
   list,
@@ -38,49 +40,61 @@ export function MasterDetail({
   const closing = !detail && !open && !!held.node
   const heldLeaving = useUi((s) => !!held.open && !!s.leaving[held.open])
   const group = useRef<HTMLDivElement>(null)
+  const [overlay, measureRef] = useOverlayMode(group)
   useEffect(() => {
     if (!holding && !closing) return
     const exit = heldLeaving ? 0 : paneExitMs()
     // The list taking the freed width is cross-faded (a view transition of the group alone), not snapped: its
-    // rows and tiles jumped to the new width the moment the pane went.
+    // rows and tiles jumped to the new width the moment the pane went. Over the list (overlay) nothing moves.
     const release = (): void =>
-      closing
+      closing && !overlay
         ? withViewTransition(() => setHeld(NOTHING_HELD), group.current)
         : setHeld(NOTHING_HELD)
     const timer = setTimeout(release, holding ? HOLD_MS : exit)
     return () => clearTimeout(timer)
-  }, [holding, closing, heldLeaving])
+  }, [holding, closing, heldLeaving, overlay])
   const shown = detail ?? (holding || closing ? held.node : null)
+  const beside = !!shown && !overlay
   return (
     // One group whether or not a record is open: the list stays mounted, so opening a record keeps its scroll.
     // Panels clip their content (overflow hidden): 4px of room on every side keeps focus rings and the pane's
     // shadow whole; the group's negative margin gives the room back, so the layout doesn't move. Auto size (the
     // library sets 100% inline): at 100% the box stayed the parent's size and lost 8px on one side to the margins.
+    // Too narrow for both (useOverlayMode): the record panel leaves the row and covers the whole Page (`relative`),
+    // the list keeps its full width under it. The same tree either way: switching modes (the AI chat opened, the
+    // window resized) never remounts the record and never loses an edit in progress.
     <ResizablePanelGroup
-      elementRef={group}
+      elementRef={measureRef}
       orientation="horizontal"
       style={FILL}
-      className={cn('-m-1 min-h-0 flex-1', className)}
+      className={cn(
+        '-m-1 min-h-0 flex-1 *:data-detail-overlay:absolute *:data-detail-overlay:inset-0 *:data-detail-overlay:z-10',
+        className
+      )}
     >
       {/* Alone, the list takes the whole width; its size limits apply only next to a record. */}
       <ResizablePanel
         id="list"
-        defaultSize={shown ? listSize : undefined}
-        minSize={shown ? '240px' : undefined}
-        maxSize={shown ? '60%' : undefined}
-        className={cn('flex min-h-0 flex-col p-1', shown && 'pr-2.5')}
+        defaultSize={beside ? listSize : undefined}
+        minSize={beside ? `${LIST_MIN_PX}px` : undefined}
+        maxSize={beside ? '60%' : undefined}
+        className={cn('flex min-h-0 flex-col p-1', beside && 'pr-2.5')}
       >
-        <DetailShownContext.Provider value={!!shown}>{list}</DetailShownContext.Provider>
+        <DetailShownContext.Provider value={beside}>{list}</DetailShownContext.Provider>
       </ResizablePanel>
       {shown && (
         <>
-          <ResizableHandle className="bg-transparent hover:bg-border" />
+          {/* `false` keeps the record panel at the same place in the tree when the divider goes. */}
+          {!overlay && <ResizableHandle className="bg-transparent hover:bg-border" />}
           <ResizablePanel
             id="detail"
-            minSize="420px"
+            minSize={overlay ? undefined : `${DETAIL_MIN_PX}px`}
             inert={closing || undefined}
+            data-detail-overlay={overlay ? (closing ? 'closing' : 'open') : undefined}
             className={cn(
-              'flex min-h-0 min-w-0 flex-col p-1 pl-2.5',
+              'flex min-h-0 min-w-0 flex-col',
+              // Over the page the record is the page: edge to edge, its radius the panel's own.
+              overlay ? 'p-0' : 'p-1 pl-2.5',
               // The mirror of animate-pane (fade + 6px to the side), held at its end until unmount; a
               // reduced-motion setting drops the hold (exitMs) along with the motion.
               closing && 'pointer-events-none animate-pane-out'

@@ -12,6 +12,8 @@ import { DisabledHint } from '@/components/common/form/disabled-hint'
  * (asks «Зберегти зміни?» when something changed). `onClose` closes the record after cancelling a new one.
  * «Зберегти» is off — with the reason in its tooltip (DisabledHint) — until something changed, while a field shows
  * an error and while an inline form is open.
+ * In a narrow RecordActions row (container rec) the buttons keep their icon and hide the word (still read aloud),
+ * instead of wrapping ✕ onto a line of its own.
  */
 export function EditToggle({
   mode,
@@ -25,7 +27,7 @@ export function EditToggle({
       <Tooltip>
         <TooltipTrigger asChild>
           <Button variant="soft" size="sm" data-edit-detail onClick={() => mode.setEditing(true)}>
-            <Pencil /> Редагувати
+            <Pencil /> <span className="@max-xs/rec:sr-only">Редагувати</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent>Редагувати · E</TooltipContent>
@@ -48,7 +50,7 @@ export function EditToggle({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="soft" size="sm" onClick={() => void mode.cancel?.(onClose)}>
-              <Undo2 /> Скасувати
+              <Undo2 /> <span className="@max-md/rec:sr-only">Скасувати</span>
             </Button>
           </TooltipTrigger>
           {/* A record created a moment ago is not reverted but discarded («Запис не створено»). */}
@@ -61,7 +63,7 @@ export function EditToggle({
         // Off with the reason on hover and on focus: a disabled button gets neither, its wrapper does.
         <DisabledHint reason={block}>
           <Button variant="lime" size="sm" data-save disabled>
-            <Check /> Зберегти
+            <Check /> <span className="@max-md/rec:sr-only">Зберегти</span>
           </Button>
         </DisabledHint>
       ) : (
@@ -73,7 +75,7 @@ export function EditToggle({
               data-save
               onClick={() => void (mode.save ? mode.save() : mode.setEditing(false))}
             >
-              <Check /> Зберегти
+              <Check /> <span className="@max-md/rec:sr-only">Зберегти</span>
             </Button>
           </TooltipTrigger>
           {/* No «· Esc»: Esc leaves editing and asks «Зберегти зміни?», it doesn't save. */}
