@@ -30,8 +30,11 @@ export function CodeBlock({
       <pre
         aria-hidden
         className={cn(
-          'pointer-events-none overflow-hidden rounded-2xl bg-(--code-bg) p-4 font-mono text-caption leading-relaxed whitespace-pre-wrap text-(--code-fg) select-none wrap-anywhere',
-          clipped && 'mask-[linear-gradient(to_bottom,black_60%,transparent)]',
+          'pointer-events-none relative overflow-hidden rounded-2xl bg-(--code-bg) p-4 font-mono text-caption leading-relaxed whitespace-pre-wrap text-(--code-fg) select-none wrap-anywhere',
+          // The last lines fade into the code's own background: a mask on the whole block faded the dark box
+          // itself into the light card — a grey «fog» over the bottom.
+          clipped &&
+            'after:absolute after:inset-x-0 after:bottom-0 after:h-2/5 after:bg-linear-to-b after:from-transparent after:to-(--code-bg)',
           className
         )}
       >
