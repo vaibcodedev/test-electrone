@@ -49,9 +49,10 @@ function TaggedRecords({ tagId, tagName }: { tagId: string; tagName: string }): 
       </p>
     )
   return (
-    // Height follows the content up to 60vh, then scrolls; rows are virtualized.
+    // Height follows the content up to 60vh, then scrolls; rows are virtualized. Beside the list (two columns) the
+    // card stays in view, so the rows stop where the window ends.
     <VirtualList
-      className="-mx-2.5 max-h-[60vh] flex-none"
+      className="-mx-2.5 max-h-[60vh] flex-none @2xl/page:max-h-[max(14rem,calc(100vh-33rem))]"
       items={page.items}
       loading={page.isLoading}
       hasMore={page.hasMore}
@@ -197,6 +198,11 @@ export function TagsPage(): ReactElement {
             className={cn(
               'order-first gap-4 @2xl/page:order-none',
               !current && 'self-stretch',
+              // A long tag list scrolls under it: the picked tag and its records stay in view, and «Виберіть
+              // мітку» stays in the middle of the window, not of the whole list.
+              '@2xl/page:sticky @2xl/page:top-0',
+              !current &&
+                '@2xl/page:h-full @2xl/page:max-h-[calc(100vh-12rem)] @2xl/page:self-start',
               // «Виберіть мітку» beside the list, not over it: on a narrow page it would push the list down.
               !current && !noTags && 'hidden @2xl/page:flex'
             )}
