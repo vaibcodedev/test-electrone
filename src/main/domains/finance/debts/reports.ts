@@ -263,7 +263,8 @@ export abstract class DebtsReports extends DebtsStore {
           title: d.title,
           at: d.nextDueAt,
           amount: byDate ? d.balance : d.required,
-          currency: d.currency
+          currency: d.currency,
+          overdue: d.overdue !== null && d.overdue.at === d.nextDueAt
         }
       }
     }

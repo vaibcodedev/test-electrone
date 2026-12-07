@@ -186,8 +186,13 @@ export interface Debt extends DebtFields {
   paidThisMonth: number
   /** This month's payment was made before «Станом на» (`startPaid` in the debt's first month): nothing left to pay. */
   paidByStart: boolean
-  /** Next payment day (payDay) or the due date; null — none. */
+  /**
+   * Next payment day (payDay) or the due date; null — none. A missed term (`overdue`) comes first: the list sorts
+   * by it and «Найближчий платіж» shows it.
+   */
   nextDueAt: number | null
+  /** The earliest missed term — a payment day or «повернути до» whose day is over, not paid (`debtOverdue`). */
+  overdue: { at: number; what: 'payment' | 'due' } | null
 }
 
 export const debtListQuerySchema = z.object({
@@ -210,6 +215,14 @@ export interface DebtSummary {
   /** Required payments this month that aren't paid yet, per currency («Я винен»). */
   dueThisMonth: MoneyByCurrency
   /** The nearest payment or due date of an open «Я винен» debt. */
-  next: { id: string; title: string; at: number; amount: number | null; currency: Currency } | null
+  next: {
+    id: string
+    title: string
+    at: number
+    amount: number | null
+    currency: Currency
+    /** The term has passed and isn't paid («Прострочено»). */
+    overdue: boolean
+  } | null
   closedCount: number
 }

@@ -34,7 +34,17 @@ const debt = (id: string, title: string, extra: Partial<Debt>): Debt => ({
   paidThisMonth: 0,
   paidByStart: false,
   nextDueAt: null,
+  overdue: null,
   ...extra
+})
+
+/** A card whose payment day passed unpaid: «Прострочено». */
+export const DEBT_OVERDUE: Debt = debt('db5', 'Кредитка Privat', {
+  kind: 'card',
+  payDay: 2,
+  required: 900,
+  nextDueAt: NOW - 5 * DAY,
+  overdue: { at: NOW - 5 * DAY, what: 'payment' }
 })
 
 /** A friend's debt with a due date. */
@@ -141,6 +151,13 @@ export const SUMMARY: DebtSummary = {
   owe: { UAH: 92_400 },
   owed: { USD: 600 },
   dueThisMonth: { UAH: 6120 },
-  next: { id: 'db2', title: 'Кредитка Mono', at: NOW + 6 * DAY, amount: 1120, currency: 'UAH' },
+  next: {
+    id: 'db2',
+    title: 'Кредитка Mono',
+    at: NOW + 6 * DAY,
+    amount: 1120,
+    currency: 'UAH',
+    overdue: false
+  },
   closedCount: 2
 }

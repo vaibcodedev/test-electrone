@@ -5,6 +5,7 @@ import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { MoneyLines } from '@/components/common/data/money-value'
 import { moneyEntries } from '@/lib/format/money'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -60,18 +61,21 @@ export function DebtsOverview({ className }: { className?: string }): ReactEleme
           </Cell>
           <Cell label="Найближчий платіж">
             {next ? (
-              <Button
-                variant="link"
-                className="block max-w-full truncate text-left font-medium no-underline hover:underline"
-                title={
-                  next.amount
-                    ? `${next.title} · ≈ ${fmtMoney(next.amount, next.currency)}`
-                    : next.title
-                }
-                onClick={() => navigate(`/finance/debts?open=${next.id}`)}
-              >
-                {`${fmtDay(next.at)} · ${next.amount ? `≈ ${fmtMoneyCompact(next.amount, next.currency)}` : next.title}`}
-              </Button>
+              <span className="flex min-w-0 flex-col items-start gap-1">
+                {next.overdue && <Badge variant="destructive">Прострочено</Badge>}
+                <Button
+                  variant="link"
+                  className="block max-w-full truncate text-left font-medium no-underline hover:underline"
+                  title={
+                    next.amount
+                      ? `${next.title} · ≈ ${fmtMoney(next.amount, next.currency)}`
+                      : next.title
+                  }
+                  onClick={() => navigate(`/finance/debts?open=${next.id}`)}
+                >
+                  {`${fmtDay(next.at)} · ${next.amount ? `≈ ${fmtMoneyCompact(next.amount, next.currency)}` : next.title}`}
+                </Button>
+              </span>
             ) : (
               'немає'
             )}

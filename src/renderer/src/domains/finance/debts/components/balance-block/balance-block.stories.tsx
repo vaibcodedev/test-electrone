@@ -4,6 +4,7 @@ import {
   DEBT_CARD,
   DEBT_CLOSED,
   DEBT_INSTALLMENT,
+  DEBT_OVERDUE,
   DEBT_OVERPAID,
   DEBT_OWED,
   DEBT_PLAIN
@@ -32,3 +33,4 @@ export const PaidByStart: Story = { args: { debt: DEBT_INSTALLMENT } }
 export const Owed: Story = { args: { debt: DEBT_OWED } }
 export const Closed: Story = { args: { debt: DEBT_CLOSED } }
 export const Overpaid: Story = { args: { debt: DEBT_OVERPAID } }
+export const Overdue: Story = { args: { debt: DEBT_OVERDUE } }

@@ -3,6 +3,8 @@ import { type Debt } from '@shared/domain/debts'
 import { fmtDay, fmtMoneyWrap } from '@/lib/format/format'
 import { ProgressLine } from '@/components/common/data/progress-line'
 import { monthName, currentMonth } from '@/lib/format/month'
+import { Badge } from '@/components/ui/badge'
+import { overdueLine } from '../../model/debt-line'
 
 /** Balance, status and this month's payment: the head of the record. */
 export function BalanceBlock({ debt: d }: { debt: Debt }): ReactElement {
@@ -18,13 +20,23 @@ export function BalanceBlock({ debt: d }: { debt: Debt }): ReactElement {
               ? 'Залишок боргу'
               : 'Вам винні'}
         </span>
-        <span className="text-meta text-ink-muted">
-          {d.status === 'closed' && d.closedAt
-            ? `Закрито ${fmtDay(d.closedAt)}`
-            : d.nextDueAt
-              ? `Наступний платіж ${fmtDay(d.nextDueAt)}`
-              : null}
-        </span>
+        {/* A missed term is said first, with the word as a chip: on ink a red tint alone is hard to see. */}
+        {d.overdue ? (
+          <span className="flex flex-wrap items-center gap-1.5 text-meta text-ink-foreground">
+            <Badge variant="soft" className="bg-ink-foreground/12 text-ink-foreground">
+              Прострочено
+            </Badge>
+            {overdueLine(d)}
+          </span>
+        ) : (
+          <span className="text-meta text-ink-muted">
+            {d.status === 'closed' && d.closedAt
+              ? `Закрито ${fmtDay(d.closedAt)}`
+              : d.nextDueAt
+                ? `Наступний платіж ${fmtDay(d.nextDueAt)}`
+                : null}
+          </span>
+        )}
       </div>
       <span className="font-display text-stat leading-none tabular-nums wrap-anywhere">
         {money(Math.abs(d.balance))}

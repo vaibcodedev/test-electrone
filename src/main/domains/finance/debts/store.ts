@@ -20,6 +20,7 @@ import {
   type RatePeriod
 } from '@shared/domain/debts'
 import { paymentDate, requiredPayment, termsOf } from '@shared/domain/debt-estimates'
+import { debtOverdue, repaidMonths } from '@shared/domain/debt-overdue'
 import { debtEntries, debts } from '../../../db/schema'
 import type { Orm } from '../../../db/client'
 import type { EntityDescriptor } from '../../../core/registry'
@@ -133,19 +134,25 @@ export abstract class DebtsStore {
     const dueAt = kindField(debt, 'dueAt')
     const nextPay = open && payDay !== null ? paymentDate(payDay, at, 0) : null
     const nextDue = open && dueAt !== null ? dueAt : null
-    return {
+    const derived = {
       ...debt,
       balance,
       status,
-      closedAt: closedAtOf(row.startBalance, row.startAt, rows),
-      entryCount: rows.length,
-      charged: r2(rows.reduce((s, e) => s + e.charged, 0)),
       required: required || null,
       paidThisMonth,
       // Entered after this month's payment, with «уже сплачено»: the payment is inside the start balance.
-      paidByStart: open && !!required && row.startPaid && monthKey(row.startAt) === month,
-      nextDueAt:
-        nextPay !== null && nextDue !== null ? Math.min(nextPay, nextDue) : (nextPay ?? nextDue)
+      paidByStart: open && !!required && row.startPaid && monthKey(row.startAt) === month
+    }
+    // A missed payment day is in the past, so the next one alone would hide it: it goes first.
+    const overdue = debtOverdue(derived, repaidMonths(rows), at)
+    const terms = [overdue?.at, nextPay, nextDue].filter((x): x is number => x != null)
+    return {
+      ...derived,
+      closedAt: closedAtOf(row.startBalance, row.startAt, rows),
+      entryCount: rows.length,
+      charged: r2(rows.reduce((s, e) => s + e.charged, 0)),
+      nextDueAt: terms.length ? Math.min(...terms) : null,
+      overdue
     }
   }
 

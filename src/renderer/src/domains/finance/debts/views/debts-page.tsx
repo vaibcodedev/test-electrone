@@ -21,6 +21,7 @@ import { VirtualList } from '@/components/common/data/virtual-list'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { bindMenu } from '@/components/common/record-menu'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
@@ -75,7 +76,10 @@ function Summary(): ReactElement | null {
           empty={moneyEntries(data.owe).length ? 'усе сплачено' : 'нічого'}
         />
         <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
-          <span className="text-caption text-muted-foreground">Найближчий платіж</span>
+          <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+            Найближчий платіж
+            {next?.overdue && <Badge variant="destructive">Прострочено</Badge>}
+          </span>
           <span className="truncate text-body" title={next ? next.title : undefined}>
             {next ? (
               <>
