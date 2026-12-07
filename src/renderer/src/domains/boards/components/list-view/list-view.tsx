@@ -14,7 +14,11 @@ import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { RecordMenu } from '@/components/common/record-menu'
 import { cardMenu } from '../../model/card-menu'
 
-/** Cards as table rows (shadcn Table), grouped by column. */
+/**
+ * Cards as table rows (shadcn Table), grouped by column. Every group is its own table, so the widths are fixed
+ * (table-fixed + a width per column): sized by content, the tags and dates of one group stood off those of the next.
+ * A narrow page drops the checklist and then the tags column.
+ */
 export function ListView({
   details,
   onOpenCard
@@ -23,7 +27,7 @@ export function ListView({
   onOpenCard: (id: string) => void
 }): ReactElement {
   return (
-    <div className="h-full overflow-y-auto px-8 pb-8">
+    <div className="@container h-full overflow-y-auto px-8 pb-8">
       <div className="flex flex-col gap-6">
         {details.columns.map((col) => {
           const cards = details.cards
@@ -46,7 +50,7 @@ export function ListView({
                 </Empty>
               ) : (
                 <div className="overflow-hidden rounded-2xl bg-surface">
-                  <Table>
+                  <Table className="table-fixed">
                     <TableBody>
                       {cards.map((c) => (
                         // A table row can't hold a «⋯» beside it: right click (Shift+F10) only.
@@ -61,7 +65,7 @@ export function ListView({
                             {...clickableProps(() => onOpenCard(c.id))}
                             className="border-border hover:bg-(--tile-hover)"
                           >
-                            <TableCell className="w-6 pl-4">
+                            <TableCell className="w-10 pl-4">
                               <span
                                 title={PRIORITY_LABEL[c.priority]}
                                 className={cn(
@@ -72,7 +76,7 @@ export function ListView({
                             </TableCell>
                             <TableCell
                               className={cn(
-                                'w-full max-w-0 text-body',
+                                'text-body',
                                 col.isDone && 'text-muted-foreground line-through'
                               )}
                             >
@@ -81,10 +85,10 @@ export function ListView({
                                 <FavoriteMark entity={{ type: 'card', id: c.id }} />
                               </span>
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="hidden w-52 @2xl:table-cell">
                               <TagList tags={c.tags} max={2} className="flex-nowrap" />
                             </TableCell>
-                            <TableCell className="text-meta text-muted-foreground tabular-nums">
+                            <TableCell className="hidden w-20 text-meta text-muted-foreground tabular-nums @lg:table-cell">
                               {c.checklistTotal > 0 && (
                                 <span className="inline-flex items-center gap-1">
                                   <ListChecks className="size-3" /> {c.checklistDone}/
@@ -92,7 +96,7 @@ export function ListView({
                                 </span>
                               )}
                             </TableCell>
-                            <TableCell className="pr-4 text-right">
+                            <TableCell className="w-40 pr-4 text-right">
                               {c.dueAt && <DueChip dueAt={c.dueAt} done={col.isDone} />}
                             </TableCell>
                           </TableRow>
