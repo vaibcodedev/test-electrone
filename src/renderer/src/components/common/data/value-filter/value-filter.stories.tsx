@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { naturalCompare } from '@shared/natural-sort'
+import { PALETTE } from '@shared/colors'
 import { ValueFilter } from './'
 
 /** 32 folders, as on «Нотатки» with the «Багато» test set, in natural order (2 before 10). */
@@ -51,6 +52,18 @@ export const NoCounts: Story = {
   args: {
     allLabel: 'Усі компанії',
     options: ['Acme', 'Globex', 'Initech'].map((c) => ({ value: c, label: c }))
+  }
+}
+/** Records with a colour (platforms): a dot before each name and before the chosen one in the button. */
+export const WithDots: Story = {
+  args: {
+    allLabel: 'Усі платформи',
+    value: 'upwork',
+    options: [
+      { value: 'upwork', label: 'Upwork', dot: PALETTE[4] },
+      { value: 'fh', label: 'Freelancehunt', dot: PALETTE[1] },
+      { value: 'direct', label: 'Без платформи' }
+    ]
   }
 }
 export const Groups: Story = {

@@ -13,12 +13,18 @@ import {
 } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { TagDot } from '@/components/common/record/tags'
 
 export interface ValueFilterOption {
   value: string
   label: string
   /** Records with this value under the other filters; a zero is hidden unless it is the chosen one. */
   count?: number
+  /**
+   * Colour of a record that has one (a platform): a dot before the name in the list and in the chosen button, the
+   * same legend as the records' own dots. No dot without it.
+   */
+  dot?: string
 }
 
 export interface ValueFilterGroup {
@@ -75,7 +81,8 @@ export function ValueFilter({
   const counted = flat.length > 0 && flat.every((o) => o.count !== undefined)
   if (value === undefined && flat.length < (counted ? 2 : 1)) return null
 
-  const label = flat.find((o) => o.value === value)?.label ?? value
+  const current = flat.find((o) => o.value === value)
+  const label = current?.label ?? value
   const pick = (next: string | undefined): void => {
     onChange(next)
     setOpen(false)
@@ -92,6 +99,7 @@ export function ValueFilter({
             className={cn('max-w-72', chosen)}
             title={value !== undefined ? label : undefined}
           >
+            {current?.dot && <TagDot color={current.dot} className="size-2" />}
             <span className="truncate">{value !== undefined ? label : allLabel}</span>
             <ChevronDown className="opacity-50" />
           </Button>
@@ -134,6 +142,7 @@ export function ValueFilter({
                     keywords={[o.label]}
                     onSelect={() => pick(o.value)}
                   >
+                    {o.dot && <TagDot color={o.dot} className="size-2" />}
                     <span className="min-w-0 flex-1 truncate" title={o.label}>
                       {o.label}
                     </span>
