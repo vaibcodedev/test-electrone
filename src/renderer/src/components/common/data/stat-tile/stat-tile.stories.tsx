@@ -1,8 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Badge } from '@/components/ui/badge'
 import { MoneyLines, MoneyValue } from '../money-value'
-import { StatCell, StatTile } from './'
+import { StatCell, StatTile, StatTileRow } from './'
 
 const meta = {
   title: 'Common/Data/StatTile',
@@ -60,19 +59,56 @@ export const Compact: Story = {
       <StatTile
         size="compact"
         label="Чекаємо оплати"
-        badge={<Badge variant="warn">2 прострочені</Badge>}
+        badge={{ text: '2 прострочені', short: '2' }}
         value={<MoneyValue amount={1860} currency="USD" />}
         hint="+ 2 200 EUR · 900 GBP · 12 000 PLN"
       />
-      {/* Narrower than 17.5rem: the badge leaves the label for the end of the hint line. */}
+      {/* Narrower than 17.5rem: the badge stays beside the label, short («⚠ 2»); the hint line stays whole. */}
       <StatTile
         size="compact"
         className="w-56"
         label="Чекаємо оплати"
-        badge={<Badge variant="warn">2 прострочені</Badge>}
+        badge={{ text: '2 прострочені', short: '2' }}
         value={<MoneyValue amount={1860} currency="USD" />}
+        hint="+ 8 400 EUR і ще 2"
       />
       <StatTile size="compact" label="Час за місяць" value="" empty="Ще не відстежено" />
+    </div>
+  )
+}
+
+const ROW = (
+  <>
+    <StatTile
+      size="compact"
+      tone="ink"
+      label="Я винен"
+      value={<MoneyValue amount={100_000_000} currency="USD" />}
+      hint="+ 3 500 EUR і ще 2"
+    />
+    <StatTile
+      size="compact"
+      label="Чекаємо оплати"
+      badge={{ text: '14 прострочено', short: '14' }}
+      value={<MoneyValue amount={19_750} currency="USD" />}
+      hint="+ 8 400 EUR"
+    />
+    <StatTile size="compact" label="Час за місяць" value="" empty="Ще не відстежено" />
+  </>
+)
+
+/** A row of compact tiles (StatTileRow): a grid by the row's own width. */
+export const Row: Story = {
+  render: (): ReactElement => (
+    <StatTileRow className="@sm:grid-cols-2 @3xl:grid-cols-3">{ROW}</StatTileRow>
+  )
+}
+
+/** The same row narrower than 24rem (960 with the AI chat): low «label — figure» lines, the hint for a screen reader. */
+export const NarrowRow: Story = {
+  render: (): ReactElement => (
+    <div className="w-80">
+      <StatTileRow className="@sm:grid-cols-2 @3xl:grid-cols-3">{ROW}</StatTileRow>
     </div>
   )
 }

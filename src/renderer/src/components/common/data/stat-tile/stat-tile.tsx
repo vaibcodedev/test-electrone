@@ -3,9 +3,9 @@ import { cn } from '@/lib/utils'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { CompactStatTile } from './compact-stat-tile'
-import { MUTED, type StatTone } from './stat-tile-model'
+import { MUTED, type StatBadge, type StatTone } from './stat-tile-model'
 
-export type { StatTone } from './stat-tile-model'
+export type { StatBadge, StatTone } from './stat-tile-model'
 
 /**
  * Dashboard-style stat tile: label (`text-body font-medium`, muted) → big number
@@ -18,9 +18,9 @@ export type { StatTone } from './stat-tile-model'
  * every tile — the label (`text-caption`, with `badge` beside it: a warning such as «2 прострочені»), one main
  * figure (`text-stat-sm`), one hint line («+ 150 EUR», «з 12 усього»). Nothing wraps or leaves the tile: the label
  * and the hint end with «…», a long figure too (pass `MoneyValue` — the exact sum is in its tooltip). A tile
- * narrower than 17.5rem has no room for the badge beside the label: it goes to the end of the hint line, so the tile
- * keeps its three lines and the figures of a row stay level. Several currencies are never mixed into one figure:
- * the main one goes in `value`, the rest in `hint`.
+ * narrower than 17.5rem shows the badge short («⚠ 2», the words on hover and for a screen reader), so the hint line
+ * stays whole. Several currencies are never mixed into one figure: the main one goes in `value`, the rest in
+ * `hint`. A row of them goes in `StatTileRow`: narrower than 24rem the tiles turn to low «label — figure» lines.
  */
 export function StatTile({
   label,
@@ -35,8 +35,8 @@ export function StatTile({
   label: ReactNode
   value: ReactNode
   hint?: ReactNode
-  /** Compact only: a short warning `Badge` beside the label (at the end of the hint line in a narrow tile). */
-  badge?: ReactNode
+  /** Compact only: a warning beside the label — «2 прострочені», short «2» in a narrow tile. */
+  badge?: StatBadge
   tone?: StatTone
   size?: 'default' | 'compact'
   empty?: string
