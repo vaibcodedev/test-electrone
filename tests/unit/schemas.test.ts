@@ -116,3 +116,18 @@ describe('MAX limits on titles', () => {
     })
   })
 })
+
+describe('month keys', () => {
+  it('take months 01–12 only: «2026-13» is not January of the next year', async () => {
+    const { monthQuerySchema } = await import('@shared/domain/finance')
+    const { debtEntryInputSchema } = await import('@shared/domain/debts')
+    const { MONTH_RE } = await import('@main/domains/finance/money')
+    for (const bad of ['2026-13', '2026-00', '2026-1', '26-01'])
+      expect(monthQuerySchema.safeParse({ month: bad }).success, bad).toBe(false)
+    expect(monthQuerySchema.parse({ month: '2026-12' })).toEqual({ month: '2026-12' })
+    expect(MONTH_RE.test('2026-13')).toBe(false)
+    const entry = { debtId: 'd1', kind: 'repay', at: 1, amount: 10 }
+    expect(debtEntryInputSchema.safeParse({ ...entry, forMonth: '2026-12' }).success).toBe(true)
+    expect(debtEntryInputSchema.safeParse({ ...entry, forMonth: '2026-13' }).success).toBe(false)
+  })
+})

@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 import { MAX } from '../limits'
-import { idSchema, patchOf, timestampSchema } from '../common'
+import { idSchema, monthKeySchema, patchOf, timestampSchema } from '../common'
 import { CURRENCIES, type Currency } from '../crm'
 import type { MoneyByCurrency } from '../finance'
 
@@ -124,11 +124,7 @@ const entryShape = {
   spent: z.number().min(0).max(10_000_000_000).nullable().default(null),
   spentCurrency: z.enum(CURRENCIES).nullable().default(null),
   /** yyyy-mm the payment counts for (the month's required payment); null — not a monthly payment. */
-  forMonth: z
-    .string()
-    .regex(/^\d{4}-\d{2}$/)
-    .nullable()
-    .default(null),
+  forMonth: monthKeySchema.nullable().default(null),
   note: z.string().max(MAX.line).default('')
 }
 

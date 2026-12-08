@@ -31,5 +31,5 @@ export function monthKey(ts: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
-/** yyyy-mm, as every month argument of the finance API. */
-export const MONTH_RE = /^\d{4}-\d{2}$/
+/** yyyy-mm (01–12), as every month argument of the finance API. */
+export { MONTH_KEY_RE as MONTH_RE } from '@shared/domain/common'

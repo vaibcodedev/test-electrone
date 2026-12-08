@@ -1,7 +1,7 @@
 /** Withdrawals, derived income, the monthly report and the rate calculator. */
 
 import { z } from 'zod'
-import { idSchema, timestampSchema, patchOf } from '../common'
+import { idSchema, monthKeySchema, timestampSchema, patchOf } from '../common'
 import { CURRENCIES, type Currency } from '../crm'
 import type { ExpenseCategory } from './expenses'
 
@@ -94,7 +94,7 @@ export interface MonthReport {
   regularIncomeReceived: number
 }
 
-export const monthQuerySchema = z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) })
+export const monthQuerySchema = z.object({ month: monthKeySchema })
 
 export type MonthQuery = z.infer<typeof monthQuerySchema>
 

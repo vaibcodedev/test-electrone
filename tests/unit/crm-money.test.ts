@@ -241,3 +241,28 @@ describe('«Оплачено цього місяця» in the CRM overview', () 
     expect((await v.api.projects.overview()).paidThisMonth).toEqual({ USD: 300 })
   })
 })
+
+describe('a payment stays in its project', () => {
+  it('an update cannot move a stage into another project past its price', async () => {
+    const a = await v.api.projects.create({
+      title: 'A',
+      billing: 'fixed',
+      fixedPrice: 1000,
+      currency: 'USD'
+    })
+    const b = await v.api.projects.create({
+      title: 'B',
+      billing: 'fixed',
+      fixedPrice: 100,
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    const stage = await pay.create({ projectId: a.id, amount: 900, currency: 'USD' })
+    const moved = await pay.update({
+      id: stage.id,
+      patch: { projectId: b.id, note: 'x' } as Parameters<typeof pay.update>[0]['patch']
+    })
+    expect(moved.projectId).toBe(a.id)
+    expect(moved.note).toBe('x')
+  })
+})

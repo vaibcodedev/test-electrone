@@ -5,6 +5,10 @@ export const idSchema = z.string().min(1).max(64)
 export const entityTypeSchema = z.enum(ENTITY_TYPES)
 /** Unix epoch milliseconds. */
 export const timestampSchema = z.number().int().nonnegative()
+
+/** A month key yyyy-mm, months 01–12 only («2026-13» would read as January of the next year). */
+export const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/
+export const monthKeySchema = z.string().regex(MONTH_KEY_RE, 'Місяць — у форматі РРРР-ММ (01–12)')
 export const urlSchema = z.string().trim().max(2048)
 
 /** Loose email check: something@domain.tld, no spaces. Empty counts as valid (the field is optional). */

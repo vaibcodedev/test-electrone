@@ -50,7 +50,8 @@ export const paymentInputSchema = z.object({
   paidAt: timestampSchema.nullable().default(null),
   note: z.string().max(MAX.short).default('')
 })
-export const paymentPatchSchema = patchOf(paymentInputSchema)
+/** A stage stays in its project: moving it would skip the other project's price check (it is not offered either). */
+export const paymentPatchSchema = patchOf(paymentInputSchema.omit({ projectId: true }))
 export type PaymentInput = z.input<typeof paymentInputSchema>
 export type PaymentPatch = z.input<typeof paymentPatchSchema>
 

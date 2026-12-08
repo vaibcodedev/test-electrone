@@ -17,6 +17,7 @@ import {
   withdrawalInputSchema,
   withdrawalPatchSchema
 } from '@shared/domain/finance'
+import { monthKeySchema } from '@shared/domain/common'
 import { credentials, expenses, subscriptions, withdrawals } from '../../db/schema'
 import { newId, now, NotFoundError } from '../../core/util'
 import { idArg, updateArgs } from '../context'
@@ -91,7 +92,7 @@ export class FinanceModule extends FinanceReports {
         const { id, month, paid, amount } = z
           .object({
             id: idArg,
-            month: z.string().regex(/^\d{4}-\d{2}$/),
+            month: monthKeySchema,
             paid: z.boolean(),
             // Becomes an expense: same ceiling as expenseInputSchema.amount.
             amount: expenseInputSchema.shape.amount.optional()
