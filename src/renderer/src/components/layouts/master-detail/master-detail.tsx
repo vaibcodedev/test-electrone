@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode
+} from 'react'
 import { cn } from '@/lib/utils'
 import { paneExitMs } from '@/lib/motion/motion'
 import { withViewTransition } from '@/lib/motion/view-transition'
@@ -6,7 +13,14 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { useUi } from '@/stores/ui-store'
 import { DetailShownContext } from './detail-shown'
 import { useOpenParam } from '@/components/common/record/use-open-param'
-import { DETAIL_MIN_PX, FILL, HOLD_MS, LIST_MIN_PX, NOTHING_HELD } from './master-detail-model'
+import {
+  DETAIL_MIN_HEIGHT_PX,
+  DETAIL_MIN_PX,
+  FILL,
+  HOLD_MS,
+  LIST_MIN_PX,
+  NOTHING_HELD
+} from './master-detail-model'
 import { useOverlayMode } from './use-overlay-mode'
 import { usePageFrame } from '@/components/layouts/page'
 
@@ -59,6 +73,15 @@ export function MasterDetail({
     return () => clearTimeout(timer)
   }, [holding, closing, heldLeaving, overlay])
   const shown = detail ?? (holding || closing ? held.node : null)
+  // A record beside the list needs height too: under the page's header a short window left it ~300px (its title
+  // and little else). Asked from the page while it shows; too little — the page scrolls as one and the record
+  // covers it (overlay above).
+  const needRoom = frame?.need
+  const wantsRoom = !!shown && !narrow
+  useLayoutEffect(() => {
+    if (!wantsRoom || !needRoom) return
+    return needRoom(DETAIL_MIN_HEIGHT_PX, group.current)
+  }, [wantsRoom, needRoom])
   const beside = !!shown && !overlay
   return (
     // One group whether or not a record is open: the list stays mounted, so opening a record keeps its scroll.

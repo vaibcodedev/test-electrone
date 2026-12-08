@@ -20,6 +20,11 @@ export interface PageFrame {
   viewport: number
   /** Registers an element that takes the page's free height (a list, PageBody); returns the unregister. */
   register: (el: HTMLElement) => () => void
+  /**
+   * Asks for `px` of height for `el` (or the free height itself) while it holds — a record open beside the list —
+   * else the page scrolls as one; returns the release.
+   */
+  need: (px: number, el?: HTMLElement | null) => () => void
 }
 
 export const PageFrameContext = createContext<PageFrame | null>(null)

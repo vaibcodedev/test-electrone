@@ -12,12 +12,19 @@ export const PAGE_FIT_SLACK_PX = 8
 
 /**
  * Whether the page scrolls as one. `viewport` — the page's visible height; `fixed` — everything but the list
- * region (header, banners, paddings); `wasWhole` — the current mode, for the slack.
+ * region (header, banners, paddings); `wasWhole` — the current mode, for the slack; `need` — what the region's
+ * content asks for besides (a record open beside the list: its pane must show more than its title).
  */
-export function scrollsWhole(viewport: number, fixed: number, wasWhole: boolean): boolean {
+export function scrollsWhole(
+  viewport: number,
+  fixed: number,
+  wasWhole: boolean,
+  need = 0
+): boolean {
   if (viewport <= 0) return wasWhole
   const min =
-    Math.max(PAGE_LIST_MIN_PX, viewport * PAGE_LIST_MIN_SHARE) + (wasWhole ? PAGE_FIT_SLACK_PX : 0)
+    Math.max(PAGE_LIST_MIN_PX, viewport * PAGE_LIST_MIN_SHARE, need) +
+    (wasWhole ? PAGE_FIT_SLACK_PX : 0)
   return viewport - fixed < min
 }
 

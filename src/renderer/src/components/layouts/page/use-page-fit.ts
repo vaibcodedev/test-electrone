@@ -5,6 +5,14 @@ import { pickRegion, scrollsWhole } from './page-model'
 
 const FITS = { whole: false, fixed: 0, viewport: 0 }
 
+/** A box inside the page's region that asks for `px` of height (PageFrame.need). */
+interface PageNeed {
+  px: number
+  el: HTMLElement | null
+  /** The rest of the region besides the box, from the last measure in place. */
+  extra: number
+}
+
 /**
  * Decides whether a Page scrolls as one area (page-model.ts) and gives its frame to the lists inside. The ref goes
  * on the page's scroll area. `fixed` = the area's content height minus the list region's: the same in both modes
@@ -28,6 +36,16 @@ export function usePageFit(): [PageFrame, (el: HTMLDivElement | null) => void] {
       bump()
     }
   }, [])
+  const needs = useRef(new Set<PageNeed>())
+  const need = useCallback((px: number, el?: HTMLElement | null) => {
+    const n: PageNeed = { px, el: el ?? null, extra: 0 }
+    needs.current.add(n)
+    bump()
+    return () => {
+      needs.current.delete(n)
+      bump()
+    }
+  }, [])
 
   useLayoutEffect(() => {
     if (!scroller) return
@@ -38,7 +56,13 @@ export function usePageFit(): [PageFrame, (el: HTMLDivElement | null) => void] {
       if (region instanceof HTMLElement) {
         const fixed = Math.round(scroller.scrollHeight - region.offsetHeight)
         const viewport = scroller.clientHeight
-        next = { whole: scrollsWhole(viewport, fixed, prev.whole), fixed, viewport }
+        // What else the region holds above the asking box (tiles, gaps, paddings), measured while the region fills
+        // the rest; while the page scrolls as one the last measure stands (the box has its natural height then).
+        for (const n of needs.current)
+          if (n.el?.isConnected && !prev.whole)
+            n.extra = Math.max(0, region.offsetHeight - n.el.offsetHeight)
+        const needed = Math.max(0, ...[...needs.current].map((n) => n.px + n.extra))
+        next = { whole: scrollsWhole(viewport, fixed, prev.whole, needed), fixed, viewport }
       }
       if (
         next.whole === prev.whole &&
@@ -68,6 +92,9 @@ export function usePageFit(): [PageFrame, (el: HTMLDivElement | null) => void] {
     }
   }, [scroller, regionsVersion])
 
-  const frame = useMemo(() => ({ ...fit, scroller, register }), [fit, scroller, register])
+  const frame = useMemo(
+    () => ({ ...fit, scroller, register, need }),
+    [fit, scroller, register, need]
+  )
   return [frame, setScroller]
 }
