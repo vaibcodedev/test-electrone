@@ -72,7 +72,6 @@ function AddBalance(): ReactElement {
   const [name, setName] = useState('')
   const [amount, setAmount] = useState<number | null>(null)
   const [currency, setCurrency] = useState<Currency>('UAH')
-  const { attach, reason, attempted, submit } = useFormGate(true)
   const create = useApiMutation('plans', 'createBalance', {
     successMessage: 'Залишок додано',
     onSuccess: () => {
@@ -80,6 +79,7 @@ function AddBalance(): ReactElement {
       setAmount(null)
     }
   })
+  const { attach, reason, attempted, submit } = useFormGate(true, create.isPending)
   return (
     <form
       ref={attach}

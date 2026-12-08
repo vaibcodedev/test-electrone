@@ -32,7 +32,7 @@ export function AddWordForm({ onAdded }: { onAdded?: () => void }): ReactElement
   const errorId = `${id}-term-error`
   const create = useApiMutation('english', 'create', { successMessage: 'Слово додано' })
   // «Слово» is required: «Додати» is off until it is typed; Enter without it puts the cursor there and says so.
-  const { attach, reason, attempted, submit } = useFormGate()
+  const { attach, reason, attempted, submit } = useFormGate(true, create.isPending)
   const missingTerm = attempted && !form.term.trim()
 
   const send = (): void => {

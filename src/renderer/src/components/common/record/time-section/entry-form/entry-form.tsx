@@ -47,7 +47,7 @@ export function EntryForm({
   const overnight = !!range && !!d.from && !!d.to && d.to < d.from
   const unchanged = edit && JSON.stringify(d) === JSON.stringify(initial)
   // A field showing an error (minutes out of range): the button is off and Enter adds nothing.
-  const { attach, reason: gateReason, submit } = useFormGate()
+  const { attach, reason: gateReason, submit } = useFormGate(true, pending)
   const reason =
     gateReason ??
     (!range ? 'Вкажіть час З–До або кількість хвилин' : unchanged ? NO_CHANGES : undefined)

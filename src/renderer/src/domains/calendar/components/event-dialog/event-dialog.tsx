@@ -83,7 +83,12 @@ function EventDialogForm({
   const invalid = startAt === null || endBeforeStart
   const unchanged = !!event && baseline === JSON.stringify(form)
   // An empty title (required) or a field showing an error: «Додати» is off and Enter sends nothing (useFormGate).
-  const { attach, reason: gateReason, attempted, submit } = useFormGate(open)
+  const {
+    attach,
+    reason: gateReason,
+    attempted,
+    submit
+  } = useFormGate(open, create.isPending || update.isPending)
   const reason = gateReason ?? (unchanged ? NO_CHANGES : undefined)
   const reasonId = useId()
   // A colour outside the palette (older data) stays visible and chosen, first in the row.

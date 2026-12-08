@@ -100,7 +100,7 @@ export function TagsPage(): ReactElement {
   }
 
   // The name is required: «Додати» is off while it is empty, Enter adds nothing (useFormGate).
-  const { attach, reason, submit: gate } = useFormGate()
+  const { attach, reason, submit: gate } = useFormGate(true, create.isPending)
   if (query.failed) return <LoadError title="Не вдалося завантажити мітки" onRetry={query.retry} />
   return (
     <Page>
@@ -120,7 +120,7 @@ export function TagsPage(): ReactElement {
         >
           <Card className="gap-3">
             <CardContent className="flex flex-col gap-3">
-              <form ref={attach} onSubmit={(e) => gate(e, () => void submit())}>
+              <form ref={attach} onSubmit={(e) => gate(e, submit)}>
                 <InputGroup className="bg-card">
                   {/* data-page-new: there is no lime button in the header, so `N` puts the caret here. */}
                   <InputGroupInput

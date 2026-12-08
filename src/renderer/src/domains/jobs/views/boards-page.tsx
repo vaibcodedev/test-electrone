@@ -181,12 +181,12 @@ export function JobBoardsPage(): ReactElement {
   const { data: stats } = useApi('jobs', 'stats', { from: 0 })
   const [name, setName] = useState('')
   const nameRef = useRef<HTMLInputElement>(null)
-  // The name is required: «Додати сайт» is off while it is empty, Enter adds nothing (useFormGate).
-  const { attach, reason, submit: gate } = useFormGate()
   const create = useApiMutation('jobs', 'createBoard', {
     successMessage: 'Сайт додано',
     onSuccess: () => setName('')
   })
+  // The name is required: «Додати сайт» is off while it is empty, Enter adds nothing (useFormGate).
+  const { attach, reason, submit: gate } = useFormGate(true, create.isPending)
   const reorder = useApiMutation('jobs', 'reorderBoards')
   // The dropped order stays until the server's list comes back (adjusting state while rendering): dropping it when
   // the request settled showed the old order for a few frames before the refetch — the card jumped back and forth.

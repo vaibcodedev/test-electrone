@@ -76,3 +76,28 @@ test('«Нова мітка»: «Додати» off while empty, Enter adds noth
   await expect(field).toHaveValue('')
   await expect(add).toBeDisabled()
 })
+
+test('«Новий план»: a double Enter before the dialog re-renders creates one plan', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  const name = `План ${uid()}`
+  const count = async (): Promise<number> =>
+    ((await rpc('plans.list', {})) as { title: string }[]).filter((p) => p.title === name).length
+  await go('/finance/plans')
+  await win.locator('[data-slot="page-header"]').getByRole('button', { name: 'Новий план' }).click()
+  const dialog = win.getByRole('dialog', { name: 'Новий план' })
+  await dialog.getByLabel('Назва').fill(name)
+  await dialog.getByLabel('Сума', { exact: true }).fill('1000')
+  await expect(dialog.getByRole('button', { name: 'Створити план' })).toBeEnabled()
+  // Three submits in one task: none of them sees `pending` yet (a frozen page let queued Enters through).
+  await dialog.locator('form').evaluate((f: HTMLFormElement) => {
+    f.requestSubmit()
+    f.requestSubmit()
+    f.requestSubmit()
+  })
+  await expect(dialog).toBeHidden()
+  await expect.poll(count).toBe(1)
+  await win.waitForTimeout(500)
+  expect(await count()).toBe(1)
+})

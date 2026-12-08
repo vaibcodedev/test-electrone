@@ -39,7 +39,7 @@ export function MarkAmountAction({
   // Neither an empty field nor 0 is a payment: the same «more than 0» rule as the dialogs.
   const canSubmit = amount !== null && amount > 0 && !pending
   // An empty sum (required) or one out of range: the button is off and Enter marks nothing.
-  const { attach, reason, submit: gate } = useFormGate(open)
+  const { attach, reason, submit: gate } = useFormGate(open, pending)
   return (
     <Popover
       open={open}
@@ -60,7 +60,7 @@ export function MarkAmountAction({
             gate(e, () => {
               if (!canSubmit || amount === null) return
               setPending(true)
-              onSubmit(amount)
+              return onSubmit(amount)
                 .then(() => setOpen(false))
                 .catch(() => undefined)
                 .finally(() => setPending(false))

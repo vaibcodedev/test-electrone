@@ -81,8 +81,8 @@ export function CredentialForm({
     successMessage: 'Доступ збережено',
     onSuccess: onDone
   })
-  const { attach, reason: gateReason, attempted, submit } = useFormGate()
   const pending = create.isPending || update.isPending
+  const { attach, reason: gateReason, attempted, submit } = useFormGate(true, pending)
 
   const renderField = (f: FormField): ReactElement => {
     const id = `${uid}-${f.key}`

@@ -7,6 +7,7 @@ import {
   type FormEvent
 } from 'react'
 import { firstToFix, formBlockReason, isText } from '@/lib/form/form-validity'
+import { IDLE_MS, SubmitLock } from '@/lib/form/submit-lock'
 
 export interface FormGate {
   /** The <form>'s ref callback (`ref={gate.attach}`). */
@@ -17,9 +18,10 @@ export interface FormGate {
   attempted: boolean
   /**
    * Call from the form's onSubmit (`onSubmit={(e) => submit(e, send)}`): sends only when nothing is missing or wrong. Otherwise nothing is sent; the first field to
-   * fix gets the focus and says what's wrong — Enter can't be disabled like the button.
+   * fix gets the focus and says what's wrong — Enter can't be disabled like the button. One send at a time
+   * (SubmitLock): a second Enter before the first is over sends nothing — return the promise, or pass `pending`.
    */
-  submit: (e: FormEvent, send: () => void) => void
+  submit: (e: FormEvent, send: () => void | Promise<unknown>) => void
 }
 
 /**
@@ -27,11 +29,20 @@ export interface FormGate {
  * count), the browser's own checks pass, and no field shows an error (`aria-invalid` / `data-invalid`). No form
  * collects its fields' validity by hand. The DOM is the store (useSyncExternalStore): re-read on input / change,
  * when a field marks itself invalid (MutationObserver) and after every commit (a value set by React — a reset, a
- * picker — fires no event). `active` false — not watching (a closed dialog).
+ * picker — fires no event). `active` false — not watching and sending nothing (a closed dialog in its exit motion).
+ * `pending` — the form's request is running: with it a send that returns nothing stays the only one until it's over.
  */
-export function useFormGate(active = true): FormGate {
+export function useFormGate(active = true, pending = false): FormGate {
   const [form, setForm] = useState<HTMLFormElement | null>(null)
   const [attempted, setAttempted] = useState(false)
+  const [lock] = useState(() => new SubmitLock())
+  // Layout effects: they run before the next input event is handled, a passive one could come after it.
+  useLayoutEffect(() => {
+    lock.pending(pending)
+  }, [lock, pending])
+  useLayoutEffect(() => {
+    if (active) lock.reset()
+  }, [lock, active])
   // Who to tell after a commit: the store's own listeners.
   const [afterCommit] = useState(() => new Set<() => void>())
   const subscribe = useCallback(
@@ -90,17 +101,32 @@ export function useFormGate(active = true): FormGate {
   // A closed dialog forgets the try: the next opening starts quiet (reset during render, not in an effect).
   if (!active && attempted) setAttempted(false)
   const submit = useCallback(
-    (e: FormEvent, send: () => void): void => {
+    (e: FormEvent, send: () => void | Promise<unknown>): void => {
       e.preventDefault()
+      if (!active || lock.busy) return
       if (!read()) {
         // Sent: the form usually resets for the next entry, which must not open in red.
         setAttempted(false)
-        return send()
+        const token = lock.take()
+        if (token === null) return
+        let result: void | Promise<unknown>
+        try {
+          result = send()
+        } catch (err) {
+          lock.release(token)
+          throw err
+        }
+        const idle = (): void => void setTimeout(() => lock.idle(token), IDLE_MS)
+        // A failed send takes the next try at once (the caller shows the error itself). A successful one usually
+        // closes the form: until that render it stays locked, then the form is inactive.
+        if (result instanceof Promise) result.then(idle, () => lock.release(token))
+        else idle()
+        return
       }
       setAttempted(true)
       if (form) firstToFix(form)?.focus()
     },
-    [form, read]
+    [form, read, active, lock]
   )
   return { attach: setForm, reason, attempted, submit }
 }

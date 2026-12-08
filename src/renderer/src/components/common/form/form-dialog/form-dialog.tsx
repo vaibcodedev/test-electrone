@@ -83,7 +83,8 @@ export function FormDialog({
   }
   const unchanged = values !== undefined && baseline !== null && fingerprint(values) === baseline
   // Empty required fields and fields showing an error block the submit by themselves: read from the form.
-  const { attach, reason: gateReason, attempted, submit } = useFormGate(open)
+  // One send per try: a second Enter before the first is over (or after it, while the dialog closes) sends nothing.
+  const { attach, reason: gateReason, attempted, submit } = useFormGate(open, pending)
   const reason = invalid
     ? (invalidReason ?? gateReason ?? FILL_REQUIRED)
     : (gateReason ?? (unchanged ? NO_CHANGES : undefined))
@@ -111,11 +112,7 @@ export function FormDialog({
         <form
           ref={attach}
           className="group/form flex min-h-0 flex-col gap-6"
-          onSubmit={(e) =>
-            submit(e, () => {
-              if (!blocked) void onSubmit()
-            })
-          }
+          onSubmit={(e) => submit(e, () => (blocked ? undefined : onSubmit()))}
         >
           <FormAttemptContext.Provider value={attempted}>
             <DialogBody>

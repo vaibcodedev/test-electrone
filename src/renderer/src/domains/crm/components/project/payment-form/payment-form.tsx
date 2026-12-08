@@ -91,7 +91,7 @@ export function PaymentForm({
     due === initial.dueAt &&
     note === initial.note
   // An empty sum (required) or a field showing an error: the button is off and Enter adds nothing.
-  const { attach, reason: gateReason, attempted, submit } = useFormGate()
+  const { attach, reason: gateReason, attempted, submit } = useFormGate(true, pending)
   return (
     <Card className="p-4">
       <form

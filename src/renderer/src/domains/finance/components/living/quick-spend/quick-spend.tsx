@@ -48,7 +48,7 @@ export function QuickSpend({
   // A remount of the amount field clears it after a save (NumberField keeps its own text while focused).
   const [round, setRound] = useState(0)
   const create = useApiMutation('finance', 'createExpense', { successMessage: 'Витрату записано' })
-  const { attach, reason, submit } = useFormGate()
+  const { attach, reason, submit } = useFormGate(true, create.isPending)
   const zero = amount !== null && amount <= 0
   return (
     <form

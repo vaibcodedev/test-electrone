@@ -33,7 +33,7 @@ export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): Reac
       else toast.success('Закладку додано', open)
     }
   })
-  const { attach, reason, submit } = useFormGate()
+  const { attach, reason, submit } = useFormGate(true, create.isPending)
   const invalid = !!text.trim() && !normalizeLinkUrl(text)
   const showError = invalid && touched
 

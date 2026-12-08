@@ -22,7 +22,7 @@ export function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void })
     onSuccess: (idea) => onCreated(idea.id)
   })
   // The title is required: «+» is off while it is empty (with the reason), Enter adds nothing.
-  const { attach, reason, submit } = useFormGate()
+  const { attach, reason, submit } = useFormGate(true, create.isPending)
   return (
     <form
       ref={attach}

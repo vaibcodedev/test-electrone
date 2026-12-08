@@ -56,7 +56,7 @@ export function NewApplicationButton({
     })
   }
   // «Посада» is required, a bad link is an error: the button is off and Enter adds nothing (useFormGate).
-  const { attach, reason, submit: gate } = useFormGate(open)
+  const { attach, reason, submit: gate } = useFormGate(open, create.isPending)
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
