@@ -131,10 +131,9 @@ test('a card from the quick field opens for reading, not in «Редагуват
   await expect(field).toHaveValue('')
   await field.press('Escape')
   await backlog.getByText(`Швидка ${tag}`).click()
-  await expect(win.locator('[data-detail-mode]').first()).toHaveAttribute(
-    'data-detail-mode',
-    'view'
-  )
+  // The card opens in a sheet; the board's own header has a mode too.
+  const sheet = win.getByRole('dialog').locator('[data-detail-mode]').first()
+  await expect(sheet).toHaveAttribute('data-detail-mode', 'view')
   await win.keyboard.press('Escape')
   await rpc('boards.remove', board.id)
 })
