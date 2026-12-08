@@ -23,49 +23,54 @@ export function ResumeFileRow({
   )
   const viewable = canPreviewResume(resume)
   return (
-    <div className="flex items-center gap-2 rounded-xl bg-card px-3 py-2">
-      <FileText className="size-4 shrink-0 text-muted-foreground" />
-      {viewable ? (
-        // The name sits in its own span: truncate on the inline-flex button itself cut it mid-word without «…».
-        <Button
-          variant="link"
-          className="min-w-0 flex-1 justify-start text-body font-normal"
-          title={resume.fileName}
-          onClick={onPreview}
-        >
-          <span className="truncate">{resume.fileName}</span>
-        </Button>
-      ) : (
-        <span
-          className={cn(
-            'min-w-0 flex-1 truncate text-body',
-            !resume.filePath && 'text-muted-foreground'
-          )}
-        >
-          {resume.fileName || 'Файл не прикріплено'}
-        </span>
-      )}
-      {resume.size > 0 && (
-        <span className="text-caption text-muted-foreground">{fmtBytes(resume.size)}</span>
-      )}
-      {viewable && (
-        <Button variant="soft" size="xs" onClick={onPreview}>
-          <Eye /> Відкрити
-        </Button>
-      )}
-      {/* soft, not subtle: the file row is already bg-card, where subtle reads as bare text. */}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant="soft" size="xs" onClick={picker.open}>
-            <FileUp /> {resume.filePath ? 'Замінити файл' : 'Прикріпити файл'}
+    // A narrow card (two columns at 960): the buttons go to a second line, the name keeps its 12rem.
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card px-3 py-2">
+      <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-2">
+        <FileText className="size-4 shrink-0 text-muted-foreground" />
+        {viewable ? (
+          // The name sits in its own span: truncate on the inline-flex button itself cut it mid-word without «…».
+          <Button
+            variant="link"
+            className="min-w-0 flex-1 justify-start text-body font-normal"
+            title={resume.fileName}
+            onClick={onPreview}
+          >
+            <span className="truncate">{resume.fileName}</span>
           </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          {resume.filePath
-            ? 'Замінити файл цієї версії (старий файл буде видалено)'
-            : 'Прикріпити PDF або документ до цієї версії'}
-        </TooltipContent>
-      </Tooltip>
+        ) : (
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate text-body',
+              !resume.filePath && 'text-muted-foreground'
+            )}
+          >
+            {resume.fileName || 'Файл не прикріплено'}
+          </span>
+        )}
+      </div>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        {resume.size > 0 && (
+          <span className="text-caption text-muted-foreground">{fmtBytes(resume.size)}</span>
+        )}
+        {viewable && (
+          <Button variant="soft" size="xs" onClick={onPreview}>
+            <Eye /> Відкрити
+          </Button>
+        )}
+        {/* soft, not subtle: the file row is already bg-card, where subtle reads as bare text. */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="soft" size="xs" onClick={picker.open}>
+              <FileUp /> {resume.filePath ? 'Замінити файл' : 'Прикріпити файл'}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {resume.filePath
+              ? 'Замінити файл цієї версії (старий файл буде видалено)'
+              : 'Прикріпити PDF або документ до цієї версії'}
+          </TooltipContent>
+        </Tooltip>
+      </div>
       {picker.input}
     </div>
   )
