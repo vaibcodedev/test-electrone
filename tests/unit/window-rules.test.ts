@@ -44,8 +44,8 @@ const h = vi.hoisted(() => {
     hide(): void {
       this.calls.push('hide')
     }
-    focus(): void {}
-    setBounds(): void {}
+    focus = (): void => undefined
+    setBounds = (): void => undefined
     loadURL(): Promise<void> {
       return Promise.resolve()
     }
