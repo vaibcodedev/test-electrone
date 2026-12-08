@@ -1,16 +1,18 @@
 import type { ReactElement } from 'react'
 import { WORD_STAGES, type WordStage } from '@shared/domain/english'
 import { FilterBar } from '@/components/common/data/filter-bar'
-import { FilterChips } from '@/components/common/data/filter-chips'
 import { SearchInput } from '@/components/common/data/search-input'
+import { ValueFilter } from '@/components/common/data/value-filter'
 import { TagFilter } from '@/components/common/record/tags'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
-import { presentChips } from '@/components/common/data/filter-helpers'
 import { STAGE_COLOR, STAGE_LABEL } from '../../../model/labels'
 import type { WordFilters as Filters } from '../../../hooks/use-word-filters'
 import { KindSelect } from '../kind-select'
 
-/** The dictionary's filter row: stage chips (only the stages present), then kind, «Обране», tag and search. */
+/**
+ * The dictionary's filter row: stage and kind as one button each (not a row of chips — the low header of
+ * «Клієнти й проєкти»), then «Обране», tag and search.
+ */
 export function WordFilters({
   filters: f,
   byStage
@@ -21,21 +23,26 @@ export function WordFilters({
   return (
     <FilterBar
       chips={
-        <FilterChips
-          label="Стадія"
-          allLabel="Усі стадії"
-          // The dots are the legend of the same dots in the rows.
-          options={presentChips(WORD_STAGES, byStage, (s) => STAGE_LABEL[s], f.stage).map((o) => ({
-            ...o,
-            dot: STAGE_COLOR[o.value]
-          }))}
-          value={f.stage}
-          onChange={f.setStage}
-        />
+        <>
+          {/* Counts hide the stages without words; the dots are the legend of the same dots in the rows. */}
+          <ValueFilter
+            allLabel="Усі стадії"
+            searchPlaceholder="Знайти стадію…"
+            resetLabel="Скинути стадію"
+            options={WORD_STAGES.map((s) => ({
+              value: s,
+              label: STAGE_LABEL[s],
+              count: byStage[s] ?? 0,
+              dot: STAGE_COLOR[s]
+            }))}
+            value={f.stage}
+            onChange={(v) => f.setStage(WORD_STAGES.find((s) => s === v))}
+          />
+          <KindSelect value={f.kind} onChange={f.setKind} />
+        </>
       }
       trailing={
         <>
-          <KindSelect value={f.kind} onChange={f.setKind} />
           <FavoriteFilter type="word" value={f.favorite} onChange={f.setFavorite} />
           <TagFilter value={f.tagId} onChange={f.setTagId} />
           <SearchInput
