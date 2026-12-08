@@ -10,6 +10,12 @@ const hashPath = (win: Page): Promise<string> =>
   win.evaluate(() => location.hash.slice(1).split('?')[0])
 const mode = (win: Page): Locator => win.locator('[data-detail-mode]').first()
 
+/** «Переклад, приклад» of the add-word form: the other fields, folded under the one «Нове слово». */
+async function openWordFields(win: Page): Promise<void> {
+  const toggle = win.getByRole('button', { name: /Переклад, приклад/ })
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
+}
+
 /**
  * Answers every entry due today except `keep` («Згадали»), so a session holds only the test's words. The daily goal
  * is lifted first: with the default 10 new words a day, the seeded words would use it up before the test's ones.
@@ -157,12 +163,13 @@ test.describe('англійська: слово → тренування', () =>
     const term = `rollout${uid()}`
 
     await go('/english')
-    await win.getByRole('textbox', { name: 'Слово', exact: true }).fill(term)
+    await win.getByRole('textbox', { name: 'Нове слово', exact: true }).fill(term)
+    await openWordFields(win)
     await win.getByRole('textbox', { name: 'Переклад', exact: true }).fill('викатка')
     await win.getByRole('textbox', { name: 'Переклад', exact: true }).press('Enter')
     await expect(win.getByText('Слово додано').first()).toBeVisible()
-    await expect(win.getByRole('textbox', { name: 'Слово', exact: true })).toHaveValue('')
-    await expect(win.getByRole('textbox', { name: 'Слово', exact: true })).toBeFocused()
+    await expect(win.getByRole('textbox', { name: 'Нове слово', exact: true })).toHaveValue('')
+    await expect(win.getByRole('textbox', { name: 'Нове слово', exact: true })).toBeFocused()
 
     const [created] = (await rpc('english.list', { search: term })) as {
       id: string
@@ -252,14 +259,15 @@ test.describe('англійська: слово → тренування', () =>
     const { win, rpc, go } = vault
     const before = (await rpc('english.stats')).total
     await go('/english')
+    await openWordFields(win)
     const translation = win.getByRole('textbox', { name: 'Переклад', exact: true })
     await translation.fill('без слова')
     // «Слово» is required: «Додати» is off, and Enter adds nothing but says what is missing.
     await expect(win.getByRole('button', { name: 'Додати', exact: true })).toBeDisabled()
     await translation.press('Enter')
     await expect(win.getByText('Введіть слово або фразу')).toBeVisible()
-    await expect(win.getByRole('textbox', { name: 'Слово', exact: true })).toBeFocused()
-    await expect(win.getByRole('textbox', { name: 'Слово', exact: true })).toHaveAttribute(
+    await expect(win.getByRole('textbox', { name: 'Нове слово', exact: true })).toBeFocused()
+    await expect(win.getByRole('textbox', { name: 'Нове слово', exact: true })).toHaveAttribute(
       'aria-invalid',
       'true'
     )
@@ -319,6 +327,11 @@ test.describe('англійська: слово → тренування', () =>
     await dialog.getByRole('button', { name: 'Створити правило' }).click()
     await expect(win.getByText('Правило створено').first()).toBeVisible()
     const [rule] = (await rpc('english.list', { kind: 'rule', search: name })) as { id: string }[]
+    // The new rule opens beside the list. When the header leaves the list too little height the page scrolls as
+    // one and the open record covers all of it, the filters too (by design) — close it before filtering.
+    await expect(mode(win)).toBeVisible()
+    await win.keyboard.press('Escape')
+    await expect(mode(win)).toHaveCount(0)
 
     // The «Граматика» filter shows rules only; the row reads the example as a sentence, without the brackets.
     await win.getByRole('combobox', { name: 'Тип' }).click()
