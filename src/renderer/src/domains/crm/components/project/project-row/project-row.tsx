@@ -17,12 +17,12 @@ import { ProjectProgress } from '../project-progress'
  * windows stand in the same columns in every row of a list, whatever the name and the status.
  * - Narrow: a stack — name and «⋯», terms, status, the bar, the windows.
  * - From 36rem: name and status (at the right) on top; the bar under the name, the windows under the status.
- * - From 56rem: one line — name with the status right after it, the bar, the windows, «⋯».
+ * - From 56rem: one line — name, the status in a column of its own, the bar, the windows, «⋯».
  */
 const ZONES = cn(
   "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_auto_auto] [grid-template-areas:'title_menu'_'desc_desc'_'badges_badges'_'body_body'_'figures_figures']",
   "@xl:grid-cols-[minmax(0,1fr)_17rem_auto] @xl:grid-rows-[auto_auto_auto] @xl:gap-x-5 @xl:[grid-template-areas:'title_badges_menu'_'desc_badges_menu'_'body_figures_figures']",
-  "@4xl:grid-cols-[minmax(0,max-content)_minmax(max-content,1fr)_26%_17rem_auto] @4xl:grid-rows-[1fr_auto_auto_1fr] @4xl:[grid-template-areas:'._badges_body_figures_menu'_'title_badges_body_figures_menu'_'desc_badges_body_figures_menu'_'._badges_body_figures_menu']"
+  "@4xl:grid-cols-[minmax(0,1fr)_7.5rem_26%_17rem_auto] @4xl:grid-rows-[1fr_auto_auto_1fr] @4xl:[grid-template-areas:'._badges_body_figures_menu'_'title_badges_body_figures_menu'_'desc_badges_body_figures_menu'_'._badges_body_figures_menu']"
 )
 
 /**
