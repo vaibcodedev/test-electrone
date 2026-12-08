@@ -39,6 +39,7 @@ import { ChecklistsModule } from '@main/domains/checklists'
 import { DevProjectsModule } from '@main/domains/dev-projects'
 import { GitClient } from '@main/services/git-client'
 import { ScriptRunner } from '@main/system/script-runner'
+import { noOutside } from './outside'
 import { idleThresholdMs } from '@shared/domain/time'
 import type { ModuleContext } from '@main/domains/context'
 import type { Api as ApiContract } from '@shared/api'
@@ -111,7 +112,8 @@ export class Vault {
       this.db,
       this.files,
       this.registry,
-      this.fileTextIndexer
+      this.fileTextIndexer,
+      noOutside
     )
     const bus = new EventBus()
     this.timer = new TimerService({
@@ -144,7 +146,13 @@ export class Vault {
     const english = new EnglishModule(m)
     const freelance = new FreelanceModule(m, this.crm)
     const checklists = (this.checklists = new ChecklistsModule(m))
-    this.devProjects = new DevProjectsModule(m, new GitClient(), new ScriptRunner(bus), this.timer)
+    this.devProjects = new DevProjectsModule(
+      m,
+      new GitClient(),
+      new ScriptRunner(bus),
+      this.timer,
+      noOutside
+    )
     for (const d of [
       ...this.boards.descriptors,
       ...this.crm.descriptors,

@@ -1,4 +1,4 @@
-import { app, clipboard, shell } from 'electron'
+import { app, clipboard } from 'electron'
 import { statSync } from 'fs'
 import { dirname } from 'path'
 import { z } from 'zod'
@@ -8,6 +8,7 @@ import type { AppPaths } from '../core/paths'
 import type { ConfigStore } from '../core/config-store'
 import { log, logFilePath } from '../core/logger'
 import { openPathOrThrow } from '../core/open-path'
+import type { Outside } from '../core/outside'
 import { UserError } from '../core/util'
 import type { DashboardService } from '../services/dashboard-service'
 import type { QuickAddService } from '../services/quick-add-service'
@@ -26,11 +27,12 @@ export class AppApiFactory {
       windows: WindowManager
       dashboard: DashboardService
       quickAdd: QuickAddService
+      outside: Outside
     }
   ) {}
 
   settings(): SettingsApi {
-    const { config, paths, shortcuts } = this.deps
+    const { config, paths, shortcuts, outside } = this.deps
     return {
       get: async () => config.settings,
       update: async (patch) => {
@@ -65,9 +67,13 @@ export class AppApiFactory {
         })()
       }),
       openDataDir: () =>
-        openPathOrThrow(paths.dataDir, 'Не вдалося відкрити папку — можливо, її видалено'),
+        openPathOrThrow(outside, paths.dataDir, 'Не вдалося відкрити папку — можливо, її видалено'),
       openLogs: () =>
-        openPathOrThrow(dirname(logFilePath()), 'Не вдалося відкрити папку — можливо, її видалено')
+        openPathOrThrow(
+          outside,
+          dirname(logFilePath()),
+          'Не вдалося відкрити папку — можливо, її видалено'
+        )
     }
   }
 
@@ -81,7 +87,7 @@ export class AppApiFactory {
   }
 
   app(): AppApi {
-    const { windows, dashboard, quickAdd } = this.deps
+    const { windows, dashboard, quickAdd, outside } = this.deps
     return {
       dashboard: async () => dashboard.get(),
       quickAdd: async (input) => quickAdd.add(input),
@@ -94,7 +100,7 @@ export class AppApiFactory {
         const u = z.string().url().parse(url)
         if (!/^(https?|mailto):/i.test(u))
           throw new UserError('Відкривати можна лише посилання http(s) і mailto')
-        await shell.openExternal(u)
+        await outside.openExternal(u)
       },
       copyText: async (text) => clipboard.writeText(z.string().max(5_000_000).parse(text)),
       logError: async (args) => {

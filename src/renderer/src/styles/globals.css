@@ -594,6 +594,11 @@
   .prose-vault > * + * {
     margin-top: 0.7em;
   }
+  /* Running text is read at about 75 characters a line (wide screens gave 140); tables, code blocks and pictures
+     keep the full width. */
+  .prose-vault > :is(p:not(:has(img)), h1, h2, h3, h4, h5, h6, ul, ol, blockquote) {
+    max-width: 75ch;
+  }
   .prose-vault h1 {
     @apply font-display text-headline;
   }

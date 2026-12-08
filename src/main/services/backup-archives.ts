@@ -11,6 +11,7 @@ import {
 } from 'fs'
 import { dirname, join } from 'path'
 import { log } from '../core/logger'
+import type { Outside } from '../core/outside'
 import type { AsyncZippable } from 'fflate'
 import { zipAsync } from '../core/zip'
 import type { BackupEntry } from '@shared/domain/system'
@@ -59,6 +60,8 @@ export abstract class BackupArchives {
     /** `folderCopies: false` — «Тестовий режим»: test data never goes to an outside folder. */
     protected readonly opts: {
       folderCopies: boolean
+      /** «Відкрити папку» of the copies folder. */
+      outside: Pick<Outside, 'openPath'>
       hostname?: string
       /**
        * Background reading of attached files (PDF text): paused for the swap — a file held open by it makes the
@@ -67,7 +70,7 @@ export abstract class BackupArchives {
       fileWork?: { pause(): Promise<void>; resume(): void }
       /** After a successful restore, once the index is rebuilt (the PDF text backfill). */
       afterRestore?: () => void
-    } = { folderCopies: true }
+    }
   ) {}
 
   list(): BackupEntry[] {

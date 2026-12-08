@@ -2,6 +2,7 @@ import { and, desc, eq, gte, isNotNull, isNull, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import type { PaymentsApi } from '@shared/api'
 import { paymentInputSchema, paymentPatchSchema, type Payment } from '@shared/domain/crm'
+import { fmtMoney } from '@shared/money'
 import { payments, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { newId, now, NotFoundError, UserError } from '../../core/util'
@@ -122,8 +123,7 @@ export class Payments {
       .reduce((sum, p) => sum + p.amount, 0)
     const left = Math.round((project.fixedPrice - others) * 100) / 100
     if (amount > left + 0.005) {
-      const fmt = (n: number): string =>
-        `${n.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ${currency}`
+      const fmt = (n: number): string => fmtMoney(n, currency)
       throw new UserError(
         left > 0
           ? `Етапи перевищують вартість проєкту (${fmt(project.fixedPrice)}): можна додати щонайбільше ${fmt(left)}. Змініть суму або вартість проєкту.`

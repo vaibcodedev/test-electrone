@@ -33,3 +33,16 @@ export const AllPaid: Story = {
   ]
 }
 export const NoPayments: Story = { decorators: [seedRows([])] }
+/** More than five: the rest behind «Показати ще». */
+export const Long: Story = {
+  decorators: [
+    seedRows(
+      Array.from({ length: 12 }, (_, i) => ({
+        ...SUBSCRIPTION_ROWS[0],
+        id: `s${i}`,
+        title: `Платіж ${i + 1}`,
+        expenseId: null
+      }))
+    )
+  ]
+}

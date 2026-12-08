@@ -54,7 +54,7 @@ export function NotesPage(): ReactElement {
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || folder || favorite)
   const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
-  // In natural order from main («Папка 2» before «Папка 10»). The selected folder stays even when it has just
+  // In natural order from main («Тека 2» before «Тека 10»). The selected folder stays even when it has just
   // been emptied, so the active filter is visible.
   const folderOptions = [
     ...named.map((c) => ({ value: c.folder, label: c.folder, count: c.count })),

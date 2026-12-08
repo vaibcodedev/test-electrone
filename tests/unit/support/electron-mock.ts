@@ -2,7 +2,6 @@
 export const electronMock = {
   app: { getVersion: () => 'test', getPath: () => '', isPackaged: false },
   BrowserWindow: { getAllWindows: () => [] },
-  shell: { openPath: async () => '', showItemInFolder: () => undefined },
   clipboard: {},
   nativeImage: {},
   safeStorage: { isEncryptionAvailable: () => false }

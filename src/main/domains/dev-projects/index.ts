@@ -4,8 +4,7 @@
  * and reads git status (git: services/git-client, processes: system/script-runner).
  */
 
-import { dialog, BrowserWindow, shell } from 'electron'
-import { spawn } from 'child_process'
+import { dialog, BrowserWindow } from 'electron'
 import { existsSync, statSync } from 'fs'
 import { asc, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -21,6 +20,7 @@ import {
 } from '@shared/domain/dev'
 import { devProjects } from '../../db/schema'
 import type { Orm } from '../../db/client'
+import type { Outside } from '../../core/outside'
 import { newId, now, NotFoundError, UserError } from '../../core/util'
 import { githubRepoOf, type GitClient } from '../../services/git-client'
 import type { ScriptRunner } from '../../system/script-runner'
@@ -46,7 +46,8 @@ export class DevProjectsModule {
     private readonly m: ModuleContext,
     private readonly gitClient: GitClient,
     private readonly scripts: ScriptRunner,
-    private readonly time: DevProjectTime
+    private readonly time: DevProjectTime,
+    private readonly outside: Outside
   ) {}
 
   private get db(): Orm {
@@ -149,7 +150,7 @@ export class DevProjectsModule {
       .where(eq(devProjects.id, projectId))
       .run()
     if (target === 'folder') {
-      void shell.openPath(p.path)
+      void this.outside.openPath(p.path)
       return
     }
     // Editors/terminals start through a shell: refuse paths a shell could interpret ($(…), %VAR%, &…).
@@ -158,18 +159,9 @@ export class DevProjectsModule {
         'Шлях до папки містить спецсимволи (" % ^ & | < > $ ` !) — перейменуйте папку, щоб відкрити її звідси.'
       )
     const quoted = `"${p.path}"`
-    const launch = (cmd: string, args: string[], onFail?: () => void): void => {
-      // One command string: args + shell:true is deprecated (DEP0190). The path is quoted and checked above.
-      const child = spawn([cmd, ...args].join(' '), {
-        shell: true,
-        detached: true,
-        stdio: 'ignore',
-        windowsHide: true
-      })
-      child.on('error', () => onFail?.())
-      child.on('exit', (code) => code && code !== 0 && onFail?.())
-      child.unref()
-    }
+    // The path is quoted and checked above.
+    const launch = (cmd: string, args: string[], onFail?: () => void): void =>
+      this.outside.runDetached([cmd, ...args].join(' '), onFail)
     const fail = (message: string) => () => this.m.bus.emit('toast', { kind: 'error', message })
     if (target === 'vscode')
       launch(

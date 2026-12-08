@@ -6,6 +6,9 @@ import { fmtDayFull } from '@/lib/format/format'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { barsConfig } from '../../../model/today'
 
+/** «2026-12-08» → «8». */
+const dayOfMonth = (day: unknown): string => String(Number(String(day).slice(8)))
+
 /** Answers per day: single series, exact numbers on hover, today's tick bold (docs/design-system.md → Графіки). */
 export function AnswersChart({ data }: { data: EnglishStats['days'] }): ReactElement {
   const today = data.at(-1)?.day
@@ -24,6 +27,9 @@ export function AnswersChart({ data }: { data: EnglishStats['days'] }): ReactEle
           axisLine={{ stroke: 'var(--border)' }}
           tickMargin={4}
           height={20}
+          // Recharts measures this text to decide which days fit: without it the whole «2026-12-08» was measured
+          // and a week showed three labels of seven.
+          tickFormatter={dayOfMonth}
           tick={({ x, y, payload }) => (
             <text
               x={x}
@@ -33,7 +39,7 @@ export function AnswersChart({ data }: { data: EnglishStats['days'] }): ReactEle
               fill={payload.value === today ? 'var(--foreground)' : 'var(--muted-foreground)'}
               fontWeight={payload.value === today ? 600 : 400}
             >
-              {Number(String(payload.value).slice(8))}
+              {dayOfMonth(payload.value)}
             </text>
           )}
         />

@@ -105,7 +105,7 @@ function PlanRow({
       <div className="flex items-start gap-3">
         <span
           className={cn(
-            'mt-px w-4 shrink-0 text-body tabular-nums',
+            'mt-px min-w-5 shrink-0 text-body tabular-nums',
             active ? 'text-ink-muted' : 'text-muted-foreground'
           )}
           title="Пріоритет"

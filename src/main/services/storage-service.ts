@@ -4,6 +4,7 @@ import type { StorageApi } from '@shared/api'
 import { storageFolderSchema, type StorageFreed, type StorageUsage } from '@shared/domain/system'
 import { log } from '../core/logger'
 import { openPathOrThrow } from '../core/open-path'
+import type { Outside } from '../core/outside'
 import { UserError } from '../core/util'
 import { removeFiles } from '../core/remove-files'
 import {
@@ -43,6 +44,7 @@ export interface StorageDeps {
   /** Called only when needed: session.defaultSession exists after app ready. */
   session: () => CacheSession
   backups: BackupPruner
+  outside: Pick<Outside, 'openPath'>
   /** Injectable for tests (counts walks). */
   walk?: typeof walkSizes
 }
@@ -253,6 +255,7 @@ export class StorageService {
       openFolder: async (args) => {
         const { folder } = storageFolderSchema.parse(args)
         await openPathOrThrow(
+          this.deps.outside,
           this.folderPath(folder),
           'Не вдалося відкрити папку — можливо, її видалено'
         )

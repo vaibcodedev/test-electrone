@@ -22,12 +22,15 @@ import type { ModuleContext } from '../domains/context'
 import type { ChecklistsModule } from '../domains/checklists'
 import type { DevProjectsModule } from '../domains/dev-projects'
 import { idleThresholdMs } from '@shared/domain/time'
+import { createOutside } from '../system/outside'
 
 /** The base of the composition root: paths, config, the database and the cross-cutting services. */
 export abstract class ContainerBase {
   readonly paths = new AppPaths()
   readonly config = new ConfigStore(this.paths.configFile)
   readonly bus = new EventBus()
+  /** The browser, Explorer, editors: silent in automated runs. */
+  readonly outside = createOutside()
   readonly db = new DbContext(
     this.paths.dbFile,
     this.paths.migrationsDir,
@@ -54,7 +57,8 @@ export abstract class ContainerBase {
     this.db,
     this.files,
     this.registry,
-    this.fileTextIndexer
+    this.fileTextIndexer,
+    this.outside
   )
   readonly secrets = new SecretBox()
   readonly revisions = new RevisionService(

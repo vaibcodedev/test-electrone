@@ -22,6 +22,7 @@ import { ConfigStore } from '@main/core/config-store'
 import { EventBus } from '@main/core/event-bus'
 import { BackupService } from '@main/services/backup-service'
 import { openVault, type Vault } from './support/vault'
+import { noOutside } from './support/outside'
 
 /** A rename that fails like Windows does when an antivirus or Explorer holds the file. */
 let busy: null | ((from: string) => boolean) = null
@@ -97,6 +98,9 @@ function hookReadFileSync(dir: string, except: string[], fn: () => Buffer): () =
 
 const nextSecond = (): Promise<void> => new Promise((r) => setTimeout(r, 1100)) // names are stamped to the second
 
+/** The options of a main profile. */
+const PLAIN = { folderCopies: true, outside: noOutside }
+
 let v: Vault
 let paths: AppPaths
 let config: ConfigStore
@@ -106,7 +110,7 @@ beforeEach(() => {
   v = openVault()
   paths = new AppPaths(v.dir)
   config = new ConfigStore(join(v.dir, 'config.json'))
-  backups = new BackupService(v.db, paths, config, v.search, new EventBus())
+  backups = new BackupService(v.db, paths, config, v.search, new EventBus(), PLAIN)
 })
 afterEach(() => {
   busy = null
@@ -199,7 +203,7 @@ describe('auto backup', () => {
     vi.spyOn(bus, 'emit').mockImplementation((event, payload) => {
       if (event === 'toast') toasts.push(payload)
     })
-    backups = new BackupService(v.db, paths, config, v.search, bus)
+    backups = new BackupService(v.db, paths, config, v.search, bus, PLAIN)
     backups.startAuto()
     const manual = backups.create({ saveAs: false })
     vi.advanceTimersByTime(20_000)
@@ -335,6 +339,7 @@ describe('«Папка для копій»', () => {
     })
     backups = new BackupService(v.db, paths, config, v.search, bus, {
       folderCopies: true,
+      outside: noOutside,
       hostname: 'Test-PC'
     })
   })
@@ -427,7 +432,8 @@ describe('«Папка для копій»', () => {
     await expect(backups.useFolder(paths.backupsDir)).rejects.toThrow(/всередині папки даних Vault/)
     expect(backups.folderInfo().path).toBeNull()
     const sandbox = new BackupService(v.db, paths, config, v.search, new EventBus(), {
-      folderCopies: false
+      folderCopies: false,
+      outside: noOutside
     })
     await expect(sandbox.chooseFolder()).rejects.toThrow(/тестовому режимі/)
     expect(sandbox.folderInfo().enabled).toBe(false)

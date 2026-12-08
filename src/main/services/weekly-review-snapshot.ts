@@ -5,6 +5,7 @@ import type { WeekMetric, WeekSection, WeekSnapshot, WeeklyReview } from '@share
 import { calendarItemRoute } from '@shared/domain/calendar'
 import type { TimeByEntry } from '@shared/domain/time'
 import { isOverdue } from '@shared/due'
+import { fmtMoney } from '@shared/money'
 import { boards, cards, weeklyReviews } from '../db/schema'
 import { addDays, dayKey, startOfWeek } from '../core/util'
 import { WeeklyReviewNumbers } from './weekly-review-numbers'
@@ -123,7 +124,7 @@ export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
       .map((s) => ({
         type: 'event' as const,
         id: s.id,
-        title: `${s.title} · ${s.amount} ${s.currency}`,
+        title: `${s.title} · ${fmtMoney(s.amount, s.currency)}`,
         subtitle: 'Платіж не позначено',
         // Not «Подія»: the row borrows the event type only for its icon.
         kind: 'Регулярний платіж',

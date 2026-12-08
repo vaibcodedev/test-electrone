@@ -92,7 +92,11 @@ export abstract class BackupFolderSync extends BackupRestore {
   async openFolder(): Promise<void> {
     const dir = this.config.backupFolder.path
     if (!dir) throw new UserError('Папку для копій не вибрано')
-    await openPathOrThrow(dir, 'Не вдалося відкрити папку для копій — можливо, диск відключено')
+    await openPathOrThrow(
+      this.opts.outside,
+      dir,
+      'Не вдалося відкрити папку для копій — можливо, диск відключено'
+    )
   }
 
   /**

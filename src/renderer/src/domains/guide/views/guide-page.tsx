@@ -38,7 +38,8 @@ export function GuidePage(): ReactElement {
       <div className="flex min-h-0 flex-1 gap-6 px-8">
         <GuideToc sections={list} active={active} onJump={jump} />
         <div ref={scroller} className="min-w-0 flex-1 overflow-y-auto scroll-smooth pr-2">
-          <div className="flex flex-col gap-3 pb-[40vh]">
+          {/* A reading column: on a wide screen the cards were 1900px with half of each empty. */}
+          <div className="flex max-w-4xl flex-col gap-3 pb-[40vh]">
             {list.map((s) => (
               <GuideSectionCard key={s.id} section={s} onOpenRoute={(route) => navigate(route)} />
             ))}

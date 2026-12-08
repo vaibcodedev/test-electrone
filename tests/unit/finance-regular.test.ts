@@ -11,6 +11,7 @@ import { FinanceModule, monthKey } from '@main/domains/finance'
 import { FreelanceModule } from '@main/domains/freelance'
 import { expenses, incomes } from '@main/db/schema'
 import { nextBillingAt } from '@shared/domain/finance'
+import { fmtMoney } from '@shared/money'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -211,6 +212,22 @@ describe('regular payment «оплачено»', () => {
     expect(moved.regularMonth).toBe('2026-03')
     const unlinked = await api.updateExpense({ id: e.id, patch: { subscriptionId: null } })
     expect(unlinked.regularMonth).toBeNull()
+  })
+})
+
+describe('the calendar title of a regular payment', () => {
+  it('writes the sum as «Фінанси» do (fmtMoney), not «15000 UAH»', async () => {
+    await fin.api().createSubscription({
+      title: 'Оренда',
+      amount: 15000,
+      currency: 'UAH',
+      billingDay: 5,
+      startedAt: at(2026, 1, 1)
+    })
+    const [item] = fin.calendarFeed(at(2026, 3, 1), at(2026, 3, 31))
+    // The currency word comes from the ICU of the runtime (Electron writes «грн»): the same call as the renderer's.
+    expect(item.title).toBe(`Платіж: Оренда · ${fmtMoney(15000, 'UAH')}`)
+    expect(item.title).not.toContain('15000')
   })
 })
 

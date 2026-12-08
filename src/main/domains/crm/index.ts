@@ -13,6 +13,7 @@ import {
   type Currency,
   type ProjectStatus
 } from '@shared/domain/crm'
+import { fmtMoney } from '@shared/money'
 import { clients, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { SoftRepository } from '../../core/soft-repository'
@@ -124,7 +125,7 @@ export class CrmModule {
       key: `payment:${p.id}`,
       source: 'payment',
       ref: { type: 'project', id: p.projectId },
-      title: `Оплата ${p.amount} ${p.currency} · ${p.projectTitle}`,
+      title: `Оплата ${fmtMoney(p.amount, p.currency)} · ${p.projectTitle}`,
       startAt: p.dueAt!,
       endAt: null,
       allDay: true,

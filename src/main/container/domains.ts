@@ -53,7 +53,7 @@ export abstract class ContainerDomains extends ContainerBase {
     this.moduleCtx,
     this.timer,
     new SecretClipboard(clipboard),
-    new SshTerminal()
+    new SshTerminal(this.outside.ssh)
   )
   readonly checklists = new ChecklistsModule(this.moduleCtx)
   readonly english = new EnglishModule(this.moduleCtx, () => ({
@@ -66,7 +66,13 @@ export abstract class ContainerDomains extends ContainerBase {
   readonly jobs = new JobsModule(this.moduleCtx, this.calendar)
   readonly git = new GitClient()
   readonly scripts = new ScriptRunner(this.bus)
-  readonly devProjects = new DevProjectsModule(this.moduleCtx, this.git, this.scripts, this.timer)
+  readonly devProjects = new DevProjectsModule(
+    this.moduleCtx,
+    this.git,
+    this.scripts,
+    this.timer,
+    this.outside
+  )
   readonly github = new GithubService(this.config, this.secrets)
   readonly ai = this.createAi()
   /** ШІ у фінпланах: sums and plan parameters only, shown to the person before they go. */

@@ -42,8 +42,9 @@ export function ComponentToolbar({
   onDelete: () => void
 }): ReactElement {
   return (
-    // items-start: with a two-line title the controls stay next to its first line.
-    <header className="flex flex-wrap items-start gap-3 border-b border-border px-6 py-3">
+    // items-start: with a two-line title the controls stay next to its first line. pl-3 / pr-5: the edges of the
+    // editor under it (its p-3, plus the 8px scrollbar lane on the right).
+    <header className="flex flex-wrap items-start gap-3 border-b border-border py-3 pr-5 pl-3">
       {/* The way back of every record page (BackLink), on the title's first line (h-9). Esc while reading goes back
           to the gallery; while editing Esc leaves editing (EditToggle). */}
       <div className="flex h-9 items-center">
@@ -60,7 +61,8 @@ export function ComponentToolbar({
             value={title}
             onChange={onTitle}
             maxLength={LIMITS.title}
-            className={mode.editing ? 'max-h-[2.5em] overflow-y-auto' : 'line-clamp-2'}
+            // 2lh + the top padding only (as InlineTitle): any more showed the tops of a third line.
+            className={mode.editing ? 'max-h-[calc(2lh+0.25rem)] overflow-y-auto' : 'line-clamp-2'}
           />
         </div>
         {/* Every control is centred on the title's first line (h-9): the language badge and the layout switch sat at different heights. */}

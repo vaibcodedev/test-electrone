@@ -1,5 +1,4 @@
 import { existsSync } from 'fs'
-import { shell } from 'electron'
 import { and, asc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import type { FilesApi } from '@shared/api'
@@ -12,6 +11,7 @@ import type { DbContext } from '../db/client'
 import { attachments } from '../db/schema'
 import { newId, now, NotFoundError, UserError } from '../core/util'
 import { openPathOrThrow } from '../core/open-path'
+import type { Outside } from '../core/outside'
 import type { EntityRegistry } from '../core/registry'
 import type { FileStorage } from './file-storage'
 
@@ -24,9 +24,9 @@ export interface AttachmentTextHooks {
 const FILE_OPEN_ERROR = 'Не вдалося відкрити файл — можливо, його видалено або перейменовано'
 
 /** Opens a stored file in its default app — never a program or a script (an attachment may come from anywhere). */
-async function openStored(abs: string): Promise<void> {
+async function openStored(outside: Outside, abs: string): Promise<void> {
   if (isExecutableFile(abs)) throw new UserError(EXECUTABLE_FILE_MESSAGE)
-  await openPathOrThrow(abs, FILE_OPEN_ERROR)
+  await openPathOrThrow(outside, abs, FILE_OPEN_ERROR)
 }
 
 /** Files attached to any entity. */
@@ -35,7 +35,8 @@ export class AttachmentService {
     private readonly ctx: DbContext,
     private readonly storage: FileStorage,
     private readonly registry: EntityRegistry,
-    private readonly texts: AttachmentTextHooks
+    private readonly texts: AttachmentTextHooks,
+    private readonly outside: Outside
   ) {}
 
   list(ref: EntityRef): Attachment[] {
@@ -81,11 +82,11 @@ export class AttachmentService {
   }
 
   async open(id: string): Promise<void> {
-    await openStored(this.storage.resolve(this.find(id).path))
+    await openStored(this.outside, this.storage.resolve(this.find(id).path))
   }
 
   reveal(id: string): void {
-    shell.showItemInFolder(this.storage.resolve(this.find(id).path))
+    this.outside.showItemInFolder(this.storage.resolve(this.find(id).path))
   }
 
   clearFor(ref: EntityRef): void {
@@ -112,14 +113,14 @@ export class AttachmentService {
       reveal: async (id) => this.reveal(idSchema.parse(id)),
       // storage.resolve() throws for anything outside <data>/files, so only stored files can be opened.
       openPath: async (path) =>
-        openStored(this.storage.resolve(z.string().min(1).max(1000).parse(path))),
+        openStored(this.outside, this.storage.resolve(z.string().min(1).max(1000).parse(path))),
       // «Показати в папці» (a gallery tile): Explorer with the file selected. showItemInFolder says nothing when
       // the file is gone, so that is checked first.
       revealPath: async (path) => {
         const abs = this.storage.resolve(z.string().min(1).max(1000).parse(path))
         if (!existsSync(abs))
           throw new UserError('Файлу вже немає — можливо, його видалено або перейменовано')
-        shell.showItemInFolder(abs)
+        this.outside.showItemInFolder(abs)
       },
       copyImage: async (path) => this.storage.copyImage(z.string().min(1).max(1000).parse(path)),
       clipboardHasImage: async () => this.storage.clipboardHasImage(),
