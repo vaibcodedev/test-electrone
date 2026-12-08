@@ -181,6 +181,10 @@ export function RecordMenuHost(): ReactElement {
   }, [open])
 
   const a = req?.anchor
+  // From the pointer (a right click: a zero box) the menu opens to its right, like a native one: Radix then moves it
+  // up and down to fit the window. Hanging below a point in the middle of the window, it had only the lower half and
+  // hid its last items under a scroll. From «⋯» or the keyboard it hangs below its element.
+  const point = !!req && !req.anchor.width && !req.anchor.height
   return (
     <>
       <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
@@ -206,9 +210,9 @@ export function RecordMenuHost(): ReactElement {
             // sheet in «Редагувати» asked «Зберегти зміни?»). The text menu does the same.
             layerBranch
             loop
-            side="bottom"
-            align={req.align}
-            sideOffset={req.anchor.height ? 4 : 2}
+            side={point ? 'right' : 'bottom'}
+            align={point ? 'start' : req.align}
+            sideOffset={point ? 2 : 4}
             aria-label={`Дії: ${req.def.title(req.record)}`}
             aria-labelledby={undefined}
             // Fading out it is inert: a row under a moving pointer would take focus back from the record.
