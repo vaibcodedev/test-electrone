@@ -38,6 +38,7 @@ export function ConditionsSection({
       <div className="grid grid-cols-2 gap-4">
         <Field label="Формат">
           <Segmented
+            size="default"
             value={a.format}
             onChange={(format) => patch({ format })}
             options={WORK_FORMATS.map((f) => ({ value: f, label: FORMAT_LABEL[f] }))}

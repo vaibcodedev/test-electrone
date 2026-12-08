@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { TagsApi } from '@shared/api'
 import type { EntityType } from '@shared/entity-types'
@@ -13,10 +13,14 @@ import {
   type TagWithUsage
 } from '@shared/domain/common'
 import { tagInputSchema, type TagInput } from '@shared/domain/system'
+import { naturalCompare } from '@shared/natural-sort'
 import type { DbContext, Orm } from '../db/client'
 import { entityTags, tags } from '../db/schema'
 import type { EntityRegistry } from '../core/registry'
 import { newId, now, NotFoundError, UserError } from '../core/util'
+
+/** «2» before «10», Ukrainian letters in their place — as every other list of names the person types. */
+const byName = (a: { name: string }, b: { name: string }): number => naturalCompare(a.name, b.name)
 
 /** Global tags shared by every module (polymorphic entity_tags). */
 export class TagService {
@@ -48,8 +52,8 @@ export class TagService {
     return this.db
       .select()
       .from(tags)
-      .orderBy(asc(tags.name))
       .all()
+      .sort(byName)
       .map((t) => ({ ...t, usage: usage.get(t.id) ?? 0 }))
   }
 
@@ -118,9 +122,9 @@ export class TagService {
       .from(entityTags)
       .innerJoin(tags, eq(tags.id, entityTags.tagId))
       .where(and(eq(entityTags.entityType, type), inArray(entityTags.entityId, ids)))
-      .orderBy(asc(tags.name))
       .all()
-    for (const r of rows) {
+    // In JS, not SQL: its order is by code points («10» before «2», «є» and «і» after «я»).
+    for (const r of rows.sort((a, b) => byName(a.tag, b.tag))) {
       const list = result.get(r.entityId) ?? []
       list.push(r.tag)
       result.set(r.entityId, list)

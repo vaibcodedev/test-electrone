@@ -149,6 +149,7 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
             <Field label="Тип" className="col-span-full min-w-0 @7xl:col-span-1">
               <Segmented
                 wrap
+                size="default"
                 className="w-fit max-w-full"
                 value={kind}
                 onChange={setKind}

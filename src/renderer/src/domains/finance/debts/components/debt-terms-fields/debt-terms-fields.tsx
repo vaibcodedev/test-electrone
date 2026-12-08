@@ -166,7 +166,8 @@ export function DebtTermsFields({
             placeholder: v.kind === 'other' ? 'без відсотків' : undefined
           })}
           <Segmented
-            className="mb-0.5 w-fit"
+            className="w-fit"
+            size="default"
             label="Ставка за"
             value={v.ratePeriod}
             onChange={(ratePeriod: RatePeriod) => onChange({ ratePeriod })}
@@ -177,7 +178,8 @@ export function DebtTermsFields({
           />
         </div>
       )}
-      <div className="grid grid-cols-2 items-start gap-3">
+      {/* A field alone in the grid (a loan without interest) takes the row, as the fields around it. */}
+      <div className="grid grid-cols-2 items-start gap-3 *:only:col-span-2">
         {shows('minPayment') &&
           num('minPayment', MIN_PAYMENT_LABEL[v.kind], {
             unit,

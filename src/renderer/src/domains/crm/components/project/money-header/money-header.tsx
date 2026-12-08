@@ -53,7 +53,7 @@ const PerUnit = ({
   unit: string
 }): ReactElement => (
   <span className="whitespace-nowrap">
-    <MoneyValue amount={amount} currency={currency} />
+    <MoneyValue full amount={amount} currency={currency} />
     <span className="font-sans text-body text-muted-foreground">{unit}</span>
   </span>
 )
@@ -114,7 +114,7 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
       label="Оплачено"
       value={
         moneyEntries(p.paid).length ? (
-          <MoneyLines value={p.paid} compact emptyLabel="ще немає оплат" />
+          <MoneyLines value={p.paid} compact full emptyLabel="ще немає оплат" />
         ) : (
           <EmptyValue>ще немає оплат</EmptyValue>
         )
@@ -128,7 +128,7 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
       label={p.billing === 'fixed' ? 'Залишилося отримати' : 'Очікується'}
       value={
         p.outstandingAmount > 0 ? (
-          <MoneyValue amount={p.outstandingAmount} currency={p.currency} />
+          <MoneyValue full amount={p.outstandingAmount} currency={p.currency} />
         ) : (
           <EmptyValue>
             {p.billing === 'fixed' && p.fixedPrice === 0
@@ -161,7 +161,7 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
               p.rate === 0 ? (
                 <EmptyValue>ставку не вказано</EmptyValue>
               ) : p.earnedAmount > 0 ? (
-                <MoneyValue amount={p.earnedAmount} currency={p.currency} />
+                <MoneyValue full amount={p.earnedAmount} currency={p.currency} />
               ) : (
                 <EmptyValue>ще не зароблено</EmptyValue>
               )
@@ -199,7 +199,7 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
             label="Вартість проєкту"
             value={
               p.fixedPrice > 0 ? (
-                <MoneyValue amount={p.fixedPrice} currency={p.currency} />
+                <MoneyValue full amount={p.fixedPrice} currency={p.currency} />
               ) : (
                 <EmptyValue>{PRICE_MISSING}</EmptyValue>
               )

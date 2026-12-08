@@ -188,8 +188,7 @@ export function JobBoardsPage(): ReactElement {
   // The name is required: «Додати сайт» is off while it is empty, Enter adds nothing (useFormGate).
   const { attach, reason, submit: gate } = useFormGate(true, create.isPending)
   const reorder = useApiMutation('jobs', 'reorderBoards')
-  // The dropped order stays until the server's list comes back (adjusting state while rendering): dropping it when
-  // the request settled showed the old order for a few frames before the refetch — the card jumped back and forth.
+  // The dropped order stays until the server's list comes back: dropped on settle, the old order flashed back.
   const [order, setOrder] = useState<string[] | null>(null)
   const [orderOf, setOrderOf] = useState(boards)
   if (boards !== orderOf) {
@@ -215,6 +214,7 @@ export function JobBoardsPage(): ReactElement {
     <Page>
       <PageHeader
         title="Сайти вакансій"
+        className="max-w-240"
         subtitle="Де шукати щодня. Норма зараховується за відгуками з сайту; якщо вакансій немає — закрийте день позначкою на огляді."
         actions={
           <form

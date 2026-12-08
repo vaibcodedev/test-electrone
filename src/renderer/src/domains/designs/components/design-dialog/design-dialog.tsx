@@ -45,6 +45,12 @@ export function DesignDialog({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
+        // Focus the dialog itself, not its first header button («Закріпити»): its tooltip popped up over the picture
+        // (as SheetContent does). ← / → work from here.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          ;(e.currentTarget as HTMLElement).focus({ preventScroll: true })
+        }}
         onEscapeKeyDown={(e) => guard().onEscapeKeyDown(e)}
         onKeyDown={(e) => {
           if (e.altKey || e.ctrlKey || e.metaKey || isEditableTarget(e.target)) return

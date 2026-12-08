@@ -32,7 +32,9 @@ function ErrorTextField({
     <Field label="Текст помилки">
       <ShowMore
         enabled={readOnly && long}
-        collapsedClass="max-h-56 overflow-hidden mask-[linear-gradient(to_bottom,black_75%,transparent)]"
+        // The text fades into the code block's own background: a mask faded the block itself into the page and took
+        // its rounded bottom away.
+        collapsedClass="relative max-h-56 overflow-hidden rounded-2xl after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-16 after:bg-linear-to-t after:from-(--code-bg) after:to-transparent"
         moreLabel="Показати весь текст"
       >
         <AutoCode

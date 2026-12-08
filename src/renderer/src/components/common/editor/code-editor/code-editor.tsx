@@ -78,6 +78,8 @@ export function CodeEditor({
     <div
       className={cn(
         'relative flex min-w-0 flex-col overflow-hidden rounded-2xl bg-(--code-bg)',
+        // Dark theme: the code background is all but the card's own, a field needs the inputs' border to be seen.
+        !readOnly && 'dark:border dark:border-input',
         className
       )}
     >

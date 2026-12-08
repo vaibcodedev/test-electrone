@@ -64,7 +64,7 @@ export function CompaniesPage(): ReactElement {
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       {/* pr-2 = the list's scrollbar lane: the field lines up with the rows under it. */}
       <div className="flex flex-col gap-1 pr-2">
-        <InputGroup>
+        <InputGroup className="h-11">
           <InputGroupInput
             ref={nameInputRef}
             value={name}
@@ -73,14 +73,16 @@ export function CompaniesPage(): ReactElement {
             placeholder="Нова компанія…"
             maxLength={COMPANY_L.name}
             aria-label="Назва нової компанії"
+            className="pl-4 text-body"
           />
           <InputGroupAddon align="inline-end">
             {/* ghost: the lime «+ Компанія» in the header is the screen's one accent. */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <InputGroupButton
-                  size="icon-xs"
+                  size="icon-sm"
                   variant="ghost"
+                  className="rounded-full"
                   aria-label="Додати компанію"
                   disabled={!name.trim() || create.isPending}
                   onClick={submit}
@@ -129,7 +131,7 @@ export function CompaniesPage(): ReactElement {
             />
           ) : (
             <EmptyState
-              icon={Building2}
+              illustration="map-pin"
               title="Компаній поки немає"
               hint="Картка компанії збирає вакансії, контакти й усі співбесіди в одному місці."
               cta={{ label: 'Додати компанію', icon: Plus, onClick: focusNew }}

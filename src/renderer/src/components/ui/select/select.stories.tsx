@@ -52,6 +52,11 @@ export const Open: Story = { render: (): ReactElement => renderSelect({}, true) 
 
 export const Small: Story = { render: (): ReactElement => renderSelect({ size: 'sm' }) }
 
+/** A filter beside soft buttons (the «English» row). */
+export const Soft: Story = {
+  render: (): ReactElement => renderSelect({ size: 'sm', variant: 'soft' })
+}
+
 export const Invalid: Story = { render: (): ReactElement => renderSelect({ 'aria-invalid': true }) }
 
 export const Disabled: Story = { render: (): ReactElement => renderSelect({ disabled: true }) }

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { MoneyByCurrency } from '@shared/domain/finance'
-import { COMPACT_FROM, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
+import { COMPACT_FROM, fmtMoney, fmtMoneyCompact, fmtMoneyShort } from '@/lib/format/format'
 import { moneyEntries } from '@/lib/format/money'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -33,21 +33,27 @@ function Amount({ text }: { text: string }): ReactElement {
 }
 
 /**
- * A money amount for stat tiles: big sums are shortened («55 млн USD») so they never overflow the tile,
- * the exact amount is in the tooltip. Small sums are shown as is. docs/design-system.md → Числа в тексте.
+ * A money amount for stat tiles: a whole sum goes without «,00» («600 USD», as the rows beside it), big sums are
+ * shortened («55 млн USD») so they never overflow the tile; the exact amount is in the tooltip. Kopecks are never
+ * rounded away: these are the sums of the books. `full` — keep «,00» where the page around writes it so (a
+ * project's money over its table of payments).
+ * docs/design-system.md → Числа в тексте.
  */
 export function MoneyValue({
   amount,
   currency,
-  sign = false
+  sign = false,
+  full = false
 }: {
   amount: number
   currency: string
   sign?: boolean
+  full?: boolean
 }): ReactElement {
   const prefix = sign && amount > 0 ? '+' : ''
-  const short = `${prefix}${fmtMoneyCompact(amount, currency)}`
-  // title: a narrow tile may still cut «600,00 U…»; no tabIndex, so it is safe inside a clickable row too.
+  const bare = !full && Number.isInteger(amount)
+  const short = `${prefix}${(bare ? fmtMoneyShort : fmtMoneyCompact)(amount, currency)}`
+  // title: the exact sum; a narrow tile may also cut «12 400 U…»; no tabIndex, so it is safe inside a clickable row too.
   if (Math.abs(amount) < COMPACT_FROM)
     return (
       <span className={FIT} title={`${prefix}${fmtMoney(amount, currency)}`}>
@@ -78,6 +84,8 @@ type MoneyLinesProps = {
   value: MoneyByCurrency | undefined
   className?: string
   sign?: boolean
+  /** As MoneyValue's. */
+  full?: boolean
   /** Background of the tile: on `ink` the empty phrase is `text-ink-muted`. */
   tone?: 'surface' | 'ink'
 } & (
@@ -99,6 +107,7 @@ export function MoneyLines({
   emptyLabel = '—',
   sign = false,
   compact = false,
+  full = false,
   tone = 'surface'
 }: MoneyLinesProps): ReactElement {
   const entries = moneyEntries(value)
@@ -124,7 +133,7 @@ export function MoneyLines({
     <span className={cn('flex min-w-0 flex-col', className)}>
       {entries.map(([c, v]) =>
         compact ? (
-          <MoneyValue key={c} amount={v} currency={c} sign={sign} />
+          <MoneyValue key={c} amount={v} currency={c} sign={sign} full={full} />
         ) : (
           <span key={c} className="tabular-nums">
             {sign && v > 0 ? '+' : ''}

@@ -36,6 +36,7 @@ export function ProposalBidSection({
         <Field label="Тип ставки">
           <Segmented
             className="w-fit"
+            size="default"
             value={p.bidType}
             onChange={(bidType) => patch({ bidType })}
             options={BID_TYPES.map((t) => ({ value: t, label: BID_TYPE_LABEL[t] }))}

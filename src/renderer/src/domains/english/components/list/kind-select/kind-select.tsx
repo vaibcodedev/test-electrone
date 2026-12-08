@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 import { KIND_LABEL } from '../../../model/labels'
 
 const ALL_KINDS = '__all'
@@ -26,7 +27,13 @@ export function KindSelect({
       value={value ?? ALL_KINDS}
       onValueChange={(v) => onChange(v === ALL_KINDS ? undefined : (v as EntryKind))}
     >
-      <SelectTrigger size="sm" className="w-36" aria-label="Тип">
+      {/* The look of «Усі стадії» beside it (ValueFilter): a soft pill, tinted stronger once a kind is chosen. */}
+      <SelectTrigger
+        size="sm"
+        variant="soft"
+        className={cn(value && 'bg-foreground/12 hover:bg-foreground/16 dark:bg-foreground/12')}
+        aria-label="Тип"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

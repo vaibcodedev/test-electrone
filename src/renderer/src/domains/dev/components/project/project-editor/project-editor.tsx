@@ -125,6 +125,7 @@ export function ProjectEditor({
       <div className="grid grid-cols-2 gap-4">
         <Field label="Типовий редактор">
           <Segmented<Editor>
+            size="default"
             value={p.editor}
             onChange={(editor) => save({ editor })}
             options={[
