@@ -88,7 +88,8 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     const { win, rpc } = vault
     const idea = await openIdeaInEdit(vault)
     await titleField(win).fill('Тимчасово')
-    await win.getByRole('button', { name: 'Скасувати' }).click()
+    // In the pane: a toast left by an earlier test of the shared app may offer «Скасувати» too.
+    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
     await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(idea.title)
     expect(await rpc('ideas.get', idea.id)).not.toBeNull()
@@ -128,7 +129,7 @@ test.describe('«Скасувати» on a record created a moment ago', () => {
     expect(id).toBeTruthy()
     expect(await rpc('notes.get', id)).not.toBeNull()
 
-    await win.getByRole('button', { name: 'Скасувати' }).click()
+    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
     await expect.poll(() => rpc('notes.get', id)).toBeNull()
     await expect.poll(() => openParam(win)).toBeNull()
   })
@@ -141,7 +142,7 @@ test.describe('«Скасувати» on a record created a moment ago', () => {
     const id = await openParam(win)
     await titleField(win).fill(`Чернетка ${uid()}`)
     await win.waitForTimeout(1200) // let the autosave reach the server
-    await win.getByRole('button', { name: 'Скасувати' }).click()
+    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
     await expect.poll(() => rpc('notes.get', id)).toBeNull()
   })
 
