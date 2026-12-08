@@ -12,6 +12,18 @@ export function moneyEntries(m: MoneyByCurrency | undefined): [Currency, number]
     .sort((a, b) => CURRENCIES.indexOf(a[0]) - CURRENCIES.indexOf(b[0]))
 }
 
+/**
+ * The main figure of a per-currency amount and the rest: a low tile or a card window shows one sum big, the other
+ * currencies beside it («+ 150 EUR», «+1») — never added up into one number.
+ */
+export function splitMoney(m: MoneyByCurrency | undefined): {
+  main: [Currency, number] | undefined
+  rest: [Currency, number][]
+} {
+  const [main, ...rest] = moneyEntries(m)
+  return { main, rest }
+}
+
 /** Sign of a currency for input suffixes and chart axes: «₴», «$». */
 export const CURRENCY_SIGN: Record<Currency, string> = {
   USD: '$',

@@ -18,45 +18,72 @@ const MUTED: Record<StatTone, string> = {
  * плитки). `value` is any node: a string, `MoneyValue`, `MoneyLines compact` (it sets its own size).
  * One `ink` or `lime` tile per row at most — it is the row's accent. `empty` — a phrase instead of the value
  * («Оплат цього місяця ще немає») in the tile's muted tone: a zero would read as data; the hint is hidden then.
+ *
+ * `size="compact"` — a low summary row over a list (≈120px instead of ≈240): every part is one line — the label
+ * (with `badge` beside it: a warning such as «2 прострочені»), one big main figure, one hint line («+ 150 EUR»,
+ * «з 12 усього»). Nothing wraps or leaves the tile: the label and the hint end with «…», a long figure too (pass
+ * `MoneyValue` — the exact sum is in its tooltip). Several currencies are never mixed into one figure: the main one
+ * goes in `value`, the rest in `hint`.
  */
 export function StatTile({
   label,
   value,
   hint,
+  badge,
   tone = 'surface',
+  size = 'default',
   empty,
   className
 }: {
   label: ReactNode
   value: ReactNode
   hint?: ReactNode
+  /** Beside the label (compact): a short warning `Badge`; it moves under the label when the tile is narrow. */
+  badge?: ReactNode
   tone?: StatTone
+  size?: 'default' | 'compact'
   empty?: string
   className?: string
 }): ReactElement {
+  const compact = size === 'compact'
   return (
     <Card
+      data-size={size}
       className={cn(
-        'min-h-29.5 gap-2',
+        compact ? 'min-w-0 gap-1.5 py-4' : 'min-h-29.5 gap-2',
         tone === 'ink' && 'bg-ink text-ink-foreground',
         tone === 'lime' && 'bg-lime text-lime-foreground',
         className
       )}
     >
-      <CardHeader>
-        <CardDescription className={cn('text-body font-medium', MUTED[tone])}>
+      <CardHeader className={cn(compact && 'flex min-w-0 flex-wrap items-center gap-2')}>
+        <CardDescription
+          className={cn('text-body font-medium', compact && 'min-w-0 truncate', MUTED[tone])}
+        >
           {label}
         </CardDescription>
+        {badge}
       </CardHeader>
       <CardContent className="min-w-0">
         {empty ? (
-          <div className={cn('min-w-0 text-body', MUTED[tone])}>{empty}</div>
+          <div className={cn('min-w-0 text-body', compact && 'truncate', MUTED[tone])}>{empty}</div>
         ) : (
           <>
-            <div className="min-w-0 font-display text-headline leading-none tabular-nums">
+            <div
+              className={cn(
+                'min-w-0 font-display text-headline leading-none tabular-nums',
+                compact && 'overflow-x-clip text-ellipsis whitespace-nowrap'
+              )}
+            >
               {value}
             </div>
-            {hint && <div className={cn('mt-1.5 text-caption', MUTED[tone])}>{hint}</div>}
+            {hint && (
+              <div
+                className={cn('mt-1.5 text-caption', compact && 'min-w-0 truncate', MUTED[tone])}
+              >
+                {hint}
+              </div>
+            )}
           </>
         )}
       </CardContent>
