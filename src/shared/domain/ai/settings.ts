@@ -2,24 +2,36 @@
 
 import { z } from 'zod'
 import { entityRefSchema, patchOf } from '../common'
-import { AI_PRESET_IDS } from './presets'
+import { AI_PRESET_IDS, isLocalUrl } from './presets'
 
 /* ───────────── Settings (config.json, outside the database) ───────────── */
 
 const HTTP_URL = /^https?:\/\/[^\s/?#]+[^\s]*$/i
+
+/**
+ * Plain http only to this computer: to another one the key and record texts would cross the network unencrypted.
+ * Checked where the address is typed (aiConfigSchema) and before a request; a stored old address stays readable.
+ */
+export function insecureAiAddress(url: string): boolean {
+  return /^http:/i.test(url.trim()) && !isLocalUrl(url.trim())
+}
+
+export const INSECURE_AI_ADDRESS =
+  'Адреса не на цьому комп’ютері — лише https://, інакше ключ і тексти записів підуть мережею незашифрованими'
+
+/** Address of «Своя адреса»; the other presets carry their own. */
+const addressField = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => !v || HTTP_URL.test(v), 'Адреса має починатися з http:// або https://')
 
 export const aiSettingsSchema = z.object({
   /** Off by default: nothing is sent anywhere until the person switches it on. */
   enabled: z.boolean().default(false),
   /** The simplest free option first. */
   preset: z.enum(AI_PRESET_IDS).default('gemini'),
-  /** Address of «Своя адреса»; the other presets carry their own. */
-  baseUrl: z
-    .string()
-    .trim()
-    .max(500)
-    .refine((v) => !v || HTTP_URL.test(v), 'Адреса має починатися з http:// або https://')
-    .default(''),
+  baseUrl: addressField.default(''),
   /** Empty = the preset's recommended model. Cleared when the provider changes. */
   model: z.string().trim().max(120).default(''),
   /** Requests a day: a cap on spending (and on a runaway loop). */
@@ -33,7 +45,9 @@ export type AiSettings = z.infer<typeof aiSettingsSchema>
 export const DEFAULT_AI_SETTINGS: AiSettings = aiSettingsSchema.parse({})
 
 /** What the settings screen may change; consent is given only by the warning before the first request. */
-export const aiConfigSchema = aiSettingsSchema.omit({ consented: true })
+export const aiConfigSchema = aiSettingsSchema.omit({ consented: true }).extend({
+  baseUrl: addressField.refine((v) => !insecureAiAddress(v), INSECURE_AI_ADDRESS).default('')
+})
 
 export const aiConfigPatchSchema = patchOf(aiConfigSchema)
 

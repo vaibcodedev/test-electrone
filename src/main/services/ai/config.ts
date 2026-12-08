@@ -3,6 +3,8 @@ import {
   aiKeySchema,
   aiPreset,
   aiSettingsSchema,
+  insecureAiAddress,
+  INSECURE_AI_ADDRESS,
   isLocalUrl,
   type AiConfigPatch,
   type AiProtocol,
@@ -103,11 +105,13 @@ export abstract class AiConfig {
       ? 'Ключ зашифровано на іншому комп’ютері — вставте його знову'
       : !baseUrl
         ? 'Вкажіть адресу сервісу'
-        : preset.needsKey && !apiKey
-          ? `Додайте ключ ${preset.short}`
-          : !model && !local
-            ? 'Вкажіть модель'
-            : null
+        : preset.id === 'custom' && insecureAiAddress(baseUrl)
+          ? INSECURE_AI_ADDRESS
+          : preset.needsKey && !apiKey
+            ? `Додайте ключ ${preset.short}`
+            : !model && !local
+              ? 'Вкажіть модель'
+              : null
     return { conn: missing ? null : { preset, baseUrl, apiKey, model, local }, missing, keyHint }
   }
 
@@ -143,6 +147,12 @@ export abstract class AiConfig {
     const next = aiSettingsSchema.parse({ ...current, ...data })
     // Another provider's model name would only fail: the new one starts from its recommended model.
     if (data.preset && data.preset !== current.preset && data.model === undefined) next.model = ''
+    // The key and the consent were given to that server: another address starts without them (a typo or a
+    // pasted address must not receive them silently).
+    if (current.baseUrl && next.baseUrl !== current.baseUrl) {
+      this.deps.store.setSecret(keyName('custom'), null)
+      next.consented = next.consented.filter((p) => p !== 'custom')
+    }
     if (
       next.preset !== current.preset ||
       next.baseUrl !== current.baseUrl ||
