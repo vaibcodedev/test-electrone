@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { expect, test, uid, type Vault, type VaultWindow } from './fixtures'
+import { expect, test, uid, type Vault, type VaultWindow, resizeWindow } from './fixtures'
 
 /**
  * Media flows, round 2 (docs/quality-pass.md §4, §6): an imported image gets its palette in the gallery, the
@@ -513,8 +513,8 @@ test.describe('вставка з буфера', () => {
 
 test.describe('добірка: зв’язки поруч із дизайнами', () => {
   test('«Показати ще» перебудовує сітку одним кроком, без проміжного кадру', async ({ vault }) => {
-    const { win, go, rpc } = vault
-    await win.setViewportSize({ width: 1400, height: 900 })
+    const { app, win, go, rpc } = vault
+    await resizeWindow(app, win, 1400, 900)
     const ids: string[] = await win.evaluate(async () => {
       const out: string[] = []
       for (let i = 0; i < 10; i++) {
@@ -598,8 +598,8 @@ test.describe('ряд добірок', () => {
   test('мишею: перетягування й колесо гортають ряд, а клік після перетягування не відкриває добірку', async ({
     vault
   }) => {
-    const { win, rpc, go } = vault
-    await win.setViewportSize({ width: 1200, height: 800 })
+    const { app, win, rpc, go } = vault
+    await resizeWindow(app, win, 1200, 800)
     for (let i = 0; i < 12; i++) await rpc('moodboards.create', { title: `Ряд ${i} ${uid()}` })
     await go('/designs')
     const row = win

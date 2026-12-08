@@ -1,17 +1,11 @@
-import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import type { Page } from '@playwright/test'
+import { expect, resizeWindow, test } from './fixtures'
 
 /**
  * A short window (960×640): a page whose header (tiles, filters, the add form) leaves the list too little height
  * scrolls as one area — the list is reachable, there is no second scroll inside it, and an opened record covers what
- * is on screen. The window is put back to 1440×900 after each test (one window for the run).
+ * is on screen.
  */
-
-const resize = (app: ElectronApplication, width: number, height: number): Promise<void> =>
-  app.evaluate(
-    ({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h),
-    [width, height] as const
-  )
 
 /** Scroll areas inside the page that really scroll, and how many sit inside another one. */
 const scrollAreas = (win: Page): Promise<{ count: number; nested: number }> =>
@@ -29,15 +23,13 @@ const scrollAreas = (win: Page): Promise<{ count: number; nested: number }> =>
   })
 
 test.describe('коротке вікно: сторінка прокручується цілком', () => {
-  test.afterEach(async ({ vault }) => resize(vault.app, 1440, 900))
-
   for (const [route, name] of [
     ['/clients', 'клієнти'],
     ['/english', 'слова']
   ] as const)
     test(`960×640: ${name} досяжні, без вкладеного скролу`, async ({ vault }) => {
       const { app, win, go } = vault
-      await resize(app, 960, 640)
+      await resizeWindow(app, win, 960, 640)
       await go(route)
       const scroller = win.locator('[data-page-scroller]')
       const row = win.locator('[data-slot=page] [data-row-key]').first()
@@ -60,7 +52,7 @@ test.describe('коротке вікно: сторінка прокручуєт�
 
   test('960×640: відкрите слово закриває видиму частину сторінки', async ({ vault }) => {
     const { app, win, go } = vault
-    await resize(app, 960, 640)
+    await resizeWindow(app, win, 960, 640)
     await go('/english')
     const scroller = win.locator('[data-page-scroller]')
     const rows = win.locator('[data-slot=page] [data-row-key]')

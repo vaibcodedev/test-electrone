@@ -41,6 +41,31 @@ export interface Vault {
   errors: string[]
 }
 
+/**
+ * Resizes the page's own window (a spec may leave more windows open, so «the first one» is not it) and waits until
+ * the page really has that width. Always this, never `win.setViewportSize`: in Electron that leaves an emulated size
+ * on the shared window for the rest of the run, and no later resize reaches the page.
+ */
+export async function resizeWindow(
+  app: ElectronApplication,
+  win: Page,
+  width: number,
+  height: number
+): Promise<void> {
+  const own = await app.browserWindow(win)
+  await own.evaluate(
+    (w, [x, y]) => {
+      w.unmaximize()
+      w.setContentSize(x, y)
+    },
+    [width, height] as const
+  )
+  // Not exact: Windows rounds the content size to the screen's scale (960 comes out as 976).
+  await expect
+    .poll(() => win.evaluate((w) => Math.abs(window.innerWidth - w), width))
+    .toBeLessThan(24)
+}
+
 /** Console noise that is not an app error. */
 const IGNORED = [/Electron Security Warning/i, /Download the React DevTools/i]
 
@@ -148,6 +173,8 @@ export const test = base.extend<{ vault: Vault; noErrors: void }, { vaultWorker:
     const s = await vaultWorker.rpc('settings.get')
     if (s.hiddenNavHubs?.length || s.hiddenNavItems?.length)
       await vaultWorker.rpc('settings.update', { hiddenNavHubs: [], hiddenNavItems: [] })
+    // One window for the whole run: a test that resized it must not change the next one.
+    await resizeWindow(vaultWorker.app, win, 1440, 900)
     await vaultWorker.go('/')
     await provide(vaultWorker)
   },
