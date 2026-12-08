@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useRecordCard, type RecordCardState } from '../record-card-context'
+import { TABLE_SLOT } from '../record-card-model'
 
 /** How a window reads: `warn` — needs attention (the word says it too), `muted` — a value that is not there yet. */
 export type FigureTone = 'default' | 'warn' | 'success' | 'muted'
@@ -67,7 +68,11 @@ export function RecordCardFigures({
   return (
     <div
       data-slot="record-card-figures"
-      className={cn('@container/figures [grid-area:figures] mt-3 min-w-0', className)}
+      className={cn(
+        '@container/figures [grid-area:figures] mt-3 min-w-0',
+        card.layout === 'table' && TABLE_SLOT.figures,
+        className
+      )}
     >
       {items.length ? (
         <dl className="grid gap-1.5 @3xs/figures:auto-cols-fr @3xs/figures:grid-flow-col">

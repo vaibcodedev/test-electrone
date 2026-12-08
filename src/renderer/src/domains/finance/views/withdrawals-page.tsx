@@ -4,7 +4,7 @@ import type { Withdrawal } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
-import { fmtDayFull, fmtMoney } from '@/lib/format/format'
+import { countLabel, fmtDayFull, fmtMoney } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Confirm } from '@/components/common/feedback/confirm'
@@ -25,12 +25,12 @@ import { IconAction } from '@/components/common/actions/icon-action'
 import { MoneyLines } from '@/components/common/data/money-value'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
-import { MoneyStatTile } from '../components/money-stat-tile'
+import { WithdrawalsSummary } from '../components/withdrawals-summary'
 import { WithdrawalDialog } from '../components/dialogs/withdrawal-dialog'
 import { fmtRate, sumByCurrency } from '@/lib/format/money'
 import { defaultDayIn, monthRange } from '@/lib/format/month'
 import { useMonth } from '@/hooks/nav/use-month-param'
-import { noneInMonth, noneInTile } from '../model/month-texts'
+import { noneInMonth } from '../model/month-texts'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 
@@ -61,8 +61,24 @@ export function WithdrawalsPage(): ReactElement {
   return (
     <Page>
       <PageHeader
-        title="Виплати з платформ"
-        subtitle="Гроші, виведені з платформ, і скільки надійшло на картку."
+        title={
+          rows?.length ? (
+            <>
+              Виплати з платформ{' '}
+              {/* The month's count beside the title, as on «Клієнти й проєкти»; proportional digits. */}
+              <span aria-hidden className="whitespace-nowrap text-muted-foreground">
+                {rows.length}
+              </span>
+              <span className="sr-only">
+                {', ' + countLabel(rows.length, false, ['виплата', 'виплати', 'виплат'])}
+              </span>
+            </>
+          ) : (
+            'Виплати з платформ'
+          )
+        }
+        // No subtitle: the tiles and the table say what the page is, an empty month says it in its hint — a line that
+        // came and went with the month made the page jump.
         actions={
           <>
             <MonthSwitcher month={month} onChange={setMonth} />
@@ -89,25 +105,7 @@ export function WithdrawalsPage(): ReactElement {
           />
         ) : (
           <div className="flex flex-col gap-3">
-            {/* Three across when there is room; narrower, «Надійшло» takes the second row, so no sum is cut. */}
-            <div className="@container">
-              <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-3">
-                <MoneyStatTile
-                  label="Виведено"
-                  value={totals.amount}
-                  empty={noneInTile(month, 'виплат')}
-                />
-                <MoneyStatTile label="Комісії за виплати" value={totals.fee} empty="без комісій" />
-                <MoneyStatTile
-                  className="col-span-2 @2xl:col-span-1"
-                  tone="ink"
-                  label="Надійшло"
-                  value={totals.received}
-                  empty="ще нічого не надійшло"
-                  hint="після комісії та обміну"
-                />
-              </div>
-            </div>
+            <WithdrawalsSummary count={rows.length} {...totals} />
             {/* The card is the container: narrow, «Спосіб» and «Курс» go first, the sums stay. */}
             <Card className="@container py-2">
               <CardContent className="px-2">

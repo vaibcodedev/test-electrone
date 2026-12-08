@@ -37,7 +37,18 @@ export const recordCardVariants = cva(
         compact:
           "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'_'figures_figures']",
         // Media (avatar, icon, preview) on the left through all rows, the text on the right.
-        row: "grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr_auto_auto_auto_auto] [grid-template-areas:'media_title_menu'_'media_desc_desc'_'media_body_body'_'media_badges_badges'_'media_progress_progress'_'media_meta_meta'_'figures_figures_figures']"
+        row: "grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr_auto_auto_auto_auto] [grid-template-areas:'media_title_menu'_'media_desc_desc'_'media_body_body'_'media_badges_badges'_'media_progress_progress'_'media_meta_meta'_'figures_figures_figures']",
+        // A list row whose columns line up from row to row (projects, debts), by the row's own width (RecordCard
+        // wraps it in a container): every track after the name is a fixed share of the row, whatever the content.
+        // - Narrow: a stack — name and «⋯», description, badges, body, figures.
+        // - From 36rem: name and badges (at the right) on top; the body under the name, the figures under the badges.
+        // - From 56rem: one line — name, badges in a column of their own, body, «⋯», figures. «⋯» shows on hover, so
+        //   it stands before the figures: at the end of the row its empty column read as a hole.
+        table: [
+          "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_auto_auto] [grid-template-areas:'title_menu'_'desc_desc'_'badges_badges'_'body_body'_'figures_figures']",
+          "@xl:grid-cols-[minmax(0,1fr)_17rem_auto] @xl:grid-rows-[auto_auto_auto] @xl:gap-x-5 @xl:[grid-template-areas:'title_badges_menu'_'desc_badges_menu'_'body_figures_figures']",
+          "@4xl:grid-cols-[minmax(0,1fr)_6.5rem_30%_auto_17rem] @4xl:grid-rows-[1fr_auto_auto_1fr] @4xl:[grid-template-areas:'._badges_body_menu_figures'_'title_badges_body_menu_figures'_'desc_badges_body_menu_figures'_'._badges_body_menu_figures']"
+        ]
       },
       density: {
         default: 'p-5',
@@ -83,7 +94,8 @@ export const TITLE_TYPE: Record<RecordCardLayout, string> = {
   stack: 'text-lead font-semibold',
   media: 'text-body font-semibold',
   compact: 'text-body font-semibold',
-  row: 'text-body font-semibold'
+  row: 'text-body font-semibold',
+  table: 'text-body font-semibold'
 }
 
 /** Lines of the title and of the description (compact: one each). */
@@ -91,8 +103,20 @@ export const CLAMP: Record<RecordCardLayout, { title: string; desc: string }> = 
   stack: { title: 'line-clamp-2', desc: 'line-clamp-2' },
   media: { title: 'line-clamp-2', desc: 'line-clamp-2' },
   compact: { title: 'block min-w-0 truncate', desc: 'line-clamp-1' },
-  row: { title: 'line-clamp-2', desc: 'line-clamp-2' }
+  row: { title: 'line-clamp-2', desc: 'line-clamp-2' },
+  table: { title: 'line-clamp-2', desc: 'line-clamp-2' }
 }
+
+/**
+ * Where the slots of a `table` row stand in its columns: the badges at the right of the name from 36rem (at the start
+ * of their own column from 56rem), the body, the figures and «⋯» on the row's middle line.
+ */
+export const TABLE_SLOT = {
+  badges: 'mt-2 @xl:mt-0 @xl:self-center @xl:justify-self-end @4xl:justify-self-start',
+  body: 'self-center @4xl:mt-0',
+  figures: '@4xl:mt-0 @4xl:self-center',
+  menu: '@4xl:-mx-2 @4xl:mt-0 @4xl:self-center'
+} as const
 
 /** Badges shown before «+N». */
 export const BADGES_MAX = 3

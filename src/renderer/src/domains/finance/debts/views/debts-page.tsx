@@ -1,159 +1,29 @@
 import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
-import type { Debt, DebtDirection } from '@shared/domain/debts'
-import type { MoneyByCurrency } from '@shared/domain/finance'
+import type { DebtDirection } from '@shared/domain/debts'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { fmtMoney, fmtMoneyCompact, fmtDay } from '@/lib/format/format'
-import { cn } from '@/lib/utils'
-import { moneyEntries } from '@/lib/format/money'
+import { countLabel } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
 import { FilterChips } from '@/components/common/data/filter-chips'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
-import { MoneyLines } from '@/components/common/data/money-value'
-import { ListItem } from '@/components/common/data/list-item'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { VirtualList } from '@/components/common/data/virtual-list'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
-import { FavoriteMark } from '@/components/common/record/favorite-mark'
-import { bindMenu } from '@/components/common/record-menu'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { DebtDialog } from '../components/debt-dialog'
 import { DebtDetail } from '../components/debt-detail'
-import { debtMenu } from '../model/menu'
-import { nextLine } from '../model/debt-line'
-import { StatusBadge } from '../components/status-badge'
-import { DIRECTION_LABEL, KIND_LABEL } from '../model/labels'
+import { DebtRow } from '../components/debt-row'
+import { DebtsSummary } from '../components/debts-summary'
+import { DIRECTION_LABEL } from '../model/labels'
 
 type StatusFilter = 'open' | 'closed'
-
-function SummaryCell({
-  label,
-  value,
-  empty
-}: {
-  label: string
-  value: MoneyByCurrency
-  empty: string
-}): ReactElement {
-  // One line per currency (as «Борги» on the overview): joined in one line, 3–5 currencies ended with «…».
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
-      <span className="text-caption text-muted-foreground">{label}</span>
-      <MoneyLines
-        value={value}
-        compact
-        emptyLabel={empty}
-        className={cn('text-body', moneyEntries(value).length && 'font-semibold')}
-      />
-    </div>
-  )
-}
-
-/**
- * Totals of open debts in one compact strip (the record beside the list needs the height): what I owe, what I'm owed,
- * what is left to pay this month and the nearest payment.
- */
-function Summary(): ReactElement | null {
-  const { data } = useApi('debts', 'summary')
-  if (!data || data.count === 0) return null
-  const next = data.next
-  return (
-    <div className="@container">
-      <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @3xl:grid-cols-4">
-        <SummaryCell label="Я винен" value={data.owe} empty="нічого" />
-        <SummaryCell label="Мені винні" value={data.owed} empty="нічого" />
-        <SummaryCell
-          label="До сплати цього місяця"
-          value={data.dueThisMonth}
-          empty={moneyEntries(data.owe).length ? 'усе сплачено' : 'нічого'}
-        />
-        <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
-          <span className="text-caption text-muted-foreground">Найближчий платіж</span>
-          {/* The sum and the date are never cut (at 1280 the date ended in «листоп…»): in a narrow cell the date
-              wraps under the sum, only the debt's name is shortened. */}
-          <span
-            className="flex min-w-0 flex-wrap gap-x-1 text-body"
-            title={next ? next.title : undefined}
-          >
-            {next ? (
-              <>
-                <span className="font-semibold whitespace-nowrap tabular-nums">
-                  {next.amount
-                    ? `≈ ${fmtMoneyCompact(next.amount, next.currency)}`
-                    : fmtDay(next.at)}
-                </span>
-                {!!next.amount && (
-                  <span className="whitespace-nowrap text-muted-foreground">
-                    · {fmtDay(next.at)}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1 basis-16 truncate text-muted-foreground">
-                  · {next.title}
-                </span>
-              </>
-            ) : (
-              <span className="text-muted-foreground">немає</span>
-            )}
-          </span>
-          {/* Under the line, not beside the label: the label wrapped on a quarter-width cell. */}
-          {next?.overdue && (
-            <Badge variant="destructive" className="w-fit">
-              Прострочено
-            </Badge>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function DebtRow({
-  debt: d,
-  active,
-  onOpen
-}: {
-  debt: Debt
-  active: boolean
-  onOpen: () => void
-}): ReactElement {
-  const line = nextLine(d)
-  return (
-    <ListItem active={active} onClick={onOpen} menu={bindMenu(debtMenu, d, { onOpen })}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-start gap-1.5">
-            <div className="line-clamp-2 min-w-0 text-body font-medium">{d.title}</div>
-            <FavoriteMark entity={{ type: 'debt', id: d.id }} onInk={active} className="mt-0.5" />
-          </div>
-          <div
-            className={cn('mt-1 text-caption', active ? 'text-ink-muted' : 'text-muted-foreground')}
-          >
-            {[DIRECTION_LABEL[d.direction], KIND_LABEL[d.kind].toLowerCase(), line]
-              .filter(Boolean)
-              .join(' · ')}
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          <span
-            className="text-body font-semibold tabular-nums"
-            title={fmtMoney(d.balance, d.currency)}
-          >
-            {fmtMoneyCompact(Math.abs(d.balance), d.currency)}
-          </span>
-          <StatusBadge debt={d} active={active} />
-        </div>
-      </div>
-    </ListItem>
-  )
-}
 
 /**
  * Фінанси › Борги: open debts by the nearest payment, closed ones on their own chip; the record opens beside the list
@@ -176,12 +46,29 @@ export function DebtsPage(): ReactElement {
   const dialog = useEditDialog<true>()
   const filtered = !!direction || !!status || !!search.trim()
   const emptyBase = !!summary && summary.count + summary.closedCount === 0
+  const n = list.items.length
+  // The count stands beside the title (one line less above the list); an empty base gets the section's purpose.
+  const title =
+    (filtered && !list.isLoading) || n > 0 ? (
+      <>
+        Борги {/* Proportional digits: tabular ones in the display face spread «11» into «1 1». */}
+        <span aria-hidden className="whitespace-nowrap text-muted-foreground">
+          {list.hasMore ? `${n}+` : n}
+        </span>
+        <span className="sr-only">{`, ${countLabel(n, list.hasMore, ['борг', 'борги', 'боргів'])}`}</span>
+      </>
+    ) : (
+      'Борги'
+    )
 
   return (
     <Page>
       <PageHeader
-        title="Борги"
-        subtitle="Що винні ви й що винні вам. Кожен борг — у своїй валюті."
+        title={title}
+        // Only over the empty base: a subtitle shown while loading and gone after it made the page jump.
+        subtitle={
+          emptyBase ? 'Що винні ви й що винні вам. Кожен борг — у своїй валюті.' : undefined
+        }
         actions={
           <Button variant="lime" onClick={() => dialog.openWith(true)}>
             <Plus /> Новий борг
@@ -189,6 +76,12 @@ export function DebtsPage(): ReactElement {
         }
       >
         <HubTabs hub="finance" />
+        {/* Totals of open debts: hidden over an empty base and when nothing is open (all of them closed); while a
+            debt is open, too — the record beside the list needs the height (at 768 the tiles pushed it over the
+            page), and it shows its own balance. */}
+        {!emptyBase && !open && (!summary || summary.count > 0) && (
+          <DebtsSummary summary={summary} />
+        )}
         <FilterBar
           emptyBase={emptyBase && !filtered}
           chips={
@@ -221,7 +114,6 @@ export function DebtsPage(): ReactElement {
         />
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col gap-3">
-        {!emptyBase && <Summary />}
         <MasterDetail
           list={
             <VirtualList
@@ -230,7 +122,8 @@ export function DebtsPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(d) => d.id}
-              estimateSize={76}
+              estimateSize={88}
+              gap={8}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}
