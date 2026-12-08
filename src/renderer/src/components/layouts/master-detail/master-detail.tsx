@@ -37,7 +37,10 @@ export function MasterDetail({
 }: {
   list: ReactNode
   detail: ReactNode | null
-  /** Default width of the list pane when detail is open. */
+  /**
+   * Default width of the list pane when detail is open. One value in every section (34%): per-page widths made the
+   * record pane jump between sections. Another one only with its reason written at the call site.
+   */
   listSize?: string
   className?: string
 }): ReactElement {
@@ -86,8 +89,10 @@ export function MasterDetail({
   return (
     // One group whether or not a record is open: the list stays mounted, so opening a record keeps its scroll.
     // Panels clip their content (overflow hidden): 4px of room on every side keeps focus rings and the pane's
-    // shadow whole; the group's negative margin gives the room back, so the layout doesn't move. Auto size (the
-    // library sets 100% inline): at 100% the box stayed the parent's size and lost 8px on one side to the margins.
+    // shadow whole; the group's negative margin gives the room back, so the layout doesn't move. On the right the
+    // room is 12px: the list hangs its scrollbar lane there (LANE_HANG + its px-1), so its rows, the record pane and
+    // the page header end on one line. Auto size (the library sets 100% inline): at 100% the box stayed the parent's
+    // size and lost 8px on one side to the margins.
     // Too narrow for both (useOverlayMode): the record panel leaves the row and covers the whole Page (`relative`),
     // the list keeps its full width under it. The same tree either way: switching modes (the AI chat opened, the
     // window resized) never remounts the record and never loses an edit in progress.
@@ -96,7 +101,7 @@ export function MasterDetail({
       orientation="horizontal"
       style={FILL}
       className={cn(
-        '-m-1 min-h-0 flex-1 *:data-detail-overlay:absolute *:data-detail-overlay:inset-0 *:data-detail-overlay:z-10',
+        '-my-1 -mr-3 -ml-1 min-h-0 flex-1 *:data-detail-overlay:absolute *:data-detail-overlay:inset-0 *:data-detail-overlay:z-10',
         className
       )}
     >
@@ -106,7 +111,7 @@ export function MasterDetail({
         defaultSize={beside ? listSize : undefined}
         minSize={beside ? `${LIST_MIN_PX}px` : undefined}
         maxSize={beside ? '60%' : undefined}
-        className={cn('flex min-h-0 flex-col p-1', beside && 'pr-2.5')}
+        className="flex min-h-0 flex-col py-1 pr-3 pl-1"
       >
         <DetailShownContext.Provider value={beside}>{list}</DetailShownContext.Provider>
       </ResizablePanel>
@@ -127,7 +132,7 @@ export function MasterDetail({
             className={cn(
               'flex min-h-0 min-w-0 flex-col',
               // Over the page the record is the page: edge to edge, its radius the panel's own.
-              overlay ? 'p-0' : 'p-1 pl-2.5',
+              overlay ? 'p-0' : 'py-1 pr-3 pl-2.5',
               // The mirror of animate-pane (fade + 6px to the side), held at its end until unmount; a
               // reduced-motion setting drops the hold (exitMs) along with the motion.
               closing && 'pointer-events-none animate-pane-out'

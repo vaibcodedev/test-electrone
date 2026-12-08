@@ -22,7 +22,7 @@ export function MoodboardGrid({
   return (
     <div className="flex h-[min(60vh,560px)] min-h-0 flex-col">
       <VirtualGrid<Moodboard>
-        className="-mx-1 px-1"
+        className="-ml-1 -mr-3 px-1"
         items={list.items}
         loading={list.isLoading}
         getKey={(b) => b.id}

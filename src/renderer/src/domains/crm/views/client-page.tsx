@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Plus, SearchX } from 'lucide-react'
 import { clientInputSchema, type ClientPatch } from '@shared/domain/crm'
 import { useApiMutation, useInPlaceApi } from '@/api/query'
@@ -18,12 +18,7 @@ import { useRecordMode } from '@/components/common/record/use-record-mode'
 import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList
-} from '@/components/ui/breadcrumb'
+import { BackLink } from '@/components/common/record/back-link'
 import { Section } from '@/components/common/record/section'
 import { ProjectRow } from '../components/project/project-row'
 import { ProjectDialog } from '../components/dialogs/project-dialog'
@@ -83,30 +78,19 @@ export function ClientPage(): ReactElement {
       <div className={RECORD_PAGE.container}>
         <div className={RECORD_PAGE.row}>
           <div className={RECORD_PAGE.body} key={c.id}>
-            {/* Actions get their own row in the DS §8 order (RecordActions); the page has no ✕ — the breadcrumb leads back. */}
-            <div className="mb-4 flex items-center gap-4">
-              <Breadcrumb className="shrink-0">
-                <BreadcrumbList className="text-caption">
-                  <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <Link to="/clients" className="flex items-center gap-1">
-                        <ArrowLeft className="size-4" /> Клієнти
-                      </Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                </BreadcrumbList>
-              </Breadcrumb>
-              <RecordActions
-                className="flex-1"
-                entity={{ type: 'client', id: c.id }}
-                mode={mode}
-                onDelete={() => remove.mutate(id)}
-                deleteConfirm={{
-                  title: 'Видалити клієнта?',
-                  description: 'Клієнт піде в кошик на 30 днів. Проєкти залишаться без клієнта.'
-                }}
-              />
-            </div>
+            {/* Actions get their own row in the DS §8 order (RecordActions); the page has no ✕ — the way back is first. */}
+            <RecordActions
+              className="mb-4"
+              entity={{ type: 'client', id: c.id }}
+              mode={mode}
+              back={<BackLink to="/clients" label="Клієнти" />}
+              onDelete={() => remove.mutate(id)}
+              deleteConfirm={{
+                title: 'Видалити клієнта?',
+                description: 'Клієнт піде в кошик на 30 днів. Проєкти залишаться без клієнта.'
+              }}
+            />
+
             <ClientHeader c={c} name={name} onNameChange={setName} patch={patch} />
             <ClientStats c={c} editing={mode.editing} />
 

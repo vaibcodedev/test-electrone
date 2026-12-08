@@ -119,7 +119,7 @@ export function FixesPage(): ReactElement {
         <MasterDetail
           list={
             <VirtualCollection
-              className="-mx-1 px-1"
+              className="-ml-1 -mr-3 px-1"
               view={view}
               source={list}
               getKey={(x) => x.id}

@@ -56,7 +56,8 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
         <CardTitle className={CARD_TITLE}>Інші доходи за {monthName(month)}</CardTitle>
         {rows && rows.length > 0 && (
           <CardDescription>
-            Разові надходження й отримані регулярні — усе, крім оплат за контрактами.
+            Разові надходження й отримані регулярні (зарплата, підробіток, подарунки, продажі) —
+            усе, крім оплат за контрактами.
           </CardDescription>
         )}
       </CardHeader>

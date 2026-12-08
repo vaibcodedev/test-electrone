@@ -27,7 +27,8 @@ export function IncomePage(): ReactElement {
     <Page>
       <PageHeader
         title="Доходи"
-        subtitle="Оплати за контрактами й інші гроші: зарплата, підробіток, подарунки, продажі."
+        // No subtitle (as on every tab of the hub but over an empty base): a line on some tabs and not on others made
+        // the tabs jump by its height. What it said lives in the cards below.
         actions={
           <>
             <MonthSwitcher month={month} onChange={setMonth} />

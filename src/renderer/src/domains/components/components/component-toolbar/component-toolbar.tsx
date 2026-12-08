@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import {
   COMPONENT_LANGUAGES,
   type ComponentLanguage,
@@ -13,6 +13,7 @@ import { InlineTitle } from '@/components/common/record/inline-title'
 import { EditToggle } from '@/components/common/record/detail-mode'
 import { PinButtons } from '@/components/common/record/pin-buttons'
 import { IconAction } from '@/components/common/actions/icon-action'
+import { BackLink } from '@/components/common/record/back-link'
 import { LAYOUTS, LIMITS, type Layout } from '../../model/constants'
 
 /**
@@ -43,16 +44,15 @@ export function ComponentToolbar({
   return (
     // items-start: with a two-line title the controls stay next to its first line.
     <header className="flex flex-wrap items-start gap-3 border-b border-border px-6 py-3">
-      <IconAction
-        size="icon-sm"
-        label="До всіх компонентів"
-        shortcut={mode.editing ? undefined : 'Esc'}
-        // Esc while reading goes back to the gallery; while editing Esc leaves editing (EditToggle).
-        data-close-detail={mode.editing ? undefined : true}
-        onClick={() => (mode.confirmClose ? mode.confirmClose(onBack) : onBack())}
-      >
-        <ArrowLeft />
-      </IconAction>
+      {/* The way back of every record page (BackLink), on the title's first line (h-9). Esc while reading goes back
+          to the gallery; while editing Esc leaves editing (EditToggle). */}
+      <div className="flex h-9 items-center">
+        <BackLink
+          label="Компоненти"
+          closesDetail={!mode.editing}
+          onClick={() => (mode.confirmClose ? mode.confirmClose(onBack) : onBack())}
+        />
+      </div>
       <RecordMode mode={mode}>
         {/* Two lines at most: a 500-character title no longer pushes the editor half a screen down. */}
         <div className="min-w-0 flex-[1_1_14rem]">

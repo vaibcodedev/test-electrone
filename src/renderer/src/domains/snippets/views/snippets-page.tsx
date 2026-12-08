@@ -122,7 +122,7 @@ export function SnippetsPage(): ReactElement {
         <MasterDetail
           list={
             <VirtualGrid
-              className="-mx-1 px-1"
+              className="-ml-1 -mr-3 px-1"
               items={list.items}
               loading={list.isLoading}
               getKey={(s) => s.id}

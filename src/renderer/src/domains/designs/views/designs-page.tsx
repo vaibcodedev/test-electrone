@@ -54,7 +54,7 @@ export function DesignsPage(): ReactElement | null {
   /** Uniform 4:3 thumbnails (object-cover) so rows can be virtualized; the full image is in the detail pane. */
   const gallery = (
     <VirtualGrid
-      className="-mx-1 px-1"
+      className="-ml-1 -mr-3 px-1"
       items={list.items}
       loading={list.isLoading}
       getKey={(d) => d.id}

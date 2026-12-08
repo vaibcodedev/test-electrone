@@ -184,10 +184,9 @@ export function QuestionsPage(): ReactElement {
       </PageHeader>
       <PageBody className="flex min-h-0">
         <MasterDetail
-          listSize="38%"
           list={
             <VirtualList
-              className="-mx-1 px-1"
+              className="-ml-1 -mr-3 px-1"
               items={list.items}
               loading={list.isLoading}
               getKey={(q) => q.id}

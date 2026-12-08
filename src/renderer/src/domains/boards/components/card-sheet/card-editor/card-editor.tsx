@@ -96,9 +96,16 @@ export function CardEditor({
         extra={
           <>
             <TimerButton target={self} />
-            <span className="min-w-0 truncate text-caption text-muted-foreground">
-              {card.boardTitle}
-            </span>
+            {/* Capped and cut with «…» (the whole name on hover): a long board name stays beside «Таймер». The cap is
+                on the inner span — the slot gives its direct children max-w-full. */}
+            <div className="flex min-w-0">
+              <span
+                className="max-w-60 truncate text-caption text-muted-foreground"
+                title={card.boardTitle}
+              >
+                {card.boardTitle}
+              </span>
+            </div>
           </>
         }
         onDelete={() => remove.mutate(card.id)}
@@ -226,6 +233,7 @@ export function CardEditor({
               target={self}
               showBillable={false}
               withStart={false}
+              heading="label"
               emptyText="Часу на картці ще немає. Натисніть «Таймер» угорі або додайте вручну."
             />
             <div className="text-meta text-muted-foreground">

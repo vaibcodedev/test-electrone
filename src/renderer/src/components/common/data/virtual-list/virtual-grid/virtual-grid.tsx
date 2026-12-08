@@ -17,7 +17,12 @@ import { ListError } from '../list-error'
 import { useEntering, useKeepPlace, useScrollToActive } from '../use-virtual-rows'
 import { useListScroller } from '../use-list-scroller'
 import { useListPlace } from '../use-list-place'
-import { END_NOTE_FROM, LIST_SKELETON_DELAY, type InfiniteProps } from '../virtual-list-model'
+import {
+  END_NOTE_FROM,
+  LANE_HANG,
+  LIST_SKELETON_DELAY,
+  type InfiniteProps
+} from '../virtual-list-model'
 
 /**
  * Virtualized responsive grid: column count follows the container width (minColumnWidth),
@@ -144,7 +149,11 @@ export function VirtualGrid<T>({
     return (
       <div
         ref={scrollBox}
-        className={cn('min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable', className)}
+        className={cn(
+          'min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable',
+          !ownScroll && LANE_HANG,
+          className
+        )}
         aria-busy="true"
       >
         <Delayed delay={LIST_SKELETON_DELAY}>
@@ -170,7 +179,11 @@ export function VirtualGrid<T>({
       // A flex column, so the empty state takes the free height and sits in the middle of it.
       <div
         ref={scrollBox}
-        className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', className)}
+        className={cn(
+          'flex min-h-0 flex-1 flex-col overflow-y-auto',
+          !ownScroll && LANE_HANG,
+          className
+        )}
       >
         {error ? <ListError onRetry={onRetry} /> : empty}
       </div>
@@ -179,7 +192,11 @@ export function VirtualGrid<T>({
   return (
     <div
       ref={setParent}
-      className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto', className)}
+      className={cn(
+        'min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
+        !ownScroll && LANE_HANG,
+        className
+      )}
     >
       <div
         ref={scroll.inner}

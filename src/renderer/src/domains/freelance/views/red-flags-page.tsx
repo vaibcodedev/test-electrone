@@ -225,7 +225,7 @@ export function RedFlagsPage(): ReactElement {
         <MasterDetail
           list={
             <VirtualList
-              className="-mx-1 px-1"
+              className="-ml-1 -mr-3 px-1"
               activeKey={open}
               items={list.items}
               loading={list.isLoading}

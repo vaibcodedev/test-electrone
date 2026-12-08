@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ArrowLeft, ArrowUpRight, SearchX } from 'lucide-react'
+import { ArrowUpRight, SearchX } from 'lucide-react'
 import { checklistInputSchema, type ChecklistPatch } from '@shared/domain/checklists'
 import { limitsOf } from '@/lib/form/limits'
 import { useApiMutation, useInPlaceApi } from '@/api/query'
@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/common/feedback/empty-state'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { InlineTitle } from '@/components/common/record/inline-title'
 import { RecordActions } from '@/components/common/record/record-actions'
+import { BackLink } from '@/components/common/record/back-link'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { RecordMode } from '@/components/common/record/record-mode'
 import { useAutosave } from '@/hooks/form/use-autosave'
@@ -89,35 +90,26 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
       <div className={RECORD_PAGE.container}>
         <div className={RECORD_PAGE.row}>
           <div className={RECORD_PAGE.body}>
-            {/* Actions get their own row in the DS §8 order (RecordActions); the title below takes the whole column. */}
-            <div className="mb-4 flex items-center gap-4">
-              <Button
-                variant="link"
-                asChild
-                className="flex w-fit shrink-0 text-caption text-muted-foreground no-underline hover:text-foreground hover:underline"
-              >
-                <Link to={listPath}>
-                  <ArrowLeft /> {isRun ? 'Прогони' : 'Чек-листи'}
-                </Link>
-              </Button>
-              <RecordActions
-                className="flex-1"
-                entity={{ type: 'checklist', id }}
-                mode={mode}
-                extra={
-                  <ChecklistActions
-                    isRun={isRun}
-                    timer={isRun ? { type: 'checklist', id } : undefined}
-                    empty={empty}
-                    onReset={() => reset.mutate(id)}
-                    onLaunch={() => setLaunchOpen(true)}
-                    getJson={() => checklistJson(data.title, data.description, items)}
-                  />
-                }
-                onDelete={() => remove.mutate(id)}
-                onClose={toList}
-              />
-            </div>
+            {/* Actions get their own row in the DS §8 order (RecordActions), the way back first in it; the title
+                below takes the whole column. */}
+            <RecordActions
+              className="mb-4"
+              entity={{ type: 'checklist', id }}
+              mode={mode}
+              back={<BackLink to={listPath} label={isRun ? 'Прогони' : 'Чек-листи'} />}
+              extra={
+                <ChecklistActions
+                  isRun={isRun}
+                  timer={isRun ? { type: 'checklist', id } : undefined}
+                  empty={empty}
+                  onReset={() => reset.mutate(id)}
+                  onLaunch={() => setLaunchOpen(true)}
+                  getJson={() => checklistJson(data.title, data.description, items)}
+                />
+              }
+              onDelete={() => remove.mutate(id)}
+              onClose={toList}
+            />
 
             <InlineTitle value={title} onChange={setTitle} maxLength={LIMITS.title} />
 
