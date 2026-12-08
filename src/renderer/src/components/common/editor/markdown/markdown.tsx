@@ -203,53 +203,57 @@ export function MarkdownField({
       data-invalid={over || undefined}
       className={cn('group/field flex min-w-0 flex-col gap-2', className)}
     >
-      {/* Label row has the label's height: the compact toggle (h-7, -my-1.5 → 16px in flow, below the
-          label's ≈17px) must not push the control down, so label → control is 8px like every other Field
-          (docs/design-system.md → Формы). A narrow field (a record pane) puts the controls on a second line: the
-          label never breaks into three because of the counter, whose place is kept even while it is invisible. */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
-        <div className="flex grow items-center justify-between gap-2">
-          {label ? (
-            // The editor is no <textarea> a label could point at: it is named by the label's id, and a click on
-            // the label puts the caret in it, as with a textarea.
-            <FieldLabel
-              id={`${id}-label`}
-              className="whitespace-nowrap"
-              onClick={() => mode === 'edit' && editor.current?.focus()}
-            >
-              {label}
-            </FieldLabel>
-          ) : (
-            <span />
-          )}
-          <CharCount length={value.length} max={maxLength} className="ml-auto" />
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          {mode === 'edit' && <MarkdownCheatsheet />}
-          <Segmented
-            size="xs"
-            className="-my-1.5 h-7 shrink-0 p-0.5 [&>button]:h-6 [&>button]:px-2.5 [&>button]:text-meta"
-            value={mode}
-            onChange={setMode}
-            options={[
-              {
-                value: 'edit',
-                label: (
-                  <>
-                    <Pencil /> Текст
-                  </>
-                )
-              },
-              {
-                value: 'preview',
-                label: (
-                  <>
-                    <Eye /> Перегляд
-                  </>
-                )
-              }
-            ]}
-          />
+      {/* The label row is as high as the label (the h-7 toggle sits -my-1.5 in it), so label → control stays 8px.
+          In a narrow field the counter takes no place until 80%: held invisible, it pushed the toggle down. */}
+      <div className="@container">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+          <div className="flex grow items-center justify-between gap-2">
+            {label ? (
+              // The editor is no <textarea> a label could point at: it is named by the label's id, and a click on
+              // the label puts the caret in it, as with a textarea.
+              <FieldLabel
+                id={`${id}-label`}
+                className="whitespace-nowrap"
+                onClick={() => mode === 'edit' && editor.current?.focus()}
+              >
+                {label}
+              </FieldLabel>
+            ) : (
+              <span />
+            )}
+            <CharCount
+              length={value.length}
+              max={maxLength}
+              className={cn('ml-auto', value.length < (maxLength ?? 0) * 0.8 && '@max-md:hidden')}
+            />
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {mode === 'edit' && <MarkdownCheatsheet />}
+            <Segmented
+              size="xs"
+              className="-my-1.5 h-7 shrink-0 p-0.5 [&>button]:h-6 [&>button]:px-2.5 [&>button]:text-meta"
+              value={mode}
+              onChange={setMode}
+              options={[
+                {
+                  value: 'edit',
+                  label: (
+                    <>
+                      <Pencil /> Текст
+                    </>
+                  )
+                },
+                {
+                  value: 'preview',
+                  label: (
+                    <>
+                      <Eye /> Перегляд
+                    </>
+                  )
+                }
+              ]}
+            />
+          </div>
         </div>
       </div>
       {mode === 'edit' ? (

@@ -89,22 +89,25 @@ export function SnippetCard({
         <FitRow className="flex-1 basis-0">
           {!compact && <TagList tags={item.tags} max={2} className={TEXT_TILE.tags} />}
         </FitRow>
-        <span className="shrink-0">
-          {item.copyCount > 0
-            ? `скопійовано ${item.copyCount} ${plural(item.copyCount, TIMES)}`
-            : fmtRelative(item.updatedAt)}
+        {/* The time ends every card's line, «Скопіювати» stands before it (and moves to a second line with it): no
+            code — no button, and no room held for one, which left the time hanging in the middle. */}
+        <span className="ml-auto flex shrink-0 items-center gap-3">
+          {hasCode && (
+            <CopyButton
+              text={item.code}
+              label="Скопіювати"
+              message="Код скопійовано"
+              variant="subtle"
+              size="xs"
+              onCopied={onCopied}
+            />
+          )}
+          <span>
+            {item.copyCount > 0
+              ? `скопійовано ${item.copyCount} ${plural(item.copyCount, TIMES)}`
+              : fmtRelative(item.updatedAt)}
+          </span>
         </span>
-        {/* No code — no button to see or reach (a disabled one did nothing and said nothing), but its place stays:
-            the time is at the same spot in every card. */}
-        <CopyButton
-          text={item.code}
-          label="Скопіювати"
-          message="Код скопійовано"
-          variant="subtle"
-          size="xs"
-          onCopied={onCopied}
-          className={cn('ml-auto shrink-0', !hasCode && 'invisible')}
-        />
       </RecordCard.Meta>
     </RecordCard>
   )

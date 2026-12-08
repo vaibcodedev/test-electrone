@@ -85,10 +85,13 @@ export function EnglishPage(): ReactElement {
               />
             )}
             <ImportMenu onPick={setDialog} />
-            <Button variant="soft" onClick={() => setDialog('rule')}>
-              <BookOpenCheck /> Правило
-            </Button>
-            <TrainingSettings />
+            {/* Together: a narrow header wraps them as a pair, never the settings icon alone. */}
+            <span className="flex items-center gap-2">
+              <Button variant="soft" onClick={() => setDialog('rule')}>
+                <BookOpenCheck /> Правило
+              </Button>
+              <TrainingSettings />
+            </span>
           </>
         }
       >
