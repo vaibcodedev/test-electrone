@@ -112,6 +112,16 @@ export function requiredPayment(t: DebtTerms, at: number): number | null {
   }
 }
 
+/**
+ * The payment of the month of `at`, for terms whose `balance` is the balance the month started from: an installment's
+ * payments left are counted on the month's first day too. Counted on `at`, a payment made on its day left the same
+ * start balance over one payment fewer — 750 / 2 instead of 750 / 3, «Прострочено» the morning after paying.
+ */
+export function monthPayment(t: DebtTerms, at: number): number | null {
+  const d = new Date(at)
+  return requiredPayment(t, new Date(d.getFullYear(), d.getMonth(), 1).getTime())
+}
+
 export type PayoffEstimate =
   | { kind: 'paid' }
   | {

@@ -19,7 +19,7 @@ import {
   type DebtKind,
   type RatePeriod
 } from '@shared/domain/debts'
-import { paymentDate, requiredPayment, termsOf } from '@shared/domain/debt-estimates'
+import { monthPayment, paymentDate, termsOf } from '@shared/domain/debt-estimates'
 import { debtOverdue, repaidMonths } from '@shared/domain/debt-overdue'
 import { debtEntries, debts } from '../../../db/schema'
 import type { Orm } from '../../../db/client'
@@ -128,7 +128,7 @@ export abstract class DebtsStore {
     const paidThisMonth = r2(thisMonth.reduce((s, e) => s + e.amount, 0))
     // The month's payment is set by the balance it started from: paying it must not shrink «what is due».
     const monthBase = r2(balance + thisMonth.reduce((s, e) => s - e.delta, 0))
-    const required = open ? requiredPayment(termsOf({ ...debt, balance: monthBase }), at) : null
+    const required = open ? monthPayment(termsOf({ ...debt, balance: monthBase }), at) : null
     // Only the fields of the debt's kind: a payment day or a due date kept from another kind doesn't count.
     const payDay = kindField(debt, 'payDay')
     const dueAt = kindField(debt, 'dueAt')
