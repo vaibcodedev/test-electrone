@@ -38,6 +38,15 @@ const elapsed = (from: number): string => {
   return `${Math.floor(sec / 3600)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`
 }
 
+/**
+ * A record title in the tray: Windows cuts a tooltip at 127 characters — a long title pushed the running time out
+ * of it — and a menu row grows as wide as its text.
+ */
+export function trayTitle(title: string): string {
+  const chars = Array.from(title)
+  return chars.length > 60 ? `${chars.slice(0, 59).join('').trimEnd()}…` : title
+}
+
 /** System tray icon with quick actions. */
 export class TrayController {
   private tray: Tray | null = null
@@ -88,14 +97,14 @@ export class TrayController {
     const run = this.timer.running()
     if (run) {
       return [
-        { label: `⏱  ${run.title} · ${elapsed(run.startedAt)}`, enabled: false },
+        { label: `⏱  ${trayTitle(run.title)} · ${elapsed(run.startedAt)}`, enabled: false },
         { label: 'Зупинити таймер', click: () => void this.timer!.stop() },
         { label: 'Відкрити запис', click: () => this.windows.showMain(run.route) }
       ]
     }
     const { recent, projects } = this.timer.choices()
     const item = (c: TrayChoice): Electron.MenuItemConstructorOptions => ({
-      label: c.title,
+      label: trayTitle(c.title),
       click: () => {
         // The record may have gone to the trash since the menu was built: logged, the menu rebuilds.
         try {
@@ -137,7 +146,9 @@ export class TrayController {
     if (!this.tray) return
     const run = this.timer?.running()
     const short = this.profile === 'sandbox' ? 'Vault · тест' : 'Vault'
-    this.tray.setToolTip(run ? `${short} · ⏱ ${run.title} ${elapsed(run.startedAt)}` : this.name)
+    this.tray.setToolTip(
+      run ? `${short} · ⏱ ${trayTitle(run.title)} ${elapsed(run.startedAt)}` : this.name
+    )
     if (process.platform !== 'win32') this.tray.setContextMenu(this.menu())
   }
 

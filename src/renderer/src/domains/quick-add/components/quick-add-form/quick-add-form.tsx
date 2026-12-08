@@ -30,7 +30,7 @@ export function QuickAddForm({
   initialText
 }: {
   onDone: () => void
-  /** In-app dialog: the success toast gets «Відкрити». The popup window closes at once, so it has none. */
+  /** In-app dialog: a success toast with «Відкрити». The popup window closes at once and shows none. */
   onOpen?: (route: string) => void
   initialTarget?: QuickAddTarget
   initialText?: string
@@ -59,21 +59,22 @@ export function QuickAddForm({
       { target, text },
       {
         onSuccess: (created) => {
-          const route = ENTITY_META[created.type].route(created.id)
-          const title = shortTitle(created.title)
-          const action = onOpen
-            ? { action: { label: 'Відкрити', onClick: () => onOpen(route) } }
-            : undefined
-          // A link that is already a bookmark: nothing new was made — the saved one is offered instead.
-          if (created.existing) toast.info(`Вже збережено: ${title}`, action)
-          // Same word as the chip it went with («Завдання», not «Картка»); «ШІ-база» is a place, not a record.
-          else
-            toast.success(
-              target === 'claude'
-                ? `Додано в ШІ-базу: ${title}`
-                : `Додано: ${TARGET_LABEL[target]} — ${title}`,
-              action
-            )
+          // The popup window hides at once: a toast there was only seen at the next opening.
+          if (onOpen) {
+            const route = ENTITY_META[created.type].route(created.id)
+            const title = shortTitle(created.title)
+            const action = { action: { label: 'Відкрити', onClick: () => onOpen(route) } }
+            // A link that is already a bookmark: nothing new was made — the saved one is offered instead.
+            if (created.existing) toast.info(`Вже збережено: ${title}`, action)
+            // Same word as the chip it went with («Завдання», not «Картка»); «ШІ-база» is a place, not a record.
+            else
+              toast.success(
+                target === 'claude'
+                  ? `Додано в ШІ-базу: ${title}`
+                  : `Додано: ${TARGET_LABEL[target]} — ${title}`,
+                action
+              )
+          }
           setText('')
           onDone()
         }
@@ -115,7 +116,8 @@ export function QuickAddForm({
           maxLength={QUICK_LIMITS.text}
           onChange={(e) => setText(e.target.value)}
           placeholder={PLACEHOLDER[target]}
-          className="max-h-40 min-h-12 px-4 text-lead"
+          // 8.5rem: the popup window is 360px high, and a taller field ate its bottom padding.
+          className="max-h-34 min-h-12 px-4 text-lead"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()

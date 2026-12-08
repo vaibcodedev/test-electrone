@@ -23,13 +23,15 @@ export function FilterBar({
 }): ReactElement | null {
   if (emptyBase) return null
   return (
-    // Chips wrap in their own column (basis 12rem), the search stays right on the first line; in a narrow column
-    // (a window of 960 with the AI chat) there is no room for both, so the search drops to its own line — and takes
-    // all of it, edge to edge with the list (right-aligned it stood 8px in from the list's left edge). The growth
-    // goes by weight: on a shared line the chips take ~all the free room (1000 : 1), alone the trailing takes it all.
+    // Chips wrap in their own column, the search stays right on the first line. The column asks for the chips' own
+    // width, at most 24rem: when that doesn't fit beside the search (a window of 960), the search drops to its own
+    // line — and takes all of it, edge to edge with the list (right-aligned it stood 8px in from the list's left
+    // edge) — instead of squeezing many chips into a narrow column of five rows. A few chips stay beside it. The
+    // growth goes by weight: on a shared line the chips take ~all the free room (1000 : 1), alone the trailing all.
+    // Longhands: Chromium drops the whole `flex` shorthand when its basis is calc-size().
     <div className={cn('flex flex-wrap items-start gap-2', className)}>
       {(chips || secondary) && (
-        <div className="flex min-w-0 flex-[1000_1_12rem] flex-wrap items-center gap-2">
+        <div className="flex min-w-0 grow-[1000] basis-[calc-size(max-content,min(size,24rem))] flex-wrap items-center gap-2">
           {chips}
           {secondary}
         </div>
