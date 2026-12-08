@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import type { PageFrame } from './page-frame'
 import { pickRegion, scrollsWhole } from './page-model'
 
-const FITS = { whole: false, fixed: 0, viewport: 0 }
+const FITS = { whole: false, fixed: 0, viewport: 0, below: 0 }
 
 /** A box inside the page's region that asks for `px` of height (PageFrame.need). */
 interface PageNeed {
@@ -62,12 +62,28 @@ export function usePageFit(): [PageFrame, (el: HTMLDivElement | null) => void] {
           if (n.el?.isConnected && !prev.whole)
             n.extra = Math.max(0, region.offsetHeight - n.el.offsetHeight)
         const needed = Math.max(0, ...[...needs.current].map((n) => n.px + n.extra))
-        next = { whole: scrollsWhole(viewport, fixed, prev.whole, needed), fixed, viewport }
+        // The page's own space under the region (its bottom padding): a box as tall as the screen leaves it out, or
+        // scrolled to the end its top went under the page's edge.
+        const box = scroller.getBoundingClientRect()
+        const below = Math.max(
+          0,
+          Math.round(
+            scroller.scrollHeight -
+              (region.getBoundingClientRect().bottom - box.top + scroller.scrollTop)
+          )
+        )
+        next = {
+          whole: scrollsWhole(viewport, fixed, prev.whole, needed),
+          fixed,
+          viewport,
+          below
+        }
       }
       if (
         next.whole === prev.whole &&
         Math.abs(next.fixed - prev.fixed) < 1 &&
-        Math.abs(next.viewport - prev.viewport) < 1
+        Math.abs(next.viewport - prev.viewport) < 1 &&
+        Math.abs(next.below - prev.below) < 1
       )
         return
       current.current = next

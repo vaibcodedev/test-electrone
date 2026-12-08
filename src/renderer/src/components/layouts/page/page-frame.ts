@@ -18,6 +18,8 @@ export interface PageFrame {
   fixed: number
   /** The page's visible height. */
   viewport: number
+  /** The page's own space under the list region (its bottom padding). */
+  below: number
   /** Registers an element that takes the page's free height (a list, PageBody); returns the unregister. */
   register: (el: HTMLElement) => () => void
   /**
@@ -37,11 +39,15 @@ export function usePageFrame(): PageFrame | null {
 /**
  * How a box takes the page's free height. `list` — a list (VirtualList, PageBody): while the page scrolls as one it
  * has its natural height and follows the page's scroll. `bounded` — a box that must keep its own scroll (a kanban:
- * columns side by side, each scrolling): while the page scrolls as one it is as tall as the page's visible height,
- * so scrolled to, it fills the screen. `own` — a box with its own fixed height (a list inside a card): never the
+ * columns side by side, each scrolling): it asks for BOUNDED_MIN_PX (columns showing a card or two are of no use),
+ * and while the page scrolls as one it is as tall as the page's visible height less the page's padding under it, so
+ * scrolled to the end, it fills the screen. `own` — a box with its own fixed height (a list inside a card): never the
  * page's region, never follows it.
  */
 export type PageFillMode = 'list' | 'bounded' | 'own'
+
+/** The lowest a bounded box (a kanban) stays in place: 1366×768 left the columns ~250px — a card or two. */
+export const BOUNDED_MIN_PX = 440
 
 /**
  * For a component that takes the page's free height: the ref for its box, the page scroller to use instead of its
@@ -63,11 +69,19 @@ export function usePageFill(mode: PageFillMode = 'list'): {
     if (!el || own || !register) return
     return register(el)
   }, [el, own, register])
+  const need = frame?.need
+  useLayoutEffect(() => {
+    if (!el || mode !== 'bounded' || !need) return
+    return need(BOUNDED_MIN_PX, el)
+  }, [el, mode, need])
   const inPage = !!frame?.whole && !own && !!el && !!frame.scroller?.contains(el)
   return {
     ref,
     scroller: inPage && mode === 'list' ? frame.scroller : null,
     fixed: frame?.fixed ?? 0,
-    style: inPage && mode === 'bounded' ? { height: frame.viewport } : undefined
+    style:
+      inPage && mode === 'bounded'
+        ? { height: Math.max(0, frame.viewport - frame.below) }
+        : undefined
   }
 }
