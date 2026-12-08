@@ -25,11 +25,14 @@ function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.V
 function SelectTrigger({
   className,
   size = 'default',
+  variant = 'default',
   children,
   disabled,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: 'sm' | 'default'
+  /** `soft` — a filter in a row of soft buttons (ValueFilter, TagFilter), not a form field. */
+  variant?: 'default' | 'soft'
 }) {
   // A record in view mode: the value is read, not changed — disabled also takes it out of the Tab order, so
   // the keyboard can't change it past «Редагувати» (EditableScope keeps a quick action live).
@@ -45,6 +48,8 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         "flex w-fit items-center justify-between gap-2 rounded-xl border border-input bg-foreground/4 hover:border-foreground/40 px-3 py-2 text-body whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate *:data-[slot=select-value]:*:mr-2 *:data-[slot=select-value]:*:inline-block *:data-[slot=select-value]:*:align-middle dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        variant === 'soft' &&
+          'rounded-full border-transparent bg-foreground/6 font-medium hover:border-transparent hover:bg-foreground/10 dark:bg-foreground/6 dark:hover:bg-foreground/10',
         className
       )}
       {...props}

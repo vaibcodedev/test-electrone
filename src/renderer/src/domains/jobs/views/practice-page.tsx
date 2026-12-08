@@ -69,8 +69,8 @@ function PracticeSessionView({
               segments={Math.min(s.total, 12)}
               className="flex-1"
             />
-            <span className="w-16 text-right text-body text-muted-foreground tabular-nums">
-              {Math.min(s.done + (s.finished ? 0 : 1), s.total)}/{s.total}
+            <span className="shrink-0 text-body text-muted-foreground tabular-nums">
+              Питання {Math.min(s.done + (s.finished ? 0 : 1), s.total)} з {s.total}
             </span>
           </>
         )}
