@@ -11,6 +11,7 @@ import { Calendar } from '@/components/ui/calendar'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useFitSide } from './use-fit-side'
 
 /**
  * The time field keeps its own text while focused. A record saves asynchronously (card deadline, interview
@@ -51,7 +52,8 @@ function TimeInput({
 
 /**
  * Date (and optional time) picker — shadcn Calendar in a Popover, time via shadcn Input type="time"
- * (the official shadcn "date and time picker" pattern). Values are epoch ms or null.
+ * (the official shadcn "date and time picker" pattern). Values are epoch ms or null. Where neither above nor below
+ * the field holds the whole calendar, it opens beside the field (useFitSide).
  */
 export function DatePicker({
   id,
@@ -80,6 +82,7 @@ export function DatePicker({
 }): ReactElement {
   const viewMode = useReadOnly()
   const [open, setOpen] = useState(false)
+  const [side, triggerRef, contentRef] = useFitSide()
   const date = value ? new Date(value) : undefined
   const time = date ? format(date, 'HH:mm') : '09:00'
 
@@ -117,6 +120,7 @@ export function DatePicker({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            ref={triggerRef}
             id={id}
             variant="field"
             size={size}
@@ -128,7 +132,12 @@ export function DatePicker({
             {label}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto rounded-2xl p-0" align="start">
+        <PopoverContent
+          ref={contentRef}
+          side={side}
+          className="w-auto rounded-2xl p-0"
+          align="start"
+        >
           <Calendar
             mode="single"
             selected={date}
