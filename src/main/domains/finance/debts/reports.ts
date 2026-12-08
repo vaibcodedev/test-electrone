@@ -17,6 +17,7 @@ import {
   type PlanRepayment
 } from '@shared/domain/plans'
 import { FEED_COLOR, type CalendarItem } from '@shared/domain/calendar'
+import { fmtMoney } from '@shared/money'
 import { debts } from '../../../db/schema'
 import { addDays, now } from '../../../core/util'
 import { add, monthKey } from '../money'
@@ -205,7 +206,7 @@ export abstract class DebtsReports extends DebtsStore {
           source: 'finance',
           ref: { type: 'debt', id: d.id },
           route,
-          title: `Платіж за боргом: ${d.title}${m === current ? ` · ≈ ${d.required} ${d.currency}` : ''}`,
+          title: `Платіж за боргом: ${d.title}${m === current ? ` · ≈ ${fmtMoney(d.required, d.currency)}` : ''}`,
           startAt: day,
           endAt: null,
           allDay: true,

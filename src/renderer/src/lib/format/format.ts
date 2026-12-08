@@ -9,7 +9,10 @@ import {
 } from 'date-fns'
 import { uk } from 'date-fns/locale'
 import { fmtDateTime as dateTime, fmtDayFull as dayFull } from '@shared/dates'
+import { fmtMoney } from '@shared/money'
 import { hostOf as urlHost } from '@shared/url'
+
+export { fmtMoney }
 
 export const LOCALE = uk
 
@@ -113,18 +116,6 @@ export function fmtHours(min: number): string {
   // Under an hour «0 год» read as «no time tracked»: minutes instead.
   if (min < 60) return fmtMinutes(min)
   return `${oneDecimal(min / 60)} год`
-}
-
-export function fmtMoney(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('uk-UA', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 2
-    }).format(amount)
-  } catch {
-    return `${amount.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`
-  }
 }
 
 /**

@@ -9,6 +9,7 @@ import type {
   SubscriptionMonthRow
 } from '@shared/domain/finance'
 import { billingDayIn } from '@shared/domain/finance'
+import { fmtMoney } from '@shared/money'
 import { expenses, platforms, subscriptions, withdrawals } from '../../db/schema'
 import { endOfDay, now, startOfMonth } from '../../core/util'
 import { add, minus, monthKey, monthRange, plus, r2 } from './money'
@@ -39,7 +40,7 @@ export abstract class FinanceReports extends FinanceStore {
           source: 'subscription',
           ref: { type: 'event', id: s.id },
           route: `/finance/expenses?month=${month}`,
-          title: `Платіж: ${s.title} · ${s.amount} ${s.currency}`,
+          title: `Платіж: ${s.title} · ${fmtMoney(s.amount, s.currency)}`,
           startAt: s.dueAt,
           endAt: null,
           allDay: true,

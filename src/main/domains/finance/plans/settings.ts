@@ -13,6 +13,7 @@ import {
   type PlanContext,
   type PlanSettings
 } from '@shared/domain/plans'
+import { fmtMoney } from '@shared/money'
 import { planSettings } from '../../../db/schema'
 import { now, UserError } from '../../../core/util'
 import { monthRange } from '../money'
@@ -46,7 +47,7 @@ export abstract class PlansSettings extends PlansStore {
           source: 'finance',
           ref: { type: 'finplan', id: c.planId },
           route: `/finance/plans?open=${c.planId}`,
-          title: `Відкладено: ${titles.get(c.planId)} · ${c.amount} ${c.currency}`,
+          title: `Відкладено: ${titles.get(c.planId)} · ${fmtMoney(c.amount, c.currency)}`,
           startAt: c.at,
           endAt: null,
           allDay: true,
@@ -85,7 +86,7 @@ export abstract class PlansSettings extends PlansStore {
           title:
             amount < 1
               ? `${payoff ? 'Внесено за планом' : 'Відкладено за планом'}: ${title}`
-              : `${payoff ? 'Внести понад мінімум' : 'Відкласти'}: ${title} · ≈ ${Math.round(amount)} ${r.currency}`,
+              : `${payoff ? 'Внести понад мінімум' : 'Відкласти'}: ${title} · ≈ ${fmtMoney(Math.round(amount), r.currency)}`,
           startAt: at,
           endAt: null,
           allDay: true,
