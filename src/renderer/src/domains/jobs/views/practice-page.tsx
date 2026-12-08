@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/common/feedback/empty-state'
 import { SegmentBar } from '@/components/common/data/segment-bar'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { Delayed } from '@/components/common/feedback/delayed'
-import { Button } from '@/components/ui/button'
+import { BackLink } from '@/components/common/record/back-link'
 import { Badge } from '@/components/ui/badge'
 import { QuestionCategoryFilter } from '../components/questions/question-category'
 import { usePracticeSession } from '../hooks/use-practice-session'
@@ -57,9 +57,8 @@ function PracticeSessionView({
   return (
     <div className="flex h-full flex-col gap-4 px-8 py-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={exit}>
-          <ArrowLeft /> До питань
-        </Button>
+        {/* The shared way back: its arrow on the content's edge, like every page of its own. */}
+        <BackLink label="До питань" onClick={exit} className="shrink-0" />
         {/* No empty bar and «0/0» over an empty state: the progress appears with the first card. */}
         {s.total > 0 && (
           <>
