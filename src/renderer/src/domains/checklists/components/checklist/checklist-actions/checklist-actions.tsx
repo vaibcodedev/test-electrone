@@ -6,7 +6,7 @@ import { Confirm } from '@/components/common/feedback/confirm'
 import { TimerButton } from '@/components/common/record/timer'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { DisabledHint } from '@/components/common/form/disabled-hint'
 
 /**
  * The checklist's own actions in the record header: what it is, then the timer and «Скинути» for a run or
@@ -45,16 +45,11 @@ export function ChecklistActions({
         </Confirm>
       ) : empty ? (
         // A run of an empty template would be «0 з 0»: say what to do first.
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span tabIndex={0} className="rounded-full">
-              <Button variant="lime" disabled>
-                <Rocket /> Запустити прогін
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>Спершу додайте пункти: «Редагувати» або E</TooltipContent>
-        </Tooltip>
+        <DisabledHint reason="Спершу додайте пункти: «Редагувати» або E">
+          <Button variant="lime" disabled>
+            <Rocket /> Запустити прогін
+          </Button>
+        </DisabledHint>
       ) : (
         <Button variant="lime" onClick={onLaunch}>
           <Rocket /> Запустити прогін

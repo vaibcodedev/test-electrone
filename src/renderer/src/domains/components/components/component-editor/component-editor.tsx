@@ -67,7 +67,7 @@ export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
   }, [item.id])
   const noCode = !code.trim()
   // Editing an empty component: «Вставити приклад» stands above the editor, which gives up its height.
-  const editorHeight = mode.editing && noCode ? 'calc(100vh - 242px)' : 'calc(100vh - 210px)'
+  const editorHeight = mode.editing && noCode ? 'calc(100vh - 250px)' : 'calc(100vh - 210px)'
   // Reading a component without code: a hint what to fill instead of a tall empty editor with a lone «1».
   const emptyView = !mode.editing && noCode
   // Nothing to render while reading: the hint takes the preview's place too, even in «Лише прев’ю».
@@ -107,14 +107,16 @@ export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
                 ) : (
                   <>
                     {noCode && (
-                      <Button
-                        variant="soft"
-                        size="xs"
-                        className="self-start"
-                        onClick={() => setCode(STARTER[item.language])}
-                      >
-                        <Sparkles /> Вставити приклад
-                      </Button>
+                      // As tall as the preview's header row, so the editor and the preview start level.
+                      <div className="flex h-8 shrink-0 items-center">
+                        <Button
+                          variant="soft"
+                          size="xs"
+                          onClick={() => setCode(STARTER[item.language])}
+                        >
+                          <Sparkles /> Вставити приклад
+                        </Button>
+                      </div>
                     )}
                     <CodeEditor
                       value={code}

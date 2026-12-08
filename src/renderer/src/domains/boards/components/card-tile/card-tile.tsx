@@ -37,14 +37,16 @@ export function CardTile({
         className={cn('text-body', done && 'text-muted-foreground line-through')}
       >
         {priority && (
-          <span
-            aria-hidden
-            title={priority}
-            className={cn(
-              'mr-1.5 mb-px inline-block size-2 rounded-full align-middle',
-              PRIORITY_DOT[card.priority]
-            )}
-          />
+          // The dot hangs in a plain inline box: an inline-block allowed a line break after itself, and a long
+          // unbroken title left the dot alone on the first line.
+          <span aria-hidden title={priority} className="relative mr-1.5 pl-2">
+            <span
+              className={cn(
+                'absolute top-1/2 left-0 size-2 -translate-y-1/2 rounded-full',
+                PRIORITY_DOT[card.priority]
+              )}
+            />
+          </span>
         )}
         {card.title}
         {/* Said in words too (WCAG 1.4.1), after the name: the link's name starts with what it shows. */}

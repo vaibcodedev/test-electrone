@@ -226,6 +226,8 @@ export function PlansPage(): ReactElement {
                   empty={
                     list.showEmpty && (
                       <EmptyState
+                        // Wider than the usual max-w-sm: the hints beside their buttons wrapped into 3–4 lines.
+                        className="*:data-[slot=empty-content]:max-w-xl"
                         illustration="3d-coin"
                         title="Планів поки немає"
                         hint="«Відкласти 200 000 ₴ за 8 місяців», «закрити борги за 2 місяці», подушка на 3 місяці — Vault порахує з ваших доходів, платежів і боргів, чи встигаєте, і що змінити, якщо ні."
@@ -236,7 +238,7 @@ export function PlansPage(): ReactElement {
                         }}
                         action={
                           ctx && (
-                            <div className="w-full max-w-xl">
+                            <div className="w-full">
                               <Gaps ctx={ctx} inCard />
                             </div>
                           )

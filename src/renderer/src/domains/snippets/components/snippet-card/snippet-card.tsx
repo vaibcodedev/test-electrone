@@ -14,7 +14,7 @@ import { LANGUAGE_COLOR, TIMES } from '../../model/constants'
 
 /**
  * Grid card: title with the language, one-line description, a fixed 6-line code preview (wrapped, no scroll) and
- * the bottom line with tags, date/copies and «Скопіювати» when there is code. Every card has the same height: the
+ * the bottom line with tags, date/copies and «Скопіювати» (an empty place without code). Every card has the same height: the
  * code box and the description line are always there. Compact (a record is open beside the list): title,
  * description if any, the bottom line.
  */
@@ -94,18 +94,17 @@ export function SnippetCard({
             ? `скопійовано ${item.copyCount} ${plural(item.copyCount, TIMES)}`
             : fmtRelative(item.updatedAt)}
         </span>
-        {/* No code — no button: a disabled «Скопіювати» in every empty card did nothing and said nothing. */}
-        {hasCode && (
-          <CopyButton
-            text={item.code}
-            label="Скопіювати"
-            message="Код скопійовано"
-            variant="subtle"
-            size="xs"
-            onCopied={onCopied}
-            className="ml-auto shrink-0"
-          />
-        )}
+        {/* No code — no button to see or reach (a disabled one did nothing and said nothing), but its place stays:
+            the time is at the same spot in every card. */}
+        <CopyButton
+          text={item.code}
+          label="Скопіювати"
+          message="Код скопійовано"
+          variant="subtle"
+          size="xs"
+          onCopied={onCopied}
+          className={cn('ml-auto shrink-0', !hasCode && 'invisible')}
+        />
       </RecordCard.Meta>
     </RecordCard>
   )
