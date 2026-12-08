@@ -9,7 +9,7 @@ import {
   SheetTitle
 } from '@/components/ui/sheet'
 
-/** Project details in a right sheet (?open=id). */
+/** Project details in a right sheet (?open=id). Its ✕ is in the editor's title row, after «Таймер» (not over it). */
 export function ProjectSheet({
   project,
   onClose
@@ -19,7 +19,7 @@ export function ProjectSheet({
 }): ReactElement {
   return (
     <Sheet open={!!project} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-130 overflow-y-auto sm:max-w-130">
+      <SheetContent className="w-130 overflow-y-auto sm:max-w-130" showCloseButton={false}>
         <SheetHeader className="px-6 pb-0">
           <SheetTitle className="sr-only">Проєкт</SheetTitle>
           <SheetDescription className="sr-only">Налаштування локального проєкту</SheetDescription>

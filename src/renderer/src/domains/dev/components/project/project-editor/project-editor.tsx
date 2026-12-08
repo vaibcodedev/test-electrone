@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { ExternalLink, FolderOpen, Play, Square, Trash2 } from 'lucide-react'
+import { ExternalLink, FolderOpen, Play, Square, Trash2, X } from 'lucide-react'
 import { openUrl } from '@/lib/platform/open-url'
 import { devProjectInputSchema, type DevProject, type Editor } from '@shared/domain/dev'
 import { limitsOf } from '@/lib/form/limits'
@@ -16,6 +16,7 @@ import { SectionLabel } from '@/components/common/data/section-label'
 import { MarkdownField } from '@/components/common/editor/markdown'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { TimerButton } from '@/components/common/record/timer'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { TimeSection } from '@/components/common/record/time-section'
 import { usePublishOpenRecord } from '@/hooks/record/use-open-record'
 import { Button } from '@/components/ui/button'
@@ -84,6 +85,10 @@ export function ProjectEditor({
           <InlineTitle value={name} onChange={setName} maxLength={LIMITS.name} />
         </div>
         <TimerButton target={timer} />
+        {/* The sheet's ✕ in the row (the sheet draws none): in its corner it lay over «Таймер». */}
+        <IconAction size="icon-sm" label="Закрити" shortcut="Esc" onClick={onClose}>
+          <X />
+        </IconAction>
       </div>
 
       <Field label="Папка">
