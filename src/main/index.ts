@@ -6,9 +6,10 @@ import { electronApp, optimizer } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { Container } from './container'
 import { log, logFilePath, setupLogging } from './core/logger'
-import { registerRpc } from './ipc/rpc'
+import { isAppOrigin, isAppPageUrl, registerRpc } from './ipc/rpc'
 import { handleAppProtocol, handleFileProtocol, registerSchemes } from './system/protocols'
 import { THUMBS_DIR_NAME } from './system/thumbnails'
+import { applyAppMenu } from './system/app-menu'
 import { applyAutostart, HIDDEN_ARG, launchedHidden } from './system/autostart'
 import { setNotificationPrefix } from './core/notify'
 import {
@@ -93,6 +94,7 @@ if (!gotLock) {
   app.whenReady().then(() => {
     electronApp.setAppUserModelId(APP_ID)
     app.on('browser-window-created', (_, window) => optimizer.watchWindowShortcuts(window))
+    applyAppMenu()
 
     // Deny every web permission except the few the UI uses (camera, mic, location, USB… are never needed).
     const ALLOWED_PERMISSIONS = new Set([
@@ -101,11 +103,18 @@ if (!gotLock) {
       'notifications',
       'fullscreen'
     ])
-    session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) =>
-      callback(ALLOWED_PERMISSIONS.has(permission))
+    // …and only to the top frame of Vault's own pages: not the component preview's frame, a PDF or a page that
+    // somehow got navigated to.
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) =>
+      callback(
+        ALLOWED_PERMISSIONS.has(permission) &&
+          details.isMainFrame &&
+          isAppPageUrl(details.requestingUrl)
+      )
     )
-    session.defaultSession.setPermissionCheckHandler((_wc, permission) =>
-      ALLOWED_PERMISSIONS.has(permission)
+    session.defaultSession.setPermissionCheckHandler(
+      (_wc, permission, requestingOrigin, details) =>
+        ALLOWED_PERMISSIONS.has(permission) && details.isMainFrame && isAppOrigin(requestingOrigin)
     )
 
     // The container prepares the data folder and reads config.json: a failure here (no access to the

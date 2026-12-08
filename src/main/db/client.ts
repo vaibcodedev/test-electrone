@@ -109,6 +109,22 @@ export class DbContext {
     return this.sqlite.transaction(fn)()
   }
 
+  private bulkDepth = 0
+
+  /** A bulk write (JSON import) is running: every create is a record of its own, never an empty draft (SoftRepository). */
+  get bulk(): boolean {
+    return this.bulkDepth > 0
+  }
+
+  async inBulk<T>(fn: () => Promise<T>): Promise<T> {
+    this.bulkDepth++
+    try {
+      return await fn()
+    } finally {
+      this.bulkDepth--
+    }
+  }
+
   /** Consistent online copy of the database. */
   async backupTo(file: string): Promise<void> {
     await this.sqlite.backup(file)

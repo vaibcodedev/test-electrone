@@ -356,3 +356,32 @@ describe('debts: privacy', () => {
     for (const d of v.registry.all()) expect(isAiPrivate(d.type)).toBe(!!d.aiPrivate)
   })
 })
+
+describe('«Скасувати» of a debt edit checks the history as every write does', () => {
+  const day = (m: number, d: number): number => new Date(2026, m - 1, d, 12).getTime()
+
+  it('refuses a rollback that leaves the history before «Станом на» or overpays it, and changes nothing', async () => {
+    const api = fin.debts.api()
+    const d = await api.create({
+      title: 'Позика',
+      kind: 'plain',
+      currency: 'UAH',
+      startBalance: 1000,
+      startAt: day(3, 1)
+    })
+    const ref = { type: 'debt' as const, id: d.id }
+    const snap = v.revisions.snapshot(ref)
+    // While editing: an earlier start and a bigger balance, and a payment that fits only them.
+    await api.update({ id: d.id, patch: { startAt: day(1, 1), startBalance: 5000 } })
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(2, 1), amount: 3000 })
+    expect(() => v.revisions.revert(ref, snap)).toThrow(/Станом на|раніше/)
+    expect((await api.get(d.id))!).toMatchObject({ startAt: day(1, 1), startBalance: 5000 })
+    // Only the start date back: the payment of February is before it.
+    const snapDate = { ...snap, row: { ...snap.row, startBalance: 5000 } }
+    expect(() => v.revisions.revert(ref, snapDate)).toThrow()
+    // Only the balance back: the payment becomes bigger than the debt.
+    const snapSum = { ...snap, row: { ...snap.row, startAt: day(1, 1) } }
+    expect(() => v.revisions.revert(ref, snapSum)).toThrow(/більшим за залишок/)
+    expect((await api.get(d.id))!.balance).toBe(2000)
+  })
+})

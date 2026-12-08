@@ -6,6 +6,7 @@
  * Days are stepped by the calendar (local dates at noon, day numbers from Date.UTC of the date's parts), never by
  * adding 24 h: a week with a DST change still lands on the same weekday.
  */
+import { MONTH_KEY_RE } from '../common'
 
 export const REGULAR_PERIODS = ['month', 'week', 'day'] as const
 
@@ -53,7 +54,6 @@ export interface RegularOccurrence {
   dueAt: number
 }
 
-const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/
 const DAY_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 /** A key as the API takes it: a month (01–12) or a day. */
 export const OCCURRENCE_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/

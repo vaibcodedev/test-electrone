@@ -107,6 +107,25 @@ test('портфоліо: плитка відкриває кейс і стає �
   }
 })
 
+test('компонент малюється в пісочниці прев’ю (CSP і CORS зібраного застосунку)', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  const text = `Привіт ${uid()}`
+  const ok = await rpc('components.create', {
+    title: `Робочий ${uid()}`,
+    code: `export default () => <div className="p-4">${text}</div>`,
+    language: 'tsx'
+  })
+  try {
+    await go(`/components/${ok.id}`)
+    const frame = win.frameLocator('iframe[title="Прев’ю компонента"]').first()
+    await expect(frame.getByText(text)).toBeVisible({ timeout: 15_000 })
+  } finally {
+    await rpc('components.remove', ok.id)
+  }
+})
+
 test('компоненти: «⋯» над прев’ю, бейдж помилки відкриває компонент', async ({ vault }) => {
   const { win, rpc, go } = vault
   const broken = await rpc('components.create', {

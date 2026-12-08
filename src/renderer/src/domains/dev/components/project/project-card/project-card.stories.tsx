@@ -60,6 +60,20 @@ export const Busy: Story = {
     }
   }
 }
+/** The repository's own config names commands (a filter driver): git is not run, only branch and commit shown. */
+export const UnsafeGitConfig: Story = {
+  args: {
+    project: {
+      ...PROJECT,
+      git: PROJECT.git && {
+        ...PROJECT.git,
+        dirty: 0,
+        ahead: 0,
+        unsafeConfig: ['filter.*.clean', 'core.pager']
+      }
+    }
+  }
+}
 export const Loading: Story = {
   render: (): ReactElement => <RecordCardSkeleton className="min-h-52" />
 }

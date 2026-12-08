@@ -140,4 +140,27 @@ describe('debts api: overdue on the list, the record and «Найближчий 
     expect(got.nextDueAt).toBe(new Date(2027, 0, 5, 12).getTime())
     expect((await api.summary()).next).toMatchObject({ overdue: false })
   })
+
+  it('an installment without a monthly payment, paid on its day, is not overdue the next morning', async () => {
+    vi.setSystemTime(at(12, 5, 10))
+    const api = fin.debts.api()
+    const d = await api.create({
+      title: 'Розстрочка',
+      kind: 'installment',
+      currency: 'UAH',
+      startBalance: 1000,
+      startAt: at(10, 20),
+      paymentsLeft: 4,
+      payDay: 5
+    })
+    // November's payment made: 750 left for 3 payments (December, January, February).
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: at(11, 5), amount: 250 })
+    expect((await api.get(d.id))!.required).toBe(250)
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: at(12, 5, 10), amount: 250 })
+    vi.setSystemTime(at(12, 6, 9))
+    const next = (await api.get(d.id))!
+    // The month's payment is counted from the month's start: 750 / 3, not 750 / 2.
+    expect(next.required).toBe(250)
+    expect(next.overdue).toBeNull()
+  })
 })

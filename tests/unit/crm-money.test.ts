@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FreelanceModule } from '@main/domains/freelance'
+import { monthsBilled } from '@main/domains/crm/shared'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -144,5 +145,157 @@ describe('a fixed price is value, not money received', () => {
     await goals.create({ metric: 'net_income', target: 1000, platformId: upwork.id })
     const [g] = await goals.progress()
     expect(g).toMatchObject({ current: 360, currency: 'USD' })
+  })
+})
+
+describe('a finished project owes only what is still due', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('a retainer marked done or cancelled without an end date stops billing in the month it ended', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 0, 10, 12))
+    const p = await v.api.projects.create({
+      title: 'Підтримка',
+      status: 'active',
+      billing: 'retainer',
+      fixedPrice: 500,
+      currency: 'USD',
+      startAt: new Date(2026, 0, 5).getTime()
+    })
+    vi.setSystemTime(new Date(2026, 2, 15, 12))
+    await v.api.projects.update({ id: p.id, patch: { status: 'done' } })
+    // Months later: January–March were billed, nothing after it was finished.
+    vi.setSystemTime(new Date(2026, 8, 1, 12))
+    let s = (await v.api.projects.get(p.id))!
+    expect(s.retainerMonths).toBe(3)
+    expect(s.outstandingAmount).toBe(1500)
+    await v.api.projects.update({ id: p.id, patch: { status: 'cancelled' } })
+    s = (await v.api.projects.get(p.id))!
+    expect(s.retainerMonths).toBe(3)
+    // The end is the visible «Ретейнер до»: reopening keeps it until the person clears it.
+    expect(s.dueAt).toBe(new Date(2026, 2, 15, 12).getTime())
+    await v.api.projects.update({ id: p.id, patch: { status: 'active' } })
+    expect((await v.api.projects.get(p.id))!.retainerMonths).toBe(3)
+    await v.api.projects.update({ id: p.id, patch: { dueAt: null } })
+    expect((await v.api.projects.get(p.id))!.retainerMonths).toBe(9)
+  })
+
+  it('one finished before the rule, without an end date, is billed up to its last change', () => {
+    const start = new Date(2026, 0, 5).getTime()
+    const changed = new Date(2026, 2, 15).getTime()
+    const later = new Date(2026, 8, 1).getTime()
+    expect(monthsBilled(start, null, 'done', later, changed)).toBe(3)
+    expect(monthsBilled(start, null, 'cancelled', later, changed)).toBe(3)
+    // Paused and active go on to today (paused is the user's call: «На розгляд»).
+    expect(monthsBilled(start, null, 'paused', later, changed)).toBe(9)
+    expect(monthsBilled(start, null, 'active', later, changed)).toBe(9)
+  })
+
+  it('a cancelled fixed project waits only for its open stages, not the rest of the price', async () => {
+    const p = await v.api.projects.create({
+      title: 'Лендинг',
+      billing: 'fixed',
+      fixedPrice: 1000,
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    await pay.create({
+      projectId: p.id,
+      amount: 300,
+      currency: 'USD',
+      status: 'paid',
+      paidAt: Date.now()
+    })
+    await pay.create({ projectId: p.id, amount: 200, currency: 'USD' })
+    expect((await v.api.projects.get(p.id))!.outstandingAmount).toBe(700)
+    await v.api.projects.update({ id: p.id, patch: { status: 'cancelled' } })
+    expect((await v.api.projects.get(p.id))!.outstandingAmount).toBe(200)
+  })
+})
+
+describe('«Оплачено цього місяця» in the CRM overview', () => {
+  it('counts payments of this month only, not ones dated in a later month', async () => {
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      billing: 'fixed',
+      fixedPrice: 900,
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    const nextMonth = new Date()
+    nextMonth.setMonth(nextMonth.getMonth() + 1, 2)
+    await pay.create({
+      projectId: p.id,
+      amount: 300,
+      currency: 'USD',
+      status: 'paid',
+      paidAt: Date.now()
+    })
+    await pay.create({
+      projectId: p.id,
+      amount: 200,
+      currency: 'USD',
+      status: 'paid',
+      paidAt: nextMonth.getTime()
+    })
+    expect((await v.api.projects.overview()).paidThisMonth).toEqual({ USD: 300 })
+  })
+})
+
+describe('a payment stays in its project', () => {
+  it('an update cannot move a stage into another project past its price', async () => {
+    const a = await v.api.projects.create({
+      title: 'A',
+      billing: 'fixed',
+      fixedPrice: 1000,
+      currency: 'USD'
+    })
+    const b = await v.api.projects.create({
+      title: 'B',
+      billing: 'fixed',
+      fixedPrice: 100,
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    const stage = await pay.create({ projectId: a.id, amount: 900, currency: 'USD' })
+    const moved = await pay.update({
+      id: stage.id,
+      patch: { projectId: b.id, note: 'x' } as Parameters<typeof pay.update>[0]['patch']
+    })
+    expect(moved.projectId).toBe(a.id)
+    expect(moved.note).toBe('x')
+  })
+})
+
+describe('«На руки» after the fee is one number everywhere', () => {
+  it('Фінанси, the project and an income goal agree to the kopeck', async () => {
+    const { FinanceModule } = await import('@main/domains/finance')
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const fin = new FinanceModule(v.m, freelance)
+    const platform = await v.api.platforms.create({ name: 'Fiverr', defaultFeePercent: 15 })
+    const p = await v.api.projects.create({
+      title: 'Дрібні правки',
+      platformId: platform.id,
+      billing: 'hourly',
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    for (let i = 0; i < 3; i++)
+      await pay.create({
+        projectId: p.id,
+        amount: 0.1,
+        currency: 'USD',
+        status: 'paid',
+        paidAt: Date.now()
+      })
+    const month = new Date()
+    const key = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`
+    // 0,10 − 0,02 fee (15 % rounded to kopecks) = 0,08 per payment.
+    expect((await fin.api().month({ month: key })).net).toEqual({ USD: 0.24 })
+    expect((await v.api.projects.get(p.id))!.netPaid).toEqual({ USD: 0.24 })
+    const goals = freelance.goalsApi()
+    await goals.create({ metric: 'net_income', target: 1000, platformId: platform.id })
+    const [g] = await goals.progress()
+    expect(g).toMatchObject({ current: 0.24, currency: 'USD' })
   })
 })

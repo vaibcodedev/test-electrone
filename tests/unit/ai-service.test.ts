@@ -224,6 +224,33 @@ describe('AiService', () => {
     expect(local).toMatchObject({ missing: null, local: true })
   })
 
+  it('«Своя адреса» over plain http only on this computer', () => {
+    const { ai, store } = setup()
+    expect(() => aiConfigPatchSchema.parse({ baseUrl: 'http://llm.example.com/v1' })).toThrow(
+      /лише https/
+    )
+    expect(aiConfigPatchSchema.parse({ baseUrl: 'http://localhost:8080/v1' })).toBeTruthy()
+    // An address saved before the rule still reads, but nothing is sent there.
+    store.aiSettings = { ...store.aiSettings, preset: 'custom', baseUrl: 'http://10.0.0.5/v1' }
+    expect(ai.status()).toMatchObject({ ready: false, missing: expect.stringMatching(/https/) })
+  })
+
+  it('another address of «Своя адреса» clears its key and consent', async () => {
+    const { ai, store } = setup()
+    ai.setConfig({ preset: 'custom', baseUrl: 'https://llm.example.com/v1', model: 'm' })
+    ai.setKey({ key: 'sk-custom-0001' })
+    ai.setConfig({ enabled: true })
+    await ai.suggestTags({ ref: { type: 'idea', id: 'i1' }, consent: true })
+    expect(store.aiSettings.consented).toContain('custom')
+    // The same address again changes nothing.
+    ai.setConfig({ baseUrl: 'https://llm.example.com/v1' })
+    expect(ai.status().keyHint).toBe('0001')
+    const moved = ai.setConfig({ baseUrl: 'https://other.example.net/v1' })
+    expect(moved.keyHint).toBeNull()
+    expect(moved.consented).toBe(false)
+    expect(store.secrets['ai:custom']).toBeFalsy()
+  })
+
   it('a key with spaces inside is refused; «Bearer » is stripped', () => {
     const { ai, store } = setup()
     expect(() => ai.setKey({ key: 'two words' })).toThrow(UserError)

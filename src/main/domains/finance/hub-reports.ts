@@ -8,6 +8,7 @@ import type {
   MonthReport,
   SubscriptionMonthRow
 } from '@shared/domain/finance'
+import { billingDayIn } from '@shared/domain/finance'
 import { expenses, platforms, subscriptions, withdrawals } from '../../db/schema'
 import { endOfDay, now, startOfMonth } from '../../core/util'
 import { add, minus, monthKey, monthRange, plus, r2 } from './money'
@@ -55,9 +56,6 @@ export abstract class FinanceReports extends FinanceStore {
    * (`regularMonth`), not the expense's date: moving the date to another month leaves the mark where it was.
    */
   subscriptionMonth(month: string): SubscriptionMonthRow[] {
-    const [, to] = monthRange(month)
-    const [y, mm] = month.split('-').map(Number)
-    const daysInMonth = new Date(y, mm, 0).getDate()
     const links = this.credentialLinks()
     const subs = this.db
       .select()
@@ -71,22 +69,17 @@ export abstract class FinanceReports extends FinanceStore {
       .where(and(isNotNull(expenses.subscriptionId), eq(expenses.regularMonth, month)))
       .orderBy(asc(expenses.createdAt))
       .all()
-    return subs
-      .filter(
-        (s) =>
-          (s.active || paid.some((e) => e.subscriptionId === s.id)) &&
-          (!s.startedAt || s.startedAt <= to)
-      )
-      .filter((s) => s.period === 'monthly' || s.billingMonth === mm - 1)
-      .map((s) => {
-        const e = paid.find((x) => x.subscriptionId === s.id)
-        return {
-          ...s,
-          dueAt: new Date(y, mm - 1, Math.min(s.billingDay, daysInMonth), 12).getTime(),
-          expenseId: e?.id ?? null,
-          paidAmount: e?.amount ?? null
-        }
-      })
+    // A month's billing day (billingDayIn): none before the start — a payment started after its day this month is
+    // first due next month, here, in the calendar and in finance plans alike. One marked paid for the month stays.
+    return subs.flatMap((s) => {
+      const e = paid.find((x) => x.subscriptionId === s.id)
+      if (!s.active && !e) return []
+      const dueAt =
+        billingDayIn(s, month) ?? (e ? billingDayIn({ ...s, startedAt: null }, month) : null)
+      return dueAt === null
+        ? []
+        : [{ ...s, dueAt, expenseId: e?.id ?? null, paidAmount: e?.amount ?? null }]
+    })
   }
 
   /* ───────── month report ───────── */

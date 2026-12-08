@@ -92,7 +92,8 @@ export {
   SUBSCRIPTION_PERIODS,
   subscriptionInputSchema,
   subscriptionPatchSchema,
-  nextBillingAt
+  nextBillingAt,
+  billingDayIn
 } from './subscriptions'
 export type {
   SubscriptionPeriod,

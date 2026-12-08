@@ -1,5 +1,7 @@
 /** JSON import on a real database. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { KnowledgeModule } from '@main/domains/knowledge'
+import { createEach } from '@main/services/import-service'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -25,5 +27,25 @@ describe('import is all or nothing', () => {
       v.importer.run({ kind: 'idea', payload: [{ title: 'a' }, { title: 'b' }, { title: 'c' }] })
     ).rejects.toThrow('boom')
     expect(v.boards.listBoards()).toEqual([])
+  })
+})
+
+describe('import creates every item', () => {
+  it('items with the default title and nothing else are not merged into one draft', async () => {
+    const knowledge = new KnowledgeModule(v.m)
+    for (const d of knowledge.descriptors) v.registry.register(d)
+    const api = knowledge.snippetsApi()
+    v.importer.register('snippet', createEach(api.create))
+    const result = await v.importer.run({
+      kind: 'snippet',
+      payload: [{ title: 'Новий сніпет' }, { title: 'Новий сніпет' }, { title: 'Новий сніпет' }]
+    })
+    expect(result.created).toBe(3)
+    expect(await api.list({})).toHaveLength(3)
+    // An untouched draft made by «+ Створити» before the import is not taken over either.
+    const draft = await api.create({ title: 'Новий сніпет' })
+    await v.importer.run({ kind: 'snippet', payload: [{ title: 'Новий сніпет' }] })
+    expect((await api.list({})).filter((s) => s.id === draft.id)).toHaveLength(1)
+    expect(await api.list({})).toHaveLength(5)
   })
 })

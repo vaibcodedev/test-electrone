@@ -4,6 +4,7 @@ import type { Attachment } from '@shared/domain/system'
 import { api } from '@/api/client'
 import { useApiMutation } from '@/api/query'
 import { reportError } from '@/api/errors'
+import { openAttachment, revealAttachment } from '@/lib/platform/files'
 import { defineRecordMenu } from './model'
 
 /** open / reveal / copy fail when the file was moved or deleted outside the app: say so. */
@@ -29,20 +30,12 @@ export const attachmentMenu = defineRecordMenu<Attachment, { canDelete: boolean 
         {
           label: 'Відкрити',
           icon: ExternalLink,
-          run: fileAction(
-            () => api.files.open(f.id),
-            'Не вдалося відкрити файл — можливо, його переміщено',
-            'files:open'
-          )
+          run: () => openAttachment(f, 'files:open')
         },
         {
           label: 'Показати в папці',
           icon: FolderOpen,
-          run: fileAction(
-            () => api.files.reveal(f.id),
-            'Не вдалося відкрити файл — можливо, його переміщено',
-            'files:reveal'
-          )
+          run: () => revealAttachment(f.id, 'files:reveal')
         },
         image && {
           label: 'Копіювати зображення',

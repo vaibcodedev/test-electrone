@@ -119,7 +119,9 @@ function example(over: CtxOver = {}): PlanContext {
         currency: 'UAH',
         period: 'monthly',
         essential: true,
-        startedAt: null
+        startedAt: null,
+        billingDay: 1,
+        billingMonth: 0
       }
     ],
     livingLimits: [{ id: 'l1', category: 'groceries', currency: 'UAH', amount: 22000 }],
@@ -187,6 +189,27 @@ describe('worked example: 200 000 ₴ in 8 months', () => {
     expect(tight.status).toBe('short')
   })
 
+  it('a monthly payment started this month after its day is first paid next month', () => {
+    const p = plan({ amount: 200000 })
+    const c = example({ plans: [p] })
+    // Today is 1 December: one started today with the 15th as its day is due this month; one started on
+    // 20 November with the 5th — in December; one starting on 10 December with the 5th — first in January.
+    c.regularPayments.push(
+      { ...c.regularPayments[0], id: 'a', amount: 100, startedAt: NOW, billingDay: 15 },
+      {
+        ...c.regularPayments[0],
+        id: 'b',
+        amount: 200,
+        startedAt: day(2026, 11, 20),
+        billingDay: 5
+      },
+      { ...c.regularPayments[0], id: 'c', amount: 400, startedAt: day(2026, 12, 10), billingDay: 5 }
+    )
+    const f = forecastPlans(c)
+    expect(f.months[0].regular).toBe(15000 + 100 + 200)
+    expect(f.months.find((m) => m.month === '2027-01')!.regular).toBe(15000 + 100 + 200 + 400)
+  })
+
   it('not essential regular payments are offered as cuts with their monthly share; a yearly one counts 1/12', () => {
     const p = plan({ amount: 200000 })
     const c = example({ plans: [p] })
@@ -198,7 +221,9 @@ describe('worked example: 200 000 ₴ in 8 months', () => {
         currency: 'UAH',
         period: 'monthly',
         essential: false,
-        startedAt: null
+        startedAt: null,
+        billingDay: 1,
+        billingMonth: 0
       },
       {
         id: 'dom',
@@ -207,7 +232,9 @@ describe('worked example: 200 000 ₴ in 8 months', () => {
         currency: 'UAH',
         period: 'yearly',
         essential: false,
-        startedAt: null
+        startedAt: null,
+        billingDay: 1,
+        billingMonth: 0
       }
     )
     const r = forecastPlans(c).plans[0]
@@ -842,7 +869,9 @@ describe('review: no money that does not exist', () => {
             currency: 'UAH',
             period: 'monthly',
             essential: true,
-            startedAt: null
+            startedAt: null,
+            billingDay: 1,
+            billingMonth: 0
           }
         ],
         livingLimits: [{ id: 'g', category: 'groceries', currency: 'UAH', amount: 10000 }],
@@ -959,7 +988,9 @@ const rent = (
   currency,
   period: 'monthly',
   essential: true,
-  startedAt: null
+  startedAt: null,
+  billingDay: 1,
+  billingMonth: 0
 })
 
 describe('the safety margin is a reserve, not a bill', () => {
@@ -1488,7 +1519,9 @@ describe('re-review', () => {
       currency: 'UAH',
       period: 'monthly',
       essential: false,
-      startedAt: null
+      startedAt: null,
+      billingDay: 1,
+      billingMonth: 0
     })
     expect(planOptions(c, 'p')!.cutsEnough).toBe(false)
     // Income 67 000 with Netflix 400 and a gym 7 000 (both not essential): free 17 600 of the 25 000 needed; without
@@ -1502,7 +1535,9 @@ describe('re-review', () => {
         currency: 'UAH',
         period: 'monthly',
         essential: false,
-        startedAt: null
+        startedAt: null,
+        billingDay: 1,
+        billingMonth: 0
       },
       {
         id: 'gym',
@@ -1511,7 +1546,9 @@ describe('re-review', () => {
         currency: 'UAH',
         period: 'monthly',
         essential: false,
-        startedAt: null
+        startedAt: null,
+        billingDay: 1,
+        billingMonth: 0
       }
     )
     expect(forecastPlans(rich).plans[0].status).toBe('short')

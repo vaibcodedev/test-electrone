@@ -17,9 +17,15 @@ export function isAppPageUrl(url: string): boolean {
   return is.dev && !!dev && url.startsWith(dev)
 }
 
-/** Only our own pages may call the API (defence against a navigated/injected frame). */
+/** An origin of Vault's own pages (`app://renderer`, the dev server in dev), as permission checks report it. */
+export function isAppOrigin(origin: string): boolean {
+  return !!origin && isAppPageUrl(`${origin.replace(/\/+$/, '')}/`)
+}
+
+/** Only our own pages, and only their top frame, may call the API (defence against a navigated/injected frame). */
 function trustedSender(event: IpcMainInvokeEvent): boolean {
-  return isAppPageUrl(event.senderFrame?.url ?? '')
+  const frame = event.senderFrame
+  return !!frame && !frame.parent && isAppPageUrl(frame.url)
 }
 
 /**

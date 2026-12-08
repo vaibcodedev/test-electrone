@@ -53,7 +53,8 @@ export const PROJECT: DevProject = {
     ahead: 2,
     behind: 0,
     lastCommit: { hash: 'a1b2c3d', message: 'Додати секцію цін', author: 'Олена', at: T0 - DAY },
-    remoteUrl: 'https://github.com/acme/vault-landing'
+    remoteUrl: 'https://github.com/acme/vault-landing',
+    unsafeConfig: []
   },
   running: []
 }

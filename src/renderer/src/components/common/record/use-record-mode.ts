@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { toast } from 'sonner'
 import type { RecordSnapshot } from '@shared/api'
 import type { EntityType } from '@shared/entity-types'
-import { api } from '@/api/client'
+import { api, ApiError } from '@/api/client'
 import { reportError } from '@/api/errors'
 import { flushAndSettle, invalidateAll, mutationsSettled } from '@/api/query'
 import { EditSession, hasUnsaved, saveBlockOf } from '@/lib/form/edit-session'
@@ -158,8 +158,14 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
             try {
               await api.records.revert({ ref, snapshot: s })
             } catch (e) {
-              // The technical reason goes to the log, not to the person.
-              toast.error('Не вдалося скасувати зміни. Спробуйте ще раз.')
+              // The technical reason goes to the log, not to the person; a rule the rollback would break (a debt's
+              // history before its start) is said in its own words.
+              toast.error(
+                e instanceof ApiError && e.code === 'USER'
+                  ? e.message
+                  : 'Не вдалося скасувати зміни. Спробуйте ще раз.',
+                { duration: 8000 }
+              )
               reportError(e, 'detail-mode:revert')
               return false
             }

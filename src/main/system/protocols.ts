@@ -1,4 +1,5 @@
 import { net, protocol } from 'electron'
+import { is } from '@electron-toolkit/utils'
 import { join, normalize, relative } from 'path'
 import { pathToFileURL } from 'url'
 import type { FileStorage } from '../services/file-storage'
@@ -40,7 +41,19 @@ export function registerSchemes(): void {
   ])
 }
 
-const CORS = { 'Access-Control-Allow-Origin': '*' }
+/** Our own page: app://renderer, or the dev server while developing. */
+function appOrigin(): string {
+  const dev = process.env['ELECTRON_RENDERER_URL']
+  return is.dev && dev ? new URL(dev).origin : 'app://renderer'
+}
+
+/**
+ * Who may read these schemes from another origin. User files — only our page (the palette of a picture reads its
+ * pixels through a canvas). The built app — only the sandboxed component preview: an iframe with `allow-scripts` has
+ * the opaque origin "null", and our own pages load it same-origin. Not "*": any other document had read access.
+ */
+const FILE_CORS = (): Record<string, string> => ({ 'Access-Control-Allow-Origin': appOrigin() })
+const APP_CORS = { 'Access-Control-Allow-Origin': 'null' }
 
 async function withHeaders(res: Response, extra: Record<string, string>): Promise<Response> {
   const headers = new Headers(res.headers)
@@ -65,7 +78,7 @@ export function handleFileProtocol(storage: FileStorage, thumbsDir: string): voi
       // sandbox, so an imported .html/.svg can't run scripts in the vault-file:// origin.
       const isPdf = /\.pdf$/i.test(abs)
       return withHeaders(res, {
-        ...CORS,
+        ...FILE_CORS(),
         'Cache-Control': 'max-age=31536000, immutable',
         'X-Content-Type-Options': 'nosniff',
         ...(isPdf
@@ -90,7 +103,7 @@ export function handleAppProtocol(rendererDir: string): void {
       return new Response('Forbidden', { status: 403 })
     try {
       const res = await net.fetch(pathToFileURL(target).toString())
-      return withHeaders(res, CORS)
+      return withHeaders(res, APP_CORS)
     } catch {
       return new Response('Not found', { status: 404 })
     }

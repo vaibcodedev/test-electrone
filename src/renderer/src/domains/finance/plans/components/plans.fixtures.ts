@@ -139,7 +139,9 @@ export const CONTEXT: PlanContext = {
       currency: 'USD',
       period: 'monthly',
       essential: true,
-      startedAt: null
+      startedAt: null,
+      billingDay: 1,
+      billingMonth: 0
     },
     {
       id: 's2',
@@ -148,7 +150,9 @@ export const CONTEXT: PlanContext = {
       currency: 'USD',
       period: 'monthly',
       essential: false,
-      startedAt: null
+      startedAt: null,
+      billingDay: 1,
+      billingMonth: 0
     },
     {
       id: 's3',
@@ -157,7 +161,9 @@ export const CONTEXT: PlanContext = {
       currency: 'USD',
       period: 'yearly',
       essential: false,
-      startedAt: null
+      startedAt: null,
+      billingDay: 1,
+      billingMonth: 0
     }
   ],
   livingLimits: [

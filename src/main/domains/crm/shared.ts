@@ -20,15 +20,23 @@ export function addMoney(map: Money, currency: Currency, amount: number): void {
   map[currency] = round2((map[currency] ?? 0) + amount)
 }
 
-/** Months a retainer has been billed: every started calendar month from start until due/now. */
+/** A retainer that ended: its months stop at its end date («Ретейнер до»), not at today. */
+export const FINISHED_STATUSES: readonly string[] = ['done', 'cancelled']
+
+/**
+ * Months a retainer has been billed: every started calendar month from start until due/now. A finished retainer
+ * without an end date (finished before the end date was filled in on finishing) stops at its last change
+ * (`changedAt`): the moment of finishing isn't stored, and it is no later than that.
+ */
 export function monthsBilled(
   start: number,
   due: number | null,
   status: string,
-  at = Date.now()
+  at = Date.now(),
+  changedAt = at
 ): number {
   if (status === 'lead') return 0
-  const end = Math.min(at, due ?? at)
+  const end = Math.min(at, due ?? (FINISHED_STATUSES.includes(status) ? changedAt : at))
   if (end < start) return 0
   const a = new Date(start)
   const b = new Date(end)

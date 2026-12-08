@@ -21,6 +21,7 @@ import { idArg, updateArgs } from '../../context'
 import { z } from 'zod'
 import { toEntry } from './model'
 import { DebtsReports } from './reports'
+import { MOVED_ERROR } from './store'
 
 export class Debts extends DebtsReports {
   api(): DebtsApi {
@@ -75,10 +76,7 @@ export class Debts extends DebtsReports {
         const moved =
           (patch.currency !== undefined && patch.currency !== cur.currency) ||
           (patch.direction !== undefined && patch.direction !== cur.direction)
-        if (moved && (this.entriesOf([id]).get(id) ?? []).length)
-          throw new UserError(
-            'Валюту й напрям не можна змінити, коли є історія: минулі місяці перерахувалися б. Створіть новий борг'
-          )
+        if (moved && (this.entriesOf([id]).get(id) ?? []).length) throw new UserError(MOVED_ERROR)
         this.guarded(id, false, () => this.repo.patch(id, patch))
         return this.get(id)!
       },

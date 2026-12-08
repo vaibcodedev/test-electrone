@@ -13,6 +13,8 @@ export type { AiProtocol, AiPresetId, AiPresetGroup, AiPreset } from './presets'
 export {
   aiSettingsSchema,
   DEFAULT_AI_SETTINGS,
+  insecureAiAddress,
+  INSECURE_AI_ADDRESS,
   aiConfigSchema,
   aiConfigPatchSchema,
   aiKeySchema,
