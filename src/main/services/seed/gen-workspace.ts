@@ -147,7 +147,7 @@ async function notes(ctx: SeedContext): Promise<void> {
   const folders = [
     '',
     ...Array.from({ length: nFolders - 1 }, (_, i) =>
-      i === 2 ? 'Папка з дуже довгою назвою для перевірки чипів' : `Папка ${i + 1}`
+      i === 2 ? 'Тека з дуже довгою назвою для перевірки чипів' : `Тека ${i + 1}`
     )
   ]
   for (let i = 0; i < n; i++) {

@@ -18,10 +18,10 @@ export const noteMenu = defineRecordMenu<Note, { onOpen: () => void }>({
       state: [
         // Only folders that exist: a new one is named in the note itself.
         (folders.length > 0 || !!n.folder) && {
-          label: 'Папка',
+          label: 'Тека',
           icon: Folder,
           items: [
-            { label: 'Без папки', checked: !n.folder, run: () => n.folder && save({ folder: '' }) },
+            { label: 'Без теки', checked: !n.folder, run: () => n.folder && save({ folder: '' }) },
             ...folders.map((f) => ({
               label: f,
               checked: f === n.folder,
