@@ -3,17 +3,21 @@ import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert } from 'lucide
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import { useResolvedTheme } from '@/hooks/ui/use-theme'
 import { useUi } from '@/stores/ui-store'
+import { useModalOpen } from '@/hooks/ui/use-modal-open'
 
 const Toaster = (props: ToasterProps): ReactElement => {
   const theme = useResolvedTheme()
   // With the chat ШІ open on the right, toasts stay in the page's corner: over the chat they hid its composer.
   const chat = useUi((s) => (s.aiChatOpen && !s.aiChatFull ? s.aiChatWidth : 0))
+  // Over a modal dialog they go to the top, below the window buttons (52px, lib/ui/collision.ts): in the corner they
+  // covered «Скасувати» / «Додати» of a tall dialog. A dialog's title is what they may cover for their 6 s.
+  const modal = useModalOpen()
   return (
     <Sonner
       theme={theme}
-      position="bottom-right"
+      position={modal ? 'top-center' : 'bottom-right'}
       containerAriaLabel="Сповіщення"
-      offset={chat ? { right: chat + 44, bottom: 24 } : undefined}
+      offset={modal ? { top: 52 } : chat ? { right: chat + 44, bottom: 24 } : undefined}
       // Most toasts carry «Відкрити» / «Скасувати»: sonner's 4 s ran out before the pointer reached the corner.
       // Hover still pauses it; error toasts set their own 8–12 s.
       duration={6000}
