@@ -63,8 +63,18 @@ test.describe('коротке вікно: сторінка прокручуєт�
     await resize(app, 960, 640)
     await go('/english')
     const scroller = win.locator('[data-page-scroller]')
-    await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
-    await win.locator('[data-slot=page] [data-row-key]').first().click()
+    const rows = win.locator('[data-slot=page] [data-row-key]')
+    // Only with the words loaded is there something to scroll; the page may still switch modes after that.
+    await expect(rows.first()).toBeAttached()
+    await expect
+      .poll(() =>
+        scroller.evaluate((el) => {
+          el.scrollTo({ top: el.scrollHeight })
+          return el.scrollHeight - el.clientHeight - el.scrollTop
+        })
+      )
+      .toBeLessThan(2)
+    await rows.last().click()
     const pane = win.locator('[data-detail-overlay="open"]')
     await expect(pane).toBeVisible()
     const box = await pane.boundingBox()

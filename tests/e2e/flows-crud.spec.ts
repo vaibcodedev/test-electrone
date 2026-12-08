@@ -384,7 +384,11 @@ test.describe('клієнт і проєкт: повний цикл через і
     await expect
       .poll(async () => (await rpc('projects.get', projectId)).title)
       .toBe('Тимчасова назва проєкту')
-    await win.getByRole('button', { name: 'Скасувати' }).click()
+    // The record's own button: a toast of the step before may still offer «Скасувати» too.
+    await win
+      .getByRole('button', { name: 'Скасувати' })
+      .and(win.locator('[data-slot="button"]'))
+      .click()
     await expect(win.locator('[data-detail-mode]').first()).toHaveAttribute(
       'data-detail-mode',
       'view'
