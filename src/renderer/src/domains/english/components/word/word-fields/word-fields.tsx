@@ -32,7 +32,6 @@ export function WordFields({
           maxLength={WORD_LIMITS.transcription}
           onChange={(e) => set('transcription', e.target.value)}
           placeholder="Напр.: [ˈrəʊlaʊt]"
-          className="max-w-xs"
         />
       </Field>
       {/* One line to start with, but a long translation wraps while reading instead of ending in «…». */}

@@ -130,6 +130,7 @@ function GoalDialogForm({
         <Field label="Період">
           <Segmented
             className="w-fit"
+            size="default"
             value={form.period}
             onChange={(period) => setForm((f) => ({ ...f, period }))}
             options={GOAL_PERIODS.map((p) => ({ value: p, label: GOAL_PERIOD_LABEL[p] }))}

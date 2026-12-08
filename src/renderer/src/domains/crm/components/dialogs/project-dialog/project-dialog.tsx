@@ -190,15 +190,6 @@ function ProjectDialogForm({
         <BillingPicker value={billing} onChange={(b) => set({ billing: b })} />
       </Field>
       <div className="grid grid-cols-2 items-start gap-3">
-        {billing !== 'none' && (
-          <Field label="Валюта" htmlFor={`${uid}-currency`}>
-            <CurrencySelect
-              id={`${uid}-currency`}
-              value={currency}
-              onChange={(next) => set({ currency: next })}
-            />
-          </Field>
-        )}
         <AmountField
           id={`${uid}-amount`}
           billing={billing}
@@ -208,6 +199,15 @@ function ProjectDialogForm({
           onChange={(v) => set(billing === 'hourly' ? { rate: v } : { fixedPrice: v })}
           onValidityChange={numbers.report('amount')}
         />
+        {billing !== 'none' && (
+          <Field label="Валюта" htmlFor={`${uid}-currency`}>
+            <CurrencySelect
+              id={`${uid}-currency`}
+              value={currency}
+              onChange={(next) => set({ currency: next })}
+            />
+          </Field>
+        )}
         {billing === 'hourly' && (
           <NumberField
             id={`${uid}-budget`}

@@ -135,6 +135,7 @@ export function CredentialForm({
             {f.segmented ? (
               <Segmented
                 className="w-fit"
+                size="default"
                 value={String(values[f.key] ?? f.options[0].value)}
                 onChange={(v) => set(f.key, v)}
                 options={f.options}

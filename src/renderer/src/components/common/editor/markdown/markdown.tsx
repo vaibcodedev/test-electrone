@@ -205,47 +205,52 @@ export function MarkdownField({
     >
       {/* Label row has the label's height: the compact toggle (h-7, -my-1.5 → 16px in flow, below the
           label's ≈17px) must not push the control down, so label → control is 8px like every other Field
-          (docs/design-system.md → Формы). */}
-      <div className="flex items-center justify-between gap-2">
-        {label ? (
-          // The editor is no <textarea> a label could point at: it is named by the label's id, and a click on
-          // the label puts the caret in it, as with a textarea.
-          <FieldLabel
-            id={`${id}-label`}
-            className="min-w-0"
-            onClick={() => mode === 'edit' && editor.current?.focus()}
-          >
-            {label}
-          </FieldLabel>
-        ) : (
-          <span />
-        )}
-        <CharCount length={value.length} max={maxLength} className="ml-auto" />
-        {mode === 'edit' && <MarkdownCheatsheet />}
-        <Segmented
-          size="xs"
-          className="-my-1.5 h-7 shrink-0 p-0.5 [&>button]:h-6 [&>button]:px-2.5 [&>button]:text-meta"
-          value={mode}
-          onChange={setMode}
-          options={[
-            {
-              value: 'edit',
-              label: (
-                <>
-                  <Pencil /> Текст
-                </>
-              )
-            },
-            {
-              value: 'preview',
-              label: (
-                <>
-                  <Eye /> Перегляд
-                </>
-              )
-            }
-          ]}
-        />
+          (docs/design-system.md → Формы). A narrow field (a record pane) puts the controls on a second line: the
+          label never breaks into three because of the counter, whose place is kept even while it is invisible. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+        <div className="flex grow items-center justify-between gap-2">
+          {label ? (
+            // The editor is no <textarea> a label could point at: it is named by the label's id, and a click on
+            // the label puts the caret in it, as with a textarea.
+            <FieldLabel
+              id={`${id}-label`}
+              className="whitespace-nowrap"
+              onClick={() => mode === 'edit' && editor.current?.focus()}
+            >
+              {label}
+            </FieldLabel>
+          ) : (
+            <span />
+          )}
+          <CharCount length={value.length} max={maxLength} className="ml-auto" />
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          {mode === 'edit' && <MarkdownCheatsheet />}
+          <Segmented
+            size="xs"
+            className="-my-1.5 h-7 shrink-0 p-0.5 [&>button]:h-6 [&>button]:px-2.5 [&>button]:text-meta"
+            value={mode}
+            onChange={setMode}
+            options={[
+              {
+                value: 'edit',
+                label: (
+                  <>
+                    <Pencil /> Текст
+                  </>
+                )
+              },
+              {
+                value: 'preview',
+                label: (
+                  <>
+                    <Eye /> Перегляд
+                  </>
+                )
+              }
+            ]}
+          />
+        </div>
       </div>
       {mode === 'edit' ? (
         <MarkdownEditor
