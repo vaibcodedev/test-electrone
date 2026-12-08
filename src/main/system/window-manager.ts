@@ -1,14 +1,20 @@
 import { app, BrowserWindow, nativeTheme, screen, type Rectangle } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
-import type { ConfigStore, WindowState } from '../core/config-store'
+import type { ConfigStore } from '../core/config-store'
 import type { Outside } from '../core/outside'
 import type { EventBus } from '../core/event-bus'
 import { PROFILE_ARG_PREFIX, type ProfileKind } from '@shared/domain/sandbox'
 import type { TextMenuController } from './text-menu'
 import { keepOutOfSight } from './test-windows'
-
-const MIN = { width: 960, height: 640 }
+import {
+  mainCloseAction,
+  minSizeFor,
+  openingBounds,
+  QUICK_ADD_SIZE,
+  quickAddBounds
+} from './window-rules'
+import { rememberWindow } from './window-memory'
 
 const OVERLAY = {
   light: { color: '#d9ddd3', symbolColor: '#1a1c17' },
@@ -44,6 +50,8 @@ export class WindowManager {
   main: BrowserWindow | null = null
   quickAdd: BrowserWindow | null = null
   quitting = false
+  /** The main window started hidden and was closed maximised last time: maximised when first shown. */
+  private maximizeOnShow: BrowserWindow | null = null
 
   constructor(
     private readonly config: ConfigStore,
@@ -130,17 +138,17 @@ export class WindowManager {
 
   createMain(opts: { show: boolean }): BrowserWindow {
     const saved = this.config.windowState
-    const bounds =
+    const onScreen =
       saved.x !== undefined && saved.y !== undefined && isVisibleOnSomeDisplay(saved as Rectangle)
-        ? { x: saved.x, y: saved.y }
-        : {}
+    const { workArea } = onScreen
+      ? screen.getDisplayMatching(saved as Rectangle)
+      : screen.getPrimaryDisplay()
+    const min = minSizeFor(workArea)
     const palette = nativeTheme.shouldUseDarkColors ? this.overlay.dark : this.overlay.light
     const win = new BrowserWindow({
-      ...bounds,
-      width: Math.max(saved.width, MIN.width),
-      height: Math.max(saved.height, MIN.height),
-      minWidth: MIN.width,
-      minHeight: MIN.height,
+      ...openingBounds(saved, workArea, onScreen),
+      minWidth: min.width,
+      minHeight: min.height,
       show: false,
       title: this.profile === 'sandbox' ? 'Vault — тестовий режим' : 'Vault',
       icon: this.icon,
@@ -152,38 +160,34 @@ export class WindowManager {
     })
     this.main = win
     this.secure(win)
-    if (saved.maximized) win.maximize()
+    // maximize() shows a hidden window, so a start in the tray leaves it for the first showMain.
+    this.maximizeOnShow = saved.maximized && !opts.show ? win : null
+    if (saved.maximized && opts.show) win.maximize()
 
     win.once('ready-to-show', () => {
       if (opts.show) win.show()
     })
 
-    let saveTimer: NodeJS.Timeout | null = null
-    const saveState = (): void => {
-      if (win.isDestroyed() || win.isMinimized()) return
-      const maximized = win.isMaximized()
-      const b = maximized ? this.config.windowState : { ...win.getNormalBounds() }
-      const state: WindowState = { x: b.x, y: b.y, width: b.width, height: b.height, maximized }
-      this.config.windowState = state
-    }
-    const debounced = (): void => {
-      if (saveTimer) clearTimeout(saveTimer)
-      saveTimer = setTimeout(saveState, 400)
-    }
-    win.on('resize', debounced)
-    win.on('move', debounced)
-    win.on('maximize', saveState)
-    win.on('unmaximize', saveState)
+    const saveState = rememberWindow(win, this.config, min, () => this.maximizeOnShow === win)
 
+    let quitOnClosed = false
     win.on('close', (e) => {
       saveState()
-      if (!this.quitting && this.config.settings.closeToTray) {
+      const action = mainCloseAction({
+        closeToTray: this.config.settings.closeToTray,
+        quitting: this.quitting,
+        platform: process.platform
+      })
+      if (action === 'hide') {
         e.preventDefault()
         win.hide()
       }
+      // Only a close the person asked for: destroy() and app.exit() (a profile relaunch) send no 'close'.
+      quitOnClosed = action === 'quit'
     })
     win.on('closed', () => {
       this.main = null
+      if (quitOnClosed) app.quit()
     })
 
     loadRoute(win, '/')
@@ -193,6 +197,10 @@ export class WindowManager {
   showMain(route?: string): void {
     const win = this.main && !this.main.isDestroyed() ? this.main : this.createMain({ show: true })
     if (win.isMinimized()) win.restore()
+    if (this.maximizeOnShow === win) {
+      this.maximizeOnShow = null
+      win.maximize()
+    }
     win.show()
     win.focus()
     if (route) {
@@ -209,8 +217,7 @@ export class WindowManager {
 
   private createQuickAdd(): BrowserWindow {
     const win = new BrowserWindow({
-      width: 620,
-      height: 360,
+      ...QUICK_ADD_SIZE,
       show: false,
       frame: false,
       resizable: false,
@@ -247,11 +254,7 @@ export class WindowManager {
         ? this.quickAdd
         : (this.quickAdd = this.createQuickAdd())
     const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
-    const [w] = win.getSize()
-    win.setPosition(
-      Math.round(workArea.x + (workArea.width - w) / 2),
-      Math.round(workArea.y + workArea.height * 0.22)
-    )
+    win.setBounds(quickAddBounds(workArea))
     const reveal = (): void => {
       win.show()
       win.focus()
