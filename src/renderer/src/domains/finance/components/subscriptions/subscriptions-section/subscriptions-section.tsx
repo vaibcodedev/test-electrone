@@ -1,6 +1,8 @@
-import type { ReactElement } from 'react'
+import { memo, useState, type ReactElement } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
-import { type Subscription } from '@shared/domain/finance'
+import { type Subscription, type SubscriptionMonthRow } from '@shared/domain/finance'
+import { useFold } from '@/hooks/ui/use-fold'
+import { FoldButton } from '@/components/common/data/fold-button'
 import { KEEP_PERIOD, useApi, useApiMutation } from '@/api/query'
 import { MoneyLines } from '@/components/common/data/money-value'
 import { Confirm } from '@/components/common/feedback/confirm'
@@ -31,15 +33,30 @@ import { monthName } from '@/lib/format/month'
 import { noSubscriptionsDue } from '../../../model/month-texts'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { SubscriptionRow } from '../subscription-row'
-import { CARD_ACTION_STACK, CARD_TITLE, REMOVE_SUB_TEXT } from '../../../model/constants'
+import {
+  CARD_ACTION_STACK,
+  CARD_TITLE,
+  REMOVE_SUB_TEXT,
+  TABLE_FIRST
+} from '../../../model/constants'
 
-export function SubscriptionsSection({ month }: { month: string }): ReactElement {
+const NO_ROWS: SubscriptionMonthRow[] = []
+
+export const SubscriptionsSection = memo(function SubscriptionsSection({
+  month
+}: {
+  month: string
+}): ReactElement {
   const { data: rows } = useApi('finance', 'subscriptionMonth', { month }, KEEP_PERIOD)
   const { data: all = [] } = useApi('finance', 'subscriptions')
   const remove = useApiMutation('finance', 'removeSubscription', {
     successMessage: 'Платіж видалено'
   })
   const dialog = useEditDialog<Subscription>()
+  // Folded after the first rows, never above one still to pay (due by now, not marked).
+  const [now] = useState(() => Date.now())
+  const waiting = rows ? rows.findLastIndex((r) => !r.expenseId && r.dueAt <= now) + 1 : 0
+  const fold = useFold(rows ?? NO_ROWS, Math.max(TABLE_FIRST, waiting))
   // A switched-off payment paid this month is already a row in the table.
   const inactive = all.filter((s) => !s.active && !rows?.some((r) => r.id === s.id))
 
@@ -104,7 +121,7 @@ export function SubscriptionsSection({ month }: { month: string }): ReactElement
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((r) => (
+              {fold.shown.map((r) => (
                 <SubscriptionRow
                   key={r.id}
                   row={r}
@@ -153,6 +170,11 @@ export function SubscriptionsSection({ month }: { month: string }): ReactElement
             </TableFooter>
           </Table>
         )}
+        {fold.foldable && (
+          <div className="px-2 pt-1">
+            <FoldButton fold={fold} />
+          </div>
+        )}
         {inactive.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 px-3 text-caption text-muted-foreground">
             Вимкнені:
@@ -193,4 +215,4 @@ export function SubscriptionsSection({ month }: { month: string }): ReactElement
       />
     </Card>
   )
-}
+})

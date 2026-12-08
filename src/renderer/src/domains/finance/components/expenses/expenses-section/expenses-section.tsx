@@ -1,4 +1,6 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
+import { useFold } from '@/hooks/ui/use-fold'
+import { FoldButton } from '@/components/common/data/fold-button'
 import { ArrowUpRight, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import type { Expense, ExpenseCategory, MoneyByCurrency } from '@shared/domain/finance'
@@ -28,6 +30,9 @@ import { monthName, monthRange } from '@/lib/format/month'
 import { noneInMonth } from '../../../model/month-texts'
 import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { MoneyValue } from '@/components/common/data/money-value'
+import { TABLE_FIRST } from '../../../model/constants'
+
+const NO_EXPENSES: Expense[] = []
 
 /**
  * Category badges in one pass over the table rows, not the server's expensesByCategory: that one also
@@ -49,7 +54,7 @@ function categoryTotals(
   })
 }
 
-export function ExpensesSection({
+export const ExpensesSection = memo(function ExpensesSection({
   month,
   onAdd,
   onEdit
@@ -65,6 +70,7 @@ export function ExpensesSection({
   const navigate = useNavigate()
 
   const total = sumByCurrency(rows, (e) => [e.currency, e.amount])
+  const fold = useFold(rows ?? NO_EXPENSES, TABLE_FIRST)
 
   return (
     <Card className="@container">
@@ -117,7 +123,7 @@ export function ExpensesSection({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((e) => {
+                {fold.shown.map((e) => {
                   const actions = e.debtId ? (
                     <div className="flex justify-end">
                       <IconAction
@@ -250,7 +256,12 @@ export function ExpensesSection({
             </Table>
           </>
         )}
+        {fold.foldable && !query.failed && (
+          <div className="px-2 pt-1">
+            <FoldButton fold={fold} />
+          </div>
+        )}
       </CardContent>
     </Card>
   )
-}
+})

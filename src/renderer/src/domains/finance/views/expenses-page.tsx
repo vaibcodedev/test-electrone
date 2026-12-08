@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useCallback, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { Expense } from '@shared/domain/finance'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
@@ -16,6 +16,9 @@ import { ExpensesSection } from '../components/expenses/expenses-section'
 export function ExpensesPage(): ReactElement {
   const [month, setMonth] = useMonth()
   const expense = useEditDialog<Expense>()
+  const { openWith } = expense
+  // Stable: the memoised table doesn't re-render when the dialog opens or closes.
+  const addExpense = useCallback(() => openWith(null), [openWith])
   return (
     <Page>
       <PageHeader
@@ -37,11 +40,7 @@ export function ExpensesPage(): ReactElement {
         <div className="flex flex-col gap-3">
           <SubscriptionsSection month={month} />
           <LivingSection month={month} />
-          <ExpensesSection
-            month={month}
-            onAdd={() => expense.openWith(null)}
-            onEdit={expense.openWith}
-          />
+          <ExpensesSection month={month} onAdd={addExpense} onEdit={expense.openWith} />
         </div>
       </PageBody>
       <ExpenseDialog

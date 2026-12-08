@@ -1,4 +1,7 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
+import type { IncomeRow } from '@shared/domain/finance'
+import { useFold } from '@/hooks/ui/use-fold'
+import { FoldButton } from '@/components/common/data/fold-button'
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { KEEP_PERIOD, useInPlaceApi } from '@/api/query'
@@ -23,7 +26,7 @@ import { CardState } from '../../card-state'
 import { sumByCurrency } from '@/lib/format/money'
 import { monthRange } from '@/lib/format/month'
 import { noneInMonth } from '../../../model/month-texts'
-import { CARD_TITLE } from '../../../model/constants'
+import { CARD_TITLE, TABLE_FIRST } from '../../../model/constants'
 
 /**
  * Secondary columns, hidden in a narrow card so «На руки» never scrolls away; client and platform move
@@ -39,8 +42,14 @@ const FEE_COL = 'hidden @2xl:table-cell'
 const sourceOf = (r: { clientName: string | null; platformName: string | null }): string =>
   [r.clientName, r.platformName ?? 'напряму'].filter(Boolean).join(' · ')
 
+const NO_ROWS: IncomeRow[] = []
+
 /** Paid contract payments of the month minus the platform fee: they are entered in the contract, not here. */
-export function ContractIncomeSection({ month }: { month: string }): ReactElement {
+export const ContractIncomeSection = memo(function ContractIncomeSection({
+  month
+}: {
+  month: string
+}): ReactElement {
   const [from, to] = monthRange(month)
   const query = useInPlaceApi('finance', 'income', { from, to }, KEEP_PERIOD)
   const { data: rows } = query
@@ -49,6 +58,7 @@ export function ContractIncomeSection({ month }: { month: string }): ReactElemen
     fee: sumByCurrency(rows, (r) => [r.currency, r.fee]),
     net: sumByCurrency(rows, (r) => [r.currency, r.net])
   }
+  const fold = useFold(rows ?? NO_ROWS, TABLE_FIRST)
   return (
     <Card className="@container">
       <CardHeader>
@@ -90,7 +100,7 @@ export function ContractIncomeSection({ month }: { month: string }): ReactElemen
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((r) => (
+              {fold.shown.map((r) => (
                 <TableRow key={r.paymentId}>
                   <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
                     {fmtDayFull(r.paidAt)}
@@ -167,7 +177,12 @@ export function ContractIncomeSection({ month }: { month: string }): ReactElemen
             </TableFooter>
           </Table>
         )}
+        {fold.foldable && !query.failed && (
+          <div className="px-2 pt-1">
+            <FoldButton fold={fold} />
+          </div>
+        )}
       </CardContent>
     </Card>
   )
-}
+})

@@ -1,4 +1,4 @@
-import { type ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import { type LivingLimit, type LivingRow } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
@@ -24,7 +24,11 @@ import { QuickSpend } from '../quick-spend'
 import { LimitItem } from '../limit-item'
 
 /** «На життя» on Витрати: a limit per category, the month's spending against it, a quick entry. */
-export function LivingSection({ month }: { month: string }): ReactElement {
+export const LivingSection = memo(function LivingSection({
+  month
+}: {
+  month: string
+}): ReactElement {
   const query = useInPlaceApi('finance', 'living', { month }, KEEP_PERIOD)
   const { data } = query
   const { data: limits = [] } = useApi('finance', 'livingLimits')
@@ -100,4 +104,4 @@ export function LivingSection({ month }: { month: string }): ReactElement {
       />
     </Card>
   )
-}
+})

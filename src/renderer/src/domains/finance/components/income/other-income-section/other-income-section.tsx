@@ -1,4 +1,7 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
+import type { Income } from '@shared/domain/finance'
+import { useFold } from '@/hooks/ui/use-fold'
+import { FoldButton } from '@/components/common/data/fold-button'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -26,13 +29,15 @@ import { sumByCurrency } from '@/lib/format/money'
 import { monthName, monthRange } from '@/lib/format/month'
 import { noneInMonth } from '../../../model/month-texts'
 import { type IncomeEdit } from '../../../model/types'
-import { CARD_TITLE } from '../../../model/constants'
+import { CARD_TITLE, TABLE_FIRST } from '../../../model/constants'
+
+const NO_INCOMES: Income[] = []
 
 const removeIncomeText = (title: string): string =>
   `«${title}» буде видалено без можливості відновлення.`
 
-/** Incomes of the month besides contracts: one-off and the regular ones already received. */
-export function OtherIncomeSection({
+/** Incomes of the month besides contracts: one-off and the regular ones already received (newest first, folded). */
+export const OtherIncomeSection = memo(function OtherIncomeSection({
   month,
   onEdit
 }: {
@@ -44,6 +49,7 @@ export function OtherIncomeSection({
   const { data: rows } = query
   const remove = useApiMutation('finance', 'removeIncome', { successMessage: 'Дохід видалено' })
   const total = sumByCurrency(rows, (r) => [r.currency, r.amount])
+  const fold = useFold(rows ?? NO_INCOMES, TABLE_FIRST)
   return (
     <Card className="@container">
       <CardHeader>
@@ -80,7 +86,7 @@ export function OtherIncomeSection({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((r) => {
+              {fold.shown.map((r) => {
                 // Beside the amount (wide card) or under it (narrow): drawn where the card has room for it.
                 const actions = (
                   <div className="flex justify-end">
@@ -179,7 +185,12 @@ export function OtherIncomeSection({
             </TableFooter>
           </Table>
         )}
+        {fold.foldable && !query.failed && (
+          <div className="px-2 pt-1">
+            <FoldButton fold={fold} />
+          </div>
+        )}
       </CardContent>
     </Card>
   )
-}
+})

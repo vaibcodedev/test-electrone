@@ -1,4 +1,7 @@
-import type { ReactElement } from 'react'
+import { memo, useState, type ReactElement } from 'react'
+import type { RegularIncomeMonthRow } from '@shared/domain/finance'
+import { useFold } from '@/hooks/ui/use-fold'
+import { FoldButton } from '@/components/common/data/fold-button'
 import { Plus } from 'lucide-react'
 import { KEEP_PERIOD, useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -26,14 +29,17 @@ import { CardState } from '../../card-state'
 import { sumByCurrency } from '@/lib/format/money'
 import { monthName } from '@/lib/format/month'
 import { type IncomeEdit } from '../../../model/types'
-import { CARD_ACTION_STACK, CARD_TITLE } from '../../../model/constants'
+import { CARD_ACTION_STACK, CARD_TITLE, TABLE_FIRST } from '../../../model/constants'
 import { RegularRow } from '../regular-row'
+
+const NO_ROWS: RegularIncomeMonthRow[] = []
 
 /**
  * Regular incomes of the month, one row per occurrence (a weekly one 4–5 times, a daily one every day): expected, and
- * «Отримано» turns each into an income.
+ * «Отримано» turns each into an income. Folded after the first rows — but never above one still waiting for its tick
+ * (due by now, not received): a daily income's today stays in sight.
  */
-export function RegularIncomeSection({
+export const RegularIncomeSection = memo(function RegularIncomeSection({
   month,
   onEdit
 }: {
@@ -44,6 +50,9 @@ export function RegularIncomeSection({
   const { data: rows } = query
   const { data: all = [] } = useApi('finance', 'regularIncomes')
   const add = (): void => onEdit({ mode: 'regular' })
+  const [now] = useState(() => Date.now())
+  const waiting = rows ? rows.findLastIndex((r) => !r.incomeId && r.dueAt <= now) + 1 : 0
+  const fold = useFold(rows ?? NO_ROWS, Math.max(TABLE_FIRST, waiting))
   const expected = sumByCurrency(rows, (r) => [r.currency, r.amount])
   const received = sumByCurrency(
     rows?.filter((r) => r.incomeId),
@@ -103,7 +112,7 @@ export function RegularIncomeSection({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((r) => (
+              {fold.shown.map((r) => (
                 <RegularRow
                   key={`${r.id}:${r.key}`}
                   row={r}
@@ -151,6 +160,11 @@ export function RegularIncomeSection({
             </TableFooter>
           </Table>
         )}
+        {fold.foldable && !query.failed && (
+          <div className="px-2 pt-1">
+            <FoldButton fold={fold} />
+          </div>
+        )}
         {inactive.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 px-3 text-caption text-muted-foreground">
             Вимкнені:
@@ -171,4 +185,4 @@ export function RegularIncomeSection({
       </CardContent>
     </Card>
   )
-}
+})
