@@ -41,7 +41,7 @@ function Md({ label, text }: { label: string; text: string }): ReactElement | nu
   if (!text.trim()) return null
   return (
     <Part label={label}>
-      <Markdown source={text} />
+      <Markdown source={text} untrusted />
     </Part>
   )
 }
@@ -122,7 +122,7 @@ export function ActionBody({
     case 'append_text':
       return (
         <Part label={`Буде додано в кінець запису «${preview.title}»`}>
-          <Markdown source={action.text} />
+          <Markdown source={action.text} untrusted />
         </Part>
       )
     case 'add_tags':

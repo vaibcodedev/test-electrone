@@ -36,9 +36,11 @@ export const SavedMessage = memo(function SavedMessage({
         {message.text && (
           <Bubble variant="answer">
             <BubbleContent>
-              {/* Code in a narrow panel wraps instead of scrolling sideways; its copy button is the Markdown's own. */}
+              {/* Code in a narrow panel wraps instead of scrolling sideways; its copy button is the Markdown's own.
+                  untrusted: a model that read a captured page could put the user's data into a link or a picture. */}
               <Markdown
                 source={message.text}
+                untrusted
                 className="[&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere"
               />
             </BubbleContent>
