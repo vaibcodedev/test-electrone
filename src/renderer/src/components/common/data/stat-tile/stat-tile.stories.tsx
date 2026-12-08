@@ -55,14 +55,22 @@ export const Compact: Story = {
         tone="ink"
         label="Оплачено в грудні"
         value={<MoneyValue amount={100_000_000} currency="USD" />}
-        hint="+ 150,00 EUR"
+        hint="+ 150 EUR"
       />
       <StatTile
         size="compact"
         label="Чекаємо оплати"
         badge={<Badge variant="warn">2 прострочені</Badge>}
         value={<MoneyValue amount={1860} currency="USD" />}
-        hint="+ 2 200,00 EUR · 900,00 GBP · 12 000,00 PLN"
+        hint="+ 2 200 EUR · 900 GBP · 12 000 PLN"
+      />
+      {/* Narrower than 15rem: the badge leaves the label for the end of the hint line. */}
+      <StatTile
+        size="compact"
+        className="w-56"
+        label="Чекаємо оплати"
+        badge={<Badge variant="warn">2 прострочені</Badge>}
+        value={<MoneyValue amount={1860} currency="USD" />}
       />
       <StatTile size="compact" label="Час за місяць" value="" empty="Ще не відстежено" />
     </div>
