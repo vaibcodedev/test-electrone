@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import type { ProjectSummary } from '@shared/domain/crm'
 import { cn } from '@/lib/utils'
 import { projectProgress } from '../../../model/project-progress'
-import { Meter } from '../../meter'
+import { Meter } from '@/components/common/data/meter'
 
 /**
  * The middle of a project row: a thin bar across the whole column (paid of the price, hours of the budget, paid of

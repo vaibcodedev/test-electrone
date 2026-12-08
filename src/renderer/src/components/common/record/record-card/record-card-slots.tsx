@@ -5,7 +5,13 @@ import { CardDescription } from '@/components/ui/card'
 import { SegmentBar } from '@/components/common/data/segment-bar'
 import { RecordMenuButton } from '@/components/common/record-menu'
 import { useRecordCard } from './record-card-context'
-import { BADGES_MAX, CLAMP, PROGRESS_SEGMENTS_MAX, PROGRESS_TONE } from './record-card-model'
+import {
+  BADGES_MAX,
+  CLAMP,
+  PROGRESS_SEGMENTS_MAX,
+  PROGRESS_TONE,
+  TABLE_SLOT
+} from './record-card-model'
 
 interface SlotProps {
   className?: string
@@ -55,11 +61,16 @@ export function RecordCardDescription({ className, children }: SlotProps): React
  * content stays at its top (`self-start`: a box stretched to the row shows lines past its own `line-clamp`).
  */
 export function RecordCardBody({ className, children }: SlotProps): ReactElement | null {
+  const { layout } = useRecordCard()
   if (empty(children)) return null
   return (
     <div
       data-slot="record-card-body"
-      className={cn('[grid-area:body] mt-3 min-w-0 self-start', className)}
+      className={cn(
+        '[grid-area:body] mt-3 min-w-0 self-start',
+        layout === 'table' && TABLE_SLOT.body,
+        className
+      )}
     >
       {children}
     </div>
@@ -72,6 +83,7 @@ export function RecordCardBadges({
   className,
   children
 }: SlotProps & { max?: number }): ReactElement | null {
+  const { layout } = useRecordCard()
   const items = Children.toArray(children)
   if (!items.length) return null
   const hidden = items.length - max
@@ -80,6 +92,7 @@ export function RecordCardBadges({
       data-slot="record-card-badges"
       className={cn(
         '[grid-area:badges] mt-3 flex min-w-0 flex-wrap items-center gap-1.5',
+        layout === 'table' && TABLE_SLOT.badges,
         className
       )}
     >
@@ -154,7 +167,11 @@ export function RecordCardMenu({
 }: SlotProps & { onHover?: boolean }): ReactElement | null {
   const { accent, layout } = useRecordCard()
   const onInk = accent === 'ink'
-  const corner = cn(CORNER, CORNER_Y[layout === 'compact' ? 'middle' : 'top'])
+  const corner = cn(
+    CORNER,
+    CORNER_Y[layout === 'compact' ? 'middle' : 'top'],
+    layout === 'table' && TABLE_SLOT.menu
+  )
   if (empty(children))
     return <RecordMenuButton onInk={onInk} onHover={onHover} className={cn(corner, className)} />
   return (

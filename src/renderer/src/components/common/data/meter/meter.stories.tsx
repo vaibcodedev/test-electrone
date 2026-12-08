@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Meter } from './'
+import { Meter } from '.'
 
 const meta = {
-  title: 'Domains/Crm/Meter',
+  title: 'Common/Data/Meter',
   component: Meter,
   args: { value: 42, max: 120, label: 'Витрачено 42 з 120 год' },
   decorators: [

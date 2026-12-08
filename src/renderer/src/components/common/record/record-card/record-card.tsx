@@ -75,15 +75,17 @@ export function RecordCard({
       {children}
     </Card>
   )
+  const withMenu = menu ? (
+    <RecordMenu asChild def={menu.def} record={menu.record} ctx={menu.ctx}>
+      {card}
+    </RecordMenu>
+  ) : (
+    card
+  )
   return (
     <RecordCardContext.Provider value={state}>
-      {menu ? (
-        <RecordMenu asChild def={menu.def} record={menu.record} ctx={menu.ctx}>
-          {card}
-        </RecordMenu>
-      ) : (
-        card
-      )}
+      {/* A table row lays its columns out by its own width: the container is around the card, not on it. */}
+      {state.layout === 'table' ? <div className="@container">{withMenu}</div> : withMenu}
     </RecordCardContext.Provider>
   )
 }
