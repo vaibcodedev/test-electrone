@@ -139,13 +139,14 @@ test.describe('календар', () => {
       now.getHours() >= 23,
       'the new event starts at the next hour — after 23:00 that is tomorrow'
     )
-    const chip = (cell: Locator, name = title): Locator => cell.locator(`[title="${name}"]`)
+    // A month chip is titled «13:00 Назва»: the name is the end of the title.
+    const chip = (cell: Locator, name = title): Locator => cell.locator(`[title$="${name}"]`)
     // The event in a month cell — or, on a busy day (the seed's events at earlier hours come first), in its
     // «ще N» list: whether it fits in the cell depended on the time of day the test ran.
     const reveal = async (cell: Locator, name = title): Promise<Locator> => {
       if (await chip(cell, name).count()) return chip(cell, name)
       await cell.getByRole('button', { name: /^ще \d+$/ }).click()
-      return win.locator('[data-slot="popover-content"]').locator(`[title="${name}"]`)
+      return win.locator('[data-slot="popover-content"]').locator(`[title$="${name}"]`)
     }
 
     await go('/calendar')
