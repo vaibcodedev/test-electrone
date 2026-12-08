@@ -1,4 +1,4 @@
-import { type ReactElement } from 'react'
+import { useMemo, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { startOfDay } from 'date-fns'
 import { Check, Plus, Receipt } from 'lucide-react'
@@ -6,6 +6,8 @@ import { KEEP_PERIOD, useApi, useApiMutation } from '@/api/query'
 import { isOverdue } from '@shared/due'
 import { fmtDay } from '@/lib/format/format'
 import { MoneyValue } from '@/components/common/data/money-value'
+import { FoldButton } from '@/components/common/data/fold-button'
+import { useFold } from '@/hooks/ui/use-fold'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,7 +45,8 @@ export function UnpaidSubscriptions({
   // A past date «мало списатися»: the row is unpaid, «списання було» read as if the money was taken.
   const dueText = (ts: number): string =>
     `${missed(ts) ? 'мало списатися' : 'спишеться'} ${fmtDay(ts)}`
-  const unpaid = rows?.filter((r) => !r.expenseId) ?? []
+  const unpaid = useMemo(() => rows?.filter((r) => !r.expenseId) ?? [], [rows])
+  const fold = useFold(unpaid)
   return (
     <Card>
       <CardHeader>
@@ -83,40 +86,43 @@ export function UnpaidSubscriptions({
             }
           />
         ) : (
-          <ItemGroup className="gap-1.5">
-            {unpaid.map((s) => (
-              <Item key={s.id} size="xs" variant="muted">
-                <ItemMedia variant="icon" className="bg-card">
-                  <Receipt />
-                </ItemMedia>
-                <ItemContent className="min-w-0">
-                  <ItemTitle className="w-full truncate" title={s.title}>
-                    {s.title}
-                  </ItemTitle>
-                  <ItemDescription className="text-caption">
-                    {!s.ownExpense && 'Платить клієнт · '}
-                    <MoneyValue amount={s.amount} currency={s.currency} />
-                  </ItemDescription>
-                  {/* The date is never cut: with the badge it wraps instead. */}
-                  <ItemDescription className="line-clamp-none flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption">
-                    {missed(s.dueAt) && <Badge variant="destructive">Прострочено</Badge>}
-                    <span>{dueText(s.dueAt)}</span>
-                  </ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <Button
-                    size="xs"
-                    variant="subtle"
-                    aria-label={`Позначити «${s.title}» оплаченим`}
-                    disabled={setPaid.isPending}
-                    onClick={() => setPaid.mutate({ id: s.id, month, paid: true })}
-                  >
-                    <Check /> Позначити
-                  </Button>
-                </ItemActions>
-              </Item>
-            ))}
-          </ItemGroup>
+          <>
+            <ItemGroup className="gap-1.5">
+              {fold.shown.map((s) => (
+                <Item key={s.id} size="xs" variant="muted">
+                  <ItemMedia variant="icon" className="bg-card">
+                    <Receipt />
+                  </ItemMedia>
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="w-full truncate" title={s.title}>
+                      {s.title}
+                    </ItemTitle>
+                    <ItemDescription className="text-caption">
+                      {!s.ownExpense && 'Платить клієнт · '}
+                      <MoneyValue amount={s.amount} currency={s.currency} />
+                    </ItemDescription>
+                    {/* The date is never cut: with the badge it wraps instead. */}
+                    <ItemDescription className="line-clamp-none flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption">
+                      {missed(s.dueAt) && <Badge variant="destructive">Прострочено</Badge>}
+                      <span>{dueText(s.dueAt)}</span>
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Button
+                      size="xs"
+                      variant="subtle"
+                      aria-label={`Позначити «${s.title}» оплаченим`}
+                      disabled={setPaid.isPending}
+                      onClick={() => setPaid.mutate({ id: s.id, month, paid: true })}
+                    >
+                      <Check /> Позначити
+                    </Button>
+                  </ItemActions>
+                </Item>
+              ))}
+            </ItemGroup>
+            <FoldButton fold={fold} />
+          </>
         )}
       </CardContent>
     </Card>
