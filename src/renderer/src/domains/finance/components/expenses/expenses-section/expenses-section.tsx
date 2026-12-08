@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import type { Expense, ExpenseCategory, MoneyByCurrency } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
-import { fmtDayFull, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
+import { fmtDayFull, fmtMoney, fmtMoneyShort } from '@/lib/format/format'
 import { MoneyLines } from '@/components/common/data/money-value'
 import { moneyEntries, addMoney, sumByCurrency } from '@/lib/format/money'
 import { Confirm } from '@/components/common/feedback/confirm'
@@ -48,7 +48,7 @@ function categoryTotals(
     const entries = moneyEntries(m)
     return {
       label: EXPENSE_CATEGORY_LABEL[cat],
-      short: entries.map(([c, v]) => fmtMoneyCompact(v, c)).join(' · '),
+      short: entries.map(([c, v]) => fmtMoneyShort(v, c)).join(' · '),
       exact: entries.map(([c, v]) => fmtMoney(v, c)).join(' · ')
     }
   })
