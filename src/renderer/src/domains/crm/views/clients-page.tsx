@@ -7,7 +7,6 @@ import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList, VirtualGrid } from '@/components/common/data/virtual-list'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
-import { FilterChips } from '@/components/common/data/filter-chips'
 import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
@@ -162,6 +161,20 @@ export function ClientsPage(): ReactElement {
                   onChange={setPlatformId}
                 />
               )}
+              {/* Statuses too: one button with a list beside the platforms, not a second row of chips. */}
+              {tab === 'projects' && (filtered || projectList.isLoading || projects.length > 0) && (
+                <ValueFilter
+                  allLabel="Усі статуси"
+                  searchPlaceholder="Знайти статус…"
+                  resetLabel="Скинути статус"
+                  options={PROJECT_STATUSES.map((s) => ({
+                    value: s,
+                    label: PROJECT_STATUS_LABEL[s]
+                  }))}
+                  value={status}
+                  onChange={(v) => setStatus(PROJECT_STATUSES.find((s) => s === v))}
+                />
+              )}
             </>
           }
           // Nothing to search in a tab without records; the tabs themselves stay.
@@ -174,23 +187,6 @@ export function ClientsPage(): ReactElement {
                 value={search}
                 onChange={setSearch}
                 placeholder={tab === 'clients' ? 'Знайти клієнта' : 'Знайти проєкт'}
-              />
-            )
-          }
-          secondary={
-            // No row of status chips over the empty state of a base without projects.
-            tab === 'projects' &&
-            (filtered || projectList.isLoading || projects.length > 0) && (
-              <FilterChips<ProjectStatus>
-                label="Статус проєкту"
-                tone="neutral"
-                allLabel="Усі статуси"
-                options={PROJECT_STATUSES.map((s) => ({
-                  value: s,
-                  label: PROJECT_STATUS_LABEL[s]
-                }))}
-                value={status}
-                onChange={setStatus}
               />
             )
           }

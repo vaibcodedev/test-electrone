@@ -57,7 +57,47 @@ export const Overpaid: Story = {
   args: { project: { ...PROJECT, paidAmount: 3500, paid: { USD: 3500 }, outstandingAmount: 0 } }
 }
 export const Retainer: Story = {
-  args: { project: { ...PROJECT, billing: 'retainer', fixedPrice: 800, retainerMonths: 6 } }
+  args: {
+    project: {
+      ...PROJECT,
+      billing: 'retainer',
+      fixedPrice: 800,
+      retainerMonths: 6,
+      earnedAmount: 4800,
+      paidAmount: 4800,
+      paid: { USD: 4800 },
+      outstandingAmount: 0,
+      status: 'done'
+    }
+  }
+}
+/** «Без оплати»: one window that says so instead of the money. */
+export const NoBilling: Story = {
+  args: { project: { ...PROJECT, billing: 'none', trackedMinutes: 750, dueAt: null } }
+}
+/** Paid in two currencies: the project's own first, «+1» and the exact sums in the tooltip. */
+export const ManyCurrencies: Story = {
+  args: { project: { ...PROJECT, paid: { USD: 1200, EUR: 150 } } }
+}
+/** The full width of a list: one line, the bars and windows in the same columns in every row. */
+export const Wide: Story = {
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-[60rem]">
+        <Story />
+      </div>
+    )
+  ]
+}
+/** Beside the AI chat: a stack. */
+export const Narrow: Story = {
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-80">
+        <Story />
+      </div>
+    )
+  ]
 }
 /** Sums of the limits: compact in the row, the exact ones in the tooltip. */
 export const HugeSums: Story = {

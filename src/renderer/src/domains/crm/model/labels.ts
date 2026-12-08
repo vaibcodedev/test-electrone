@@ -1,4 +1,4 @@
-import { fmtPercent, plural } from '@/lib/format/format'
+import { fmtMoney, fmtMoneyCompact, fmtPercent, plural } from '@/lib/format/format'
 import { moneyEntries } from '@/lib/format/money'
 import type { StatusTone } from '@/lib/ui/status-tone'
 import type {
@@ -56,7 +56,7 @@ export const RETAINER_MISSING = 'суму не вказано'
 export const NOT_TRACKED = 'ще не відстежено'
 
 /** Share of a total for a bar caption, capped at 100%: the excess is said in words next to it. */
-const share = (value: number, total: number): string =>
+export const share = (value: number, total: number): string =>
   fmtPercent(Math.min(100, Math.round((value / total) * 100)))
 
 /**
@@ -79,6 +79,20 @@ export const paidShareLabel = (p: ProjectSummary): string =>
 /** «Відпрацьовано 15% бюджету» — the bar of an hourly budget (budgetHours > 0). */
 export const budgetShareLabel = (p: ProjectSummary): string =>
   `Відпрацьовано ${share(p.trackedMinutes, p.budgetHours * 60)} бюджету`
+
+/**
+ * The terms of a project in a row's second line, lowercase after «клієнт ·»: «фіксована ціна», «погодинно,
+ * 40,00 USD/год», «ретейнер, 800,00 USD/міс», «без оплати»; a missing rate or fee is said in words.
+ */
+export function billingTerms(p: ProjectSummary): string {
+  if (p.billing === 'hourly')
+    return `погодинно, ${p.rate > 0 ? `${fmtMoney(p.rate, p.currency)}/год` : 'ставку не вказано'}`
+  if (p.billing === 'retainer')
+    return p.fixedPrice > 0
+      ? `ретейнер, ${fmtMoneyCompact(p.fixedPrice, p.currency)}/міс`
+      : 'ретейнер, суму не вказано'
+  return p.billing === 'fixed' ? 'фіксована ціна' : 'без оплати'
+}
 
 /** «нараховано за 3 місяці» — retainer months billed so far. */
 export function retainerMonthsLabel(n: number): string {

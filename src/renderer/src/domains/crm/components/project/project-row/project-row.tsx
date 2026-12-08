@@ -1,27 +1,65 @@
-import { useState, type ReactElement } from 'react'
-import { CalendarDays } from 'lucide-react'
-import { differenceInCalendarDays } from 'date-fns'
-import { BILLING_LABEL, PROJECT_STATUS_LABEL, type ProjectSummary } from '@shared/domain/crm'
-import { fmtDay } from '@/lib/format/format'
+import type { ReactElement } from 'react'
+import { PROJECT_STATUS_LABEL, type ProjectSummary } from '@shared/domain/crm'
 import { PROJECT_STATUS_BADGE } from '@/lib/ui/status-tone'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard } from '@/components/common/record/record-card'
 import { bindMenu } from '@/components/common/record-menu'
 import { projectMenu } from '../../../model/menu'
-import { PlatformName } from '../../platform/platform-name'
-import { ProjectMoney } from '../project-money'
+import { billingTerms } from '../../../model/labels'
+import { projectFigures } from '../../../model/money-figures'
+import { usePlatformLabel } from '../../../hooks/use-platform-label'
+import { ProjectProgress } from '../project-progress'
 
 /**
- * A list row of three zones instead of RecordCard's stacked areas: name and «клієнт · оплата · платформа» on the
- * left (centred as a pair), money in the middle, status and deadline on the right, «⋯» last. The zones need the
- * row's own width (@2xl container query: the client page beside the AI chat is narrower than the window);
- * a narrower row keeps RecordCard's stack with the status line under the money.
+ * Zones by the row's own width (container queries: the client page and the list beside the AI chat are narrower
+ * than the window). Every track that comes after the name is a fixed share of the row, so the bars and the money
+ * windows stand in the same columns in every row of a list, whatever the name and the status.
+ * - Narrow: a stack — name and «⋯», terms, status, the bar, the windows.
+ * - From 36rem: name and status (at the right) on top; the bar under the name, the windows under the status.
+ * - From 56rem: one line — name with the status right after it, the bar, the windows, «⋯».
  */
-const ZONES =
-  "@2xl:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_9.5rem_auto] @2xl:grid-rows-[1fr_auto_auto_1fr] @2xl:gap-x-6 @2xl:[grid-template-areas:'._body_meta_menu'_'title_body_meta_menu'_'desc_body_meta_menu'_'._body_meta_menu']"
+const ZONES = cn(
+  "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_auto_auto] [grid-template-areas:'title_menu'_'desc_desc'_'badges_badges'_'body_body'_'figures_figures']",
+  "@xl:grid-cols-[minmax(0,1fr)_17rem_auto] @xl:grid-rows-[auto_auto_auto] @xl:gap-x-5 @xl:[grid-template-areas:'title_badges_menu'_'desc_badges_menu'_'body_figures_figures']",
+  "@4xl:grid-cols-[minmax(0,max-content)_minmax(max-content,1fr)_26%_17rem_auto] @4xl:grid-rows-[1fr_auto_auto_1fr] @4xl:[grid-template-areas:'._badges_body_figures_menu'_'title_badges_body_figures_menu'_'desc_badges_body_figures_menu'_'._badges_body_figures_menu']"
+)
 
-/** Project row of a list (/clients › Проєкти, the client page): the whole row opens the project page. */
+/**
+ * Under the name: «клієнт · умови» after the platform's colour dot — one line, «…» past the row. The platform's
+ * name is in the tooltip and for a screen reader: the line is about the client and the terms.
+ */
+function Terms({
+  project: p,
+  showClient
+}: {
+  project: ProjectSummary
+  showClient: boolean
+}): ReactElement {
+  const platform = usePlatformLabel(p.platformId, p.platformName)
+  const rest = [showClient ? (p.clientName ?? 'Без клієнта') : null, billingTerms(p)]
+    .filter(Boolean)
+    .join(' · ')
+  return (
+    <RecordCard.Description className="line-clamp-1">
+      <span title={platform ? `${platform.label} · ${rest}` : rest}>
+        {platform && (
+          <span className="mr-1.5 inline-flex align-middle">
+            {platform.dot}
+            <span className="sr-only">{platform.label}: </span>
+          </span>
+        )}
+        {rest}
+      </span>
+    </RecordCard.Description>
+  )
+}
+
+/**
+ * Project row of a list (/clients › Проєкти, the client page): name and terms, the status, the bar with «50% ·
+ * до 20 грудня», the windows «Оплачено» and «Чекаємо» (RecordCard.Figures, as the client cards; «Без
+ * оплати» — one window that says so), «⋯». The whole row opens the project page.
+ */
 export function ProjectRow({
   project: p,
   showClient = true
@@ -29,44 +67,25 @@ export function ProjectRow({
   project: ProjectSummary
   showClient?: boolean
 }): ReactElement {
-  const [today] = useState(() => Date.now())
-  const daysLeft = p.dueAt !== null ? differenceInCalendarDays(p.dueAt, today) : null
-  const live = p.status === 'active' || p.status === 'lead'
-  const tone =
-    live && daysLeft !== null && daysLeft <= 3
-      ? daysLeft < 0
-        ? 'text-destructive'
-        : 'text-warn'
-      : undefined
   return (
     <div className="@container">
       <RecordCard menu={bindMenu(projectMenu, p)} layout="row" density="compact" className={ZONES}>
         <RecordCard.Title to={`/projects/${p.id}`} entity={{ type: 'project', id: p.id }}>
           {p.title}
         </RecordCard.Title>
-        {/* The platform's colour dot is its separator: no «·» before it. */}
-        <RecordCard.Description className="line-clamp-1">
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span className="truncate">
-              {showClient && `${p.clientName ?? 'Без клієнта'} · `}
-              {BILLING_LABEL[p.billing]}
-            </span>
-            <PlatformName platformId={p.platformId} name={p.platformName} className="shrink-0" />
-          </span>
-        </RecordCard.Description>
-        <RecordCard.Body className="mt-2 self-center @2xl:mt-0">
-          <ProjectMoney p={p} />
-        </RecordCard.Body>
-        <RecordCard.Meta className="mt-2 flex-wrap items-center gap-x-3 gap-y-1 text-caption @2xl:mt-0 @2xl:flex-col @2xl:items-end @2xl:justify-center">
+        <Terms project={p} showClient={showClient} />
+        <RecordCard.Badges className="mt-2 @xl:mt-0 @xl:self-center @xl:justify-self-end @4xl:justify-self-start">
           <Badge variant={PROJECT_STATUS_BADGE[p.status]}>{PROJECT_STATUS_LABEL[p.status]}</Badge>
-          {p.dueAt !== null && (
-            <span className={cn('flex items-center gap-1.5 whitespace-nowrap', tone)}>
-              <CalendarDays aria-hidden className="size-4" />
-              до {fmtDay(p.dueAt)}
-            </span>
-          )}
-        </RecordCard.Meta>
-        <RecordCard.Menu onHover className="mt-0 self-center" />
+        </RecordCard.Badges>
+        <RecordCard.Body className="self-center @4xl:mt-0">
+          <ProjectProgress p={p} />
+        </RecordCard.Body>
+        <RecordCard.Figures
+          items={projectFigures(p)}
+          empty="Без оплати, лише облік часу"
+          className="@4xl:mt-0 @4xl:self-center"
+        />
+        <RecordCard.Menu onHover className="@4xl:mt-0 @4xl:self-center" />
       </RecordCard>
     </div>
   )

@@ -1,43 +1,16 @@
 import type { ReactElement } from 'react'
-import type { ClientSummary, Currency } from '@shared/domain/crm'
-import { fmtHours, fmtMoney, fmtMoneyCompact, plural } from '@/lib/format/format'
-import { moneyEntries, splitMoney } from '@/lib/format/money'
+import type { ClientSummary } from '@shared/domain/crm'
+import { fmtHours, plural } from '@/lib/format/format'
+import { moneyEntries } from '@/lib/format/money'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard, type RecordCardFigure } from '@/components/common/record/record-card'
 import { bindMenu } from '@/components/common/record-menu'
 import { CLIENT_STATUS_BADGE, CLIENT_STATUS_LABEL } from '../../../model/labels'
+import { exactMoney as exact, moneyFigure } from '../../../model/money-figures'
 import { AvoidBadge } from '../../platform/avoid-badge'
 import { usePlatformLabel } from '../../../hooks/use-platform-label'
 import { clientMenu } from '../../../model/menu'
-
-type Money = Partial<Record<Currency, number>>
-
-const exact = (m: Money): string =>
-  moneyEntries(m)
-    .map(([c, v]) => fmtMoney(v, c))
-    .join(' + ')
-
-/**
- * One window of money: the first currency short («100 млн USD»), the others as «+N» (never added up), the exact
- * sums in the tooltip. No money — the word instead of a zero.
- */
-function moneyFigure(
-  label: string,
-  value: Money,
-  none: string,
-  extra?: Pick<RecordCardFigure, 'tone'> & { note?: string }
-): RecordCardFigure {
-  const { main, rest } = splitMoney(value)
-  if (!main) return { label, value: none, tone: 'muted' }
-  return {
-    label,
-    value: fmtMoneyCompact(main[1], main[0]),
-    more: rest.length || undefined,
-    title: [exact(value), extra?.note].filter(Boolean).join(' · '),
-    tone: extra?.tone
-  }
-}
 
 /**
  * «Оплачено» and «Чекаємо»; with overdue payments the second window says «Прострочено» (word and warn colour) and
