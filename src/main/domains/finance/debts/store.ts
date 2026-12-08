@@ -37,6 +37,9 @@ import {
   type EntryRow
 } from './model'
 
+export const MOVED_ERROR =
+  'Валюту й напрям не можна змінити, коли є історія: минулі місяці перерахувалися б. Створіть новий борг'
+
 /** Debt rows, their history and the checks every write goes through. */
 export abstract class DebtsStore {
   readonly descriptor: EntityDescriptor
@@ -56,6 +59,10 @@ export abstract class DebtsStore {
         title: r.title,
         subtitle: `${DIRECTION_LABEL[r.direction as DebtDirection]} · ${KIND_LABEL[r.kind as DebtKind]}`
       }),
+      // «Скасувати» rolls the row (start balance, «Станом на», currency) back past the checks of `update`: the same
+      // checks run here, and throwing rolls the revert back — an older start must not leave the history before it or
+      // turn a repayment into a silent overpayment.
+      afterRevert: (row, before) => this.checkRevert(row as DebtRow, before as DebtRow),
       onPurge: (r) => {
         this.hooks.beforePurge?.(r.id)
         this.db.delete(debtEntries).where(eq(debtEntries.debtId, r.id)).run()
@@ -216,24 +223,42 @@ export abstract class DebtsStore {
         this.entriesOf([debtId]).get(debtId) ?? []
       )
       const result = write()
-      const after = this.liveRow(debtId)
-      const entries = this.entriesOf([debtId]).get(debtId) ?? []
-      const start = dayStart(after.startAt)
-      if (entries.some((e) => e.at < start)) throw new UserError(BEFORE_START_ERROR)
-      const news = overpay
-        ? null
-        : newOverpayment(overBefore, overpaidRepays(after.startBalance, entries))
-      if (news)
-        throw new UserError(
-          news.id === ownEntry
-            ? 'Платіж більший за залишок. Оберіть: закрити борг на суму залишку або залишити переплату'
-            : ownEntry
-              ? 'Тоді пізніший платіж стане більшим за залишок боргу. Оберіть «Залишити переплату» або змініть суму'
-              : 'Тоді один із платежів стане більшим за залишок боргу. Спершу змініть або видаліть цей платіж'
-        )
+      this.checkHistory(this.liveRow(debtId), overBefore, overpay, ownEntry)
       this.repo.touch(debtId)
       return result
     })
+  }
+
+  /** The debt row as it is now against its whole history: nothing before «Станом на», no new overpayment. */
+  private checkHistory(
+    after: DebtRow,
+    overBefore: ReturnType<typeof overpaidRepays>,
+    overpay: boolean,
+    ownEntry?: string
+  ): void {
+    const entries = this.entriesOf([after.id]).get(after.id) ?? []
+    const start = dayStart(after.startAt)
+    if (entries.some((e) => e.at < start)) throw new UserError(BEFORE_START_ERROR)
+    const news = overpay
+      ? null
+      : newOverpayment(overBefore, overpaidRepays(after.startBalance, entries))
+    if (news)
+      throw new UserError(
+        news.id === ownEntry
+          ? 'Платіж більший за залишок. Оберіть: закрити борг на суму залишку або залишити переплату'
+          : ownEntry
+            ? 'Тоді пізніший платіж стане більшим за залишок боргу. Оберіть «Залишити переплату» або змініть суму'
+            : 'Тоді один із платежів стане більшим за залишок боргу. Спершу змініть або видаліть цей платіж'
+      )
+  }
+
+  /** «Скасувати» of an edit: the checks of `update` on the rolled-back row (the history itself is not reverted). */
+  private checkRevert(row: DebtRow, before: DebtRow): void {
+    this.checkKind(row.direction, row.kind)
+    const entries = this.entriesOf([row.id]).get(row.id) ?? []
+    if (entries.length && (row.currency !== before.currency || row.direction !== before.direction))
+      throw new UserError(MOVED_ERROR)
+    this.checkHistory(row, overpaidRepays(before.startBalance, entries), false)
   }
 
   /** A repayment's commission and a reconcile's interest part are kept; the rest only for a repayment; one currency is no exchange. */
