@@ -99,7 +99,8 @@ function Calendar({
         range_middle: cn('rounded-none', defaultClassNames.range_middle),
         range_end: cn('rounded-r-md bg-accent', defaultClassNames.range_end),
         today: cn(
-          'rounded-md bg-accent text-accent-foreground data-[selected=true]:rounded-none',
+          // Selected, today is only the lime circle: its grey square showed behind it.
+          'rounded-md bg-accent text-accent-foreground data-[selected=true]:rounded-none has-data-[selected-single=true]:bg-transparent',
           defaultClassNames.today
         ),
         outside: cn(

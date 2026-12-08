@@ -62,8 +62,7 @@ export function CompaniesPage(): ReactElement {
 
   const listPane = (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      {/* pr-2 = the list's scrollbar lane: the field lines up with the rows under it. */}
-      <div className="flex flex-col gap-1 pr-2">
+      <div className="flex flex-col gap-1">
         <InputGroup className="h-11">
           <InputGroupInput
             ref={nameInputRef}

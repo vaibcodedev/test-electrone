@@ -27,7 +27,8 @@ export function ListView({
   onOpenCard: (id: string) => void
 }): ReactElement {
   return (
-    <div className="@container h-full overflow-y-auto px-8 pb-8">
+    // pr-6 + the 8px scrollbar lane = the header's 32px: the rows end under «Редагувати».
+    <div className="@container h-full overflow-y-auto pr-6 pb-8 pl-8">
       <div className="flex flex-col gap-6">
         {details.columns.map((col) => {
           const cards = details.cards

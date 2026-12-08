@@ -135,7 +135,8 @@ export const ActionCard = memo(function ActionCard({
                 {problem}
               </p>
             )}
-            <ItemFooter className="justify-end gap-1">
+            {/* Wraps in a narrow panel («Застосувати» goes under): one unbreakable row cut «Скасувати» off. */}
+            <ItemFooter className="flex-wrap justify-end gap-1">
               <Button
                 variant="ghost"
                 size="sm"

@@ -91,7 +91,8 @@ export function MoodboardStrip({ galleryEmpty }: { galleryEmpty: boolean }): Rea
             </TooltipTrigger>
             <TooltipContent>{collapsed ? 'Розгорнути добірки' : 'Згорнути добірки'}</TooltipContent>
           </Tooltip>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          {/* Wraps in a narrow column (960 with the AI chat): the last button left it. */}
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             {!collapsed && scrollable && (
               <ButtonGroup>
                 <RowArrow

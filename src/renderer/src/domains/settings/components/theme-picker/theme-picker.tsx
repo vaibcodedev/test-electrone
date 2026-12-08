@@ -20,38 +20,41 @@ export function ThemePicker({
   onChange: (theme: Theme) => void
 }): ReactElement {
   return (
-    <RadioGroup
-      value={value}
-      onValueChange={(v) => onChange(v as Theme)}
-      aria-label="Тема"
-      className="grid grid-cols-3 gap-3"
-    >
-      {THEMES.map((t) => {
-        const active = value === t.value
-        return (
-          <Label
-            key={t.value}
-            htmlFor={`theme-${t.value}`}
-            className={cn(
-              // Neutral cards with a preview; the chosen one gets a clear ring + check (no inversion).
-              // Keyboard focus sits on the hidden radio: outline (not ring) so it doesn't fight the chosen ring.
-              'relative flex cursor-pointer flex-col items-stretch gap-2.5 rounded-2xl border bg-card p-2.5 text-body font-normal transition-[border-color,box-shadow] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-              active
-                ? 'border-transparent ring-2 ring-chart-1'
-                : 'border-border hover:border-foreground/40'
-            )}
-          >
-            <ThemePreview theme={t.value} />
-            <span className="flex items-center gap-2 px-1">
-              <t.icon className="size-4 text-muted-foreground" />
-              <span className={cn(active && 'font-semibold')}>{t.label}</span>
-              {active && <Check className="ml-auto size-4 text-chart-1" />}
-            </span>
-            <RadioGroupItem value={t.value} id={`theme-${t.value}`} className="sr-only" />
-          </Label>
-        )
-      })}
-    </RadioGroup>
+    // A narrow column (960 with the AI chat) stacks the cards: three in a row squeezed the icons and the check away.
+    <div className="@container">
+      <RadioGroup
+        value={value}
+        onValueChange={(v) => onChange(v as Theme)}
+        aria-label="Тема"
+        className="grid grid-cols-1 gap-3 @md:grid-cols-3"
+      >
+        {THEMES.map((t) => {
+          const active = value === t.value
+          return (
+            <Label
+              key={t.value}
+              htmlFor={`theme-${t.value}`}
+              className={cn(
+                // Neutral cards with a preview; the chosen one gets a clear ring + check (no inversion).
+                // Keyboard focus sits on the hidden radio: outline (not ring) so it doesn't fight the chosen ring.
+                'relative flex cursor-pointer flex-col items-stretch gap-2.5 rounded-2xl border bg-card p-2.5 text-body font-normal transition-[border-color,box-shadow] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                active
+                  ? 'border-transparent ring-2 ring-chart-1'
+                  : 'border-border hover:border-foreground/40'
+              )}
+            >
+              <ThemePreview theme={t.value} />
+              <span className="flex items-center gap-2 px-1">
+                <t.icon className="size-4 shrink-0 text-muted-foreground" />
+                <span className={cn(active && 'font-semibold')}>{t.label}</span>
+                {active && <Check className="ml-auto size-4 shrink-0 text-chart-1" />}
+              </span>
+              <RadioGroupItem value={t.value} id={`theme-${t.value}`} className="sr-only" />
+            </Label>
+          )
+        })}
+      </RadioGroup>
+    </div>
   )
 }
 
