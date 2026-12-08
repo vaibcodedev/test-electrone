@@ -28,9 +28,10 @@ export function FilterBar({
     // line — and takes all of it, edge to edge with the list (right-aligned it stood 8px in from the list's left
     // edge) — instead of squeezing many chips into a narrow column of five rows. A few chips stay beside it. The
     // growth goes by weight: on a shared line the chips take ~all the free room (1000 : 1), alone the trailing all.
+    // Longhands: Chromium drops the whole `flex` shorthand when its basis is calc-size().
     <div className={cn('flex flex-wrap items-start gap-2', className)}>
       {(chips || secondary) && (
-        <div className="flex min-w-0 flex-[1000_1_calc-size(max-content,min(size,24rem))] flex-wrap items-center gap-2">
+        <div className="flex min-w-0 grow-[1000] basis-[calc-size(max-content,min(size,24rem))] flex-wrap items-center gap-2">
           {chips}
           {secondary}
         </div>
