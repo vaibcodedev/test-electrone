@@ -40,6 +40,11 @@ export interface GitInfo {
   behind: number
   lastCommit: { hash: string; message: string; author: string; at: number } | null
   remoteUrl: string | null
+  /**
+   * Config keys of this repository that make git run commands (`filter.*.clean`, `core.pager`…). Not empty — git is
+   * not run there: branch and last commit come from the files, changes and commit counts are unknown.
+   */
+  unsafeConfig: string[]
 }
 
 export interface DevProject {

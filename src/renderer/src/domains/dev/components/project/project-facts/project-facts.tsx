@@ -5,6 +5,7 @@ import { plural } from '@/lib/format/format'
 import { openUrl } from '@/lib/platform/open-url'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { CommitsBadge } from '../commits-badge'
 
 /**
@@ -29,6 +30,20 @@ export function ProjectFacts({ project: p }: { project: DevProject }): ReactElem
         <Badge variant="warn">
           {git.dirty} {plural(git.dirty, ['зміна', 'зміни', 'змін'])}
         </Badge>
+      )}
+      {!!git?.unsafeConfig.length && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Badge variant="warn" tabIndex={0}>
+              Git не запускається
+            </Badge>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-72">
+            У налаштуваннях цього репозиторію (.git/config) є команди, які git виконав би сам (
+            {git.unsafeConfig.join(', ')}). Щоб не запустити чужий код, Vault читає лише гілку й
+            останній коміт із файлів, без змін і лічильників комітів.
+          </TooltipContent>
+        </Tooltip>
       )}
       {!!git?.ahead && <CommitsBadge arrow="↑" n={git.ahead} what="не відправлено" />}
       {!!git?.behind && <CommitsBadge arrow="↓" n={git.behind} what="не отримано" />}

@@ -1,8 +1,14 @@
 import { execFile } from 'child_process'
-import { existsSync } from 'fs'
-import { join } from 'path'
 import { promisify } from 'util'
 import type { GitInfo } from '@shared/domain/dev'
+import {
+  originUrl,
+  readHead,
+  readLooseCommit,
+  repoFilesOf,
+  type RepoFiles,
+  unsafeGitKeys
+} from './git-repo-files'
 
 const execFileAsync = promisify(execFile)
 /** Short cache: lists refresh after every mutation; three git processes per project each time is too much. */
@@ -38,8 +44,38 @@ export class GitClient {
     return out
   }
 
+  /**
+   * A repository whose own config names commands (a `filter.*.clean` driver runs during `git status`) gets no git
+   * process: branch, last commit and origin are read from its files, and the card says why the rest is missing.
+   */
+  private safe(path: string): boolean {
+    const repo = repoFilesOf(path)
+    return !!repo && unsafeGitKeys(repo).length === 0
+  }
+
+  private fromFiles(repo: RepoFiles, unsafeConfig: string[]): GitInfo {
+    const head = readHead(repo)
+    const commit = head.hash ? readLooseCommit(repo, head.hash) : null
+    return {
+      branch: head.branch,
+      dirty: 0,
+      ahead: 0,
+      behind: 0,
+      lastCommit: head.hash && commit ? { hash: head.hash, ...commit } : null,
+      remoteUrl: originUrl(repo),
+      unsafeConfig
+    }
+  }
+
   async info(path: string): Promise<GitInfo | null> {
-    if (!existsSync(join(path, '.git'))) return null
+    try {
+      const repo = repoFilesOf(path)
+      if (!repo) return null
+      const unsafe = unsafeGitKeys(repo)
+      if (unsafe.length) return this.fromFiles(repo, unsafe)
+    } catch {
+      return null
+    }
     const [status, log, remote] = await Promise.all([
       this.git(path, ['status', '--porcelain=v2', '--branch']),
       this.git(path, ['log', '-1', '--format=%H%x1f%s%x1f%an%x1f%ct']),
@@ -66,7 +102,8 @@ export class GitClient {
       ahead,
       behind,
       lastCommit: hash ? { hash, message, author, at: Number(ct) * 1000 } : null,
-      remoteUrl: remote?.trim() || null
+      remoteUrl: remote?.trim() || null,
+      unsafeConfig: []
     }
   }
 
@@ -76,7 +113,13 @@ export class GitClient {
    * skeleton for 2.5 s with the «Багато» test set. A few processes at a time, not all at once.
    */
   async commitsBetween(paths: string[], from: number, to: number): Promise<number> {
-    const repos = paths.filter((p) => existsSync(join(p, '.git')))
+    const repos = paths.filter((p) => {
+      try {
+        return this.safe(p)
+      } catch {
+        return false
+      }
+    })
     const args = [
       'log',
       '--all',
