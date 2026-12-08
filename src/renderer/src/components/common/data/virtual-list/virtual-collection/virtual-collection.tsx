@@ -1,4 +1,4 @@
-import { useContext, type ReactElement, type ReactNode } from 'react'
+import { useContext, useState, type ReactElement, type ReactNode } from 'react'
 import { DetailShownContext } from '@/components/layouts/master-detail'
 import { showsTiles, type CollectionView } from '@/lib/ui/collection-view'
 import { VirtualGrid } from '../virtual-grid'
@@ -47,6 +47,8 @@ export function VirtualCollection<T>({
   className?: string
 }): ReactElement {
   const detailShown = useContext(DetailShownContext)
+  // Tiles and rows are two lists: the one that mounts takes the reading place of the one that went (useListPlace).
+  const [placeOwner] = useState(() => ({}))
   const paging = {
     items: source.items,
     loading: source.isLoading,
@@ -58,7 +60,8 @@ export function VirtualCollection<T>({
     onRetry: () => void source.refetch(),
     activeKey,
     empty,
-    className
+    className,
+    placeOwner
   }
   return showsTiles(view, detailShown) ? (
     <VirtualGrid

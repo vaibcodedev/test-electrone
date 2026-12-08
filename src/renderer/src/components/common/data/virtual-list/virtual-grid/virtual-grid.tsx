@@ -16,6 +16,7 @@ import { ListEnd } from '../list-end'
 import { ListError } from '../list-error'
 import { useEntering, useKeepPlace, useScrollToActive } from '../use-virtual-rows'
 import { useListScroller } from '../use-list-scroller'
+import { useListPlace } from '../use-list-place'
 import { END_NOTE_FROM, LIST_SKELETON_DELAY, type InfiniteProps } from '../virtual-list-model'
 
 /**
@@ -39,7 +40,8 @@ export function VirtualGrid<T>({
   error,
   onRetry,
   activeKey,
-  ownScroll
+  ownScroll,
+  placeOwner
 }: {
   items: T[]
   getKey: (item: T) => string
@@ -56,6 +58,8 @@ export function VirtualGrid<T>({
   loading?: boolean
   /** A grid with its own bounded height never follows the page's scroll (see VirtualList). */
   ownScroll?: boolean
+  /** The collection whose rows and tiles share a reading place (useListPlace). */
+  placeOwner?: object
 } & InfiniteProps): ReactElement {
   const scroll = useListScroller(ownScroll)
   const scrollBox = scroll.box
@@ -121,6 +125,20 @@ export function VirtualGrid<T>({
   useKeepPlace(!!scroll.page, virtualizer.range?.startIndex ?? 0, (row) =>
     virtualizer.scrollToIndex(row, { align: 'start' })
   )
+  useListPlace({
+    virtualizer,
+    kind: 'grid',
+    owner: placeOwner,
+    enabled: !ownScroll,
+    loaded: items.length > 0,
+    holds: !activeKey,
+    activeKey,
+    keyOfRow: (row) => (row * columns < items.length ? getKey(items[row * columns]) : undefined),
+    rowOfKey: (key) => {
+      const i = items.findIndex((it) => getKey(it) === key)
+      return i < 0 ? -1 : Math.floor(i / columns)
+    }
+  })
 
   if (loading && !items.length)
     return (

@@ -7,6 +7,7 @@ import { ListEnd } from './list-end'
 import { ListError } from './list-error'
 import { useEntering, useKeepPlace, useScrollToActive } from './use-virtual-rows'
 import { useListScroller } from './use-list-scroller'
+import { useListPlace } from './use-list-place'
 import { END_NOTE_FROM, LIST_SKELETON_DELAY, type InfiniteProps } from './virtual-list-model'
 
 /**
@@ -32,7 +33,8 @@ export function VirtualList<T>({
   error,
   onRetry,
   activeKey,
-  ownScroll
+  ownScroll,
+  placeOwner
 }: {
   items: T[]
   getKey: (item: T, index: number) => string
@@ -46,6 +48,8 @@ export function VirtualList<T>({
   /** First page is loading: skeleton rows/cards of the real size instead of an empty state. */
   loading?: boolean
   ownScroll?: boolean
+  /** The collection whose rows and tiles share a reading place (useListPlace). */
+  placeOwner?: object
 } & InfiniteProps): ReactElement {
   const scroll = useListScroller(ownScroll)
   // Last row: "loading more" while pages remain, «Усього N записів» once a long list is complete.
@@ -78,6 +82,17 @@ export function VirtualList<T>({
   useKeepPlace(!!scroll.page, virtualizer.range?.startIndex ?? 0, (i) =>
     virtualizer.scrollToIndex(i, { align: 'start' })
   )
+  useListPlace({
+    virtualizer,
+    kind: 'list',
+    owner: placeOwner,
+    enabled: !ownScroll,
+    loaded: items.length > 0,
+    holds: !activeKey,
+    activeKey,
+    keyOfRow: (i) => (i < items.length ? getKey(items[i], i) : undefined),
+    rowOfKey: (key) => items.findIndex((it, i) => getKey(it, i) === key)
+  })
 
   // scrollbar-gutter: the skeleton keeps the 8px the list keeps for its scrollbar, so the right edge doesn't jump.
   if (loading && !items.length)

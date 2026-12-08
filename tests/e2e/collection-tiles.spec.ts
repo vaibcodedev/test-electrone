@@ -113,3 +113,70 @@ for (const k of KINDS) {
     })
   })
 }
+
+test('tiles keep their place after a record opened beside them is closed, and after «Назад»', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  const tag = uid()
+  for (let i = 0; i < 40; i++) await rpc('ideas.create', { title: `Місце ${tag} ${i}` })
+  await go('/ideas')
+  await view(win, 'Плитки').click()
+  const tiles = win.locator('[data-idea-tile]')
+  await expect(tiles.first()).toBeVisible()
+  // The tiles' own scroll box (or the page's, when the page scrolls as one).
+  const scroller = (): Promise<number> =>
+    tiles.first().evaluate((el) => {
+      let p = el.parentElement
+      while (
+        p &&
+        !(p.scrollHeight > p.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(p).overflowY))
+      )
+        p = p.parentElement
+      return p ? Math.round(p.scrollTop) : -1
+    })
+  await tiles.first().evaluate((el) => {
+    let p = el.parentElement
+    while (
+      p &&
+      !(p.scrollHeight > p.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(p).overflowY))
+    )
+      p = p.parentElement
+    if (p) p.scrollTop = 600
+  })
+  await expect.poll(scroller).toBe(600)
+  // A tile in view: it opens beside the list (the list stands as rows there).
+  const visible = await tiles.evaluateAll((els) =>
+    els.findIndex((e) => {
+      const r = e.getBoundingClientRect()
+      return r.top > 200 && r.bottom < window.innerHeight - 20
+    })
+  )
+  const box = (await tiles.nth(visible).boundingBox())!
+  await win.mouse.click(box.x + box.width / 2, box.y + box.height - 12)
+  await expect.poll(() => win.evaluate(() => location.hash)).toContain('open=')
+  await expect(tiles).toHaveCount(0)
+  await win.keyboard.press('Escape')
+  await expect(tiles.first()).toBeVisible()
+  await expect.poll(scroller).toBeGreaterThan(450)
+  expect(await scroller()).toBeLessThan(750)
+
+  // Away to a record page and back with «Назад»: the same place again.
+  const at = await scroller()
+  await go('/')
+  await win.evaluate(() => history.back())
+  await expect(tiles.first()).toBeVisible()
+  await expect.poll(scroller).toBe(at)
+  // Leave the list at its top: the next tests open /ideas by the address (a POP navigation, as «Назад»).
+  await tiles.first().evaluate((el) => {
+    let p = el.parentElement
+    while (
+      p &&
+      !(p.scrollHeight > p.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(p).overflowY))
+    )
+      p = p.parentElement
+    if (p) p.scrollTop = 0
+  })
+  await expect.poll(scroller).toBe(0)
+  await go('/')
+})
