@@ -5,14 +5,24 @@ import tailwindcss from '@tailwindcss/vite'
 import type { Plugin } from 'vite'
 import { aliases } from './aliases.mjs'
 
-/** The CSP allows the dev server's HMR origins only while developing: the packaged window talks to itself alone. */
+/**
+ * The CSP allows the dev server's HMR origins only while developing: the packaged window talks to itself alone, and
+ * the component preview (user code with 'unsafe-eval') can't reach services on localhost. A page that no longer
+ * carries the dev origins fails the build instead of shipping them.
+ */
 const stripDevCsp: Plugin = {
   name: 'vault-strip-dev-csp',
   apply: 'build',
-  transformIndexHtml: (html, ctx) =>
-    ctx.filename.endsWith('index.html')
-      ? html.replace(' ws://localhost:* http://localhost:*', '')
-      : html
+  transformIndexHtml: (html, ctx) => {
+    const out = html
+      // preview.html: the dev server was its only connection.
+      .replace('connect-src ws://localhost:* http://localhost:*"', `connect-src 'none'"`)
+      .replace(' ws://localhost:* http://localhost:*', '')
+      .replaceAll(' http://localhost:*', '')
+    if (out === html || out.includes('localhost'))
+      throw new Error(`${ctx.filename}: the dev-only CSP origins were not removed`)
+    return out
+  }
 }
 
 export default defineConfig({
