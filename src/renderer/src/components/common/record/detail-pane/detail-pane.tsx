@@ -91,6 +91,9 @@ export function DetailPane({
             onDelete={remove}
             onClose={onClose}
             className="px-4 py-2.5"
+            // The icons of the first row sit in px-4 (their glyphs line up with the body's px-6); a second row of
+            // buttons and selects lines up with the title and the body's right edge.
+            extrasClassName="px-2"
           />
           <Separator />
           {/* A narrow pane (it may shrink to 420px) puts the aside under the body instead of squeezing both. */}

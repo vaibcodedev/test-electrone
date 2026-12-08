@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Badge } from '@/components/ui/badge'
 import type { DetailMode } from '../detail-mode-model'
+import { BackLink } from '../back-link'
 import { RecordActions } from './'
 
 const view: DetailMode = { editing: false, setEditing: () => undefined }
@@ -39,3 +40,27 @@ export const ConfirmDelete: Story = {
 }
 /** A record that is a page of its own: no ✕ and no trash. */
 export const PageRecord: Story = { args: { onClose: undefined, onDelete: undefined } }
+
+/**
+ * The way back in a tight row (a record page at 960 with the AI chat): first the parent record goes, then the word —
+ * the arrow stays, its name in the tooltip.
+ */
+export const NarrowWithBack: Story = {
+  args: {
+    mode: edit,
+    back: (
+      <BackLink
+        to="/clients?tab=projects"
+        label="Проєкти"
+        trail={{ to: '/clients/c1', label: 'ТОВ «Дуже довга назва клієнта»' }}
+      />
+    )
+  },
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-80">
+        <Story />
+      </div>
+    )
+  ]
+}

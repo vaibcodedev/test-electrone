@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { BackLink } from './back-link'
+import { BackFitContext } from './back-fit'
 
 const meta = {
   title: 'Common/Record/BackLink',
@@ -33,5 +34,14 @@ export const WithTrail: Story = {
     <div className="w-72 rounded-2xl border bg-card p-3">
       <BackLink {...args} />
     </div>
+  )
+}
+
+/** Only the arrow (RecordActions found no room for the word): the name is in the tooltip and read aloud. */
+export const IconOnly: Story = {
+  render: (args): ReactElement => (
+    <BackFitContext.Provider value="icon">
+      <BackLink {...args} />
+    </BackFitContext.Provider>
   )
 }
