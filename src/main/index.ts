@@ -114,9 +114,7 @@ if (!gotLock) {
     )
     session.defaultSession.setPermissionCheckHandler(
       (_wc, permission, requestingOrigin, details) =>
-        ALLOWED_PERMISSIONS.has(permission) &&
-        details.isMainFrame &&
-        isAppOrigin(requestingOrigin)
+        ALLOWED_PERMISSIONS.has(permission) && details.isMainFrame && isAppOrigin(requestingOrigin)
     )
 
     // The container prepares the data folder and reads config.json: a failure here (no access to the

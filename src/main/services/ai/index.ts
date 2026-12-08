@@ -152,7 +152,7 @@ export class AiService extends AiConfig {
     })
     const suggestions = toSuggestions(parseTagReply(reply.text), existing, current)
     if (!suggestions.length) {
-      log.warn(`[ai] no tags in the answer: ${reply.text.slice(0, 200)}`)
+      log.warn(`[ai] no tags in the answer (${reply.text.length} chars)`)
       throw new UserError(
         'ШІ не запропонував нових міток — спробуйте ще раз або додайте більше тексту'
       )

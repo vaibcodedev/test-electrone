@@ -173,7 +173,8 @@ export class AiHttp {
         try {
           return JSON.parse(res.text) as T
         } catch {
-          log.warn(`[ai] ${conn.preset.id}: not JSON: ${res.text.slice(0, 200)}`)
+          // Only the size: a 200 answer carries the model's text, which never goes to the log.
+          log.warn(`[ai] ${conn.preset.id}: not JSON (${res.text.length} chars)`)
           throw new UserError(
             `${capitalize(conn.preset.short)} повернув незрозумілу відповідь — перевірте адресу`
           )

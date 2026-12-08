@@ -314,3 +314,16 @@ describe('Anthropic adapter', () => {
     ).toBe('Claude відмовився відповідати на цей запит')
   })
 })
+
+describe('the log', () => {
+  it('gets the size of an answer it could not read, never its text', async () => {
+    const { log } = await import('@main/core/logger')
+    const warn = vi.spyOn(log, 'warn')
+    const secret = 'Борг перед Петром 12 000 грн'
+    const fetch = stub(new Response(`not json ${secret}`, { status: 200 }))
+    await message(new OpenAiAdapter(new AiHttp(fetch, noSleep)).complete(conn('gemini'), req))
+    const logged = warn.mock.calls.flat().map(String).join(' ')
+    expect(logged).toContain('chars')
+    expect(logged).not.toContain('Петром')
+  })
+})
