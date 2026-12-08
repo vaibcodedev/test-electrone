@@ -8,6 +8,7 @@ import { VirtualList, VirtualGrid } from '@/components/common/data/virtual-list'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
 import { FilterChips } from '@/components/common/data/filter-chips'
+import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { Segmented } from '@/components/common/form/segmented'
@@ -78,20 +79,32 @@ export function ClientsPage(): ReactElement {
 
   const list = tab === 'clients' ? clientList : projectList
   const n = list.items.length
-  const subtitle =
-    (filtered && !list.isLoading) || n
-      ? countLabel(
+  const counted = (filtered && !list.isLoading) || n > 0
+  // The count stands beside the title (one line less above the list); a new base gets the section's purpose instead.
+  const title = counted ? (
+    <>
+      Клієнти й проєкти{' '}
+      <span aria-hidden className="whitespace-nowrap text-muted-foreground tabular-nums">
+        {list.hasMore ? `${n}+` : n}
+      </span>
+      <span className="sr-only">
+        {`, ${countLabel(
           n,
           list.hasMore,
           tab === 'clients' ? ['клієнт', 'клієнти', 'клієнтів'] : ['проєкт', 'проєкти', 'проєктів']
-        )
-      : 'Контакти, доступи й оплати клієнтів'
+        )}`}
+      </span>
+    </>
+  ) : (
+    'Клієнти й проєкти'
+  )
 
   return (
     <Page>
       <PageHeader
-        title="Клієнти й проєкти"
-        subtitle={subtitle}
+        title={title}
+        // Only over the empty base: a subtitle shown while loading and gone after it made the page jump.
+        subtitle={blank ? 'Контакти, доступи й оплати клієнтів' : undefined}
         actions={
           <>
             <Button variant="soft" onClick={() => setClientOpen(true)}>
@@ -130,12 +143,19 @@ export function ClientsPage(): ReactElement {
                   setParams(v === 'projects' ? { tab: 'projects' } : {}, { replace: true })
                 }
               />
+              {/* One button with a list, not a row of chips: platforms are the person's own records. */}
               {showPlatforms && (
-                <FilterChips<string>
-                  label="Платформа"
+                <ValueFilter
                   allLabel="Усі платформи"
+                  searchPlaceholder="Знайти платформу…"
+                  resetLabel="Скинути платформу"
                   options={[
-                    ...platforms.map((p) => ({ value: p.id, label: p.name })),
+                    ...platforms.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                      // The same grey dot as a record whose platform has no colour (usePlatformLabel).
+                      dot: p.color ?? 'var(--muted-foreground)'
+                    })),
                     { value: DIRECT, label: NO_PLATFORM }
                   ]}
                   value={platformId}
@@ -182,8 +202,9 @@ export function ClientsPage(): ReactElement {
             items={clients}
             loading={clientList.isLoading}
             getKey={(c) => c.id}
-            minColumnWidth={260}
-            rowHeight={248}
+            // Wide enough for the two money windows side by side (RecordCard.Figures stacks them below 16rem).
+            minColumnWidth={300}
+            rowHeight={176}
             hasMore={clientList.hasMore}
             loadingMore={clientList.loadingMore}
             onLoadMore={clientList.loadMore}
