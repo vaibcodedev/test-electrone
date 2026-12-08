@@ -6,7 +6,7 @@ import { MUTED, type StatTone } from './stat-tile-model'
 /**
  * The low tile of StatTile `size="compact"` (see StatTile): label · figure · hint, one line each and the same
  * height in every tile. `empty` stands on the figure's line in words. The badge is rendered twice, one copy
- * `hidden` at any width (out of the accessibility tree too): beside the label from 15rem, at the end of the hint
+ * `hidden` at any width (out of the accessibility tree too): beside the label from 17.5rem, at the end of the hint
  * line below that.
  */
 export function CompactStatTile({
@@ -41,7 +41,7 @@ export function CompactStatTile({
           <CardDescription className={cn('min-w-0 truncate font-medium', MUTED[tone])}>
             {label}
           </CardDescription>
-          {badge && <span className="hidden shrink-0 @[15rem]/tile:flex">{badge}</span>}
+          {badge && <span className="hidden shrink-0 @[17.5rem]/tile:flex">{badge}</span>}
         </div>
         {/* -mx-1 px-1: the clip keeps room for the focus ring of a focusable figure (MoneyValue). */}
         <div
@@ -56,7 +56,7 @@ export function CompactStatTile({
         </div>
         <div className={cn('mt-2 flex h-5 min-w-0 items-center gap-2 text-caption', MUTED[tone])}>
           {hint && !empty && <span className="min-w-0 truncate">{hint}</span>}
-          {badge && <span className="flex shrink-0 @[15rem]/tile:hidden">{badge}</span>}
+          {badge && <span className="flex shrink-0 @[17.5rem]/tile:hidden">{badge}</span>}
         </div>
       </CardContent>
     </Card>

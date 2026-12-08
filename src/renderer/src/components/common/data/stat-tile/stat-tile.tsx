@@ -18,7 +18,7 @@ export type { StatTone } from './stat-tile-model'
  * every tile — the label (`text-caption`, with `badge` beside it: a warning such as «2 прострочені»), one main
  * figure (`text-stat-sm`), one hint line («+ 150 EUR», «з 12 усього»). Nothing wraps or leaves the tile: the label
  * and the hint end with «…», a long figure too (pass `MoneyValue` — the exact sum is in its tooltip). A tile
- * narrower than 15rem has no room for the badge beside the label: it goes to the end of the hint line, so the tile
+ * narrower than 17.5rem has no room for the badge beside the label: it goes to the end of the hint line, so the tile
  * keeps its three lines and the figures of a row stay level. Several currencies are never mixed into one figure:
  * the main one goes in `value`, the rest in `hint`.
  */

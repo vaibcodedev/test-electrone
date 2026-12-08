@@ -64,7 +64,7 @@ export const Compact: Story = {
         value={<MoneyValue amount={1860} currency="USD" />}
         hint="+ 2 200 EUR · 900 GBP · 12 000 PLN"
       />
-      {/* Narrower than 15rem: the badge leaves the label for the end of the hint line. */}
+      {/* Narrower than 17.5rem: the badge leaves the label for the end of the hint line. */}
       <StatTile
         size="compact"
         className="w-56"
