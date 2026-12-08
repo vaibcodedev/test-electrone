@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { HubTabs } from './hub-tabs'
 
@@ -13,3 +14,14 @@ type Story = StoryObj<typeof meta>
 
 /** Фінанси: «Огляд» and the menu items, in menu order. */
 export const Finance: Story = {}
+
+/** Narrower than the tabs (960 with the AI chat): one row that scrolls sideways and fades at the edge. */
+export const Narrow: Story = {
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-72">
+        <Story />
+      </div>
+    )
+  ]
+}
