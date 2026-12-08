@@ -115,7 +115,8 @@ export function QuickAddForm({
           maxLength={QUICK_LIMITS.text}
           onChange={(e) => setText(e.target.value)}
           placeholder={PLACEHOLDER[target]}
-          className="max-h-40 min-h-12 px-4 text-lead"
+          // 8rem: the popup window is 360px high, and a taller field ate its bottom padding.
+          className="max-h-32 min-h-12 px-4 text-lead"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()

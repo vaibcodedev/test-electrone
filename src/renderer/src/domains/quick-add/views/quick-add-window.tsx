@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
+import { toast } from 'sonner'
 import { QUICK_ADD_TARGETS, type QuickAddTarget } from '@shared/domain/system'
 import { api } from '@/api/client'
 import { useMainEvent } from '@/api/events'
@@ -6,6 +7,7 @@ import { queryClient } from '@/api/query'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { QuickAddForm } from '../components/quick-add-form'
 import { SandboxMark } from '../components/sandbox-mark'
+import { useEscapeCloses } from '../hooks/use-escape-closes'
 
 /** Route rendered inside the frameless popup window opened by the global hotkey. */
 export function QuickAddWindow(): ReactElement {
@@ -13,12 +15,15 @@ export function QuickAddWindow(): ReactElement {
   const [target, setTarget] = useState<QuickAddTarget | undefined>()
   // A hidden window keeps its last frame, and main shows it before `quick-add:open` arrives: the form is made fresh
   // as the window hides (main's `quick-add:hidden`; the page's visibilityState stays «visible» in a hidden popup),
-  // so the next opening starts with an empty field, not the last text.
+  // so the next opening starts with an empty field, not the last text. The last toast or error goes with it.
   const onHidden = useCallback((): void => {
+    toast.dismiss()
     setTarget(undefined)
     setKey((k) => k + 1)
   }, [])
   useMainEvent('quick-add:hidden', onHidden)
+  const close = useCallback((): void => void api.app.closeQuickAdd(), [])
+  useEscapeCloses(close)
   useEffect(() => {
     document.documentElement.style.background = 'transparent'
     document.body.style.background = 'transparent'
@@ -43,11 +48,7 @@ export function QuickAddWindow(): ReactElement {
           <SandboxMark />
         </div>
         <div className="no-drag">
-          <QuickAddForm
-            key={key}
-            initialTarget={target}
-            onDone={() => void api.app.closeQuickAdd()}
-          />
+          <QuickAddForm key={key} initialTarget={target} onDone={close} />
         </div>
       </div>
     </div>
