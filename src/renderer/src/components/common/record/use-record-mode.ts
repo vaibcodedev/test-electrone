@@ -14,6 +14,7 @@ import {
 } from '@/hooks/form/use-autosave'
 import { useUi, type CloseAsk } from '@/stores/ui-store'
 import { usePublishOpenRecord } from '@/hooks/record/use-open-record'
+import { activeElement, takeLeftField } from '@/lib/ui/focus'
 import type { DetailMode } from './detail-mode-model'
 
 /**
@@ -220,6 +221,8 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
     }
     /** Leave editing (Esc): asks only when something actually changed. */
     const exit = (close?: () => void): void => {
+      // The field Esc came from (the shortcut layer blurred it), or what holds focus (Esc in a sheet).
+      const returnTo = takeLeftField() ?? activeElement()
       void hasChanges().then((changed) => {
         if (!changed) {
           dropUnsentAutosaves()
@@ -238,12 +241,14 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
           keep: () => void save(),
           discard: () => void cancel?.(close),
           fresh,
-          blocked: blocked()
+          blocked: blocked(),
+          returnTo
         })
       })
     }
     const confirmClose = (close: () => void): void => {
       if (!editing || !ref) return close()
+      const returnTo = activeElement()
       void hasChanges().then((changed) => {
         // Untouched: just close; an untouched new record goes only if it is an empty draft (sheets and pages
         // have no pane cleanup of their own) — and says so, like Esc (`exit`): leaving silently looked as if
@@ -257,7 +262,8 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
           keep: () => void save().then((ok) => ok && close()),
           discard: () => void cancel?.().then((ok) => ok && close()),
           fresh,
-          blocked: blocked()
+          blocked: blocked(),
+          returnTo
         })
       })
     }

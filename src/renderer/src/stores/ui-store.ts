@@ -58,6 +58,8 @@ export interface CloseAsk {
   fresh?: boolean
   /** Why «Зберегти» is off in the question (a field with an error, an open inline form): only «Не зберігати» or Esc. */
   blocked?: string
+  /** Where focus was before the question (the field Esc left, ✕): it goes back there, or to «Редагувати». */
+  returnTo?: HTMLElement | null
 }
 
 /** Client-only UI state. Server data lives in TanStack Query, not here. */
