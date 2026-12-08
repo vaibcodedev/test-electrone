@@ -1,42 +1,23 @@
 import type { ReactElement } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import type { Withdrawal } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
-import { countLabel, fmtDayFull, fmtMoney } from '@/lib/format/format'
-import { cn } from '@/lib/utils'
+import { countLabel } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
-import { Confirm } from '@/components/common/feedback/confirm'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table'
-import { IconAction } from '@/components/common/actions/icon-action'
-import { MoneyLines } from '@/components/common/data/money-value'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
 import { WithdrawalsSummary } from '../components/withdrawals-summary'
+import { WithdrawalsTable } from '../components/withdrawals-table'
 import { WithdrawalDialog } from '../components/dialogs/withdrawal-dialog'
-import { fmtRate, sumByCurrency } from '@/lib/format/money'
+import { sumByCurrency } from '@/lib/format/money'
 import { defaultDayIn, monthRange } from '@/lib/format/month'
 import { useMonth } from '@/hooks/nav/use-month-param'
 import { noneInMonth } from '../model/month-texts'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
-import { RecordMenu, rowMenu } from '@/components/common/record-menu'
-
-/** Secondary columns, hidden in a narrow card (body, header and footer use the same class). */
-const METHOD_COL = 'hidden @2xl:table-cell'
-const RATE_COL = 'hidden @xl:table-cell'
 
 export function WithdrawalsPage(): ReactElement {
   const [month, setMonth] = useMonth()
@@ -49,8 +30,6 @@ export function WithdrawalsPage(): ReactElement {
   })
   const dialog = useEditDialog<Withdrawal>()
   const platformName = new Map(platformList.map((p) => [p.id, p.name]))
-  // No method anywhere this month: the column would spend its width on a column of «—».
-  const hasMethod = rows?.some((w) => w.method) ?? false
 
   const totals = {
     amount: sumByCurrency(rows, (w) => [w.currency, w.amount]),
@@ -106,133 +85,13 @@ export function WithdrawalsPage(): ReactElement {
         ) : (
           <div className="flex flex-col gap-3">
             <WithdrawalsSummary count={rows.length} {...totals} />
-            {/* The card is the container: narrow, «Спосіб» and «Курс» go first, the sums stay. */}
-            <Card className="@container py-2">
-              <CardContent className="px-2">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Дата</TableHead>
-                      <TableHead className={hasMethod ? undefined : 'w-full'}>Звідки</TableHead>
-                      {hasMethod && (
-                        <TableHead className={cn('w-full max-w-0', METHOD_COL)}>Спосіб</TableHead>
-                      )}
-                      <TableHead className="text-right">Сума</TableHead>
-                      <TableHead className="text-right">Комісія</TableHead>
-                      <TableHead className={cn('text-right', RATE_COL)}>Курс</TableHead>
-                      <TableHead className="text-right">Надійшло</TableHead>
-                      <TableHead className="w-20" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.map((w) => (
-                      <RecordMenu
-                        asChild
-                        key={w.id}
-                        def={rowMenu}
-                        record={{ title: 'Виплата' }}
-                        ctx={{
-                          onEdit: () => dialog.openWith(w),
-                          onRemove: () => remove.mutate(w.id),
-                          removeConfirm: {
-                            title: 'Видалити виплату?',
-                            description: 'Запис буде видалено без можливості відновлення.',
-                            confirmLabel: 'Видалити'
-                          }
-                        }}
-                      >
-                        <TableRow>
-                          <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
-                            {fmtDayFull(w.at)}
-                          </TableCell>
-                          <TableCell>
-                            {w.platformId ? (
-                              <Badge variant="soft">
-                                {platformName.get(w.platformId) ?? 'Платформа'}
-                              </Badge>
-                            ) : (
-                              <Badge variant="outline">Інше</Badge>
-                            )}
-                            {/* The method column is hidden in a narrow card: the method moves here. */}
-                            {w.method && (
-                              <span
-                                className="block max-w-40 truncate text-caption text-muted-foreground @2xl:hidden"
-                                title={w.method}
-                              >
-                                {w.method}
-                              </span>
-                            )}
-                          </TableCell>
-                          {hasMethod && (
-                            <TableCell
-                              className={cn('w-full max-w-0 text-muted-foreground', METHOD_COL)}
-                            >
-                              <span className="block truncate" title={w.method || undefined}>
-                                {w.method || '—'}
-                              </span>
-                            </TableCell>
-                          )}
-                          <TableCell className="text-right whitespace-nowrap tabular-nums">
-                            {fmtMoney(w.amount, w.currency)}
-                          </TableCell>
-                          <TableCell className="text-right whitespace-nowrap text-muted-foreground tabular-nums">
-                            {w.fee ? fmtMoney(w.fee, w.currency) : '—'}
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              'text-right whitespace-nowrap text-muted-foreground tabular-nums',
-                              RATE_COL
-                            )}
-                          >
-                            {w.currency === w.receivedCurrency ? '—' : fmtRate(w.rate)}
-                          </TableCell>
-                          <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">
-                            {fmtMoney(w.received, w.receivedCurrency)}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex justify-end">
-                              <IconAction label="Змінити" onClick={() => dialog.openWith(w)}>
-                                <Pencil />
-                              </IconAction>
-                              <Confirm
-                                title="Видалити виплату?"
-                                description="Запис буде видалено без можливості відновлення."
-                                onConfirm={() => remove.mutate(w.id)}
-                              >
-                                <IconAction
-                                  label="Видалити виплату"
-                                  className="text-muted-foreground hover:text-destructive"
-                                >
-                                  <Trash2 />
-                                </IconAction>
-                              </Confirm>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      </RecordMenu>
-                    ))}
-                  </TableBody>
-                  <TableFooter>
-                    <TableRow>
-                      {/* Hidden columns get their own hidden cells: a colSpan over them shifts the sums. */}
-                      <TableCell colSpan={2}>Разом</TableCell>
-                      {hasMethod && <TableCell className={METHOD_COL} />}
-                      <TableCell className="text-right">
-                        <MoneyLines value={totals.amount} className="items-end" />
-                      </TableCell>
-                      <TableCell className="text-right text-muted-foreground">
-                        <MoneyLines value={totals.fee} className="items-end" />
-                      </TableCell>
-                      <TableCell className={RATE_COL} />
-                      <TableCell className="text-right font-semibold">
-                        <MoneyLines value={totals.received} className="items-end" />
-                      </TableCell>
-                      <TableCell />
-                    </TableRow>
-                  </TableFooter>
-                </Table>
-              </CardContent>
-            </Card>
+            <WithdrawalsTable
+              rows={rows}
+              totals={totals}
+              platformName={platformName}
+              onEdit={dialog.openWith}
+              onRemove={(id) => remove.mutate(id)}
+            />
           </div>
         )}
       </PageBody>

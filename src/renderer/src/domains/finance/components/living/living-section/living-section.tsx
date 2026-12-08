@@ -53,7 +53,8 @@ export const LivingSection = memo(function LivingSection({
         {has && data && (
           <>
             <CardDescription>
-              Витрачено {totalsText(data.spent, data.budget)}. Регулярні платежі сюди не входять.
+              Ліміт на місяць за категоріями. Витрачено {totalsText(data.spent, data.budget)}.
+              Регулярні платежі сюди не входять.
             </CardDescription>
             <CardAction>
               <Button variant="subtle" size="xs" onClick={() => dialog.openWith(null)}>

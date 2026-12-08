@@ -23,7 +23,8 @@ export function ExpensesPage(): ReactElement {
     <Page>
       <PageHeader
         title="Витрати"
-        subtitle="Регулярні платежі позначаються помісячно, на життя — ліміт за категоріями, разові витрати — окремо."
+        // No subtitle (as on every tab of the hub but over an empty base): a line on some tabs and not on others made
+        // the tabs jump by its height. What it said lives in the cards below.
         actions={
           <>
             <MonthSwitcher month={month} onChange={setMonth} />

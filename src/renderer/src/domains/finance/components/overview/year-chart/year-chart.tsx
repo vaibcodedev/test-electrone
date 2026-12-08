@@ -77,7 +77,9 @@ export function YearChart({ month }: { month: string }): ReactElement {
   }))
   const hasData = rows.some((r) => r.income || r.expenses)
   // «за рік» alone doesn't say which year: the window is named by its first and last month.
-  const what = 'доходи після комісій платформ і всі витрати, включно з конектами'
+  // Was the page's subtitle: the currencies are never mixed — the chart shows one at a time.
+  const what =
+    'доходи після комісій платформ і всі витрати, включно з конектами; валюти не змішуються'
   const description =
     rows.length > 0 ? `${rows[0].full} — ${rows[rows.length - 1].full}: ${what}` : capitalize(what)
   // Compact ticks («50 млн $», «3,5 тис. $»; the axis measures them, Y_AXIS); tooltips keep exact amounts.
