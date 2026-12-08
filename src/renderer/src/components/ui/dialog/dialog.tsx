@@ -9,6 +9,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 
 import { Button } from '@/components/ui/button'
 import { OverlayOpenContext, useHeldWhileClosing } from '@/hooks/ui/use-overlay-hold'
+import { useMarkModal } from '@/hooks/ui/use-modal-open'
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return (
@@ -46,6 +47,12 @@ function DialogOverlay({
   )
 }
 
+/** Counted while the dialog's content is mounted: the toasts move to the top meanwhile (sonner.tsx). */
+function ModalMark() {
+  useMarkModal()
+  return null
+}
+
 function DialogContent({
   className,
   children,
@@ -69,6 +76,7 @@ function DialogContent({
         )}
         {...props}
       >
+        <ModalMark />
         <EditableScope>{body}</EditableScope>
         {showCloseButton && (
           // A real 24×24 button with focus-visible (a bare 16px icon lit its ring on a mouse open, since Radix

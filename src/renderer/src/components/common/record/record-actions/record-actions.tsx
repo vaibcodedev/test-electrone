@@ -7,14 +7,15 @@ import type { DetailMode } from '../detail-mode-model'
 import { PinButtons } from '../pin-buttons'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
-import { useExtrasRow } from './use-extras-row'
+import { BackFitContext } from '../back-link'
+import { useHeaderFit } from './use-header-fit'
 
 /**
  * Record header actions in one fixed order (DetailPane, record sheets, record pages): back (a page of its own) →
  * pin/favourite → module extras → (gap) → trash → «Редагувати» / «Скасувати»·«Зберегти» → ✕.
- * When the extras don't fit in that one row at their natural width (useExtrasRow), they take a second row of their
+ * When the extras don't fit in that one row at their natural width (useHeaderFit), they take a second row of their
  * own; back, pin, trash, edit and ✕ always stay in the first (narrower still, «Редагувати» / «Скасувати» /
- * «Зберегти» keep only their icons — EditToggle).
+ * «Зберегти» keep only their icons — EditToggle — and the way back drops its parent record, then its word — BackLink).
  * Without `onClose` (a record that is a page of its own) there is no ✕; `back` (BackLink) leads to the list instead.
  */
 export function RecordActions({
@@ -25,7 +26,8 @@ export function RecordActions({
   onDelete,
   deleteConfirm,
   onClose,
-  className
+  className,
+  extrasClassName
 }: {
   entity: EntityRef
   mode: DetailMode
@@ -38,9 +40,13 @@ export function RecordActions({
   deleteConfirm?: { title: string; description?: ReactNode; confirmLabel?: string }
   onClose?: () => void
   className?: string
+  /** The second row of extras, when the header is wider than the body under it (DetailPane: px-4 over px-6). */
+  extrasClassName?: string
 }): ReactElement {
   const hasExtra = extra != null && extra !== false
-  const [below, rowRef, leadRef, extrasRef, endRef] = useExtrasRow(hasExtra)
+  const hasBack = back != null && back !== false
+  const [fit, rowRef, leadRef, backRef, extrasRef, endRef] = useHeaderFit(hasExtra, hasBack)
+  const { below } = fit
   const trash = onDelete && (
     <IconAction size="icon-sm" label="У кошик" onClick={deleteConfirm ? undefined : onDelete}>
       <Trash2 />
@@ -63,18 +69,22 @@ export function RecordActions({
           ref={leadRef}
           className={cn(
             'flex min-w-0 items-center gap-2',
-            // Beside extras the lead keeps its natural width (it is measured); alone, a long breadcrumb truncates.
-            below ? 'col-start-1 row-start-1' : hasExtra && 'shrink-0'
+            // The way back fits by what it shows (useHeaderFit); only a long parent name is cut with «…».
+            below && 'col-start-1 row-start-1'
           )}
         >
-          {back && <div className="mr-2 flex min-w-0">{back}</div>}
+          {hasBack && (
+            <div ref={backRef} className="mr-2 flex min-w-0">
+              <BackFitContext.Provider value={fit.back}>{back}</BackFitContext.Provider>
+            </div>
+          )}
           <PinButtons entity={entity} className="shrink-0" />
         </div>
         {hasExtra && (
           <div
             className={cn(
               'flex min-w-0 has-[>:empty]:hidden',
-              below ? 'col-span-3 row-start-2' : 'shrink-0'
+              below ? cn('col-span-3 row-start-2', extrasClassName) : 'shrink-0'
             )}
           >
             {/* Natural width (w-max) so it can be measured; never wider than its row: a long button («Перетворити на

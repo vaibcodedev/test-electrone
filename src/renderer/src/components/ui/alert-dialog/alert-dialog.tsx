@@ -6,6 +6,7 @@ import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
 
 import { Button } from '@/components/ui/button'
 import { OverlayOpenContext, useHeldWhileClosing } from '@/hooks/ui/use-overlay-hold'
+import { useMarkModal } from '@/hooks/ui/use-modal-open'
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return (
@@ -41,6 +42,12 @@ function AlertDialogOverlay({
   )
 }
 
+/** Counted while the dialog's content is mounted: the toasts move to the top meanwhile (sonner.tsx). */
+function ModalMark() {
+  useMarkModal()
+  return null
+}
+
 function AlertDialogContent({
   className,
   size = 'default',
@@ -67,6 +74,7 @@ function AlertDialogContent({
         )}
         {...props}
       >
+        <ModalMark />
         <EditableScope>{body}</EditableScope>
       </AlertDialogPrimitive.Content>
     </AlertDialogPortal>

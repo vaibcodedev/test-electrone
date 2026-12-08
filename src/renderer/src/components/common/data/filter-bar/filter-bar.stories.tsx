@@ -66,3 +66,12 @@ export const ManyChips: Story = {
 
 /** `emptyBase`: the section has no records at all, so the row is not drawn (the story is empty on purpose). */
 export const EmptyBase: Story = { args: { emptyBase: true } }
+
+/** A narrow column (960 with the AI chat): the search drops to its own line and takes all of it, edge to edge. */
+export const Narrow: Story = {
+  render: (args): ReactElement => (
+    <div className="w-80">
+      <FilterBar {...args} />
+    </div>
+  )
+}

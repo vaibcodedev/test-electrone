@@ -1,7 +1,7 @@
 import { useEffect, useMemo, type ReactElement } from 'react'
 import { gapCards, pickGapCard } from '@shared/english-gaps'
 import { useNavigate } from 'react-router'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { invalidateAll, useApi } from '@/api/query'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -9,6 +9,7 @@ import { SegmentBar } from '@/components/common/data/segment-bar'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { Button } from '@/components/ui/button'
+import { BackLink } from '@/components/common/record/back-link'
 import { GapReviewCard } from '../components/review/gap-review-card'
 import { GradeButtons } from '../components/review/grade-buttons'
 import { PracticeMore } from '../components/review/practice-more'
@@ -148,9 +149,8 @@ export function ReviewPage(): ReactElement {
   return (
     <div className="flex h-full flex-col px-8 py-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={exit}>
-          <ArrowLeft /> До словника
-        </Button>
+        {/* The shared way back: its arrow on the content's edge, like every page of its own. */}
+        <BackLink label="До словника" onClick={exit} className="shrink-0" />
         {s.total > 0 && (
           <div className="flex flex-1 items-center gap-3">
             <SegmentBar
