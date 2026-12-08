@@ -90,15 +90,12 @@ for (const variant of VARIANTS) {
       await go(await resolveRoute(route))
       await win.waitForTimeout(900)
       // Not the app's own state: the repository's commit count and time totals that follow the main process clock.
-      const volatile = [
-        'Комітів у локальних проєктах',
-        'за цей тиждень',
-        'Облік часу за місяць'
-      ].map((label) =>
-        win
-          .locator('[data-slot=card]')
-          .filter({ has: win.getByText(label, { exact: true }) })
-          .last()
+      const volatile = ['Комітів у локальних проєктах', 'за цей тиждень', 'Час за місяць'].map(
+        (label) =>
+          win
+            .locator('[data-slot=card]')
+            .filter({ has: win.getByText(label, { exact: true }) })
+            .last()
       )
       await expect.soft(win).toHaveScreenshot(`${variant.name}-${name}.png`, {
         animations: 'disabled',

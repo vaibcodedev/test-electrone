@@ -2,15 +2,10 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { CompactStatTile } from './compact-stat-tile'
+import { MUTED, type StatTone } from './stat-tile-model'
 
-export type StatTone = 'surface' | 'ink' | 'lime'
-
-/** Secondary text colour on each tile background. */
-const MUTED: Record<StatTone, string> = {
-  surface: 'text-muted-foreground',
-  ink: 'text-ink-muted',
-  lime: 'text-lime-foreground/85'
-}
+export type { StatTone } from './stat-tile-model'
 
 /**
  * Dashboard-style stat tile: label (`text-body font-medium`, muted) → big number
@@ -18,24 +13,50 @@ const MUTED: Record<StatTone, string> = {
  * плитки). `value` is any node: a string, `MoneyValue`, `MoneyLines compact` (it sets its own size).
  * One `ink` or `lime` tile per row at most — it is the row's accent. `empty` — a phrase instead of the value
  * («Оплат цього місяця ще немає») in the tile's muted tone: a zero would read as data; the hint is hidden then.
+ *
+ * `size="compact"` — a low summary row over a list (≈105px instead of ≈240): three lines of the same height in
+ * every tile — the label (`text-caption`, with `badge` beside it: a warning such as «2 прострочені»), one main
+ * figure (`text-stat-sm`), one hint line («+ 150 EUR», «з 12 усього»). Nothing wraps or leaves the tile: the label
+ * and the hint end with «…», a long figure too (pass `MoneyValue` — the exact sum is in its tooltip). A tile
+ * narrower than 17.5rem has no room for the badge beside the label: it goes to the end of the hint line, so the tile
+ * keeps its three lines and the figures of a row stay level. Several currencies are never mixed into one figure:
+ * the main one goes in `value`, the rest in `hint`.
  */
 export function StatTile({
   label,
   value,
   hint,
+  badge,
   tone = 'surface',
+  size = 'default',
   empty,
   className
 }: {
   label: ReactNode
   value: ReactNode
   hint?: ReactNode
+  /** Compact only: a short warning `Badge` beside the label (at the end of the hint line in a narrow tile). */
+  badge?: ReactNode
   tone?: StatTone
+  size?: 'default' | 'compact'
   empty?: string
   className?: string
 }): ReactElement {
+  if (size === 'compact')
+    return (
+      <CompactStatTile
+        label={label}
+        value={value}
+        hint={hint}
+        badge={badge}
+        tone={tone}
+        empty={empty}
+        className={className}
+      />
+    )
   return (
     <Card
+      data-size={size}
       className={cn(
         'min-h-29.5 gap-2',
         tone === 'ink' && 'bg-ink text-ink-foreground',

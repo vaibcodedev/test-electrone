@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { MoneyLines } from '../money-value'
+import { Badge } from '@/components/ui/badge'
+import { MoneyLines, MoneyValue } from '../money-value'
 import { StatCell, StatTile } from './'
 
 const meta = {
@@ -40,6 +41,40 @@ export const WithMoney: Story = {
     value: <MoneyLines value={{ USD: 4200, UAH: 55_300_000 }} compact emptyLabel="ще немає" />,
     hint: undefined
   }
+}
+
+/**
+ * The low summary row over a list: one line each — label (with a warning badge), one figure, one hint (the other
+ * currencies, never added up). Long label, figure and hint end with «…».
+ */
+export const Compact: Story = {
+  render: (): ReactElement => (
+    <div className="flex flex-col gap-3">
+      <StatTile
+        size="compact"
+        tone="ink"
+        label="Оплачено в грудні"
+        value={<MoneyValue amount={100_000_000} currency="USD" />}
+        hint="+ 150 EUR"
+      />
+      <StatTile
+        size="compact"
+        label="Чекаємо оплати"
+        badge={<Badge variant="warn">2 прострочені</Badge>}
+        value={<MoneyValue amount={1860} currency="USD" />}
+        hint="+ 2 200 EUR · 900 GBP · 12 000 PLN"
+      />
+      {/* Narrower than 17.5rem: the badge leaves the label for the end of the hint line. */}
+      <StatTile
+        size="compact"
+        className="w-56"
+        label="Чекаємо оплати"
+        badge={<Badge variant="warn">2 прострочені</Badge>}
+        value={<MoneyValue amount={1860} currency="USD" />}
+      />
+      <StatTile size="compact" label="Час за місяць" value="" empty="Ще не відстежено" />
+    </div>
+  )
 }
 
 export const LongLabel: Story = {

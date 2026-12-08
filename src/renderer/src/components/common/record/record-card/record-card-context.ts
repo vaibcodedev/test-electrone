@@ -1,9 +1,12 @@
 import { createContext, useContext, type HTMLAttributes } from 'react'
-import type { RecordCardAccent, RecordCardLayout } from './record-card-model'
+import type { RecordCardAccent, RecordCardDensity, RecordCardLayout } from './record-card-model'
 
 export interface RecordCardState {
   layout: RecordCardLayout
   accent: RecordCardAccent
+  density: RecordCardDensity
+  /** No fill, a hairline: what sits inside can't lean on the card's paper. */
+  archived: boolean
   /** The record open beside the list: `aria-current` on the title control and a visible mark. */
   selected: boolean
 }
@@ -11,6 +14,8 @@ export interface RecordCardState {
 export const RecordCardContext = createContext<RecordCardState>({
   layout: 'stack',
   accent: 'paper',
+  density: 'default',
+  archived: false,
   selected: false
 })
 

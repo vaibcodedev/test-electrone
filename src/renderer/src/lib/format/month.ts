@@ -64,6 +64,31 @@ export function monthName(month: string): string {
   return format(new Date(y, m - 1, 1), 'LLLL', { locale: LOCALE })
 }
 
+/** Locative of the months: «у грудні», «у лютому» (date-fns has only the nominative and the genitive). */
+const MONTH_IN = [
+  'січні',
+  'лютому',
+  'березні',
+  'квітні',
+  'травні',
+  'червні',
+  'липні',
+  'серпні',
+  'вересні',
+  'жовтні',
+  'листопаді',
+  'грудні'
+]
+
+/**
+ * «в грудні» — after a word ending in a vowel («Оплачено в грудні»); «у вересні» (no «в в»). The euphony is the
+ * caller's phrase: use it after a vowel only.
+ */
+export function inMonth(month: string): string {
+  const i = Number(month.split('-')[1]) - 1
+  return `${i === 8 ? 'у' : 'в'} ${MONTH_IN[i]}`
+}
+
 /** Before the current month: its empty states say «не було», not «поки немає» / «ще немає». */
 export const isPastMonth = (month: string): boolean => month < currentMonth()
 

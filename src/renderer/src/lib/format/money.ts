@@ -12,6 +12,25 @@ export function moneyEntries(m: MoneyByCurrency | undefined): [Currency, number]
     .sort((a, b) => CURRENCIES.indexOf(a[0]) - CURRENCIES.indexOf(b[0]))
 }
 
+/**
+ * The main figure of a per-currency amount and the rest: a low tile or a card window shows one sum big, the other
+ * currencies beside it («+ 150 EUR», «+1») — never added up into one number. `prefer` — the record's own currency
+ * (a client paid in UAH): it goes first when the amount has it, the rest keep the CURRENCIES order.
+ */
+export function splitMoney(
+  m: MoneyByCurrency | undefined,
+  prefer?: Currency
+): {
+  main: [Currency, number] | undefined
+  rest: [Currency, number][]
+} {
+  const entries = moneyEntries(m)
+  const at = prefer ? entries.findIndex(([c]) => c === prefer) : -1
+  if (at > 0) entries.unshift(...entries.splice(at, 1))
+  const [main, ...rest] = entries
+  return { main, rest }
+}
+
 /** Sign of a currency for input suffixes and chart axes: «₴», «$». */
 export const CURRENCY_SIGN: Record<Currency, string> = {
   USD: '$',
