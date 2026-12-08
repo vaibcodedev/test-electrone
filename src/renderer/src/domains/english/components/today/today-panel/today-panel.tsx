@@ -44,7 +44,10 @@ export function TodayPanel({ stats }: { stats: EnglishStats }): ReactElement {
             {t.newDone > t.newGoal
               ? `${t.newDone} ${plural(t.newDone, ['нове', 'нових', 'нових'])} (ціль — ${t.newGoal})`
               : `${t.newDone} з ${t.newGoal} ${plural(t.newGoal, ['нового', 'нових', 'нових'])}`}{' '}
-            · {t.reviewsDone} {plural(t.reviewsDone, ['повторення', 'повторення', 'повторень'])}
+            {/* A narrow page wraps before «N повторень», not inside it. */}·{' '}
+            <span className="whitespace-nowrap">
+              {t.reviewsDone} {plural(t.reviewsDone, ['повторення', 'повторення', 'повторень'])}
+            </span>
           </div>
           {/* Wraps between the two facts, never inside the streak. */}
           <div className="flex flex-wrap items-center gap-x-3 text-caption text-muted-foreground">
