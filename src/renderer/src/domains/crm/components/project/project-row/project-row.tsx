@@ -23,7 +23,7 @@ import { ProjectProgress } from '../project-progress'
 const ZONES = cn(
   "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_auto_auto] [grid-template-areas:'title_menu'_'desc_desc'_'badges_badges'_'body_body'_'figures_figures']",
   "@xl:grid-cols-[minmax(0,1fr)_17rem_auto] @xl:grid-rows-[auto_auto_auto] @xl:gap-x-5 @xl:[grid-template-areas:'title_badges_menu'_'desc_badges_menu'_'body_figures_figures']",
-  "@4xl:grid-cols-[minmax(0,1fr)_7.5rem_26%_auto_17rem] @4xl:grid-rows-[1fr_auto_auto_1fr] @4xl:[grid-template-areas:'._badges_body_menu_figures'_'title_badges_body_menu_figures'_'desc_badges_body_menu_figures'_'._badges_body_menu_figures']"
+  "@4xl:grid-cols-[minmax(0,1fr)_6.5rem_30%_auto_17rem] @4xl:grid-rows-[1fr_auto_auto_1fr] @4xl:[grid-template-areas:'._badges_body_menu_figures'_'title_badges_body_menu_figures'_'desc_badges_body_menu_figures'_'._badges_body_menu_figures']"
 )
 
 /**
@@ -86,7 +86,7 @@ export function ProjectRow({
           empty="Без оплати, лише облік часу"
           className="@4xl:mt-0 @4xl:self-center"
         />
-        <RecordCard.Menu onHover className="@4xl:mx-0 @4xl:mt-0 @4xl:self-center" />
+        <RecordCard.Menu onHover className="@4xl:-mx-2 @4xl:mt-0 @4xl:self-center" />
       </RecordCard>
     </div>
   )
