@@ -174,8 +174,11 @@ export class SoftRepository<TRow extends AnyRow, TEntity extends { id: string }>
     tagIds?: string[]
   ): TEntity {
     const ts = now()
+    // A JSON import creates what it was given: three «Новий сніпет» are three records, not one reused draft, and
+    // none of them is an «untouched draft» the next «+ Створити» or leaving the page would take (updatedAt > createdAt).
+    const bulk = this.deps.ctx.bulk
     // «+ Створити» while an untouched empty draft of this type exists → reuse it instead of piling up drafts.
-    if (!tagIds?.length && this.descriptor.draft) {
+    if (!bulk && !tagIds?.length && this.descriptor.draft) {
       const candidate = {
         ...values,
         id: '',
@@ -218,7 +221,7 @@ export class SoftRepository<TRow extends AnyRow, TEntity extends { id: string }>
           ...values,
           id: values.id ?? newId(),
           createdAt: ts,
-          updatedAt: ts,
+          updatedAt: bulk ? ts + 1 : ts,
           deletedAt: null
         })
         .returning()

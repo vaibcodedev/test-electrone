@@ -33,7 +33,7 @@ export class ImportService {
     const db = this.ctx.sqlite
     db.exec('SAVEPOINT vault_import')
     try {
-      const result = await handler(data)
+      const result = await this.ctx.inBulk(() => handler(data))
       db.exec('RELEASE vault_import')
       return result
     } catch (e) {
