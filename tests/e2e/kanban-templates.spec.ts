@@ -116,3 +116,25 @@ test('WIP limit: «N / M», the column lights up over it, clear', async ({ vault
   expect((await rpc('boards.details', board.id)).columns[1].wipLimit).toBeNull()
   await rpc('boards.remove', board.id)
 })
+
+test('a card from the quick field opens for reading, not in «Редагувати»', async ({ vault }) => {
+  const { win, rpc, go } = vault
+  const tag = uid()
+  const board = await rpc('boards.create', { title: `Швидка ${tag}` })
+  const { columns } = await rpc('boards.details', board.id)
+  await go(`/boards/${board.id}`)
+  const backlog = win.locator(`[data-column="${columns[0].title}"]`)
+  await backlog.getByRole('button', { name: 'Додати картку' }).click()
+  const field = win.getByRole('textbox', { name: 'Назва нової картки' })
+  await field.fill(`Швидка ${tag}`)
+  await field.press('Enter')
+  await expect(field).toHaveValue('')
+  await field.press('Escape')
+  await backlog.getByText(`Швидка ${tag}`).click()
+  await expect(win.locator('[data-detail-mode]').first()).toHaveAttribute(
+    'data-detail-mode',
+    'view'
+  )
+  await win.keyboard.press('Escape')
+  await rpc('boards.remove', board.id)
+})

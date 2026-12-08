@@ -182,6 +182,7 @@ export function JobBoardsPage(): ReactElement {
   const [name, setName] = useState('')
   const nameRef = useRef<HTMLInputElement>(null)
   const create = useApiMutation('jobs', 'createBoard', {
+    openInEdit: false,
     successMessage: 'Сайт додано',
     onSuccess: () => setName('')
   })

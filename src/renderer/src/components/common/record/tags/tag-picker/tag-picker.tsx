@@ -33,7 +33,7 @@ export function TagPicker({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const { data: all = [] } = useApi('tags', 'list', undefined, { enabled: !viewMode })
-  const create = useApiMutation('tags', 'create')
+  const create = useApiMutation('tags', 'create', { openInEdit: false })
   const selected = new Set(value.map((t) => t.id))
   const exact = all.some((t) => t.name.toLowerCase() === query.trim().toLowerCase())
 

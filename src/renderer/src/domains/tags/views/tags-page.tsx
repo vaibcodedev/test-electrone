@@ -77,7 +77,7 @@ export function TagsPage(): ReactElement {
   const query = useInPlaceApi('tags', 'list')
   const { data: tags = [], isLoading } = query
   const noTags = !isLoading && tags.length === 0
-  const create = useApiMutation('tags', 'create')
+  const create = useApiMutation('tags', 'create', { openInEdit: false })
   const update = useApiMutation('tags', 'update')
   const remove = useApiMutation('tags', 'remove', { successMessage: 'Мітку видалено' })
   const [name, setName] = useState('')

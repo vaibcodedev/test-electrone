@@ -59,6 +59,7 @@ export function AskedQuestions({
   const [text, setText] = useState('')
   const [category, setCategory] = useState<QuestionCategory>('technical')
   const create = useApiMutation('jobs', 'createQuestion', {
+    openInEdit: false,
     successMessage: 'Питання збережено — допишіть відповідь',
     onSuccess: () => setText('')
   })

@@ -26,7 +26,7 @@ export function QuickAddCard({
   onOpenCard?: (cardId: string) => void
 }): ReactElement {
   const [title, setTitle] = useState('')
-  const create = useApiMutation('cards', 'create')
+  const create = useApiMutation('cards', 'create', { openInEdit: false })
   if (!open) {
     return (
       <div className="flex items-center gap-1">

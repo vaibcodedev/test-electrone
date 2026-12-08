@@ -44,6 +44,7 @@ export function CompaniesPage(): ReactElement {
   const typed = useDebounced(name.trim(), 200)
   const { data: existing } = useApi('jobs', 'findCompany', typed, { enabled: typed.length > 0 })
   const create = useApiMutation('jobs', 'createCompany', {
+    openInEdit: false,
     onSuccess: (c) => {
       setName('')
       setOpenId(c.id)

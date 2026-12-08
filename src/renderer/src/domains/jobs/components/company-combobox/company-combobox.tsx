@@ -57,7 +57,7 @@ export function CompanyCombobox({
   const { data: selected, isLoading } = useApi('jobs', 'company', value.companyId ?? '', {
     enabled: !!value.companyId
   })
-  const create = useApiMutation('jobs', 'createCompany')
+  const create = useApiMutation('jobs', 'createCompany', { openInEdit: false })
   const current =
     selected ?? (value.companyId ? list.find((c) => c.id === value.companyId) : undefined)
   const label = current?.name ?? value.companyName
