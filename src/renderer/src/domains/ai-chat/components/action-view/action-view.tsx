@@ -76,7 +76,7 @@ function CheckRows({
               aria-describedby={it.hint ? `${id}-hint` : undefined}
             />
             <label htmlFor={id} className="min-w-0">
-              <span className="text-lead leading-snug">{it.text}</span>
+              <span className="text-lead leading-snug wrap-anywhere">{it.text}</span>
               {it.hint && (
                 <span id={`${id}-hint`} className="mt-0.5 block text-caption text-muted-foreground">
                   {it.hint}

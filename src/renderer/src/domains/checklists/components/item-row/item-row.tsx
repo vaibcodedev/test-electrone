@@ -50,7 +50,12 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
 
   const label = (
     <>
-      <span className={cn('text-lead leading-snug', item.done && isRun && 'text-muted-foreground')}>
+      <span
+        className={cn(
+          'max-w-full text-lead leading-snug wrap-anywhere',
+          item.done && isRun && 'text-muted-foreground'
+        )}
+      >
         {item.text}
       </span>
       {item.hint && (
