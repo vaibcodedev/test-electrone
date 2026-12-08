@@ -9,7 +9,6 @@ import { AiActionRunner, type AiActionApi as AiActionRunnerApi } from '../servic
 import { RegistryRecordWriter } from '../services/ai/record-writer'
 import { registryChatBase } from '../services/ai/chat-base'
 import { aiSafeText } from '@shared/wikilinks'
-import { openChromeExtensions } from '../system/browser-launcher'
 import { AppApiFactory } from '../system/app-api'
 import { timerApi } from '../services/timer/timer-api'
 import type { Container } from './index'
@@ -60,6 +59,7 @@ function captureApi(c: Container): CaptureApi {
     openExtensionDir: async () => {
       await c.extensionFolder.sync()
       await openPathOrThrow(
+        c.outside,
         c.capture.extensionDir,
         'Папку розширення не знайдено — перевстановіть Vault'
       )
@@ -69,7 +69,7 @@ function captureApi(c: Container): CaptureApi {
       const dir = c.capture.extensionDir
       // Electron 44: the W3C-style async clipboard.
       await clipboard.writeText(dir)
-      return { dir, browserOpened: await openChromeExtensions() }
+      return { dir, browserOpened: await c.outside.openChromeExtensions() }
     },
     pairRequest: async () => c.capture.pendingPair(),
     answerPair: async (input) => c.capture.answerPair(pairAnswerSchema.parse(input))
@@ -143,7 +143,8 @@ export function buildApi(c: Container): Api {
     updater: c.updater,
     windows: c.windows,
     dashboard: c.dashboard,
-    quickAdd
+    quickAdd,
+    outside: c.outside
   })
 
   return {

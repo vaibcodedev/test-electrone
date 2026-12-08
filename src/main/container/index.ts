@@ -59,6 +59,7 @@ export class Container extends ContainerDomains {
     super()
     this.backup = new BackupService(this.db, this.paths, this.config, this.search, this.bus, {
       folderCopies: profile.kind === 'main',
+      outside: this.outside,
       // No PDF is held open while the files folder is renamed (EPERM on Windows); the restored base may hold
       // PDFs whose text was never read (a copy from before this version).
       fileWork: {
@@ -76,7 +77,8 @@ export class Container extends ContainerDomains {
       currentLog: logFilePath,
       installDir: app.isPackaged ? dirname(app.getPath('exe')) : null,
       session: () => session.defaultSession,
-      backups: this.backup
+      backups: this.backup,
+      outside: this.outside
     })
     for (const d of [
       ...this.boards.descriptors,
@@ -95,7 +97,14 @@ export class Container extends ContainerDomains {
       this.registry.register(d)
     }
 
-    this.windows = new WindowManager(this.config, this.bus, iconPath, profile.kind, this.textMenu)
+    this.windows = new WindowManager(
+      this.config,
+      this.bus,
+      iconPath,
+      profile.kind,
+      this.textMenu,
+      this.outside
+    )
     this.tray = new TrayController(
       this.windows,
       this.config,

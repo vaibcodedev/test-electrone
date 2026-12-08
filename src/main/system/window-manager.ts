@@ -1,7 +1,8 @@
-import { app, BrowserWindow, nativeTheme, screen, shell, type Rectangle } from 'electron'
+import { app, BrowserWindow, nativeTheme, screen, type Rectangle } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import type { ConfigStore, WindowState } from '../core/config-store'
+import type { Outside } from '../core/outside'
 import type { EventBus } from '../core/event-bus'
 import { PROFILE_ARG_PREFIX, type ProfileKind } from '@shared/domain/sandbox'
 import type { TextMenuController } from './text-menu'
@@ -49,7 +50,8 @@ export class WindowManager {
     private readonly bus: EventBus,
     private readonly icon: string,
     private readonly profile: ProfileKind,
-    private readonly textMenu: TextMenuController
+    private readonly textMenu: TextMenuController,
+    private readonly outside: Outside
   ) {
     app.on('before-quit', () => {
       this.quitting = true
@@ -77,7 +79,7 @@ export class WindowManager {
     // Right click on text: Vault's own menu (components/common/text-menu), spelling included.
     this.textMenu.attach(win.webContents)
     win.webContents.setWindowOpenHandler(({ url }) => {
-      if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
+      if (/^https?:\/\//i.test(url)) void this.outside.openExternal(url)
       return { action: 'deny' }
     })
     win.webContents.on('will-navigate', (event, url) => {
@@ -86,7 +88,7 @@ export class WindowManager {
         (is.dev && url.startsWith(process.env['ELECTRON_RENDERER_URL'] ?? '\0'))
       if (!allowed) {
         event.preventDefault()
-        if (/^https?:\/\//i.test(url)) void shell.openExternal(url)
+        if (/^https?:\/\//i.test(url)) void this.outside.openExternal(url)
       }
     })
     win.webContents.on('will-attach-webview', (e) => e.preventDefault())

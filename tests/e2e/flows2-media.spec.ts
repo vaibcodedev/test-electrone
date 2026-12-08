@@ -43,26 +43,29 @@ async function importSolidImage(
   )
 }
 
-/** Records shell.openExternal calls in main instead of opening a browser; returns a reader and a restore. */
-async function stubOpenExternal(
+/**
+ * The links main was asked to open: a test run opens nothing, it only reports each request (the app's
+ * `vault:outside` event, main/system/outside.ts). Returns a reader and the unsubscribe.
+ */
+async function watchOpenExternal(
   vault: Vault
-): Promise<{ opened: () => Promise<string[]>; restore: () => Promise<void> }> {
-  await vault.app.evaluate(({ shell }) => {
-    const g = globalThis as unknown as { __open?: typeof shell.openExternal; __opened: string[] }
-    g.__open ??= shell.openExternal
+): Promise<{ opened: () => Promise<string[]>; stop: () => Promise<void> }> {
+  await vault.app.evaluate(({ app }) => {
+    const g = globalThis as unknown as { __opened: string[] }
     g.__opened = []
-    shell.openExternal = (async (url: string) => {
-      g.__opened.push(url)
-    }) as typeof shell.openExternal
+    const events: NodeJS.EventEmitter = app
+    events.removeAllListeners('vault:outside')
+    events.on('vault:outside', (action: string, target: string) => {
+      if (action === 'openExternal') g.__opened.push(target)
+    })
   })
   return {
     opened: () =>
       vault.app.evaluate(() => (globalThis as unknown as { __opened: string[] }).__opened),
-    restore: () =>
-      vault.app.evaluate(({ shell }) => {
-        const g = globalThis as unknown as { __open?: typeof shell.openExternal }
-        if (g.__open) shell.openExternal = g.__open
-      })
+    stop: () =>
+      vault.app.evaluate(
+        ({ app }) => void (app as NodeJS.EventEmitter).removeAllListeners('vault:outside')
+      )
   }
 }
 
@@ -392,7 +395,7 @@ test.describe('закладка: посилання без схеми', () => {
     const { win, rpc, go } = vault
     const token = uid()
     const typed = `example.org/read-${token}`
-    const stub = await stubOpenExternal(vault)
+    const links = await watchOpenExternal(vault)
     try {
       // A bookmark without a link yet (the page's own field takes only links): the link is typed in the record.
       const { id } = await rpc('bookmarks.create', { title: `Стаття ${token}` })
@@ -413,11 +416,11 @@ test.describe('закладка: посилання без схеми', () => {
       const shown = pane.getByRole('button', { name: `https://${typed}` })
       await expect(shown).toBeVisible()
       await shown.click()
-      await expect.poll(stub.opened).toEqual([`https://${typed}`])
+      await expect.poll(links.opened).toEqual([`https://${typed}`])
       await pane.getByRole('button', { name: 'Відкрити сайт', exact: true }).click()
-      await expect.poll(stub.opened).toEqual([`https://${typed}`, `https://${typed}`])
+      await expect.poll(links.opened).toEqual([`https://${typed}`, `https://${typed}`])
     } finally {
-      await stub.restore()
+      await links.stop()
     }
   })
 

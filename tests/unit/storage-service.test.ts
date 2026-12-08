@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync }
 import { syncBuiltinESMExports } from 'module'
 import { tmpdir } from 'os'
 import { join } from 'path'
+import { noOutside } from './support/outside'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
 vi.mock('@main/core/logger', async () => (await import('./support/electron-mock')).loggerMock)
@@ -67,6 +68,7 @@ function service(): InstanceType<typeof StorageService> {
     currentLog: () => at('logs', 'main.log'),
     installDir: null,
     session: fakeSession,
+    outside: noOutside,
     backups: {
       prunePlan: () => [],
       isBusy: () => false,

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { NotFoundError } from '@main/core/util'
 import { isExecutableFile } from '@shared/executable-files'
+import { noOutside } from './support/outside'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -40,8 +41,7 @@ describe('links and files of a record in the trash', () => {
 
 describe('opening an attached file', () => {
   it('a program or a script is not started, a document is', async () => {
-    const { shell } = await import('electron')
-    const opened = vi.spyOn(shell, 'openPath')
+    const opened = vi.spyOn(noOutside, 'openPath')
     const b = await v.api.boards.create({ title: 'B' })
     const attach = async (name: string): Promise<{ id: string; path: string }> => {
       const source = join(v.dir, name)
