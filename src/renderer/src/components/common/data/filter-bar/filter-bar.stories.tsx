@@ -24,23 +24,24 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/** A second line under the row (`secondary`). */
-export const WithSecondary: Story = {
-  args: {
-    secondary: (
-      <FilterChips
-        tone="neutral"
-        options={[
-          { value: 'a', label: 'Djinni', dot: 'bg-chart-1' },
-          { value: 'b', label: 'DOU', dot: 'bg-chart-2' }
-        ]}
-        value={undefined}
-        onChange={() => undefined}
-        allLabel="Усі сайти"
-      />
-    )
-  }
-}
+const secondary = (
+  <FilterChips
+    tone="neutral"
+    options={[
+      { value: 'a', label: 'Djinni', dot: 'bg-chart-1' },
+      { value: 'b', label: 'DOU', dot: 'bg-chart-2' }
+    ]}
+    value={undefined}
+    onChange={() => undefined}
+    allLabel="Усі сайти"
+  />
+)
+
+/** `secondary` follows the chips in their column (it wraps under them only when the row is tight). */
+export const WithSecondary: Story = { args: { secondary } }
+
+/** No chips (nothing to choose among them): `secondary` takes their place on the first line. */
+export const SecondaryOnly: Story = { args: { chips: undefined, secondary } }
 
 /** Many chips wrap in their own column; the search stays on the first line. */
 export const ManyChips: Story = {
