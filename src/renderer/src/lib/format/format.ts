@@ -152,6 +152,28 @@ export function fmtMoneyCompact(amount: number, currency: string): string {
   }
 }
 
+/** From here a short sum drops the kopecks: «12 400 USD», not «12 400,00 U…» in a narrow window. */
+const WHOLE_FROM = 1_000
+
+/**
+ * The shortest honest sum for a small window or a hint line (the exact one goes in a tooltip): no «,00» on a whole
+ * sum, whole units from 1 000 («1 861 USD»), shortened from 100 000 («250 тис. USD»). «300,50 USD» stays as is.
+ */
+export function fmtMoneyShort(amount: number, currency: string): string {
+  if (Math.abs(amount) >= COMPACT_FROM) return fmtMoneyCompact(amount, currency)
+  const whole = Math.abs(amount) >= WHOLE_FROM || Number.isInteger(amount)
+  try {
+    return new Intl.NumberFormat('uk-UA', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: whole ? 0 : 2
+    }).format(amount)
+  } catch {
+    return fmtMoney(amount, currency)
+  }
+}
+
 export function fmtBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} Б`
   if (bytes < 1024 ** 2) return `${oneDecimal(bytes / 1024)} КБ`

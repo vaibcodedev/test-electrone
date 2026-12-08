@@ -13,6 +13,7 @@ import {
   fmtMinutes,
   fmtMoney,
   fmtMoneyCompact,
+  fmtMoneyShort,
   fmtNumber,
   fmtPercent,
   fmtRelative,
@@ -61,6 +62,18 @@ describe('fmtMoneyCompact', () => {
   })
   it('rounding up to the next unit', () => {
     expect(sp(fmtMoneyCompact(999_999, 'USD'))).toBe('1 млн USD')
+  })
+})
+
+describe('fmtMoneyShort', () => {
+  it('a whole sum has no kopecks, a small one keeps them', () => {
+    expect(sp(fmtMoneyShort(300, 'USD'))).toBe('300 USD')
+    expect(sp(fmtMoneyShort(300.5, 'USD'))).toBe('300,50 USD')
+  })
+  it('from 1 000 whole units, from 100 000 shortened', () => {
+    expect(sp(fmtMoneyShort(12_400, 'USD'))).toBe('12 400 USD')
+    expect(sp(fmtMoneyShort(1_860.5, 'USD'))).toBe('1 861 USD')
+    expect(sp(fmtMoneyShort(250_000, 'USD'))).toBe('250 тис. USD')
   })
 })
 
