@@ -33,9 +33,10 @@ function Amount({ text }: { text: string }): ReactElement {
 }
 
 /**
- * A money amount for stat tiles, written the short way (fmtMoneyShort, as the rows beside them): «600 USD», big
- * sums «55 млн USD» so they never overflow the tile; the exact amount is in the tooltip. `full` — small sums keep
- * «,00» where the page around writes them so (a project's money over its table of payments).
+ * A money amount for stat tiles: a whole sum goes without «,00» («600 USD», as the rows beside it), big sums are
+ * shortened («55 млн USD») so they never overflow the tile; the exact amount is in the tooltip. Kopecks are never
+ * rounded away: these are the sums of the books. `full` — keep «,00» where the page around writes it so (a
+ * project's money over its table of payments).
  * docs/design-system.md → Числа в тексте.
  */
 export function MoneyValue({
@@ -50,7 +51,8 @@ export function MoneyValue({
   full?: boolean
 }): ReactElement {
   const prefix = sign && amount > 0 ? '+' : ''
-  const short = `${prefix}${(full ? fmtMoneyCompact : fmtMoneyShort)(amount, currency)}`
+  const bare = !full && Number.isInteger(amount)
+  const short = `${prefix}${(bare ? fmtMoneyShort : fmtMoneyCompact)(amount, currency)}`
   // title: the exact sum; a narrow tile may also cut «12 400 U…»; no tabIndex, so it is safe inside a clickable row too.
   if (Math.abs(amount) < COMPACT_FROM)
     return (
