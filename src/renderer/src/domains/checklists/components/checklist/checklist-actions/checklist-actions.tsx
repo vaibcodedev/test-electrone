@@ -46,7 +46,8 @@ export function ChecklistActions({
       ) : empty ? (
         // A run of an empty template would be «0 з 0»: say what to do first.
         <DisabledHint reason="Спершу додайте пункти: «Редагувати» або E">
-          <Button variant="lime" disabled>
+          {/* h-8: inside the hint the header's height for its own buttons does not reach it (36px against 32px). */}
+          <Button variant="lime" className="h-8" disabled>
             <Rocket /> Запустити прогін
           </Button>
         </DisabledHint>
