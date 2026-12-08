@@ -4,17 +4,11 @@ copyright: Copyright © 2026
 directories:
   buildResources: build
   output: dist
+# Only what runs: the build and the resources it points to (package.json and production node_modules are added by
+# electron-builder itself). A list of exclusions shipped local screenshots, Storybook and tests inside app.asar.
 files:
-  - '!**/.vscode/*'
-  - '!**/.claude/*'
-  - '!src/*'
-  - '!docs/*'
-  - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!drizzle.config.ts'
-  - '!components.json'
-  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md,CLAUDE.md}'
-  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
-  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - out/**
+  - resources/**
 # SQL migrations are applied at startup from resources/migrations.
 extraResources:
   - from: src/main/db/migrations
