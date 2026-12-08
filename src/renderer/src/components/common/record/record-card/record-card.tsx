@@ -6,6 +6,7 @@ import { RecordCardContext } from './record-card-context'
 import { recordCardVariants, type RecordCardVariants } from './record-card-model'
 import { forwardCardClick } from './use-card-link'
 import { RecordCardTitle } from './record-card-title'
+import { RecordCardFigures } from './record-card-figures'
 import {
   RecordCardBadges,
   RecordCardBody,
@@ -26,7 +27,7 @@ import {
 /**
  * One card of a record (docs/design-system.md §10 «Картка запису»). Compound: the root draws the surface and the
  * states, the slots (`RecordCard.Title`, `.Description`, `.Media`, `.Body`, `.Badges`, `.Progress`, `.Meta`,
- * `.Menu`) place themselves in the root's grid. Behaviour is not a flag here: the title becomes a stretched link
+ * `.Menu`, `.Figures`) place themselves in the root's grid. Behaviour is not a flag here: the title becomes a stretched link
  * with `to` / `onOpen` (useCardLink), dragging is `SortableRecordCard` around it, `menu` brings the right click.
  */
 export function RecordCard({
@@ -48,7 +49,13 @@ export function RecordCard({
     selected?: boolean
     children: ReactNode
   }): ReactElement {
-  const state = { layout: layout ?? 'stack', accent: accent ?? 'paper', selected }
+  const state = {
+    layout: layout ?? 'stack',
+    accent: accent ?? 'paper',
+    density: density ?? 'default',
+    archived: !!archived,
+    selected
+  }
   const card = (
     <Card
       {...props}
@@ -90,6 +97,8 @@ RecordCard.Badges = RecordCardBadges
 RecordCard.Progress = RecordCardProgress
 RecordCard.Meta = RecordCardMeta
 RecordCard.Menu = RecordCardMenu
+// Windows «label — value» at the bottom of the card: record-card-figures/.
+RecordCard.Figures = RecordCardFigures
 // The picture of a `layout="media"` card: record-card-media.tsx.
 RecordCard.Frame = RecordCardFrame
 RecordCard.Image = RecordCardImage

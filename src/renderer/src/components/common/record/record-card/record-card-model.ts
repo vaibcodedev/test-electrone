@@ -29,15 +29,15 @@ export const recordCardVariants = cva(
       layout: {
         // Title on top, then description; the body stretches; badges, progress and meta at the bottom.
         stack:
-          "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta']",
+          "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'_'figures_figures']",
         // A cover picture edge to edge (concentric: 24 outside, 6 padding, 18 inside), the text below it.
         media:
-          "rounded-2xl grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_media'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'] [&>:not([data-slot=record-card-media]):not([data-slot=record-card-overlay])]:mx-3.5 [&>:last-child]:mb-3.5",
+          "rounded-2xl grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto_auto] [grid-template-areas:'media_media'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'_'figures_figures'] [&>:not([data-slot=record-card-media]):not([data-slot=record-card-overlay])]:mx-3.5 [&>:last-child]:mb-3.5",
         // One line of title and one of description: dense grids, a list beside an open record.
         compact:
-          "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta']",
+          "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_1fr_auto_auto_auto_auto] [grid-template-areas:'media_menu'_'title_menu'_'desc_desc'_'body_body'_'badges_badges'_'progress_progress'_'meta_meta'_'figures_figures']",
         // Media (avatar, icon, preview) on the left through all rows, the text on the right.
-        row: "grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr_auto_auto_auto] [grid-template-areas:'media_title_menu'_'media_desc_desc'_'media_body_body'_'media_badges_badges'_'media_progress_progress'_'media_meta_meta']"
+        row: "grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr_auto_auto_auto_auto] [grid-template-areas:'media_title_menu'_'media_desc_desc'_'media_body_body'_'media_badges_badges'_'media_progress_progress'_'media_meta_meta'_'figures_figures_figures']"
       },
       density: {
         default: 'p-5',
@@ -73,6 +73,7 @@ export const recordCardVariants = cva(
 export type RecordCardVariants = VariantProps<typeof recordCardVariants>
 export type RecordCardLayout = NonNullable<RecordCardVariants['layout']>
 export type RecordCardAccent = NonNullable<RecordCardVariants['accent']>
+export type RecordCardDensity = NonNullable<RecordCardVariants['density']>
 
 /** What a grid tile says instead of the missing description (§10: tiles say it in words, list rows stay silent). */
 export const NO_DESCRIPTION = 'Опису ще немає'
