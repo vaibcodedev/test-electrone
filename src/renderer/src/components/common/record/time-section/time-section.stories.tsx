@@ -33,3 +33,5 @@ export const Billable: Story = {
 }
 export const WithRunningTimer: Story = { decorators: [seeded([[['timer', 'running'], ACTIVE]])] }
 export const Editing: Story = { decorators: [inRecord(true)] }
+/** In a sheet among small labels (a card, a local project): the caption heading, the start bar off. */
+export const InSheet: Story = { args: { heading: 'label', withStart: false } }

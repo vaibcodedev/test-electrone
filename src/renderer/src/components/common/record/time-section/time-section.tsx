@@ -25,7 +25,8 @@ export function TimeSection({
   money,
   hint,
   emptyText,
-  withStart = true
+  withStart = true,
+  heading = 'section'
 }: {
   target: TimerTarget
   /** «Оплачувано» on manual records and «не оплачується» on rows (hourly CRM projects). */
@@ -36,6 +37,8 @@ export function TimeSection({
   emptyText: string
   /** The start bar with «Над чим працюєте?»; off where the header has a TimerButton (a card). */
   withStart?: boolean
+  /** `label` — in a sheet among «Мітки», «Зв’язки», «Файли» (Section `heading`); a record page keeps the display one. */
+  heading?: 'section' | 'label'
 }): ReactElement {
   const mode = useDetailMode()
   const [adding, setAdding] = useInlineForm('запис часу')
@@ -50,6 +53,7 @@ export function TimeSection({
   return (
     <Section
       title="Облік часу"
+      heading={heading}
       hint={
         (hint || total > 0) && (
           <>

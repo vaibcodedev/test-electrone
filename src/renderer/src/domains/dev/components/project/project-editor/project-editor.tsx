@@ -230,6 +230,7 @@ export function ProjectEditor({
         target={timer}
         showBillable={false}
         withStart={false}
+        heading="label"
         emptyText="Часу на цьому проєкті ще немає: натисніть «Таймер» угорі або Ctrl+Shift+T."
       />
 

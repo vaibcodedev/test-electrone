@@ -34,3 +34,16 @@ export const WithHintAndAction: Story = {
     )
   }
 }
+/** Among the small labels of a sheet («Мітки», «Зв’язки», «Файли»): the caption heading, not the display one. */
+export const Label: Story = {
+  args: {
+    title: 'Облік часу',
+    heading: 'label',
+    hint: 'Усього 2 год 15 хв.',
+    action: (
+      <Button variant="soft" size="sm">
+        <Plus /> Вручну
+      </Button>
+    )
+  }
+}
