@@ -74,8 +74,7 @@ test.describe('коротке вікно: сторінка прокручуєт�
         })
       )
       .toBeLessThan(2)
-    // The title, not the row's centre: on a card that has them, the centre can be a tag or a button of its own.
-    await rows.last().locator('[data-card-link]').click()
+    await rows.last().click()
     const pane = win.locator('[data-detail-overlay="open"]')
     await expect(pane).toBeVisible()
     const box = await pane.boundingBox()
