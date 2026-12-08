@@ -18,7 +18,13 @@ import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
 import type { Credentials } from './credentials'
 import type { CrmSummaries } from './summaries'
 import type { TimeTracker } from './time'
-import { toPayment, type ClientRepo, type ProjectRepo } from './shared'
+import {
+  FINISHED_STATUSES,
+  toPayment,
+  type ClientRepo,
+  type ProjectRepo,
+  type ProjectRow
+} from './shared'
 
 /** Projects with their time, payments and logins; the CRM overview (this month, outstanding, overdue). */
 export class Projects {
@@ -33,6 +39,26 @@ export class Projects {
 
   private get db(): Orm {
     return this.m.db.orm
+  }
+
+  /**
+   * A retainer finished («Завершено», «Скасовано») without «Ретейнер до» gets the end date of finishing: billing stops
+   * that month, and the date stays visible and editable. One finished before this rule — at its last change (that is
+   * how it was billed until now). Reopening keeps the date: the person sees it and clears it to bill on.
+   */
+  private retainerEnd(
+    row: ProjectRow,
+    data: Partial<ProjectRow>
+  ): Pick<ProjectRow, 'dueAt'> | Record<string, never> {
+    const next = { ...row, ...data }
+    if (
+      next.billing !== 'retainer' ||
+      next.dueAt !== null ||
+      !FINISHED_STATUSES.includes(next.status)
+    )
+      return {}
+    const finishing = !FINISHED_STATUSES.includes(row.status)
+    return { dueAt: Math.max(finishing ? now() : row.updatedAt, next.startAt ?? row.createdAt) }
   }
 
   api(): ProjectsApi {
@@ -86,7 +112,7 @@ export class Projects {
       update: async (args) => {
         const { id, patch } = updateArgs(projectPatchSchema).parse(args)
         const [data, tagIds] = splitTags(patch)
-        repo.patch(id, data, tagIds)
+        repo.patch(id, { ...data, ...this.retainerEnd(repo.rowOrThrow(id), data) }, tagIds)
         return one(id)
       },
       remove: async (id) => {
@@ -116,6 +142,8 @@ export class Projects {
       overview: async (): Promise<CrmOverview> => {
         const ts = now()
         const monthStart = startOfMonth(ts)
+        const nextMonth = new Date(monthStart)
+        nextMonth.setMonth(nextMonth.getMonth() + 1)
         const allPays = this.db
           .select({ pay: payments })
           .from(payments)
@@ -125,7 +153,13 @@ export class Projects {
           .map((r) => toPayment(r.pay))
         const paidThisMonth: Partial<Record<Currency, number>> = {}
         for (const p of allPays) {
-          if (p.status === 'paid' && p.paidAt && p.paidAt >= monthStart) {
+          // A payment dated ahead (typed into a later month) is not «this month» yet.
+          if (
+            p.status === 'paid' &&
+            p.paidAt &&
+            p.paidAt >= monthStart &&
+            p.paidAt < nextMonth.getTime()
+          ) {
             paidThisMonth[p.currency] = (paidThisMonth[p.currency] ?? 0) + p.amount
           }
         }

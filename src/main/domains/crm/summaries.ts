@@ -65,7 +65,9 @@ export class CrmSummaries {
         .filter((x) => x.status === 'expected' || x.status === 'invoiced')
         .reduce((s, x) => s + x.amount, 0)
       const retainerMonths =
-        p.billing === 'retainer' ? monthsBilled(p.startAt ?? p.createdAt, p.dueAt, p.status) : 0
+        p.billing === 'retainer'
+          ? monthsBilled(p.startAt ?? p.createdAt, p.dueAt, p.status, Date.now(), p.updatedAt)
+          : 0
       const earnedAmount = round2(
         p.billing === 'hourly'
           ? (billableMinutes / 60) * p.rate
@@ -75,10 +77,13 @@ export class CrmSummaries {
               ? p.fixedPrice * retainerMonths
               : 0
       )
+      // A cancelled fixed project won't get the rest of its price: only its open stages are still awaited.
       const outstandingAmount =
         p.billing === 'none'
           ? 0
-          : Math.max(0, round2(earnedAmount - paidAmount), round2(openAmount))
+          : p.billing === 'fixed' && p.status === 'cancelled'
+            ? round2(openAmount)
+            : Math.max(0, round2(earnedAmount - paidAmount), round2(openAmount))
       const effectiveRate =
         trackedMinutes >= 30 && earnedAmount > 0
           ? round2(earnedAmount / (trackedMinutes / 60))
