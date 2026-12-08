@@ -167,7 +167,9 @@ test('tiles keep their place after a record opened beside them is closed, and af
   await win.evaluate(() => history.back())
   await expect(tiles.first()).toBeVisible()
   await expect.poll(async () => Math.abs((await scroller()) - at)).toBeLessThan(8)
-  // Leave the list at its top: the next tests open /ideas by the address (a POP navigation, as «Назад»).
+  // Leave the list at its top: the next tests open /ideas by the address (a POP navigation, as «Назад»). After
+  // the moment the restored place is held (useListPlace), or it scrolls back.
+  await win.waitForTimeout(1000)
   await tiles.first().evaluate((el) => {
     let p = el.parentElement
     while (

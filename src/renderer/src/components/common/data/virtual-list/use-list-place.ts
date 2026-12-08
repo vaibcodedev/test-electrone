@@ -49,11 +49,19 @@ export function useListPlace({
   const path = useLocation().pathname
   const pop = useNavigationType() === 'POP'
   // The latest of everything, for the unmount (the cleanup sees the first render's closure otherwise).
-  const latest = useRef({ virtualizer, keyOfRow, path, kind, owner, seen: activeKey ?? null })
+  const latest = useRef({
+    virtualizer,
+    keyOfRow,
+    rowOfKey,
+    path,
+    kind,
+    owner,
+    seen: activeKey ?? null
+  })
   useLayoutEffect(() => {
     // The record open last stays known after it closes: the tiles that come back keep it in view.
     const seen = activeKey ?? latest.current.seen
-    latest.current = { virtualizer, keyOfRow, path, kind, owner, seen }
+    latest.current = { virtualizer, keyOfRow, rowOfKey, path, kind, owner, seen }
   })
   useLayoutEffect(() => {
     if (!enabled) return
@@ -87,28 +95,32 @@ export function useListPlace({
     }
     if (!loaded) return
     restored.current = true
-    const startOf = (row: number): number | undefined =>
-      latest.current.virtualizer.getOffsetForIndex(row, 'start')?.[0]
-    let row = rowOfKey(choice.place.key)
-    if (row < 0) return
-    // The offset inside the row only when the rows are the same kind (a tile row is taller than a list row).
-    let offset = choice.exact ? choice.place.offset : 0
-    // The record last looked at in the other kind of rows: kept in view, or the tiles start from it.
-    const shown = choice.mustShow === null ? -1 : rowOfKey(choice.mustShow)
-    const own = startOf(row)
-    const at = startOf(shown)
-    const height = virtualizer.scrollRect?.height ?? 0
-    if (shown >= 0 && own !== undefined && at !== undefined) {
-      const size = virtualizer.measurementsCache[shown]?.size ?? 0
-      if (at < own + offset || at + size > own + offset + height) {
-        row = shown
-        offset = 0
-      }
-    }
+    // Resolved anew on every frame from the latest render: a grid counts its columns only after its first layout
+    // (3 at first, then 4 at 1440), and the rows of the first pass were not the rows on screen.
     const target = (): number | undefined => {
-      const start = startOf(row)
-      return start === undefined ? undefined : start + offset
+      const { virtualizer: v, rowOfKey: rowOf } = latest.current
+      const startOf = (row: number): number | undefined =>
+        row < 0 ? undefined : v.getOffsetForIndex(row, 'start')?.[0]
+      // The offset inside the row only when the rows are the same kind (a tile row is taller than a list row).
+      let start = startOf(rowOf(choice.place.key))
+      let offset = choice.exact ? choice.place.offset : 0
+      if (start === undefined) return undefined
+      // The record last looked at in the other kind of rows: kept in view, or the tiles start from it.
+      const shown = choice.mustShow === null ? -1 : rowOf(choice.mustShow)
+      const at = startOf(shown)
+      if (at !== undefined) {
+        // From the box itself: a new virtualizer has not measured it on its first pass.
+        const box = v.scrollElement
+        const height = box instanceof HTMLElement ? box.clientHeight : (v.scrollRect?.height ?? 0)
+        const size = v.measurementsCache[shown]?.size ?? 0
+        if (at < start + offset || at + size > start + offset + height) {
+          start = at
+          offset = 0
+        }
+      }
+      return start + offset
     }
+    if (rowOfKey(choice.place.key) < 0) return
     // Held for a moment: the rows get measured, and a list following the page's scroll learns its margin only
     // when the header above it settles (tiles with sums load after the list). Any move of the person's own ends it.
     let frame = 0
