@@ -77,16 +77,26 @@ function Summary(): ReactElement | null {
         />
         <div className="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-2.5">
           <span className="text-caption text-muted-foreground">Найближчий платіж</span>
-          <span className="truncate text-body" title={next ? next.title : undefined}>
+          {/* The sum and the date are never cut (at 1280 the date ended in «листоп…»): in a narrow cell the date
+              wraps under the sum, only the debt's name is shortened. */}
+          <span
+            className="flex min-w-0 flex-wrap gap-x-1 text-body"
+            title={next ? next.title : undefined}
+          >
             {next ? (
               <>
-                <span className="font-semibold tabular-nums">
+                <span className="font-semibold whitespace-nowrap tabular-nums">
                   {next.amount
                     ? `≈ ${fmtMoneyCompact(next.amount, next.currency)}`
                     : fmtDay(next.at)}
                 </span>
-                <span className="text-muted-foreground">
-                  {next.amount ? ` · ${fmtDay(next.at)} · ${next.title}` : ` · ${next.title}`}
+                {!!next.amount && (
+                  <span className="whitespace-nowrap text-muted-foreground">
+                    · {fmtDay(next.at)}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1 basis-16 truncate text-muted-foreground">
+                  · {next.title}
                 </span>
               </>
             ) : (

@@ -66,7 +66,8 @@ export function MonthGrid({
         ref={gridRef}
         // A low window (960×640): rows keep CELL.min and the grid scrolls — minmax(0, 1fr) laid the cells over
         // each other.
-        className="grid min-h-0 flex-1 grid-cols-7 gap-1.5 overflow-y-auto"
+        // @container/month: a narrow month (the AI chat open) trims the cells' and chips' padding, the titles get it.
+        className="@container/month grid min-h-0 flex-1 grid-cols-7 gap-1.5 overflow-y-auto"
         style={{ gridTemplateRows: `repeat(${rows}, minmax(${CELL.min}px, 1fr))` }}
       >
         {weeks.map((week) => (
@@ -83,7 +84,7 @@ export function MonthGrid({
                   className={cn(
                     // overflow-clip (not hidden): never becomes a scroll container, so no flash of a scrollbar on click.
                     // @container/day: a narrow day (small window, AI chat open) shortens «ще 3» to «+3» (MoreItems).
-                    'group @container/day gap-0.5 overflow-clip rounded-2xl p-2 transition-colors',
+                    'group @container/day gap-0.5 overflow-clip rounded-2xl p-2 transition-colors @max-[40rem]/month:p-1',
                     onDayClick && 'cursor-pointer',
                     // Neighbouring month: no fill and a muted number instead of opacity, so titles keep their contrast.
                     inMonth ? 'bg-surface/60' : 'bg-transparent',

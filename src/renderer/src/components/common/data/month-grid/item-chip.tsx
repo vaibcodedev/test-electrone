@@ -3,7 +3,7 @@ import type { CalendarItem } from '@shared/domain/calendar'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { RecordMenu } from '@/components/common/record-menu'
-import { itemColor, timeOnDay, type MonthItemMenu } from './month-grid-model'
+import { itemColor, timeOnDay, withoutKind, type MonthItemMenu } from './month-grid-model'
 
 /**
  * A single item inside a month cell. `dim` — a day of the neighbouring month: quieter text, still readable.
@@ -23,6 +23,7 @@ export function ItemChip({
   dim?: boolean
 }): ReactElement {
   const time = timeOnDay(item, day).short
+  const short = withoutKind(item.title)
   const chip = (
     <Button
       variant="ghost"
@@ -36,6 +37,8 @@ export function ItemChip({
       title={time ? `${time} ${item.title}` : item.title}
       className={cn(
         '@container/chip h-auto w-full justify-start gap-1.5 rounded-lg px-1.5 py-0.5 text-meta leading-tight font-normal active:translate-y-0',
+        // A narrow month (1280 with the AI chat): the title had ~5 letters («Поді…»), the padding goes to it.
+        '@max-[40rem]/month:gap-1 @max-[40rem]/month:px-1',
         (item.done || dim) && 'text-muted-foreground',
         item.done && 'line-through'
       )}
@@ -51,7 +54,13 @@ export function ItemChip({
           {time}
         </span>
       )}
-      <span className="truncate">{item.title}</span>
+      {/* A narrow chip (1280 with the AI chat) shows the name without its kind: «Подія: …» was cut to «Поді…». */}
+      <span className={cn('truncate', short !== item.title && '@max-[6rem]/chip:hidden')}>
+        {item.title}
+      </span>
+      {short !== item.title && (
+        <span className="hidden truncate @max-[6rem]/chip:block">{short}</span>
+      )}
     </Button>
   )
   return menu ? (

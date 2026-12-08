@@ -83,3 +83,12 @@ export function timeOnDay(item: CalendarItem, day: Date): { short: string; long:
   if (endsToday) return { short: `до ${hm(end)}`, long: `до ${hm(end)}` }
   return { short: '', long: 'увесь день' }
 }
+
+/**
+ * A title without the kind it starts with («Подія: Демо» → «Демо», «Дедлайн: Сайт» → «Сайт»): a narrow chip has
+ * room for a few letters, and the bar's colour says the kind already. The title itself when it has no such start.
+ */
+export function withoutKind(title: string): string {
+  const rest = title.replace(/^[\p{L}\s'’-]{2,16}:\s+/u, '')
+  return rest || title
+}
