@@ -53,9 +53,6 @@ export function configureZod(): void {
       }
       if (issue.code === 'invalid_format' && issue.format === 'url') return 'не схоже на посилання'
       if (issue.code === 'invalid_format' && issue.format === 'email') return 'не схоже на email'
-      // JSON import: «{ "questions": [...] }» instead of «[...]» or «{ "items": [...] }».
-      if (issue.code === 'invalid_union' && !issue.path?.length)
-        return 'очікується масив записів [ … ] або об’єкт { "items": [ … ] }'
       if (issue.code === 'invalid_type')
         return issue.input === undefined ? 'обов’язкове поле' : 'неправильний тип значення'
       return undefined

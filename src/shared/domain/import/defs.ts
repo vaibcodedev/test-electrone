@@ -17,14 +17,22 @@ import { bookmarkInputSchema } from '../bookmarks'
 import { libraryInputSchema } from '../libraries'
 import { IMPORT_MAX_ITEMS, type ImportKind, type ImportKindDef } from './kinds'
 
-/** `[…]` or `{ "items": […] }` → the array, 1…500 items. */
-function arrayPayload<T extends z.ZodType>(
-  item: T
-): z.ZodType<z.output<T>[], z.input<T>[] | { items: z.input<T>[] }> {
-  const list = z.array(item).min(1).max(IMPORT_MAX_ITEMS)
-  return z
-    .union([list, z.object({ items: list })])
-    .transform((v) => (Array.isArray(v) ? v : v.items))
+/** What JSON import says when the text is neither shape (a wrong wrapper key, a single object). */
+const NOT_A_LIST = 'очікується масив записів [ … ] або об’єкт { "items": [ … ] }'
+
+/**
+ * `[…]` or `{ "items": […] }` → the array, 1…500 items. The wrapper is taken off before checking (not a union
+ * of the two shapes): a bad record is then reported as «Запис N → Поле», not as a wrong shape of the whole text.
+ */
+function arrayPayload<T extends z.ZodType>(item: T): z.ZodType<z.output<T>[]> {
+  return z.preprocess(
+    (v) => (v && typeof v === 'object' && 'items' in v ? v.items : v),
+    z
+      // Only the shape: the limits keep the shared messages («потрібен хоча б один запис»).
+      .array(item, { error: (issue) => (issue.code === 'invalid_type' ? NOT_A_LIST : undefined) })
+      .min(1)
+      .max(IMPORT_MAX_ITEMS)
+  )
 }
 
 const questionItem = questionInputSchema
