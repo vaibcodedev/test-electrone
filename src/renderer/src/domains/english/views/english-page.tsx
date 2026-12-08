@@ -4,6 +4,7 @@ import { api } from '@/api/client'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
+import { plural } from '@/lib/format/format'
 import { VirtualGrid } from '@/components/common/data/virtual-list'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { NoResults } from '@/components/common/feedback/no-results'
@@ -24,7 +25,6 @@ import { TrainingSettings } from '../components/training-settings'
 import { ImportMenu } from '../components/list/import-menu'
 import { WordFilters } from '../components/list/word-filters'
 import { useWordFilters } from '../hooks/use-word-filters'
-import { subtitleOf } from '../model/subtitle'
 import { toWordForm } from '../model/word-form'
 
 export function EnglishPage(): ReactElement {
@@ -49,13 +49,26 @@ export function EnglishPage(): ReactElement {
   // same moment, and it moves on after each add, review and refresh (a word added a second ago is due today).
   const now = Math.max(list.dataUpdatedAt, statsUpdatedAt)
 
-  const hasWords = !!stats?.total
+  const total = stats?.total ?? 0
+  const hasWords = total > 0
+  // The dictionary's size beside the title (one line less above the list); an empty one shows no «0».
+  const title = hasWords ? (
+    <>
+      Англійська{' '}
+      {/* Proportional digits: tabular ones in the display face spread «11» into «1 1». */}
+      <span aria-hidden className="whitespace-nowrap text-muted-foreground">
+        {total}
+      </span>
+      <span className="sr-only">{`, ${total} ${plural(total, ['слово', 'слова', 'слів'])}`}</span>
+    </>
+  ) : (
+    'Англійська'
+  )
 
   return (
     <Page>
       <PageHeader
-        title="Англійська"
-        subtitle={subtitleOf(stats)}
+        title={title}
         actions={
           <>
             {hasWords && (
@@ -79,7 +92,8 @@ export function EnglishPage(): ReactElement {
           </>
         }
       >
-        {/* Today's goal, streak, statistics and «Тренуватися»; an empty dictionary has nothing to train yet. */}
+        {/* One low row: today's goal, streak, totals, «Графік» and «Тренуватися»; an empty dictionary has nothing
+            to train yet. */}
         {stats && hasWords && <TodayPanel stats={stats} />}
         {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
         <AddWordForm onAdded={filters.reset} />

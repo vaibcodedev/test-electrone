@@ -5,7 +5,6 @@ import { currentMonth, inMonth } from '@/lib/format/month'
 import { moneyEntries } from '@/lib/format/money'
 import { MoneyValue, tileMoney } from '@/components/common/data/money-value'
 import { StatTile, StatTileSkeleton } from '@/components/common/data/stat-tile'
-import { Badge } from '@/components/ui/badge'
 
 const GRID = 'grid grid-cols-1 gap-3 @sm:grid-cols-2 @3xl:grid-cols-4'
 
@@ -18,8 +17,10 @@ function NextTile({ next }: { next: DebtSummary['next'] }): ReactElement {
   return (
     <StatTile
       size="compact"
-      label="Найближчий платіж"
-      badge={next.overdue && <Badge variant="destructive">Прострочено</Badge>}
+      // Said by the label: a badge took the hint line and left «…» of the debt's name.
+      label={
+        next.overdue ? <span className="text-warn">Прострочений платіж</span> : 'Найближчий платіж'
+      }
       value={
         next.amount ? (
           <>

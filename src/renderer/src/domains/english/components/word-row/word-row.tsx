@@ -71,7 +71,7 @@ export function WordRow({
       {/* The last line: ListItem leaves it the full width (the room for «⋯» is kept only beside the lines above). */}
       <div className={cn('mt-auto flex items-center gap-3 pt-2.5 text-meta', muted)}>
         <span className="flex shrink-0 items-center gap-1.5">
-          <span className={cn('size-2 rounded-full', STAGE_COLOR[w.stage])} />
+          <span className="size-2 rounded-full" style={{ background: STAGE_COLOR[w.stage] }} />
           {STAGE_LABEL_ONE[w.stage]}
         </span>
         <span className="min-w-0 truncate">
