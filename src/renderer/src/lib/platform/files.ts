@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import type { FileSource } from '@shared/domain/designs'
-import { api } from '../../api/client'
+import { EXECUTABLE_FILE_MESSAGE, isExecutableFile } from '@shared/executable-files'
+import { api, ApiError } from '../../api/client'
 import { reportError } from '../../api/errors'
 
 /** URL for a stored file (served by the vault-file:// protocol from the data folder). */
@@ -97,4 +98,34 @@ export async function revealStoredFile(relPath: string): Promise<void> {
     reportError(e, 'files:reveal')
     toast.error(e instanceof Error ? e.message : 'Не вдалося показати файл')
   }
+}
+
+/**
+ * «Відкрити» for an attached file. A program or a script is not started (main refuses it too): the toast explains
+ * and offers «Показати в папці», from where the person can run it knowingly.
+ */
+export function openAttachment(file: { id: string; path: string }, source: string): void {
+  if (isExecutableFile(file.path)) {
+    toast.warning(EXECUTABLE_FILE_MESSAGE, {
+      duration: 10_000,
+      action: { label: 'Показати в папці', onClick: () => revealAttachment(file.id, source) }
+    })
+    return
+  }
+  api.files.open(file.id).catch((e) => {
+    toast.error(
+      e instanceof ApiError && e.code === 'USER'
+        ? e.message
+        : 'Не вдалося відкрити файл — можливо, його переміщено'
+    )
+    reportError(e, source)
+  })
+}
+
+/** «Показати в папці» for an attached file; a moved or deleted file says so. */
+export function revealAttachment(id: string, source: string): void {
+  api.files.reveal(id).catch((e) => {
+    toast.error('Не вдалося показати файл — можливо, його переміщено')
+    reportError(e, source)
+  })
 }

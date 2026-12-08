@@ -1,14 +1,11 @@
 import { useRef, type ReactElement } from 'react'
 import { ExternalLink, FolderOpen, ImageOff, Paperclip, Trash2 } from 'lucide-react'
-import { toast } from 'sonner'
 import type { EntityRef } from '@shared/domain/common'
 import type { Attachment } from '@shared/domain/system'
 import type { FileSource } from '@shared/domain/designs'
 import { useApi, useApiMutation } from '@/api/query'
-import { api } from '@/api/client'
-import { fileUrl, toFileSources } from '@/lib/platform/files'
+import { fileUrl, openAttachment, revealAttachment, toFileSources } from '@/lib/platform/files'
 import { fmtBytes } from '@/lib/format/format'
-import { reportError } from '@/api/errors'
 import { useFileDrop } from '@/hooks/ui/use-file-drop'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -30,14 +27,6 @@ import { FoldButton } from '@/components/common/data/fold-button'
 import { RecordMenu } from '@/components/common/record-menu'
 import { attachmentMenu } from '@/components/common/record-menu'
 import { useReadOnly } from '../detail-mode-model'
-
-/** open / reveal fail when the file was moved or deleted outside the app: say so instead of an unhandled error. */
-function openFile(action: Promise<unknown>, source: string): void {
-  action.catch((e) => {
-    toast.error('Не вдалося відкрити файл — можливо, його переміщено')
-    reportError(e, source)
-  })
-}
 
 /** One empty list for every render while loading: useFold memoises on the array itself. */
 const NO_FILES: Attachment[] = []
@@ -120,15 +109,12 @@ export function AttachmentsPanel({ entity }: { entity: EntityRef }): ReactElemen
               </ItemContent>
               {/* Shown on hover and whenever keyboard focus is inside the row. */}
               <ItemActions className="gap-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
-                <IconAction
-                  label="Відкрити"
-                  onClick={() => openFile(api.files.open(f.id), 'files:open')}
-                >
+                <IconAction label="Відкрити" onClick={() => openAttachment(f, 'files:open')}>
                   <ExternalLink />
                 </IconAction>
                 <IconAction
                   label="Показати в папці"
-                  onClick={() => openFile(api.files.reveal(f.id), 'files:reveal')}
+                  onClick={() => revealAttachment(f.id, 'files:reveal')}
                 >
                   <FolderOpen />
                 </IconAction>

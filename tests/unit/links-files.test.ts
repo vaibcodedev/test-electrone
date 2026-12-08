@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync, readdirSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { NotFoundError } from '@main/core/util'
+import { isExecutableFile } from '@shared/executable-files'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -34,5 +35,35 @@ describe('links and files of a record in the trash', () => {
     ).rejects.toThrow(NotFoundError)
     const filesDir = join(v.dir, 'files')
     expect(existsSync(filesDir) ? readdirSync(filesDir) : []).toEqual([])
+  })
+})
+
+describe('opening an attached file', () => {
+  it('a program or a script is not started, a document is', async () => {
+    const { shell } = await import('electron')
+    const opened = vi.spyOn(shell, 'openPath')
+    const b = await v.api.boards.create({ title: 'B' })
+    const attach = async (name: string): Promise<{ id: string; path: string }> => {
+      const source = join(v.dir, name)
+      writeFileSync(source, 'x')
+      return v.m.attachments.add({ type: 'board', id: b.id }, { kind: 'path', path: source })
+    }
+    for (const name of ['setup.exe', 'run.BAT', 'link.lnk', 'tool.js', 'fix.reg']) {
+      const f = await attach(name)
+      await expect(v.m.attachments.open(f.id)).rejects.toThrow(/не відкриває програми/)
+      await expect(v.m.attachments.api().openPath(f.path)).rejects.toThrow(/не відкриває/)
+    }
+    expect(opened).not.toHaveBeenCalled()
+    await v.m.attachments.open((await attach('notes.txt')).id)
+    expect(opened).toHaveBeenCalledTimes(1)
+  })
+
+  it('the extension decides, with Windows trailing dots and spaces ignored', () => {
+    expect(isExecutableFile('2026/12/abc.exe')).toBe(true)
+    expect(isExecutableFile('C:\\x\\a.PS1')).toBe(true)
+    expect(isExecutableFile('evil.exe. .')).toBe(true)
+    expect(isExecutableFile('a.exe.txt')).toBe(false)
+    expect(isExecutableFile('README')).toBe(false)
+    expect(isExecutableFile('photo.png')).toBe(false)
   })
 })
