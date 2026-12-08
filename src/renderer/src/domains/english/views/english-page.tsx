@@ -105,10 +105,9 @@ export function EnglishPage(): ReactElement {
 
       <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail
-          listSize="36%"
           list={
             <VirtualGrid
-              className="-mx-1 px-1"
+              className="-ml-1 -mr-3 px-1"
               items={list.items}
               loading={list.isLoading}
               getKey={(w) => w.id}

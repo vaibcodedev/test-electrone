@@ -65,10 +65,13 @@ export function PageBody({
 }): ReactElement {
   const { ref } = usePageFill()
   return (
+    // The right edge of the content is the header's (32px from the panel) either way: scrolling itself, the body keeps
+    // its scrollbar lane (8px, globals.css) inside that 32px (pr-6); holding a list or panels that scroll themselves
+    // (the same :has as the gutter rule in globals.css), it has no lane and the list hangs its own in the padding.
     <div
       ref={ref}
       className={cn(
-        'min-h-0 flex-1 overflow-y-auto px-8 pb-8 has-[>[data-slot=empty]]:flex has-[>[data-slot=empty]]:flex-col',
+        'min-h-0 flex-1 overflow-y-auto pr-6 pb-8 pl-8 has-[>[data-slot=empty]]:flex has-[>[data-slot=empty]]:flex-col has-[>[data-slot=resizable-panel-group]]:pr-8 has-[>[class*=overflow-y-auto]]:pr-8',
         className
       )}
     >

@@ -188,7 +188,13 @@ export function PlansPage(): ReactElement {
     <Page>
       <PageHeader
         title="Фінплани"
-        subtitle="Чи встигаєте відкласти суму чи закрити борги — і що змінити, якщо ні. Рахує застосунок з ваших доходів, платежів і боргів, приблизно (≈)."
+        // Only over the empty base, as on every tab of the hub: a line on some tabs and not on others made the tabs jump.
+        // With plans, «≈» is explained by «Як пораховано» of the open plan.
+        subtitle={
+          emptyBase
+            ? 'Чи встигаєте відкласти суму чи закрити борги — і що змінити, якщо ні. Рахує застосунок з ваших доходів, платежів і боргів, приблизно (≈).'
+            : undefined
+        }
         actions={
           <>
             <Button variant="soft" onClick={() => setBalances(true)}>
@@ -209,10 +215,9 @@ export function PlansPage(): ReactElement {
           <>
             {ctx && !emptyBase && <Gaps ctx={ctx} />}
             <MasterDetail
-              listSize="32%"
               list={
                 <VirtualList
-                  className="-mx-1 px-1"
+                  className="-ml-1 -mr-3 px-1"
                   activeKey={open}
                   items={list.items}
                   loading={list.isLoading}

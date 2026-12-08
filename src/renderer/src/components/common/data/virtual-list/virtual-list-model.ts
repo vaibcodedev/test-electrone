@@ -8,6 +8,13 @@ export const ENTER_WINDOW_MS = 600
 export const END_NOTE_FROM = 20
 /** How long the first-page skeleton waits before it shows (no one-frame flash). */
 export const LIST_SKELETON_DELAY = 150
+/**
+ * A list that scrolls on the page hangs its scrollbar lane (8px, globals.css) in the padding on its right: the rows
+ * end where the page header ends, not 8px short of it (docs/design-system.md §4). A list in a card with its own
+ * height (`ownScroll`) keeps the lane inside. A caller that gives the list ring room (`px-1`) hangs 4px more:
+ * `-ml-1 -mr-3 px-1`.
+ */
+export const LANE_HANG = '-mr-2'
 
 /** Keys of `keys` missing from `before`, each with its order among the new ones (the cascade delay). */
 export function freshKeys(keys: string[], before: string[]): Map<string, number> {

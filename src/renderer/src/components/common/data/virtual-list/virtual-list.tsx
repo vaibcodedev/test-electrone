@@ -8,7 +8,12 @@ import { ListError } from './list-error'
 import { useEntering, useKeepPlace, useScrollToActive } from './use-virtual-rows'
 import { useListScroller } from './use-list-scroller'
 import { useListPlace } from './use-list-place'
-import { END_NOTE_FROM, LIST_SKELETON_DELAY, type InfiniteProps } from './virtual-list-model'
+import {
+  END_NOTE_FROM,
+  LANE_HANG,
+  LIST_SKELETON_DELAY,
+  type InfiniteProps
+} from './virtual-list-model'
 
 /**
  * Virtualized vertical list (TanStack Virtual) with dynamic row heights and infinite loading.
@@ -99,7 +104,11 @@ export function VirtualList<T>({
     return (
       <div
         ref={scroll.box}
-        className={cn('min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable', className)}
+        className={cn(
+          'min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable',
+          !ownScroll && LANE_HANG,
+          className
+        )}
         aria-busy="true"
       >
         <Delayed delay={LIST_SKELETON_DELAY}>
@@ -116,7 +125,11 @@ export function VirtualList<T>({
       // A flex column, so the empty state takes the free height and sits in the middle of it.
       <div
         ref={scroll.box}
-        className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto', className)}
+        className={cn(
+          'flex min-h-0 flex-1 flex-col overflow-y-auto',
+          !ownScroll && LANE_HANG,
+          className
+        )}
       >
         {error ? <ListError onRetry={onRetry} /> : empty}
       </div>
@@ -126,7 +139,11 @@ export function VirtualList<T>({
     // overflow-x-hidden: overflow-y:auto alone turns x into auto too, and a too-wide row gave a horizontal bar.
     <div
       ref={scroll.box}
-      className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto', className)}
+      className={cn(
+        'min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
+        !ownScroll && LANE_HANG,
+        className
+      )}
     >
       <div
         ref={scroll.inner}
