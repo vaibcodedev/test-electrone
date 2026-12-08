@@ -107,9 +107,10 @@ export function run(
     for (const s of prep.monthlyRegular) {
       const raw = ctx.regularPayments.find((x) => x.id === s.id)
       if (raw?.startedAt && raw.startedAt > monthEnd(month)) continue
+      // Part of a whole month's spending all the same: a cushion started this month is N months of it.
+      fullMonth += toBase(s.currency, s.monthly)
       // A monthly one started after its day: its first payment is next month (as Фінанси and the calendar show it).
       if (raw?.period === 'monthly' && billingDayIn(raw, month) === null) continue
-      fullMonth += toBase(s.currency, s.monthly)
       if (current && paidRegular.has(s.id)) continue
       regular += out(s.currency, s.monthly)
     }

@@ -732,6 +732,25 @@ describe('edges', () => {
     expect(r.status).toBe('fits')
   })
 
+  it('a cushion counts a monthly payment that started after its day in its first month (billed the month after)', () => {
+    const p = plan({ kind: 'cushion', cushionMonths: 3, deadline: '2027-12' })
+    const c = example({ plans: [p] })
+    // The cushion starts in January: a payment started on 10 January with the 5th as its day — first paid on
+    // 5 February, but a monthly cost all the same.
+    c.regularPayments.push({
+      ...c.regularPayments[0],
+      id: 'late',
+      amount: 1000,
+      startedAt: day(2027, 1, 10),
+      billingDay: 5
+    })
+    const f = forecastPlans(c)
+    expect(f.months.find((m) => m.month === '2027-01')!.regular).toBe(15000)
+    expect(f.months.find((m) => m.month === '2027-02')!.regular).toBe(16000)
+    // 3 × (15 000 + 1 000 + 22 000 + 5 000): not the smaller month the bill skipped.
+    expect(f.plans[0].target).toBe(129000)
+  })
+
   it('huge sums stay finite and stop at the horizon', () => {
     const p = plan({ amount: 100_000_000, deadline: '2027-02' })
     const loan = debt({
