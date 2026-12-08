@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, isNotNull, isNull, lte } from 'drizzle-orm'
-import type { Currency } from '@shared/domain/crm'
+import { afterFee, type Currency } from '@shared/domain/crm'
 import type {
   Expense,
   ExpenseCategory,
@@ -22,7 +22,6 @@ import {
 } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
-import { r2 } from './money'
 import { OtherIncome } from './other-income'
 import { Living } from './living'
 import { Debts } from './debts'
@@ -98,7 +97,7 @@ export abstract class FinanceStore {
       .all()
       .map((r) => {
         const feePercent = r.feePercent ?? r.platformFee ?? 0
-        const fee = r2((r.pay.amount * feePercent) / 100)
+        const { fee, net } = afterFee(r.pay.amount, feePercent)
         return {
           paymentId: r.pay.id,
           projectId: r.pay.projectId,
@@ -109,7 +108,7 @@ export abstract class FinanceStore {
           gross: r.pay.amount,
           feePercent,
           fee,
-          net: r2(r.pay.amount - fee),
+          net,
           currency: r.pay.currency as Currency,
           paidAt: r.pay.paidAt!
         }

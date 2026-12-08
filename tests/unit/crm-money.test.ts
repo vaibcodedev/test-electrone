@@ -266,3 +266,36 @@ describe('a payment stays in its project', () => {
     expect(moved.note).toBe('x')
   })
 })
+
+describe('«На руки» after the fee is one number everywhere', () => {
+  it('Фінанси, the project and an income goal agree to the kopeck', async () => {
+    const { FinanceModule } = await import('@main/domains/finance')
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const fin = new FinanceModule(v.m, freelance)
+    const platform = await v.api.platforms.create({ name: 'Fiverr', defaultFeePercent: 15 })
+    const p = await v.api.projects.create({
+      title: 'Дрібні правки',
+      platformId: platform.id,
+      billing: 'hourly',
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    for (let i = 0; i < 3; i++)
+      await pay.create({
+        projectId: p.id,
+        amount: 0.1,
+        currency: 'USD',
+        status: 'paid',
+        paidAt: Date.now()
+      })
+    const month = new Date()
+    const key = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`
+    // 0,10 − 0,02 fee (15 % rounded to kopecks) = 0,08 per payment.
+    expect((await fin.api().month({ month: key })).net).toEqual({ USD: 0.24 })
+    expect((await v.api.projects.get(p.id))!.netPaid).toEqual({ USD: 0.24 })
+    const goals = freelance.goalsApi()
+    await goals.create({ metric: 'net_income', target: 1000, platformId: platform.id })
+    const [g] = await goals.progress()
+    expect(g).toMatchObject({ current: 0.24, currency: 'USD' })
+  })
+})

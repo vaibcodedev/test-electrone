@@ -20,3 +20,13 @@ export const BILLING_LABEL: Record<BillingType, string> = {
   retainer: 'Ретейнер',
   none: 'Без оплати'
 }
+
+/**
+ * A paid sum after the platform's fee — the one formula of «На руки» for Фінанси, a project's «Чисті» and income goals:
+ * the fee is rounded to kopecks per payment, the net is what is left of it. Summing unrounded nets elsewhere drifted by
+ * cents between the screens.
+ */
+export function afterFee(amount: number, feePercent: number): { fee: number; net: number } {
+  const fee = Math.round(amount * feePercent) / 100
+  return { fee, net: Math.round((amount - fee) * 100) / 100 }
+}

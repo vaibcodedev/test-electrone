@@ -1,5 +1,12 @@
 import { inArray } from 'drizzle-orm'
-import type { Client, ClientSummary, Currency, Project, ProjectSummary } from '@shared/domain/crm'
+import {
+  afterFee,
+  type Client,
+  type ClientSummary,
+  type Currency,
+  type Project,
+  type ProjectSummary
+} from '@shared/domain/crm'
 import { clients, payments, platforms, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
@@ -56,7 +63,7 @@ export class CrmSummaries {
       for (const x of allPays) {
         if (x.status === 'paid') {
           addMoney(paid, x.currency, x.amount)
-          addMoney(netPaid, x.currency, x.amount * (1 - effectiveFeePercent / 100))
+          addMoney(netPaid, x.currency, afterFee(x.amount, effectiveFeePercent).net)
         }
         if (x.overdue) addMoney(overdueBy, x.currency, x.amount)
       }

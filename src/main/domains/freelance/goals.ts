@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, isNull, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import type { GoalsApi } from '@shared/api'
-import type { Currency } from '@shared/domain/crm'
+import { afterFee, type Currency } from '@shared/domain/crm'
 import {
   goalInputSchema,
   goalPatchSchema,
@@ -66,8 +66,8 @@ export class Goals {
       .all()
     const byCurrency = new Map<string, number>()
     for (const r of rows) {
-      const net = r.amount * (1 - (r.fee ?? r.platformFee ?? 0) / 100)
-      byCurrency.set(r.currency, (byCurrency.get(r.currency) ?? 0) + net)
+      const { net } = afterFee(r.amount, r.fee ?? r.platformFee ?? 0)
+      byCurrency.set(r.currency, Math.round(((byCurrency.get(r.currency) ?? 0) + net) * 100) / 100)
     }
     const platformCurrency = platformId
       ? this.db
