@@ -1,5 +1,5 @@
 import { useId, type ReactElement } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { ArrowLeft, SearchX } from 'lucide-react'
 import {
   PROJECT_STATUSES,
@@ -25,13 +25,7 @@ import { Choice } from '@/components/common/form/choice'
 import { MarkdownField } from '@/components/common/editor/markdown'
 import { Separator } from '@/components/ui/separator'
 import { Label } from '@/components/ui/label'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb'
+import { BackLink } from '@/components/common/record/back-link'
 import { TimeSection } from '../components/time/time-section'
 import { PaymentsSection } from '../components/project/payments-section'
 import { CredentialsSection } from '../components/credentials/credentials-section'
@@ -105,50 +99,29 @@ export function ProjectPage(): ReactElement {
       <div className={RECORD_PAGE.container}>
         <div className={RECORD_PAGE.row}>
           <div className={RECORD_PAGE.body} key={p.id}>
-            {/* Actions get their own row in the DS §8 order (RecordActions); the page has no ✕ — the breadcrumb leads back. */}
-            <div className="mb-4 flex items-center gap-4">
-              <Breadcrumb className="min-w-0">
-                <BreadcrumbList className="flex-nowrap text-caption">
-                  <BreadcrumbItem className="shrink-0">
-                    <BreadcrumbLink asChild>
-                      <Link to="/clients?tab=projects" className="flex items-center gap-1">
-                        <ArrowLeft className="size-4" /> Проєкти
-                      </Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  {data.client && (
-                    <>
-                      <BreadcrumbSeparator />
-                      {/* A long client name is cut with «…»: the actions keep their place on the right. */}
-                      <BreadcrumbItem className="min-w-0">
-                        <BreadcrumbLink asChild>
-                          <Link
-                            to={`/clients/${data.client.id}`}
-                            className="truncate"
-                            title={data.client.name}
-                          >
-                            {data.client.name}
-                          </Link>
-                        </BreadcrumbLink>
-                      </BreadcrumbItem>
-                    </>
-                  )}
-                </BreadcrumbList>
-              </Breadcrumb>
-              {/* The actions claim the room their words need first (28rem — narrower, «Скасувати» / «Зберегти» turn to
-                  icons): a long client name in a breadcrumb capped at half the row took them to icons at 1440. On a
-                  narrow page (the AI chat at 960) they leave «← Проєкти» its 7rem; the breadcrumb truncates. */}
-              <RecordActions
-                className="flex-[1_0_min(28rem,calc(100%-7rem))]"
-                entity={{ type: 'project', id }}
-                mode={mode}
-                onDelete={() => remove.mutate(id)}
-                deleteConfirm={{
-                  title: 'Видалити проєкт?',
-                  description: 'Проєкт піде в кошик на 30 днів разом із годинами й оплатами.'
-                }}
-              />
-            </div>
+            {/* Actions get their own row in the DS §8 order (RecordActions); the page has no ✕ — the way back is first,
+                the client after it: a long name is cut with «…», the actions keep their place on the right. */}
+            <RecordActions
+              className="mb-4"
+              entity={{ type: 'project', id }}
+              mode={mode}
+              back={
+                <BackLink
+                  to="/clients?tab=projects"
+                  label="Проєкти"
+                  trail={
+                    data.client
+                      ? { to: `/clients/${data.client.id}`, label: data.client.name }
+                      : undefined
+                  }
+                />
+              }
+              onDelete={() => remove.mutate(id)}
+              deleteConfirm={{
+                title: 'Видалити проєкт?',
+                description: 'Проєкт піде в кошик на 30 днів разом із годинами й оплатами.'
+              }}
+            />
 
             <InlineTitle value={title} onChange={setTitle} maxLength={PROJECT_L.title} />
 
