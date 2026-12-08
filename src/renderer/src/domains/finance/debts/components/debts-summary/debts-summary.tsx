@@ -18,9 +18,7 @@ function NextTile({ next }: { next: DebtSummary['next'] }): ReactElement {
     <StatTile
       size="compact"
       // Said by the label: a badge took the hint line and left «…» of the debt's name.
-      label={
-        next.overdue ? <span className="text-warn">Прострочений платіж</span> : 'Найближчий платіж'
-      }
+      label={next.overdue ? <span className="text-warn">Прострочено</span> : 'Найближчий платіж'}
       value={
         next.amount ? (
           <>
