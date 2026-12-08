@@ -71,3 +71,19 @@ describe('tag usage', () => {
     expect([...pages].sort()).toEqual([...ids].sort())
   })
 })
+
+describe('tag order', () => {
+  it('is natural and Ukrainian: «2» before «10», «є» and «і» in their places', async () => {
+    const names = ['10 лютого', 'яблуко', '2 лютого', 'іній', 'єнот', 'банан']
+    const ids = names.map((name) => v.tags.create({ name, color: null }).id)
+    const sorted = ['2 лютого', '10 лютого', 'банан', 'єнот', 'іній', 'яблуко']
+    expect(v.tags.list().map((t) => t.name)).toEqual(sorted)
+    const board = await v.api.boards.create({ title: 'Дошка', tagIds: ids })
+    expect(
+      v.tags
+        .forMany('board', [board.id])
+        .get(board.id)
+        ?.map((t) => t.name)
+    ).toEqual(sorted)
+  })
+})
