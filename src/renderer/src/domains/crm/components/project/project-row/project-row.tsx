@@ -7,7 +7,7 @@ import { RecordCard } from '@/components/common/record/record-card'
 import { bindMenu } from '@/components/common/record-menu'
 import { projectMenu } from '../../../model/menu'
 import { billingTerms } from '../../../model/labels'
-import { projectFigures } from '../../../model/money-figures'
+import { projectFigures } from '../../../model/project-figures'
 import { usePlatformLabel } from '../../../hooks/use-platform-label'
 import { ProjectProgress } from '../project-progress'
 

@@ -11,7 +11,10 @@ export interface RecordCardFigure {
   /** Short, already formatted («300,00 USD», «100 млн USD»): one line, ends with «…» past the window. */
   value: ReactNode
   tone?: FigureTone
-  /** «+2» after the value: more values behind the main one (other currencies); the exact list goes in `title`. */
+  /**
+   * «+2» after the value: more values behind the main one (other currencies), never cut by the value's «…»; the
+   * exact list goes in `title`.
+   */
   more?: number
   /** The whole exact value: a hover tooltip and the words a screen reader hears instead of the short value. */
   title?: string
@@ -70,15 +73,19 @@ export function RecordCardFigures({
         <dl className="grid gap-1.5 @3xs/figures:auto-cols-fr @3xs/figures:grid-flow-col">
           {items.map((f) => {
             const tone = toneClass(f.tone ?? 'default', card.accent)
+            // Only the value ends with «…»: «+N» stays outside it, so other currencies are never cut away.
             const shown = (
-              <>
-                {f.value}
+              <span
+                aria-hidden={f.title ? true : undefined}
+                className="flex min-w-0 items-baseline"
+              >
+                <span className="min-w-0 truncate">{f.value}</span>
                 {f.more ? (
-                  <span className="ml-1 text-caption font-normal text-muted-foreground">
+                  <span className="ml-1 shrink-0 text-meta font-normal text-muted-foreground">
                     +{f.more}
                   </span>
                 ) : null}
-              </>
+              </span>
             )
             return (
               <div key={f.label} className={box} title={f.title}>
@@ -92,18 +99,14 @@ export function RecordCardFigures({
                 </dt>
                 <dd
                   className={cn(
-                    'min-w-0 truncate text-lead font-semibold tabular-nums @3xs/figures:max-w-full',
+                    // Proportional digits: one value per window, no column to line up — and «15 000 USD +4»
+                    // fits a card of a 1280 window.
+                    'min-w-0 text-lead font-semibold @3xs/figures:max-w-full',
                     tone
                   )}
                 >
-                  {f.title ? (
-                    <>
-                      <span aria-hidden>{shown}</span>
-                      <span className="sr-only">{f.title}</span>
-                    </>
-                  ) : (
-                    shown
-                  )}
+                  {shown}
+                  {f.title && <span className="sr-only">{f.title}</span>}
                 </dd>
               </div>
             )

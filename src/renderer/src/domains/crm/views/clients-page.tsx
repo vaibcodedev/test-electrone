@@ -83,7 +83,8 @@ export function ClientsPage(): ReactElement {
   const title = counted ? (
     <>
       Клієнти й проєкти{' '}
-      <span aria-hidden className="whitespace-nowrap text-muted-foreground tabular-nums">
+      {/* Proportional digits: tabular ones in the display face spread «11» into «1 1». */}
+      <span aria-hidden className="whitespace-nowrap text-muted-foreground">
         {list.hasMore ? `${n}+` : n}
       </span>
       <span className="sr-only">
