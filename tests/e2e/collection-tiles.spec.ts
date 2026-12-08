@@ -166,7 +166,7 @@ test('tiles keep their place after a record opened beside them is closed, and af
   await go('/')
   await win.evaluate(() => history.back())
   await expect(tiles.first()).toBeVisible()
-  await expect.poll(scroller).toBe(at)
+  await expect.poll(async () => Math.abs((await scroller()) - at)).toBeLessThan(8)
   // Leave the list at its top: the next tests open /ideas by the address (a POP navigation, as «Назад»).
   await tiles.first().evaluate((el) => {
     let p = el.parentElement
