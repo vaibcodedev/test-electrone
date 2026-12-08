@@ -2,7 +2,7 @@
 
 import type { Currency } from '../crm'
 import { CENT, r2 } from '../debts'
-import type { MoneyByCurrency } from '../finance'
+import { billingDayIn, type MoneyByCurrency } from '../finance'
 import { addMonths, monthDiff, monthEnd, type Plan } from '../plans'
 import { debtApply, debtMonth, newDebtState, type DebtMonth } from './debt-model'
 import { payoffMonth, saveMonth } from './plan-steps'
@@ -107,6 +107,8 @@ export function run(
     for (const s of prep.monthlyRegular) {
       const raw = ctx.regularPayments.find((x) => x.id === s.id)
       if (raw?.startedAt && raw.startedAt > monthEnd(month)) continue
+      // A monthly one started after its day: its first payment is next month (as Фінанси and the calendar show it).
+      if (raw?.period === 'monthly' && billingDayIn(raw, month) === null) continue
       fullMonth += toBase(s.currency, s.monthly)
       if (current && paidRegular.has(s.id)) continue
       regular += out(s.currency, s.monthly)

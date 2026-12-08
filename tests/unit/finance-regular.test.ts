@@ -10,6 +10,7 @@ import { DbContext } from '@main/db/client'
 import { FinanceModule, monthKey } from '@main/domains/finance'
 import { FreelanceModule } from '@main/domains/freelance'
 import { expenses, incomes } from '@main/db/schema'
+import { nextBillingAt } from '@shared/domain/finance'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -210,6 +211,34 @@ describe('regular payment «оплачено»', () => {
     expect(moved.regularMonth).toBe('2026-03')
     const unlinked = await api.updateExpense({ id: e.id, patch: { subscriptionId: null } })
     expect(unlinked.regularMonth).toBeNull()
+  })
+})
+
+describe('a regular payment that started in the middle of a month', () => {
+  it('is first due the month after when its day was before the start: the list, the calendar, the next date', async () => {
+    const api = fin.api()
+    const sub = await api.createSubscription({
+      title: 'Хостинг',
+      amount: 10,
+      currency: 'USD',
+      billingDay: 5,
+      startedAt: at(2026, 3, 20, 9)
+    })
+    // March: started on the 20th, its day (5th) already behind — not due, not overdue.
+    expect(await api.subscriptionMonth({ month: '2026-03' })).toEqual([])
+    expect((await api.month({ month: '2026-03' })).subscriptionsDue).toBe(0)
+    const april = await api.subscriptionMonth({ month: '2026-04' })
+    expect(april.map((x) => x.dueAt)).toEqual([at(2026, 4, 5)])
+    const feed = fin.calendarFeed(at(2026, 3, 1, 0), at(2026, 4, 30, 23))
+    expect(feed.filter((i) => i.source === 'subscription').map((i) => i.startAt)).toEqual([
+      at(2026, 4, 5)
+    ])
+    expect(nextBillingAt({ ...sub, active: true }, at(2026, 3, 21))).toBe(at(2026, 4, 5))
+    // Its day on or after the start: due that very month.
+    await api.updateSubscription({ id: sub.id, patch: { billingDay: 25 } })
+    expect((await api.subscriptionMonth({ month: '2026-03' })).map((x) => x.dueAt)).toEqual([
+      at(2026, 3, 25)
+    ])
   })
 })
 

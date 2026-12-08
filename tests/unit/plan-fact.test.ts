@@ -614,7 +614,9 @@ describe('review: «Гроші на витрати до кінця місяця�
             currency: 'UAH',
             period: 'monthly',
             essential: true,
-            startedAt: null
+            startedAt: null,
+            billingDay: 1,
+            billingMonth: 0
           }
         ],
         plans: [plan({ id: 'p', amount: 45000 })],

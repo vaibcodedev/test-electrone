@@ -62,6 +62,9 @@ export interface PlanContext {
     period: SubscriptionPeriod
     essential: boolean
     startedAt: number | null
+    /** Its day (and a yearly one's month): a monthly one started after its day is first paid the month after. */
+    billingDay: number
+    billingMonth: number
   }[]
   livingLimits: { id: string; category: ExpenseCategory; currency: Currency; amount: number }[]
   /** Spent against each limit in the last full months (oldest first, up to 3, not before the first expense). */

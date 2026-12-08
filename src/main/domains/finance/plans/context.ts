@@ -178,7 +178,9 @@ export abstract class PlansContext extends PlansSettings {
           currency: s.currency as Currency,
           period: s.period as 'monthly' | 'yearly',
           essential: s.essential,
-          startedAt: s.startedAt
+          startedAt: s.startedAt,
+          billingDay: s.billingDay,
+          billingMonth: s.billingMonth
         })),
       livingLimits: limits.map((l) => ({
         id: l.id,

@@ -92,6 +92,25 @@ export function nextBillingAt(
   return null
 }
 
+/**
+ * The billing day of a regular payment in month `month` (yyyy-mm), noon local; null — none that month: a yearly one
+ * outside its month, or before it started. A start in the middle of a month after the billing day makes the first
+ * payment next month (as `nextBillingAt`): «20 грудня, щомісяця 5-го» is not due — nor overdue — on 5 December.
+ */
+export function billingDayIn(
+  s: Pick<Subscription, 'period' | 'billingDay' | 'billingMonth' | 'startedAt'>,
+  month: string
+): number | null {
+  const [y, m] = month.split('-').map(Number)
+  if (s.period === 'yearly' && s.billingMonth !== m - 1) return null
+  const due = new Date(y, m - 1, Math.min(s.billingDay, new Date(y, m, 0).getDate()), 12).getTime()
+  if (s.startedAt === null) return due
+  const start = new Date(s.startedAt)
+  return due >= new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime()
+    ? due
+    : null
+}
+
 /** A subscription as it appears in a given month: due or not, paid or not. */
 export interface SubscriptionMonthRow extends Subscription {
   dueAt: number
