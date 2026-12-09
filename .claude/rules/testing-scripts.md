@@ -45,6 +45,10 @@ paths:
 
 - `tests/visual` ловить лише **зміни** проти еталона, а не помилки: нові екрани все одно дивитись очима. Еталон і перевірка — на тих самих даних із замороженим годинником сторінки; час main-процесу й лічильники репозиторію маскуються. Стан інтерфейсу скидається в `addInitScript` (очищення зі старої сторінки програвало гонку зі стором).
 
+## Вбудовані значки сервісів
+
+- `node scripts/build-brand-icons.mjs` читає `scripts/brand-domains.mjs` (slug Simple Icons → домени) і dev-залежність `simple-icons` (CC0) та пише `src/renderer/src/domains/bookmarks/model/brand-icons.generated.ts` (≤ ~250 КБ: у застосунок іде лише ця таблиця, а не пакет); виводить, чого в Simple Icons немає. `--check` падає, якщо файл застарів; те саме перевіряє `tests/unit/brand-icons.test.ts`. Файл `*.generated.ts` не форматується Prettier і виключений з правил розміру файлу. Новий сервіс — рядок у списку, перезапуск скрипта. Великі знаки (> 3 КБ) не додавати без потреби: файл росте.
+
 ## Набори тестових даних
 
 - «Тестовий режим» має набори: порожня, звичайна, усі стани, багато. З dev: `npm run dev -- -- --vault-sandbox --vault-sandbox-reset --vault-sandbox-seed=many` (`states`, `demo`; без `seed` — порожня). Скриншоти: `SNAP_SANDBOX=1 SNAP_SET=many node scripts/snap.mjs <dir> /…`. UI-правки дивитись на «Усі стани» й «Багато».
