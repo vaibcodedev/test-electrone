@@ -54,7 +54,7 @@ export const BOOKMARK_LONG: Bookmark = {
   tags: SAMPLE_TAGS
 }
 
-/** A plain saved link: not being read, the site gave nothing yet (letter tile, the host as its name). */
+/** A plain saved link: not being read, the site gave nothing yet (the host as its name). */
 export const BOOKMARK_PLAIN: Bookmark = {
   ...BOOKMARK,
   id: 'b5',
