@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { useUi } from '@/stores/ui-store'
 import { SegmentBar } from '@/components/common/data/segment-bar'
+import { BrandMark } from '@/components/common/brand-mark'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
@@ -59,8 +60,8 @@ function NotchButton({
 function VaultAvatar(): ReactElement {
   return (
     <Avatar className="size-8" aria-hidden>
-      <AvatarFallback className="bg-lime-foreground text-body font-semibold text-lime">
-        V
+      <AvatarFallback className="bg-lime-foreground text-lime">
+        <BrandMark className="size-5" />
       </AvatarFallback>
     </Avatar>
   )

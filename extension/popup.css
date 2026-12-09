@@ -160,6 +160,16 @@ body {
   flex-shrink: 0;
 }
 
+/* The app mark (icons/mark.svg, the same drawing as the icon) in the circle, in the circle's text colour. */
+.logo::before,
+.connect .big[data-mark='logo']::before {
+  content: '';
+  width: 68%;
+  height: 68%;
+  background: currentColor;
+  mask: url(icons/mark.svg) center / contain no-repeat;
+}
+
 .title {
   flex: 1;
   min-width: 0;

@@ -23,6 +23,7 @@
         --splash-muted: #4b5044;
         --splash-dial: rgb(20 22 15 / 0.28);
         --splash-needle: #55700a;
+        --splash-key: #14160f;
         position: fixed;
         inset: 0;
         z-index: 2147483000;
@@ -49,6 +50,7 @@
           --splash-muted: #b2b4ba;
           --splash-dial: rgb(255 255 255 / 0.22);
           --splash-needle: #d8f74a;
+          --splash-key: #d8f74a;
         }
         html[data-profile='sandbox'] #splash {
           --splash-bg: #120e06;
@@ -85,17 +87,20 @@
         stroke-dasharray: 48 338.42;
         animation: splash-dial 2.4s cubic-bezier(0.65, 0, 0.25, 1) infinite;
       }
-      #splash .disc {
-        fill: #d4f542;
-        animation: splash-disc 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-      }
-      #splash .mark {
-        stroke: #14160f;
-        stroke-width: 11;
-        stroke-linecap: round;
+      /* The keyhole of the app icon (build/icon.svg): it comes up once, the dial keeps turning around it. */
+      #splash .key {
+        stroke: var(--splash-key);
+        stroke-width: 5.4;
         stroke-linejoin: round;
-        stroke-dasharray: 100;
-        animation: splash-mark 0.5s 0.16s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+        transform-origin: 66px 66px;
+        animation: splash-key 0.5s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      }
+      #splash .key circle,
+      #splash .key path {
+        fill: var(--splash-key);
+      }
+      #splash .key circle {
+        stroke: none;
       }
       #splash .name {
         margin: 12px 0 0;
@@ -124,19 +129,10 @@
           transform: rotate(270deg);
         }
       }
-      @keyframes splash-disc {
+      @keyframes splash-key {
         from {
           opacity: 0;
           transform: scale(0.82);
-        }
-      }
-      @keyframes splash-mark {
-        from {
-          stroke-dashoffset: 100;
-          opacity: 0;
-        }
-        10% {
-          opacity: 1;
         }
       }
       @keyframes splash-note {
@@ -150,8 +146,7 @@
           transition: none;
         }
         #splash .needle,
-        #splash .disc,
-        #splash .mark {
+        #splash .key {
           animation: none;
         }
         #splash .needle {
@@ -169,8 +164,10 @@
       <svg viewBox="0 0 132 132" aria-hidden="true">
         <circle class="ticks" cx="66" cy="66" r="61.5" />
         <circle class="needle" cx="66" cy="66" r="61.5" />
-        <circle class="disc" cx="66" cy="66" r="46" />
-        <path class="mark" pathLength="100" d="M45 47 L66 88 L87 47" />
+        <g class="key">
+          <circle cx="66" cy="50.6" r="16.1" />
+          <path d="M56.4 62.2h19.2L84 96.7H48z" />
+        </g>
       </svg>
       <p class="name">Vault</p>
       <p class="note">Відкриваємо ваші дані…</p>

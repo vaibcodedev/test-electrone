@@ -6,8 +6,8 @@ import { PAIR_KEY } from './pairing.js'
 const $ = (id) => document.getElementById(id)
 
 const MANUAL = ['Ввести ключ вручну', 'options']
-/** The sign in the circle: the lime «V» and «✓» are the brand and success; the rest stay neutral. */
-const MARKS = { logo: 'V', wait: '⋯', ok: '✓', no: '✕', alert: '!', update: '↻' }
+/** The sign in the circle: the lime app mark (drawn by popup.css) and «✓» are the brand and success; the rest stay neutral. */
+const MARKS = { logo: '', wait: '⋯', ok: '✓', no: '✕', alert: '!', update: '↻' }
 const RESEND = ['Надіслати запит ще раз', 'pair']
 
 /**

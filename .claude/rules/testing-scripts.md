@@ -49,6 +49,10 @@ paths:
 
 - `node scripts/build-brand-icons.mjs` читає `scripts/brand-domains.mjs` (slug Simple Icons → домени) і dev-залежність `simple-icons` (CC0) та пише `src/renderer/src/domains/bookmarks/model/brand-icons.generated.ts` (≤ ~250 КБ: у застосунок іде лише ця таблиця, а не пакет); виводить, чого в Simple Icons немає. `--check` падає, якщо файл застарів; те саме перевіряє `tests/unit/brand-icons.test.ts`. Файл `*.generated.ts` не форматується Prettier і виключений з правил розміру файлу. Новий сервіс — рядок у списку, перезапуск скрипта. Великі знаки (> 3 КБ) не додавати без потреби: файл росте.
 
+## Іконка й знак застосунку
+
+- Єдиний оригінал — `build/icon.svg` (темна плитка, лаймове кільце-лімб із розривом і замкова шпарина). `node scripts/build-app-icons.mjs` малює з нього `build/icon.{png,ico,icns}`, `resources/icon.png` (вікно, трей, сповіщення) і `extension/icons/*` (PNG малює сам Electron через `scripts/render-svg.mjs`, ICO/ICNS збирає скрипт). Той самий малюнок у `components/common/brand-mark` (сайдбар), `extension/icons/mark.svg` (попап розширення) і в `#splash` (`renderer/index.html`) — міняти разом; після зміни іконки підняти версію в `extension/manifest.json`, щоб Chrome перезавантажив розширення.
+
 ## Набори тестових даних
 
 - «Тестовий режим» має набори: порожня, звичайна, усі стани, багато. З dev: `npm run dev -- -- --vault-sandbox --vault-sandbox-reset --vault-sandbox-seed=many` (`states`, `demo`; без `seed` — порожня). Скриншоти: `SNAP_SANDBOX=1 SNAP_SET=many node scripts/snap.mjs <dir> /…`. UI-правки дивитись на «Усі стани» й «Багато».
