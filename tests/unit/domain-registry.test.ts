@@ -222,7 +222,13 @@ describe('domain registry', () => {
 
   it('has unique settings-card and overlay ids; cards come by order', () => {
     const cards = settingsCards()
-    expect(cards.map((c) => c.id)).toEqual(['timer', 'github', 'extension', 'bookmarks'])
+    expect(cards.map((c) => c.id)).toEqual([
+      'timer',
+      'github',
+      'extension',
+      'telegram',
+      'bookmarks'
+    ])
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length)
     const shown = overlays()
     expect(shown.map((o) => o.id)).toEqual(['platform-dialog'])
