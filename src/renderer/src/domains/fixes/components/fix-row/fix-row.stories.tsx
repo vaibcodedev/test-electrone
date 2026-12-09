@@ -29,3 +29,5 @@ export const Unresolved: Story = { args: { fix: FIX_OPEN } }
 export const Active: Story = { args: { active: true } }
 export const NearlyEmpty: Story = { args: { fix: FIX_EMPTY } }
 export const LongText: Story = { args: { fix: FIX_LONG } }
+/** An open row without text: the same words, on ink. */
+export const NearlyEmptyActive: Story = { args: { fix: FIX_EMPTY, active: true } }

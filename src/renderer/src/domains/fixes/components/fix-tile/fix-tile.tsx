@@ -9,6 +9,7 @@ import { RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
 import { FIT_SHRINK } from '@/components/common/data/fit-row'
 import { TagList } from '@/components/common/record/tags'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { firstLine } from '../../model/first-line'
 import { NO_DETAILS } from '../../model/constants'
@@ -54,7 +55,7 @@ export function FixTile({
       ) : (
         !solution && (
           <RecordCard.Description className={TEXT_TILE.preview}>
-            {NO_DETAILS}
+            <MissingText>{NO_DETAILS}</MissingText>
           </RecordCard.Description>
         )
       )}

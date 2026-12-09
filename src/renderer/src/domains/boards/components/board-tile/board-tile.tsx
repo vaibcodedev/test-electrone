@@ -4,6 +4,7 @@ import { fmtRelative, mdPreview } from '@/lib/format/format'
 import { TagList } from '@/components/common/record/tags'
 import { Badge } from '@/components/ui/badge'
 import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 
 /** A board in the grid: title, description, marks, progress of its cards. */
@@ -28,7 +29,7 @@ export function BoardTile({
       </RecordCard.Title>
       <RecordCard.Menu />
       <RecordCard.Description>
-        {mdPreview(board.description) || NO_DESCRIPTION}
+        {mdPreview(board.description) || <MissingText>{NO_DESCRIPTION}</MissingText>}
       </RecordCard.Description>
       <RecordCard.Badges>
         {board.overdueCount > 0 && (

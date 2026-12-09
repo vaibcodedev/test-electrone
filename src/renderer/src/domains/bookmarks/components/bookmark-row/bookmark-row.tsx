@@ -5,7 +5,8 @@ import { fmtRelative, mdPreview } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { IconAction } from '@/components/common/actions/icon-action'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import { TagList } from '@/components/common/record/tags'
 import { FitRow } from '@/components/common/data/fit-row'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
@@ -15,7 +16,7 @@ import { siteLabel } from '../../model/site'
 import { SiteIcon } from '../site-icon'
 
 /**
- * A bookmark in the list: favicon, title, what the site says (if anything), then one line — host, tags and, for
+ * A bookmark in the list: favicon, title, what the site says (or that there is nothing), then one line — host, tags and, for
  * reading ones, status, progress and rating; «↗» opens the site, a click on the row opens the record.
  */
 export function BookmarkRow({
@@ -50,7 +51,9 @@ export function BookmarkRow({
         {b.title}
       </RecordCard.Title>
       <RecordCard.Menu />
-      {about && <RecordCard.Description className="line-clamp-1">{about}</RecordCard.Description>}
+      <RecordCard.Description className="line-clamp-1">
+        {about || <MissingText>{NO_DESCRIPTION}</MissingText>}
+      </RecordCard.Description>
       <RecordCard.Meta>
         {/* The host is what tells sites apart: it keeps its width (up to 3/5 of the line), the tags give way. */}
         <span className="max-w-3/5 shrink-0 truncate" title={b.url ? host : undefined}>

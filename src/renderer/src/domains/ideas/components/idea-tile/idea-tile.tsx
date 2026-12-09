@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
 import { TagList } from '@/components/common/record/tags'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { IDEA_STATUS_BADGE, IDEA_STATUS_LABEL } from '../../model/labels'
 import { ImpactFlames } from '../impact-flames'
@@ -45,7 +46,7 @@ export function IdeaTile({
         <ImpactFlames impact={idea.impact} />
       </RecordCard.Menu>
       <RecordCard.Description className={TEXT_TILE.preview}>
-        {textPreviewLines(idea.body, idea.title) || NO_DESCRIPTION}
+        {textPreviewLines(idea.body, idea.title) || <MissingText>{NO_DESCRIPTION}</MissingText>}
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(idea.updatedAt)}>
         <Badge

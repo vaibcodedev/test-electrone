@@ -11,7 +11,7 @@ export function IdeaRow({
   onClick,
   menu
 }: {
-  idea: Pick<Idea, 'id' | 'title' | 'impact' | 'status' | 'boardId' | 'updatedAt' | 'tags'>
+  idea: Pick<Idea, 'id' | 'title' | 'body' | 'impact' | 'status' | 'boardId' | 'updatedAt' | 'tags'>
   active: boolean
   onClick: () => void
   menu: RecordMenuBinding

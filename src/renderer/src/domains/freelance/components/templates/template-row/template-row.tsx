@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { ItemDescription } from '@/components/ui/item'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { MissingText } from '@/components/common/feedback/missing-text'
+import { NO_TEMPLATE_TEXT } from '../../../model/constants'
 import { versionNames, versionSummary } from '../../../model/template-versions'
 import { PurposeBadge } from '../purpose-badge'
 
@@ -27,16 +29,18 @@ export function TemplateRow({
           <span className="truncate text-body font-medium">{t.title}</span>
           <FavoriteMark entity={{ type: 'template', id: t.id }} onInk={active} />
         </div>
-        {t.situation === 'small_talk' ? (
+        {t.situation === 'small_talk' && (t.trigger || t.body) ? (
           <ItemDescription className="mt-1 line-clamp-2 text-caption">
             {t.trigger || '—'}{' '}
             <ArrowRight className="inline size-4 align-[-3px]" aria-label="відповідь" />{' '}
             {t.body || '—'}
           </ItemDescription>
+        ) : t.body ? (
+          <ItemDescription className="mt-1 line-clamp-2 text-caption">{t.body}</ItemDescription>
         ) : (
-          t.body && (
-            <ItemDescription className="mt-1 line-clamp-2 text-caption">{t.body}</ItemDescription>
-          )
+          <div className="mt-1 text-caption">
+            <MissingText onInk={active}>{NO_TEMPLATE_TEXT}</MissingText>
+          </div>
         )}
         {/* Badges wrap to a second line rather than squeeze the situation into a circle. */}
         <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

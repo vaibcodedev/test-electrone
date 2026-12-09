@@ -38,3 +38,5 @@ export const Skill: Story = { args: { item: CLAUDE_SKILL } }
 export const WithoutKind: Story = { args: { showKind: false } }
 export const NearlyEmpty: Story = { args: { item: CLAUDE_EMPTY } }
 export const LongText: Story = { args: { item: CLAUDE_LONG } }
+/** An open row without text: the same words, on ink. */
+export const NearlyEmptyActive: Story = { args: { item: CLAUDE_EMPTY, active: true } }

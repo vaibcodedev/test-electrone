@@ -7,7 +7,8 @@ import { FitRow } from '@/components/common/data/fit-row'
 import { TagList } from '@/components/common/record/tags'
 import { CopyButton } from '@/components/common/actions/copy-button'
 import { CodeBlock } from '@/components/common/editor/code-block'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { LANGUAGE_COLOR, TIMES } from '../../model/constants'
@@ -16,7 +17,7 @@ import { LANGUAGE_COLOR, TIMES } from '../../model/constants'
  * Grid card: title with the language, one-line description, a fixed 6-line code preview (wrapped, no scroll) and
  * the bottom line with tags, date/copies and «Скопіювати» (an empty place without code). Every card has the same height: the
  * code box and the description line are always there. Compact (a record is open beside the list): title,
- * description if any, the bottom line.
+ * description (or that there is none), the bottom line.
  */
 export function SnippetCard({
   item,
@@ -51,9 +52,9 @@ export function SnippetCard({
         {item.title}
       </RecordCard.Title>
       <RecordCard.Menu />
-      {/* Not compact: the line stays even when empty, so the code boxes of a row line up. */}
+      {/* The line says it when empty, on the tile and in the list row: the code boxes of a grid row line up. */}
       <RecordCard.Description className={cn(!compact && 'min-h-5')}>
-        {description || (compact ? '' : ' ')}
+        {description || <MissingText>{NO_DESCRIPTION}</MissingText>}
       </RecordCard.Description>
       {!compact && (
         <RecordCard.Body>

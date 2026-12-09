@@ -5,7 +5,8 @@ import { mdPreview } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { IconAction } from '@/components/common/actions/icon-action'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import { TagList } from '@/components/common/record/tags'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { STATUS_BADGE, STATUS_LABEL } from '../../model/labels'
@@ -72,6 +73,14 @@ export function BookmarkTile({
       {showAbout && (
         <RecordCard.Body className="mt-1.5">
           <p className="line-clamp-4 text-caption text-muted-foreground">{about}</p>
+        </RecordCard.Body>
+      )}
+      {/* Nothing at all (not a bare address, which the host line already says): said in words, as in the list row. */}
+      {!withImage && !about && (
+        <RecordCard.Body className="mt-1.5">
+          <p className="text-caption">
+            <MissingText>{NO_DESCRIPTION}</MissingText>
+          </p>
         </RecordCard.Body>
       )}
       {/* On the bottom edge, above the host line — straight under the title it read as an underline. */}
