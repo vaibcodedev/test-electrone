@@ -21,7 +21,11 @@ export function ProjectCard({
 }): ReactElement {
   const commit = p.git?.lastCommit
   return (
-    <RecordCard menu={bindMenu(devProjectMenu, p, { onOpen })} archived={!p.exists}>
+    <RecordCard
+      menu={bindMenu(devProjectMenu, p, { onOpen })}
+      archived={!p.exists}
+      data-flip-key={p.id}
+    >
       <RecordCard.Title onOpen={onOpen}>{p.name}</RecordCard.Title>
       <RecordCard.Menu>
         <ProjectFavorite project={p} />

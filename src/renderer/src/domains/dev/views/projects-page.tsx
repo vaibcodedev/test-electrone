@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactElement } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactElement } from 'react'
 import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-react'
 import { invalidateAll, useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -8,6 +8,7 @@ import { FilterChips } from '@/components/common/data/filter-chips'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
+import { useReorderGlide } from '@/hooks/ui/use-reorder-glide'
 import { Delayed } from '@/components/common/feedback/delayed'
 import { useMainEvent } from '@/api/events'
 import { useDroppedFiles } from '@/hooks/ui/use-file-drop'
@@ -62,6 +63,9 @@ export function DevProjectsPage(): ReactElement {
           ))
     )
   }, [projects, search, only])
+  // A favourite goes to the front: the cards glide to their new places instead of jumping.
+  const grid = useRef<HTMLDivElement>(null)
+  useReorderGlide(grid, filtered.map((p) => p.id).join(','))
   const onlyChips = presentChips(
     ONLY,
     {
@@ -113,7 +117,10 @@ export function DevProjectsPage(): ReactElement {
           />
         )
       ) : (
-        <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3">
+        <div
+          ref={grid}
+          className="stagger grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3"
+        >
           {filtered.map((p) => (
             <ProjectCard key={p.id} project={p} onOpen={() => setOpen(p.id)} />
           ))}

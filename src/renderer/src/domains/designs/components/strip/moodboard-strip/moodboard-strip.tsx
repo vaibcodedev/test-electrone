@@ -1,10 +1,11 @@
-import { useState, type ReactElement } from 'react'
+import { useRef, useState, type ReactElement } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { useReorderGlide } from '@/hooks/ui/use-reorder-glide'
 import { AllMoodboardsDialog } from '../all-moodboards-dialog'
 import { MoodboardTile } from '../moodboard-tile'
 import { MoreMoodboardsTile } from '../more-moodboards-tile'
@@ -31,6 +32,9 @@ export function MoodboardStrip({ galleryEmpty }: { galleryEmpty: boolean }): Rea
   const [collapsed, setCollapsed] = useStripCollapsed()
   const [allOpen, setAllOpen] = useState(false)
   const { scroller, track, canPrev, canNext, scrollPage, onKeyDown } = useScrollRow()
+  // A favourite board goes to the front: the tiles glide to their new places.
+  const trackBox = useRef<HTMLDivElement | null>(null)
+  useReorderGlide(trackBox, boards.map((b) => b.id).join(','))
 
   if (isError)
     return (
@@ -133,9 +137,22 @@ export function MoodboardStrip({ galleryEmpty }: { galleryEmpty: boolean }): Rea
             onKeyDown={onKeyDown}
             className="-mx-0.5 mt-2 scroll-px-0.5 overflow-x-auto overflow-y-hidden overscroll-x-contain px-0.5 py-0.5 scrollbar-none snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
           >
-            <div ref={track} role="list" className="flex w-max gap-2.5">
+            <div
+              ref={(el) => {
+                track(el)
+                trackBox.current = el
+              }}
+              role="list"
+              className="flex w-max gap-2.5"
+            >
               {boards.map((b) => (
-                <div key={b.id} role="listitem" data-slot="strip-item" className="flex snap-start">
+                <div
+                  key={b.id}
+                  role="listitem"
+                  data-slot="strip-item"
+                  data-flip-key={b.id}
+                  className="flex snap-start"
+                >
                   <MoodboardTile board={b} />
                 </div>
               ))}
