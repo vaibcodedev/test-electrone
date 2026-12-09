@@ -10,7 +10,7 @@ export function AsideGroup({
   children: ReactNode
 }): ReactElement {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-2">
       <SectionLabel>{title}</SectionLabel>
       {children}
     </section>

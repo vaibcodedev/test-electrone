@@ -19,7 +19,7 @@ export function ContactsView({ c }: { c: Client }): ReactElement {
   if (!hasContacts(c))
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-caption text-muted-foreground">Контактів ще немає.</p>
+        <p className="trim-cap text-caption text-muted-foreground">Контактів ще немає.</p>
         <Button
           variant="soft"
           size="xs"

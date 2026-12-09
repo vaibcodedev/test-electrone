@@ -34,9 +34,10 @@ export function ComponentSidePanel({
             <SectionLabel>Опис</SectionLabel>
             <ShowMore
               enabled={description.length > 600 || description.split('\n').length > 8}
-              collapsedClass="line-clamp-8"
+              // The text starts at its capitals (trim-cap); the fold clips from 8px above it.
+              collapsedClass="-mt-2 line-clamp-8 pt-2"
             >
-              <p className="text-body leading-relaxed whitespace-pre-wrap text-muted-foreground wrap-anywhere">
+              <p className="trim-cap text-body leading-relaxed whitespace-pre-wrap text-muted-foreground wrap-anywhere">
                 {description}
               </p>
             </ShowMore>

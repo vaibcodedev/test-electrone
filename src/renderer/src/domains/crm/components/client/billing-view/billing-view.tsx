@@ -15,7 +15,8 @@ export function BillingView({ c }: { c: Client }): ReactElement {
           : ` · бюджет ${amount}`
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-body">
+      {/* trim-cap: the value starts at its capitals under the section title (docs/design-system.md §8). */}
+      <p className="trim-cap text-body">
         <span className="font-medium">{BILLING_LABEL[c.defaultBilling]}</span>
         {suffix}
       </p>

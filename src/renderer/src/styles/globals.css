@@ -353,6 +353,20 @@
   }
 }
 
+/* Text under a label starts at the top of its capitals: the font's own space above the first line (half-leading +
+   ascender) is cut, so label → value reads the same for any size and line height (docs/design-system.md §8
+   «Підпис → значення»). Only on a block of text: an inline box in the first line (a button, a picture) would rise
+   above the cut into the label. */
+@utility trim-cap {
+  text-box: trim-start cap alphabetic;
+}
+/* The same start for one line in a box that clips (truncate, <input>): the box is not cut — a trimmed box would cut
+   «Й», «Ї» and the ascenders above the capitals — it is raised by the space over the capitals instead: half the
+   line minus Onest's ascender over the capitals ((0.97 + 0.31) / 2 − (0.97 − 0.71) = 0.38em). */
+@utility lift-cap {
+  margin-top: calc(0.38em - 0.5lh);
+}
+
 /* Display type: tight tracking, medium weight — headlines carry the personality. */
 @utility font-display {
   font-weight: 520;
@@ -615,6 +629,14 @@
   .prose-vault > :first-child {
     margin-top: 0;
   }
+  /* Under a label (MarkdownField: read in a record, «Перегляд» while editing) the first line of text starts at its
+     capitals, a heading too: «Вміст» → «Деталі» reads like «Коротко» → its text. A code block, a table or a picture
+     keep their own box, which is the edge. */
+  :is([data-has-content], [data-md-preview])
+    .prose-vault
+    > :first-child:is(p:not(:has(img, button)), h1, h2, h3, h4, h5, h6, ul, ol, blockquote) {
+    text-box: trim-start cap alphabetic;
+  }
   .prose-vault a {
     @apply underline decoration-[color-mix(in_oklab,var(--foreground)_30%,transparent)] underline-offset-3 hover:decoration-current;
   }
@@ -711,6 +733,38 @@
 [data-detail-mode='view'] [data-slot='input-group'] {
   background: transparent;
   box-shadow: none;
+}
+/* Label → value while reading (docs/design-system.md §8 «Підпис → значення»): the value under a field's label starts
+   at the top of its capitals, 8px under the label's box, like the frame of the control while editing. Text values
+   (Textarea, DatePicker, NumberInput, Combobox — `data-view`, a plain span) trim their first line (`trim-cap`);
+   one clipped line — an <input> (it ignores text-box), LinkInput's «…», the chosen option of a Select — is raised
+   by the same amount (`lift-cap`). */
+[data-detail-mode='view']
+  [data-slot='field']
+  > :is([data-view], span, p):not([data-slot='input'], .truncate, :has([data-slot='badge'])) {
+  text-box: trim-start cap alphabetic;
+}
+[data-detail-mode='view']
+  [data-slot='field']
+  > :is([data-slot='input'][data-view], .truncate[data-view]),
+[data-detail-mode='view']
+  [data-slot='field']
+  > [data-slot='select-trigger']:is(:disabled, [data-disabled])
+  > [data-slot='select-value']:not(:has([data-slot='badge'])) {
+  margin-top: calc(0.38em - 0.5lh);
+}
+/* A value that is a badge starts at the badge's edge: on a line of its own it stood ~7px lower. */
+[data-detail-mode='view'] [data-slot='field'] > [data-view]:has(> [data-slot='badge']) {
+  display: flex;
+  align-items: flex-start;
+}
+/* Text right under a section title («Платформа» → «Без платформи»; the hint under «Зв’язки»). */
+:is([data-slot='section-label'], [data-slot='section-header']) + :is(p, [data-view]) {
+  text-box: trim-start cap alphabetic;
+}
+/* «Контакти» → InfoList: a grid of rows, so the first row is raised instead (lift-cap). */
+:is([data-slot='section-label'], [data-slot='section-header']) + dl {
+  margin-top: calc(0.38em - 0.5lh);
 }
 /* Choice controls show only the chosen value and can't be changed. */
 [data-detail-mode='view']

@@ -51,7 +51,7 @@ export function MentionsPanel({ entity }: { entity: EntityRef }): ReactElement |
   return (
     <section className="flex flex-col gap-2">
       <SectionLabel>Згадки</SectionLabel>
-      <div className="-mx-2.5 flex flex-col">
+      <div className="-mx-2.5 -mt-2 flex flex-col">
         {fold.shown.map((m) => (
           <MentionRow key={refKey(m)} mention={m} />
         ))}

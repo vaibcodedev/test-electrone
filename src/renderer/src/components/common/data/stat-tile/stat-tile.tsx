@@ -64,17 +64,19 @@ export function StatTile({
         className
       )}
     >
-      <CardHeader>
-        <CardDescription className={cn('text-body font-medium', MUTED[tone])}>
+      {/* One row (the header's second, empty row added 6px), the label's own line and the figure from its capitals:
+          label → figure is the label → value distance of a field (docs/design-system.md §8). */}
+      <CardHeader className="grid-rows-none">
+        <CardDescription className={cn('text-body leading-snug font-medium', MUTED[tone])}>
           {label}
         </CardDescription>
       </CardHeader>
       <CardContent className="min-w-0">
         {empty ? (
-          <div className={cn('min-w-0 text-body', MUTED[tone])}>{empty}</div>
+          <div className={cn('min-w-0 text-body trim-cap', MUTED[tone])}>{empty}</div>
         ) : (
           <>
-            <div className="min-w-0 font-display text-headline leading-none tabular-nums">
+            <div className="min-w-0 font-display text-headline leading-none tabular-nums trim-cap has-data-[slot=empty-value]:text-body">
               {value}
             </div>
             {hint && <div className={cn('mt-1.5 text-caption', MUTED[tone])}>{hint}</div>}

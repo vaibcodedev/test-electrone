@@ -189,8 +189,9 @@ export function MarkdownField({
     return (
       <div data-has-content className={cn('flex flex-col gap-2', className)}>
         {label && <FieldLabel>{label}</FieldLabel>}
-        {/* Folded at 24rem with «Показати повністю» (no inner scroll while reading); the text wraps (Markdown). */}
-        <ShowMore enabled={fold && 'auto'} collapsedClass="max-h-96 overflow-hidden">
+        {/* Folded at 24rem with «Показати повністю», no inner scroll; the clip starts 8px over the first line, which
+            begins at its capitals (globals.css): «Й» and ascenders are not cut. */}
+        <ShowMore enabled={fold && 'auto'} collapsedClass="-mt-2 max-h-98 overflow-hidden pt-2">
           <Markdown source={value} />
         </ShowMore>
       </div>
@@ -275,7 +276,7 @@ export function MarkdownField({
         // the line wraps (Markdown) instead of scrolling sideways.
         <div
           data-md-preview
-          className="max-h-[min(50vh,26rem)] min-w-0 cursor-text overflow-y-auto"
+          className="-mt-2 max-h-[min(50vh,26rem)] min-w-0 cursor-text overflow-y-auto pt-2"
           style={{ minHeight: `calc(${minHeight} / 2)` }}
           onDoubleClick={() => setMode('edit')}
           title="Подвійний клік — редагувати"

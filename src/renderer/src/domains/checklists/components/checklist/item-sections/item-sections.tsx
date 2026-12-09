@@ -33,7 +33,9 @@ export function ItemSections({
         <div className="mt-8 flex flex-col gap-7">
           {groups.map(([section, list]) => (
             <section key={section || NO_SECTION}>
-              <div className="mb-1.5 flex items-baseline justify-between py-2 pr-2">
+              {/* Title → first item reads like a record's Section title → content (docs/design-system.md §8, S):
+                  no padding under the title, the rows hang by their own padding (py-2). */}
+              <div className="mb-2 flex items-baseline justify-between pt-2 pr-2">
                 <SectionTitle className="pr-1 pl-0" section={section} items={list} />
                 {isRun && (
                   <span className="text-caption text-muted-foreground tabular-nums">
@@ -41,7 +43,7 @@ export function ItemSections({
                   </span>
                 )}
               </div>
-              <ul className="flex flex-col">
+              <ul className="-mt-2 flex flex-col">
                 {list.map((item) => (
                   <ItemRow key={item.id} item={item} isRun={isRun} />
                 ))}

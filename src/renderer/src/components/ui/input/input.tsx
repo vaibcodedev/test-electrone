@@ -50,8 +50,10 @@ function Input({ className, type, readOnly, onInput, ...props }: React.Component
         '[[type=number]]:[appearance:textfield] [&[type=number]::-webkit-inner-spin-button]:appearance-none [&[type=number]::-webkit-outer-spin-button]:appearance-none',
         className,
         // Reading: still a Tab stop (to select and copy the value), so the focus stays visible as an outline.
+        // No border or padding: the text is flush with the label, its capitals at the label → value distance
+        // (globals.css «Label → value while reading»).
         viewMode &&
-          'pointer-events-auto h-auto cursor-text text-ellipsis border-transparent bg-transparent px-0 aria-invalid:border-transparent aria-invalid:ring-0 hover:border-transparent py-0.5 focus-visible:bg-transparent focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring rounded-md placeholder:text-transparent'
+          'pointer-events-auto h-auto cursor-text text-ellipsis border-0 bg-transparent px-0 aria-invalid:ring-0 py-0 focus-visible:bg-transparent focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring rounded-md placeholder:text-transparent'
       )}
       {...props}
     />
