@@ -86,7 +86,10 @@ export type RecordCardLayout = NonNullable<RecordCardVariants['layout']>
 export type RecordCardAccent = NonNullable<RecordCardVariants['accent']>
 export type RecordCardDensity = NonNullable<RecordCardVariants['density']>
 
-/** What a grid tile says instead of the missing description (§10: tiles say it in words, list rows stay silent). */
+/**
+ * What a record says instead of the missing description, on the grid tile and on the list row alike (§10 «Запис без
+ * тексту»; the look is `MissingText`: italic, muted).
+ */
 export const NO_DESCRIPTION = 'Опису ще немає'
 
 /** Title type by layout: the board's display title, a body-size title in dense cards. */
