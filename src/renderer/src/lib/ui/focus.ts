@@ -13,10 +13,21 @@ export function focusLost(): boolean {
   return !a || a === document.body || !a.isConnected || !!a.closest('[inert]')
 }
 
+/** The element the app is focusing right now (focusIfAble): its tooltip stays closed, the person didn't go there. */
+let quiet: Element | null = null
+export function isQuietFocus(el: Element): boolean {
+  return quiet === el
+}
+
 /** `el` can take focus right now (still in the page, not inert): focuses it and says whether it worked. */
 export function focusIfAble(el: Element | null | undefined, options?: FocusOptions): boolean {
   if (!(el instanceof HTMLElement) || !el.isConnected || el.closest('[inert]')) return false
-  el.focus({ preventScroll: true, ...options })
+  quiet = el
+  try {
+    el.focus({ preventScroll: true, ...options })
+  } finally {
+    quiet = null
+  }
   return document.activeElement === el
 }
 
@@ -47,7 +58,11 @@ export function focusHeading(el: Element | null | undefined): boolean {
 
 /** The page's own heading (PageHeader, a record page's title); a name being edited is a field, not a heading. */
 export function pageHeading(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('main h1:not(.sr-only)')
+  // The home page's h1 is for a screen reader only: still the place to start from.
+  return (
+    document.querySelector<HTMLElement>('main h1:not(.sr-only)') ??
+    document.querySelector<HTMLElement>('main h1')
+  )
 }
 
 /** The title of a record: its name field while editing, its heading while reading (InlineTitle). */
@@ -92,23 +107,87 @@ export function activeElement(): HTMLElement | null {
 }
 
 /**
- * Over the next frames (an overlay closing, a list re-laid, a lazy page loading), once focus is lost, puts it on
- * what `find` gives. Stops when it worked, after `ms`, or on `cancel()`. Focus the person moved meanwhile is kept:
- * only lost focus is taken.
+ * Over the next frames (an overlay closing, a list re-laid, a lazy page loading), once focus is lost — or still on
+ * `from`, the element that started it — puts it on what `find` gives (a heading without a ring). Stops when it
+ * worked, after `ms`, or on the returned cancel. Focus the person moved elsewhere meanwhile is kept.
  */
 export function rescueFocus(
   find: () => Element | null | undefined,
-  { ms = 600, heading = false }: { ms?: number; heading?: boolean } = {}
+  { ms = 600, from }: { ms?: number; from?: Element | null } = {}
 ): () => void {
   const until = performance.now() + ms
   let frame = 0
   const tick = (): void => {
-    if (focusLost()) {
+    if (focusLost() || (!!from && document.activeElement === from)) {
       const el = find()
-      if (heading ? focusHeading(el) : focusIfAble(el)) return
+      if (el && (/^H[1-6]$/.test(el.tagName) ? focusHeading(el) : focusIfAble(el))) return
     }
     if (performance.now() < until) frame = requestAnimationFrame(tick)
   }
   frame = requestAnimationFrame(tick)
   return () => cancelAnimationFrame(frame)
+}
+
+const TABBABLE =
+  'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/**
+ * Before the page redraws its content for another period (a calendar month or a review week, by ← / →): the place of
+ * the focused control — its day cell, else its order on the page. The returned function, called after the change,
+ * puts focus at the same place of the new period if it fell with the old one.
+ */
+export function holdFocusPlace(root: Element | null = document.querySelector('main')): () => void {
+  const active = document.activeElement
+  if (!root || !active || active === document.body || !root.contains(active)) return () => {}
+  const cells = [...root.querySelectorAll('[role="cell"]')]
+  const cell = cells.findIndex((c) => c.contains(active))
+  const index = [...root.querySelectorAll(TABBABLE)].indexOf(active)
+  return () => {
+    rescueFocus(
+      () => {
+        if (cell >= 0) {
+          const now = root.querySelectorAll('[role="cell"]')
+          return now[Math.min(cell, now.length - 1)]?.querySelector(TABBABLE)
+        }
+        const now = root.querySelectorAll(TABBABLE)
+        return index < 0 ? null : now[Math.min(index, now.length - 1)]
+      },
+      { ms: 800 }
+    )
+  }
+}
+
+/* ───────── how the last action came: keyboard or pointer ───────── */
+
+let lastKey = { key: '', at: 0 }
+let lastPointer = 0
+
+/** Once per window (AppShell): remembers whether the last action was a key or a pointer. */
+export function trackInput(): () => void {
+  const onKey = (e: KeyboardEvent): void => {
+    lastKey = { key: e.key, at: performance.now() }
+  }
+  const onPointer = (): void => {
+    lastPointer = performance.now()
+  }
+  window.addEventListener('keydown', onKey, true)
+  window.addEventListener('pointerdown', onPointer, true)
+  return () => {
+    window.removeEventListener('keydown', onKey, true)
+    window.removeEventListener('pointerdown', onPointer, true)
+  }
+}
+
+/** The last action was a key, not a pointer. */
+export function keyboardLast(): boolean {
+  return lastKey.at > lastPointer
+}
+
+/** Enter (or Space) a moment ago, with no pointer after it: a record opened from the keyboard. */
+export function activatedByKey(): boolean {
+  return (
+    keyboardLast() &&
+    (lastKey.key === 'Enter' || lastKey.key === ' ') &&
+    performance.now() - lastKey.at < 1500
+  )
 }

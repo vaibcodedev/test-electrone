@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { DetailMode } from '../detail-mode-model'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
+import { useModeFocus } from './use-mode-focus'
 
 /**
  * «Редагувати» in view mode; «Скасувати» + «Зберегти» while editing. E edits, Esc leaves editing
@@ -14,8 +15,25 @@ import { DisabledHint } from '@/components/common/form/disabled-hint'
  * an error and while an inline form is open.
  * In a narrow RecordActions row (container rec) the buttons keep their icon and hide the word (still read aloud),
  * instead of wrapping ✕ onto a line of its own.
+ * The buttons of one mode go with it: focus moves to the name on «Редагувати», back to «Редагувати» on leaving.
  */
 export function EditToggle({
+  mode,
+  onClose
+}: {
+  mode: DetailMode
+  onClose?: () => void
+}): ReactElement {
+  const box = useModeFocus(mode.editing, mode.fresh)
+  return (
+    // contents: the buttons stay items of the row; the box only marks whose focus moves (useModeFocus).
+    <span ref={box} className="contents">
+      <ToggleButtons mode={mode} onClose={onClose} />
+    </span>
+  )
+}
+
+function ToggleButtons({
   mode,
   onClose
 }: {

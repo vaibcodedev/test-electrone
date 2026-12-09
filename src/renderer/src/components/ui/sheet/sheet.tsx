@@ -6,6 +6,7 @@ import { Dialog as SheetPrimitive } from 'radix-ui'
 
 import { Button } from '@/components/ui/button'
 import { OverlayOpenContext, useHeldWhileClosing } from '@/hooks/ui/use-overlay-hold'
+import { useReturnFocus } from '@/hooks/ui/use-return-focus'
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return (
@@ -52,6 +53,7 @@ function SheetContent({
   side = 'right',
   showCloseButton = true,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: 'top' | 'right' | 'bottom' | 'left'
@@ -59,6 +61,8 @@ function SheetContent({
 }) {
   // A record editor keyed by `open={!!id}` stays in the sheet while it slides out (overlay-hold).
   const body = useHeldWhileClosing(children)
+  // Opened by state (a record's ?id=): focus goes back to the row that opened it, not to <body>.
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -89,6 +93,7 @@ function SheetContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={returnFocus}
       >
         <EditableScope>{body}</EditableScope>
         {showCloseButton && (

@@ -7,6 +7,7 @@ import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
 import { Button } from '@/components/ui/button'
 import { OverlayOpenContext, useHeldWhileClosing } from '@/hooks/ui/use-overlay-hold'
 import { useMarkModal } from '@/hooks/ui/use-modal-open'
+import { useReturnFocus } from '@/hooks/ui/use-return-focus'
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return (
@@ -52,12 +53,15 @@ function AlertDialogContent({
   className,
   size = 'default',
   children,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: 'default' | 'sm'
 }) {
   // The question stays as it was while the dialog fades out, even after its state is cleared (overlay-hold).
   const body = useHeldWhileClosing(children)
+  // Asked from a menu or by state: focus goes back to what had it, not to <body>.
+  const returnFocus = useReturnFocus(onCloseAutoFocus)
   return (
     // The portal wraps each child in Radix Presence, which waits for that child's DOM node to finish its exit
     // animation. EditableScope has no node: as the portal's child it made the dialog vanish at once on close.
@@ -73,6 +77,7 @@ function AlertDialogContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={returnFocus}
       >
         <ModalMark />
         <EditableScope>{body}</EditableScope>

@@ -102,6 +102,27 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     await expect(win.locator('[data-edit-detail]')).toBeFocused()
   })
 
+  // The buttons of one mode go with it: focus fell to <body> on each of them.
+  test('«Редагувати» focuses the name, «Зберегти» and «Скасувати» give focus to «Редагувати»', async ({
+    vault
+  }) => {
+    const { win } = vault
+    await openIdeaInEdit(vault)
+    await expect(titleField(win)).toBeFocused()
+    await titleField(win).fill(`Фокус ${uid()}`)
+    await pane(win).locator('[data-save]').click()
+    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(win.locator('[data-edit-detail]')).toBeFocused()
+    // From the keyboard: E, then «Скасувати» by Tab + Enter.
+    await win.keyboard.press('e')
+    await expect(titleField(win)).toBeFocused()
+    await titleField(win).fill(`Скасую ${uid()}`)
+    await pane(win).getByRole('button', { name: 'Скасувати' }).focus()
+    await win.keyboard.press('Enter')
+    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(win.locator('[data-edit-detail]')).toBeFocused()
+  })
+
   test('«Зберегти» button in the header persists the title without asking', async ({ vault }) => {
     const { win, rpc } = vault
     const idea = await openIdeaInEdit(vault)

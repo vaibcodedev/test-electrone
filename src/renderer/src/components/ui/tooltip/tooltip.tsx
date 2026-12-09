@@ -4,6 +4,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
 import { OVERLAY_COLLISION } from '@/lib/ui/collision'
+import { isQuietFocus } from '@/lib/ui/focus'
 
 function TooltipProvider({
   delayDuration = 0,
@@ -22,8 +23,21 @@ function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
 }
 
-function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
+function TooltipTrigger({
+  onFocus,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      // Focus the app moved («Зберегти» → «Редагувати», back after a dialog) doesn't pop the hint over the page.
+      onFocus={(e) => {
+        onFocus?.(e)
+        if (isQuietFocus(e.currentTarget)) e.preventDefault()
+      }}
+      {...props}
+    />
+  )
 }
 
 function TooltipContent({

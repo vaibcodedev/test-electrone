@@ -48,12 +48,15 @@ export function InlineTitle({
   if (readOnly) {
     return (
       // A 500-character title used to fill the screen: 4 lines while reading, 6 while editing (scrolls once focused).
+      // tabIndex -1: opening a record from the keyboard moves focus here (never a Tab stop).
       <Heading
+        data-record-title
+        tabIndex={-1}
         title={value || undefined}
         // my-1 pr-7: the same text box as the textarea below (py-1), so E doesn't re-wrap or shift the title.
         // Margin, not padding: line-clamp clips at the padding box, a bottom padding showed the 5th line's tops.
         className={cn(
-          'font-display min-w-0 flex-1 my-1 pr-7 text-headline line-clamp-4 leading-[1.1] wrap-anywhere',
+          'font-display min-w-0 flex-1 my-1 pr-7 text-headline line-clamp-4 leading-[1.1] wrap-anywhere outline-none',
           !value && 'text-muted-foreground/60',
           className
         )}
@@ -70,6 +73,7 @@ export function InlineTitle({
       {level === 1 && <h1 className="sr-only">{value || placeholder}</h1>}
       <Textarea
         ref={field}
+        data-record-title
         rows={1}
         value={value}
         placeholder={placeholder}
