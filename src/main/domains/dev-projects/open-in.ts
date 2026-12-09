@@ -5,8 +5,21 @@ const IS_WIN = process.platform === 'win32'
 
 export type OpenTarget = 'vscode' | 'cursor' | 'terminal' | 'folder'
 
-/** Characters a shell could read inside a quoted path ($(…), %VAR%, &…). */
-const SHELL_UNSAFE = /["%^&|<>$`!\r\n]/
+/**
+ * Characters a path may have to go to an editor or a terminal through a shell: letters and digits of any script,
+ * space and `._-()[]{}':\/@+,=~`. Anything else (`" % & ; ^ | < > $ !` and the backtick) could be read by cmd.exe,
+ * and `wt` splits its arguments at `;` — a folder named `x;calc` would start a program.
+ */
+const PATH_SAFE = /^[\p{L}\p{M}\p{N} ._\-()[\]{}':\\/@+,=~]+$/u
+
+export const UNSAFE_PATH_MESSAGE =
+  'У назві теки є символ, який не можна передати в термінал чи редактор (наприклад ; % & ^ ") — перейменуйте теку, щоб відкрити її звідси.'
+
+/** No trailing separator: `"D:\"` would end the quoted argument with an escaped quote — a drive root is `D:\.`. */
+export function launchPath(path: string): string {
+  const trimmed = path.replace(/[\\/]+$/, '')
+  return /^[A-Za-z]:$/.test(trimmed) ? `${trimmed}\\.` : trimmed || path
+}
 
 /**
  * «Відкрити в редакторі», «Термінал тут», «Папка» for a project folder — an existing folder whose path comes from the
@@ -24,11 +37,8 @@ export function openFolderIn(
     return
   }
   // Editors and terminals start through a shell.
-  if (SHELL_UNSAFE.test(path))
-    throw new UserError(
-      'Шлях до папки містить спецсимволи (" % ^ & | < > $ ` !) — перейменуйте папку, щоб відкрити її звідси.'
-    )
-  const quoted = `"${path}"`
+  if (!PATH_SAFE.test(path)) throw new UserError(UNSAFE_PATH_MESSAGE)
+  const quoted = `"${launchPath(path)}"`
   const launch = (command: string, onFail?: () => void): void =>
     outside.runDetached(command, onFail)
   if (target === 'vscode')
