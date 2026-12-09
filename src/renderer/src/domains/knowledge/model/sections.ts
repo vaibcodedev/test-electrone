@@ -81,6 +81,3 @@ export interface ListQuery {
   isError: boolean
   refetch: () => unknown
 }
-
-/** «раз / рази / разів» after a copy counter. */
-export const TIMES: [string, string, string] = ['раз', 'рази', 'разів']

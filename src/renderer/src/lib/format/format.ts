@@ -182,6 +182,13 @@ export function plural(n: number, forms: [string, string, string]): string {
   return forms[2]
 }
 
+const TIMES: [string, string, string] = ['раз', 'рази', 'разів']
+
+/** «5 разів», «2 рази»: how many times something was done (copied, used). */
+export function fmtTimes(n: number): string {
+  return `${n} ${plural(n, TIMES)}`
+}
+
 /**
  * Local calendar day as «2026-01-05»: the key for grouping by day. Zero-padded, so keys sort as text
  * and parse back as local midnight with `new Date(key + 'T00:00')`.

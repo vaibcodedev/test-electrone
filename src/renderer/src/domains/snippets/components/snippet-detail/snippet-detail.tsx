@@ -2,7 +2,7 @@ import { Field } from '@/components/common/form/field'
 import type { ReactElement } from 'react'
 import { SNIPPET_LANGUAGES, type Snippet, type SnippetPatch } from '@shared/domain/snippets'
 import { useApiMutation } from '@/api/query'
-import { plural } from '@/lib/format/format'
+import { fmtTimes } from '@/lib/format/format'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { Badge } from '@/components/ui/badge'
 import { CopyButton } from '@/components/common/actions/copy-button'
@@ -18,7 +18,7 @@ import {
   LanguageSuggestion,
   TextareaBlock
 } from '@/components/common/editor/autosave'
-import { LIMITS, TIMES } from '../../model/constants'
+import { LIMITS } from '../../model/constants'
 
 export function SnippetDetail({
   item,
@@ -61,7 +61,7 @@ export function SnippetDetail({
           )}
           {item.copyCount > 0 && (
             <Badge variant="soft" className="font-normal text-muted-foreground">
-              скопійовано {item.copyCount} {plural(item.copyCount, TIMES)}
+              скопійовано {fmtTimes(item.copyCount)}
             </Badge>
           )}
         </>

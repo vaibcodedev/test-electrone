@@ -36,6 +36,3 @@ export const NEW_TITLE: Record<ClaudeKind, string> = {
 export const NO_TEXT = 'Тексту ще немає'
 /** «Плитки / Список» of the page in the UI store. */
 export const VIEW_KEY = 'claude'
-
-/** «раз / рази / разів» after the copy counter. */
-export const TIMES: [string, string, string] = ['раз', 'рази', 'разів']

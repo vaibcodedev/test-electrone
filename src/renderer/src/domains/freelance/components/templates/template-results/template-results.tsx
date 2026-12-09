@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 import { type MessageTemplate } from '@shared/domain/freelance'
-import { fmtPercent, plural } from '@/lib/format/format'
+import { fmtPercent, fmtTimes } from '@/lib/format/format'
 import { SectionLabel } from '@/components/common/data/section-label'
 
 /** What the template brought: how often it went into proposals and how many of them got a reply or a contract. */
@@ -28,9 +28,7 @@ export function TemplateResults({ t }: { t: MessageTemplate }): ReactElement | n
         {t.copyCount > 0 && (
           <>
             <dt className="text-caption text-muted-foreground">Скопійовано</dt>
-            <dd className="tabular-nums">
-              {t.copyCount} {plural(t.copyCount, ['раз', 'рази', 'разів'])}
-            </dd>
+            <dd className="tabular-nums">{fmtTimes(t.copyCount)}</dd>
           </>
         )}
       </dl>
