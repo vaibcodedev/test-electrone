@@ -21,7 +21,9 @@ function lockedSession(): Session {
   // No «persist:» prefix: in memory only, no cache on disk, nothing shared with Vault's own pages.
   const ses = session.fromPartition(PARTITION, { cache: false })
   ses.webRequest.onBeforeRequest((details, callback) =>
-    callback({ cancel: !(details.resourceType === 'mainFrame' && details.url.startsWith(DOC_PREFIX)) })
+    callback({
+      cancel: !(details.resourceType === 'mainFrame' && details.url.startsWith(DOC_PREFIX))
+    })
   )
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false))
   ses.setPermissionCheckHandler(() => false)

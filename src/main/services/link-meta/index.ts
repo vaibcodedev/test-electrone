@@ -13,14 +13,16 @@ import { log } from '../../core/logger'
 import { DAY_MS, UserError } from '../../core/util'
 import { decodeHtml, iconCandidates, parseMeta, PAGE_TEXT_MAX, type PageMeta } from './parse-meta'
 import { PictureFetcher, PICTURE_LIMITS, type SvgRasterizer } from './pictures'
-import { FetchRefused, reasonOf, safeFetch, type LinkTransport } from './safe-fetch'
+import { fetchPage, PAGE_MAX_BYTES } from './fetch-page'
+import { reasonOf, type LinkTransport } from './safe-fetch'
 
 export { nodeTransport } from './node-transport'
 export type { LinkTransport } from './safe-fetch'
 export type { SvgRasterizer } from './pictures'
+export { RETRY_DELAYS_MS } from './fetch-page'
 
 /** Response caps: a page's HTML, a preview picture, a favicon. */
-export const LINK_LIMITS = { html: 1.5 * 1024 * 1024, ...PICTURE_LIMITS }
+export const LINK_LIMITS = { html: PAGE_MAX_BYTES, ...PICTURE_LIMITS }
 /** Sites read at the same time (an import of 300 links goes two by two; the icon passes too). */
 const CONCURRENCY = 2
 
@@ -29,16 +31,6 @@ const CONCURRENCY = 2
  * gives an icon is not asked every day); «Оновити іконки» reads up to `manual` at once, the longest unchecked first.
  */
 export const ICON_PASS = { perStart: 20, everyMs: 7 * DAY_MS, manual: 50 }
-
-/**
- * A site that answers «try later» (429, 503), «accepted, come back» (202) is asked again, twice, with a growing pause:
- * the same polite client, never a hammer. Everything else (403, 404, 5xx…) is a final answer.
- */
-export const RETRY_DELAYS_MS = [1500, 4000]
-const RETRY_REASONS = new Set(['status 429', 'status 503', 'status 202'])
-const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
-
-const HTML_TYPES = new Set(['text/html', 'application/xhtml+xml'])
 
 /** What the page itself said when it was saved (the extension reads it): used when the site can't be read. */
 export interface LinkHints {
@@ -196,7 +188,11 @@ export class LinkMetaService {
   }
 
   /** Into the queue (a bookmark already there is read once, as a full read if any caller wants one). */
-  private enqueue(id: string, hints: LinkHints | undefined, iconsOnly: boolean): Promise<ReadResult> {
+  private enqueue(
+    id: string,
+    hints: LinkHints | undefined,
+    iconsOnly: boolean
+  ): Promise<ReadResult> {
     return new Promise((resolve) => {
       const job = this.queue.get(id)
       if (job) {
@@ -249,7 +245,7 @@ export class LinkMetaService {
     let meta: PageMeta | null = null
     let pageUrl: URL | null = null
     try {
-      const page = await this.fetchPage(target.url, host)
+      const page = await fetchPage(this.deps, target.url, host)
       pageUrl = page.url
       meta = parseMeta(decodeHtml(page.body, page.contentType), page.url)
     } catch (e) {
@@ -283,27 +279,6 @@ export class LinkMetaService {
     for (const path of applied.replaced) this.deps.files.remove(path)
     this.deps.changed()
     return { page: !!meta, icon: !!faviconPath }
-  }
-
-  /** The page, asked again a limited number of times when the site says «later» (host only in the log). */
-  private async fetchPage(url: string, host: string): ReturnType<typeof safeFetch> {
-    const sleep = this.deps.sleep ?? wait
-    for (let attempt = 0; ; attempt++) {
-      try {
-        return await safeFetch(this.deps.transport, url, {
-          maxBytes: LINK_LIMITS.html,
-          accept: (t) => HTML_TYPES.has(t),
-          acceptHeader: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1'
-        })
-      } catch (e) {
-        const delay = RETRY_DELAYS_MS[attempt]
-        if (delay === undefined || !(e instanceof FetchRefused) || !RETRY_REASONS.has(e.reason))
-          throw e
-        log.info(`[link-meta] ${host}: ${e.reason}, again in ${delay} ms`)
-        await sleep(delay)
-        if (!this.deps.enabled()) throw new FetchRefused('disabled')
-      }
-    }
   }
 }
 

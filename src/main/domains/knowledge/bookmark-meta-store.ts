@@ -39,25 +39,30 @@ export class BookmarkMetaStore implements LinkMetaStore {
    * was last looked for», so a site that never gives one is not asked again before the week is out.
    */
   iconless(limit: number, checkedBefore: number | null): string[] {
-    return this.m.db.orm
-      .select({ id: bookmarks.id })
-      .from(bookmarks)
-      .where(
-        and(
-          isNull(bookmarks.deletedAt),
-          isNull(bookmarks.faviconPath),
-          // LIKE ignores the case of ASCII letters: «HTTPS://» too.
-          or(sql`${bookmarks.url} LIKE 'http://%'`, sql`${bookmarks.url} LIKE 'https://%'`),
-          checkedBefore === null
-            ? undefined
-            : or(isNull(bookmarks.metaFetchedAt), sql`${bookmarks.metaFetchedAt} < ${checkedBefore}`)
+    return (
+      this.m.db.orm
+        .select({ id: bookmarks.id })
+        .from(bookmarks)
+        .where(
+          and(
+            isNull(bookmarks.deletedAt),
+            isNull(bookmarks.faviconPath),
+            // LIKE ignores the case of ASCII letters: «HTTPS://» too.
+            or(sql`${bookmarks.url} LIKE 'http://%'`, sql`${bookmarks.url} LIKE 'https://%'`),
+            checkedBefore === null
+              ? undefined
+              : or(
+                  isNull(bookmarks.metaFetchedAt),
+                  sql`${bookmarks.metaFetchedAt} < ${checkedBefore}`
+                )
+          )
         )
-      )
-      // NULL first in SQLite's ascending order: never read — first.
-      .orderBy(asc(bookmarks.metaFetchedAt), asc(bookmarks.createdAt))
-      .limit(limit)
-      .all()
-      .map((r) => r.id)
+        // NULL first in SQLite's ascending order: never read — first.
+        .orderBy(asc(bookmarks.metaFetchedAt), asc(bookmarks.createdAt))
+        .limit(limit)
+        .all()
+        .map((r) => r.id)
+    )
   }
 
   apply(id: string, url: string, found: LinkMetaFound | null): { replaced: string[] } | null {

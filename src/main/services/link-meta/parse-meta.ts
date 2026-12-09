@@ -215,8 +215,11 @@ export function iconCandidates(icons: PageIcon[], pageUrl: URL): string[] {
  * with an internal subset (entities) and a gzip-ed .svgz are not: never drawn.
  */
 export function looksLikeSvg(bytes: Uint8Array): boolean {
-  const head = new TextDecoder('utf-8').decode(bytes.subarray(0, 4096)).replace(/^﻿/, '')
-  return /^\s*(?:<\?xml[^>]*\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>[]*>)\s*)*<svg[\s>]/i.test(head)
+  // TextDecoder drops a leading BOM itself.
+  const head = new TextDecoder('utf-8').decode(bytes.subarray(0, 4096))
+  return /^\s*(?:<\?xml[^>]*\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>[]*>)\s*)*<svg[\s>]/i.test(
+    head
+  )
 }
 
 /** The real kind of a downloaded picture by its first bytes; null — not one we keep (SVG, HTML, anything else). */

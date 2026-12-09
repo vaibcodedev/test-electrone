@@ -23,7 +23,8 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
   'base64'
 )
-const SVG = '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"><script>x()</script></svg>'
+const SVG =
+  '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"><script>x()</script></svg>'
 
 const ok = (type: string, body: string | Buffer): LinkResponse => ({
   status: 200,
@@ -62,9 +63,9 @@ describe('SVG icons', () => {
     expect(looksLikeSvg(Buffer.from('﻿<!-- c --><!DOCTYPE svg><svg viewBox="0 0 1 1"/>'))).toBe(
       true
     )
-    expect(
-      looksLikeSvg(Buffer.from('<!DOCTYPE svg [<!ENTITY a "aaaa">]><svg>&a;</svg>'))
-    ).toBe(false)
+    expect(looksLikeSvg(Buffer.from('<!DOCTYPE svg [<!ENTITY a "aaaa">]><svg>&a;</svg>'))).toBe(
+      false
+    )
     expect(looksLikeSvg(Buffer.from([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe(false)
     expect(looksLikeSvg(Buffer.from('<html><svg></svg></html>'))).toBe(false)
     expect(looksLikeSvg(PNG)).toBe(false)
@@ -244,8 +245,6 @@ describe('icons: SVG drawn, passes', () => {
       more: false
     })
     enabled = false
-    await expect(knowledge.bookmarksApi().refreshIcons()).rejects.toThrow(
-      /Підтягувати дані сайтів/
-    )
+    await expect(knowledge.bookmarksApi().refreshIcons()).rejects.toThrow(/Підтягувати дані сайтів/)
   })
 })

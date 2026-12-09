@@ -46,7 +46,8 @@ beforeEach(() => {
   v = openVault()
   knowledge = new KnowledgeModule(v.m, () => ({
     schedule: (id) => void scheduled.push(id),
-    refresh: async () => true
+    refresh: async () => true,
+    refreshIcons: async () => ({ found: 0, checked: 0, more: false })
   }))
   for (const d of knowledge.descriptors) v.registry.register(d)
 })

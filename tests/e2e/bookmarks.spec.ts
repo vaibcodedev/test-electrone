@@ -235,3 +235,41 @@ test.describe('закладки: своя картинка', () => {
       .toBe(true)
   })
 })
+
+test.describe('закладки: «Оновити іконки»', () => {
+  test('сайт лише з SVG-значком отримує іконку (PNG), кнопка неактивна, поки вимкнено «Підтягувати дані сайтів»', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = uid()
+    await rpc('settings.update', { fetchLinkMeta: false })
+    try {
+      // Saved while the setting is off: nothing was read, no icon.
+      const svg = await rpc('bookmarks.createFromUrl', {
+        url: `https://svgicon.s${token}.example.com/`
+      })
+      const none = await rpc('bookmarks.createFromUrl', {
+        url: `https://noicon.n${token}.example.com/`
+      })
+      expect((await rpc('bookmarks.get', svg.bookmark.id)).faviconPath).toBeNull()
+
+      await go('/settings#bookmarks')
+      const button = win.locator('[data-refresh-icons]')
+      await expect(button).toBeDisabled()
+      await win.locator('[data-fetch-link-meta]').click()
+      await expect(button).toBeEnabled()
+      await button.click()
+
+      await expect(
+        win.locator('[data-sonner-toast]').filter({ hasText: /Знайдено іконок: \d+ з \d+/ })
+      ).toBeVisible({ timeout: 30_000 })
+      // The SVG became a PNG in Vault's files; the site without any icon keeps its letter.
+      expect((await rpc('bookmarks.get', svg.bookmark.id)).faviconPath).toMatch(/\.png$/)
+      const plain = await rpc('bookmarks.get', none.bookmark.id)
+      expect(plain.faviconPath).toBeNull()
+      expect(plain.metaFetchedAt).not.toBeNull()
+    } finally {
+      await rpc('settings.update', { fetchLinkMeta: true })
+    }
+  })
+})
