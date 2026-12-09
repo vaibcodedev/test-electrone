@@ -39,7 +39,7 @@ test.describe('тренажер English: картка не зсувається'
     await expect.poll(() => top(card).then((y) => Math.round(y))).toBe(Math.round(await top(card)))
     await win.waitForTimeout(400)
     const before = await top(card)
-    await win.keyboard.press(' ')
+    await card.getByRole('button', { name: 'Показати відповідь' }).click()
     await expect(win.getByText('Як ви згадали переклад?')).toBeVisible()
     await win.waitForTimeout(400)
     expect(Math.abs((await top(card)) - before)).toBeLessThan(1)
