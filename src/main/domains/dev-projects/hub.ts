@@ -1,9 +1,9 @@
-import { and, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import type { EntityType } from '@shared/entity-types'
 import type { EntityRef } from '@shared/domain/common'
 import type { LinkSuggestion, ProjectRelated, RelatedRecord } from '@shared/domain/dev-hub'
 import { findWikiLinks, refKey, replaceWikiLinks } from '@shared/wikilinks'
-import { tags } from '../../db/schema'
+import { entityLinks, entityTags, tags } from '../../db/schema'
 import type { AnyRow } from '../../core/registry'
 import { searchWords } from '../../core/util'
 import type { ModuleContext } from '../context'
@@ -52,6 +52,36 @@ export class ProjectHub {
     )
   }
 
+  /** What is tied already, as `type:id` keys: link rows and the tag's rows only, no summaries (cheaper than related). */
+  private tiedKeys(project: { id: string; name: string }): Set<string> {
+    const keys = new Set<string>()
+    const links = this.m.db.orm
+      .select()
+      .from(entityLinks)
+      .where(
+        or(
+          and(eq(entityLinks.fromType, SELF), eq(entityLinks.fromId, project.id)),
+          and(eq(entityLinks.toType, SELF), eq(entityLinks.toId, project.id))
+        )
+      )
+      .all()
+    for (const l of links)
+      keys.add(
+        l.fromType === SELF && l.fromId === project.id
+          ? `${l.toType}:${l.toId}`
+          : `${l.fromType}:${l.fromId}`
+      )
+    const tag = this.tagOf(project.name)
+    if (tag)
+      for (const t of this.m.db.orm
+        .select()
+        .from(entityTags)
+        .where(eq(entityTags.tagId, tag.id))
+        .all())
+        keys.add(`${t.entityType}:${t.entityId}`)
+    return keys
+  }
+
   related(project: { id: string; name: string }): ProjectRelated {
     const tag = this.tagOf(project.name)
     const byKey = new Map<string, RelatedRecord>()
@@ -89,11 +119,12 @@ export class ProjectHub {
     const phrase = `{title body} : "${searchWords(project.name).join(' ').replace(/"/g, '""')}"`
     const hits = this.m.db.sqlite
       .prepare(
-        'SELECT entity_type AS type, entity_id AS id FROM search_index WHERE search_index MATCH ? LIMIT ?'
+        // Newest index rows first: with more hits than CANDIDATES, fresh mentions are the ones looked at.
+        'SELECT entity_type AS type, entity_id AS id FROM search_index WHERE search_index MATCH ? ORDER BY rowid DESC LIMIT ?'
       )
       .all(phrase, CANDIDATES) as EntityRef[]
     if (!hits.length) return []
-    const tied = new Set(this.related(project).items.map(refKey))
+    const tied = this.tiedKeys(project)
     const byType = new Map<EntityType, string[]>()
     for (const h of hits) {
       if (h.type === SELF || tied.has(refKey(h))) continue

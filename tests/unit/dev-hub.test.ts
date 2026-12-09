@@ -4,7 +4,9 @@
  * offered for «Зв’язати всі» — found through the search index, checked as whole words, never linked on their own.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mkdtempSync } from 'fs'
+import { existsSync, mkdtempSync } from 'fs'
+import { eq } from 'drizzle-orm'
+import { devProjects } from '@main/db/schema'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import type { DevProject } from '@shared/domain/dev'
@@ -62,13 +64,25 @@ describe('a project in the registry', () => {
     expect(v.registry.aiText({ type: 'devProject', id: project.id })).toBeNull()
   })
 
-  it('«Прибрати з Vault» takes its links and index entry with it', async () => {
+  it('«Прибрати з Vault» takes its links and index entry with it, the folder stays on disk', async () => {
     const n = await note('Деплой')
     await v.api.devProjects.linkMany({ projectId: project.id, refs: [{ type: 'note', id: n }] })
     await v.api.devProjects.remove(project.id)
     expect(v.links.list({ type: 'note', id: n })).toEqual([])
     expect(v.search.query({ text: 'Landing' }).map((h) => h.type)).not.toContain('devProject')
     expect(await v.api.devProjects.list()).toEqual([])
+    expect(existsSync(project.path)).toBe(true)
+  })
+
+  it('the timer counts a project in the trash as gone', () => {
+    const owner = v.devProjects.timerOwner()
+    expect([...owner.liveIds([project.id])]).toEqual([project.id])
+    v.db.orm
+      .update(devProjects)
+      .set({ deletedAt: Date.now() })
+      .where(eq(devProjects.id, project.id))
+      .run()
+    expect([...owner.liveIds([project.id])]).toEqual([])
   })
 })
 
