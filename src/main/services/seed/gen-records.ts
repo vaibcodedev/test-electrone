@@ -129,6 +129,23 @@ function trashApi(ctx: SeedContext, type: EntityType): ((id: string) => Promise<
   return map[type] ?? null
 }
 
+/** «Пов’язане» of a project: notes, snippets, fixes, bookmarks linked; notes that name it offered for linking. */
+async function projectHub(ctx: SeedContext, id: string, name: string): Promise<void> {
+  const { api, add } = ctx
+  const k = countOf(ctx, 'nested', 3)
+  const refs = (['note', 'snippet', 'fix', 'bookmark'] as const).flatMap((type) =>
+    ctx
+      .ids(type)
+      .slice(0, k)
+      .map((rid) => ({ type, id: rid }))
+  )
+  if (refs.length) await add(api.devProjects.linkMany({ projectId: id, refs: refs.slice(0, 100) }))
+  for (let n = 0; n < Math.min(k, 5); n++)
+    await add(
+      api.notes.create({ title: `${name}: ${phrase(n)}`, body: `Про ${name} — ${phrase(n + 2)}.` })
+    )
+}
+
 /** «Локальні проєкти»: small folders inside the test data (a package.json with harmless scripts), one missing. */
 async function devProjects(ctx: SeedContext): Promise<void> {
   const { api, add } = ctx
@@ -147,7 +164,7 @@ async function devProjects(ctx: SeedContext): Promise<void> {
         JSON.stringify({ name, private: true, scripts }, null, 2)
       )
     }
-    await add(
+    const project = await add(
       api.devProjects.create({
         name: cycle(['Сайт клієнта', 'Бот', 'Пет-проєкт', 'Бібліотека'], i) + ` ${i + 1}`,
         path: dir,
@@ -155,6 +172,8 @@ async function devProjects(ctx: SeedContext): Promise<void> {
         favorite: i % 4 === 0
       })
     )
+    // The first project is the centre of its work: records of each kind linked, a few more only name it.
+    if (i === 0) await projectHub(ctx, project.id, project.name)
     // A project whose folder was moved away: «Папку не знайдено» on its row.
     if (i === 1) rmSync(dir, { recursive: true, force: true })
   }

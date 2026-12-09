@@ -1,31 +1,16 @@
-import { useState, type ReactElement } from 'react'
-import { Plus, Unlink } from 'lucide-react'
-import type { EntityRef, EntitySummary } from '@shared/domain/common'
+import type { ReactElement } from 'react'
+import { Unlink } from 'lucide-react'
+import type { EntityRef } from '@shared/domain/common'
 import type { LinkedEntity } from '@shared/domain/system'
-import { refKey } from '@shared/wikilinks'
 import { useApi, useApiMutation } from '@/api/query'
-import { useEntitySearch } from '@/hooks/app/use-entity-search'
-import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandList
-} from '@/components/ui/command'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { LinkPicker } from '../link-picker'
 import { EntityRow } from '../entity-link'
 import { useOpenEntity } from '../use-open-entity'
-import { EntityOption } from '../entity-options'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '@/components/common/data/fold-button'
 import { useDetailMode, useReadOnly } from '../detail-mode-model'
-
-const LINKS_HINT =
-  'Пов’яжіть запис з іншим — ідею з дошкою, помилку зі сніпетом. Зв’язок видно з обох записів.'
 
 /** One empty list for every render while loading: usePresenceList compares the array itself. */
 const NO_LINKS: LinkedEntity[] = []
@@ -79,66 +64,5 @@ export function LinksPanel({ entity }: { entity: EntityRef }): ReactElement {
       )}
       <FoldButton fold={fold} />
     </section>
-  )
-}
-
-function LinkPicker({
-  entity,
-  linked
-}: {
-  entity: EntityRef
-  linked: EntitySummary[]
-}): ReactElement {
-  const [open, setOpen] = useState(false)
-  const [text, setText] = useState('')
-  const { items } = useEntitySearch(text, { enabled: open })
-  const create = useApiMutation('links', 'create', { successMessage: 'Зв’язок додано' })
-  const taken = new Set([refKey(entity), ...linked.map(refKey)])
-  // Hide the record itself and what's already linked.
-  const list = items.filter((i) => !taken.has(refKey(i)))
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="xs">
-              <Plus /> Зв’язати
-            </Button>
-          </PopoverTrigger>
-        </TooltipTrigger>
-        <TooltipContent className="max-w-64">{LINKS_HINT}</TooltipContent>
-      </Tooltip>
-      <PopoverContent className="w-96 rounded-2xl p-0" align="end">
-        <Command shouldFilter={false}>
-          <CommandInput placeholder="Знайти будь-що…" value={text} onValueChange={setText} />
-          <CommandList label="Записи для зв’язку">
-            {/* Before any search nothing is «not found»: say what to do instead. */}
-            <CommandEmpty>
-              {text.trim() ? 'Нічого не знайдено' : 'Почніть вводити назву запису'}
-            </CommandEmpty>
-            {list.length > 0 && (
-              <CommandGroup heading={text.trim() ? 'Результати' : 'Нещодавні'}>
-                {list.map((item) => (
-                  <EntityOption
-                    key={refKey(item)}
-                    item={item}
-                    onSelect={() => {
-                      create.mutate({
-                        fromType: entity.type,
-                        fromId: entity.id,
-                        toType: item.type,
-                        toId: item.id
-                      })
-                      setOpen(false)
-                      setText('')
-                    }}
-                  />
-                ))}
-              </CommandGroup>
-            )}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
   )
 }

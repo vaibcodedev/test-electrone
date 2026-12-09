@@ -2,6 +2,9 @@ import type { DevProject, Editor } from '@shared/domain/dev'
 
 export const EDITOR_LABEL: Record<Editor, string> = { vscode: 'VS Code', cursor: 'Cursor' }
 
+/** Where «Відкрити в…» sends the folder (devProjects.open). */
+export type OpenTarget = Editor | 'terminal' | 'folder'
+
 /** Script for the «Запустить» button: explicit main script, else dev / start / serve. */
 export function defaultScript(p: DevProject): string | null {
   if (p.mainScript && p.mainScript in p.scripts) return p.mainScript
