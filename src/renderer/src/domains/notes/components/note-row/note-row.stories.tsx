@@ -32,3 +32,5 @@ export const Default: Story = {}
 export const Active: Story = { args: { active: true } }
 export const NearlyEmpty: Story = { args: { note: NOTE_EMPTY } }
 export const LongText: Story = { args: { note: NOTE_LONG } }
+/** An open row without text: the same words, on ink. */
+export const NearlyEmptyActive: Story = { args: { note: NOTE_EMPTY, active: true } }

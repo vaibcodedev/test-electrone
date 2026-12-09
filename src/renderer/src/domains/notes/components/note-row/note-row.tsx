@@ -7,7 +7,9 @@ import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/record/tags'
 import { ListItem } from '@/components/common/data/list-item'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
+import { NO_TEXT } from '../../model/constants'
 
 /** A note in the master list: title, two lines of text, one meta line (folder · tags … time). */
 export function NoteRow({
@@ -29,7 +31,7 @@ export function NoteRow({
         <span className="truncate text-body font-medium">{note.title}</span>
         <FavoriteMark entity={{ type: 'note', id: note.id }} onInk={active} />
       </div>
-      {text && (
+      {text ? (
         <div
           className={cn(
             'mt-1 line-clamp-2 text-caption',
@@ -37,6 +39,10 @@ export function NoteRow({
           )}
         >
           {text}
+        </div>
+      ) : (
+        <div className="mt-1 text-caption">
+          <MissingText onInk={active}>{NO_TEXT}</MissingText>
         </div>
       )}
       {/* One meta line: folder · tags … time (time never drops to its own row). */}

@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { Library } from '@shared/domain/libraries'
 import { TagList } from '@/components/common/record/tags'
 import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { libraryLinks } from '../../model/constants'
 import { InstallCommand } from '../install-command'
@@ -10,7 +11,8 @@ import { StatusBadge } from '../status-badge'
 
 /**
  * Grid card: name and status, purpose in one line, the install command, tags and the npm / GitHub / docs buttons.
- * With a record open the list turns into one-line rows (name + status), so a narrow list pane stays readable.
+ * With a record open the list turns into compact rows (name + status, the purpose in one line), so a narrow list pane
+ * stays readable.
  */
 export function LibraryCard({
   lib,
@@ -55,12 +57,12 @@ export function LibraryCard({
       <RecordCard.Menu onHover>
         <StatusBadge status={lib.status} onInk={active} />
       </RecordCard.Menu>
+      {/* One line even without a purpose: the install commands of a grid row line up, and a list row says it too. */}
+      <RecordCard.Description className="line-clamp-1">
+        {lib.purpose || <MissingText>{NO_DESCRIPTION}</MissingText>}
+      </RecordCard.Description>
       {!compact && (
         <>
-          {/* One line even without a purpose: the install commands of a row line up. */}
-          <RecordCard.Description className="line-clamp-1">
-            {lib.purpose || NO_DESCRIPTION}
-          </RecordCard.Description>
           {/* Lifted above the card's link: the command is selected and copied, not a way to open the record. */}
           {lib.installCmd.trim() !== '' && (
             <RecordCard.Body>

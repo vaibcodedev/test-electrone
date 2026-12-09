@@ -7,8 +7,11 @@ import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/record/tags'
 import { ListItem } from '@/components/common/data/list-item'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
+import { MissingText } from '@/components/common/feedback/missing-text'
+import { textPreviewLine } from '@/lib/format/text-preview'
 import { CopyButton } from '@/components/common/actions/copy-button'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
+import { NO_TEXT } from '../../model/constants'
 
 /**
  * A record in the master list. A prompt with text gets its own «Скопіювати» beside the row's «⋯»;
@@ -35,6 +38,8 @@ export function ClaudeRow({
 }): ReactElement {
   const copyable = item.kind === 'prompt' && !!item.content.trim()
   const muted = active ? 'text-ink-muted' : 'text-muted-foreground'
+  // As on the tile: the summary, else the start of the text itself.
+  const text = item.summary || textPreviewLine(item.content, item.title)
   return (
     <div className="relative">
       {/* Room for the copy button only beside the title and summary: the meta line keeps the full
@@ -44,11 +49,9 @@ export function ClaudeRow({
           <span className="truncate text-body font-medium">{item.title}</span>
           <FavoriteMark entity={{ type: 'claude', id: item.id }} onInk={active} />
         </div>
-        {item.summary && (
-          <div className={cn('mt-1 line-clamp-2 text-caption', muted, copyable && 'pr-9')}>
-            {item.summary}
-          </div>
-        )}
+        <div className={cn('mt-1 line-clamp-2 text-caption', muted, copyable && 'pr-9')}>
+          {text || <MissingText onInk={active}>{NO_TEXT}</MissingText>}
+        </div>
         {/* One meta line like notes and fixes: type (unless filtered by it) · status · tags … time. */}
         <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
           {showKind && (

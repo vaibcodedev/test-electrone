@@ -28,11 +28,13 @@ import { SearchInput } from '@/components/common/data/search-input'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { ListItem } from '@/components/common/data/list-item'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { SEVERITY_LABEL } from '../model/labels'
+import { NO_SIGNS } from '../model/constants'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { bindMenu } from '@/components/common/record-menu'
@@ -266,10 +268,14 @@ export function RedFlagsPage(): ReactElement {
                           className="mt-0.5"
                         />
                       </div>
-                      {f.signs && (
+                      {f.signs ? (
                         <ItemDescription className="mt-1 line-clamp-2 text-caption">
                           {mdPreview(f.signs)}
                         </ItemDescription>
+                      ) : (
+                        <div className="mt-1 text-caption">
+                          <MissingText onInk={f.id === open}>{NO_SIGNS}</MissingText>
+                        </div>
                       )}
                     </div>
                     <SeverityBadge severity={f.severity} active={f.id === open} />

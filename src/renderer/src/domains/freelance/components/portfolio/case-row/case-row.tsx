@@ -3,7 +3,8 @@ import { BriefcaseBusiness } from 'lucide-react'
 import type { PortfolioCase } from '@shared/domain/freelance'
 import { mdPreview } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
-import { RecordCard } from '@/components/common/record/record-card'
+import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import { bindMenu } from '@/components/common/record-menu'
 import { caseMenu } from '../../../model/case-menu'
 
@@ -47,7 +48,9 @@ export function CaseRow({
       </RecordCard.Title>
       <RecordCard.Menu onHover />
       <RecordCard.Description className="line-clamp-1">
-        {mdPreview(c.result || c.problem || c.whatDone)}
+        {mdPreview(c.result || c.problem || c.whatDone) || (
+          <MissingText>{NO_DESCRIPTION}</MissingText>
+        )}
       </RecordCard.Description>
       {(c.niche || c.stack) && (
         <RecordCard.Meta className="gap-1.5">
