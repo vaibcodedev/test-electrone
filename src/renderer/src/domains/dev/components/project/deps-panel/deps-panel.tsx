@@ -46,7 +46,7 @@ export function DepsPanel({
       </SectionLabel>
       {error && (
         <p role="status" className="flex items-start gap-1.5 text-caption text-destructive">
-          <CircleAlert className="mt-0.5 size-3 shrink-0" /> {error}
+          <CircleAlert className="mt-0.5 size-4 shrink-0" /> {error}
         </p>
       )}
       {!report ? (

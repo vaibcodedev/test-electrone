@@ -38,9 +38,7 @@ export function SuggestionsNotice({
         <ItemTitle className="text-body">
           {count} {plural(count, ['запис згадує', 'записи згадують', 'записів згадують'])} «{name}»
         </ItemTitle>
-        <ItemDescription className="text-caption">
-          Їх ще не пов’язано з проєктом — зв’яжіть, щоб вони були тут.
-        </ItemDescription>
+        <ItemDescription className="text-caption">Вони ще не пов’язані з проєктом.</ItemDescription>
       </ItemContent>
       <ItemActions className="flex-wrap">
         <Button size="xs" variant="outline" onClick={onReview}>
