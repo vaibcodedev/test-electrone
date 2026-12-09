@@ -161,9 +161,11 @@ test.describe('фінанси: ШІ у фінпланах', () => {
       await expect(ask).toBeHidden()
       expect(seen.at(-1)).not.toContain(title)
       await expect(explain.getByText('План встигає')).toBeVisible()
-      // The model's link and picture are text, never a link to click or an image to load.
-      await expect(explain.getByText('деталі')).toBeVisible()
-      await expect(explain.locator('a, img')).toHaveCount(0)
+      // The model's link and picture never navigate or load: no href, no img — each asks first, showing the address.
+      await expect(explain.getByRole('button', { name: 'деталі' })).toBeVisible()
+      await expect(explain.getByText('Зображення «графік» з example.com')).toBeVisible()
+      await expect(explain.locator('[href], img, [src]')).toHaveCount(0)
+      await expect(explain.locator('[data-untrusted-link]')).toHaveCount(2)
       await expect(explain.getByRole('note')).toContainText('98 765')
     } finally {
       server.close()
