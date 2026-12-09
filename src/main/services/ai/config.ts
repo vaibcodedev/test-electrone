@@ -155,6 +155,7 @@ export abstract class AiConfig {
       next.consented = next.consented.filter((p) => p !== 'custom')
     }
     if (
+      (current.enabled && !next.enabled) ||
       next.preset !== current.preset ||
       next.baseUrl !== current.baseUrl ||
       next.model !== current.model
@@ -168,6 +169,7 @@ export abstract class AiConfig {
   setKey(args: { key: string }): AiStatus {
     const key = aiKeySchema.parse(args).key.replace(/^Bearer\s+/i, '')
     if (/\s/.test(key)) throw new UserError('У ключі не може бути пробілів — скопіюйте його ще раз')
+    this.cancelAll()
     this.deps.store.setSecret(keyName(this.settings.preset), this.deps.secrets.encrypt(key))
     return this.status()
   }
@@ -178,7 +180,7 @@ export abstract class AiConfig {
     return this.status()
   }
 
-  /** Aborts every request in flight: the provider, its address, model or key changed under all of them. */
+  /** Aborts every request in flight: AI switched off, or the provider, its address, model or key changed under them. */
   protected cancelAll(): void {
     for (const c of this.inflight.keys()) c.abort()
     this.inflight.clear()

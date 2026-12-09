@@ -352,4 +352,20 @@ describe('cancelling a request', () => {
     await expect(b).rejects.toThrow('Запит скасовано')
     await expect(ai.api().cancel({ key: 'two words' })).rejects.toThrow()
   })
+
+  it('a new key or AI switched off stops every request; a limit change does not', async () => {
+    const { ai, calls } = waiting()
+    const ask = (key: string): Promise<AiReply> =>
+      ai.request({ system: 's', prompt: key, maxTokens: 16 }, { recordText: false, key })
+    const first = ask('k1')
+    await vi.waitFor(() => expect(calls).toHaveLength(1))
+    ai.setConfig({ dailyLimit: 50 })
+    expect(calls[0].signal.aborted).toBe(false)
+    ai.setKey({ key: 'new-key-0001' })
+    await expect(first).rejects.toThrow('Запит скасовано')
+    const second = ask('k2')
+    await vi.waitFor(() => expect(calls).toHaveLength(2))
+    ai.setConfig({ enabled: false })
+    await expect(second).rejects.toThrow('Запит скасовано')
+  })
 })
