@@ -19,7 +19,9 @@ export {
   aiConfigPatchSchema,
   aiKeySchema,
   aiUsageSchema,
-  aiSuggestTagsSchema
+  aiSuggestTagsSchema,
+  aiRequestKeySchema,
+  aiCancelSchema
 } from './settings'
 export type {
   AiSettings,
@@ -28,5 +30,6 @@ export type {
   AiStatus,
   AiTestResult,
   AiTagSuggestion,
-  AiSuggestTagsInput
+  AiSuggestTagsInput,
+  AiCancelInput
 } from './settings'

@@ -60,7 +60,8 @@ const keyName = (preset: string): string => `ai:${preset}`
 
 /** Presets, keys, usage and the connection a request goes through. */
 export abstract class AiConfig {
-  protected readonly inflight = new Set<AbortController>()
+  /** Requests on their way, each with the key its feature gave it (null — a request without one). */
+  protected readonly inflight = new Map<AbortController, string | null>()
   protected readonly now: () => number
 
   constructor(protected readonly deps: AiDeps) {
@@ -158,7 +159,7 @@ export abstract class AiConfig {
       next.baseUrl !== current.baseUrl ||
       next.model !== current.model
     )
-      this.cancel()
+      this.cancelAll()
     this.deps.store.updateAiSettings(next)
     return this.status()
   }
@@ -172,15 +173,27 @@ export abstract class AiConfig {
   }
 
   clearKey(): AiStatus {
-    this.cancel()
+    this.cancelAll()
     this.deps.store.setSecret(keyName(this.settings.preset), null)
     return this.status()
   }
 
-  /** Aborts every request in flight (another provider chosen, the record closed). */
-  cancel(): void {
-    for (const c of this.inflight) c.abort()
+  /** Aborts every request in flight: the provider, its address, model or key changed under all of them. */
+  protected cancelAll(): void {
+    for (const c of this.inflight.keys()) c.abort()
     this.inflight.clear()
+  }
+
+  /**
+   * Aborts only the requests started with this key (the chat's «Зупинити», a closed plan window or record) — the
+   * other features' requests go on. Without a key — only the requests started without one.
+   */
+  cancel(key: string | null = null): void {
+    for (const [c, k] of this.inflight) {
+      if (k !== key) continue
+      c.abort()
+      this.inflight.delete(c)
+    }
   }
 
   protected connection(): AiConnection {

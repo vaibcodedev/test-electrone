@@ -1,6 +1,7 @@
 /** AI: presets, plan AI and the AI chat. */
 
 import type {
+  AiCancelInput,
   AiConfigPatch,
   AiStatus,
   AiSuggestTagsInput,
@@ -34,8 +35,11 @@ export interface AiApi {
    * after the warning that the record text goes to it.
    */
   suggestTags(input: AiSuggestTagsInput): Promise<AiTagSuggestion[]>
-  /** Aborts the requests in flight (the record was closed). */
-  cancel(): Promise<void>
+  /**
+   * Aborts the request started with this key (the chat's «Зупинити», a closed record or plan window); other
+   * features' requests go on. Without a key — only requests started without one.
+   */
+  cancel(input?: AiCancelInput): Promise<void>
 }
 
 /**

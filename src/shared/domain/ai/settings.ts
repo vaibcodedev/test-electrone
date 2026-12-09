@@ -96,10 +96,26 @@ export interface AiTagSuggestion {
   color: string | null
 }
 
+/**
+ * Names one request of a feature, so `ai.cancel` stops it and nothing else: the renderer makes one per request
+ * (`crypto.randomUUID()`), ШІ у фінпланах uses the id of the shown request.
+ */
+export const aiRequestKeySchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[\w-]+$/)
+
+export const aiCancelSchema = z.object({ key: aiRequestKeySchema }).optional()
+
+export type AiCancelInput = z.infer<typeof aiCancelSchema>
+
 export const aiSuggestTagsSchema = z.object({
   ref: entityRefSchema,
   /** The person has just agreed in the warning that the text goes to this cloud provider. */
-  consent: z.boolean().optional()
+  consent: z.boolean().optional(),
+  /** `ai.cancel({ key })` stops this request only (the record closed). */
+  key: aiRequestKeySchema.optional()
 })
 
 export type AiSuggestTagsInput = z.infer<typeof aiSuggestTagsSchema>

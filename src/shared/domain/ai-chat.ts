@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { entityRefSchema, idSchema, type EntityRef } from './common'
 import { MAX } from './limits'
 import { aiActionEditsSchema, aiActionSchema } from './ai-actions'
+import { aiRequestKeySchema } from './ai'
 
 export {
   AI_ACTION_TYPES,
@@ -112,7 +113,9 @@ export const aiChatSendSchema = z.object({
   /** The person has just agreed that record texts go to this cloud provider. */
   consent: z.boolean().optional(),
   /** «Повторити відповідь»: the chat's last question and answer are replaced by the new ones. */
-  retry: z.boolean().default(false)
+  retry: z.boolean().default(false),
+  /** `ai.cancel({ key })` («Зупинити») stops this request only. */
+  key: aiRequestKeySchema.optional()
 })
 export type AiChatSendInput = z.input<typeof aiChatSendSchema>
 

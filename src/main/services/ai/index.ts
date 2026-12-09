@@ -1,5 +1,6 @@
 import type { AiApi } from '@shared/api'
 import {
+  aiCancelSchema,
   aiSuggestTagsSchema,
   type AiSuggestTagsInput,
   type AiTagSuggestion,
@@ -17,10 +18,14 @@ import { AiConfig, NOT_CHAT_MODEL, SETTINGS_HINT, TIMEOUT } from './config'
  * requests guards the bill; today's requests and tokens are counted and survive a restart.
  */
 export class AiService extends AiConfig {
-  /** One model call: the daily cap first, usage counted from the answer, cancellable through `cancel()`. */
+  /**
+   * One model call: the daily cap first, usage counted from the answer, cancellable through `cancel(key)` —
+   * the key its feature gave it (null — only `cancel()` without a key, or a provider switch, stops it).
+   */
   private async send(
     conn: AiConnection,
-    req: Omit<AiRequest, 'timeoutMs' | 'signal'>
+    req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
+    key: string | null = null
   ): Promise<AiReply> {
     const s = this.settings
     const before = this.usage()
@@ -29,7 +34,7 @@ export class AiService extends AiConfig {
         `Денний ліміт вичерпано: ${before.requests} з ${s.dailyLimit} запитів. Змінити його можна в ${SETTINGS_HINT}`
       )
     const controller = new AbortController()
-    this.inflight.add(controller)
+    this.inflight.set(controller, key)
     const timeoutMs = conn.local ? TIMEOUT.local : TIMEOUT.cloud
     try {
       const adapter = this.deps.adapters[conn.preset.protocol]
@@ -91,7 +96,7 @@ export class AiService extends AiConfig {
   async models(): Promise<string[]> {
     const conn = this.connection()
     const controller = new AbortController()
-    this.inflight.add(controller)
+    this.inflight.set(controller, null)
     try {
       const list = await this.deps.adapters[conn.preset.protocol].models(conn, {
         timeoutMs: conn.local ? TIMEOUT.local : TIMEOUT.cloud,
@@ -126,17 +131,18 @@ export class AiService extends AiConfig {
 
   /**
    * One request of a feature (the chat): the same checks, daily limit and usage counter as every other one.
-   * `recordText` — the request carries texts of the person's records (asks for consent before the cloud).
+   * `recordText` — the request carries texts of the person's records (asks for consent before the cloud); `key` —
+   * what `cancel(key)` stops it by.
    */
   async request(
     req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
-    opts: { recordText: boolean; consent?: boolean }
+    opts: { recordText: boolean; consent?: boolean; key?: string }
   ): Promise<AiReply> {
-    return this.send(this.ready(opts), req)
+    return this.send(this.ready(opts), req, opts.key ?? null)
   }
 
   async suggestTags(input: AiSuggestTagsInput): Promise<AiTagSuggestion[]> {
-    const { ref, consent } = aiSuggestTagsSchema.parse(input)
+    const { ref, consent, key } = aiSuggestTagsSchema.parse(input)
     const conn = this.ready({ recordText: true, consent })
     const text = this.deps.records.text(ref)
     if (!text) throw new NotFoundError(ref.type, ref.id)
@@ -144,12 +150,16 @@ export class AiService extends AiConfig {
       throw new UserError('Запис порожній — додайте текст, і ШІ запропонує мітки')
     const existing = this.deps.records.allTags()
     const current = this.deps.records.tagsOf(ref)
-    const reply = await this.send(conn, {
-      system: TAG_SYSTEM,
-      prompt: buildTagPrompt({ ...text, existing, current }),
-      maxTokens: 2048,
-      effort: 'low'
-    })
+    const reply = await this.send(
+      conn,
+      {
+        system: TAG_SYSTEM,
+        prompt: buildTagPrompt({ ...text, existing, current }),
+        maxTokens: 2048,
+        effort: 'low'
+      },
+      key ?? null
+    )
     const suggestions = toSuggestions(parseTagReply(reply.text), existing, current)
     if (!suggestions.length) {
       log.warn(`[ai] no tags in the answer (${reply.text.length} chars)`)
@@ -169,7 +179,7 @@ export class AiService extends AiConfig {
       test: () => this.test(),
       models: () => this.models(),
       suggestTags: (input) => this.suggestTags(input),
-      cancel: async () => this.cancel()
+      cancel: async (input) => this.cancel(aiCancelSchema.parse(input)?.key ?? null)
     }
   }
 }

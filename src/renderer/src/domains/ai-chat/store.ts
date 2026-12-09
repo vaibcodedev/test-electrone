@@ -35,6 +35,8 @@ interface ChatSession {
   failure: (Outgoing & { message: string }) | null
   /** «Зупинити» was pressed: the cancelled request returns its text to the composer instead of an error. */
   stopping: boolean
+  /** The key of the request in flight: «Зупинити» cancels it and no other feature's request. */
+  requestKey: string | null
   /** Actions with a request in flight («Застосувати», «Скасувати»). */
   busy: Record<string, true>
   /** A question waiting for «Надіслати» in the warning before the first cloud request with record texts. */
@@ -51,6 +53,7 @@ export const useChatSession = create<ChatSession>(() => ({
   pending: null,
   failure: null,
   stopping: false,
+  requestKey: null,
   busy: {},
   consent: null,
   edits: {}
@@ -88,19 +91,26 @@ export async function sendMessage(out: Outgoing, consent?: boolean): Promise<voi
   const s = useChatSession.getState()
   if (s.pending) return
   const from = s.chatId
-  useChatSession.setState({ pending: out, failure: null, draft: '', stopping: false })
+  const key = crypto.randomUUID()
+  useChatSession.setState({
+    pending: out,
+    failure: null,
+    draft: '',
+    stopping: false,
+    requestKey: key
+  })
   try {
-    const chat = await api.aiChat.send({ chatId: from, ...out, consent })
+    const chat = await api.aiChat.send({ chatId: from, ...out, consent, key })
     putChat(chat)
     // Another chat opened meanwhile stays open; the answer is in its own chat.
     if (useChatSession.getState().chatId === from) useChatSession.setState({ chatId: chat.id })
-    useChatSession.setState({ pending: null })
+    useChatSession.setState({ pending: null, requestKey: null })
   } catch (e) {
     const stopped = useChatSession.getState().stopping
     useChatSession.setState((st) =>
       stopped
-        ? { pending: null, stopping: false, draft: st.draft || out.text }
-        : { pending: null, failure: { ...out, message: message(e) } }
+        ? { pending: null, requestKey: null, stopping: false, draft: st.draft || out.text }
+        : { pending: null, requestKey: null, failure: { ...out, message: message(e) } }
     )
     if (!(e instanceof ApiError)) reportError(e, 'ai-chat:send')
   } finally {
@@ -117,9 +127,10 @@ export function retryLast(chat: AiChat, page: string): void {
 }
 
 export function stopMessage(): void {
-  if (!useChatSession.getState().pending) return
+  const { pending, requestKey } = useChatSession.getState()
+  if (!pending || !requestKey) return
   useChatSession.setState({ stopping: true })
-  void api.ai.cancel()
+  void api.ai.cancel({ key: requestKey })
 }
 
 export function newChat(): void {

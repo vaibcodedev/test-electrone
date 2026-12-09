@@ -17,10 +17,11 @@ export function useShownRequest<R>(
   const [state, setState] = useState<Request>(CLOSED)
   // Bumped on every start and close: an answer that comes for an older one is dropped.
   const round = useRef(0)
-  const sending = useRef(false)
+  // The id of the shown request on its way — its key in `ai.cancel`: only this request stops.
+  const sending = useRef<string | null>(null)
   useEffect(
     () => () => {
-      if (sending.current) void api.ai.cancel()
+      if (sending.current) void api.ai.cancel({ key: sending.current })
     },
     []
   )
@@ -38,17 +39,17 @@ export function useShownRequest<R>(
       const preview = state.preview
       if (!preview || state.sending) return
       const mine = round.current
-      sending.current = true
+      sending.current = preview.id
       setState((s) => ({ ...s, sending: true, error: null }))
       send(preview.id).then(
         (r) => {
-          sending.current = false
+          if (sending.current === preview.id) sending.current = null
           if (mine !== round.current) return
           setState(CLOSED)
           onResult(r)
         },
         (e: Error) => {
-          sending.current = false
+          if (sending.current === preview.id) sending.current = null
           if (mine === round.current) setState((s) => ({ ...s, sending: false, error: e.message }))
         }
       )
@@ -56,8 +57,8 @@ export function useShownRequest<R>(
     close: () => {
       round.current++
       if (sending.current) {
-        sending.current = false
-        void api.ai.cancel()
+        void api.ai.cancel({ key: sending.current })
+        sending.current = null
       }
       // Only `open` changes: the window keeps its content through the exit animation.
       setState((s) => ({ ...s, open: false }))

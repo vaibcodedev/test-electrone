@@ -50,13 +50,11 @@ export function useTagSuggestions(
   const [asking, setAsking] = useState(false)
   const suggest = useApiMutation('ai', 'suggestTags', { silent: true })
   const createTag = useApiMutation('tags', 'create')
-  const pendingRef = useRef(false)
-  useEffect(() => {
-    pendingRef.current = suggest.isPending
-  })
+  // The key of the request on its way: closing the record cancels it and no other feature's request.
+  const pendingRef = useRef<string | null>(null)
   useEffect(
     () => () => {
-      if (pendingRef.current) void api.ai.cancel()
+      if (pendingRef.current) void api.ai.cancel({ key: pendingRef.current })
     },
     []
   )
@@ -64,11 +62,16 @@ export function useTagSuggestions(
   const run = (consent: boolean): void => {
     if (!entity || suggest.isPending) return
     setResult({ key, list: [], error: null })
+    const request = crypto.randomUUID()
+    pendingRef.current = request
     suggest.mutate(
-      { ref: entity, consent },
+      { ref: entity, consent, key: request },
       {
         onSuccess: (list) => setResult({ key, list, error: null }),
-        onError: (e) => setResult({ key, list: [], error: e.message })
+        onError: (e) => setResult({ key, list: [], error: e.message }),
+        onSettled: () => {
+          if (pendingRef.current === request) pendingRef.current = null
+        }
       }
     )
   }

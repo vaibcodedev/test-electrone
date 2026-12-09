@@ -155,7 +155,8 @@ export class PlanAiService {
     try {
       reply = await this.deps.ai.request(
         { system: p.system, prompt: p.prompt, ...opts },
-        { recordText: false }
+        // The shown request's id is its key: closing the window stops this request only.
+        { recordText: false, key: id }
       )
     } catch (e) {
       // Failed: «Надіслати ще раз» may send it again.

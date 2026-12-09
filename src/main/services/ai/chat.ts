@@ -82,7 +82,7 @@ export class AiChatService {
 
   async send(input: AiChatSendInput): Promise<AiChat> {
     const sent = aiChatSendSchema.parse(input)
-    const { chatId, text, context, search, consent, retry } = sent
+    const { chatId, text, context, search, consent, retry, key } = sent
     // The id of an open debt never goes along with the page route.
     const page = aiSafePage(sent.page)
     const stored = chatId ? this.deps.history.get(chatId) : null
@@ -111,7 +111,7 @@ export class AiChatService {
         maxTokens: MAX_TOKENS,
         effort: 'medium'
       },
-      { recordText: !!record || !!found?.length, consent }
+      { recordText: !!record || !!found?.length, consent, key }
     )
     const parsed = parseChatReply(reply.text)
     const linked = linkCitations(parsed.text, block?.sources ?? [])

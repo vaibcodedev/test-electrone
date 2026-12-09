@@ -11,7 +11,7 @@ import type { ChatRecord } from './chat-prompt'
 export interface AiRequester {
   request(
     req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
-    opts: { recordText: boolean; consent?: boolean }
+    opts: { recordText: boolean; consent?: boolean; key?: string }
   ): Promise<AiReply>
 }
 

@@ -287,3 +287,60 @@ describe('overloaded provider', () => {
     expect(complete).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('cancelling a request', () => {
+  /** A model that answers only when told to, and stops when its request is aborted. */
+  function waiting(): {
+    ai: AiService
+    calls: { signal: AbortSignal; reply: () => void }[]
+  } {
+    const { ai, complete } = setup()
+    const calls: { signal: AbortSignal; reply: () => void }[] = []
+    complete.mockImplementation(
+      (_conn, req) =>
+        new Promise<AiReply>((resolve, reject) => {
+          const reply = (): void =>
+            resolve({ text: '{"tags":["react"]}', model: 'm', inputTokens: 1, outputTokens: 1 })
+          req.signal?.addEventListener('abort', () => reject(new UserError('Запит скасовано')))
+          calls.push({ signal: req.signal as AbortSignal, reply })
+        })
+    )
+    ai.setConfig({ enabled: true, preset: 'ollama' })
+    return { ai, calls }
+  }
+
+  it('stops only the request with its key — two features run side by side', async () => {
+    const { ai, calls } = waiting()
+    const chat = ai.request({ system: 's', prompt: 'чат' }, { recordText: false, key: 'chat-1' })
+    const tags = ai.suggestTags({ ref: { type: 'idea', id: 'i1' }, key: 'tags-1' })
+    await vi.waitFor(() => expect(calls).toHaveLength(2))
+    await ai.api().cancel({ key: 'chat-1' })
+    await expect(chat).rejects.toThrow('Запит скасовано')
+    expect(calls[1].signal.aborted).toBe(false)
+    calls[1].reply()
+    await expect(tags).resolves.toHaveLength(1)
+  })
+
+  it('without a key stops only the requests started without one', async () => {
+    const { ai, calls } = waiting()
+    const keyed = ai.request({ system: 's', prompt: 'план' }, { recordText: false, key: 'plan-1' })
+    const bare = ai.request({ system: 's', prompt: 'старий' }, { recordText: false })
+    await vi.waitFor(() => expect(calls).toHaveLength(2))
+    await ai.api().cancel()
+    await expect(bare).rejects.toThrow('Запит скасовано')
+    expect(calls[0].signal.aborted).toBe(false)
+    calls[0].reply()
+    await expect(keyed).resolves.toMatchObject({ model: 'm' })
+  })
+
+  it('another provider stops every request; a malformed key is refused', async () => {
+    const { ai, calls } = waiting()
+    const a = ai.request({ system: 's', prompt: 'a' }, { recordText: false, key: 'a' })
+    const b = ai.request({ system: 's', prompt: 'b' }, { recordText: false })
+    await vi.waitFor(() => expect(calls).toHaveLength(2))
+    ai.setConfig({ preset: 'lmstudio' })
+    await expect(a).rejects.toThrow('Запит скасовано')
+    await expect(b).rejects.toThrow('Запит скасовано')
+    await expect(ai.api().cancel({ key: 'two words' })).rejects.toThrow()
+  })
+})
