@@ -11,8 +11,9 @@ import { SettingsRow, SettingsSection } from '@/components/common/form/settings-
 import { SeedSetRow } from '../seed-set-row'
 
 const DEV_ENTER =
-  'У режимі розробки перезапуск не працює: закрийте Vault і запустіть npm run dev -- -- --vault-sandbox'
-const DEV_EXIT = 'У режимі розробки перезапуск не працює: закрийте Vault і запустіть npm run dev'
+  'Перезапуск не працює, коли electron-vite запущено не через npm run dev: закрийте Vault і запустіть npm run dev -- -- --vault-sandbox'
+const DEV_EXIT =
+  'Перезапуск не працює, коли electron-vite запущено не через npm run dev: закрийте Vault і запустіть npm run dev'
 
 /**
  * Налаштування → «Тестовий режим» (#sandbox). The card renders at once, so /settings#sandbox scrolls to it while

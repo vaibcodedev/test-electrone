@@ -50,7 +50,7 @@ export const sandboxSection: GuideSection = {
           ],
           [
             'Набір у режимі розробки',
-            'Під npm run dev перезапуску немає. Порожню тестову базу можна заповнити кнопкою «Заповнити», а набір заново — командою npm run dev -- -- --vault-sandbox --vault-sandbox-reset --vault-sandbox-seed=many (states — «Усі стани», demo — «Звичайна»; без --vault-sandbox-seed — порожня).'
+            'Під npm run dev усе працює так само, як у встановленій програмі: «Увімкнути», набори, «Очистити й перезапустити». Скрипт запуску сам перезапускає dev (займає кілька секунд). Те саме з командного рядка: npm run dev -- -- --vault-sandbox --vault-sandbox-reset --vault-sandbox-seed=many (states — «Усі стани», demo — «Звичайна»; без --vault-sandbox-seed — порожня).'
           ],
           [
             'Очистити',

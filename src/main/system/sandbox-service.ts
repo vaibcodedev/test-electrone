@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { existsSync, statSync } from 'fs'
+import { existsSync, statSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import type { SandboxApi } from '@shared/api'
 import { z } from 'zod'
@@ -12,7 +12,16 @@ import {
 } from '@shared/domain/sandbox'
 import type { EventBus } from '../core/event-bus'
 import { log } from '../core/logger'
-import { canRelaunch, dirSize, relaunchArgs, removeSandbox, type Profile } from '../core/profile'
+import {
+  canRelaunch,
+  DEV_RELAUNCH_ENV,
+  DEV_RELAUNCH_EXIT,
+  devPassArgs,
+  dirSize,
+  relaunchArgs,
+  removeSandbox,
+  type Profile
+} from '../core/profile'
 import { UserError } from '../core/util'
 import type { SeedService } from '../services/seed-service'
 
@@ -24,6 +33,13 @@ export type Relaunch = (args: string[]) => void
  */
 export const electronRelaunch: Relaunch = (args) => {
   app.releaseSingleInstanceLock()
+  const handoff = process.env[DEV_RELAUNCH_ENV]
+  if (!app.isPackaged && handoff) {
+    // npm run dev: the script around electron-vite starts it again with these flags (scripts/dev-relaunch.mjs).
+    writeFileSync(handoff, JSON.stringify({ args: devPassArgs(args) }))
+    app.exit(DEV_RELAUNCH_EXIT)
+    return
+  }
   app.relaunch({ args })
   app.exit(0)
 }
@@ -132,8 +148,8 @@ export class SandboxService {
     if (!this.canSwitch) {
       throw new UserError(
         target === 'sandbox'
-          ? 'У режимі розробки перезапуск не працює — закрийте Vault і запустіть npm run dev -- -- --vault-sandbox'
-          : 'У режимі розробки перезапуск не працює — закрийте Vault і запустіть npm run dev'
+          ? 'Перезапуск не працює, коли electron-vite запущено не через npm run dev — закрийте Vault і запустіть npm run dev -- -- --vault-sandbox'
+          : 'Перезапуск не працює, коли electron-vite запущено не через npm run dev — закрийте Vault і запустіть npm run dev'
       )
     }
     if (this.switching) throw new UserError('Vault уже перезапускається')

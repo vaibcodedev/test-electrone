@@ -110,6 +110,13 @@ describe('шляхи', () => {
     expect(canRelaunch(true, { ELECTRON_RENDERER_URL: 'http://localhost:5173' })).toBe(true)
     expect(canRelaunch(false, {})).toBe(true)
     expect(canRelaunch(false, { ELECTRON_RENDERER_URL: 'http://localhost:5173' })).toBe(false)
+    // Through scripts/electron-vite.mjs the script restarts dev: the relaunch works.
+    expect(
+      canRelaunch(false, {
+        ELECTRON_RENDERER_URL: 'http://localhost:5173',
+        VAULT_DEV_RELAUNCH_FILE: '/tmp/x.json'
+      })
+    ).toBe(true)
   })
 })
 

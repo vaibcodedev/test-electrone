@@ -148,9 +148,24 @@ export function relaunchArgs(
   return args
 }
 
-/** Under `npm run dev` electron-vite owns the process: a relaunch would start Electron without the dev server. */
+/**
+ * `npm run dev` (scripts/electron-vite.mjs, scripts/dev-relaunch.mjs): the app writes the arguments of the next start
+ * to the file named by this variable and exits with DEV_RELAUNCH_EXIT; the script starts electron-vite again.
+ */
+export const DEV_RELAUNCH_ENV = 'VAULT_DEV_RELAUNCH_FILE'
+export const DEV_RELAUNCH_EXIT = 75
+
+/** The flags (`--…`) of a start: what the dev script passes on to Electron; the app path is not one of them. */
+export const devPassArgs = (args: readonly string[]): string[] =>
+  args.filter((a) => a.startsWith('--'))
+
+/**
+ * Under `npm run dev` electron-vite owns the process: app.relaunch() would start Electron without the dev server.
+ * Through scripts/electron-vite.mjs the restart is the script's job (DEV_RELAUNCH_ENV is set); started any other
+ * way (electron-vite called directly) there is none.
+ */
 export function canRelaunch(isPackaged: boolean, env: NodeJS.ProcessEnv = process.env): boolean {
-  return isPackaged || !env['ELECTRON_RENDERER_URL']
+  return isPackaged || !env['ELECTRON_RENDERER_URL'] || !!env[DEV_RELAUNCH_ENV]
 }
 
 /**
