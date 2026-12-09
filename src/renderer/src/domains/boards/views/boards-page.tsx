@@ -4,6 +4,7 @@ import { useInfiniteApi } from '@/api/query'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { VirtualGrid } from '@/components/common/data/virtual-list'
+import { TitleCount } from '@/components/common/data/title-count'
 import { Button } from '@/components/ui/button'
 import { bindMenu } from '@/components/common/record-menu'
 import { boardMenu } from '../model/board-menu'
@@ -13,11 +14,22 @@ import { CreateBoardDialog } from '../components/create-board-dialog'
 export function BoardsPage(): ReactElement {
   const page = useInfiniteApi('boards', 'list')
   const [creating, setCreating] = useState(false)
+  const n = page.items.length
+  // A compact header (docs/design-system.md §10): the count beside the title instead of a subtitle line; only an
+  // empty base says what boards are for.
+  const blank = !page.isLoading && !n
   return (
     <Page>
       <PageHeader
-        title="Дошки"
-        subtitle="Окрема канбан-дошка на кожен проєкт."
+        title={
+          <>
+            Дошки
+            {n > 0 && (
+              <TitleCount n={n} hasMore={page.hasMore} forms={['дошка', 'дошки', 'дошок']} />
+            )}
+          </>
+        }
+        subtitle={blank ? 'Окрема канбан-дошка на кожен проєкт.' : undefined}
         actions={
           <Button variant="lime" onClick={() => setCreating(true)}>
             <Plus /> Нова дошка

@@ -26,6 +26,7 @@ import { BOARD_VIEWS } from '../../model/labels'
 import { BOARD_LIMITS, TITLE_EDIT_HINT } from '../../model/constants'
 import { useBoardView } from '../../hooks/use-board-view'
 import { useCardTemplates } from '../../hooks/use-card-templates'
+import { useNarrowHeader } from '../../hooks/use-narrow-header'
 import { BoardInfoSheet } from '../board-info-sheet'
 import { BoardProjectLink } from '../board-project-link'
 import { IconAction } from '@/components/common/actions/icon-action'
@@ -53,10 +54,12 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
   // Only the title follows view/edit: the kanban and the view switch work in any mode.
   const mode = useRecordMode(board.id, 'board')
   const templates = useCardTemplates()
+  const [narrow, headerRef] = useNarrowHeader()
 
   return (
-    // Wraps: on a narrow page (the AI chat open) the actions go under the name, which was squeezed to a letter.
-    <header className="flex flex-wrap items-start gap-4 px-8 pt-6 pb-4">
+    // One row: the name, then the actions; a narrow header (the AI chat open, 960) gets the view switch as icons, so
+    // the row still fits. Narrower still, the actions wrap under the name (it was squeezed to a letter), 8px below.
+    <header ref={headerRef} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-8 pt-6 pb-4">
       <RecordMode mode={mode}>
         <div className="min-w-0 flex-[1_1_14rem]">
           {/* Two lines while reading so a long name never pushes the kanban down; the whole name while editing. */}
@@ -80,7 +83,10 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
         <Segmented
           value={view}
           onChange={(v) => setView('board', v)}
-          options={BOARD_VIEWS.map((v) => ({ value: v.value, label: v.label }))}
+          label="Вигляд дошки"
+          options={BOARD_VIEWS.map(({ value, label, icon: Icon }) =>
+            narrow ? { value, label: <Icon aria-hidden />, title: label } : { value, label }
+          )}
         />
         <PinButtons entity={{ type: 'board', id: board.id }} />
         {/* «Скасувати» of a title edit reverts the whole board row (description, tags, archive too), so those

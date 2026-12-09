@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { BOARD } from '../boards.fixtures'
 import { BoardHeader } from './'
@@ -17,4 +18,14 @@ export const LongTitle: Story = {
   args: {
     board: { ...BOARD, title: 'Дуже довга назва дошки, що займає кілька рядків. '.repeat(4) }
   }
+}
+/** A narrow header (the AI chat open): the view switch turns into icons with tooltips, the row stays one line. */
+export const Narrow: Story = {
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-[760px]">
+        <Story />
+      </div>
+    )
+  ]
 }
