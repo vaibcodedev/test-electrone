@@ -311,7 +311,10 @@ describe('cancelling a request', () => {
 
   it('stops only the request with its key — two features run side by side', async () => {
     const { ai, calls } = waiting()
-    const chat = ai.request({ system: 's', prompt: 'чат' }, { recordText: false, key: 'chat-1' })
+    const chat = ai.request(
+      { system: 's', prompt: 'чат', maxTokens: 16 },
+      { recordText: false, key: 'chat-1' }
+    )
     const tags = ai.suggestTags({ ref: { type: 'idea', id: 'i1' }, key: 'tags-1' })
     await vi.waitFor(() => expect(calls).toHaveLength(2))
     await ai.api().cancel({ key: 'chat-1' })
@@ -323,8 +326,11 @@ describe('cancelling a request', () => {
 
   it('without a key stops only the requests started without one', async () => {
     const { ai, calls } = waiting()
-    const keyed = ai.request({ system: 's', prompt: 'план' }, { recordText: false, key: 'plan-1' })
-    const bare = ai.request({ system: 's', prompt: 'старий' }, { recordText: false })
+    const keyed = ai.request(
+      { system: 's', prompt: 'план', maxTokens: 16 },
+      { recordText: false, key: 'plan-1' }
+    )
+    const bare = ai.request({ system: 's', prompt: 'старий', maxTokens: 16 }, { recordText: false })
     await vi.waitFor(() => expect(calls).toHaveLength(2))
     await ai.api().cancel()
     await expect(bare).rejects.toThrow('Запит скасовано')
@@ -335,8 +341,11 @@ describe('cancelling a request', () => {
 
   it('another provider stops every request; a malformed key is refused', async () => {
     const { ai, calls } = waiting()
-    const a = ai.request({ system: 's', prompt: 'a' }, { recordText: false, key: 'a' })
-    const b = ai.request({ system: 's', prompt: 'b' }, { recordText: false })
+    const a = ai.request(
+      { system: 's', prompt: 'a', maxTokens: 16 },
+      { recordText: false, key: 'a' }
+    )
+    const b = ai.request({ system: 's', prompt: 'b', maxTokens: 16 }, { recordText: false })
     await vi.waitFor(() => expect(calls).toHaveLength(2))
     ai.setConfig({ preset: 'lmstudio' })
     await expect(a).rejects.toThrow('Запит скасовано')
