@@ -130,7 +130,7 @@ export function BookmarksPage(): ReactElement | null {
                 <KindFilter value={kind} counts={kindCounts} onChange={setKind} />
               )}
               <FavoriteFilter type="bookmark" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="bookmark" value={tagId} onChange={setTagId} />
               <SearchInput
                 value={search}
                 onChange={setSearch}

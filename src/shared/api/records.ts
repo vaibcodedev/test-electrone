@@ -1,6 +1,7 @@
 /** Cross-cutting record features: tags, links, mentions, pins, search, revisions, trash, files. */
 
 import type { EntityRef, EntitySummary, PageQuery, Tag, TagWithUsage } from '../domain/common'
+import type { EntityType } from '../entity-types'
 import type { ClipboardImage, FileSource } from '../domain/designs'
 import type {
   Attachment,
@@ -17,7 +18,8 @@ import type {
 import type { Mention, ResolvedLink } from '../domain/mentions'
 
 export interface TagsApi {
-  list(): Promise<TagWithUsage[]>
+  /** Every tag; `usage` counts live records of all types, or of `type` alone (a section's filter). */
+  list(arg?: { type?: EntityType }): Promise<TagWithUsage[]>
   create(input: TagInput): Promise<Tag>
   update(args: { id: string; patch: Partial<TagInput> }): Promise<Tag>
   remove(id: string): Promise<void>

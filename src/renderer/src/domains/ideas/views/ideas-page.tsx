@@ -87,7 +87,7 @@ export function IdeasPage(): ReactElement {
             trailing={
               <>
                 <FavoriteFilter type="idea" value={favorite} onChange={setFavorite} />
-                <TagFilter value={tagId} onChange={setTagId} />
+                <TagFilter entityType="idea" value={tagId} onChange={setTagId} />
                 <SearchInput value={search} onChange={setSearch} placeholder="Пошук ідей" />
               </>
             }

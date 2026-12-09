@@ -79,7 +79,7 @@ export function ChecklistsPage(): ReactElement {
             (search || filtered || counts?.[tab] !== 0) && (
               <>
                 <FavoriteFilter type="checklist" value={favorite} onChange={setFavorite} />
-                <TagFilter value={tagId} onChange={setTagId} />
+                <TagFilter entityType="checklist" value={tagId} onChange={setTagId} />
                 <SearchInput value={search} onChange={setSearch} placeholder="Пошук чек-листів" />
               </>
             )

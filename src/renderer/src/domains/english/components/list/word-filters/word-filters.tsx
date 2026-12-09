@@ -44,7 +44,7 @@ export function WordFilters({
       trailing={
         <>
           <FavoriteFilter type="word" value={f.favorite} onChange={f.setFavorite} />
-          <TagFilter value={f.tagId} onChange={f.setTagId} />
+          <TagFilter entityType="word" value={f.tagId} onChange={f.setTagId} />
           <SearchInput
             value={f.search}
             onChange={f.setSearch}

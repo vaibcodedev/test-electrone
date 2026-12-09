@@ -4,6 +4,7 @@ import type { TagsApi } from '@shared/api'
 import type { EntityType } from '@shared/entity-types'
 import {
   entityRefSchema,
+  entityTypeSchema,
   idSchema,
   pageSchema,
   patchOf,
@@ -18,6 +19,9 @@ import type { DbContext, Orm } from '../db/client'
 import { entityTags, tags } from '../db/schema'
 import type { EntityRegistry } from '../core/registry'
 import { newId, now, NotFoundError, UserError } from '../core/util'
+
+/** `tags.list`: no argument — every record counts; `{ type }` — that type's only. */
+const listArgSchema = z.object({ type: entityTypeSchema.optional() }).optional()
 
 /** «2» before «10», Ukrainian letters in their place — as every other list of names the person types. */
 const byName = (a: { name: string }, b: { name: string }): number => naturalCompare(a.name, b.name)
@@ -35,11 +39,13 @@ export class TagService {
 
   /**
    * Usage counts only live records (not the trash, not cards of a deleted board): the number on a tag
-   * matches the list it opens. One grouped query per entity type, no N+1.
+   * matches the list it opens. One grouped query per entity type, no N+1. `type`: only that type's records are
+   * counted — the filter of a section must not offer (or count) the tags of other sections.
    */
-  list(): TagWithUsage[] {
+  list(type?: EntityType): TagWithUsage[] {
     const usage = new Map<string, number>()
     for (const d of this.registry.all()) {
+      if (type && d.type !== type) continue
       const rows = this.db
         .select({ tagId: entityTags.tagId, n: sql<number>`count(*)` })
         .from(entityTags)
@@ -194,7 +200,7 @@ export class TagService {
 
   api(): TagsApi {
     return {
-      list: async () => this.list(),
+      list: async (arg) => this.list(listArgSchema.parse(arg)?.type),
       create: async (input) => this.create(input),
       update: async (args) => {
         const { id, patch } = z

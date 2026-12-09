@@ -93,7 +93,7 @@ export function ClaudePage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="claude" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="claude" value={tagId} onChange={setTagId} />
               <SearchInput value={search} onChange={setSearch} placeholder="Шукати в ШІ-базі" />
             </>
           }

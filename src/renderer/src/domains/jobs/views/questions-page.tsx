@@ -160,7 +160,7 @@ export function QuestionsPage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="question" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="question" value={tagId} onChange={setTagId} />
               <SearchInput
                 value={search}
                 onChange={setSearch}

@@ -118,7 +118,7 @@ export function NotesPage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="note" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="note" value={tagId} onChange={setTagId} />
               <SearchInput value={search} onChange={setSearch} placeholder="Шукати в нотатках" />
             </>
           }

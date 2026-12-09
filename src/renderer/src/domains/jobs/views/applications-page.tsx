@@ -126,7 +126,7 @@ export function ApplicationsPage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="application" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="application" value={tagId} onChange={setTagId} />
               <SearchInput
                 value={search}
                 onChange={setSearch}

@@ -70,7 +70,7 @@ export function ComponentsPage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="component" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} tone="accent" />
+              <TagFilter entityType="component" value={tagId} onChange={setTagId} tone="accent" />
               <SearchInput
                 value={search}
                 onChange={setSearch}

@@ -112,7 +112,7 @@ export function SnippetsPage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="snippet" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="snippet" value={tagId} onChange={setTagId} />
               <SearchInput value={search} onChange={setSearch} placeholder="Назва, опис або код" />
             </>
           }

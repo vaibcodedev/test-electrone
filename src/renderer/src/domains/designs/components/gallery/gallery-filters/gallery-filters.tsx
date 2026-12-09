@@ -31,7 +31,7 @@ export function GalleryFilters({
       trailing={
         <>
           <FavoriteFilter type="design" value={f.favorite} onChange={f.setFavorite} />
-          <TagFilter value={f.tagId} onChange={f.setTagId} />
+          <TagFilter entityType="design" value={f.tagId} onChange={f.setTagId} />
           <ColorFilter palette={palette} value={f.color} onChange={f.setColor} />
           <SearchInput value={f.search} onChange={f.setSearch} />
         </>

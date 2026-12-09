@@ -33,10 +33,10 @@ function Seed({
 const meta = {
   title: 'Common/Record/TagFilter',
   component: TagFilter,
-  args: { value: undefined, onChange: () => undefined },
+  args: { value: undefined, onChange: () => undefined, entityType: 'idea' },
   decorators: [
     (Story): ReactElement => (
-      <Seed entries={[[['tags', 'list', null], TAGS.map((t) => ({ ...t, usage: 3 }))]]}>
+      <Seed entries={[[['tags', 'list', { type: 'idea' }], TAGS.map((t) => ({ ...t, usage: 3 }))]]}>
         <Story />
       </Seed>
     )

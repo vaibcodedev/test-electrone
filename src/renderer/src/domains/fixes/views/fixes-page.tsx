@@ -105,7 +105,7 @@ export function FixesPage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="fix" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="fix" value={tagId} onChange={setTagId} />
               <SearchInput
                 value={search}
                 onChange={setSearch}

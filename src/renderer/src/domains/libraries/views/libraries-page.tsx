@@ -91,7 +91,7 @@ export function LibrariesPage(): ReactElement {
           trailing={
             <>
               <FavoriteFilter type="library" value={favorite} onChange={setFavorite} />
-              <TagFilter value={tagId} onChange={setTagId} />
+              <TagFilter entityType="library" value={tagId} onChange={setTagId} />
               <SearchInput
                 value={search}
                 onChange={setSearch}
