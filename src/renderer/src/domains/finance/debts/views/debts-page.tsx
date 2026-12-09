@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import type { DebtDirection } from '@shared/domain/debts'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
-import { countLabel } from '@/lib/format/format'
+import { TitleCount } from '@/components/common/data/title-count'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -51,11 +51,8 @@ export function DebtsPage(): ReactElement {
   const title =
     (filtered && !list.isLoading) || n > 0 ? (
       <>
-        Борги {/* Proportional digits: tabular ones in the display face spread «11» into «1 1». */}
-        <span aria-hidden className="whitespace-nowrap text-muted-foreground">
-          {list.hasMore ? `${n}+` : n}
-        </span>
-        <span className="sr-only">{`, ${countLabel(n, list.hasMore, ['борг', 'борги', 'боргів'])}`}</span>
+        Борги
+        <TitleCount n={n} hasMore={list.hasMore} forms={['борг', 'борги', 'боргів']} />
       </>
     ) : (
       'Борги'

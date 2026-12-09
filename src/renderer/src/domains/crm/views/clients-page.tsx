@@ -11,7 +11,7 @@ import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { Segmented } from '@/components/common/form/segmented'
-import { countLabel } from '@/lib/format/format'
+import { TitleCount } from '@/components/common/data/title-count'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { NO_PLATFORM } from '../model/labels'
@@ -82,18 +82,14 @@ export function ClientsPage(): ReactElement {
   // The count stands beside the title (one line less above the list); a new base gets the section's purpose instead.
   const title = counted ? (
     <>
-      Клієнти й проєкти{' '}
-      {/* Proportional digits: tabular ones in the display face spread «11» into «1 1». */}
-      <span aria-hidden className="whitespace-nowrap text-muted-foreground">
-        {list.hasMore ? `${n}+` : n}
-      </span>
-      <span className="sr-only">
-        {`, ${countLabel(
-          n,
-          list.hasMore,
+      Клієнти й проєкти
+      <TitleCount
+        n={n}
+        hasMore={list.hasMore}
+        forms={
           tab === 'clients' ? ['клієнт', 'клієнти', 'клієнтів'] : ['проєкт', 'проєкти', 'проєктів']
-        )}`}
-      </span>
+        }
+      />
     </>
   ) : (
     'Клієнти й проєкти'

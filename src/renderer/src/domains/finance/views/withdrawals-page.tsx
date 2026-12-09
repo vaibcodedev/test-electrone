@@ -4,7 +4,7 @@ import type { Withdrawal } from '@shared/domain/finance'
 import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
-import { countLabel } from '@/lib/format/format'
+import { TitleCount } from '@/components/common/data/title-count'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -43,14 +43,9 @@ export function WithdrawalsPage(): ReactElement {
         title={
           rows?.length ? (
             <>
-              Виплати з платформ{' '}
-              {/* The month's count beside the title, as on «Клієнти й проєкти»; proportional digits. */}
-              <span aria-hidden className="whitespace-nowrap text-muted-foreground">
-                {rows.length}
-              </span>
-              <span className="sr-only">
-                {', ' + countLabel(rows.length, false, ['виплата', 'виплати', 'виплат'])}
-              </span>
+              Виплати з платформ
+              {/* The month's count beside the title, as on «Клієнти й проєкти». */}
+              <TitleCount n={rows.length} forms={['виплата', 'виплати', 'виплат']} />
             </>
           ) : (
             'Виплати з платформ'
