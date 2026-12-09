@@ -2,6 +2,7 @@
 
 import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import type { CardRepeat, CardTemplate } from '../../../shared/domain/boards'
+import type { DepsReport } from '../../../shared/domain/dev-deps'
 import { base } from './base'
 
 /* ───────────── Ideas & boards ───────────── */
@@ -159,7 +160,11 @@ export const devProjects = sqliteTable('dev_projects', {
   githubRepo: text().notNull().default(''),
   lastOpenedAt: integer(),
   createdAt: integer().notNull(),
-  updatedAt: integer().notNull()
+  updatedAt: integer().notNull(),
+  /** A registry entity (links, search, «Зв’язки»); «Прибрати з Vault» removes the row for good, the trash rarely holds one. */
+  deletedAt: integer(),
+  /** «Перевірити залежності»: the last result with its date (DepsReport), so npm isn't run on every opening. */
+  depsReport: text({ mode: 'json' }).$type<DepsReport>()
 })
 
 /* ───────────── Weekly review ───────────── */

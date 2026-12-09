@@ -7,6 +7,7 @@ import { MAX } from './limits'
 import { idSchema, patchOf, urlSchema } from './common'
 import { BOOKMARK_KINDS } from './bookmarks'
 import { SNIPPET_LANGUAGES } from './snippets'
+import type { DepsReport } from './dev-deps'
 
 /* ───────────── Local projects ───────────── */
 
@@ -66,6 +67,8 @@ export interface DevProject {
   framework: string | null
   git: GitInfo | null
   running: RunningScript[]
+  /** The last «Перевірити залежності» (null — never checked). */
+  deps: DepsReport | null
 }
 
 export interface RunningScript {

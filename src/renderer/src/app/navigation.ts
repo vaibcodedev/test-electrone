@@ -74,7 +74,8 @@ export const ENTITY_ICON: Record<EntityType, LucideIcon> = {
   company: Building2,
   question: MessageCircleQuestion,
   debt: HandCoins,
-  finplan: PiggyBank
+  finplan: PiggyBank,
+  devProject: FolderGit2
 }
 
 export interface NavItem {

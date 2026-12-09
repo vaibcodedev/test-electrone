@@ -22,7 +22,7 @@ const SCHEME = 'vault:'
 const TYPES = new Set<string>(ENTITY_TYPES)
 
 /** `[label](vault:type/id)`; the label may hold escaped characters (`\]`). */
-const LINK_RE = /\[((?:\\[^\n]|[^\\\]\n])*)\]\(vault:([a-z]+)\/([A-Za-z0-9_-]{1,64})\)/g
+const LINK_RE = /\[((?:\\[^\n]|[^\\\]\n])*)\]\(vault:([a-zA-Z]+)\/([A-Za-z0-9_-]{1,64})\)/g
 
 export interface WikiLinkMatch {
   ref: EntityRef
@@ -40,7 +40,8 @@ export function vaultHref(ref: EntityRef): string {
 
 /** `vault:note/<id>` → ref; anything else (a web link, an unknown type) → null. */
 export function parseVaultHref(href: string | undefined | null): EntityRef | null {
-  const m = /^vault:([a-z]+)\/([A-Za-z0-9_-]{1,64})$/.exec(href ?? '')
+  // camelCase types too (devProject).
+  const m = /^vault:([a-zA-Z]+)\/([A-Za-z0-9_-]{1,64})$/.exec(href ?? '')
   if (!m || !TYPES.has(m[1])) return null
   return { type: m[1] as EntityType, id: m[2] }
 }

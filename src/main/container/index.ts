@@ -96,7 +96,8 @@ export class Container extends ContainerDomains {
       ...this.freelance.descriptors,
       ...this.jobs.descriptors,
       this.finance.debts.descriptor,
-      this.finance.plans.descriptor
+      this.finance.plans.descriptor,
+      this.devProjects.descriptor
     ]) {
       this.registry.register(d)
     }
@@ -264,7 +265,11 @@ export class Container extends ContainerDomains {
     housekeep('search index', () => {
       if (this.search.count() === 0) this.search.rebuild()
       // After an update: accesses joined the text of their client / project (names, hosts — never secrets).
-      else if (this.db.migratedOnOpen) this.crm.reindexCredentialOwners()
+      else if (this.db.migratedOnOpen) {
+        this.crm.reindexCredentialOwners()
+        // Local projects became registry entities: the ones added before are indexed once.
+        this.devProjects.reindex()
+      }
     })
     // PDFs attached before this version (or left in the queue by a quit): read in the background.
     housekeep('pdf text', () => {

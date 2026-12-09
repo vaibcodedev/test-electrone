@@ -29,17 +29,19 @@ export const ENTITY_TYPES = [
   'company',
   'question',
   'debt',
-  'finplan'
+  'finplan',
+  'devProject'
 ] as const
 
 export type EntityType = (typeof ENTITY_TYPES)[number]
 
 /**
  * Types that never reach an AI provider in any form (debts: names of creditors, amounts, notes; finance plans: goals and
- * sums): not as a record, not as a link label inside another record, not as the open record of a page. Main's
- * descriptors mark them `aiPrivate` too (a unit test keeps both in step).
+ * sums; local projects: folder paths and notes with env variables and stand accesses): not as a record, not as a link
+ * label inside another record, not as the open record of a page. Main's descriptors mark them `aiPrivate` too (a unit
+ * test keeps both in step).
  */
-export const AI_PRIVATE_TYPES: readonly EntityType[] = ['debt', 'finplan']
+export const AI_PRIVATE_TYPES: readonly EntityType[] = ['debt', 'finplan', 'devProject']
 export const isAiPrivate = (type: string): boolean =>
   (AI_PRIVATE_TYPES as readonly string[]).includes(type)
 
@@ -92,7 +94,12 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
     route: (id) => `/jobs/questions?open=${id}`
   },
   debt: { label: 'Борг', plural: 'Борги', route: (id) => `/finance/debts?open=${id}` },
-  finplan: { label: 'Фінплан', plural: 'Фінплани', route: (id) => `/finance/plans?open=${id}` }
+  finplan: { label: 'Фінплан', plural: 'Фінплани', route: (id) => `/finance/plans?open=${id}` },
+  devProject: {
+    label: 'Локальний проєкт',
+    plural: 'Локальні проєкти',
+    route: (id) => `/dev?open=${id}`
+  }
 }
 
 /**
