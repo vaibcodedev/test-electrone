@@ -84,6 +84,21 @@ test.describe('a record opened beside its list', () => {
     await expect.poll(() => win.evaluate(() => location.hash)).not.toContain('open=')
     await expect.poll(() => focusedRow(win)).toBe(idea.id)
   })
+
+  test('the list: E with the focus on the row puts the cursor in the record’s name', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const idea = await rpc('ideas.create', { title: `Правка ${uid()}` })
+    await go('/ideas')
+    await view(win, 'Список').click()
+    await win.locator(`[data-row-key="${idea.id}"] button`).first().click()
+    await expect(pane(win)).toBeVisible()
+    await expect.poll(() => focusedRow(win)).toBe(idea.id)
+    await win.keyboard.press('e')
+    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
+    await expect(pane(win).locator('[data-record-title]')).toBeFocused()
+  })
 })
 
 test.describe('navigation lands on the new page’s heading', () => {

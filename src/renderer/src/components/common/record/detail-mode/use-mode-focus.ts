@@ -19,7 +19,8 @@ function modeRoot(el: Element): Element | null {
 /**
  * «Редагувати», «Зберегти» and «Скасувати» go away with the mode they belong to, and focus fell to <body>: into
  * editing it goes to the record's name (else its first field), out of it to «Редагувати». Only focus that was lost
- * or stayed inside the record moves; a record created a moment ago focuses its name itself (InlineTitle).
+ * or stayed inside the record moves, and focus on a list row or a button (E pressed from the list): only someone
+ * typing in a field of another place keeps it. A record created a moment ago focuses its name itself (InlineTitle).
  */
 export function useModeFocus(
   editing: boolean,
@@ -34,7 +35,9 @@ export function useModeFocus(
     const root = own && modeRoot(own)
     if (!own || !root) return
     const active = document.activeElement
-    if (!focusLost() && !root.contains(active) && !own.contains(active)) return
+    const typingElsewhere =
+      active instanceof HTMLElement && active.matches(FIELD) && !root.contains(active)
+    if (typingElsewhere && !focusLost()) return
     if (!editing) return void focusIfAble(own.querySelector('[data-edit-detail]'))
     if (fresh) return
     // A field the click itself landed in keeps the focus.
