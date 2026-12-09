@@ -16,6 +16,7 @@ import { KEEP_PERIOD, useApi } from '@/api/query'
 import { LOCALE, capitalize, fmtWeekRange } from '@/lib/format/format'
 import { useUi } from '@/stores/ui-store'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
+import { holdFocusPlace } from '@/lib/ui/focus'
 import { useSearchParam } from '@/hooks/nav/use-search-param'
 import { provided } from '@/registry'
 import { Page } from '@/components/layouts/page'
@@ -67,8 +68,14 @@ export function CalendarPage(): ReactElement {
 
   const step = (dir: 1 | -1): void =>
     setCursor((c) => (view === 'week' ? addWeeks(c, dir) : addMonths(c, dir)))
-  useHotkey('arrowleft', () => step(-1))
-  useHotkey('arrowright', () => step(1))
+  // From the keyboard the focused day goes with the old period: focus takes the same place in the new one.
+  const flip = (dir: 1 | -1): void => {
+    const back = holdFocusPlace()
+    step(dir)
+    back()
+  }
+  useHotkey('arrowleft', () => flip(-1))
+  useHotkey('arrowright', () => flip(1))
   useHotkey('t', () => setCursor(new Date()))
 
   const openItem = (item: CalendarItem): void => {

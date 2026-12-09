@@ -73,6 +73,56 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     await expect(win.getByRole('heading', { name: next })).toBeVisible()
   })
 
+  // Radix focuses AlertDialogCancel — «Не зберігати» here: E → type → Esc → Enter threw the edit away.
+  test('keyboard only: Enter in the question saves, Esc goes back to the field', async ({
+    vault
+  }) => {
+    const { win, rpc } = vault
+    const idea = await openIdeaInEdit(vault)
+    const ask = win.getByRole('alertdialog', { name: 'Зберегти зміни?' })
+
+    const first = `Клавіатура ${uid()}`
+    await titleField(win).fill(first)
+    await win.keyboard.press('Escape')
+    await expect(ask.getByRole('button', { name: 'Зберегти' })).toBeFocused()
+    // Esc = go on editing: focus is back in the field it came from, the text is there.
+    await win.keyboard.press('Escape')
+    await expect(ask).toHaveCount(0)
+    await expect(titleField(win)).toBeFocused()
+    await expect(titleField(win)).toHaveValue(first)
+
+    const next = `${first} і Enter`
+    await titleField(win).fill(next)
+    await win.keyboard.press('Escape')
+    await expect(ask.getByRole('button', { name: 'Зберегти' })).toBeFocused()
+    await win.keyboard.press('Enter')
+    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(next)
+    // The field is gone with edit mode: focus waits on «Редагувати», not on <body>.
+    await expect(win.locator('[data-edit-detail]')).toBeFocused()
+  })
+
+  // The buttons of one mode go with it: focus fell to <body> on each of them.
+  test('«Редагувати» focuses the name, «Зберегти» and «Скасувати» give focus to «Редагувати»', async ({
+    vault
+  }) => {
+    const { win } = vault
+    await openIdeaInEdit(vault)
+    await expect(titleField(win)).toBeFocused()
+    await titleField(win).fill(`Фокус ${uid()}`)
+    await pane(win).locator('[data-save]').click()
+    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(win.locator('[data-edit-detail]')).toBeFocused()
+    // From the keyboard: E, then «Скасувати» by Tab + Enter.
+    await win.keyboard.press('e')
+    await expect(titleField(win)).toBeFocused()
+    await titleField(win).fill(`Скасую ${uid()}`)
+    await pane(win).getByRole('button', { name: 'Скасувати' }).focus()
+    await win.keyboard.press('Enter')
+    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(win.locator('[data-edit-detail]')).toBeFocused()
+  })
+
   test('«Зберегти» button in the header persists the title without asking', async ({ vault }) => {
     const { win, rpc } = vault
     const idea = await openIdeaInEdit(vault)
@@ -276,6 +326,17 @@ test.describe('«Зберегти» waits for a change and for valid fields', ()
     await expect(ask).toBeVisible()
     await expect(ask).toContainText('Виправте поля з помилками')
     await expect(ask.getByRole('button', { name: 'Зберегти' })).toBeDisabled()
+    // Saving is blocked: focus is on nothing that acts, Enter neither saves nor throws the edit away.
+    await expect(ask.getByRole('button', { name: 'Не зберігати' })).not.toBeFocused()
+    await win.keyboard.press('Enter')
+    await expect(ask).toBeVisible()
+    // Esc goes back to fix it — to the field it came from.
+    await win.keyboard.press('Escape')
+    await expect(ask).toHaveCount(0)
+    await expect(fee).toBeFocused()
+    await expect(fee).toHaveValue('150')
+    await win.keyboard.press('Escape')
+    await expect(ask).toBeVisible()
     await ask.getByRole('button', { name: 'Не зберігати' }).click()
     await expect(mode).toHaveAttribute('data-detail-mode', 'view')
     await expect.poll(async () => (await rpc('proposals.get', proposal.id)).jobTitle).toBe(title)

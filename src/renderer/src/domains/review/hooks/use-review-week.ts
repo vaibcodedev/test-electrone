@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router'
 import { addDays } from 'date-fns'
 import { dayKey } from '@/lib/format/format'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
+import { holdFocusPlace } from '@/lib/ui/focus'
 import { currentWeekKey, parseKey } from '../model/week'
 
 /**
@@ -20,9 +21,15 @@ export function useReviewWeek(): {
   const setWeek = (key: string): void =>
     setParams(key === currentWeekKey() ? {} : { week: key }, { replace: true })
   const shift = (days: number): void => setWeek(dayKey(addDays(parseKey(week), days)))
-  useHotkey('arrowleft', () => shift(-7))
+  // The focused control goes with the old week: focus takes the same place in the new one.
+  const flip = (days: number): void => {
+    const back = holdFocusPlace()
+    shift(days)
+    back()
+  }
+  useHotkey('arrowleft', () => flip(-7))
   useHotkey('arrowright', () => {
-    if (!isCurrent) shift(7)
+    if (!isCurrent) flip(7)
   })
   useHotkey('t', () => setWeek(currentWeekKey()))
   return { week, isCurrent, setWeek, shift }

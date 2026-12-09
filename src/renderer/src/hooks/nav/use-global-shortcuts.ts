@@ -10,6 +10,7 @@ import {
   isTypeaheadTarget,
   overlayOpen
 } from '@/lib/platform/dom'
+import { noteLeftField } from '@/lib/ui/focus'
 
 function visible(el: Element | null): el is HTMLElement {
   return el instanceof HTMLElement && el.offsetParent !== null
@@ -88,6 +89,8 @@ export function useGlobalShortcuts(): void {
         const close = document.querySelector('[data-close-detail]')
         if (visible(close)) {
           e.preventDefault()
+          // «Зберегти зміни?» brings focus back to this field when the person goes on editing (Esc).
+          noteLeftField(e.target as HTMLElement)
           ;(e.target as HTMLElement).blur()
           close.click()
         }

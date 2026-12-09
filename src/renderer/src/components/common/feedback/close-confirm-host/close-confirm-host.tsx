@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useRef, type ReactElement } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,10 +11,14 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useUi } from '@/stores/ui-store'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
+import { backToRecord, focusIfAble, recordScope, rescueFocus } from '@/lib/ui/focus'
 
 /**
  * «Зберегти зміни?» dialog for exit / confirmClose; mounted once in AppShell. Esc = keep editing. While a field shows
  * an error (or an inline form is open) «Зберегти» is off with the reason, and the text says Esc goes back to fix it.
+ * Focus opens on «Зберегти» (Radix puts it on Cancel, which is «Не зберігати» here: Enter threw the edit away); when
+ * saving is blocked, on the dialog itself, so Enter does nothing. It goes back to the field Esc came from, or to
+ * «Редагувати» once the record is no longer being edited.
  */
 export function CloseConfirmHost(): ReactElement {
   const ask = useUi((s) => s.closeAsk)
@@ -22,6 +26,7 @@ export function CloseConfirmHost(): ReactElement {
   // A record created a moment ago isn't reverted by «Не зберігати» but not created at all (exit / confirmClose).
   const fresh = ask?.fresh === true
   const blocked = ask?.blocked
+  const back = useRef<{ from?: HTMLElement | null; scope: Element | null } | null>(null)
   const discard = fresh
     ? '«Не зберігати» не створить запис.'
     : '«Не зберігати» поверне все як було до «Редагувати».'
@@ -31,7 +36,25 @@ export function CloseConfirmHost(): ReactElement {
     : 'або оберіть «Не зберігати»: усе стане як було до «Редагувати».'
   return (
     <AlertDialog open={!!ask} onOpenChange={(o) => !o && clear(null)}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          back.current = { from: ask?.returnTo, scope: recordScope(ask?.returnTo) }
+          const content = e.currentTarget as HTMLElement
+          const keep = content.querySelector<HTMLElement>('[data-close-keep]:not(:disabled)')
+          if (keep) keep.focus()
+          else content.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
+        }}
+        onCloseAutoFocus={(e) => {
+          const b = back.current
+          back.current = null
+          if (!b) return
+          e.preventDefault()
+          // Saving or reverting may still be on its way: the field now, «Редагувати» once it is over.
+          const target = (): Element | null => backToRecord(b.from, b.scope)
+          if (!focusIfAble(target())) rescueFocus(target, { ms: 1500 })
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>Зберегти зміни?</AlertDialogTitle>
           <AlertDialogDescription>
@@ -53,10 +76,13 @@ export function CloseConfirmHost(): ReactElement {
           </AlertDialogCancel>
           {blocked ? (
             <DisabledHint reason={blocked}>
-              <AlertDialogAction disabled>Зберегти</AlertDialogAction>
+              <AlertDialogAction data-close-keep disabled>
+                Зберегти
+              </AlertDialogAction>
             </DisabledHint>
           ) : (
             <AlertDialogAction
+              data-close-keep
               onClick={() => {
                 ask?.keep()
                 clear(null)

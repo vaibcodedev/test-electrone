@@ -20,6 +20,7 @@ import { useRecordMode } from '../use-record-mode'
 import { usePublishMode } from './sheet-mode'
 import { RecordActions } from '../record-actions'
 import { useTrashAndClose } from './use-trash-and-close'
+import { useKeyboardOpenFocus } from './use-keyboard-open-focus'
 
 const DEFAULT_EMPTY_HINT = (
   <>
@@ -70,6 +71,7 @@ export function DetailPane({
   // Closing an untouched empty draft discards it (server re-checks, so a late autosave wins).
   useDiscardDraftOnLeave(entity.type, entity.id, 'detail-pane')
   const remove = useTrashAndClose(entity, onDelete, onClose)
+  useKeyboardOpenFocus(root, entity.id)
   return (
     // Visible edge + soft shadow + enter motion: the pane reads as a layer above the list, not part of it.
     // The shadow fits the panel's 4px of room (MasterDetail): a 40px blur was cut square at the rounded corners.

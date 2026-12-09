@@ -25,6 +25,7 @@ import { useUi } from '@/stores/ui-store'
 import { useMainEvent, useMainEventsBridge } from '@/api/events'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
 import { useGlobalShortcuts } from '@/hooks/nav/use-global-shortcuts'
+import { useKeyboardFocus } from '@/hooks/nav/use-keyboard-focus'
 import { AppSidebar } from '../sidebar'
 import { SidebarToggle } from './sidebar-toggle'
 import { SandboxBadge } from './sandbox-badge'
@@ -150,6 +151,7 @@ export function AppShell({ Frame = NoFrame, titleBarEnd, overlays }: AppShellPro
   }, [])
   useMainEvent('toast', onToast)
   useGlobalShortcuts()
+  useKeyboardFocus()
   useHotkey('mod+n', () => setQuickAddOpen(true), { allowInInputs: true })
   const sidebarOpen = useUi((s) => s.sidebarOpen)
   const setSidebarOpen = useUi((s) => s.setSidebarOpen)

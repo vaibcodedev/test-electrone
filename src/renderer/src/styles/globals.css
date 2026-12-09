@@ -410,6 +410,9 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+    /* Brought into view from the keyboard (useKeyboardFocus) with its ring: by the bottom of a page the ring was
+       cut off. */
+    scroll-margin: 0.5rem;
   }
   /* Windows high contrast (forced colours) removes box-shadow, and most focus rings here are box-shadow rings
      (`ring-*` beside `outline-none`): the focus would vanish. There every focused control gets a real outline. */

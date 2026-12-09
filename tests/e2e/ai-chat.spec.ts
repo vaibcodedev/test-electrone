@@ -105,7 +105,8 @@ test('the chat proposes an idea, and only «Застосувати» creates it;
     await go('/')
     await win.keyboard.press('Control+J')
     await expect(panel(win).getByText('ШІ вимкнено')).toBeVisible()
-    await expect(panel(win).getByRole('button', { name: 'Відкрити налаштування' })).toBeVisible()
+    // Ctrl+J left focus on the page: the way to the settings takes it.
+    await expect(panel(win).getByRole('button', { name: 'Відкрити налаштування' })).toBeFocused()
     await win.keyboard.press('Control+J')
     await expect(panel(win)).toHaveCount(0)
 
