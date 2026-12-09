@@ -8,3 +8,6 @@ export interface OwnerChoice {
   clientId: string
   projects: { id: string; title: string }[]
 }
+
+/** A record's platform while the list loads, once found, or once deleted (usePlatformPresence). */
+export type PlatformPresence = 'loading' | 'known' | 'gone'

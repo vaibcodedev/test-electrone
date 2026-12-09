@@ -1,6 +1,7 @@
 import { type ReactElement } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { usePlatformLabel } from '../../../hooks/use-platform-label'
+import { PlatformDot } from '../platform-dot'
 
 export function PlatformBadge({
   platformId,
@@ -13,7 +14,7 @@ export function PlatformBadge({
   if (!p) return null
   return (
     <Badge variant="outline" className="gap-1.5">
-      {p.dot}
+      <PlatformDot color={p.color} />
       {p.label}
     </Badge>
   )

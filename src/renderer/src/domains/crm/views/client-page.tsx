@@ -31,6 +31,7 @@ import { ContactsEdit } from '../components/client/contacts-edit'
 import { ContactsView } from '../components/client/contacts-view'
 import { SourceEdit } from '../components/client/source-edit'
 import { SourceView } from '../components/client/source-view'
+import { usePlatformPresence } from '../hooks/use-platform-presence'
 
 const CLIENT_L = limitsOf(clientInputSchema)
 
@@ -58,6 +59,7 @@ export function ClientPage(): ReactElement {
     patch({ howToCommunicate: v })
   )
   const mode = useRecordMode(id, 'client')
+  const platform = usePlatformPresence(c?.platformId)
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити клієнта" onRetry={record.retry} />
@@ -142,7 +144,11 @@ export function ClientPage(): ReactElement {
               </AsideGroup>
               <Separator />
               <AsideGroup title="Платформа">
-                {mode.editing ? <SourceEdit c={c} patch={patch} /> : <SourceView c={c} />}
+                {mode.editing ? (
+                  <SourceEdit c={c} patch={patch} />
+                ) : (
+                  <SourceView c={c} platform={platform} />
+                )}
               </AsideGroup>
               <Separator />
               <AsideGroup title="Оплата за замовчуванням">

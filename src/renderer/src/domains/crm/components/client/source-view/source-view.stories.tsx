@@ -8,7 +8,7 @@ import { seeded } from '@/lib/storybook/seed'
 const meta = {
   title: 'Domains/Crm/Client/SourceView',
   component: SourceView,
-  args: { c: CLIENT },
+  args: { c: CLIENT, platform: 'known' },
   decorators: [
     seeded([[['platforms', 'list'], PLATFORMS]]),
     (Story): ReactElement => (
@@ -24,3 +24,5 @@ type Story = StoryObj<typeof meta>
 
 export const View: Story = {}
 export const Direct: Story = { args: { c: CLIENT_BARE } }
+/** The platform was deleted: the group still says where the client came from. */
+export const PlatformDeleted: Story = { args: { platform: 'gone' } }

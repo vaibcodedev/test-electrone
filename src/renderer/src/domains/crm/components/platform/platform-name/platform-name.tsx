@@ -1,6 +1,7 @@
 import { type ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 import { usePlatformLabel } from '../../../hooks/use-platform-label'
+import { PlatformDot } from '../platform-dot'
 
 /** Platform colour dot + name as text (rows, record view); nothing for an unknown platform. */
 export function PlatformName({
@@ -16,7 +17,7 @@ export function PlatformName({
   if (!p) return null
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)}>
-      {p.dot}
+      <PlatformDot color={p.color} />
       <span className="truncate">{p.label}</span>
     </span>
   )
