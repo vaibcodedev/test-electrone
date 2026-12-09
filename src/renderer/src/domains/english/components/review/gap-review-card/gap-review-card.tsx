@@ -12,6 +12,15 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 
 /**
+ * The block under the sentence — the form before the answer, the verdict after it — in the same box (the form is
+ * ~120px tall): the card keeps its height on reveal, so the page, which centres it with the grade row, doesn't move it.
+ */
+const LOWER = 'mt-2 flex min-h-32 flex-col'
+
+/** Characters of the display face are narrower than the `0` that `ch` measures: ~0.9 of it, at least 6. */
+const gapWidth = (answer: string): number => Math.max(6, Math.round(answer.length * 0.9))
+
+/**
  * A grammar card: the sentence with a gap (and its hint), the answer typed in, Enter checks. After that the gap is
  * filled — green when it matched, otherwise the right answer next to what was typed — and the rule is shown.
  */
@@ -57,14 +66,19 @@ export function GapReviewCard({
             {card.answers[0]}
           </span>
         ) : (
-          <span className="inline-block min-w-24 border-b-2 border-foreground/40 px-1 text-muted-foreground">
+          // As wide as the answer will be, at most 60% of the line (`min-width` beats `max-width`, so the cap is in the
+          // value): the open answer takes this very place, so the sentence doesn't rewrap on reveal.
+          <span
+            className="inline-block max-w-full border-b-2 border-foreground/40 px-1 text-muted-foreground"
+            style={{ minWidth: `min(${gapWidth(card.answers[0])}ch, 60%)` }}
+          >
             {card.hint ? `(${card.hint})` : '\u00a0'}
           </span>
         )}
         {card.after}
       </div>
       {revealed ? (
-        <div className="selectable flex max-w-xl animate-enter flex-col items-center gap-2.5">
+        <div className={cn(LOWER, 'selectable max-w-xl animate-enter items-center gap-2.5')}>
           {typed.trim() && (
             <div
               className={cn(
@@ -90,7 +104,7 @@ export function GapReviewCard({
         </div>
       ) : (
         <form
-          className="mt-2 flex w-full max-w-sm flex-col items-center gap-2.5"
+          className={cn(LOWER, 'w-full max-w-sm items-center gap-2.5')}
           onSubmit={(e) => {
             e.preventDefault()
             reveal()

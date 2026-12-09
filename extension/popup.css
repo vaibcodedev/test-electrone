@@ -130,6 +130,14 @@ body {
   animation-timeline: scroll(nearest block);
 }
 
+/* Reduced motion: the shadow is still tied to the scroll position but no longer fades over the last 4% — it simply
+   switches off when the form reaches its end. */
+@media (prefers-reduced-motion: reduce) {
+  .wrap > .actions {
+    animation-timing-function: step-end;
+  }
+}
+
 @keyframes footer-shadow {
   0%,
   96% {

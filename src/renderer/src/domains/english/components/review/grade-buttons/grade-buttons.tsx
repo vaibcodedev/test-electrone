@@ -5,7 +5,14 @@ import { Kbd } from '@/components/common/data/kbd'
 import { Button } from '@/components/ui/button'
 import { GRADES } from '../../../model/grades'
 
-/** Grade row after the answer is open; before that a placeholder of the same height (nothing jumps). */
+/**
+ * The row's height in both states: the question line (1.3125rem: `text-body` at the inherited 1.5), the gap (0.5rem)
+ * and the 4rem buttons. The page centres the card together with this row, so a row that grew on «Показати
+ * відповідь» moved the card up; the hint stands in the same box instead (no hidden filler in the row).
+ */
+const ROW = 'flex min-h-[5.8125rem] flex-col'
+
+/** Grade row after the answer is open; before that a hint of the same height (nothing jumps). */
 export function GradeButtons({
   revealed,
   busy,
@@ -20,14 +27,19 @@ export function GradeButtons({
 }): ReactElement {
   if (!revealed)
     return (
-      <div className="flex h-16 items-center justify-center text-caption text-muted-foreground">
+      <div
+        className={cn(
+          ROW,
+          'items-center justify-center text-center text-caption text-muted-foreground'
+        )}
+      >
         {rule
           ? 'Впишіть пропущене й натисніть Enter — тоді оцініть, наскільки легко далося'
           : 'Згадайте переклад, відкрийте відповідь і оцініть, наскільки легко він дався'}
       </div>
     )
   return (
-    <div className="flex animate-enter flex-col gap-2">
+    <div className={cn(ROW, 'animate-enter gap-2')}>
       <div className="text-center text-body font-medium">
         {rule ? 'Як далося правило?' : 'Як ви згадали переклад?'}
       </div>
