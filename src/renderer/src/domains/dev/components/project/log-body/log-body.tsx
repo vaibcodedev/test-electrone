@@ -22,6 +22,11 @@ const OVERSCAN = 20
 /** Space above the first and below the last line. */
 const PAD = 8
 
+/** `container: 'nearest'` scrolls the log alone, never the page (not in TypeScript's DOM types yet). */
+function within(block: 'center' | 'nearest'): ScrollIntoViewOptions & { container: 'nearest' } {
+  return { block, inline: 'nearest', container: 'nearest' }
+}
+
 /** Where to bring the log: a match chosen in the search. A new object each time, so the same match can be asked again. */
 export interface Reveal {
   row: number
@@ -85,14 +90,14 @@ export function LogBody({
   useEffect(() => {
     const el = bodyRef.current
     if (!reveal || !el) return
-    if (wrap) el.querySelector(`[data-row="${reveal.row}"]`)?.scrollIntoView({ block: 'center' })
+    if (wrap) el.querySelector(`[data-row="${reveal.row}"]`)?.scrollIntoView(within('center'))
     else
       el.scrollTop = Math.max(
         PAD + reveal.row * LOG_ROW_HEIGHT - (el.clientHeight - LOG_ROW_HEIGHT) / 2,
         0
       )
     const frame = requestAnimationFrame(() =>
-      el.querySelector('mark[data-active]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      el.querySelector('mark[data-active]')?.scrollIntoView(within('nearest'))
     )
     return () => cancelAnimationFrame(frame)
   }, [reveal, wrap, bodyRef])

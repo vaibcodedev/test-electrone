@@ -1,4 +1,4 @@
-import { Fragment, type ReactElement } from 'react'
+import { Fragment, memo, type ReactElement } from 'react'
 import { fmtNumber } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { LOG_ROW_HEIGHT, parsedRow, type LogRow } from '../../../model/log-rows'
@@ -16,7 +16,7 @@ export interface LineMarks {
  * run's own messages told apart by colour and a bar on the left (not by colour alone). `top` places the line at a
  * fixed offset (virtualized mode); without it the line takes the height its text needs (wrapping mode).
  */
-export function LogLine({
+export const LogLine = memo(function LogLine({
   row,
   index,
   number,
@@ -93,4 +93,4 @@ export function LogLine({
       </span>
     </div>
   )
-}
+})
