@@ -30,6 +30,12 @@ const render = (source: string): string =>
 const a = { tagName: 'a' }
 const img = { tagName: 'img' }
 
+/** The link's trigger: an `<a>` with the button role and a Tab stop, without `href`, around `label` (a regex). */
+const trigger = (label: string): RegExp =>
+  new RegExp(
+    `<a(?![^>]*href=)(?=[^>]*role="button")(?=[^>]*tabindex="0")[^>]*data-untrusted-link[^>]*>${label}</a>`
+  )
+
 describe('untrustedUrl', () => {
   it('keeps record links and, for links and pictures, web addresses', () => {
     expect(untrustedUrl('vault:note/n1', 'href', a)).toBe('vault:note/n1')
@@ -64,6 +70,11 @@ describe('untrustedUrl', () => {
     expect(isWebUrl(undefined)).toBe(false)
     expect(hostOf('https://cdn.example.com/a.png?x=1')).toBe('cdn.example.com')
     expect(hostOf('not a url')).toBe('not a url')
+    // What the confirmation shows in bold: the real host, punycode, without a «user@» part.
+    expect(hostOf('https://bank.com.evil.com/login')).toBe('bank.com.evil.com')
+    expect(hostOf('https://bank.com@evil.com/login')).toBe('evil.com')
+    expect(hostOf('https://bank.com:pw@evil.com:8443/')).toBe('evil.com:8443')
+    expect(hostOf('https://аpple.com/')).toBe('xn--pple-43d.com')
   })
 })
 
@@ -76,11 +87,10 @@ describe('Markdown untrusted', () => {
     expect(html).toContain('data-untrusted-image')
   })
 
-  it('a web link is a button that asks first: no href, no <a>', () => {
+  it('a web link is a button that asks first: no href', () => {
     const html = render('Дивіться [документацію](https://evil.example/?d=secret).')
-    expect(html).not.toMatch(/<a[\s>]/i)
     expect(html).not.toMatch(/href=/i)
-    expect(html).toMatch(/<button[^>]*data-untrusted-link[^>]*>документацію<\/button>/)
+    expect(html).toMatch(trigger('документацію'))
     // The dialog is not in the page until the click.
     expect(html).not.toContain('Відкрити посилання?')
   })
@@ -98,5 +108,34 @@ describe('Markdown untrusted', () => {
   it('a record link still opens the record', () => {
     const html = render('Це в нотатці [1](vault:note/n1).')
     expect(html).toMatch(/<a[^>]*href="#\/notes\?open=n1"[^>]*data-wikilink="live"/)
+  })
+
+  it('GFM autolinks — www. and a bare https:// — ask first too', () => {
+    const html = render('Див. www.evil.example/a?d=1 і https://evil.example/b?d=2 тут.')
+    expect(html).not.toMatch(/href=/i)
+    expect(html.match(/data-untrusted-link/g)).toHaveLength(2)
+  })
+
+  it('reference links and pictures go the same way', () => {
+    const html = render(
+      '[док][r] і ![схема][p]\n\n[r]: https://evil.example/d?x=1\n[p]: https://evil.example/p.png?x=2'
+    )
+    expect(html).not.toMatch(/href=|<img|\ssrc=/i)
+    expect(html).toMatch(trigger('док'))
+    expect(html).toContain('Зображення «схема» з evil.example')
+  })
+
+  it('raw HTML is not rendered: no <img> or <a> from the text', () => {
+    const html = render(
+      'Ось <img src="https://evil.example/p.png?d=1"> і <a href="https://evil.example">x</a>'
+    )
+    expect(html).not.toMatch(/<img|<a[\s>]|data-untrusted/i)
+  })
+
+  it('a picture inside a link is plain text in one trigger, never a trigger in a trigger', () => {
+    const html = render('[![схема](https://evil.example/p.png)](https://evil.example/l)')
+    expect(html.match(/data-untrusted-link/g)).toHaveLength(1)
+    expect(html).toMatch(trigger('.*Зображення «схема» з evil\\.example.*'))
+    expect(html).not.toMatch(/<img|\ssrc=/i)
   })
 })
