@@ -15,11 +15,11 @@ import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
+import { TextField } from '@/components/common/form/text-field'
 import {
   AutoMarkdown,
   AutoTitle,
   EditorStack,
-  InputField,
   TextareaBlock
 } from '@/components/common/editor/autosave'
 import { LIMITS } from '../../model/constants'
@@ -47,14 +47,14 @@ function InstallField({
     )
   }
   return (
-    <InputField
+    <TextField
       label="Команда встановлення"
       value={lib.installCmd}
       onSave={(installCmd) => save({ installCmd })}
       maxLength={LIMITS.installCmd}
       spellCheck={false}
       placeholder={`Напр.: npm i ${lib.name}`}
-      className="font-mono"
+      inputClassName="font-mono"
     />
   )
 }

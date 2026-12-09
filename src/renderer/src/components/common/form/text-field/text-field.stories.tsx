@@ -21,6 +21,15 @@ type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {}
 export const Empty: Story = { args: { value: '', placeholder: 'Назва компанії' } }
+/** A command: its own font and no spell check, the field around it as usual. */
+export const Command: Story = {
+  args: {
+    label: 'Команда встановлення',
+    value: 'npm i @tanstack/react-query',
+    spellCheck: false,
+    inputClassName: 'font-mono'
+  }
+}
 export const LongValue: Story = {
   args: { value: 'Дуже довга назва компанії, яка не вміщується в одне поле по ширині' }
 }

@@ -5,7 +5,8 @@ import { Field } from '../field'
 
 /**
  * Labelled one-line text field that autosaves the record. In view mode the input renders as text
- * (CSS of the shared `Input`). `maxLength` comes from the schema (`limitsOf`).
+ * (CSS of the shared `Input`). `maxLength` comes from the schema (`limitsOf`); the counter next to the label comes
+ * from the input itself (FieldControl).
  */
 export function TextField({
   label,
@@ -13,6 +14,8 @@ export function TextField({
   onSave,
   placeholder,
   className,
+  inputClassName,
+  spellCheck,
   maxLength
 }: {
   label: string
@@ -20,6 +23,9 @@ export function TextField({
   onSave: (v: string) => void
   placeholder?: string
   className?: string
+  /** The input's own look (a command in `font-mono`); `className` goes to the field around it. */
+  inputClassName?: string
+  spellCheck?: boolean
   /** From the schema via limitsOf(): the input stops where the server would reject. */
   maxLength?: number
 }): ReactElement {
@@ -33,6 +39,8 @@ export function TextField({
         onChange={(e) => setDraft(e.target.value)}
         placeholder={placeholder}
         maxLength={maxLength}
+        spellCheck={spellCheck}
+        className={inputClassName}
       />
     </Field>
   )

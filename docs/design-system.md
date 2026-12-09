@@ -805,7 +805,6 @@
 - вибір валюти `Choice` + `CURRENCIES.map` у фрілансі (`platform-create-dialog`, `platform-settings-tab`) → `CurrencySelect`.
 - саморобний `format(…, 'd MMM')` на осях і в тепловій карті (`domains/jobs/components/overview/daily-heatmap/daily-heatmap.tsx`, `domains/jobs/views/stats-page.tsx`, `domains/freelance/components/platform/stats-tab/stats-tab.tsx`) → `fmtDayShort`.
 - власний відкладений `discardDraft` у `domains/components/components/component-editor/component-editor.tsx` → `useDiscardDraftOnLeave`; власні `useSearchParams` для одного параметра (`useOpenParam`, `domains/tags/views/tags-page.tsx`) → `useSearchParam`.
-- `InputField` (`components/common/editor/autosave/input-field/input-field.tsx`) дублює `TextField` там, де в введення немає власних props.
 
 ## 15. Чек-лист нового екрана
 
