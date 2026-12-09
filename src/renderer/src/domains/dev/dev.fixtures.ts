@@ -17,6 +17,8 @@ export const RUN: RunningScript = {
   script: 'dev',
   pid: 4128,
   startedAt: T0 - 600_000,
+  finishedAt: null,
+  stopped: false,
   status: 'running',
   exitCode: null,
   url: 'http://localhost:5173'
@@ -26,6 +28,8 @@ export const RUN_FAILED: RunningScript = {
   ...RUN,
   runId: 'r2',
   script: 'build',
+  finishedAt: T0 - 540_000,
+  stopped: false,
   status: 'failed',
   exitCode: 1,
   url: null

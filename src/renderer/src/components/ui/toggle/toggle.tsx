@@ -13,6 +13,7 @@ import { Toggle as TogglePrimitive } from 'radix-ui'
  *  - segment: segmented control item, selected = raised neutral pill (card in light, lifted grey in dark)
  *  - outline
  *  - status:  outline toggle of a record state («Працює», «Вирішено»), pressed = success tint
+ *  - code:    on a code surface (ink in both themes): a light tint of the code text, like Button `code`
  */
 const toggleVariants = cva(
   "inline-flex items-center justify-center gap-1.5 rounded-full text-body font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 forced-colors:on:bg-[Highlight]! forced-colors:on:text-[HighlightText]! forced-colors:on:forced-color-adjust-none",
@@ -32,7 +33,8 @@ const toggleVariants = cva(
         outline:
           'border border-input bg-transparent hover:bg-foreground/6 on:border-transparent on:bg-ink on:text-ink-foreground on:focus-visible:ring-ink-accent',
         status:
-          'border border-input bg-transparent font-normal hover:bg-foreground/6 on:border-transparent on:bg-success/12 on:text-success on:hover:bg-success/16'
+          'border border-input bg-transparent font-normal hover:bg-foreground/6 on:border-transparent on:bg-success/12 on:text-success on:hover:bg-success/16',
+        code: 'bg-transparent font-normal text-(--code-fg) hover:bg-(--code-control) on:bg-(--code-control-hover) on:font-medium'
       },
       size: {
         default: 'h-9 min-w-9 px-3.5',

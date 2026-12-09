@@ -179,11 +179,11 @@ export function DevProjectsPage(): ReactElement {
 
         {runs.length > 0 ? (
           <ResizablePanelGroup orientation="vertical" className="min-h-0 flex-1">
-            <ResizablePanel defaultSize="60%" minSize="25%" className="flex min-h-0 flex-col">
+            <ResizablePanel defaultSize="55%" minSize="25%" className="flex min-h-0 flex-col">
               {list}
             </ResizablePanel>
             <ResizableHandle aria-label="Ширина списку проєктів" withHandle />
-            <ResizablePanel defaultSize="40%" minSize="15%" className="flex min-h-0 flex-col">
+            <ResizablePanel defaultSize="45%" minSize="15%" className="flex min-h-0 flex-col">
               <LogsPanel runs={runs} projects={projects} />
             </ResizablePanel>
           </ResizablePanelGroup>

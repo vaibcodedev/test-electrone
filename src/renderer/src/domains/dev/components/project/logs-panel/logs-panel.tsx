@@ -1,24 +1,12 @@
 import { useState, type ReactElement } from 'react'
-import { openUrl } from '@/lib/platform/open-url'
-import { ExternalLink, Square, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import type { DevProject, RunningScript } from '@shared/domain/dev'
 import { useApiMutation } from '@/api/query'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { LogView } from '../log-view'
 
-const STATUS: Record<
-  RunningScript['status'],
-  { label: string; variant: 'success' | 'soft' | 'destructive' }
-> = {
-  running: { label: 'працює', variant: 'success' },
-  exited: { label: 'завершено', variant: 'soft' },
-  failed: { label: 'помилка', variant: 'destructive' }
-}
-
-/** Bottom panel: one tab per script run with its live log. */
+/** Bottom panel: one tab per script run, under it the run's live log (state, tools and «Зупинити» are in the log). */
 export function LogsPanel({
   runs,
   projects
@@ -27,7 +15,6 @@ export function LogsPanel({
   projects: DevProject[]
 }): ReactElement {
   const [picked, setPicked] = useState<string | null>(null)
-  const stop = useApiMutation('devProjects', 'stop')
   const clear = useApiMutation('devProjects', 'clearFinished')
 
   // Derived, not synced in an effect: a cleared or finished-and-removed tab falls back to the first run.
@@ -52,22 +39,6 @@ export function LogsPanel({
             ))}
           </TabsList>
         </Tabs>
-        {run && (
-          <Badge variant={STATUS[run.status].variant}>
-            {STATUS[run.status].label}
-            {run.exitCode !== null ? ` · ${run.exitCode}` : ''}
-          </Badge>
-        )}
-        {run?.url && (
-          <Button size="sm" variant="soft" onClick={() => openUrl(run.url!)}>
-            <ExternalLink /> {run.url.replace(/^https?:\/\//, '')}
-          </Button>
-        )}
-        {run?.status === 'running' && (
-          <Button size="sm" variant="outline" onClick={() => stop.mutate(run.runId)}>
-            <Square /> Зупинити
-          </Button>
-        )}
         {runs.some((r) => r.status !== 'running') && (
           <IconAction
             label="Прибрати завершені"
@@ -78,7 +49,7 @@ export function LogsPanel({
           </IconAction>
         )}
       </div>
-      {run && <LogView runId={run.runId} className="flex-1" />}
+      {run && <LogView key={run.runId} run={run} className="flex-1" />}
     </div>
   )
 }
