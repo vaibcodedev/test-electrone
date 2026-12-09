@@ -1,5 +1,5 @@
 import { EditorState } from '@codemirror/state'
-import { EditorView, type Extension } from '@uiw/react-codemirror'
+import { EditorView, Prec, keymap, type Extension } from '@uiw/react-codemirror'
 import { createTheme } from '@uiw/codemirror-themes'
 import { tags as t } from '@lezer/highlight'
 import { javascript } from '@codemirror/lang-javascript'
@@ -126,4 +126,45 @@ export function lengthFilter(maxLength: number): Extension {
       tr.newDoc.length <= tr.startState.doc.length ||
       !(tr.isUserEvent('input') || tr.isUserEvent('paste') || tr.isUserEvent('drop'))
   )
+}
+
+/** Keys that don't end «Tab leaves the editor» (a Shift+Tab is Shift, then Tab). */
+const KEEPS_RELEASE = new Set(['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'])
+
+/**
+ * Tab indents in a code field, so the keyboard could not leave it, and Esc asked «Зберегти зміни?» at once. Now the
+ * first Esc hands Tab back to the page (Tab / Shift+Tab move to the next control) until another key is typed or the
+ * field is left; the second Esc goes on to the record (leaves editing). A read-only field takes no Tab: Esc passes.
+ */
+export function escapeReleasesTab(): Extension {
+  let released = false
+  const keep = (view: EditorView): void => {
+    released = false
+    view.setTabFocusMode(false)
+  }
+  return [
+    Prec.highest(
+      keymap.of([
+        {
+          key: 'Escape',
+          run: (view) => {
+            if (released || view.state.readOnly) return false
+            released = true
+            view.setTabFocusMode(true)
+            return true
+          }
+        }
+      ])
+    ),
+    EditorView.domEventHandlers({
+      keydown: (e, view) => {
+        if (released && !KEEPS_RELEASE.has(e.key)) keep(view)
+        return false
+      },
+      blur: (_e, view) => {
+        if (released) keep(view)
+        return false
+      }
+    })
+  ]
 }

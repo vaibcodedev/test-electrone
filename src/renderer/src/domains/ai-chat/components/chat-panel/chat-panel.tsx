@@ -55,6 +55,8 @@ export default function AiChatPanel({ onClose }: { onClose: () => void }): React
   const online = useOnline()
   const input = useRef<HTMLTextAreaElement>(null)
   const ready = !!status?.ready
+  const setup = useRef<HTMLButtonElement>(null)
+  const needsSetup = !!status && !status.ready
 
   const submit = (text?: string, withSearch?: boolean): void => {
     const s = useChatSession.getState()
@@ -76,6 +78,10 @@ export default function AiChatPanel({ onClose }: { onClose: () => void }): React
   useEffect(() => {
     if (ready) input.current?.focus()
   }, [ready])
+  // Not set up: the way to the settings gets it instead, or Ctrl+J left focus on the page.
+  useEffect(() => {
+    if (needsSetup) setup.current?.focus()
+  }, [needsSetup])
 
   // Ctrl+K «Спитати ШІ: …»: a new chat with that question, searching the base.
   const ask = useUi((s) => s.aiAsk)
@@ -135,11 +141,12 @@ export default function AiChatPanel({ onClose }: { onClose: () => void }): React
             ? 'Увімкніть його й виберіть провайдера. Є безкоштовні варіанти й моделі на цьому комп’ютері, які нічого не надсилають в інтернет.'
             : `${status.missing ?? 'Доналаштуйте провайдера'}. Після цього чат запрацює.`
         }
-        cta={{
-          label: 'Відкрити налаштування',
-          icon: Settings,
-          onClick: () => navigate('/settings#ai')
-        }}
+        action={
+          <Button ref={setup} variant="soft" onClick={() => navigate('/settings#ai')}>
+            <Settings />
+            Відкрити налаштування
+          </Button>
+        }
         className="my-auto"
       />
     )

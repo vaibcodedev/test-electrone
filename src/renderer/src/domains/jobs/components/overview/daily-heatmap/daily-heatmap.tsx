@@ -103,8 +103,9 @@ export function DailyHeatmap({ boards }: { boards: DailyBoard[] }): ReactElement
         />
       </div>
 
-      {/* min-w-md: a narrow card scrolls the grid sideways instead of squeezing the weeks to a few pixels. */}
-      <div className="flex flex-col gap-2 overflow-x-auto overflow-y-hidden">
+      {/* min-w-md: a narrow card scrolls the grid sideways instead of squeezing the weeks to a few pixels.
+          -m-1 p-1: the scroller clips, and the focus ring of a board's name was cut on the left. */}
+      <div className="-m-1 flex flex-col gap-2 overflow-x-auto overflow-y-hidden p-1">
         <div className="flex min-w-md flex-col gap-2">
           <div className="grid items-end gap-x-2.5" style={{ gridTemplateColumns: cols }}>
             <span />

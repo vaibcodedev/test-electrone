@@ -12,7 +12,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils'
 import type { CodeLanguage } from '@/lib/format/code-language'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
-import { baseTheme, languageExtension, lengthFilter, vaultTheme } from './code-editor-setup'
+import {
+  baseTheme,
+  escapeReleasesTab,
+  languageExtension,
+  lengthFilter,
+  vaultTheme
+} from './code-editor-setup'
 import { useCodeFormat } from './use-code-format'
 
 /** Editable code with syntax highlighting (CodeMirror 6). */
@@ -53,6 +59,7 @@ export function CodeEditor({
       ...languageExtension(language),
       baseTheme,
       EditorView.lineWrapping,
+      escapeReleasesTab(),
       Prec.high(
         keymap.of([
           {
