@@ -4,7 +4,7 @@ import { AddColumn } from './'
 const meta = {
   title: 'Domains/Boards/AddColumn',
   component: AddColumn,
-  args: { boardId: 'b1' }
+  args: { onAdd: () => undefined, pending: false }
 } satisfies Meta<typeof AddColumn>
 
 export default meta

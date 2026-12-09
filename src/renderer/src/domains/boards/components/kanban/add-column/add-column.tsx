@@ -1,26 +1,31 @@
 import { type ReactElement, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { MAX } from '@shared/domain/limits'
-import { useApiMutation } from '@/api/query'
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput
 } from '@/components/ui/input-group'
+import type { KanbanActions } from '../../../model/actions'
 
 /** «Нова колонка» after the last column. */
-export function AddColumn({ boardId }: { boardId: string }): ReactElement {
+export function AddColumn({
+  onAdd,
+  pending
+}: {
+  onAdd: KanbanActions['addColumn']
+  pending: boolean
+}): ReactElement {
   const [title, setTitle] = useState('')
-  const add = useApiMutation('boards', 'addColumn')
   return (
     <form
       className="w-65 shrink-0"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!title.trim() || add.isPending) return
+        if (!title.trim() || pending) return
         // Cleared only after the server accepted it: a rejected title stays for fixing.
-        add.mutate({ boardId, input: { title: title.trim() } }, { onSuccess: () => setTitle('') })
+        onAdd(title.trim(), () => setTitle(''))
       }}
     >
       {/* Dashed = an empty slot; once you type it becomes a normal field (no dashed border under the focus ring). */}
@@ -37,7 +42,7 @@ export function AddColumn({ boardId }: { boardId: string }): ReactElement {
         />
         {title.trim() && (
           <InputGroupAddon align="inline-end">
-            <InputGroupButton type="submit" size="xs" variant="default" disabled={add.isPending}>
+            <InputGroupButton type="submit" size="xs" variant="default" disabled={pending}>
               Додати
             </InputGroupButton>
           </InputGroupAddon>

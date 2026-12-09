@@ -9,6 +9,7 @@ import { Page } from '@/components/layouts/page'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { Button } from '@/components/ui/button'
 import { useBoardView } from '../hooks/use-board-view'
+import { useBoardActions } from '../hooks/use-board-actions'
 import { BoardHeader } from '../components/board-header'
 import { KanbanView } from '../components/kanban/kanban-view'
 import { ListView } from '../components/list-view'
@@ -24,6 +25,8 @@ export function BoardPage(): ReactElement {
   const record = useInPlaceApi('boards', 'details', id)
   const { data: details, isLoading } = record
   const view = useBoardView()
+  // The route's board: the same id the details were loaded by.
+  const boardActions = useBoardActions(id)
   const [cardId, setCardId] = useSearchParam('card')
   // «Шаблони карток»: the list (board menu, «Керувати шаблонами») or straight a new one («Створити шаблон»).
   const [templatesView, setTemplatesView] = useState<'list' | 'create' | null>(null)
@@ -59,7 +62,7 @@ export function BoardPage(): ReactElement {
   return (
     <CardTemplatesContext value={templates}>
       <Page>
-        <BoardHeader key={details.board.id} board={details.board} />
+        <BoardHeader key={details.board.id} board={details.board} actions={boardActions} />
         <div className="min-h-0 flex-1">
           {view === 'kanban' && <KanbanView details={details} onOpenCard={setCardId} />}
           {view === 'list' && <ListView details={details} onOpenCard={setCardId} />}

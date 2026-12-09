@@ -44,6 +44,7 @@ import { PRIORITY_LABEL } from '../../../model/labels'
 import { PRIORITY_DOT } from '@/lib/ui/priority'
 import { CARD_LIMITS } from '../../../model/constants'
 import { useRepeatToast } from '../../../hooks/use-repeat-toast'
+import { useChecklistActions } from '../../../hooks/use-checklist-actions'
 import { DueChip } from '../../due-chip'
 import { Checklist } from '../checklist'
 import { RepeatField } from '../repeat-field'
@@ -83,6 +84,7 @@ export function CardEditor({
   )
 
   const mode = useRecordMode(card.id, 'card')
+  const checklist = useChecklistActions(card.id)
   // The «[[» menu of the description leaves the card itself out.
   const self = useMemo(() => ({ type: 'card' as const, id: card.id }), [card.id])
   usePublishMode(modeRef, mode)
@@ -215,7 +217,7 @@ export function CardEditor({
           </section>
 
           <div className="mt-6">
-            <Checklist card={card} />
+            <Checklist card={card} actions={checklist} />
           </div>
 
           <div className="mt-6 flex flex-col gap-6">

@@ -20,6 +20,7 @@ import { dropAnimation } from '@/lib/motion/motion'
 import { SortableRecordCardOverlay } from '@/components/common/record/record-card'
 import { buildLayout, type Layout } from '../../../model/layout'
 import { useRepeatToast } from '../../../hooks/use-repeat-toast'
+import { useKanbanActions } from '../../../hooks/use-kanban-actions'
 import { CardTile } from '../../card-tile'
 import { AddColumn } from '../add-column'
 import { KanbanColumn } from '../kanban-column'
@@ -49,6 +50,7 @@ export function KanbanView({
     onSuccess: notifyRepeat,
     onError: () => setLayout(buildLayout(details))
   })
+  const actions = useKanbanActions(details.board.id)
 
   // Fresh server data replaces the local layout, but never mid-drag, and not on the drop itself: the old data
   // would snap the card back until the move's refetch lands. Synced during render (no effect, no extra paint).
@@ -149,9 +151,10 @@ export function KanbanView({
             onOpen={onOpenCard}
             adding={quickAdd === col.id}
             onAddingChange={(open) => setQuickAdd(open ? col.id : null)}
+            actions={actions}
           />
         ))}
-        <AddColumn boardId={details.board.id} />
+        <AddColumn onAdd={actions.addColumn} pending={actions.addingColumn} />
       </div>
       <DragOverlay dropAnimation={dropAnimation()}>
         {active ? (

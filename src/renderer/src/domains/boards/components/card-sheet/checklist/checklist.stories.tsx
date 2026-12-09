@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { RecordMode } from '@/components/common/record/record-mode'
-import { CARD_DETAILS } from '../../boards.fixtures'
+import { CARD_DETAILS, NO_CHECKLIST_ACTIONS } from '../../boards.fixtures'
 import { Checklist } from './checklist'
 
 const meta = {
   title: 'Domains/Boards/CardChecklist',
   component: Checklist,
-  args: { card: CARD_DETAILS }
+  args: { card: CARD_DETAILS, actions: NO_CHECKLIST_ACTIONS }
 } satisfies Meta<typeof Checklist>
 
 export default meta

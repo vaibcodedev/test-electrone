@@ -9,6 +9,7 @@ import { Card as UiCard } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { cardMenu } from '../../../model/card-menu'
 import { COLUMN_PAGE } from '../../../model/constants'
+import type { KanbanActions } from '../../../model/actions'
 import { CardTile } from '../../card-tile'
 import { ColumnHeader } from '../column-header'
 import { QuickAddCard } from '../quick-add-card'
@@ -21,7 +22,8 @@ export function KanbanColumn({
   cardsById,
   onOpen,
   adding,
-  onAddingChange
+  onAddingChange,
+  actions
 }: {
   column: BoardColumn
   columns: BoardColumn[]
@@ -30,6 +32,8 @@ export function KanbanColumn({
   onOpen: (id: string) => void
   adding: boolean
   onAddingChange: (open: boolean) => void
+  /** The column's header and quick card requests (useKanbanActions of the kanban). */
+  actions: KanbanActions
 }): ReactElement {
   // Big columns render in pages of 30 (the column scrolls on its own); «Ще N» shows the next page.
   const [limit, setLimit] = useState(COLUMN_PAGE)
@@ -50,7 +54,13 @@ export function KanbanColumn({
         over && 'inset-ring-2 inset-ring-warn-fill'
       )}
     >
-      <ColumnHeader column={column} count={cardIds.length} columns={columns} onOpenCard={onOpen} />
+      <ColumnHeader
+        column={column}
+        count={cardIds.length}
+        columns={columns}
+        actions={actions}
+        onOpenCard={onOpen}
+      />
       {/* An empty column with the add form open: no blank drop area above the form, it sits under the header.
           No reserved scrollbar lane (scrollbar-gutter-auto): with the global stable lane the cards stood 10px
           from the column's left edge and 18px from its right; only a column long enough to scroll gives it up. */}
@@ -94,10 +104,11 @@ export function KanbanColumn({
           картку» button (rounded-xl) is 10px from the column's 28px corner — concentric. */}
       <div className="px-0.5 pt-1">
         <QuickAddCard
-          boardId={column.boardId}
           columnId={column.id}
           open={adding}
           onOpenChange={onAddingChange}
+          onCreate={(title, onCreated) => actions.createCard(column.id, title, onCreated)}
+          pending={actions.creatingIn === column.id}
           onOpenCard={onOpen}
         />
       </div>

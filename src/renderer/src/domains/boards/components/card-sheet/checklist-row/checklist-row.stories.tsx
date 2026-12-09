@@ -7,7 +7,12 @@ import { ChecklistRow } from './checklist-row'
 const meta = {
   title: 'Domains/Boards/ChecklistRow',
   component: ChecklistRow,
-  args: { entry: CARD_DETAILS.checklist[2] }
+  args: {
+    entry: CARD_DETAILS.checklist[2],
+    onDone: () => undefined,
+    onRename: () => undefined,
+    onRemove: () => undefined
+  }
 } satisfies Meta<typeof ChecklistRow>
 
 export default meta

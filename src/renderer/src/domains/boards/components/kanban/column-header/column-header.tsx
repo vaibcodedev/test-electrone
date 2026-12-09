@@ -1,8 +1,7 @@
 import { type ReactElement, useRef, useState } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { Check, Gauge, LayoutTemplate, MoreHorizontal, Pencil, Trash2, X } from 'lucide-react'
-import type { BoardColumn } from '@shared/domain/boards'
-import { useApiMutation } from '@/api/query'
+import type { BoardColumn, ColumnPatch } from '@shared/domain/boards'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -34,7 +33,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { plural } from '@/lib/format/format'
 import { Field } from '@/components/common/form/field'
-import { useRepeatToast } from '../../../hooks/use-repeat-toast'
+import type { KanbanActions } from '../../../model/actions'
 import { useCardTemplates } from '../../../hooks/use-card-templates'
 import { useCardFromTemplate } from '../../../hooks/use-card-from-template'
 import { TemplateMenuItems } from '../../templates/template-menu-items'
@@ -50,11 +49,13 @@ export function ColumnHeader({
   column,
   count,
   columns,
+  actions,
   onOpenCard
 }: {
   column: BoardColumn
   count: number
   columns: BoardColumn[]
+  actions: Pick<KanbanActions, 'updateColumn' | 'removeColumn'>
   onOpenCard?: (cardId: string) => void
 }): ReactElement {
   const templates = useCardTemplates()
@@ -68,22 +69,16 @@ export function ColumnHeader({
   const [target, setTarget] = useState('')
   // Computed on render: a column added after mount, or the chosen one deleted meanwhile, can't leave a stale target.
   const moveTo = others.some((c) => c.id === target) ? target : (others[0]?.id ?? '')
-  const update = useApiMutation('boards', 'updateColumn')
-  const notifyRepeat = useRepeatToast()
-  const remove = useApiMutation('boards', 'removeColumn', {
-    successMessage: 'Колонку видалено',
-    onSuccess: notifyRepeat
-  })
+  const update = (patch: ColumnPatch): void => actions.updateColumn(column.id, patch)
 
   const removeColumn = (moveCardsTo: string | null): void => {
-    remove.mutate({ id: column.id, moveCardsTo })
+    actions.removeColumn(column.id, moveCardsTo)
     setDeleting(false)
   }
 
   const commit = (): void => {
     setEditing(false)
-    if (title.trim() && title.trim() !== column.title)
-      update.mutate({ id: column.id, patch: { title: title.trim() } })
+    if (title.trim() && title.trim() !== column.title) update({ title: title.trim() })
     else setTitle(column.title)
   }
 
@@ -158,17 +153,13 @@ export function ColumnHeader({
             </DropdownMenuItem>
           )}
           {!column.isDone && column.wipLimit !== null && (
-            <DropdownMenuItem
-              onSelect={() => update.mutate({ id: column.id, patch: { wipLimit: null } })}
-            >
+            <DropdownMenuItem onSelect={() => update({ wipLimit: null })}>
               <X /> Прибрати ліміт
             </DropdownMenuItem>
           )}
           <DropdownMenuCheckboxItem
             checked={column.isDone}
-            onCheckedChange={(isDone) =>
-              update.mutate({ id: column.id, patch: { isDone: !!isDone } })
-            }
+            onCheckedChange={(isDone) => update({ isDone: !!isDone })}
           >
             Картки тут — виконані
           </DropdownMenuCheckboxItem>

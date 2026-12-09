@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { DndContext } from '@dnd-kit/core'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { CARDS, COLUMNS } from '../../boards.fixtures'
+import { CARDS, COLUMNS, NO_KANBAN_ACTIONS } from '../../boards.fixtures'
 import { KanbanColumn } from './'
 
 const byId = new Map(CARDS.map((c) => [c.id, c]))
@@ -18,7 +18,8 @@ const meta = {
     cardsById: byId,
     onOpen: () => undefined,
     adding: false,
-    onAddingChange: () => undefined
+    onAddingChange: () => undefined,
+    actions: NO_KANBAN_ACTIONS
   },
   decorators: [
     (Story): ReactElement => (
