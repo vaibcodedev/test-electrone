@@ -76,13 +76,14 @@ describe('a project in the registry', () => {
 
   it('the timer counts a project in the trash as gone', () => {
     const owner = v.devProjects.timerOwner()
-    expect([...owner.liveIds([project.id])]).toEqual([project.id])
+    const live = (): string[] => [...(owner.liveIds?.([project.id]) ?? [])]
+    expect(live()).toEqual([project.id])
     v.db.orm
       .update(devProjects)
       .set({ deletedAt: Date.now() })
       .where(eq(devProjects.id, project.id))
       .run()
-    expect([...owner.liveIds([project.id])]).toEqual([])
+    expect(live()).toEqual([])
   })
 })
 
