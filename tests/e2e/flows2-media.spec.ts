@@ -179,7 +179,8 @@ test.describe('дизайни: галерея, колір, добірка', () =
       win.locator('[data-slot="card"]').filter({ hasText: 'Иконка Vault' }).first()
     ).toBeVisible()
 
-    // The board tile counts it; opening the board shows the design.
+    // The board tile counts it; opening the board shows the design (the row of boards is collapsed by default).
+    await unfoldStrip(win)
     const boardTile = win.locator('[data-slot="card"]').filter({ hasText: board.title })
     await expect(boardTile).toContainText('1')
     await boardTile.click()
