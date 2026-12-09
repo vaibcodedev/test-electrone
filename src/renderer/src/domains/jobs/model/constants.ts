@@ -14,3 +14,9 @@ export const BOARD_COLORS: readonly string[] = PALETTE
 export function nextBoardColor(count: number): string {
   return BOARD_COLORS[count % BOARD_COLORS.length]
 }
+
+/** A column of rows on «Співбесіди» longer than this is cut to the rows near the screen (components/common/data/window-spacer). */
+export const INTERVIEW_WINDOW_FROM = 10
+
+/** About one row of «Співбесіди» (a stage, a vacancy without a date) until it is measured. */
+export const INTERVIEW_ROW_ESTIMATE = 72

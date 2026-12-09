@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { format } from 'date-fns'
-import { ArrowRight, CalendarDays, CalendarPlus } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import type { StageWithApplication } from '@shared/domain/jobs'
 import { KEEP_PERIOD, useApi } from '@/api/query'
 import { LOCALE } from '@/lib/format/format'
@@ -9,25 +9,19 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemTitle
-} from '@/components/ui/item'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Delayed } from '@/components/common/feedback/delayed'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
-import { askToSchedule, needsSchedule } from '../model/schedule-stage'
+import { needsSchedule } from '../model/schedule-stage'
 import { ScheduleStageHost } from '../components/applications/schedule-stage'
-import { presenceProps, usePresenceList } from '@/hooks/ui/use-presence-list'
+import { usePresenceList } from '@/hooks/ui/use-presence-list'
 import { UPCOMING_LIMIT } from '../model/constants'
 import { groupUpcoming } from '../model/group-upcoming'
 import { CutNote } from '../components/interviews/cut-note'
-import { StageItem } from '../components/interviews/stage-item'
+import { StageList } from '../components/interviews/stage-list'
+import { PastStageList } from '../components/interviews/past-stage-list'
+import { UndatedList } from '../components/interviews/undated-list'
 
 /** History is a range: 30 at a time, «Показати раніші» adds the next 30 (docs/design-system.md → Формы). */
 const PAST_STEP = 30
@@ -102,41 +96,7 @@ export function InterviewsPage(): ReactElement {
                 <p className="text-caption text-muted-foreground">
                   Вакансії вже на етапі співбесіди чи тестового, але в календарі нічого немає.
                 </p>
-                <ItemGroup className="gap-2">
-                  {undated.map((a) => (
-                    <Item key={a.id} variant="muted" size="sm" className="gap-3">
-                      <ItemContent className="min-w-0">
-                        <ItemTitle className="w-full truncate">{a.company || a.title}</ItemTitle>
-                        <ItemDescription className="truncate text-caption">
-                          {[
-                            a.company ? a.title : '',
-                            a.status === 'test'
-                              ? 'Тестове без терміну здачі'
-                              : 'Співбесіда без дати'
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </ItemDescription>
-                      </ItemContent>
-                      <ItemActions className="gap-1.5">
-                        <Button
-                          variant="subtle"
-                          size="sm"
-                          onClick={() => askToSchedule(a, a.status)}
-                        >
-                          <CalendarPlus /> Запланувати
-                        </Button>
-                        <Button
-                          variant="subtle"
-                          size="sm"
-                          onClick={() => navigate(`/jobs/applications?open=${a.id}`)}
-                        >
-                          Вакансія <ArrowRight />
-                        </Button>
-                      </ItemActions>
-                    </Item>
-                  ))}
-                </ItemGroup>
+                <UndatedList applications={undated} />
                 {(inInterview.length === UPCOMING_LIMIT || inTest.length === UPCOMING_LIMIT) && (
                   <CutNote
                     where="у вакансіях"
@@ -164,11 +124,7 @@ export function InterviewsPage(): ReactElement {
                     {g.title}
                     {g.title === 'Сьогодні' && ` · ${format(now, 'd MMMM', { locale: LOCALE })}`}
                   </h2>
-                  <ItemGroup className="gap-2">
-                    {g.items.map((s) => (
-                      <StageItem key={s.id} stage={s} />
-                    ))}
-                  </ItemGroup>
+                  <StageList stages={g.items} />
                 </section>
               ))
             )}
@@ -186,16 +142,7 @@ export function InterviewsPage(): ReactElement {
                     (passed > 0 || failed > 0) &&
                     ` — пройдено ${passed}, не пройдено ${failed}`}
                 </h2>
-                {/* The 8px between rows is inside each row (pb-2): a gap would stay while a row unfolds and jump. */}
-                <ItemGroup className="-mb-2">
-                  {pastRows.map((row) => (
-                    <div key={row.key} {...presenceProps(row)}>
-                      <div className="pb-2">
-                        <StageItem stage={row.item} past />
-                      </div>
-                    </div>
-                  ))}
-                </ItemGroup>
+                <PastStageList entries={pastRows} />
                 {pastCut && (
                   <Button
                     variant="soft"

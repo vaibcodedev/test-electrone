@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { EventDate } from '@/components/common/data/event-date'
+import type { RowMeasure } from '@/components/common/data/window-spacer'
 import {
   STAGE_KIND_LABEL,
   STAGE_STATUS_LABEL,
@@ -18,10 +19,13 @@ import {
 
 export function StageItem({
   stage,
-  past
+  past,
+  measure
 }: {
   stage: StageWithApplication
   past?: boolean
+  /** Set while the list is windowed: the virtualizer measures the row. */
+  measure?: RowMeasure
 }): ReactElement {
   const navigate = useNavigate()
   const t = stageDate(stage)
@@ -34,7 +38,7 @@ export function StageItem({
     ? [STAGE_KIND_LABEL[stage.kind], text.description].filter(Boolean).join(' · ')
     : text.description
   return (
-    <Item variant="muted" size="sm" className="gap-3">
+    <Item variant="muted" size="sm" className="gap-3" {...measure}>
       <EventDate when={t} className="bg-card" />
       <ItemContent className="min-w-0">
         <ItemTitle className="w-full truncate">{text.title}</ItemTitle>
