@@ -29,7 +29,7 @@ export function UpdateBanner(): ReactElement | null {
     const label = downloading
       ? `Оновлення завантажується · ${s.percent}%`
       : ready
-        ? 'Перезапустити й оновити'
+        ? 'Оновити'
         : 'Завантажити оновлення'
     return (
       <Card className="mx-auto mb-2 grid size-10 animate-enter place-items-center gap-0 rounded-full bg-ink p-0 text-ink-foreground">
@@ -96,7 +96,7 @@ export function UpdateBanner(): ReactElement | null {
           onClick={() => install.mutate(undefined)}
         >
           {ready ? <RefreshCw /> : <ArrowDownToLine />}
-          {ready ? 'Перезапустити й оновити' : 'Завантажити'}
+          {ready ? 'Оновити' : 'Завантажити'}
         </Button>
       )}
     </Card>
