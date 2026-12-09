@@ -30,7 +30,7 @@ export function PinnedCard({
               <div key={entry.key} {...presenceProps(entry)}>
                 <EntityRow
                   item={entry.item}
-                  trailing={<Pin className="size-3 text-muted-foreground" />}
+                  trailing={<Pin className="size-4 text-muted-foreground" />}
                 />
               </div>
             ))}
