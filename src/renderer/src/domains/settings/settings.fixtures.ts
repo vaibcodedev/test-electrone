@@ -112,10 +112,10 @@ export const TELEGRAM_UNPAIRED: TelegramStatus = {
   state: 'running'
 }
 
-/** A code waiting for «/start КОД». */
+/** A code waiting for «/start КОД» (fixed time: in a story it shows as expired — the code view is TelegramPairingCode). */
 export const TELEGRAM_PAIRING: TelegramStatus = {
   ...TELEGRAM_UNPAIRED,
-  pairing: { code: '482913', expiresAt: Date.now() + 9 * 60_000 }
+  pairing: { code: '482913', expiresAt: T0 + 9 * 60_000 }
 }
 
 export const TELEGRAM_CONNECTED: TelegramStatus = {

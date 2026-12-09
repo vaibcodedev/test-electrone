@@ -1,12 +1,12 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { TELEGRAM_PAIRING, TELEGRAM_UNPAIRED } from '../../settings.fixtures'
+import { TELEGRAM_UNPAIRED } from '../../settings.fixtures'
 import { TelegramPairing } from './'
 
 const meta = {
   title: 'Domains/Settings/TelegramPairing',
   component: TelegramPairing,
-  args: { status: TELEGRAM_PAIRING },
+  args: { status: TELEGRAM_UNPAIRED },
   decorators: [
     (Story): ReactElement => (
       <div className="w-xl">
@@ -19,7 +19,5 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A code with «Відкрити бота», «Скопіювати», «Новий код» and the time left. */
-export const WithCode: Story = {}
-/** No code asked yet. */
-export const NoCode: Story = { args: { status: TELEGRAM_UNPAIRED } }
+/** No code asked yet: «Отримати код». The code itself — TelegramPairingCode (its time left is real-time here). */
+export const NoCode: Story = {}
