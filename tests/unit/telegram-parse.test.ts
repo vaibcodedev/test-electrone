@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX } from '@shared/domain/limits'
 import { TELEGRAM_PAIRING } from '@shared/domain/telegram'
 import { findLink, parseText, TEXT_LIMITS } from '@main/services/telegram/parse-text'
-import { TelegramPairing } from '@main/services/telegram/pairing'
+import { TelegramPairing, TOTAL_ATTEMPTS } from '@main/services/telegram/pairing'
 import { fileKind, incomingFile, safeFileName } from '@main/services/telegram/incoming-file'
 import { fileUrl, redactToken } from '@main/services/telegram/transport'
 
@@ -119,28 +119,39 @@ describe('TelegramPairing', () => {
     expect(code).toMatch(/^\d{6}$/)
     expect(expiresAt).toBe(t.now + TELEGRAM_PAIRING.ttlMs)
     expect(p.current()?.code).toBe(code)
-    expect(p.check(code, t.now)).toBe('ok')
-    expect(p.check(code, t.now)).toBe('none')
+    expect(p.check(code, 1)).toBe('ok')
+    expect(p.check(code, 1)).toBe('none')
     expect(p.current()).toBeNull()
   })
 
-  it('wrong tries burn the code after the limit', () => {
+  it('wrong tries lock out that chat only; the owner’s code keeps working', () => {
     const t = { now: 1_000_000 }
     const p = new TelegramPairing(at(t))
     const { code } = p.start()
     const wrong = code === '000000' ? '111111' : '000000'
-    for (let i = 1; i < TELEGRAM_PAIRING.attempts; i++) expect(p.check(wrong, t.now)).toBe('wrong')
-    expect(p.check(wrong, t.now)).toBe('expired')
-    expect(p.check(code, t.now)).toBe('none')
+    for (let i = 1; i < TELEGRAM_PAIRING.attempts; i++) expect(p.check(wrong, 666)).toBe('wrong')
+    expect(p.check(wrong, 666)).toBe('expired')
+    // Locked out: even the right code from that chat no longer counts.
+    expect(p.check(code, 666)).toBe('expired')
+    expect(p.check(code, 1)).toBe('ok')
   })
 
-  it('an expired code and a message older than the code are refused', () => {
+  it('many chats together burn the code (no guessing through many accounts)', () => {
     const t = { now: 1_000_000 }
     const p = new TelegramPairing(at(t))
     const { code } = p.start()
-    expect(p.check(code, t.now - 60_000)).toBe('wrong')
+    const wrong = code === '000000' ? '111111' : '000000'
+    for (let chat = 0; chat < TOTAL_ATTEMPTS - 1; chat++) expect(p.check(wrong, chat)).toBe('wrong')
+    expect(p.check(wrong, 9999)).toBe('expired')
+    expect(p.check(code, 1)).toBe('none')
+  })
+
+  it('an expired code is refused', () => {
+    const t = { now: 1_000_000 }
+    const p = new TelegramPairing(at(t))
+    const { code } = p.start()
     t.now += TELEGRAM_PAIRING.ttlMs + 1
-    expect(p.check(code, t.now)).toBe('expired')
+    expect(p.check(code, 1)).toBe('expired')
   })
 
   it('a new code replaces the old one', () => {
@@ -148,8 +159,8 @@ describe('TelegramPairing', () => {
     const p = new TelegramPairing(at(t))
     const first = p.start().code
     const second = p.start().code
-    if (first !== second) expect(p.check(first, t.now)).toBe('wrong')
-    expect(p.check(second, t.now)).toBe('ok')
+    if (first !== second) expect(p.check(first, 1)).toBe('wrong')
+    expect(p.check(second, 1)).toBe('ok')
   })
 })
 

@@ -5,13 +5,15 @@
  *
  * `mode`: `live` — the real thing; `quiet` — automated runs of an unpackaged build: requests go to a pretend
  * Telegram and polling never starts; `off` — «Тестовий режим»: nothing works, the card says why.
+ *
+ * Starts and stops go through PollRunner (one after another, the old loop finished first); a loop writes its
+ * offset only while the token it polls is still the saved one.
  */
 import type { TelegramApi } from '@shared/api'
 import type { EntityType } from '@shared/entity-types'
 import {
   telegramEnabledSchema,
   telegramTokenSchema,
-  TELEGRAM_FILE_MAX_BYTES,
   type TelegramPairingCode,
   type TelegramState,
   type TelegramStatus
@@ -22,10 +24,11 @@ import { now as clock, UserError } from '../../core/util'
 import { TelegramClient } from './client'
 import { TelegramIntake, type IntakeApi } from './intake'
 import { TelegramPairing } from './pairing'
-import { TelegramPoller, type PollerDeps } from './poller'
+import { abortableSleep, TelegramPoller, type PollerDeps } from './poller'
 import { TelegramRouter } from './router'
-import { TelegramApiError, TelegramFileTooLarge, type TelegramTransport } from './transport'
-import { tooBig, type IncomingFile } from './incoming-file'
+import { PollRunner } from './runner'
+import { TelegramApiError, type TelegramTransport } from './transport'
+import type { IncomingFile } from './incoming-file'
 
 const TOKEN_KEY = 'telegram:token'
 
@@ -48,7 +51,7 @@ export interface TelegramDeps {
   transport: TelegramTransport
   api: () => IntakeApi
   mode: 'live' | 'quiet' | 'off'
-  /** Records were added (data:changed for the windows). */
+  /** Records were added or changed (data:changed for the windows). */
   changed: (types: EntityType[]) => void
   /** The status changed (telegram:status for the Settings card). */
   emit: (status: TelegramStatus) => void
@@ -60,7 +63,7 @@ export class TelegramService {
   private readonly now: () => number
   private readonly pairing: TelegramPairing
   private readonly router: TelegramRouter
-  private poller: TelegramPoller | null = null
+  private readonly runner = new PollRunner(() => this.createPoller())
   private state: TelegramState = 'off'
   private error: string | null = null
   private added = 0
@@ -71,21 +74,24 @@ export class TelegramService {
     this.pairing = new TelegramPairing(this.now)
     const intake = new TelegramIntake({
       api: deps.api,
-      download: (file) => this.download(file),
-      now: this.now
+      download: (file, signal) => this.download(file, signal),
+      now: this.now,
+      sleep: deps.sleep ?? abortableSleep
     })
     this.router = new TelegramRouter({
       paired: () => this.deps.store.telegram,
-      checkCode: (code, sentAt) => this.pairing.check(code, sentAt),
+      checkCode: (code, chatId) => this.pairing.check(code, chatId),
       pair: (chatId, userId) => {
         this.deps.store.updateTelegram({ chatId, userId })
         this.emit()
       },
-      intake: (m) => intake.handle(m),
+      intake: (m, signal) => intake.handle(m, signal),
       reply: (chatId, text, replyTo) => this.reply(chatId, text, replyTo),
-      created: (type) => {
-        this.added += 1
-        this.lastAddedAt = this.now()
+      saved: (type, added) => {
+        if (added) {
+          this.added += 1
+          this.lastAddedAt = this.now()
+        }
         this.deps.changed([type])
         this.emit()
       },
@@ -133,43 +139,55 @@ export class TelegramService {
     this.deps.emit(this.status())
   }
 
-  /** Starts polling when everything is in place (the container calls it once the database is open). */
-  start(): void {
-    this.poller?.stop()
-    this.poller = null
-    const client =
-      this.deps.mode === 'live' && this.deps.store.telegram.enabled ? this.client() : null
-    if (!client) {
-      this.setState('off', null)
-      return
-    }
+  /** (Re)starts polling when everything is in place (the container calls it once the database is open). */
+  start(): Promise<void> {
+    this.state = 'off'
+    this.error = null
+    return this.runner.restart()
+  }
+
+  /**
+   * Stops polling: the request in flight and a download are aborted, the message in hand is finished. Waits at most
+   * `waitMs` for that (quitting must not hang on a slow network).
+   */
+  stop(waitMs = Infinity): Promise<void> {
+    this.state = 'off'
+    this.error = null
+    return this.runner.stop(waitMs)
+  }
+
+  /** A fresh poll loop for the saved token; null — nothing to poll (off, no token, not live). */
+  private createPoller(): TelegramPoller | null {
+    const token =
+      this.deps.mode === 'live' && this.deps.store.telegram.enabled ? this.token() : null
+    if (!token) return null
     const poller: TelegramPoller = new TelegramPoller({
-      client,
+      client: new TelegramClient(this.deps.transport, token),
       offset: {
         get: () => this.deps.store.telegram.offset,
-        set: (offset) => void this.deps.store.updateTelegram({ offset })
+        // Another bot's token meanwhile: this offset is not its own.
+        set: (offset) => {
+          if (this.token() === token) this.deps.store.updateTelegram({ offset })
+        }
       },
-      handle: (update) => this.router.route(update),
+      handle: (update, signal) => this.router.route(update, signal),
       // A stopped poller's last «off» must not overwrite the state of the one that replaced it.
       state: (state, error) => {
-        if (this.poller === poller) this.setState(state, error)
+        if (this.runner.current() === poller) this.setState(state, error)
       },
       sleep: this.deps.sleep
     })
-    this.poller = poller
-    poller.start()
+    return poller
   }
 
-  stop(): void {
-    this.poller?.stop()
-    this.poller = null
-    this.state = 'off'
-    this.error = null
+  /** A message from the chat is being handled now: quitting gives it a moment before the database closes. */
+  get busy(): boolean {
+    return this.runner.busy
   }
 
-  /** Tests: the current poll loop has ended. */
+  /** Tests: every start / stop asked so far is done and the current poll loop has ended. */
   async idle(): Promise<void> {
-    await this.poller?.idle()
+    await this.runner.idle()
   }
 
   private setState(state: TelegramState, error: string | null): void {
@@ -187,13 +205,13 @@ export class TelegramService {
     }
   }
 
-  private async download(file: IncomingFile): Promise<Uint8Array<ArrayBuffer>> {
+  private async download(
+    file: IncomingFile,
+    signal: AbortSignal
+  ): Promise<Uint8Array<ArrayBuffer>> {
     const client = this.client()
     if (!client) throw new UserError('бота вимкнено')
-    const info = await client.getFile(file.fileId)
-    if (tooBig(info.file_size ?? null)) throw new TelegramFileTooLarge()
-    if (typeof info.file_path !== 'string') throw new UserError('Telegram не віддав файл')
-    return client.download(info.file_path, TELEGRAM_FILE_MAX_BYTES)
+    return client.fetchFile(file.fileId, signal)
   }
 
   private ensureAvailable(): void {
@@ -214,8 +232,9 @@ export class TelegramService {
         'Не вдалося зв’язатися з Telegram — перевірте інтернет і спробуйте ще раз'
       )
     }
+    // The old loop finishes first: its last offset is written before the token changes.
+    await this.stop()
     const same = this.token() === token
-    this.stop()
     this.pairing.cancel()
     this.deps.store.setSecret(TOKEN_KEY, this.deps.secrets.encrypt(token))
     // Another bot: its chat, offset and name are not this one's.
@@ -224,13 +243,13 @@ export class TelegramService {
       botUsername: me.username,
       ...(same ? {} : { chatId: null, userId: null, offset: null })
     })
-    this.start()
+    await this.start()
     this.emit()
     return this.status()
   }
 
-  removeToken(): TelegramStatus {
-    this.stop()
+  async removeToken(): Promise<TelegramStatus> {
+    await this.stop()
     this.pairing.cancel()
     this.deps.store.setSecret(TOKEN_KEY, null)
     this.deps.store.updateTelegram({ chatId: null, userId: null, offset: null, botUsername: null })
@@ -238,12 +257,16 @@ export class TelegramService {
     return this.status()
   }
 
-  startPairing(): TelegramPairingCode {
+  /** A new code; the bot is switched on as well — a code nobody receives would be a dead end. */
+  async startPairing(): Promise<TelegramPairingCode> {
     this.ensureAvailable()
     if (!this.token()) throw new UserError('Спершу збережіть токен бота')
     if (this.status().paired) throw new UserError('Чат уже підключено — спершу відв’яжіть його')
     const code = this.pairing.start()
-    if (!this.poller) this.start()
+    if (!this.deps.store.telegram.enabled || !this.runner.current()) {
+      this.deps.store.updateTelegram({ enabled: true })
+      await this.start()
+    }
     this.emit()
     return code
   }
@@ -255,11 +278,10 @@ export class TelegramService {
     return this.status()
   }
 
-  setEnabled(input: unknown): TelegramStatus {
+  async setEnabled(input: unknown): Promise<TelegramStatus> {
     const { enabled } = telegramEnabledSchema.parse(input)
     this.deps.store.updateTelegram({ enabled })
-    if (enabled) this.start()
-    else this.stop()
+    await (enabled ? this.start() : this.stop())
     this.emit()
     return this.status()
   }
@@ -267,11 +289,11 @@ export class TelegramService {
   api(): TelegramApi {
     return {
       status: async () => this.status(),
-      saveToken: async (input) => this.saveToken(input),
-      removeToken: async () => this.removeToken(),
-      startPairing: async () => this.startPairing(),
+      saveToken: (input) => this.saveToken(input),
+      removeToken: () => this.removeToken(),
+      startPairing: () => this.startPairing(),
       unpair: async () => this.unpair(),
-      setEnabled: async (input) => this.setEnabled(input)
+      setEnabled: (input) => this.setEnabled(input)
     }
   }
 }

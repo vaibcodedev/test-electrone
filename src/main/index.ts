@@ -223,5 +223,16 @@ if (!gotLock) {
     if (!container?.config.settings.closeToTray) app.quit()
   })
 
-  app.on('will-quit', () => container?.dispose())
+  // A Telegram message being saved gets up to 3 s first (it would fail on a closed database and come again).
+  let settled = false
+  app.on('will-quit', (e) => {
+    const c = container
+    if (c && !settled && c.telegram.busy) {
+      settled = true
+      e.preventDefault()
+      void c.settle().finally(() => app.quit())
+      return
+    }
+    c?.dispose()
+  })
 }

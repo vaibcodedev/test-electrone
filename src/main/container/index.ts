@@ -195,6 +195,11 @@ export class Container extends ContainerDomains {
     })
   }
 
+  /** Before dispose on quit: the Telegram message in hand is finished (at most 3 s) while the database is open. */
+  async settle(): Promise<void> {
+    await this.telegram.stop(3000)
+  }
+
   /**
    * Stops everything and closes the database: on quit (will-quit) and before a «Тестовий режим» relaunch,
    * where app.exit() skips will-quit. Idempotent; each step on its own, so one failure (EPERM on
@@ -217,7 +222,7 @@ export class Container extends ContainerDomains {
     step('reminders', () => this.reminders.stop())
     step('scripts', () => this.scripts.killAll())
     step('capture', () => this.capture.stop())
-    step('telegram', () => this.telegram.stop())
+    step('telegram', () => void this.telegram.stop())
     step('backup', () => this.backup.stop())
     step('updater', () => this.updater.stop())
     step('tray', () => this.tray.destroy())
@@ -276,7 +281,7 @@ export class Container extends ContainerDomains {
     housekeep('job tidy', () => this.jobs.tidy())
     housekeep('design file sizes', () => this.media.backfillImageBytes())
     registerCalendarFeeds(this)
-    housekeep('telegram', () => this.telegram.start())
+    housekeep('telegram', () => void this.telegram.start())
     housekeep('trash purge', () => this.trash.purgeExpired())
     housekeep('stale drafts', () => this.trash.purgeStaleDrafts())
     // A newer bundled extension goes to the folder Chrome loads (async; logs and never throws).

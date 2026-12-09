@@ -22,7 +22,8 @@ export const TELEGRAM_PAIRING = { digits: 6, ttlMs: 10 * 60_000, attempts: 5 } a
 export const TELEGRAM_FILE_MAX_BYTES = 10 * 1024 * 1024
 
 /**
- * - `off` — not polling (no token, switched off, not paired yet, or not available here);
+ * - `off` — not polling (no token, switched off, or not available here). An unpaired bot with a token does poll:
+ *   that is how «/start КОД» reaches Vault;
  * - `starting` — the first request is on its way;
  * - `running` — Telegram answered the last request;
  * - `error` — the last request failed (`error` says why and what to do).

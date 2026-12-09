@@ -7,17 +7,27 @@ import {
   methodUrl,
   TelegramFileTooLarge,
   TelegramNetworkError,
+  redactToken,
   type TelegramReply,
   type TelegramTransport
 } from './transport'
 
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>
 
-/** The reason without the address: fetch errors may quote the URL, and it holds the token. */
-function reasonOf(e: unknown): string {
-  if (e instanceof Error && e.name === 'AbortError') return 'aborted'
-  return e instanceof Error ? e.message : String(e)
+/**
+ * The reason without the token: fetch errors may quote the URL, and it holds the token. Every error leaving this
+ * file is a TelegramNetworkError (or TelegramFileTooLarge) made from this text — never the original one.
+ */
+function reasonOf(e: unknown, signal: AbortSignal): string {
+  if (signal.aborted || (e instanceof Error && e.name === 'AbortError')) return 'aborted'
+  return redactToken(e instanceof Error ? e.message : String(e))
 }
+
+/**
+ * The biggest envelope read: getUpdates asks for up to 50 updates, a message is at most 4096 characters with its
+ * entities; 16 MB leaves room many times over, so a batch is never refused (and asked again) for its size.
+ */
+export const ENVELOPE_MAX_BYTES = 16 * 1024 * 1024
 
 async function readCapped(res: Response, maxBytes: number): Promise<Uint8Array<ArrayBuffer>> {
   const declared = Number(res.headers.get('content-length') ?? '')
@@ -59,16 +69,13 @@ export function netTransport(fetchFn: FetchFn): TelegramTransport {
           signal
         })
       } catch (e) {
-        if (signal.aborted) throw e
-        throw new TelegramNetworkError(reasonOf(e))
+        throw new TelegramNetworkError(reasonOf(e, signal))
       }
       try {
-        // An envelope is a few kilobytes; 100 updates with long texts stay well under 2 MB.
-        const bytes = await readCapped(res, 2 * 1024 * 1024)
+        const bytes = await readCapped(res, ENVELOPE_MAX_BYTES)
         return { status: res.status, body: JSON.parse(new TextDecoder().decode(bytes)) }
       } catch (e) {
-        if (signal.aborted) throw e
-        throw new TelegramNetworkError(`HTTP ${res.status}: ${reasonOf(e)}`)
+        throw new TelegramNetworkError(`HTTP ${res.status}: ${reasonOf(e, signal)}`)
       }
     },
 
@@ -81,15 +88,14 @@ export function netTransport(fetchFn: FetchFn): TelegramTransport {
           signal
         })
       } catch (e) {
-        if (signal.aborted) throw e
-        throw new TelegramNetworkError(reasonOf(e))
+        throw new TelegramNetworkError(reasonOf(e, signal))
       }
       if (!res.ok) throw new TelegramNetworkError(`file HTTP ${res.status}`)
       try {
         return await readCapped(res, maxBytes)
       } catch (e) {
-        if (e instanceof TelegramFileTooLarge || signal.aborted) throw e
-        throw new TelegramNetworkError(reasonOf(e))
+        if (e instanceof TelegramFileTooLarge) throw e
+        throw new TelegramNetworkError(reasonOf(e, signal))
       }
     }
   }

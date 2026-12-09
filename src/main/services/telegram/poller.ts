@@ -21,7 +21,8 @@ export const CONFLICT =
 export interface PollerDeps {
   client: TelegramClient
   offset: { get(): number | null; set(next: number): void }
-  handle: (update: TgUpdate) => Promise<void>
+  /** Throws only when `signal` aborted mid-way: the update is not marked handled and comes again next time. */
+  handle: (update: TgUpdate, signal: AbortSignal) => Promise<void>
   state: (state: TelegramState, error: string | null) => void
   /** Waits `ms`, or less when the signal aborts (tests pass an instant one). */
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>
@@ -30,7 +31,7 @@ export interface PollerDeps {
 export const backoffMs = (failures: number): number =>
   Math.min(BACKOFF.maxMs, BACKOFF.firstMs * 2 ** Math.max(0, failures - 1))
 
-function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
+export function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     if (signal.aborted) return resolve()
     const timer = setTimeout(done, ms)
@@ -59,6 +60,9 @@ export class TelegramPoller {
   private loop: Promise<void> = Promise.resolve()
 
   constructor(private readonly deps: PollerDeps) {}
+
+  /** A message is being handled right now (quitting waits for it). */
+  handling = false
 
   get running(): boolean {
     return this.controller !== null
@@ -93,9 +97,15 @@ export class TelegramPoller {
         failures = 0
         this.deps.state('running', null)
         for (const update of updates) {
-          await this.deps.handle(update).catch((e: unknown) => {
+          this.handling = true
+          try {
+            await this.deps.handle(update, signal)
+          } catch (e) {
+            if (signal.aborted) break
             log.warn('[telegram] update failed', e instanceof Error ? e.name : typeof e)
-          })
+          } finally {
+            this.handling = false
+          }
           this.deps.offset.set(update.update_id + 1)
           if (signal.aborted) break
         }
