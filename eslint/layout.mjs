@@ -53,6 +53,8 @@ export const LAYOUT = {
   /** Files exempt from the size and one-component rules, with the reason. */
   exempt: [
     // shadcn blocks: not refactored and not moved (docs/architecture.md §9).
-    'src/renderer/src/components/ui/**'
+    'src/renderer/src/components/ui/**',
+    // Generated data (scripts/build-brand-icons.mjs): one glyph per line, not edited by hand.
+    'src/**/*.generated.ts'
   ]
 }
