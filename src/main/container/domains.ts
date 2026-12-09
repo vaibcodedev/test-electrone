@@ -29,6 +29,7 @@ import { ScriptRunner } from '../system/script-runner'
 import { WeeklyReviewService } from '../services/weekly-review-service'
 import { LinkMetaService, nodeTransport } from '../services/link-meta'
 import { fakeTransport } from '../services/link-meta/fake-transport'
+import { ElectronSvgRasterizer } from '../system/svg-rasterizer'
 import { ContainerBase } from './base'
 
 /** Every module of the app and the services built on them (fields keep their order: they build in it). */
@@ -45,6 +46,8 @@ export abstract class ContainerDomains extends ContainerBase {
     files: this.files,
     transport:
       !app.isPackaged && process.env.VAULT_FAKE_LINK_META === '1' ? fakeTransport : nodeTransport,
+    // An SVG-only site's icon, drawn into a PNG in a window that can do nothing (never shown).
+    rasterize: new ElectronSvgRasterizer(),
     enabled: () => this.config.settings.fetchLinkMeta,
     changed: () => this.bus.dataChanged(['bookmark'])
   })

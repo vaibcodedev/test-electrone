@@ -36,6 +36,13 @@ export class FetchRefused extends Error {
   }
 }
 
+/** A short reason without the address for the log (Node's messages may carry the whole URL). */
+export function reasonOf(e: unknown): string {
+  if (e instanceof FetchRefused) return e.reason
+  const code = (e as { code?: unknown } | null)?.code
+  return typeof code === 'string' ? code : e instanceof Error ? e.name : 'error'
+}
+
 export interface SafeFetchOptions {
   maxBytes: number
   /** The media type (lower case, no parameters) is acceptable. */
