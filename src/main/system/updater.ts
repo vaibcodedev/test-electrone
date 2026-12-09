@@ -123,7 +123,10 @@ export class Updater {
 
   install(): void {
     if (this.status.state === 'disabled') return
-    if (this.status.state === 'ready') autoUpdater.quitAndInstall()
+    // Silent and started again afterwards, like the install on quit: the visible installer showed its pages and a
+    // «Готово» button for nothing. A failed silent install still explains itself — build/installer.nsh shows the
+    // reason and the log path, and starts this version again.
+    if (this.status.state === 'ready') autoUpdater.quitAndInstall(true, true)
     // A failed download is reported by the 'error' event; the rejected promise has nothing to add.
     else if (this.status.state === 'available') autoUpdater.downloadUpdate().catch(() => undefined)
   }
