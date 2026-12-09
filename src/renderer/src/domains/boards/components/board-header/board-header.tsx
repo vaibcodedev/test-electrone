@@ -2,7 +2,6 @@ import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Archive, ArchiveRestore, Info, LayoutTemplate, MoreHorizontal, Trash2 } from 'lucide-react'
 import type { Board } from '@shared/domain/boards'
-import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { useUi } from '@/stores/ui-store'
 import { Segmented } from '@/components/common/form/segmented'
@@ -23,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { BOARD_VIEWS } from '../../model/labels'
+import type { BoardActions } from '../../model/actions'
 import { BOARD_LIMITS, TITLE_EDIT_HINT } from '../../model/constants'
 import { useBoardView } from '../../hooks/use-board-view'
 import { useCardTemplates } from '../../hooks/use-card-templates'
@@ -31,25 +31,21 @@ import { BoardProjectLink } from '../board-project-link'
 import { IconAction } from '@/components/common/actions/icon-action'
 
 /** The board's title (view/edit), its view switch, pins, «Про дошку», the menu and «Редагувати». */
-export function BoardHeader({ board }: { board: Board }): ReactElement {
+export function BoardHeader({
+  board,
+  actions
+}: {
+  board: Board
+  /** The board's own requests (useBoardActions of the page). */
+  actions: BoardActions
+}): ReactElement {
   const navigate = useNavigate()
   const view = useBoardView()
   const setView = useUi((s) => s.setView)
   const [infoOpen, setInfoOpen] = useState(false)
   // Asked outside the ⋯ menu: an item that kept the menu open (preventDefault) left it standing under the question.
   const [asking, setAsking] = useState(false)
-  const update = useApiMutation('boards', 'update')
-  const remove = useApiMutation('boards', 'remove', {
-    successMessage: 'Дошку переміщено в кошик',
-    trashUndo: 'board',
-    onSuccess: () => {
-      navigate('/boards')
-    }
-  })
-  const [title, setTitle] = useAutosave(
-    board.title,
-    (t) => t.trim() && update.mutate({ id: board.id, patch: { title: t.trim() } })
-  )
+  const [title, setTitle] = useAutosave(board.title, (t) => t.trim() && actions.rename(t.trim()))
   // Only the title follows view/edit: the kanban and the view switch work in any mode.
   const mode = useRecordMode(board.id, 'board')
   const templates = useCardTemplates()
@@ -120,7 +116,7 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
             )}
             <DropdownMenuItem
               disabled={mode.editing}
-              onSelect={() => update.mutate({ id: board.id, patch: { archived: !board.archived } })}
+              onSelect={() => actions.setArchived(!board.archived)}
             >
               {board.archived ? <ArchiveRestore /> : <Archive />}
               <span className="flex min-w-0 flex-col">
@@ -140,7 +136,7 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
           title={`Видалити дошку «${board.title}»?`}
           description="Дошка та її картки підуть у кошик на 30 днів."
           confirmLabel="У кошик"
-          onConfirm={() => remove.mutate(board.id)}
+          onConfirm={actions.remove}
         />
         {/* Last, by the right edge (DS §8); cancelling a just-created board leaves its page for the list. */}
         <EditToggle mode={mode} onClose={() => navigate('/boards')} />

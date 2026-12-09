@@ -21,6 +21,3 @@ export const LANGUAGE_COLOR: Record<SnippetLanguage, string> = {
   markdown: 'var(--muted-foreground)',
   text: 'var(--muted-foreground)'
 }
-
-/** «раз / рази / разів» after the copy counter. */
-export const TIMES: [string, string, string] = ['раз', 'рази', 'разів']

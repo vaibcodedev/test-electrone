@@ -1,14 +1,20 @@
 import { type ReactElement } from 'react'
 import { type Client } from '@shared/domain/crm'
-import { useApi } from '@/api/query'
 import { fmtMoney, fmtNumber, fmtPercent } from '@/lib/format/format'
 import { InfoList, InfoRow } from '@/components/common/data/info-list'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NO_PLATFORM } from '../../../model/labels'
+import type { PlatformPresence } from '../../../model/types'
 import { PlatformName } from '../../platform/platform-name'
 
-export function SourceView({ c }: { c: Client }): ReactElement {
-  const { data: platforms, isLoading } = useApi('platforms', 'list')
+export function SourceView({
+  c,
+  platform
+}: {
+  c: Client
+  /** Whether the client's platform still exists (usePlatformPresence). */
+  platform: PlatformPresence
+}): ReactElement {
   if (!c.platformId) return <p className="text-body">{NO_PLATFORM}</p>
   // The group is already called «Платформа»: its name goes first on its own, not as a «Платформа» row.
   const details =
@@ -21,9 +27,9 @@ export function SourceView({ c }: { c: Client }): ReactElement {
     <>
       {/* A client keeps no platform name of its own: while the list loads, or once the platform is deleted,
           the group still says where the client came from. */}
-      {isLoading ? (
+      {platform === 'loading' ? (
         <Skeleton className="h-5 w-24" />
-      ) : platforms?.some((p) => p.id === c.platformId) ? (
+      ) : platform === 'known' ? (
         <PlatformName platformId={c.platformId} className="text-body font-medium" />
       ) : (
         <p className="text-body text-muted-foreground">Платформу видалено</p>

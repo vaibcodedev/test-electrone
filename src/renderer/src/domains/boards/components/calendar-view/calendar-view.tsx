@@ -1,12 +1,9 @@
 import { type ReactElement, useMemo, useState } from 'react'
 import { addMonths, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from 'date-fns'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { CalendarItem } from '@shared/domain/calendar'
 import { useApi } from '@/api/query'
 import { LOCALE, capitalize } from '@/lib/format/format'
-import { Button } from '@/components/ui/button'
-import { ButtonGroup } from '@/components/ui/button-group'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { PeriodNav } from '@/components/common/data/period-nav'
 import { provided } from '@/registry'
 import { groupByDay, MonthGrid } from '@/components/common/data/month-grid'
 import { hasTime, isOverdue } from '@shared/due'
@@ -57,43 +54,11 @@ export function CalendarView({
         <h2 className="font-display min-w-48 text-stat-sm">
           {capitalize(format(month, 'LLLL yyyy', { locale: LOCALE }))}
         </h2>
-        {/* The same «‹ | Сьогодні | ›» group as the calendar page. */}
-        <ButtonGroup>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="soft"
-                size="icon-sm"
-                onClick={() => setMonth((m) => addMonths(m, -1))}
-                aria-label="Назад"
-              >
-                <ChevronLeft />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Назад</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="soft" size="sm" onClick={() => setMonth(startOfMonth(new Date()))}>
-                Сьогодні
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>До сьогодні</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="soft"
-                size="icon-sm"
-                onClick={() => setMonth((m) => addMonths(m, 1))}
-                aria-label="Вперед"
-              >
-                <ChevronRight />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Вперед</TooltipContent>
-          </Tooltip>
-        </ButtonGroup>
+        <PeriodNav
+          onPrev={() => setMonth((m) => addMonths(m, -1))}
+          onToday={() => setMonth(startOfMonth(new Date()))}
+          onNext={() => setMonth((m) => addMonths(m, 1))}
+        />
         {cards.length === 0 && (
           <span className="ml-auto text-caption text-muted-foreground">
             Цього місяця немає карток із дедлайном

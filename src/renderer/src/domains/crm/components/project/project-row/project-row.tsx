@@ -8,6 +8,7 @@ import { projectMenu } from '../../../model/menu'
 import { billingTerms } from '../../../model/labels'
 import { projectFigures } from '../../../model/project-figures'
 import { usePlatformLabel } from '../../../hooks/use-platform-label'
+import { PlatformDot } from '../../platform/platform-dot'
 import { ProjectProgress } from '../project-progress'
 
 /**
@@ -30,7 +31,7 @@ function Terms({
       <span title={platform ? `${platform.label} · ${rest}` : rest}>
         {platform && (
           <span className="mr-1.5 inline-flex align-middle">
-            {platform.dot}
+            <PlatformDot color={platform.color} />
             <span className="sr-only">{platform.label}: </span>
           </span>
         )}

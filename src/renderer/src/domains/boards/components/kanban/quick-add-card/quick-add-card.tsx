@@ -1,7 +1,6 @@
 import { type ReactElement, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { MAX } from '@shared/domain/limits'
-import { useApiMutation } from '@/api/query'
 import { Button } from '@/components/ui/button'
 import { Card as UiCard } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
@@ -13,20 +12,23 @@ import { TemplatePicker } from '../../templates/template-picker'
  * it — «Нова картка з шаблону» (on a board page; `onOpenCard` opens the made card from its toast).
  */
 export function QuickAddCard({
-  boardId,
   columnId,
   open,
   onOpenChange,
+  onCreate,
+  pending,
   onOpenCard
 }: {
-  boardId: string
   columnId: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Makes a card titled so in this column; `onCreated` once the server accepted it. */
+  onCreate: (title: string, onCreated: () => void) => void
+  /** A card of this column is being created. */
+  pending: boolean
   onOpenCard?: (cardId: string) => void
 }): ReactElement {
   const [title, setTitle] = useState('')
-  const create = useApiMutation('cards', 'create', { openInEdit: false })
   if (!open) {
     return (
       <div className="flex items-center gap-1">
@@ -43,9 +45,9 @@ export function QuickAddCard({
     )
   }
   const submit = (): void => {
-    if (!title.trim() || create.isPending) return
+    if (!title.trim() || pending) return
     // Cleared only after the server accepted it; the field stays open for the next card.
-    create.mutate({ boardId, columnId, title: title.trim() }, { onSuccess: () => setTitle('') })
+    onCreate(title.trim(), () => setTitle(''))
   }
   const cancel = (): void => {
     setTitle('')
@@ -84,12 +86,7 @@ export function QuickAddCard({
       <div className="flex items-center gap-1.5">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              size="xs"
-              variant="lime"
-              disabled={!title.trim() || create.isPending}
-              onClick={submit}
-            >
+            <Button size="xs" variant="lime" disabled={!title.trim() || pending} onClick={submit}>
               Додати
             </Button>
           </TooltipTrigger>

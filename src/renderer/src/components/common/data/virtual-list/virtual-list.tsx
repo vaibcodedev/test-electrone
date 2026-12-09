@@ -1,19 +1,19 @@
-import { useCallback, useEffect, type ReactElement, type ReactNode } from 'react'
+import { useCallback, type ReactElement, type ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { cn } from '@/lib/utils'
-import { Delayed } from '@/components/common/feedback/delayed'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { ListEnd } from './list-end'
-import { ListError } from './list-error'
-import { useEntering, useKeepPlace, useScrollToActive } from './use-virtual-rows'
+import { listBoxClass, renderListFallback } from './list-fallback'
+import {
+  useEntering,
+  useKeepPlace,
+  useLoadMore,
+  useScrollToActive,
+  withEndRow
+} from './use-virtual-rows'
 import { useListScroller } from './use-list-scroller'
 import { useListPlace } from './use-list-place'
-import {
-  END_NOTE_FROM,
-  LANE_HANG,
-  LIST_SKELETON_DELAY,
-  type InfiniteProps
-} from './virtual-list-model'
+import type { InfiniteProps } from './virtual-list-model'
 
 /**
  * Virtualized vertical list (TanStack Virtual) with dynamic row heights and infinite loading.
@@ -57,9 +57,7 @@ export function VirtualList<T>({
   placeOwner?: object
 } & InfiniteProps): ReactElement {
   const scroll = useListScroller(ownScroll)
-  // Last row: "loading more" while pages remain, «Усього N записів» once a long list is complete.
-  const showEnd = !hasMore && items.length >= END_NOTE_FROM
-  const count = items.length + (hasMore || showEnd ? 1 : 0)
+  const count = withEndRow(items.length, items.length, hasMore)
   const entering = useEntering(items.slice(0, 12).map((it, i) => getKey(it, i)))
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual returns mutable functions by design
   const virtualizer = useVirtualizer({
@@ -76,9 +74,7 @@ export function VirtualList<T>({
   const virtualItems = virtualizer.getVirtualItems()
   const last = virtualItems[virtualItems.length - 1]
 
-  useEffect(() => {
-    if (last && last.index >= items.length - 1 && hasMore && !loadingMore) onLoadMore?.()
-  }, [last, items.length, hasMore, loadingMore, onLoadMore])
+  useLoadMore(last, items.length, { hasMore, loadingMore, onLoadMore })
 
   const activeIndex = activeKey ? items.findIndex((it, i) => getKey(it, i) === activeKey) : -1
   const scrollTo = useCallback(
@@ -101,52 +97,28 @@ export function VirtualList<T>({
     rowOfKey: (key) => items.findIndex((it, i) => getKey(it, i) === key)
   })
 
-  // scrollbar-gutter: the skeleton keeps the 8px the list keeps for its scrollbar, so the right edge doesn't jump.
-  if (loading && !items.length)
-    return (
-      <div
-        ref={scroll.box}
-        className={cn(
-          'min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable',
-          !ownScroll && LANE_HANG,
-          className
-        )}
-        aria-busy="true"
-      >
-        <Delayed delay={LIST_SKELETON_DELAY}>
-          <div className={cn('flex flex-col', innerClassName)} style={{ gap }}>
-            {Array.from({ length: 8 }, (_, i) => (
-              <RowSkeleton key={i} height={estimateSize} />
-            ))}
-          </div>
-        </Delayed>
+  const fallback = renderListFallback({
+    box: scroll.box,
+    ownScroll,
+    className,
+    loading,
+    count: items.length,
+    hasMore,
+    error,
+    onRetry,
+    empty,
+    skeleton: () => (
+      <div className={cn('flex flex-col', innerClassName)} style={{ gap }}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <RowSkeleton key={i} height={estimateSize} />
+        ))}
       </div>
     )
-  if (!items.length && !hasMore)
-    return (
-      // A flex column, so the empty state takes the free height and sits in the middle of it.
-      <div
-        ref={scroll.box}
-        className={cn(
-          'flex min-h-0 flex-1 flex-col overflow-y-auto',
-          !ownScroll && LANE_HANG,
-          className
-        )}
-      >
-        {error ? <ListError onRetry={onRetry} /> : empty}
-      </div>
-    )
+  })
+  if (fallback) return fallback
 
   return (
-    // overflow-x-hidden: overflow-y:auto alone turns x into auto too, and a too-wide row gave a horizontal bar.
-    <div
-      ref={scroll.box}
-      className={cn(
-        'min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
-        !ownScroll && LANE_HANG,
-        className
-      )}
-    >
+    <div ref={scroll.box} className={listBoxClass(ownScroll, className)}>
       <div
         ref={scroll.inner}
         className={cn('relative w-full', innerClassName)}

@@ -11,18 +11,18 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { cn } from '@/lib/utils'
 import { DetailShownContext } from '@/components/layouts/master-detail'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
-import { Delayed } from '@/components/common/feedback/delayed'
 import { ListEnd } from '../list-end'
-import { ListError } from '../list-error'
-import { useEntering, useKeepPlace, useScrollToActive } from '../use-virtual-rows'
+import { listBoxClass, renderListFallback } from '../list-fallback'
+import {
+  useEntering,
+  useKeepPlace,
+  useLoadMore,
+  useScrollToActive,
+  withEndRow
+} from '../use-virtual-rows'
 import { useListScroller } from '../use-list-scroller'
 import { useListPlace } from '../use-list-place'
-import {
-  END_NOTE_FROM,
-  LANE_HANG,
-  LIST_SKELETON_DELAY,
-  type InfiniteProps
-} from '../virtual-list-model'
+import type { InfiniteProps } from '../virtual-list-model'
 
 /**
  * Virtualized responsive grid: column count follows the container width (minColumnWidth),
@@ -102,8 +102,7 @@ export function VirtualGrid<T>({
   }, [scrollEl, fit])
 
   const rows = Math.ceil(items.length / columns)
-  const showEnd = !hasMore && items.length >= END_NOTE_FROM
-  const count = rows + (hasMore || showEnd ? 1 : 0)
+  const count = withEndRow(rows, items.length, hasMore)
   const entering = useEntering(items.slice(0, 12).map((it) => getKey(it)))
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual returns mutable functions by design
   const virtualizer = useVirtualizer({
@@ -119,9 +118,7 @@ export function VirtualGrid<T>({
   const virtualRows = virtualizer.getVirtualItems()
   const last = virtualRows[virtualRows.length - 1]
 
-  useEffect(() => {
-    if (last && last.index >= rows - 1 && hasMore && !loadingMore) onLoadMore?.()
-  }, [last, rows, hasMore, loadingMore, onLoadMore])
+  useLoadMore(last, rows, { hasMore, loadingMore, onLoadMore })
 
   const activeIndex = activeKey ? items.findIndex((it) => getKey(it) === activeKey) : -1
   const scrollTo = useCallback(
@@ -147,59 +144,37 @@ export function VirtualGrid<T>({
     }
   })
 
-  if (loading && !items.length)
-    return (
+  const fallback = renderListFallback({
+    box: scrollBox,
+    ownScroll,
+    className,
+    loading,
+    count: items.length,
+    hasMore,
+    error,
+    onRetry,
+    empty,
+    // Same column rule as the real grid (auto-fill by minColumnWidth), cards of the estimated row height.
+    skeleton: () => (
       <div
-        ref={scrollBox}
-        className={cn(
-          'min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable',
-          !ownScroll && LANE_HANG,
-          className
-        )}
-        aria-busy="true"
+        className="grid"
+        style={{
+          gap,
+          gridTemplateColumns: stacked
+            ? 'minmax(0, 1fr)'
+            : `repeat(auto-fill, minmax(min(${minColumnWidth}px, 100%), 1fr))`
+        }}
       >
-        <Delayed delay={LIST_SKELETON_DELAY}>
-          {/* Same column rule as the real grid (auto-fill by minColumnWidth), cards of the estimated row height. */}
-          <div
-            className="grid"
-            style={{
-              gap,
-              gridTemplateColumns: stacked
-                ? 'minmax(0, 1fr)'
-                : `repeat(auto-fill, minmax(min(${minColumnWidth}px, 100%), 1fr))`
-            }}
-          >
-            {Array.from({ length: 8 }, (_, i) => (
-              <CardSkeleton key={i} height={rowHeight} />
-            ))}
-          </div>
-        </Delayed>
+        {Array.from({ length: 8 }, (_, i) => (
+          <CardSkeleton key={i} height={rowHeight} />
+        ))}
       </div>
     )
-  if (!items.length && !hasMore)
-    return (
-      // A flex column, so the empty state takes the free height and sits in the middle of it.
-      <div
-        ref={scrollBox}
-        className={cn(
-          'flex min-h-0 flex-1 flex-col overflow-y-auto',
-          !ownScroll && LANE_HANG,
-          className
-        )}
-      >
-        {error ? <ListError onRetry={onRetry} /> : empty}
-      </div>
-    )
+  })
+  if (fallback) return fallback
 
   return (
-    <div
-      ref={setParent}
-      className={cn(
-        'min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
-        !ownScroll && LANE_HANG,
-        className
-      )}
-    >
+    <div ref={setParent} className={listBoxClass(ownScroll, className)}>
       <div
         ref={scroll.inner}
         className="relative w-full"

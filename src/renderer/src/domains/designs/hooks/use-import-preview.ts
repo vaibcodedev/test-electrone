@@ -1,33 +1,11 @@
-import { useEffect, useState, type ReactElement } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type { FileSource } from '@shared/domain/designs'
 import { api } from '@/api/client'
-import { toFileSources } from '@/lib/platform/files'
-import { fmtBytes, plural } from '@/lib/format/format'
+import { isVideoPath, toFileSources } from '@/lib/platform/files'
+import { fmtBytes } from '@/lib/format/format'
 import { reportError } from '@/api/errors'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
-import { isVideoPath } from '@/lib/platform/files'
-
-interface Preview {
-  url: string
-  name: string
-  video: boolean
-  /** «1440 × 900 · PNG · 412 КБ» — what the person is about to add. */
-  meta: string
-}
-
-interface Pending {
-  sources: FileSource[]
-  previews: Preview[]
-}
+import type { ImportBatch, ImportPreviewDialogProps } from '../model/import-preview'
 
 const kindOf = (mime: string, name: string): string =>
   (mime.split('/')[1] || name.split('.').pop() || '').toUpperCase()
@@ -44,7 +22,7 @@ const sizeOf = (url: string): Promise<string> =>
 /**
  * «З буфера» and Ctrl+V ask before adding: the picture is shown with its size, «Додати» imports exactly
  * these bytes (the clipboard may change meanwhile), «Скасувати» drops them. Drag-and-drop stays instant —
- * there the person already sees what they drop.
+ * there the person already sees what they drop. The page draws `dialog` with ImportPreviewDialog.
  */
 export function useImportPreview(
   importSources: (sources: FileSource[]) => Promise<void>,
@@ -52,11 +30,11 @@ export function useImportPreview(
 ): {
   fromClipboard: () => Promise<void>
   fromFiles: (files: File[]) => Promise<void>
-  dialog: ReactElement
+  dialog: ImportPreviewDialogProps
 } {
-  const [pending, setPending] = useState<Pending | null>(null)
+  const [pending, setPending] = useState<ImportBatch | null>(null)
   // The last batch stays during the exit animation; its object URLs are released after that.
-  const [shown, setShown] = useState<Pending | null>(null)
+  const [shown, setShown] = useState<ImportBatch | null>(null)
   if (pending && pending !== shown) setShown(pending)
   useEffect(() => {
     if (pending || !shown) return
@@ -118,70 +96,16 @@ export function useImportPreview(
     setPending({ sources: await toFileSources(files), previews })
   }
 
-  const n = shown?.previews.length ?? 0
-  const one = shown?.previews[0]
-  const dialog = (
-    <Dialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="font-display text-heading">
-            {n > 1
-              ? `Додати ${n} ${plural(n, ['картинку', 'картинки', 'картинок'])}?`
-              : 'Додати картинку?'}
-          </DialogTitle>
-          <DialogDescription>
-            {n === 1 && one ? one.meta : 'Перевірте, що вставилося саме те.'}
-          </DialogDescription>
-        </DialogHeader>
-        {n === 1 && one ? (
-          <div className="grid max-h-[60vh] place-items-center overflow-hidden rounded-2xl bg-surface p-2.5">
-            {one.video ? (
-              <video
-                src={one.url}
-                className="max-h-[56vh] rounded-lg"
-                muted
-                autoPlay
-                loop
-                playsInline
-              />
-            ) : (
-              <img src={one.url} alt="" className="max-h-[56vh] rounded-lg object-contain" />
-            )}
-          </div>
-        ) : (
-          <div className="grid max-h-[60vh] grid-cols-3 gap-2 overflow-y-auto">
-            {shown?.previews.map((p) => (
-              <div key={p.url} className="flex flex-col gap-1 rounded-2xl bg-surface p-1.5">
-                {p.video ? (
-                  <video src={p.url} className="aspect-4/3 w-full rounded-xl object-cover" muted />
-                ) : (
-                  <img src={p.url} alt="" className="aspect-4/3 w-full rounded-xl object-cover" />
-                )}
-                <span className="truncate px-1 text-meta text-muted-foreground" title={p.name}>
-                  {p.meta}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-        <DialogFooter>
-          <Button variant="soft" onClick={() => setPending(null)}>
-            Скасувати
-          </Button>
-          <Button
-            variant="lime"
-            autoFocus
-            onClick={() => {
-              const batch = pending
-              setPending(null)
-              if (batch) void importSources(batch.sources)
-            }}
-          >
-            {confirmLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
+  const dialog: ImportPreviewDialogProps = {
+    shown,
+    open: !!pending,
+    confirmLabel,
+    onCancel: () => setPending(null),
+    onConfirm: () => {
+      const batch = pending
+      setPending(null)
+      if (batch) void importSources(batch.sources)
+    }
+  }
   return { fromClipboard, fromFiles, dialog }
 }

@@ -1,6 +1,36 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useUi } from '@/stores/ui-store'
-import { ENTER_WINDOW_MS, NONE_FRESH, freshKeys } from './virtual-list-model'
+import {
+  END_NOTE_FROM,
+  ENTER_WINDOW_MS,
+  NONE_FRESH,
+  freshKeys,
+  type InfiniteProps
+} from './virtual-list-model'
+
+/**
+ * How many rows the virtualizer counts: the data rows and one more at the end — «loading more» while pages remain,
+ * «Усього N записів» once a long list is complete.
+ */
+export function withEndRow(rows: number, total: number, hasMore: boolean | undefined): number {
+  const showEnd = !hasMore && total >= END_NOTE_FROM
+  return rows + (hasMore || showEnd ? 1 : 0)
+}
+
+/** Asks for the next page once the last rendered row reaches the last data row (`rows` — data rows). */
+export function useLoadMore(
+  last: { index: number } | undefined,
+  rows: number,
+  {
+    hasMore,
+    loadingMore,
+    onLoadMore
+  }: Pick<InfiniteProps, 'hasMore' | 'loadingMore' | 'onLoadMore'>
+): void {
+  useEffect(() => {
+    if (last && last.index >= rows - 1 && hasMore && !loadingMore) onLoadMore?.()
+  }, [last, rows, hasMore, loadingMore, onLoadMore])
+}
 
 /** Entrance (and trash-leave) motion of the rows of a virtual list: class and delay per row. */
 export function useEntering(

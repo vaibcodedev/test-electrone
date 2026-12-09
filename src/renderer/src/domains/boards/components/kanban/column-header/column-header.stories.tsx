@@ -1,12 +1,12 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { COLUMNS, COLUMN_LIMITED } from '../../boards.fixtures'
+import { COLUMNS, COLUMN_LIMITED, NO_KANBAN_ACTIONS } from '../../boards.fixtures'
 import { ColumnHeader } from './'
 
 const meta = {
   title: 'Domains/Boards/ColumnHeader',
   component: ColumnHeader,
-  args: { column: COLUMNS[1], count: 4, columns: COLUMNS },
+  args: { column: COLUMNS[1], count: 4, columns: COLUMNS, actions: NO_KANBAN_ACTIONS },
   decorators: [
     (Story): ReactElement => (
       <div className="w-72">

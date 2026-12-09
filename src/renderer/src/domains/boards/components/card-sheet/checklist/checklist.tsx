@@ -1,23 +1,25 @@
 import { type ReactElement, useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { CardDetails } from '@shared/domain/boards'
-import { useApiMutation } from '@/api/query'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { ProgressLine } from '@/components/common/data/progress-line'
 import { ENTRY_MAX } from '../../../model/constants'
+import type { ChecklistActions } from '../../../model/actions'
 import { ChecklistRow } from '../checklist-row'
 
 /** A card's checklist: progress, the items and, while editing, a field for the next one. */
 export function Checklist({
-  card
+  card,
+  actions
 }: {
-  card: Pick<CardDetails, 'id' | 'checklist'>
+  card: Pick<CardDetails, 'checklist'>
+  /** The card's checklist requests (useChecklistActions). */
+  actions: ChecklistActions
 }): ReactElement | null {
   const [text, setText] = useState('')
-  const add = useApiMutation('cards', 'addCheck')
   const readOnly = useReadOnly()
   const done = card.checklist.filter((c) => c.done).length
   const n = card.checklist.length
@@ -29,7 +31,13 @@ export function Checklist({
       {n > 0 && <ProgressLine value={done} total={n} states={card.checklist.map((c) => c.done)} />}
       <ul className="-mx-2 flex flex-col">
         {card.checklist.map((e) => (
-          <ChecklistRow key={e.id} entry={e} />
+          <ChecklistRow
+            key={e.id}
+            entry={e}
+            onDone={(done) => actions.setDone(e.id, done)}
+            onRename={(t) => actions.rename(e.id, t)}
+            onRemove={() => actions.remove(e.id)}
+          />
         ))}
         {/* The next item, laid out like the items: «+» where the checkboxes are and a field as wide as theirs. A
             separate form with its own indent and a big «+» button looked detached. */}
@@ -39,9 +47,9 @@ export function Checklist({
             className="flex min-w-0 flex-1 items-center gap-2.5"
             onSubmit={(e) => {
               e.preventDefault()
-              if (!text.trim() || add.isPending) return
+              if (!text.trim() || actions.adding) return
               // Cleared only after the server accepted it: a rejected item stays in the field.
-              add.mutate({ cardId: card.id, text: text.trim() }, { onSuccess: () => setText('') })
+              actions.add(text.trim(), () => setText(''))
             }}
           >
             <Input
@@ -54,7 +62,7 @@ export function Checklist({
             />
             {/* Appears once there is something to add; Enter does the same. */}
             {text.trim() && (
-              <Button type="submit" variant="soft" size="xs" disabled={add.isPending}>
+              <Button type="submit" variant="soft" size="xs" disabled={actions.adding}>
                 Додати
               </Button>
             )}

@@ -1,11 +1,9 @@
 import {
-  useCallback,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   type Ref,
   type RefObject
 } from 'react'
@@ -14,19 +12,14 @@ import { EditorView, placeholder as placeholderExtension } from '@codemirror/vie
 import { useWikiLinkTargets } from '@/hooks/record/use-wiki-link-targets'
 import { closeMenu, dismissMenu, openMenu, type MenuTrigger } from '@/lib/md-editor/menu'
 import { setLinkTargets } from '@/lib/md-editor/link-chips'
-import { filterSlashCommands } from '@/lib/md-editor/slash-commands'
 import { diffText, lengthLimit, markdownEditorSetup, type MenuKey } from '@/lib/md-editor/setup'
 import { useFieldControl, useFieldCount } from '@/hooks/form/use-field-control'
 import type { MarkdownEditorHandle } from './markdown-editor-model'
+import { useEditorMenu, type VirtualAnchor } from './use-editor-menu'
+import { useEditorAria } from './use-editor-aria'
 
 /** A value set from outside (the record reverted, another window): not echoed back through onChange. */
 const External = Annotation.define<boolean>()
-
-/** Where a popover hangs: a rectangle measured on demand and the element whose scrolling moves it. */
-type VirtualAnchor = RefObject<{
-  getBoundingClientRect: () => DOMRect
-  readonly contextElement: Element | undefined
-}>
 
 export interface MarkdownEditorOptions {
   id: string
@@ -45,8 +38,8 @@ export interface MarkdownEditorOptions {
 
 /**
  * The CodeMirror view of a MarkdownEditor and everything around it: made once per mounted field, a new `value` from
- * outside applied as the smallest edit, the limit, placeholder and ARIA kept in step, and the «/» / «[[» menu state
- * (which menu, the keys it takes, the option a screen reader hears, where it hangs).
+ * outside applied as the smallest edit, the limit and placeholder kept in step; the ARIA (useEditorAria) and the
+ * «/» / «[[» menu (useEditorMenu) in their own hooks.
  */
 export function useMarkdownEditor({
   id,
@@ -80,11 +73,8 @@ export function useMarkdownEditor({
   useEffect(() => {
     onChangeRef.current = onChange
   })
-  const [menu, setMenu] = useState<MenuTrigger | null>(null)
-  const menuFrom = useRef(0)
-  const listKeys = useRef<((key: MenuKey) => boolean) | null>(null)
-  const shownRef = useRef(false)
-  const [aria, setAria] = useState<{ list?: string; option?: string }>({})
+  const { menu, shown, shownRef, listKeys, onMenuChange, onActive, list, option, anchor } =
+    useEditorMenu(viewRef)
   const config = useMemo(
     () => ({ attrs: new Compartment(), limit: new Compartment(), placeholder: new Compartment() }),
     []
@@ -122,10 +112,7 @@ export function useMarkdownEditor({
               onChangeRef.current(text)
             }
             const next = openMenu(u.state)
-            if (next !== openMenu(u.startState)) {
-              if (next) menuFrom.current = next.from
-              setMenu(next)
-            }
+            if (next !== openMenu(u.startState)) onMenuChange(next)
           })
         ]
       })
@@ -135,7 +122,7 @@ export function useMarkdownEditor({
       viewRef.current = null
       view.destroy()
     }
-  }, [config])
+  }, [config, listKeys, shownRef, onMenuChange])
 
   // A new value from outside (revert, refetch, another window) — not the echo of what was just typed. Not in the
   // undo history: Ctrl+Z takes back the person's own edits, not the server's.
@@ -164,74 +151,22 @@ export function useMarkdownEditor({
   }, [config, placeholder])
 
   const hintId = `${id}-hint`
-  const describedByAll = [field.describedBy, hintId].filter(Boolean).join(' ')
-  // A «/» query no block matches is no menu: the keys go to the text again.
-  const shown = !!menu && (menu.kind === 'wiki' || filterSlashCommands(menu.query).length > 0)
-  useLayoutEffect(() => {
-    shownRef.current = shown
-  })
-  const list = shown ? aria.list : undefined
-  const option = shown ? aria.option : undefined
-  useLayoutEffect(() => {
-    const attrs: Record<string, string> = { id }
-    if (labelledBy) attrs['aria-labelledby'] = labelledBy
-    else attrs['aria-label'] = label || placeholder || 'Текст'
-    attrs['aria-describedby'] = describedByAll
-    if (field.invalid || invalid) attrs['aria-invalid'] = 'true'
-    if (placeholder) attrs['aria-placeholder'] = placeholder
-    if (list) attrs['aria-controls'] = list
-    if (option) attrs['aria-activedescendant'] = option
-    viewRef.current?.dispatch({
-      effects: config.attrs.reconfigure(EditorView.contentAttributes.of(attrs))
-    })
-  }, [
-    config,
+  useEditorAria(viewRef, config.attrs, {
     id,
     labelledBy,
     label,
     placeholder,
-    describedByAll,
-    field.invalid,
-    invalid,
+    describedBy: [field.describedBy, hintId].filter(Boolean).join(' '),
+    invalid: field.invalid || !!invalid,
     list,
     option
-  ])
+  })
 
   // Current titles of the linked records for the chips: one request per text, like rendered Markdown.
   const targets = useWikiLinkTargets(value)
   useLayoutEffect(() => {
     viewRef.current?.dispatch({ effects: setLinkTargets.of(targets) })
   }, [targets])
-
-  const onActive = useCallback((listId: string | undefined, optionId: string | undefined) => {
-    setAria((prev) =>
-      prev.list === listId && prev.option === optionId ? prev : { list: listId, option: optionId }
-    )
-  }, [])
-
-  // The menu hangs under the `/` or `[[` it was opened from, and follows it when the text scrolls or wraps.
-  const [anchor] = useState(() => {
-    let last = new DOMRect()
-    return {
-      current: {
-        getBoundingClientRect: (): DOMRect => {
-          const view = viewRef.current
-          if (!view) return last
-          try {
-            const at = view.coordsAtPos(Math.min(menuFrom.current, view.state.doc.length), 1)
-            if (at) last = new DOMRect(at.left, at.top, 0, at.bottom - at.top)
-          } catch {
-            // Measured during an editor update: the previous place is a frame old at most.
-          }
-          return last
-        },
-        // floating-ui listens to the scrolling and resizing of this element's ancestors.
-        get contextElement(): Element | undefined {
-          return viewRef.current?.contentDOM
-        }
-      }
-    }
-  })
 
   return {
     host,

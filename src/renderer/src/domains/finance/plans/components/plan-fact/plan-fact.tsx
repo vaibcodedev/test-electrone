@@ -1,39 +1,27 @@
 import { useMemo, type ReactElement } from 'react'
-import { ArrowDownLeft, ChevronDown, PiggyBank } from 'lucide-react'
-import { dayStart } from '@shared/domain/debts'
 import {
-  monthOf,
   type Plan,
   type PlanContext,
   type PlanContribution,
   type PlanRepayment
 } from '@shared/domain/plans'
 import type { PlanForecast, PlanResult } from '@shared/domain/plan-engine'
-import { useApiMutation } from '@/api/query'
 import { fmtDay } from '@/lib/format/format'
 import { useFold } from '@/hooks/ui/use-fold'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { EditableScope } from '@/components/common/record/editable-scope'
 import { FoldButton } from '@/components/common/data/fold-button'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { monthLabel } from '@/lib/format/month'
 import { money } from '../../model/labels'
-import { type FactRow } from '../../model/types'
+import { FACT_FIRST, factMonths, planDebts, planFactRows } from '../../model/fact'
+import { usePlanFactActions } from '../../hooks/use-plan-fact-actions'
 import { MonthBlock } from '../fact/month-block'
 import { FactLine } from '../fact/fact-line'
+import { RecordFactButton } from '../fact/record-fact-button'
 import { ContributionDialog } from '../fact/contribution-dialog'
 import { PaymentDialog } from '../fact/payment-dialog'
-
-/** History rows shown before «Показати ще». */
-const FIRST = 8
 
 const NO_CONTRIBUTIONS: PlanContribution[] = []
 
@@ -58,63 +46,18 @@ export function PlanFact({
   const payoff = p.kind === 'payoff'
   const contributionDialog = useEditDialog<{ contribution: PlanContribution | null }>()
   const paymentDialog = useEditDialog<{ debtId: string; entryId: string | null }>()
-  const removeContribution = useApiMutation('plans', 'removeContribution', {
-    successMessage: 'Внесок видалено'
-  })
-  const removeEntry = useApiMutation('debts', 'removeEntry', { successMessage: 'Платіж видалено' })
-  const restate = useApiMutation('plans', 'update', {
-    successMessage: '«Уже відкладено» рахується повністю'
-  })
+  const actions = usePlanFactActions(p.id)
   const contributions = ctx.contributions ?? NO_CONTRIBUTIONS
   const repayments = ctx.repayments ?? NO_REPAYMENTS
-  const debts = useMemo(
-    () => (payoff ? ctx.debts.filter((d) => !p.debtIds || p.debtIds.includes(d.id)) : []),
-    [payoff, ctx.debts, p.debtIds]
+  // Memoised on the plan's fields, not on the plan: a refetch of the same plan keeps «Показати ще» open.
+  const { id, kind, debtIds, createdAt, savedAt } = p
+  const debts = useMemo(() => planDebts({ kind, debtIds }, ctx.debts), [kind, debtIds, ctx.debts])
+  const rows = useMemo(
+    () => planFactRows({ id, kind, debtIds, createdAt, savedAt }, contributions, repayments),
+    [id, kind, debtIds, createdAt, savedAt, contributions, repayments]
   )
-  const rows = useMemo<FactRow[]>(() => {
-    const savedAt = p.savedAt ?? null
-    if (!payoff)
-      return contributions
-        .filter((c) => c.planId === p.id)
-        .map((c) => ({
-          id: c.id,
-          at: c.at,
-          amount: c.amount,
-          currency: c.currency,
-          title: 'Відкладено',
-          detail: c.note || null,
-          inSaved: savedAt !== null && c.createdAt <= savedAt,
-          contribution: c
-        }))
-        .reverse()
-    const mine = p.debtIds ? new Set(p.debtIds) : null
-    const since = dayStart(p.createdAt)
-    return repayments
-      .filter((x) => (!mine || mine.has(x.debtId)) && (x.at >= since || x.createdAt >= p.createdAt))
-      .map((x) => ({
-        id: x.id,
-        at: x.at,
-        amount: x.amount,
-        currency: x.currency,
-        title: `Платіж: ${x.debtTitle}`,
-        detail:
-          [
-            x.charge ? `з них відсотки й комісія ${money(x.charge, x.currency)}` : null,
-            x.trashed ? 'борг у кошику' : null
-          ]
-            .filter(Boolean)
-            .join(' · ') || null,
-        inSaved: false,
-        repayment: x
-      }))
-      .reverse()
-  }, [payoff, contributions, repayments, p.id, p.debtIds, p.createdAt, p.savedAt])
-  const fold = useFold(rows, FIRST)
-  const months = new Map<string, FactRow[]>()
-  for (const row of fold.shown) {
-    const m = monthOf(row.at)
-    months.set(m, [...(months.get(m) ?? []), row])
-  }
+  const fold = useFold(rows, FACT_FIRST)
+  const months = factMonths(fold.shown)
   const canRecord = r.status !== 'invalid'
 
   return (
@@ -128,12 +71,7 @@ export function PlanFact({
             <Button
               variant="link"
               className="text-caption whitespace-normal"
-              onClick={() =>
-                restate.mutate({
-                  id: p.id,
-                  patch: { saved: p.saved, savedCurrency: r.savedCurrency }
-                })
-              }
+              onClick={() => actions.restateSaved(p.saved, r.savedCurrency)}
             >
               {`рахувати ${money(p.saved, r.savedCurrency)} повністю`}
             </Button>
@@ -144,46 +82,12 @@ export function PlanFact({
       {canRecord && (
         <EditableScope>
           <div className="flex flex-wrap gap-2">
-            {!payoff ? (
-              <Button
-                variant="soft"
-                size="sm"
-                onClick={() => contributionDialog.openWith({ contribution: null })}
-              >
-                <PiggyBank /> Відкласти
-              </Button>
-            ) : debts.length === 1 ? (
-              <Button
-                variant="soft"
-                size="sm"
-                onClick={() => paymentDialog.openWith({ debtId: debts[0].id, entryId: null })}
-              >
-                <ArrowDownLeft /> Внести платіж
-              </Button>
-            ) : debts.length > 1 ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="soft" size="sm">
-                    <ArrowDownLeft /> Внести платіж <ChevronDown />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                  <DropdownMenuGroup>
-                    {debts.map((d) => (
-                      <DropdownMenuItem
-                        key={d.id}
-                        onSelect={() => paymentDialog.openWith({ debtId: d.id, entryId: null })}
-                      >
-                        <span className="min-w-0 flex-1 truncate">{d.title}</span>
-                        <span className="text-caption text-muted-foreground tabular-nums">
-                          {money(d.balance, d.currency)}
-                        </span>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
+            <RecordFactButton
+              payoff={payoff}
+              debts={debts}
+              onSave={() => contributionDialog.openWith({ contribution: null })}
+              onPay={(debtId) => paymentDialog.openWith({ debtId, entryId: null })}
+            />
           </div>
         </EditableScope>
       )}
@@ -222,9 +126,9 @@ export function PlanFact({
                         row.inSaved
                           ? undefined
                           : row.contribution
-                            ? () => removeContribution.mutate(row.id)
+                            ? () => actions.removeContribution(row.id)
                             : row.repayment && !row.repayment.trashed
-                              ? () => removeEntry.mutate(row.id)
+                              ? () => actions.removeRepayment(row.id)
                               : undefined
                       }
                     />

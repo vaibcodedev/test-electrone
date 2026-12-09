@@ -9,7 +9,7 @@ import {
   startOfMonth,
   startOfWeek
 } from 'date-fns'
-import { ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react'
+import { Download, Plus } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
 import type { CalendarItem } from '@shared/domain/calendar'
 import { KEEP_PERIOD, useApi } from '@/api/query'
@@ -23,8 +23,8 @@ import { Page } from '@/components/layouts/page'
 import { Segmented } from '@/components/common/form/segmented'
 import { groupByDay, MonthGrid } from '@/components/common/data/month-grid'
 import { useOpenParam } from '@/components/common/record/use-open-param'
+import { PeriodNav } from '@/components/common/data/period-nav'
 import { Button } from '@/components/ui/button'
-import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { EventDialog } from '../components/event-dialog'
 import { ExportIcsDialog } from '../components/export-ics-dialog'
@@ -113,42 +113,12 @@ export function CalendarPage(): ReactElement {
             value={view}
             onChange={(v) => setView('calendar', v)}
           />
-          <ButtonGroup>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="soft"
-                  size="icon-sm"
-                  onClick={() => step(-1)}
-                  aria-label="Назад (←)"
-                >
-                  <ChevronLeft />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Назад · ←</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="soft" size="sm" onClick={() => setCursor(new Date())}>
-                  Сьогодні
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>До сьогодні · T</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="soft"
-                  size="icon-sm"
-                  onClick={() => step(1)}
-                  aria-label="Вперед (→)"
-                >
-                  <ChevronRight />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Вперед · →</TooltipContent>
-            </Tooltip>
-          </ButtonGroup>
+          <PeriodNav
+            withKeys
+            onPrev={() => step(-1)}
+            onToday={() => setCursor(new Date())}
+            onNext={() => step(1)}
+          />
           {/* An icon: with a text label the header ran past the page edge in a narrow window or next to the chat. */}
           <Tooltip>
             <TooltipTrigger asChild>

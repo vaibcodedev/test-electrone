@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Snippet } from '@shared/domain/snippets'
 import { cn } from '@/lib/utils'
-import { fmtRelative, mdPreview, plural } from '@/lib/format/format'
+import { fmtRelative, fmtTimes, mdPreview } from '@/lib/format/format'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { FitRow } from '@/components/common/data/fit-row'
 import { TagList } from '@/components/common/record/tags'
@@ -11,7 +11,7 @@ import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-ca
 import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
-import { LANGUAGE_COLOR, TIMES } from '../../model/constants'
+import { LANGUAGE_COLOR } from '../../model/constants'
 
 /**
  * Grid card: title with the language, one-line description, a fixed 6-line code preview (wrapped, no scroll) and
@@ -105,7 +105,7 @@ export function SnippetCard({
           )}
           <span>
             {item.copyCount > 0
-              ? `скопійовано ${item.copyCount} ${plural(item.copyCount, TIMES)}`
+              ? `скопійовано ${fmtTimes(item.copyCount)}`
               : fmtRelative(item.updatedAt)}
           </span>
         </span>

@@ -23,6 +23,7 @@ import { SortableDesign } from '../components/moodboard/sortable-design'
 import { AddDesignsDialog } from '../components/moodboard/add-designs-dialog'
 import { BoardHeader } from '../components/moodboard/board-header'
 import { useImportPreview } from '../hooks/use-import-preview'
+import { ImportPreviewDialog } from '../components/import-preview-dialog'
 import { useWrapGrid } from '../hooks/use-wrap-grid'
 import { useImportImages } from '../hooks/use-import-images'
 import { useBoardDesigns } from '../hooks/use-board-designs'
@@ -159,7 +160,7 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
           </PageBody>
         </RecordMode>
       </div>
-      {preview.dialog}
+      <ImportPreviewDialog {...preview.dialog} />
       <DesignDialog
         id={openDesign}
         ids={order}

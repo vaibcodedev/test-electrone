@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Copy } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
 import type { CopiedItem } from '@shared/api'
-import { plural } from '@/lib/format/format'
+import { fmtTimes } from '@/lib/format/format'
 import { ENTITY_ICON } from '@/app/navigation'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
@@ -17,7 +17,7 @@ import {
   ItemGroup,
   ItemTitle
 } from '@/components/ui/item'
-import { TIMES, type ListQuery } from '../../model/sections'
+import type { ListQuery } from '../../model/sections'
 import { NoRows } from '../no-rows'
 
 /** Snippets and Claude prompts ordered by how often they were copied (sorted and cut on the server). */
@@ -55,7 +55,7 @@ export function MostCopiedCard({
                     </Button>
                   </ItemTitle>
                   <ItemDescription className="text-meta">
-                    {x.sub} · {x.count} {plural(x.count, TIMES)}
+                    {x.sub} · {fmtTimes(x.count)}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>

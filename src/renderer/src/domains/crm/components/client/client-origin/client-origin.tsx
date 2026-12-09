@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { ClientSummary } from '@shared/domain/crm'
 import { RecordCard } from '@/components/common/record/record-card'
 import { usePlatformLabel } from '../../../hooks/use-platform-label'
+import { PlatformDot } from '../../platform/platform-dot'
 
 /**
  * The line under a client's name on its card: the platform with its colour dot, then company · country. One line:
@@ -24,7 +25,7 @@ export function ClientOrigin({
       >
         {platform && (
           <>
-            {platform.dot}
+            <PlatformDot color={platform.color} />
             <span className="min-w-0 truncate">{platform.label}</span>
           </>
         )}

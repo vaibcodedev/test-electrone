@@ -7,7 +7,7 @@ import {
   type ClaudePatch
 } from '@shared/domain/claude'
 import { useApiMutation } from '@/api/query'
-import { plural } from '@/lib/format/format'
+import { fmtTimes } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Toggle } from '@/components/ui/toggle'
 import { Field } from '@/components/common/form/field'
@@ -18,7 +18,7 @@ import { CopyButton } from '@/components/common/actions/copy-button'
 import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { TRASHED } from '../../model/menu'
-import { KIND_HINT, LIMITS, TIMES } from '../../model/constants'
+import { KIND_HINT, LIMITS } from '../../model/constants'
 import { AutoMarkdown } from '../../../../components/common/editor/autosave/auto-markdown'
 import { AutoTitle } from '../../../../components/common/editor/autosave/auto-title'
 import { EditorStack } from '../../../../components/common/editor/autosave/editor-stack'
@@ -83,7 +83,7 @@ export function ClaudeDetail({
             </Toggle>
             {item.copyCount > 0 && (
               <Badge variant="soft" className="font-normal text-muted-foreground">
-                скопійовано {item.copyCount} {plural(item.copyCount, TIMES)}
+                скопійовано {fmtTimes(item.copyCount)}
               </Badge>
             )}
           </>

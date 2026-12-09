@@ -9,6 +9,7 @@ import type {
   CardRepeat,
   CardTemplate
 } from '@shared/domain/boards'
+import type { BoardActions, ChecklistActions, KanbanActions } from '../model/actions'
 
 const NOW = Date.now()
 const DAY = 86_400_000
@@ -183,3 +184,29 @@ export const TEMPLATES: CardTemplate[] = [
 
 /** A column with a WIP limit of 2 (the «У роботі» fixture holds more cards: over it). */
 export const COLUMN_LIMITED: BoardColumn = { ...COLUMNS[1], wipLimit: 2 }
+
+/** Kanban requests that do nothing: a story shows the column, not the server. */
+export const NO_KANBAN_ACTIONS: KanbanActions = {
+  addColumn: () => undefined,
+  addingColumn: false,
+  updateColumn: () => undefined,
+  removeColumn: () => undefined,
+  createCard: () => undefined,
+  creatingIn: null
+}
+
+/** Checklist requests that do nothing. */
+export const NO_CHECKLIST_ACTIONS: ChecklistActions = {
+  add: () => undefined,
+  adding: false,
+  setDone: () => undefined,
+  rename: () => undefined,
+  remove: () => undefined
+}
+
+/** Board requests that do nothing. */
+export const NO_BOARD_ACTIONS: BoardActions = {
+  rename: () => undefined,
+  setArchived: () => undefined,
+  remove: () => undefined
+}

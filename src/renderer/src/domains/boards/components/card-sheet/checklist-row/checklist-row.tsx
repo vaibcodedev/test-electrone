@@ -1,7 +1,6 @@
 import { type ReactElement, useId } from 'react'
 import { X } from 'lucide-react'
 import type { ChecklistEntry } from '@shared/domain/boards'
-import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -12,13 +11,19 @@ import { cn } from '@/lib/utils'
 import { ENTRY_MAX } from '../../../model/constants'
 
 /** A checklist item: ticks in any mode, its text is a field only while editing. */
-export function ChecklistRow({ entry }: { entry: ChecklistEntry }): ReactElement {
-  const update = useApiMutation('cards', 'updateCheck')
-  const remove = useApiMutation('cards', 'removeCheck')
-  const [text, setText] = useAutosave(
-    entry.text,
-    (t) => t.trim() && update.mutate({ id: entry.id, text: t.trim() })
-  )
+export function ChecklistRow({
+  entry,
+  onDone,
+  onRename,
+  onRemove
+}: {
+  entry: ChecklistEntry
+  onDone: (done: boolean) => void
+  /** A trimmed, non-empty text. */
+  onRename: (text: string) => void
+  onRemove: () => void
+}): ReactElement {
+  const [text, setText] = useAutosave(entry.text, (t) => t.trim() && onRename(t.trim()))
   const readOnly = useReadOnly()
   const cbId = useId()
   return (
@@ -26,7 +31,7 @@ export function ChecklistRow({ entry }: { entry: ChecklistEntry }): ReactElement
       <Checkbox
         id={cbId}
         checked={entry.done}
-        onCheckedChange={(done) => update.mutate({ id: entry.id, done: !!done })}
+        onCheckedChange={(done) => onDone(!!done)}
         aria-label={entry.text}
       />
       {/* A tick works in any mode: while reading, the text is the checkbox's label and toggles it too. */}
@@ -54,7 +59,7 @@ export function ChecklistRow({ entry }: { entry: ChecklistEntry }): ReactElement
       <IconAction
         label="Видалити пункт"
         data-edit-only
-        onClick={() => remove.mutate(entry.id)}
+        onClick={onRemove}
         className="text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:text-destructive"
       >
         <X />

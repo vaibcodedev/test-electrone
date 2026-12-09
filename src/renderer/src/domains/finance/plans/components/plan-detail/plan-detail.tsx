@@ -1,18 +1,18 @@
 import { type ReactElement } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { planInputSchema, type Plan, type PlanContext, type PlanPatch } from '@shared/domain/plans'
+import { planInputSchema, type Plan, type PlanContext } from '@shared/domain/plans'
 import type { PlanForecast, PlanOptions, PlanResult } from '@shared/domain/plan-engine'
-import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/form/limits'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { IconAction } from '@/components/common/actions/icon-action'
-import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { Badge } from '@/components/ui/badge'
 import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { HowCounted } from '../how-counted/how-counted'
 import { Rates } from '../how-counted/rates'
 import { KIND_LABEL, STATUS } from '../../model/labels'
+import { blockerOf } from '../../model/verdict'
+import { usePlanRecord } from '../../hooks/use-plan-record'
 import { PlanExplain } from '../ai/plan-explain'
 import { PlanFact } from '../plan-fact'
 import { Schedule } from '../schedule'
@@ -46,28 +46,14 @@ export function PlanDetail({
   onDown?: () => void
 }): ReactElement {
   const entity = { type: 'finplan' as const, id: p.id }
-  const update = useApiMutation('plans', 'update')
-  const remove = useApiMutation('plans', 'remove', {
-    onSuccess: () => toastTrashed('План переміщено в кошик', entity)
-  })
-  const save = (patch: PlanPatch): void => update.mutate({ id: p.id, patch })
+  const { save, remove } = usePlanRecord(p.id)
   const status = STATUS[r.status]
-  const late = (s: string): boolean => s === 'short' || s === 'past'
-  const above = ctx.plans.slice(
-    0,
-    Math.max(
-      0,
-      ctx.plans.findIndex((x) => x.id === p.id)
-    )
-  )
-  const blocker = late(r.status)
-    ? (above.find((x) => late(f.plans.find((y) => y.id === x.id)?.status ?? ''))?.title ?? null)
-    : null
+  const blocker = blockerOf(p, r, f, ctx.plans)
   return (
     <DetailPane
       entity={entity}
       onClose={onClose}
-      onDelete={() => remove.mutate(p.id)}
+      onDelete={remove}
       emptyHint={false}
       headerExtra={
         <>

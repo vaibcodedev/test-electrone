@@ -1,12 +1,12 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { BOARD } from '../boards.fixtures'
+import { BOARD, NO_BOARD_ACTIONS } from '../boards.fixtures'
 import { BoardHeader } from './'
 
 const meta = {
   title: 'Domains/Boards/BoardHeader',
   component: BoardHeader,
-  args: { board: BOARD }
+  args: { board: BOARD, actions: NO_BOARD_ACTIONS }
 } satisfies Meta<typeof BoardHeader>
 
 export default meta

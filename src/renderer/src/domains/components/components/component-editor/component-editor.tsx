@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Sparkles } from 'lucide-react'
 import {
@@ -8,9 +8,8 @@ import {
   type PreviewBackground,
   type UiComponent
 } from '@shared/domain/components'
-import { api } from '@/api/client'
-import { invalidateAll, useApiMutation } from '@/api/query'
-import { reportError } from '@/api/errors'
+import { useApiMutation } from '@/api/query'
+import { useDiscardDraftOnLeave } from '@/hooks/form/use-discard-draft'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Segmented } from '@/components/common/form/segmented'
 import { RecordMode } from '@/components/common/record/record-mode'
@@ -45,26 +44,12 @@ export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
 
   // «Скасувати» / Esc on a fresh component settle asynchronously: by then the person may be on another page,
   // and navigating back to the gallery would pull them away from it.
-  const alive = useRef(true)
-  const back = (): void => {
-    if (alive.current) void navigate('/components')
-  }
   // Leaving an untouched new component (arrow, sidebar) discards it, as DetailPane does for list modules;
   // the server re-checks, so a late autosave wins. A remount in between (StrictMode) keeps it.
-  useEffect(() => {
-    alive.current = true
-    const ref = { type: 'component' as const, id: item.id }
-    return () => {
-      alive.current = false
-      setTimeout(() => {
-        if (alive.current) return
-        api.trash
-          .discardDraft(ref)
-          .then((discarded) => discarded && invalidateAll())
-          .catch((e) => reportError(e, 'component-page:discardDraft'))
-      }, 800)
-    }
-  }, [item.id])
+  const onScreen = useDiscardDraftOnLeave('component', item.id, 'component-page')
+  const back = (): void => {
+    if (onScreen.current) void navigate('/components')
+  }
   const noCode = !code.trim()
   // Editing an empty component: «Вставити приклад» stands above the editor, which gives up its height.
   const editorHeight = mode.editing && noCode ? 'calc(100vh - 250px)' : 'calc(100vh - 210px)'

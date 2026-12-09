@@ -18,6 +18,7 @@ import {
   fmtPercent,
   fmtRelative,
   fmtReplyTime,
+  fmtTimes,
   fmtTitle,
   fmtWeekRange,
   hostOf,
@@ -107,6 +108,10 @@ describe('plural', () => {
     [-3, 'ідеї']
   ])('%i → %s', (n, form) => {
     expect(plural(n, IDEA)).toBe(form)
+  })
+
+  it('fmtTimes counts copies with the right form', () => {
+    expect([1, 3, 5, 21].map(fmtTimes)).toEqual(['1 раз', '3 рази', '5 разів', '21 раз'])
   })
 })
 
