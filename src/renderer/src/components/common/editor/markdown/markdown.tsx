@@ -3,9 +3,8 @@ import { openUrl } from '@/lib/platform/open-url'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
-import { Eye, Image as ImageIcon, Pencil } from 'lucide-react'
+import { Eye, Pencil } from 'lucide-react'
 import { parseVaultHref } from '@shared/wikilinks'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useDetailMode, useReadOnly } from '@/components/common/record/detail-mode-model'
 import { FieldError, FieldLabel } from '@/components/ui/field'
@@ -19,12 +18,14 @@ import type { MarkdownEditorHandle } from '../markdown-editor'
 import { MarkdownCheatsheet } from './markdown-cheatsheet'
 import { useWikiLinkTargets } from '@/hooks/record/use-wiki-link-targets'
 import { WikiLink, WikiLinkTargets } from './wiki-link'
+import { UntrustedLink } from './untrusted-link'
+import { UntrustedImage } from './untrusted-image'
+import { ExternalImage } from './external-image'
+import { isWebUrl, untrustedUrl } from '@/lib/format/untrusted-url'
 import remarkBreaks from 'remark-breaks'
 
 /** Record links (`vault:note/<id>`) survive; everything else goes through react-markdown's safe-URL filter. */
 const urlTransform = (url: string): string => (parseVaultHref(url) ? url : defaultUrlTransform(url))
-/** Untrusted text keeps only record links: they open a record here and carry nothing out. */
-const vaultOnly = (url: string): string => (parseVaultHref(url) ? url : '')
 
 function Pre(props: ComponentProps<'pre'>): ReactElement {
   // Extract raw text of the code block for the copy button.
@@ -51,41 +52,11 @@ function extractText(node: unknown): string {
 }
 
 /**
- * Images from the internet don't load by themselves (they would reveal your IP and work as tracking pixels,
- * e.g. in text captured by the Chrome extension): a quiet placeholder loads the image on click.
- */
-function ExternalImage({ src, alt }: { src?: string; alt?: string }): ReactElement | null {
-  const [shown, setShown] = useState(false)
-  const external = !!src && /^https?:/i.test(src)
-  if (!src) return null
-  if (!external || shown) return <img src={src} alt={alt ?? ''} className="max-w-full rounded-xl" />
-  let host = src
-  try {
-    host = new URL(src).host
-  } catch {
-    /* keep raw */
-  }
-  return (
-    <Button
-      variant="subtle"
-      size="sm"
-      className="my-1 max-w-full"
-      onClick={() => setShown(true)}
-      title={src}
-    >
-      <ImageIcon />
-      <span className="truncate">
-        Показати зображення{alt ? ` «${alt}»` : ''} з {host}
-      </span>
-    </Button>
-  )
-}
-
-/**
  * Renders GitHub-flavoured markdown with highlighted code blocks; links open in the system browser, record links
  * («[[», shared/wikilinks.ts) open the record. `untrusted` — text written by a model about data it was given: a link
- * or a picture there could carry that data out (a click, a loaded image), so web links are plain text and pictures
- * only their description; record links (the chat's [1] sources) still open the record.
+ * or a picture there could carry that data out (a click, a loaded image), so a web link opens only after a dialog
+ * shows its whole address (UntrustedLink), a picture never loads (UntrustedImage: its description and address), and
+ * other addresses (`javascript:`, `data:`) are dropped; record links (the chat's [1] sources) still open the record.
  */
 export function Markdown({
   source,
@@ -103,21 +74,24 @@ export function Markdown({
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkBreaks]}
           rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
-          urlTransform={untrusted ? vaultOnly : urlTransform}
+          urlTransform={untrusted ? untrustedUrl : urlTransform}
           components={{
             pre: Pre,
             img: ({ src, alt }) =>
               untrusted ? (
-                alt ? (
-                  <span>{alt}</span>
-                ) : null
+                <UntrustedImage src={typeof src === 'string' ? src : undefined} alt={alt} />
               ) : (
                 <ExternalImage src={typeof src === 'string' ? src : undefined} alt={alt} />
               ),
             a: ({ href, children }) => {
               const target = parseVaultHref(href)
               if (target) return <WikiLink target={target}>{children}</WikiLink>
-              if (untrusted) return <span>{children}</span>
+              if (untrusted)
+                return isWebUrl(href) ? (
+                  <UntrustedLink href={href}>{children}</UntrustedLink>
+                ) : (
+                  <span>{children}</span>
+                )
               return (
                 <a
                   href={href}

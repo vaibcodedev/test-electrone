@@ -41,11 +41,14 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {}
-/** Text written by a model: links are plain text and pictures only their description. */
+/**
+ * Text written by a model: a web link asks before opening (the whole address in the dialog), a picture never loads —
+ * its description and host instead; `javascript:` is plain text.
+ */
 export const Untrusted: Story = {
   args: {
     source:
-      'Дивіться [документацію](https://example.com/docs) і ![схема](https://example.com/a.png).',
+      'Дивіться [документацію](https://example.com/docs) і ![схема](https://example.com/a.png).\n\n[Небезпечне](javascript:alert(1)) посилання — лише текст.',
     untrusted: true
   }
 }
