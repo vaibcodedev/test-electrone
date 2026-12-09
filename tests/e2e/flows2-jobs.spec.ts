@@ -153,3 +153,64 @@ test.describe('питання до співбесіди', () => {
     await expect(pane).toBeVisible()
   })
 })
+
+test.describe('співбесіди: довгий список етапів', () => {
+  test('30 етапів в одній групі: у DOM лише ті, що поруч з екраном; прокрутка доходить до останнього', async ({
+    vault
+  }) => {
+    test.setTimeout(120_000)
+    const { win, rpc, go } = vault
+    const token = `lg${uid()}`
+    const at = Date.now() + 40 * 86_400_000
+    const apps: string[] = []
+    for (let i = 0; i < 30; i++) {
+      const app = await rpc('jobs.create', {
+        title: `Довгий ${token} ${String(i).padStart(2, '0')}`
+      })
+      apps.push(app.id)
+      await rpc('jobs.addStage', {
+        applicationId: app.id,
+        kind: 'technical',
+        at: at + i * 3_600_000,
+        deadlineAt: null,
+        durationMin: 45,
+        notes: ''
+      })
+    }
+
+    await go('/jobs/interviews')
+    const later = win
+      .locator('section')
+      .filter({ has: win.getByRole('heading', { name: 'Пізніше', exact: true }) })
+    const items = later.locator('[data-slot="item"]')
+    await expect(items.first()).toBeVisible()
+    const total = (await rpc('jobs.upcoming', 100)).length
+    expect(await items.count()).toBeLessThan(Math.min(total, 30))
+    const last = win.getByText(`Довгий ${token} 29`, { exact: true })
+    await expect(last).toHaveCount(0)
+
+    // Down the page in steps: the rows come and go, the last one is reached.
+    await expect
+      .poll(
+        async () => {
+          await win.evaluate(() => {
+            const sc = [
+              ...document.querySelectorAll('[data-page-scroller], [data-slot="page-body"]')
+            ].find(
+              (e) =>
+                e.scrollHeight > e.clientHeight + 5 &&
+                /(auto|scroll)/.test(getComputedStyle(e).overflowY)
+            )
+            if (sc) sc.scrollTop += 500
+          })
+          return last.count()
+        },
+        { timeout: 20_000 }
+      )
+      .toBe(1)
+    await expect(last).toBeVisible()
+    expect(await items.count()).toBeLessThan(Math.min(total, 30))
+
+    for (const id of apps) await rpc('jobs.remove', id)
+  })
+})

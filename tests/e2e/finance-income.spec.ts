@@ -234,3 +234,57 @@ test.describe('фінанси: на життя', () => {
     await rpc('finance.removeSubscription', sub.id)
   })
 })
+
+test.describe('фінанси: довга таблиця регулярних доходів', () => {
+  test('62 рядки за місяць: у DOM лише ті, що поруч з екраном; прокрутка, позначка в кінці й підсумок', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    // A past month: every day is due, so no row folds away and all of them are in the table (two daily incomes, 31 days).
+    const month = '2025-03'
+    const titles = [`Уроки А ${uid()}`, `Уроки Б ${uid()}`]
+    const incomes = await Promise.all(
+      titles.map((title) =>
+        rpc('finance.createRegularIncome', { title, amount: 100, period: 'day' })
+      )
+    )
+    const all = await rpc('finance.regularIncomeMonth', { month })
+    const mine = all.filter((r) => titles.includes(r.title))
+    expect(mine).toHaveLength(62)
+
+    await go(`/finance/income?month=${month}`)
+    const regular = card(win, /^Регулярні доходи на /)
+    const body = regular.locator('tbody tr:has(td [role="checkbox"])')
+    await expect(body.first()).toBeVisible()
+    const shown = await body.count()
+    expect(shown).toBeGreaterThan(0)
+    expect(shown).toBeLessThan(62)
+    // The sum of the whole month, not of the rows in the DOM.
+    await expect(regular.locator('tfoot')).toContainText(/6[\s\u00a0\u202f]?200/)
+    const firstText = await body.first().innerText()
+
+    // Down to the end: the last day's rows are drawn, the first ones are not.
+    await win.evaluate(() => {
+      const sc = [
+        ...document.querySelectorAll('[data-page-scroller], [data-slot="page-body"]')
+      ].find(
+        (e) =>
+          e.scrollHeight > e.clientHeight + 5 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)
+      )
+      if (sc) sc.scrollTop = sc.scrollHeight
+    })
+    await expect.poll(async () => (await body.first().innerText()) !== firstText).toBe(true)
+    expect(await body.count()).toBeLessThan(62)
+    const last = body.last()
+    await expect(last).toBeVisible()
+    await last.getByRole('checkbox').click()
+    const receivedRows = async (): Promise<string[]> =>
+      (await rpc('finance.regularIncomeMonth', { month }))
+        .filter((r) => titles.includes(r.title) && r.incomeId)
+        .map((r) => r.key)
+    await expect.poll(receivedRows).toEqual([`${month}-31`])
+
+    await Promise.all(incomes.map((i) => rpc('finance.removeRegularIncome', i.id)))
+  })
+})

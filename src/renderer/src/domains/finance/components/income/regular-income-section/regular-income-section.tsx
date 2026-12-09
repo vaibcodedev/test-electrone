@@ -2,6 +2,7 @@ import { memo, useState, type ReactElement } from 'react'
 import type { RegularIncomeMonthRow } from '@shared/domain/finance'
 import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '@/components/common/data/fold-button'
+import { useWindowedRows, WindowSpacer } from '@/components/common/data/window-spacer'
 import { Plus } from 'lucide-react'
 import { KEEP_PERIOD, useApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -34,6 +35,21 @@ import { RegularRow } from '../regular-row'
 
 const NO_ROWS: RegularIncomeMonthRow[] = []
 
+/** Visibility classes of the columns, for the spacer rows of a long table. */
+const COLUMNS = [
+  '',
+  '',
+  'hidden @lg:table-cell',
+  'hidden @2xl:table-cell',
+  '',
+  'hidden @lg:table-cell'
+]
+
+/** About one row of the table, until it is measured. */
+const ROW_ESTIMATE = 57
+
+const rowKey = (r: RegularIncomeMonthRow): string => `${r.id}:${r.key}`
+
 /**
  * Regular incomes of the month, one row per occurrence (a weekly one 4–5 times, a daily one every day): expected, and
  * «Отримано» turns each into an income. Folded after the first rows — but never above one still waiting for its tick
@@ -53,6 +69,7 @@ export const RegularIncomeSection = memo(function RegularIncomeSection({
   const [now] = useState(() => Date.now())
   const waiting = rows ? rows.findLastIndex((r) => !r.incomeId && r.dueAt <= now) + 1 : 0
   const fold = useFold(rows ?? NO_ROWS, Math.max(TABLE_FIRST, waiting))
+  const win = useWindowedRows(fold.shown, rowKey, ROW_ESTIMATE)
   const expected = sumByCurrency(rows, (r) => [r.currency, r.amount])
   const received = sumByCurrency(
     rows?.filter((r) => r.incomeId),
@@ -111,15 +128,18 @@ export const RegularIncomeSection = memo(function RegularIncomeSection({
                 <TableHead className="hidden w-28 @lg:table-cell" />
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {fold.shown.map((r) => (
+            <TableBody ref={win.bodyRef}>
+              <WindowSpacer height={win.before} columns={COLUMNS} />
+              {win.rows.map(({ item: r, key, measure }) => (
                 <RegularRow
-                  key={`${r.id}:${r.key}`}
+                  key={key}
                   row={r}
                   month={month}
+                  measure={measure}
                   onEdit={() => onEdit({ mode: 'regular', regular: r })}
                 />
               ))}
+              <WindowSpacer height={win.after} columns={COLUMNS} />
             </TableBody>
             <TableFooter>
               <TableRow>

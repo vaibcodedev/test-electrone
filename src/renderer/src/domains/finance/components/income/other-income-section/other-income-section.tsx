@@ -2,6 +2,7 @@ import { memo, type ReactElement } from 'react'
 import type { Income } from '@shared/domain/finance'
 import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '@/components/common/data/fold-button'
+import { useWindowedRows, WindowSpacer } from '@/components/common/data/window-spacer'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { KEEP_PERIOD, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -33,6 +34,14 @@ import { CARD_TITLE, TABLE_FIRST } from '../../../model/constants'
 
 const NO_INCOMES: Income[] = []
 
+/** Visibility classes of the columns, for the spacer rows of a long table. */
+const COLUMNS = ['hidden @lg:table-cell', '', 'hidden @2xl:table-cell', '', 'hidden @lg:table-cell']
+
+/** About one row of the table, until it is measured. */
+const ROW_ESTIMATE = 57
+
+const rowKey = (r: Income): string => r.id
+
 const removeIncomeText = (title: string): string =>
   `«${title}» буде видалено без можливості відновлення.`
 
@@ -50,6 +59,7 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
   const remove = useApiMutation('finance', 'removeIncome', { successMessage: 'Дохід видалено' })
   const total = sumByCurrency(rows, (r) => [r.currency, r.amount])
   const fold = useFold(rows ?? NO_INCOMES, TABLE_FIRST)
+  const win = useWindowedRows(fold.shown, rowKey, ROW_ESTIMATE)
   return (
     <Card className="@container">
       <CardHeader>
@@ -86,8 +96,9 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
                 <TableHead className="hidden w-20 @lg:table-cell" />
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {fold.shown.map((r) => {
+            <TableBody ref={win.bodyRef}>
+              <WindowSpacer height={win.before} columns={COLUMNS} />
+              {win.rows.map(({ item: r, measure }) => {
                 // Beside the amount (wide card) or under it (narrow): drawn where the card has room for it.
                 const actions = (
                   <div className="flex justify-end">
@@ -124,7 +135,7 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
                       }
                     }}
                   >
-                    <TableRow>
+                    <TableRow {...measure}>
                       <TableCell className="hidden whitespace-nowrap text-muted-foreground tabular-nums @lg:table-cell">
                         {fmtDayFull(r.at)}
                       </TableCell>
@@ -165,6 +176,7 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
                   </RecordMenu>
                 )
               })}
+              <WindowSpacer height={win.after} columns={COLUMNS} />
             </TableBody>
             <TableFooter>
               <TableRow>
