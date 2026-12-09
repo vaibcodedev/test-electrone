@@ -19,7 +19,7 @@ export const LongTitle: Story = {
     board: { ...BOARD, title: 'Дуже довга назва дошки, що займає кілька рядків. '.repeat(4) }
   }
 }
-/** A narrow header (the AI chat open): the view switch turns into icons with tooltips, the row stays one line. */
+/** A narrow header (the AI chat open, 960): the actions wrap under the name, 8px below it. */
 export const Narrow: Story = {
   decorators: [
     (Story): ReactElement => (
