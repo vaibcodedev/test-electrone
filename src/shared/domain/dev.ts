@@ -74,15 +74,24 @@ export interface RunningScript {
   script: string
   pid: number | null
   startedAt: number
+  /** When the process ended; null while it runs. */
+  finishedAt: number | null
+  /** It was stopped on request (the «Зупинити» button, removing the project, quitting), not ended by itself. */
+  stopped: boolean
   status: 'running' | 'exited' | 'failed'
   exitCode: number | null
   /** First http://localhost… seen in the output. */
   url: string | null
 }
 
+/** How much of a run's log is kept: chunks in the main process, rows in the log view. */
+export const LOG_MAX_ROWS = 3000
+
 export interface LogChunk {
   runId: string
-  /** Newline-separated text (ANSI colours stripped). */
+  /** 1, 2, 3… within the run: a chunk seen twice (the loaded log and a live batch) is told by it. */
+  seq: number
+  /** Output as the process wrote it: newlines, carriage returns and ANSI sequences stay (the log view reads them). */
   text: string
   stream: 'out' | 'err' | 'sys'
 }

@@ -1,10 +1,14 @@
 import { spawn, type ChildProcess } from 'child_process'
-import type { LogChunk, PackageManager, RunningScript } from '@shared/domain/dev'
+import {
+  LOG_MAX_ROWS,
+  type LogChunk,
+  type PackageManager,
+  type RunningScript
+} from '@shared/domain/dev'
 import type { EventBus } from '../core/event-bus'
 import { newId, now } from '../core/util'
 
 const IS_WIN = process.platform === 'win32'
-const MAX_LINES = 3000
 // eslint-disable-next-line no-control-regex
 const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]/g
 const LOCAL_URL = /(https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]):\d+[^\s'"]*)/
@@ -12,6 +16,8 @@ const LOCAL_URL = /(https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]):\d+
 interface Run extends RunningScript {
   child: ChildProcess | null
   lines: LogChunk[]
+  /** Number of the last chunk of the log. */
+  seq: number
 }
 
 /**
@@ -32,6 +38,8 @@ export class ScriptRunner {
       script: r.script,
       pid: r.pid,
       startedAt: r.startedAt,
+      finishedAt: r.finishedAt,
+      stopped: r.stopped,
       status: r.status,
       exitCode: r.exitCode,
       url: r.url
@@ -39,17 +47,17 @@ export class ScriptRunner {
   }
 
   private push(run: Run, text: string, stream: LogChunk['stream']): void {
-    const clean = text.replace(ANSI, '')
+    // The log keeps the raw text (the log view draws the colours); only the address search reads it clean.
     if (!run.url) {
-      const m = clean.match(LOCAL_URL)
+      const m = text.replace(ANSI, '').match(LOCAL_URL)
       if (m) {
         run.url = m[1].replace('0.0.0.0', 'localhost')
         this.bus.emit('dev:status', this.publicRun(run))
       }
     }
-    const chunk = { runId: run.runId, text: clean, stream }
+    const chunk = { runId: run.runId, seq: ++run.seq, text, stream }
     run.lines.push(chunk)
-    if (run.lines.length > MAX_LINES) run.lines.splice(0, run.lines.length - MAX_LINES)
+    if (run.lines.length > LOG_MAX_ROWS) run.lines.splice(0, run.lines.length - LOG_MAX_ROWS)
     this.pending.push(chunk)
     if (!this.flushTimer) {
       // Batch log events (~10/s) so a chatty dev server can't flood IPC.
@@ -65,6 +73,7 @@ export class ScriptRunner {
   private kill(run: Run): void {
     const child = run.child
     if (!child?.pid) return
+    run.stopped = true
     if (IS_WIN) spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
     else {
       try {
@@ -112,6 +121,12 @@ export class ScriptRunner {
     return this.runs.get(runId)?.lines ?? []
   }
 
+  /** Forgets what the run has printed so far; the process goes on. */
+  clearLog(runId: string): void {
+    const run = this.runs.get(runId)
+    if (run) run.lines = []
+  }
+
   clearFinished(): void {
     for (const [id, r] of this.runs) if (r.status !== 'running') this.runs.delete(id)
   }
@@ -134,15 +149,21 @@ export class ScriptRunner {
       script,
       pid: null,
       startedAt: now(),
+      finishedAt: null,
+      stopped: false,
       status: 'running',
       exitCode: null,
       url: null,
       child: null,
-      lines: []
+      lines: [],
+      seq: 0
     }
     this.runs.set(run.runId, run)
     this.push(run, `$ ${pm} run ${script}\n`, 'sys')
-    const env = { ...process.env, FORCE_COLOR: '0', BROWSER: 'none' }
+    // Pipes are not terminals, so tools drop their colours; FORCE_COLOR brings them back (the log view draws them).
+    // NO_COLOR next to it would make node print a warning into the log.
+    const env: NodeJS.ProcessEnv = { ...process.env, FORCE_COLOR: '1', BROWSER: 'none' }
+    delete env.NO_COLOR
     // Windows needs a shell for npm.cmd; with shell the command goes as one string (args + shell is DEP0190).
     // Safe: pm comes from detectPm, the script name is a checked package.json key.
     const child = IS_WIN
@@ -157,14 +178,21 @@ export class ScriptRunner {
     child.stderr?.on('data', (d: string) => this.push(run, d, 'err'))
     child.on('error', (e) => {
       run.status = 'failed'
+      run.finishedAt = now()
       this.push(run, `Не вдалося запустити: ${e.message}\n`, 'sys')
       this.bus.emit('dev:status', this.publicRun(run))
     })
     child.on('exit', (code) => {
-      run.status = code === 0 || code === null ? 'exited' : 'failed'
+      // A stopped process ends with whatever code the kill gave it: that is not a failure.
+      run.status = code === 0 || code === null || run.stopped ? 'exited' : 'failed'
       run.exitCode = code
+      run.finishedAt = now()
       run.child = null
-      this.push(run, `\nПроцес завершено (код ${code ?? '—'})\n`, 'sys')
+      this.push(
+        run,
+        run.stopped ? '\nПроцес зупинено\n' : `\nПроцес завершено (код ${code ?? '—'})\n`,
+        'sys'
+      )
       this.bus.emit('dev:status', this.publicRun(run))
     })
     this.bus.emit('dev:status', this.publicRun(run))
