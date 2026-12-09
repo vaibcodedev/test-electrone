@@ -30,6 +30,8 @@ import type { Profile } from '../core/profile'
 import { buildApi } from './build-api'
 import { ContainerDomains } from './domains'
 import { registerCalendarFeeds } from './register-calendar'
+import { createTelegram } from './telegram'
+import type { TelegramService } from '../services/telegram'
 
 export class Container extends ContainerDomains {
   /** Built in the constructor: it needs the profile (no copies to an outside folder from the sandbox). */
@@ -45,6 +47,8 @@ export class Container extends ContainerDomains {
   readonly capture: CaptureServer
   readonly extensionFolder: ExtensionFolder
   readonly sandbox: SandboxService
+  /** «Telegram»: links and ideas from the phone, polled while Vault runs (init starts it). */
+  readonly telegram: TelegramService
   readonly api: Api
   /** «Вас не було N хв»: started by init() (powerMonitor needs app ready); off in automated runs. */
   private idleWatch: IdleWatch | null = null
@@ -170,6 +174,7 @@ export class Container extends ContainerDomains {
       stableDir: join(profile.mainUserData, 'extension'),
       canWrite: profile.kind === 'main'
     })
+    this.telegram = createTelegram(this)
     this.api = buildApi(this)
     this.capture = new CaptureServer(
       this.config,
@@ -188,6 +193,11 @@ export class Container extends ContainerDomains {
       applyAutostart(s.launchAtLogin, profile.kind)
       this.bus.emit('settings:changed', s)
     })
+  }
+
+  /** Before dispose on quit: the Telegram message in hand is finished (at most 3 s) while the database is open. */
+  async settle(): Promise<void> {
+    await this.telegram.stop(3000)
   }
 
   /**
@@ -212,6 +222,7 @@ export class Container extends ContainerDomains {
     step('reminders', () => this.reminders.stop())
     step('scripts', () => this.scripts.killAll())
     step('capture', () => this.capture.stop())
+    step('telegram', () => void this.telegram.stop())
     step('backup', () => this.backup.stop())
     step('updater', () => this.updater.stop())
     step('tray', () => this.tray.destroy())
@@ -270,6 +281,7 @@ export class Container extends ContainerDomains {
     housekeep('job tidy', () => this.jobs.tidy())
     housekeep('design file sizes', () => this.media.backfillImageBytes())
     registerCalendarFeeds(this)
+    housekeep('telegram', () => void this.telegram.start())
     housekeep('trash purge', () => this.trash.purgeExpired())
     housekeep('stale drafts', () => this.trash.purgeStaleDrafts())
     // A newer bundled extension goes to the folder Chrome loads (async; logs and never throws).

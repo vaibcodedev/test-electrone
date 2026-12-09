@@ -16,9 +16,12 @@ import {
   readBackupFolder,
   readSection,
   readSettings,
+  readTelegram,
+  telegramConfigSchema,
   type BackupFolderState,
   type ConfigShape,
   type StoredCaptureClient,
+  type TelegramConfig,
   type WindowState
 } from './config-shape'
 
@@ -84,7 +87,8 @@ export class ConfigStore {
       captureClients: Array.isArray(raw.captureClients)
         ? raw.captureClients.filter(isStoredClient).slice(0, 20)
         : [],
-      timerAliveAt: typeof raw.timerAliveAt === 'number' ? raw.timerAliveAt : null
+      timerAliveAt: typeof raw.timerAliveAt === 'number' ? raw.timerAliveAt : null,
+      telegram: readTelegram(raw.telegram)
     }
   }
 
@@ -238,6 +242,17 @@ export class ConfigStore {
   set timerAliveAt(ts: number | null) {
     this.data.timerAliveAt = ts
     this.scheduleWrite()
+  }
+
+  get telegram(): TelegramConfig {
+    return { ...this.data.telegram }
+  }
+
+  /** TelegramService only: the paired chat comes from «/start КОД», never from a renderer patch. */
+  updateTelegram(patch: Partial<TelegramConfig>): TelegramConfig {
+    this.data.telegram = telegramConfigSchema.parse({ ...this.data.telegram, ...patch })
+    this.scheduleWrite()
+    return this.telegram
   }
 
   get backupFolder(): BackupFolderState {

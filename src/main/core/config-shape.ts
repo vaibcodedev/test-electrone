@@ -34,6 +34,30 @@ export const backupFolderSchema = z.object({
 
 export type BackupFolderState = z.infer<typeof backupFolderSchema>
 
+/**
+ * «Telegram»: the bot's state between starts (the token itself lives in `secrets`). Outside `settings` on purpose:
+ * the paired chat is set only by «/start КОД» in main, never by a renderer patch.
+ */
+export const telegramConfigSchema = z.object({
+  enabled: z.boolean(),
+  /** The next update_id to ask for: what was handled is never handled again after a restart. */
+  offset: z.number().int().nonnegative().nullable(),
+  /** The one private chat (and its person) the bot takes records from. */
+  chatId: z.number().int().nullable(),
+  userId: z.number().int().nullable(),
+  botUsername: z.string().max(100).nullable()
+})
+
+export type TelegramConfig = z.infer<typeof telegramConfigSchema>
+
+export const NO_TELEGRAM: TelegramConfig = {
+  enabled: true,
+  offset: null,
+  chatId: null,
+  userId: null,
+  botUsername: null
+}
+
 const NO_BACKUP_FOLDER: BackupFolderState = {
   path: null,
   machineId: null,
@@ -66,6 +90,7 @@ export interface ConfigShape {
   captureClients: StoredCaptureClient[]
   /** Last minute Vault was alive with a timer running: a longer gap on the next start asks «Залишити / Відкинути». */
   timerAliveAt: number | null
+  telegram: TelegramConfig
 }
 
 export interface StoredCaptureClient {
@@ -119,7 +144,8 @@ export const DEFAULTS: ConfigShape = {
   ai: DEFAULT_AI_SETTINGS,
   aiUsage: { day: '', requests: 0, inputTokens: 0, outputTokens: 0 },
   captureClients: [],
-  timerAliveAt: null
+  timerAliveAt: null,
+  telegram: NO_TELEGRAM
 }
 
 /**
@@ -150,3 +176,6 @@ export const readSettings = (raw: unknown): Settings =>
 
 export const readBackupFolder = (raw: unknown): BackupFolderState =>
   readSection('backup folder', backupFolderSchema, NO_BACKUP_FOLDER, raw)
+
+export const readTelegram = (raw: unknown): TelegramConfig =>
+  readSection('telegram', telegramConfigSchema, NO_TELEGRAM, raw)

@@ -57,9 +57,11 @@ import type {
   TextMenuApi,
   UpdatesApi
 } from './system'
+import type { TelegramApi } from './telegram'
 import type { TimerApi } from './time'
 import type { BoardsApi, CardsApi, ChecklistsApi, EventsApi, IdeasApi, NotesApi } from './workspace'
 import type { ActiveTimer, PendingIdle } from '../domain/time'
+import type { TelegramStatus } from '../domain/telegram'
 
 export interface Api {
   ideas: IdeasApi
@@ -103,6 +105,7 @@ export interface Api {
   aiChat: AiChatApi
   review: ReviewApi
   capture: CaptureApi
+  telegram: TelegramApi
   tags: TagsApi
   links: LinksApi
   mentions: MentionsApi
@@ -146,6 +149,8 @@ export interface MainEvents {
   'timer:changed': ActiveTimer | null
   /** Back after being away while the timer ran: the window asks «Вас не було N хв». */
   'timer:idle': PendingIdle
+  /** The Telegram bot's status changed (polling started, failed, a record added, the chat paired). */
+  'telegram:status': TelegramStatus
 }
 
 export type MainEventName = keyof MainEvents
@@ -163,7 +168,8 @@ export const MAIN_EVENTS: MainEventName[] = [
   'capture:pair',
   'text-menu:open',
   'timer:changed',
-  'timer:idle'
+  'timer:idle',
+  'telegram:status'
 ]
 
 /** Shape of the RPC envelope; errors are serialised explicitly to keep messages intact. */
@@ -224,5 +230,6 @@ export type {
   TextMenuApi,
   SandboxApi
 } from './system'
+export type { TelegramApi } from './telegram'
 export type { TimerApi } from './time'
 export type { IdeasApi, BoardsApi, CardsApi, ChecklistsApi, EventsApi, NotesApi } from './workspace'

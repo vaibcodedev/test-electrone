@@ -1,4 +1,5 @@
 import type { AiStatus } from '@shared/domain/ai'
+import type { TelegramStatus } from '@shared/domain/telegram'
 import type { AppInfo, BackupEntry, Settings, StorageUsage } from '@shared/domain/system'
 import { DAY, T0 } from '@/lib/storybook/sample-data'
 
@@ -86,4 +87,53 @@ export const AI_STATUS_OFF: AiStatus = {
   keyHint: null,
   missing: 'Додайте ключ',
   ready: false
+}
+
+/** Settings → Telegram: no token yet. */
+export const TELEGRAM_NONE: TelegramStatus = {
+  available: true,
+  unavailable: null,
+  hasToken: false,
+  botUsername: null,
+  enabled: true,
+  paired: false,
+  pairing: null,
+  state: 'off',
+  error: null,
+  added: 0,
+  lastAddedAt: null
+}
+
+/** The token is saved, the chat is not paired yet (no code asked). */
+export const TELEGRAM_UNPAIRED: TelegramStatus = {
+  ...TELEGRAM_NONE,
+  hasToken: true,
+  botUsername: 'my_vault_bot',
+  state: 'running'
+}
+
+/** A code waiting for «/start КОД» (fixed time: in a story it shows as expired — the code view is TelegramPairingCode). */
+export const TELEGRAM_PAIRING: TelegramStatus = {
+  ...TELEGRAM_UNPAIRED,
+  pairing: { code: '482913', expiresAt: T0 + 9 * 60_000 }
+}
+
+export const TELEGRAM_CONNECTED: TelegramStatus = {
+  ...TELEGRAM_UNPAIRED,
+  paired: true,
+  added: 7,
+  lastAddedAt: T0 - DAY / 24
+}
+
+export const TELEGRAM_ERROR: TelegramStatus = {
+  ...TELEGRAM_CONNECTED,
+  state: 'error',
+  error:
+    'Цього бота вже опитує інша програма чи інша копія Vault, або для нього ввімкнено вебхук. Залиште бота лише тут — Vault повторить спробу сам.'
+}
+
+export const TELEGRAM_SANDBOX: TelegramStatus = {
+  ...TELEGRAM_NONE,
+  available: false,
+  unavailable: 'У «Тестовому режимі» бот не працює — вийдіть із нього, щоб підключити Telegram.'
 }
