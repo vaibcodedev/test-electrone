@@ -139,7 +139,12 @@ test('ideas: «У кошик» from the menu fades the row, offers «Скасу�
   await expect(rowA.getByRole('button').first()).toBeFocused()
   expect(await rpc('ideas.get', b.id)).toBeNull()
 
-  await win.getByRole('button', { name: 'Скасувати' }).click()
+  // This toast's own button: one left from the previous test may still be on screen with the same name.
+  await win
+    .locator('[data-sonner-toast]')
+    .filter({ hasText: 'Ідею переміщено в кошик' })
+    .getByRole('button', { name: 'Скасувати' })
+    .click()
   await expect(rowB).toBeVisible()
   expect((await rpc('ideas.get', b.id))?.id).toBe(b.id)
   expect((await rpc('ideas.get', a.id))?.id).toBe(a.id)
