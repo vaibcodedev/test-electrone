@@ -127,3 +127,26 @@ export function verdict(
       }
   }
 }
+
+const late = (status: string): boolean => status === 'short' || status === 'past'
+
+/**
+ * A late plan (short of money or past its deadline) behind a higher-priority plan that is late too: that plan's title —
+ * it takes the money first. Null otherwise.
+ */
+export function blockerOf(
+  p: Pick<Plan, 'id'>,
+  r: Pick<PlanResult, 'status'>,
+  f: Pick<PlanForecast, 'plans'>,
+  plans: Pick<Plan, 'id' | 'title'>[]
+): string | null {
+  if (!late(r.status)) return null
+  const above = plans.slice(
+    0,
+    Math.max(
+      0,
+      plans.findIndex((x) => x.id === p.id)
+    )
+  )
+  return above.find((x) => late(f.plans.find((y) => y.id === x.id)?.status ?? ''))?.title ?? null
+}
