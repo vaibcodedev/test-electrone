@@ -1,14 +1,16 @@
 /**
- * «Мои проекты»: local folders with package.json/git. Opens them in VS Code / Cursor / terminal,
- * runs package.json scripts with live logs (only scripts that exist in package.json — no arbitrary commands),
- * and reads git status (git: services/git-client, processes: system/script-runner).
+ * «Локальні проєкти»: local folders with package.json/git. Opens them in VS Code / Cursor / terminal, runs
+ * package.json scripts with live logs (only scripts that exist in package.json — no arbitrary commands), reads git
+ * status (git: services/git-client, processes: system/script-runner), gathers what is tied to the project (hub.ts)
+ * and checks its dependencies with two fixed read-only npm commands (deps-check.ts).
  */
 
 import { dialog, BrowserWindow } from 'electron'
 import { existsSync, statSync } from 'fs'
-import { asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import type { DevProjectsApi } from '@shared/api'
+import type { EntityRef } from '@shared/domain/common'
 import {
   devProjectInputSchema,
   devProjectPatchSchema,
@@ -18,9 +20,12 @@ import {
   type Editor,
   type RunningScript
 } from '@shared/domain/dev'
+import { linkManySchema } from '@shared/domain/dev-hub'
 import { devProjects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { Outside } from '../../core/outside'
+import type { NpmProbe } from '../../core/npm-probe'
+import type { EntityDescriptor } from '../../core/registry'
 import { newId, now, NotFoundError, UserError } from '../../core/util'
 import { githubRepoOf, type GitClient } from '../../services/git-client'
 import type { ScriptRunner } from '../../system/script-runner'
@@ -29,33 +34,48 @@ import { idArg, updateArgs, type ModuleContext } from '../context'
 import { detectFramework, detectPm, readPackage } from './detect'
 import { devProjectTimerOwner } from './timer-owner'
 import { scanFolder, type ScanCandidate } from './scan'
-
-const IS_WIN = process.platform === 'win32'
+import { devProjectDescriptor } from './descriptor'
+import { openFolderIn, type OpenTarget } from './open-in'
+import { ProjectHub } from './hub'
+import { DepsCheck } from './deps-check'
 
 const SCRIPT_NAME = /^[\w:.\-@/]+$/
 
 type Row = typeof devProjects.$inferSelect
 
-/** What a local project needs from the app-wide timer: its records go when it is removed from Vault. */
-export interface DevProjectTime {
-  clearFor(ref: { type: 'devProject'; id: string }): void
+/** «Прибрати з Vault» removes the project for good with every trace (TrashService.purge). */
+export interface DevProjectPurge {
+  purge(ref: EntityRef): void
 }
 
 export class DevProjectsModule {
+  readonly descriptor: EntityDescriptor
+  private readonly hub: ProjectHub
+  private readonly deps: DepsCheck
+
   constructor(
     private readonly m: ModuleContext,
     private readonly gitClient: GitClient,
     private readonly scripts: ScriptRunner,
-    private readonly time: DevProjectTime,
-    private readonly outside: Outside
-  ) {}
+    private readonly trash: DevProjectPurge,
+    private readonly outside: Outside,
+    npm: NpmProbe
+  ) {
+    this.descriptor = devProjectDescriptor((id) => this.scripts.killProject(id))
+    this.hub = new ProjectHub(m)
+    this.deps = new DepsCheck(() => this.db, npm)
+  }
 
   private get db(): Orm {
     return this.m.db.orm
   }
 
   private row(id: string): Row {
-    const r = this.db.select().from(devProjects).where(eq(devProjects.id, id)).get()
+    const r = this.db
+      .select()
+      .from(devProjects)
+      .where(and(eq(devProjects.id, id), isNull(devProjects.deletedAt)))
+      .get()
     if (!r) throw new NotFoundError('Проєкт', id)
     return r
   }
@@ -66,11 +86,12 @@ export class DevProjectsModule {
   }
 
   async describe(r: Row): Promise<DevProject> {
+    const { depsReport, ...own } = r
     const exists = existsSync(r.path)
     const pkg = exists ? readPackage(r.path) : null
     const g = exists ? await this.gitClient.info(r.path) : null
     return {
-      ...r,
+      ...own,
       editor: r.editor as Editor,
       exists,
       packageManager: exists ? detectPm(r.path) : null,
@@ -78,25 +99,37 @@ export class DevProjectsModule {
       framework: pkg ? detectFramework(pkg.deps) : null,
       git: g,
       githubRepo: r.githubRepo || githubRepoOf(g?.remoteUrl ?? null),
-      running: this.scripts.running(r.id)
+      running: this.scripts.running(r.id),
+      deps: depsReport ?? null
     }
   }
 
+  private live(): Row[] {
+    return this.db.select().from(devProjects).where(isNull(devProjects.deletedAt)).all()
+  }
+
   paths(): string[] {
-    return this.db
-      .select({ p: devProjects.path })
-      .from(devProjects)
-      .all()
-      .map((r) => r.p)
+    return this.live()
+      .map((r) => r.path)
       .filter((p) => existsSync(p))
   }
 
   /** owner/repo → local project id (for GitHub page). */
   repoIndex(): Map<string, string> {
     const out = new Map<string, string>()
-    for (const r of this.db.select().from(devProjects).all())
-      if (r.githubRepo) out.set(r.githubRepo.toLowerCase(), r.id)
+    for (const r of this.live()) if (r.githubRepo) out.set(r.githubRepo.toLowerCase(), r.id)
     return out
+  }
+
+  /** After an update: projects from before they were registry entities get into the search index. */
+  reindex(): void {
+    this.m.db.tx(() => {
+      for (const r of this.live()) this.m.repo.search.indexRow('devProject', r)
+    })
+  }
+
+  private touch(id: string): void {
+    this.db.update(devProjects).set({ lastOpenedAt: now() }).where(eq(devProjects.id, id)).run()
   }
 
   private start(projectId: string, script: string): RunningScript {
@@ -114,24 +147,26 @@ export class DevProjectsModule {
       cwd: p.path,
       pm: detectPm(p.path) ?? 'npm'
     })
-    this.db
-      .update(devProjects)
-      .set({ lastOpenedAt: now() })
-      .where(eq(devProjects.id, projectId))
-      .run()
+    this.touch(projectId)
     return run
   }
 
+  /** The folder in an editor, a terminal or Explorer: the path is the project's own (database), checked to exist. */
+  private openIn(projectId: string, target: OpenTarget): void {
+    const p = this.row(projectId)
+    this.validFolder(p.path)
+    this.touch(projectId)
+    openFolderIn(this.outside, p.path, target, (message) =>
+      this.m.bus.emit('toast', { kind: 'error', message })
+    )
+  }
+
   /**
-   * «Прибрати з Vault»: the folder stays on disk, the project and its recorded time go — in one transaction, so
-   * no hours are left without an owner (a running timer on it stops with them).
+   * «Прибрати з Vault»: the folder stays on disk, the project goes with its recorded time, links, tags and pins — in
+   * one transaction, so no hours are left without an owner (a running timer on it stops with them).
    */
   remove(id: string): void {
-    this.scripts.killProject(id)
-    this.m.db.tx(() => {
-      this.db.delete(devProjects).where(eq(devProjects.id, id)).run()
-      this.time.clearFor({ type: 'devProject', id })
-    })
+    this.trash.purge({ type: 'devProject', id })
   }
 
   /** The timer's view of local projects (liveness and names). */
@@ -139,67 +174,10 @@ export class DevProjectsModule {
     return devProjectTimerOwner(this.db)
   }
 
-  /* ───────── open in … ───────── */
-
-  private openIn(projectId: string, target: 'vscode' | 'cursor' | 'terminal' | 'folder'): void {
-    const p = this.row(projectId)
-    this.validFolder(p.path)
-    this.db
-      .update(devProjects)
-      .set({ lastOpenedAt: now() })
-      .where(eq(devProjects.id, projectId))
-      .run()
-    if (target === 'folder') {
-      void this.outside.openPath(p.path)
-      return
-    }
-    // Editors/terminals start through a shell: refuse paths a shell could interpret ($(…), %VAR%, &…).
-    if (/["%^&|<>$`!\r\n]/.test(p.path))
-      throw new UserError(
-        'Шлях до папки містить спецсимволи (" % ^ & | < > $ ` !) — перейменуйте папку, щоб відкрити її звідси.'
-      )
-    const quoted = `"${p.path}"`
-    // The path is quoted and checked above.
-    const launch = (cmd: string, args: string[], onFail?: () => void): void =>
-      this.outside.runDetached([cmd, ...args].join(' '), onFail)
-    const fail = (message: string) => () => this.m.bus.emit('toast', { kind: 'error', message })
-    if (target === 'vscode')
-      launch(
-        'code',
-        [quoted],
-        fail(
-          "Команду code не знайдено. У VS Code: Ctrl+Shift+P → «Shell Command: Install 'code' command in PATH»."
-        )
-      )
-    else if (target === 'cursor')
-      launch(
-        'cursor',
-        [quoted],
-        fail(
-          "Команду cursor не знайдено. У Cursor: Ctrl+Shift+P → «Install 'cursor' command in PATH»."
-        )
-      )
-    else if (IS_WIN)
-      launch('wt', ['-d', quoted], () =>
-        launch('cmd', ['/c', 'start', '""', 'cmd', '/K', `cd /d ${quoted}`])
-      )
-    else
-      launch(
-        process.platform === 'darwin' ? 'open' : 'x-terminal-emulator',
-        process.platform === 'darwin' ? ['-a', 'Terminal', quoted] : ['--working-directory', quoted]
-      )
-  }
-
   /** Folders under `root` (and root itself) that look like projects and are not added yet. */
   scan(root: string): ScanCandidate[] {
     this.validFolder(root)
-    const known = new Set(
-      this.db
-        .select({ p: devProjects.path })
-        .from(devProjects)
-        .all()
-        .map((r) => r.p.toLowerCase())
-    )
+    const known = new Set(this.live().map((r) => r.path.toLowerCase()))
     return scanFolder(root, known)
   }
 
@@ -209,6 +187,7 @@ export class DevProjectsModule {
         const rows = this.db
           .select()
           .from(devProjects)
+          .where(isNull(devProjects.deletedAt))
           .orderBy(
             desc(devProjects.favorite),
             desc(devProjects.lastOpenedAt),
@@ -221,7 +200,7 @@ export class DevProjectsModule {
         const r = this.db
           .select()
           .from(devProjects)
-          .where(eq(devProjects.id, idArg.parse(id)))
+          .where(and(eq(devProjects.id, idArg.parse(id)), isNull(devProjects.deletedAt)))
           .get()
         return r ? this.describe(r) : null
       },
@@ -242,6 +221,7 @@ export class DevProjectsModule {
           })
           .returning()
           .get()
+        this.m.repo.search.indexRow('devProject', row)
         return this.describe(row)
       },
       update: async (args) => {
@@ -250,10 +230,11 @@ export class DevProjectsModule {
         const row = this.db
           .update(devProjects)
           .set({ ...patch, updatedAt: now() })
-          .where(eq(devProjects.id, id))
+          .where(and(eq(devProjects.id, id), isNull(devProjects.deletedAt)))
           .returning()
           .get()
         if (!row) throw new NotFoundError('Проєкт', id)
+        this.m.repo.search.indexRow('devProject', row)
         return this.describe(row)
       },
       remove: async (id) => this.remove(idArg.parse(id)),
@@ -280,7 +261,18 @@ export class DevProjectsModule {
       runs: async () => this.scripts.list(),
       logs: async (runId) => this.scripts.logs(z.string().parse(runId)),
       clearLog: async (runId) => this.scripts.clearLog(z.string().parse(runId)),
-      clearFinished: async () => this.scripts.clearFinished()
+      clearFinished: async () => this.scripts.clearFinished(),
+      related: async (id) => this.hub.related(this.row(idArg.parse(id))),
+      suggestLinks: async (id) => this.hub.suggest(this.row(idArg.parse(id))),
+      linkMany: async (args) => {
+        const { projectId, refs } = linkManySchema.parse(args)
+        return this.hub.linkMany(this.row(projectId).id, refs)
+      },
+      checkDeps: async (id) => {
+        const p = this.row(idArg.parse(id))
+        this.validFolder(p.path)
+        return this.deps.check(p)
+      }
     }
   }
 }

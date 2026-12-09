@@ -40,6 +40,7 @@ import { DevProjectsModule } from '@main/domains/dev-projects'
 import { GitClient } from '@main/services/git-client'
 import { ScriptRunner } from '@main/system/script-runner'
 import { noOutside } from './outside'
+import type { NpmCommand, NpmRun } from '@main/core/npm-probe'
 import { idleThresholdMs } from '@shared/domain/time'
 import type { ModuleContext } from '@main/domains/context'
 import type { Api as ApiContract } from '@shared/api'
@@ -94,6 +95,11 @@ export class Vault {
   readonly media: MediaModule
   readonly checklists: ChecklistsModule
   readonly devProjects: DevProjectsModule
+  /** What «Перевірити залежності» gets from npm (the app runs the real one); a test sets it. */
+  npmRuns: Record<NpmCommand, NpmRun> = {
+    outdated: { stdout: '{}', code: 0, failure: null },
+    audit: { stdout: '{"metadata":{"vulnerabilities":{}}}', code: 0, failure: null }
+  }
   readonly api: Api
   /** What modules get from container.ts: a test can build one more module on the same database. */
   readonly m: ModuleContext
@@ -150,8 +156,9 @@ export class Vault {
       m,
       new GitClient(),
       new ScriptRunner(bus),
-      this.timer,
-      noOutside
+      { purge: (ref) => this.trash.purge(ref) },
+      noOutside,
+      { run: async (_cwd, command) => this.npmRuns[command] }
     )
     for (const d of [
       ...this.boards.descriptors,
@@ -161,7 +168,8 @@ export class Vault {
       ...this.media.descriptors,
       english.descriptor,
       ...freelance.descriptors,
-      checklists.descriptor
+      checklists.descriptor,
+      this.devProjects.descriptor
     ]) {
       this.registry.register(d)
     }

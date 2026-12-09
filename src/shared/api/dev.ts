@@ -11,6 +11,8 @@ import type {
   LogChunk,
   RunningScript
 } from '../domain/dev'
+import type { DepsReport } from '../domain/dev-deps'
+import type { LinkManyInput, LinkSuggestion, ProjectRelated } from '../domain/dev-hub'
 
 export interface DevProjectsApi {
   list(): Promise<DevProject[]>
@@ -36,6 +38,14 @@ export interface DevProjectsApi {
   /** Forgets the output kept so far (the «Очистити» of the log view); the process goes on. */
   clearLog(runId: string): Promise<void>
   clearFinished(): Promise<void>
+  /** Records tied to the project: its «Зв’язки» and the records with its tag. */
+  related(id: string): Promise<ProjectRelated>
+  /** Records that mention the project's name and are not tied to it yet (found through the search index). */
+  suggestLinks(id: string): Promise<LinkSuggestion[]>
+  /** «Зв’язати всі»: links the records to the project; how many links were added. */
+  linkMany(args: LinkManyInput): Promise<number>
+  /** «Перевірити залежності»: runs `npm outdated --json` and `npm audit --json` (read-only), stores the result. */
+  checkDeps(id: string): Promise<DepsReport>
 }
 
 export interface GithubApi {

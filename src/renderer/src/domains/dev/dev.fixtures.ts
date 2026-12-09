@@ -60,7 +60,8 @@ export const PROJECT: DevProject = {
     remoteUrl: 'https://github.com/acme/vault-landing',
     unsafeConfig: []
   },
-  running: []
+  running: [],
+  deps: null
 }
 
 export const PROJECT_RUNNING: DevProject = { ...PROJECT, running: [RUN] }

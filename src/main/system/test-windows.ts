@@ -5,6 +5,12 @@ import { app, type BrowserWindow } from 'electron'
  * off every screen, not in the taskbar, never taking the focus. Playwright drives and screenshots them as usual.
  * `VAULT_SHOW_WINDOWS=1` shows them, to watch a run. Never in an installed Vault.
  */
+/**
+ * An automated run (tests, screenshot scripts): nothing leaves the app and no outside tool starts — also when its
+ * windows are shown (VAULT_SHOW_WINDOWS). Never in an installed Vault.
+ */
+export const automatedRun = (): boolean => !app.isPackaged && process.env['VAULT_NO_NOTIFY'] === '1'
+
 export const hiddenWindows = (): boolean =>
   !app.isPackaged &&
   process.env['VAULT_NO_NOTIFY'] === '1' &&

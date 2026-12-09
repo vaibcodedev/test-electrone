@@ -26,6 +26,7 @@ import { OpenAiAdapter } from '../services/ai/openai'
 import { ChatStore } from '../services/ai/chat-store'
 import { GitClient } from '../services/git-client'
 import { ScriptRunner } from '../system/script-runner'
+import { createNpmProbe } from '../system/npm-probe'
 import { WeeklyReviewService } from '../services/weekly-review-service'
 import { LinkMetaService, nodeTransport } from '../services/link-meta'
 import { fakeTransport } from '../services/link-meta/fake-transport'
@@ -73,8 +74,9 @@ export abstract class ContainerDomains extends ContainerBase {
     this.moduleCtx,
     this.git,
     this.scripts,
-    this.timer,
-    this.outside
+    this.trash,
+    this.outside,
+    createNpmProbe()
   )
   readonly github = new GithubService(this.config, this.secrets)
   readonly ai = this.createAi()
