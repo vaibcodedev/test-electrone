@@ -17,6 +17,7 @@ import { crossSection } from './cross'
 import { navSection } from './nav'
 import { shortcutsSection } from './shortcuts'
 import { extensionSection } from './extension'
+import { telegramSection } from './telegram'
 import { aiSection } from './ai'
 import { dataSection } from './data'
 import { sandboxSection } from './sandbox'
@@ -42,6 +43,7 @@ export function sections(faq: ReactNode): GuideSection[] {
     navSection,
     shortcutsSection,
     extensionSection,
+    telegramSection,
     aiSection,
     dataSection,
     sandboxSection,
