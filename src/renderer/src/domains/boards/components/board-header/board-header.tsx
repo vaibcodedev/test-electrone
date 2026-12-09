@@ -57,8 +57,9 @@ export function BoardHeader({ board }: { board: Board }): ReactElement {
   const [narrow, headerRef] = useNarrowHeader()
 
   return (
-    // One row: the name, then the actions; a narrow header (the AI chat open, 960) gets the view switch as icons, so
-    // the row still fits. Narrower still, the actions wrap under the name (it was squeezed to a letter), 8px below.
+    // One row: the name, then the actions; a narrower header (1366 with the AI chat) gets the view switch as icons, so
+    // the row still fits. Narrower still (960), the actions wrap under the name (it was squeezed to a letter), 8px
+    // below, and the switch keeps its words.
     <header ref={headerRef} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-8 pt-6 pb-4">
       <RecordMode mode={mode}>
         <div className="min-w-0 flex-[1_1_14rem]">
