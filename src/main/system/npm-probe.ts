@@ -114,24 +114,32 @@ const FAKE: Record<NpmCommand, unknown> = {
   }
 }
 
+/** `"vaultFakeNpm": "clean"`: nothing outdated, nothing vulnerable. */
+const CLEAN: Record<NpmCommand, unknown> = {
+  outdated: {},
+  audit: {
+    metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 } }
+  }
+}
+
 /**
  * Automated runs (e2e, screenshots) never start npm: no network, the same answer every time. A project whose
- * package.json says `"vaultFakeNpm": "offline"` gets npm's «no network» error, to show that state.
+ * package.json says `"vaultFakeNpm": "offline"` gets npm's «no network» error, `"clean"` — nothing to update.
  */
 const fakeProbe: NpmProbe = {
   run: async (cwd, command) => {
     log.info(`[deps] npm ${command} skipped in a test run`)
-    let offline = false
+    let mode = ''
     try {
-      offline = /"vaultFakeNpm"\s*:\s*"offline"/.test(
-        readFileSync(join(cwd, 'package.json'), 'utf8')
-      )
+      const pkg = readFileSync(join(cwd, 'package.json'), 'utf8')
+      mode = /"vaultFakeNpm"\s*:\s*"(\w+)"/.exec(pkg)?.[1] ?? ''
     } catch {
       // No package.json: the caller has refused already.
     }
-    const data = offline
-      ? { error: { code: 'ENOTFOUND', summary: 'request failed' } }
-      : FAKE[command]
+    const data =
+      mode === 'offline'
+        ? { error: { code: 'ENOTFOUND', summary: 'request failed' } }
+        : (mode === 'clean' ? CLEAN : FAKE)[command]
     return { stdout: JSON.stringify(data), code: 1, failure: null }
   }
 }

@@ -1,5 +1,4 @@
 import type { DepsReport, UpdateKind } from '@shared/domain/dev-deps'
-import { plural } from '@/lib/format/format'
 
 export const UPDATE_KIND_LABEL: Record<UpdateKind, string> = {
   major: 'major',
@@ -23,27 +22,33 @@ export const UPDATE_KIND_HINT: Record<UpdateKind, string> = {
   other: 'Пакет не встановлено або версія не у форматі x.y.z'
 }
 
-/** «3 пакети застаріли», or what is known when npm outdated failed. */
-function outdatedPart(r: DepsReport): string | null {
-  if (!r.outdated) return null
-  const n = r.outdated.length
-  if (n === 0) return 'Усі пакети актуальні'
-  return `${n} ${plural(n, ['пакет застарів', 'пакети застаріли', 'пакетів застаріли'])}`
+/** Nothing outdated and no known vulnerabilities: the positive «Усе актуально» instead of three zeros. */
+export function depsClean(r: DepsReport): boolean {
+  return r.outdated?.length === 0 && r.vulnerabilities?.total === 0
 }
 
-/** «3 відомі вразливості (1 критична)». */
-function auditPart(r: DepsReport): string | null {
+/** Under the outdated count: how many are major (they may break the code) — short, the tile is narrow. */
+export function outdatedHint(r: DepsReport): string {
+  const list = r.outdated ?? []
+  if (!list.length) return 'усі пакети актуальні'
+  const major = list.filter((p) => p.kind === 'major').length
+  return major > 0 ? `з них major — ${major}` : 'лише minor і patch'
+}
+
+/** «висока 1 · середня 2» under the vulnerability count: the severities below critical that are there. */
+export function severityHint(r: DepsReport): string {
   const v = r.vulnerabilities
-  if (!v) return null
-  if (v.total === 0) return 'відомих вразливостей немає'
-  const total = `${v.total} ${plural(v.total, ['відома вразливість', 'відомі вразливості', 'відомих вразливостей'])}`
-  return v.critical > 0
-    ? `${total} (${v.critical} ${plural(v.critical, ['критична', 'критичні', 'критичних'])})`
-    : total
-}
-
-/** The headline of a check: «N пакетів застаріли · M відомих вразливостей (K критичних)». */
-export function depsSummary(r: DepsReport): string {
-  const text = [outdatedPart(r), auditPart(r)].filter(Boolean).join(' · ')
-  return text ? text[0].toLocaleUpperCase('uk') + text.slice(1) : 'Перевірка не вдалася'
+  if (!v || v.total === 0) return 'не знайдено'
+  const parts = [
+    [v.high, 'висока'],
+    [v.moderate, 'середня'],
+    [v.low, 'низька'],
+    [v.info, 'інфо']
+  ] as const
+  return (
+    parts
+      .filter(([n]) => n > 0)
+      .map(([n, label]) => `${label} ${n}`)
+      .join(' · ') || 'лише критичні'
+  )
 }

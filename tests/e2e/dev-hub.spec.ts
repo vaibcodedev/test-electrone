@@ -125,13 +125,17 @@ test('«Відкрити в VS Code», «Термінал тут», «Папка
   await rpc('devProjects.remove', project.id)
 })
 
-test('«Перевірити залежності»: зведення, таблиця, дата; без мережі — зрозуміла помилка; 960 px', async ({
+test('«Перевірити залежності»: плитки, таблиця, дата; «Усе актуально»; без мережі — «Спробувати ще»; 960 px', async ({
   vault
 }) => {
   const { app, win, rpc, go } = vault
   const project = await rpc('devProjects.create', {
     name: `deps-${uid()}`,
     path: projectFolder({ name: 'deps', dependencies: { react: '^18.3.1' } })
+  })
+  const clean = await rpc('devProjects.create', {
+    name: `clean-${uid()}`,
+    path: projectFolder({ name: 'clean', vaultFakeNpm: 'clean' })
   })
   const offline = await rpc('devProjects.create', {
     name: `offline-${uid()}`,
@@ -143,11 +147,16 @@ test('«Перевірити залежності»: зведення, табл�
     const sheet = win.getByRole('dialog')
     await sheet.getByRole('tab', { name: 'Залежності' }).click()
     const panel = sheet.locator('[data-deps-panel]')
-    await panel.getByRole('button', { name: 'Перевірити залежності' }).click()
-    await expect(panel.locator('[data-deps-summary]')).toHaveText(
-      '3 пакети застаріли · 3 відомі вразливості (1 критична)'
-    )
-    await expect(panel).toContainText('Перевірено щойно')
+    await panel.getByRole('button', { name: 'Перевірити', exact: true }).click()
+    const tiles = panel.locator('[data-size="compact"]')
+    await expect(tiles).toHaveCount(3)
+    await expect(tiles.nth(0)).toContainText('Застарілих пакетів')
+    await expect(tiles.nth(0)).toContainText('3')
+    await expect(tiles.nth(1)).toContainText('Вразливостей')
+    await expect(tiles.nth(1)).toContainText('3')
+    await expect(tiles.nth(2)).toContainText('Критичних')
+    await expect(tiles.nth(2)).toContainText('1')
+    await expect(panel.locator('[data-deps-checked]')).toHaveText('Перевірено щойно')
     await expect(panel.locator('[data-package="react"]')).toContainText('19.2.0')
     await expect(panel.locator('[data-package="react"]')).toContainText('major')
     await expect(panel.locator('[data-package="zod"]')).toContainText('patch')
@@ -158,16 +167,25 @@ test('«Перевірити залежності»: зведення, табл�
     expect((await rpc('devProjects.get', project.id)).deps.outdated).toHaveLength(3)
     await panel.getByRole('button', { name: 'Перевірити ще раз' }).waitFor()
 
+    await go(`/dev?open=${clean.id}`)
+    await sheet.getByRole('tab', { name: 'Залежності' }).click()
+    await panel.getByRole('button', { name: 'Перевірити', exact: true }).click()
+    await expect(panel.locator('[data-deps-clean]')).toContainText('Усе актуально')
+    await expect(panel.locator('[data-size="compact"]')).toHaveCount(0)
+
     await go(`/dev?open=${offline.id}`)
     await sheet.getByRole('tab', { name: 'Залежності' }).click()
-    await panel.getByRole('button', { name: 'Перевірити залежності' }).click()
-    await expect(panel.getByRole('status')).toHaveText(
+    await panel.getByRole('button', { name: 'Перевірити', exact: true }).click()
+    const failed = panel.locator('[data-deps-error]')
+    await expect(failed).toContainText(
       'Немає зв’язку з реєстром npm — перевірте інтернет і спробуйте ще раз.'
     )
+    await expect(failed.getByRole('button', { name: 'Спробувати ще' })).toBeEnabled()
     expect((await rpc('devProjects.get', offline.id)).deps).toBeNull()
   } finally {
     await resizeWindow(app, win, 1440, 900)
     await rpc('devProjects.remove', project.id)
     await rpc('devProjects.remove', offline.id)
+    await rpc('devProjects.remove', clean.id)
   }
 })
