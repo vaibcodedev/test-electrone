@@ -61,7 +61,7 @@ export function Terms({
   const readOnly = useReadOnly()
   if (readOnly)
     return (
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-2">
         <SectionLabel>Умови</SectionLabel>
         <ProjectTermsView project={project} />
       </section>

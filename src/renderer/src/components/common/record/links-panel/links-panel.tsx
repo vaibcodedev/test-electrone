@@ -46,10 +46,10 @@ export function LinksPanel({ entity }: { entity: EntityRef }): ReactElement {
           guide here: leaving the page mid-edit would skip «Зберегти зміни?» (a linked row asks it first). */}
       {links.length === 0 ? (
         !viewMode && (
-          <p className="py-1 text-caption text-muted-foreground">Зв’язок видно з обох записів.</p>
+          <p className="text-caption text-muted-foreground">Зв’язок видно з обох записів.</p>
         )
       ) : (
-        <div className="-mx-2.5 flex flex-col">
+        <div className="-mx-2.5 -mt-2 flex flex-col">
           {fold.shown.map((l) => (
             <div key={l.linkId}>
               <EntityRow

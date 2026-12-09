@@ -24,9 +24,11 @@ export function ProgressAndRating({
       <div className="grid grid-cols-2 gap-6">
         {item.progress > 0 && (
           <Field label="Прогрес">
-            <div className="flex h-9 items-center gap-3">
+            {/* As high as «Готово N%» from its capitals to its baseline: the row starts where any value under a
+                label does, the bar sits on the middle of the letters (docs/design-system.md §8). */}
+            <div className="flex items-center gap-3">
               <Progress value={item.progress} aria-label="Прогрес" className="h-1.5 flex-1" />
-              <span className="shrink-0 text-caption text-muted-foreground tabular-nums">
+              <span className="shrink-0 text-caption text-muted-foreground tabular-nums [text-box:trim-both_cap_alphabetic]">
                 Готово {item.progress}%
               </span>
             </div>
@@ -34,7 +36,7 @@ export function ProgressAndRating({
         )}
         {item.rating > 0 && (
           <Field label="Оцінка">
-            <div className="flex h-9 items-center">
+            <div className="flex items-center">
               <StarRating value={item.rating} onChange={(rating) => onSave({ rating })} />
             </div>
           </Field>

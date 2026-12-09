@@ -24,7 +24,7 @@ export function CompanyApplications({ companyId }: { companyId: string }): React
   // list.items is memoised: «Показати ще» unfolds the next page under the list instead of dropping it in.
   const rows = usePresenceList(list.items, appKey)
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-2">
       <SectionLabel>Вакансії в компанії</SectionLabel>
       {list.isLoading ? null : list.items.length === 0 ? (
         <p className="text-body leading-relaxed text-muted-foreground">

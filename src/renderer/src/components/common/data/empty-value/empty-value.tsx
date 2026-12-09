@@ -15,6 +15,7 @@ export function EmptyValue({
 }): ReactElement {
   return (
     <span
+      data-slot="empty-value"
       className={cn(
         'font-sans text-body font-normal tracking-normal text-muted-foreground',
         className

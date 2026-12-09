@@ -102,7 +102,7 @@ export function CredentialsSection({
         ))}
       {!items.length && !adding && (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-body leading-relaxed text-muted-foreground">
+          <p className="trim-cap text-body leading-relaxed text-muted-foreground">
             Доступів ще немає. Сервери, бази, API-ключі, адмінки й пошта — паролі й ключі шифруються
             ключем Windows.
           </p>

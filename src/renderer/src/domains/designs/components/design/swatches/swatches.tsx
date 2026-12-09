@@ -53,7 +53,9 @@ export function Swatches({
         Палітра
       </SectionLabel>
       {colors.length ? (
-        <div className="flex flex-wrap gap-1">
+        // The swatch buttons hang by their padding: the colours line up with the title's edge and start where any
+        // value under a title does (docs/design-system.md §8).
+        <div className="-mx-1.5 -mt-1.5 flex flex-wrap gap-1">
           {colors.map((c) => (
             <Tooltip key={c}>
               <TooltipTrigger asChild>

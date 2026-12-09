@@ -18,7 +18,8 @@ export function RecordLink({
       <Button
         variant="link"
         title={label}
-        className="min-w-0 max-w-full justify-start text-body"
+        // lift-cap: a value under its label starts at its capitals (docs/design-system.md §8).
+        className="lift-cap min-w-0 max-w-full justify-start text-body"
         onClick={onClick}
       >
         <span className="truncate">{label}</span>

@@ -255,7 +255,7 @@ export function StageSection({
   const [adding, setAdding] = useState(false)
   const nextPlanned = stages.find((s) => s.status === 'planned')
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-2">
       <SectionLabel
         action={
           <Button data-edit-only variant="outline" size="xs" onClick={() => setAdding(true)}>

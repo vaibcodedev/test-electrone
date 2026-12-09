@@ -29,7 +29,7 @@ export function PreChecklist({
     patch({ checks: [...next] })
   }
   return (
-    <section className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-2">
       <SectionLabel
         action={
           done === total && (

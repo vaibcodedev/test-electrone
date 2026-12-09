@@ -78,7 +78,7 @@ export function AskedQuestions({
   return (
     <>
       <Separator className="my-6" />
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-2">
         <SectionLabel
           action={
             // → is an in-app move.
