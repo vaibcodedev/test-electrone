@@ -9,6 +9,7 @@ import { CopyButton } from '@/components/common/actions/copy-button'
 import { RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
 import { TagList } from '@/components/common/record/tags'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { NO_TEXT } from '../../model/constants'
 
@@ -62,7 +63,7 @@ export function ClaudeTile({
         )}
       </RecordCard.Menu>
       <RecordCard.Description className={TEXT_TILE.preview}>
-        {preview || NO_TEXT}
+        {preview || <MissingText>{NO_TEXT}</MissingText>}
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(item.updatedAt)}>
         {showKind && <Badge variant="outline">{CLAUDE_KIND_LABEL[item.kind]}</Badge>}

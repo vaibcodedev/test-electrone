@@ -8,6 +8,7 @@ import { RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
 import { FIT_SHRINK } from '@/components/common/data/fit-row'
 import { TagList } from '@/components/common/record/tags'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { NO_TEXT } from '../../model/constants'
 
@@ -42,7 +43,7 @@ export function NoteTile({
       </RecordCard.Title>
       <RecordCard.Menu onHover />
       <RecordCard.Description className={TEXT_TILE.preview}>
-        {preview || NO_TEXT}
+        {preview || <MissingText>{NO_TEXT}</MissingText>}
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(note.updatedAt)}>
         {note.folder && (

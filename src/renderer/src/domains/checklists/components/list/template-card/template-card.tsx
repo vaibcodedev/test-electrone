@@ -6,6 +6,7 @@ import { mdPreview, plural } from '@/lib/format/format'
 import { TagList } from '@/components/common/record/tags'
 import { Button } from '@/components/ui/button'
 import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
+import { MissingText } from '@/components/common/feedback/missing-text'
 import { bindMenu } from '@/components/common/record-menu'
 import { checklistMenu } from '../../../model/menu'
 
@@ -31,7 +32,7 @@ export function TemplateCard({
       <RecordCard.Menu />
       {/* Three lines: two left the cards half empty. */}
       <RecordCard.Description className="line-clamp-3">
-        {mdPreview(item.description) || NO_DESCRIPTION}
+        {mdPreview(item.description) || <MissingText>{NO_DESCRIPTION}</MissingText>}
       </RecordCard.Description>
       <RecordCard.Badges>
         {item.tags.length > 0 && <TagList tags={item.tags} max={3} />}
