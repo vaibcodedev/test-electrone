@@ -23,92 +23,33 @@ import { bookmarks } from '../../db/schema'
 import type { SoftRepository } from '../../core/soft-repository'
 import { hasTraces } from '../../core/traces'
 import { now, UserError } from '../../core/util'
-import type {
-  LinkHints,
-  LinkMetaFound,
-  LinkMetaStore,
-  LinkMetaTarget
-} from '../../services/link-meta'
+import type { IconPassResult, LinkHints } from '../../services/link-meta'
 import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
-import {
-  deriveReading,
-  isEmptyStub,
-  isFallbackTitle,
-  normalizeUrl,
-  orderOf
-} from './bookmark-rules'
+import { deriveReading, isEmptyStub, normalizeUrl, orderOf } from './bookmark-rules'
+import { BookmarkMetaStore, clip, type BookmarkRow } from './bookmark-meta-store'
 
 /** What the bookmarks need from «Підтягувати дані сайтів» (container: LinkMetaService). */
 export interface LinkMetaScheduler {
   schedule(id: string, hints?: LinkHints): void
   refresh(id: string): Promise<boolean>
+  refreshIcons(): Promise<IconPassResult>
 }
 
 /** Unit tests and builds without the service: nothing is read. */
 export const NO_LINK_META: LinkMetaScheduler = {
   schedule: () => undefined,
-  refresh: async () => false
+  refresh: async () => false,
+  refreshIcons: async () => ({ found: 0, checked: 0, more: false })
 }
 
-type Row = typeof bookmarks.$inferSelect
-const clip = (text: string, max: number): string => (text.length > max ? text.slice(0, max) : text)
-
-export class BookmarkLinks implements LinkMetaStore {
+/** The bookmarks' API; the store of «Підтягувати дані сайтів» is the base class. */
+export class BookmarkLinks extends BookmarkMetaStore {
   constructor(
-    private readonly m: ModuleContext,
-    private readonly repo: SoftRepository<Row, Bookmark>,
+    m: ModuleContext,
+    repo: SoftRepository<BookmarkRow, Bookmark>,
     private readonly meta: () => LinkMetaScheduler
-  ) {}
-
-  /* ───────── LinkMetaStore ───────── */
-
-  target(id: string): LinkMetaTarget | null {
-    const row = this.repo.row(id)
-    return row ? { url: row.url, customImage: row.imageCustom } : null
-  }
-
-  apply(id: string, url: string, found: LinkMetaFound | null): { replaced: string[] } | null {
-    return this.m.db.tx(() => {
-      const row = this.repo.row(id)
-      if (!row || row.url !== url) return null
-      const at = now()
-      if (!found) {
-        this.m.db.orm.update(bookmarks).set({ metaFetchedAt: at }).where(eq(bookmarks.id, id)).run()
-        return { replaced: [] }
-      }
-      // The person's own title and description stay; the site fills only what the app put there itself.
-      const title =
-        found.title && isFallbackTitle(row.title, row.url)
-          ? clip(found.title, MAX.title)
-          : row.title
-      const description = row.description.trim()
-        ? row.description
-        : clip(found.description, BOOKMARK_DESCRIPTION_MAX)
-      const values = {
-        title,
-        description,
-        siteName: found.siteName ?? row.siteName,
-        faviconPath: found.faviconPath ?? row.faviconPath,
-        // A picture the person chose stays (the service doesn't even download the site's one).
-        imagePath: row.imageCustom ? row.imagePath : (found.imagePath ?? row.imagePath),
-        metaFetchedAt: at
-      }
-      // Not repo.patch: the site's data is not the person's edit (updatedAt and «Змінено» stay).
-      const updated = this.m.db.orm
-        .update(bookmarks)
-        .set(values)
-        .where(and(eq(bookmarks.id, id), isNull(bookmarks.deletedAt)))
-        .returning()
-        .get()
-      if (updated) this.m.repo.search.indexRow('bookmark', updated)
-      const replaced = [
-        found.faviconPath && row.faviconPath !== found.faviconPath ? row.faviconPath : null,
-        !row.imageCustom && found.imagePath && row.imagePath !== found.imagePath
-          ? row.imagePath
-          : null
-      ].filter((p): p is string => !!p)
-      return { replaced }
-    })
+  ) {
+    super(m, repo)
   }
 
   /** «Читаю» on the home page: bookmarks «У читанні» being read, last edited first. */
@@ -204,7 +145,7 @@ export class BookmarkLinks implements LinkMetaStore {
             : { ...data, ...(url !== undefined ? { url } : {}) },
           current
         )
-        const updated = repo.patch(id, values as Partial<Row>, tagIds)
+        const updated = repo.patch(id, values as Partial<BookmarkRow>, tagIds)
         if (moved) {
           this.m.files.remove(current.faviconPath)
           if (!current.imageCustom) this.m.files.remove(current.imagePath)
@@ -266,6 +207,7 @@ export class BookmarkLinks implements LinkMetaStore {
           .run()
       },
       refreshMeta: async (id) => ({ ok: await this.meta().refresh(idArg.parse(id)) }),
+      refreshIcons: async () => this.meta().refreshIcons(),
       setImage: async (args) => {
         const { id, source } = z.object({ id: idArg, source: fileSourceSchema }).parse(args)
         const current = repo.rowOrThrow(id)

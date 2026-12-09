@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { useApi, useApiMutation } from '@/api/query'
 import { Switch } from '@/components/ui/switch'
 import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
+import { RefreshIconsButton } from '../refresh-icons-button'
 
 /**
  * «Налаштування → Закладки»: whether a saved link's site is asked for its title, description, favicon and picture.
@@ -29,6 +30,12 @@ export function LinkMetaSettingsCard(): ReactElement | null {
             onCheckedChange={(fetchLinkMeta) => save.mutate({ fetchLinkMeta })}
           />
         )}
+      </SettingsRow>
+      <SettingsRow
+        label="Іконки сайтів"
+        hint="Закладки без іконки Vault перевіряє сам — до 20 за запуск, кожну не частіше разу на тиждень. Кнопка перевіряє їх зараз."
+      >
+        <RefreshIconsButton enabled={settings.fetchLinkMeta} />
       </SettingsRow>
     </SettingsSection>
   )

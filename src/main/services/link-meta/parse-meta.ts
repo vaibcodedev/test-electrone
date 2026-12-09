@@ -9,6 +9,8 @@ export interface PageIcon {
   /** The larger side from `sizes` («180x180»); 0 — unknown. */
   size: number
   apple: boolean
+  /** Declared as SVG (type or file name): tried after the raster ones and drawn into a PNG, never stored as is. */
+  svg: boolean
 }
 
 export interface PageMeta {
@@ -169,13 +171,13 @@ export function parseMeta(html: string, pageUrl: URL): PageMeta {
   for (const l of links) {
     const rel = (l.rel ?? '').toLowerCase().split(/\s+/)
     if (!rel.includes('icon') && !rel.some((r) => r.startsWith('apple-touch-icon'))) continue
-    // SVG is never stored (it can carry scripts): its PNG/ICO siblings or /favicon.ico are used instead.
-    if ((l.type ?? '').toLowerCase().includes('svg') || /\.svgz?(?:[?#]|$)/i.test(l.href ?? ''))
-      continue
     const url = absoluteUrl(l.href, base)
     if (!url) continue
+    // An SVG is never stored (it can carry scripts): only a candidate, drawn into a PNG when nothing else is there.
+    const svg =
+      (l.type ?? '').toLowerCase().includes('svg') || /\.svgz?(?:[?#]|$)/i.test(l.href ?? '')
     const apple = rel.some((r) => r.startsWith('apple-touch-icon'))
-    icons.push({ url, size: sizeOf(l.sizes) || (apple ? 180 : 0), apple })
+    icons.push({ url, size: sizeOf(l.sizes) || (apple ? 180 : 0), apple, svg })
   }
 
   return {
@@ -191,8 +193,8 @@ export function parseMeta(html: string, pageUrl: URL): PageMeta {
 }
 
 /**
- * Icons to try, best first: a size near 64–256 px (sharp on a tile without a huge file), then the unknown ones,
- * then the site's /favicon.ico.
+ * Icons to try, best first: two raster ones (PNG, ICO, apple-touch) by size — near 64–256 px (sharp on a tile
+ * without a huge file), then the unknown ones —, then one SVG (drawn into a PNG), then the site's /favicon.ico.
  */
 export function iconCandidates(icons: PageIcon[], pageUrl: URL): string[] {
   const score = (i: PageIcon): number =>
@@ -201,9 +203,20 @@ export function iconCandidates(icons: PageIcon[], pageUrl: URL): string[] {
       : i.size >= 32 && i.size <= 256
         ? 256 - i.size
         : 2000 + Math.abs(i.size - 64)
-  const ordered = [...icons].sort((a, b) => score(a) - score(b)).map((i) => i.url)
+  const ordered = [...icons].sort((a, b) => score(a) - score(b))
+  const raster = ordered.filter((i) => !i.svg).map((i) => i.url)
+  const svg = ordered.filter((i) => i.svg).map((i) => i.url)
   const fallback = new URL('/favicon.ico', pageUrl).toString()
-  return [...new Set([...ordered, fallback])].slice(0, 3)
+  return [...new Set([...raster.slice(0, 2), ...svg.slice(0, 1), fallback])]
+}
+
+/**
+ * The bytes are an SVG document: an optional XML declaration, comments and a plain DOCTYPE, then <svg. A DOCTYPE
+ * with an internal subset (entities) and a gzip-ed .svgz are not: never drawn.
+ */
+export function looksLikeSvg(bytes: Uint8Array): boolean {
+  const head = new TextDecoder('utf-8').decode(bytes.subarray(0, 4096)).replace(/^﻿/, '')
+  return /^\s*(?:<\?xml[^>]*\?>\s*)?(?:(?:<!--[\s\S]*?-->|<!DOCTYPE[^>[]*>)\s*)*<svg[\s>]/i.test(head)
 }
 
 /** The real kind of a downloaded picture by its first bytes; null — not one we keep (SVG, HTML, anything else). */

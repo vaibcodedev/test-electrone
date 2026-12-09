@@ -176,6 +176,11 @@ export interface BookmarksApi extends CrudApi<
   markOpened(id: string): Promise<void>
   /** «Оновити дані сайту»: reads the site now; false — it could not be read (the reason is in the log). */
   refreshMeta(id: string): Promise<{ ok: boolean }>
+  /**
+   * «Оновити іконки»: reads the sites of bookmarks without an icon now (up to 50, the longest unchecked first).
+   * `found` of `checked` got one; `more` — there are more than one press reads. Off in Settings — an error.
+   */
+  refreshIcons(): Promise<{ found: number; checked: number; more: boolean }>
   /** A picture chosen by the person (stored in <data>/files): «Оновити дані сайту» never replaces it. */
   setImage(args: { id: string; source: FileSource }): Promise<Bookmark>
   /** Drops the chosen picture; the site's own is read again. */

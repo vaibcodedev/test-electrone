@@ -2,7 +2,8 @@
  * A pretend internet for e2e and screenshots (VAULT_FAKE_LINK_META=1, unpackaged builds only): every host
  * resolves to a public documentation-free address and answers with a small page about itself, so «Підтягувати
  * дані сайтів» is exercised end to end without a single real request. Hosts starting with «noimage.» have no
- * preview picture, «broken.» answer 500, «slow.» never answer (the 8 s timeout).
+ * preview picture, «broken.» answer 500, «slow.» never answer (the 8 s timeout), «svgicon.» offer only an SVG icon
+ * (no /favicon.ico: drawn into a PNG), «noicon.» have no icon at all.
  */
 import { nativeImage } from 'electron'
 import { PALETTE } from '@shared/colors'
@@ -31,6 +32,22 @@ function picture(host: string, width = 600, height = 315): Buffer {
   return nativeImage.createFromBitmap(bitmap, { width, height }).toPNG()
 }
 
+/** An SVG icon in the host's colour, with a script that must never run. */
+function svgIcon(host: string): string {
+  const colour = PALETTE[hash(host) % PALETTE.length]
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><script>alert(1)</script>
+<rect width="32" height="32" rx="8" fill="${colour}"/><circle cx="16" cy="16" r="7" fill="#fff"/></svg>`
+}
+
+const notFound: LinkResponse = { status: 404, headers: {}, body: Buffer.alloc(0) }
+
+function iconLink(host: string): string {
+  if (host.startsWith('noicon.')) return ''
+  if (host.startsWith('svgicon.')) return '<link rel="icon" type="image/svg+xml" href="/icon.svg">'
+  return '<link rel="icon" sizes="64x64" href="/icon.png">'
+}
+
 function page(host: string): string {
   const image = host.startsWith('noimage.')
     ? ''
@@ -41,7 +58,7 @@ function page(host: string): string {
 <meta property="og:description" content="Опис сайту ${host} &mdash; з його власних метатегів.">
 <meta property="og:site_name" content="${host}">
 ${image}
-<link rel="icon" sizes="64x64" href="/icon.png">
+${iconLink(host)}
 </head><body><p>${host}</p></body></html>`
 }
 
@@ -53,6 +70,14 @@ export const fakeTransport: LinkTransport = {
     if (host.startsWith('slow.')) return new Promise<LinkResponse>(() => undefined)
     if (url.pathname === '/preview.png')
       return { status: 200, headers: { 'content-type': 'image/png' }, body: picture(host) }
+    if (url.pathname === '/icon.svg' && host.startsWith('svgicon.'))
+      return {
+        status: 200,
+        headers: { 'content-type': 'image/svg+xml' },
+        body: Buffer.from(svgIcon(host), 'utf8')
+      }
+    if (/^(svgicon|noicon)\./.test(host) && ['/icon.png', '/favicon.ico'].includes(url.pathname))
+      return notFound
     if (url.pathname === '/icon.png' || url.pathname === '/favicon.ico')
       return {
         status: 200,

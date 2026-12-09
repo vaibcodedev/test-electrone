@@ -275,5 +275,9 @@ export class Container extends ContainerDomains {
     // A newer bundled extension goes to the folder Chrome loads (async; logs and never throws).
     void this.extensionFolder.sync()
     setInterval(() => housekeep('trash purge', () => this.trash.purgeExpired()), 6 * 3600_000)
+    // Bookmarks still without an icon: a few per start, once the window is up (not the test profile: its data sets
+    // are never read from the network).
+    if (this.profile.kind !== 'sandbox')
+      setTimeout(() => housekeep('site icons', () => this.linkMeta.backfillIcons()), 30_000)
   }
 }

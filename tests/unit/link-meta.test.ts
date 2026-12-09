@@ -201,13 +201,16 @@ describe('parseMeta', () => {
       siteName: 'Example',
       image: 'https://cdn.example.com/assets/img/cover.png'
     })
-    expect(meta.icons.map((i) => i.url)).toEqual([
-      'https://cdn.example.com/fav-32.png',
-      'https://cdn.example.com/apple.png'
+    expect(meta.icons.map((i) => [i.url, i.svg])).toEqual([
+      ['https://cdn.example.com/icon.svg', true],
+      ['https://cdn.example.com/fav-32.png', false],
+      ['https://cdn.example.com/apple.png', false]
     ])
+    // Raster first, the SVG (drawn into a PNG) after them, /favicon.ico last.
     expect(iconCandidates(meta.icons, page)).toEqual([
       'https://cdn.example.com/apple.png',
       'https://cdn.example.com/fav-32.png',
+      'https://cdn.example.com/icon.svg',
       'https://blog.example.com/favicon.ico'
     ])
   })
