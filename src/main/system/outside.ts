@@ -4,7 +4,7 @@ import { log } from '../core/logger'
 import type { Outside } from '../core/outside'
 import { openChromeExtensions } from './browser-launcher'
 import type { SshTerminalDeps } from './ssh-terminal'
-import { hiddenWindows } from './test-windows'
+import { automatedRun } from './test-windows'
 
 /** The port plus what «Відкрити в терміналі» (SshTerminal) is built with. */
 export interface SystemOutside extends Outside {
@@ -62,10 +62,10 @@ export function silentOutside(report: (action: string, target: string) => void):
 }
 
 /**
- * The real world, or silence for an unpackaged automated run (the same condition that keeps its windows off screen).
+ * The real world, or silence for an unpackaged automated run (VAULT_NO_NOTIFY), even one whose windows are shown.
  * The e2e suite listens to the app's `vault:outside` event to see what was asked.
  */
 export const createOutside = (): SystemOutside =>
-  hiddenWindows()
+  automatedRun()
     ? silentOutside((action, target) => void app.emit('vault:outside', action, target))
     : real

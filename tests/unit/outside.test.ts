@@ -54,9 +54,16 @@ describe('createOutside', () => {
     ])
   })
 
-  it('a watched run (VAULT_SHOW_WINDOWS) and an ordinary one reach the system', async () => {
+  it('a watched run (VAULT_SHOW_WINDOWS) stays silent too: it would open the real editor and Explorer', async () => {
     vi.stubEnv('VAULT_NO_NOTIFY', '1')
     vi.stubEnv('VAULT_SHOW_WINDOWS', '1')
+    await askAll()
+    expect(calls.shell).toEqual([])
+    expect(calls.events.map((e) => e[1])).toEqual(['openExternal', 'openPath', 'showItemInFolder'])
+  })
+
+  it('an ordinary run reaches the system', async () => {
+    vi.stubEnv('VAULT_NO_NOTIFY', '')
     await askAll()
     expect(calls.shell).toEqual(['https://example.com', '/tmp/data', '/tmp/data/a.png'])
     expect(calls.events).toEqual([])
