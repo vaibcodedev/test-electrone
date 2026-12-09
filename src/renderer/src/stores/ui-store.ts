@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { QuickAddTarget } from '@shared/domain/system'
+import { pageHeading, recordTitle, rescueFocus } from '@/lib/ui/focus'
 
 /**
  * Element to focus when the palette, quick add or the shortcuts help closes. They open from a hotkey, not a
@@ -18,7 +19,8 @@ function focusOrigin(prev: HTMLElement | null): HTMLElement | null {
  * `onCloseAutoFocus` for the palette, quick add and the shortcuts help: focus goes back to where it was
  * before they opened, once — the saved element is dropped right after. When another of these dialogs took
  * over (quick add or the help from the palette), that one manages focus itself. A palette pick that
- * navigates drops the element first (`dropReturnFocus`).
+ * navigates drops the element first (`dropReturnFocus`): focus is then left to the page it went to (its heading or
+ * the record's name — useKeyboardFocus, DetailPane), never handed to the dialog's opener (useReturnFocus).
  */
 export function restoreFocus(e: Event): void {
   const { returnFocus, paletteOpen, quickAddOpen, shortcutsOpen, aiAskFocus } = useUi.getState()
@@ -31,10 +33,13 @@ export function restoreFocus(e: Event): void {
     document.querySelector<HTMLElement>('[data-ai-chat-input]')?.focus()
     return
   }
-  if (returnFocus?.isConnected) {
-    e.preventDefault()
-    returnFocus.focus()
-  }
+  e.preventDefault()
+  if (returnFocus?.isConnected) returnFocus.focus()
+  // Nothing to go back to (a pick that navigated, opened from <body>): the record's name or the page's heading.
+  else
+    rescueFocus(
+      () => recordTitle(document.querySelector('main [data-detail-mode]')) ?? pageHeading()
+    )
   useUi.setState({ returnFocus: null })
 }
 
