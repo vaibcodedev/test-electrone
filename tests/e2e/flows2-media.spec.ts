@@ -14,6 +14,29 @@ const hashPath = (win: Page): Promise<string> =>
 const openParam = (win: Page): Promise<string | null> =>
   win.evaluate(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('open'))
 
+/** The row of moodboards over the gallery: collapsed until unfolded (the choice is remembered). */
+const stripTrigger = (win: Page): ReturnType<Page['getByRole']> =>
+  win.getByRole('button', { name: /^Добірки \d+$/ })
+
+/** Unfolds the row of moodboards if it is collapsed (the default, or another test left it so). */
+async function unfoldStrip(win: Page): Promise<void> {
+  const trigger = stripTrigger(win)
+  await expect(trigger).toBeVisible()
+  if ((await trigger.getAttribute('aria-expanded')) === 'false') await trigger.click()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+}
+
+/** Puts the row back to its default (collapsed): localStorage is shared by the worker's tests. */
+async function resetStripFold(win: Page): Promise<void> {
+  await win.evaluate(() => {
+    const raw = localStorage.getItem('vault-ui')
+    if (!raw) return
+    const saved = JSON.parse(raw)
+    if (saved.state?.collapsed) delete saved.state.collapsed['designs.moodboards']
+    localStorage.setItem('vault-ui', JSON.stringify(saved))
+  })
+}
+
 /** Draws a solid-colour PNG in the page and imports it as a design (the same path as a pasted screenshot). */
 async function importSolidImage(
   win: Page,
@@ -270,37 +293,42 @@ test.describe('дизайни: ряд добірок', () => {
     }
   })
 
-  test('згорнутий ряд лишається згорнутим після переходу й перезапуску', async ({ vault }) => {
+  // A compact header: the row is one line until unfolded, so the designs start higher; the choice is remembered.
+  test('ряд згорнутий за замовчуванням; розгорнутий чи згорнутий — лишається після переходу й перезапуску', async ({
+    vault
+  }) => {
     const { win, rpc, go } = vault
     const board = await rpc('moodboards.create', { title: `Згортання ${uid()}` })
-    const trigger = win.getByRole('button', { name: /^Добірки \d+$/ })
-    try {
-      await go('/designs')
-      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-      await expect(win.locator('[data-slot="strip-item"]').first()).toBeVisible()
-      await trigger.click()
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-      await expect(win.locator('[data-slot="strip-item"]')).toHaveCount(0)
-      // Collapsed, the way to every board stays.
-      await expect(win.getByRole('button', { name: 'Усі добірки', exact: true })).toBeVisible()
-
-      await go('/ideas')
-      await go('/designs')
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    const trigger = stripTrigger(win)
+    const items = win.locator('[data-slot="strip-item"]')
+    const reload = async (): Promise<void> => {
       await win.reload()
       await win.waitForLoadState('domcontentloaded')
+    }
+    try {
+      await resetStripFold(win)
+      await reload()
+      await go('/designs')
       await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await expect(items).toHaveCount(0)
+      // Collapsed, the way to every board stays.
+      await expect(win.getByRole('button', { name: 'Усі добірки', exact: true })).toBeVisible()
+      await expect(win.getByRole('button', { name: 'Нова добірка', exact: true })).toBeVisible()
+
       await trigger.click()
       await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      await expect(items.first()).toBeVisible()
+      await go('/ideas')
+      await go('/designs')
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      await reload()
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+
+      await trigger.click()
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await reload()
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
     } finally {
-      // localStorage is shared by the worker's tests: leave the row expanded.
-      await win.evaluate(() => {
-        const raw = localStorage.getItem('vault-ui')
-        if (!raw) return
-        const saved = JSON.parse(raw)
-        if (saved.state?.collapsed) saved.state.collapsed['designs.moodboards'] = false
-        localStorage.setItem('vault-ui', JSON.stringify(saved))
-      })
       await rpc('moodboards.remove', board.id)
     }
   })
@@ -317,6 +345,7 @@ test.describe('дизайни: ряд добірок', () => {
     try {
       const total: number = await rpc('moodboards.count')
       await go('/designs')
+      await unfoldStrip(win)
       const items = win.locator('[data-slot="strip-item"]')
       await expect(items).toHaveCount(13)
       await expect(win.getByRole('button', { name: `Усі добірки: ще ${total - 12}` })).toBeVisible()
@@ -355,6 +384,7 @@ test.describe('дизайни: ряд добірок', () => {
       await win.getByRole('button', { name: 'В обране' }).click()
       await expect.poll(async () => (await rpc('pins.state', ref)).favorite).toBe(true)
       await go('/designs')
+      await unfoldStrip(win)
       const first = win.locator('[data-slot="strip-item"]').first()
       await expect(first).toContainText(board.title)
       // The card's ★ (FavoriteMark): an image named «В обраному», not a hidden text.
@@ -605,6 +635,7 @@ test.describe('ряд добірок', () => {
     await resizeWindow(app, win, 1200, 800)
     for (let i = 0; i < 12; i++) await rpc('moodboards.create', { title: `Ряд ${i} ${uid()}` })
     await go('/designs')
+    await unfoldStrip(win)
     const row = win
       .locator('[data-slot="strip-item"]')
       .first()

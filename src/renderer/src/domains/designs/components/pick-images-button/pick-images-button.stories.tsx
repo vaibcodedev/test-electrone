@@ -13,3 +13,10 @@ type Story = StoryObj<typeof meta>
 export const Soft: Story = {}
 export const Lime: Story = { args: { variant: 'lime', label: 'Завантажити дизайни' } }
 export const Disabled: Story = { args: { disabled: true } }
+/** The other ways to add, said on hover (the gallery's header has no subtitle once it holds designs). */
+export const WithHint: Story = {
+  args: {
+    variant: 'lime',
+    hint: 'Або перетягніть картинки у вікно чи вставте скриншот через Ctrl+V'
+  }
+}

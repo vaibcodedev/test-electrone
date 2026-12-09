@@ -22,6 +22,7 @@ import { useImportImages } from '../hooks/use-import-images'
 import { useImportPreview } from '../hooks/use-import-preview'
 import { usePaletteBackfill } from '../hooks/use-palette-backfill'
 import { isMediaFile } from '../model/media'
+import { ADD_HINT } from '../model/labels'
 
 export function DesignsPage(): ReactElement | null {
   const [open, setOpen] = useOpenParam()
@@ -82,7 +83,9 @@ export function DesignsPage(): ReactElement | null {
         <DropOverlay show={isOver} />
         <PageHeader
           title="Галерея"
-          subtitle="Перетягніть картинки у вікно або вставте скриншот через Ctrl+V."
+          // Only over an empty gallery (docs/design-system.md §10, compact headers): with designs the same words are
+          // the «Завантажити» tooltip, and the designs start a line higher.
+          subtitle={galleryEmpty ? ADD_HINT : undefined}
           actions={
             <>
               <Button variant="soft" disabled={busy} onClick={() => void preview.fromClipboard()}>
@@ -93,6 +96,7 @@ export function DesignsPage(): ReactElement | null {
                 label="Завантажити"
                 variant="lime"
                 disabled={busy}
+                hint={galleryEmpty ? undefined : ADD_HINT}
               />
             </>
           }

@@ -48,9 +48,12 @@ export function useNewMoodboard(): { create: () => void; pending: boolean } {
   }
 }
 
-/** Collapsed state of the row. localStorage isn't validated by persist: anything but `true` is expanded. */
+/**
+ * Collapsed state of the row: collapsed until the person unfolds it (one 32px line over the gallery, so the designs
+ * start higher), then as they left it. localStorage isn't validated by persist: anything but `false` is collapsed.
+ */
 export function useStripCollapsed(): [collapsed: boolean, setCollapsed: (on: boolean) => void] {
-  const collapsed = useUi((s) => s.collapsed?.[MOODBOARDS_COLLAPSE_KEY] === true)
+  const collapsed = useUi((s) => s.collapsed?.[MOODBOARDS_COLLAPSE_KEY] !== false)
   const setCollapsed = useUi((s) => s.setCollapsed)
   return [collapsed, (on) => setCollapsed(MOODBOARDS_COLLAPSE_KEY, on)]
 }

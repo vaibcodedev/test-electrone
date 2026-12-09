@@ -33,3 +33,6 @@ export const designCount = (n: number): string =>
 /** Own title, the site (a link without a scheme too) or «Знімок 24 листопада о 19:22» — as main's summary. */
 export const designTitle = (d: Pick<Design, 'title' | 'sourceUrl' | 'createdAt'>): string =>
   designTitleOf(d)
+
+/** The other ways to add designs: the subtitle of an empty gallery, the «Завантажити» tooltip otherwise. */
+export const ADD_HINT = 'Перетягніть картинки у вікно або вставте скриншот через Ctrl+V.'
