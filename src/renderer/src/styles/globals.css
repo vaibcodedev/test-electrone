@@ -611,6 +611,10 @@
   .prose-vault h3 {
     @apply mt-4 text-lead font-semibold;
   }
+  /* The first block of a text has no space above it: its label («Вміст») stood far from a leading heading. */
+  .prose-vault > :first-child {
+    margin-top: 0;
+  }
   .prose-vault a {
     @apply underline decoration-[color-mix(in_oklab,var(--foreground)_30%,transparent)] underline-offset-3 hover:decoration-current;
   }
