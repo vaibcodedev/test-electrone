@@ -18,6 +18,7 @@ import { TableCell, TableRow } from '@/components/ui/table'
 import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { MarkAmountAction } from '../../mark-amount-action'
 import { monthName, monthRange } from '@/lib/format/month'
+import type { RowMeasure } from '@/components/common/data/window-spacer'
 
 const AMOUNT_RANGE = rangesOf(incomeInputSchema).amount
 
@@ -27,11 +28,14 @@ const REMOVE_REGULAR_TEXT =
 export function RegularRow({
   row: r,
   month,
-  onEdit
+  onEdit,
+  measure
 }: {
   row: RegularIncomeMonthRow
   month: string
   onEdit: () => void
+  /** Set while the table is windowed: the virtualizer measures the row. */
+  measure?: RowMeasure
 }): ReactElement {
   const setReceived = useApiMutation('finance', 'setRegularIncomeReceived')
   const setAmount = useApiMutation('finance', 'setRegularIncomeReceived', {
@@ -99,7 +103,7 @@ export function RegularRow({
         paid: { on: received, toggle: () => toggle(!received), label: 'Отримано' }
       }}
     >
-      <TableRow data-state={received ? 'selected' : undefined}>
+      <TableRow data-state={received ? 'selected' : undefined} {...measure}>
         <TableCell>
           <Checkbox
             checked={received}

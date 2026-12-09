@@ -2,6 +2,7 @@ import { memo, type ReactElement } from 'react'
 import type { IncomeRow } from '@shared/domain/finance'
 import { useFold } from '@/hooks/ui/use-fold'
 import { FoldButton } from '@/components/common/data/fold-button'
+import { useWindowedRows, WindowSpacer } from '@/components/common/data/window-spacer'
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { KEEP_PERIOD, useInPlaceApi } from '@/api/query'
@@ -44,6 +45,14 @@ const sourceOf = (r: { clientName: string | null; platformName: string | null })
 
 const NO_ROWS: IncomeRow[] = []
 
+/** Visibility classes of the columns, for the spacer rows of a long table. */
+const COLUMNS = ['', '', CLIENT_COL, PLATFORM_COL, '', FEE_COL, '']
+
+/** About one row of the table, until it is measured. */
+const ROW_ESTIMATE = 49
+
+const rowKey = (r: IncomeRow): string => r.paymentId
+
 /** Paid contract payments of the month minus the platform fee: they are entered in the contract, not here. */
 export const ContractIncomeSection = memo(function ContractIncomeSection({
   month
@@ -59,6 +68,7 @@ export const ContractIncomeSection = memo(function ContractIncomeSection({
     net: sumByCurrency(rows, (r) => [r.currency, r.net])
   }
   const fold = useFold(rows ?? NO_ROWS, TABLE_FIRST)
+  const win = useWindowedRows(fold.shown, rowKey, ROW_ESTIMATE)
   return (
     <Card className="@container">
       <CardHeader>
@@ -99,9 +109,10 @@ export const ContractIncomeSection = memo(function ContractIncomeSection({
                 <TableHead className="text-right">На руки</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {fold.shown.map((r) => (
-                <TableRow key={r.paymentId}>
+            <TableBody ref={win.bodyRef}>
+              <WindowSpacer height={win.before} columns={COLUMNS} />
+              {win.rows.map(({ item: r, key, measure }) => (
+                <TableRow key={key} {...measure}>
                   <TableCell className="whitespace-nowrap text-muted-foreground tabular-nums">
                     {fmtDayFull(r.paidAt)}
                   </TableCell>
@@ -157,6 +168,7 @@ export const ContractIncomeSection = memo(function ContractIncomeSection({
                   </TableCell>
                 </TableRow>
               ))}
+              <WindowSpacer height={win.after} columns={COLUMNS} />
             </TableBody>
             <TableFooter>
               <TableRow>
