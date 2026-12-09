@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent } from 'react'
 import type { Design } from '@shared/domain/designs'
 import { reportError } from '@/api/errors'
 import { isVideoPath } from '@/lib/platform/files'
-import { fillPalette, paletteTried } from '../model/media'
+import { fillPalette, paletteTried } from './fill-palette'
 
 /**
  * Background catch-up for designs saved without a palette (older records, the browser extension):

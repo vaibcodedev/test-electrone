@@ -20,6 +20,7 @@ import { GalleryFilters } from '../components/gallery/gallery-filters'
 import { useDesignFilters } from '../hooks/use-design-filters'
 import { useImportImages } from '../hooks/use-import-images'
 import { useImportPreview } from '../hooks/use-import-preview'
+import { ImportPreviewDialog } from '../components/import-preview-dialog'
 import { usePaletteBackfill } from '../hooks/use-palette-backfill'
 import { isMediaFile } from '../model/media'
 import { ADD_HINT } from '../model/labels'
@@ -134,7 +135,7 @@ export function DesignsPage(): ReactElement | null {
           )}
         </PageBody>
       </div>
-      {preview.dialog}
+      <ImportPreviewDialog {...preview.dialog} />
       <DesignDialog
         id={open}
         ids={list.items.map((d) => d.id)}
