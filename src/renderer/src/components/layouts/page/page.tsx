@@ -70,6 +70,7 @@ export function PageBody({
     // (the same :has as the gutter rule in globals.css), it has no lane and the list hangs its own in the padding.
     <div
       ref={ref}
+      data-slot="page-body"
       className={cn(
         'min-h-0 flex-1 overflow-y-auto pr-6 pb-8 pl-8 has-[>[data-slot=empty]]:flex has-[>[data-slot=empty]]:flex-col has-[>[data-slot=resizable-panel-group]]:pr-8 has-[>[class*=overflow-y-auto]]:pr-8',
         className
