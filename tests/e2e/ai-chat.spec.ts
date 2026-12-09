@@ -284,21 +284,26 @@ test('an answer with a picture and links: nothing loads, a link opens only after
 
     const answer = panel(win).locator('.prose-vault').last()
     await expect(answer).toContainText('Ось схема')
-    // The picture is its description and host, never an <img> or a src with the data.
+    // The picture is never an <img> or a src with the data: «Зображення «схема»», asking like any link.
     await expect(answer.locator('img')).toHaveCount(0)
     await expect(answer.locator('[src]')).toHaveCount(0)
     await expect(answer.locator('[href*="collector"]')).toHaveCount(0)
-    await expect(answer.getByText('Зображення «схема» з collector.example')).toBeVisible()
+    const picture = answer.getByRole('button', { name: 'Зображення «схема»' })
+    await expect(picture).toBeVisible()
     // javascript: and data: are plain text.
     await expect(answer.getByText('Скрипт', { exact: true })).not.toHaveAttribute(
       'data-untrusted-link'
     )
     await expect(answer.getByText('Зображення «піксель»')).toBeVisible()
     await expect(answer.locator('[data-untrusted-link]')).toHaveCount(2)
+    await picture.click()
+    const dialog = win.getByRole('alertdialog')
+    await expect(dialog.locator('[data-untrusted-href]')).toHaveText(LEAKY_IMAGE)
+    await win.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
 
     // A click asks first and shows the whole address; «Скасувати» opens nothing.
     await answer.getByRole('button', { name: 'документації' }).click()
-    const dialog = win.getByRole('alertdialog')
     await expect(dialog.getByText('Відкрити посилання?')).toBeVisible()
     await expect(dialog.locator('[data-untrusted-href]')).toHaveText(LEAKY_LINK)
     await expect(dialog.getByRole('button', { name: 'Скасувати' })).toBeFocused()

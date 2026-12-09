@@ -88,7 +88,10 @@ describe('the answer', () => {
 
   it('an image in the answer becomes a link: nothing loads from a stranger’s server by itself', () => {
     expect(parseChatReply('Ось ![схема](https://evil.example/p.png?d=1 "t") і все').text).toBe(
-      'Ось [схема](https://evil.example/p.png?d=1) і все'
+      'Ось [Зображення «схема»](https://evil.example/p.png?d=1) і все'
+    )
+    expect(parseChatReply('![](https://evil.example/p.png)').text).toBe(
+      '[Зображення](https://evil.example/p.png)'
     )
   })
 

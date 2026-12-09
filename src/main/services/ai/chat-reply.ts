@@ -31,8 +31,9 @@ function actionList(json: string): unknown[] | null {
 /**
  * The answer → text to show + valid actions + how many were dropped. Reasoning in <think> goes, the action
  * block is cut out of the text (a plain ```json block at the very end counts too: some models ignore the name).
- * An image the model put in (`![](https://…)`) becomes a plain link: loading it would tell a stranger's server
- * that the answer was read — and a record text in the context could have asked for exactly that.
+ * An image the model put in (`![](https://…)`) becomes a link named «Зображення «…»»: loading it would tell a stranger's
+ * server that the answer was read — and a record text in the context could have asked for exactly that. The chat shows
+ * it as any web link of a model (`Markdown untrusted`): it opens only after a confirmation with the whole address.
  */
 export function parseChatReply(reply: string): {
   text: string
@@ -43,7 +44,8 @@ export function parseChatReply(reply: string): {
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(
       /!\[([^\]\n]*)\]\(([^)\s]+)[^)]*\)/g,
-      (_, alt: string, url: string) => `[${alt || url}](${url})`
+      (_, alt: string, url: string) =>
+        `[${alt.trim() ? `Зображення «${alt.trim()}»` : 'Зображення'}](${url})`
     )
     .trim()
   let raw: unknown[] = []
