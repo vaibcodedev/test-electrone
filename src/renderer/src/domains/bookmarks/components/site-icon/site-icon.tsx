@@ -25,8 +25,16 @@ export function SiteIcon({
   className?: string
 }): ReactElement {
   return (
-    // The backdrop only behind a real icon (a transparent PNG): under the letter it showed as a dark fringe on the rounded edge.
-    <Avatar aria-hidden className={cn(SIZE[size], b.faviconPath && 'bg-card', className)}>
+    // A light tile only behind a real icon (a transparent PNG): sites draw their icons for a light page, and a black
+    // mark (GitHub) vanished on the dark card. Under the letter the tile showed as a fringe on the rounded edge.
+    <Avatar
+      aria-hidden
+      className={cn(
+        SIZE[size],
+        b.faviconPath && 'bg-white inset-ring-1 inset-ring-black/10',
+        className
+      )}
+    >
       {b.faviconPath && (
         <AvatarImage src={fileUrl(b.faviconPath)} alt="" className="object-contain p-[12%]" />
       )}
