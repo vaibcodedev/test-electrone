@@ -33,6 +33,8 @@ export interface DevProjectsApi {
   stop(runId: string): Promise<void>
   runs(): Promise<RunningScript[]>
   logs(runId: string): Promise<LogChunk[]>
+  /** Forgets the output kept so far (the «Очистити» of the log view); the process goes on. */
+  clearLog(runId: string): Promise<void>
   clearFinished(): Promise<void>
 }
 

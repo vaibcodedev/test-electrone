@@ -20,7 +20,7 @@ export function IconAction({
 }: {
   label: string
   children: ReactNode
-  variant?: 'ghost' | 'soft' | 'subtle' | 'lime'
+  variant?: 'ghost' | 'soft' | 'subtle' | 'lime' | 'code'
   size?: 'icon-xs' | 'icon-sm' | 'icon'
   shortcut?: string
 } & Omit<

@@ -279,6 +279,7 @@ export class DevProjectsModule {
       stop: async (runId) => this.scripts.stop(z.string().parse(runId)),
       runs: async () => this.scripts.list(),
       logs: async (runId) => this.scripts.logs(z.string().parse(runId)),
+      clearLog: async (runId) => this.scripts.clearLog(z.string().parse(runId)),
       clearFinished: async () => this.scripts.clearFinished()
     }
   }

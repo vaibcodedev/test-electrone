@@ -15,9 +15,43 @@
   /* Buttons that sit on code (Форматувати, copy): a light tint of the code text, not a page colour. */
   --code-control: rgb(255 255 255 / 0.08);
   --code-control-hover: rgb(255 255 255 / 0.14);
+  /* Secondary text on code (header of a terminal, counters): lighter than --code-muted, ≥ 4.5:1 on --code-bg. */
+  --code-dim: #a7ad9f;
+  /* A search match in a terminal: a tint under the text; the current one is solid with dark text. */
+  --code-match: rgb(242 200 121 / 0.3);
+  --code-match-active: #f2c879;
+  /* The 16 colours of a terminal (ANSI 0–7, then the bright 8–15): every one ≥ 4.5:1 on --code-bg, black included
+     (a real black would vanish into the background). Used by the log of a script run (domains/dev). */
+  --ansi-0: #8a9181;
+  --ansi-1: #ff7b7b;
+  --ansi-2: #86d977;
+  --ansi-3: #f2c879;
+  --ansi-4: #8fa8ff;
+  --ansi-5: #e5a3ff;
+  --ansi-6: #7ee0c3;
+  --ansi-7: #e3e7d9;
+  --ansi-8: #a7ad9f;
+  --ansi-9: #ff9e9e;
+  --ansi-10: #a6ec96;
+  --ansi-11: #ffdc9b;
+  --ansi-12: #b3c3ff;
+  --ansi-13: #f0c2ff;
+  --ansi-14: #a3f0dc;
+  --ansi-15: #f6f8ef;
 }
 .dark {
   --code-bg: #0f110d;
+}
+
+/* Focus and scrollbar on a terminal (dark in both themes): the page's --ring is 1:1 on it, and the scrollbar thumb
+   is made of --foreground, which is dark in the light theme (only the scroll area takes the code colour: the
+   search box over it keeps the page's). */
+[data-terminal] :focus-visible,
+[data-terminal]:focus-visible {
+  --ring: var(--code-keyword);
+}
+[data-terminal-scroll] {
+  --foreground: var(--code-fg);
 }
 
 .hljs {

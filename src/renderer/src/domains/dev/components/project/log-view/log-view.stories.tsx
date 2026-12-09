@@ -1,14 +1,15 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { RUN } from '../../../dev.fixtures'
 import { LogView } from './'
 
 const meta = {
   title: 'Domains/Dev/Project/LogView',
   component: LogView,
-  args: { runId: 'r1' },
+  args: { run: RUN },
   decorators: [
     (Story): ReactElement => (
-      <div className="h-64 w-3xl">
+      <div className="flex h-72 w-3xl flex-col">
         <Story />
       </div>
     )
