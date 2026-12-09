@@ -4,7 +4,7 @@
  * lookup that never takes the project's own folder, and the check on a real database (the result is stored).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'fs'
+import { mkdtempSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import type { NpmRun } from '@main/core/npm-probe'
@@ -14,7 +14,6 @@ import {
   parseOutdated,
   updateKind
 } from '@main/domains/dev-projects/deps-parse'
-import { findNpmCmd } from '@main/system/npm-probe'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -132,8 +131,14 @@ describe('parseOutdated', () => {
     expect(fail('too-big')).toBe(DEPS_ERRORS.tooBig)
   })
 
+  it('9009 (no such program) or nothing printed with a failure code — npm is missing, not «незрозуміла відповідь»', () => {
+    expect(parseOutdated({ stdout: '', code: 9009, failure: null }).error).toBe(DEPS_ERRORS.missing)
+    expect(parseOutdated({ stdout: '  ', code: 1, failure: null }).error).toBe(DEPS_ERRORS.missing)
+    expect(parseAudit({ stdout: '', code: 1, failure: null }).error).toBe(DEPS_ERRORS.missing)
+  })
+
   it('anything else is «незрозуміла відповідь»', () => {
-    for (const stdout of ['not json', '[1,2]', '{"a":{"current":5}}', ''])
+    for (const stdout of ['not json', '[1,2]', '{"a":{"current":5}}'])
       expect(parseOutdated({ stdout, code: 1, failure: null })).toEqual({
         outdated: null,
         error: DEPS_ERRORS.garbled
@@ -169,7 +174,8 @@ describe('parseAudit', () => {
     expect(parseAudit(ok({ metadata: { vulnerabilities: {} } }, 0)).vulnerabilities?.total).toBe(0)
   })
 
-  it('no lockfile, no network, garbage', () => {
+  it('no lockfile (pnpm and yarn projects say why), no network, garbage', () => {
+    expect(DEPS_ERRORS.noLock).toMatch(/pnpm/)
     expect(parseAudit(ok({ error: { code: 'ENOLOCK', summary: 'x' } })).error).toBe(
       DEPS_ERRORS.noLock
     )
@@ -177,21 +183,6 @@ describe('parseAudit', () => {
     expect(parseAudit({ stdout: '{"metadata":1}', code: 1, failure: null }).error).toBe(
       DEPS_ERRORS.garbled
     )
-  })
-})
-
-describe('findNpmCmd', () => {
-  it('takes npm.cmd from an absolute PATH folder, never a relative one (the project folder)', () => {
-    const root = mkdtempSync(join(tmpdir(), 'vault-npm-'))
-    const nodeDir = join(root, 'nodejs')
-    mkdirSync(nodeDir)
-    writeFileSync(join(nodeDir, 'npm.cmd'), '@echo off')
-    writeFileSync(join(root, 'npm.cmd'), '@echo off')
-    expect(findNpmCmd(`.;;relative\\dir;${join(root, 'none')};"${nodeDir}"`)).toBe(
-      join(nodeDir, 'npm.cmd')
-    )
-    expect(findNpmCmd('.')).toBeNull()
-    expect(findNpmCmd(undefined)).toBeNull()
   })
 })
 

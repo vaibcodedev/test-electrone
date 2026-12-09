@@ -37,7 +37,7 @@ export const DEPS_ERRORS = {
   tooBig: 'Відповідь npm завелика, щоб її показати.',
   network: 'Немає зв’язку з реєстром npm — перевірте інтернет і спробуйте ще раз.',
   noLock:
-    'Немає package-lock.json: npm audit перевіряє лише проєкти з ним (його створює npm install).',
+    'Немає package-lock.json: перевірка йде через npm, а npm audit читає лише його. У проєктах pnpm і yarn його немає — там вразливості покаже pnpm audit / yarn audit.',
   auth: 'Реєстр npm відмовив у доступі: потрібен вхід або токен.',
   notFound: 'Реєстр npm не знайшов частину пакетів (приватні або видалені).',
   noPackage: 'У папці немає package.json — перевіряти нічого.',
@@ -126,6 +126,8 @@ function runError(run: NpmRun, data: unknown): string | null {
   if (run.failure === 'missing') return DEPS_ERRORS.missing
   if (run.failure === 'timeout') return DEPS_ERRORS.timeout
   if (run.failure === 'too-big') return DEPS_ERRORS.tooBig
+  // 9009 — cmd.exe found no such program; nothing printed and a failure code — npm did not really run.
+  if (run.code === 9009 || (!run.stdout.trim() && run.code !== 0)) return DEPS_ERRORS.missing
   const err = npmErrorSchema.safeParse(data)
   return err.success ? npmErrorMessage(err.data.error.code, err.data.error.summary) : null
 }
