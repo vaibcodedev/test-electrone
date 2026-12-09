@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, resizeWindow, test } from './fixtures'
+import { expect, resizeWindow, test, uid } from './fixtures'
 
 /**
  * A short window (960×640): a page whose header (tiles, filters, the add form) leaves the list too little height
@@ -74,5 +74,107 @@ test.describe('коротке вікно: сторінка прокручуєт�
     expect(box && page && Math.abs(box.y - page.y)).toBeLessThan(2)
     await win.keyboard.press('Escape')
     await expect(pane).toHaveCount(0)
+  })
+})
+
+/** The page header's hairline: shown only while rows go under the header. */
+const edgeShown = (win: Page): Promise<boolean> =>
+  win.locator('[data-slot=page-header-edge]').evaluate((el) => getComputedStyle(el).opacity === '1')
+
+/** Whether the search's centre is the search itself, not something drawn over it (the list scrolled under). */
+const searchOnTop = (win: Page): Promise<boolean> =>
+  win.locator('[data-page-search]').evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return !!hit && (el === hit || el.contains(hit) || !!hit.closest('[data-slot=input-group]'))
+  })
+
+test.describe('фільтри й пошук прилипають зверху', () => {
+  test('960×640: сторінка прокручується цілком — заголовок і плитки йдуть угору, ряд фільтрів лишається', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { app, win, rpc, go } = vault
+    const token = uid()
+    const ids: string[] = []
+    for (let i = 0; i < 24; i++)
+      ids.push((await rpc('clients.create', { name: `Липкий ${token} ${i}` })).id)
+    try {
+      await resizeWindow(app, win, 960, 640)
+      await go('/clients')
+      const scroller = win.locator('[data-page-scroller]')
+      // Tiles over the list leave it too little height at 960×640: the page scrolls as one.
+      await expect(scroller).toHaveAttribute('data-page-whole', 'true')
+      const header = win.locator('[data-slot=page-header]')
+      await expect(header).toHaveAttribute('data-sticky', 'true')
+      expect(await edgeShown(win)).toBe(false)
+
+      await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
+      const search = win.locator('[data-page-search]')
+      await expect(search).toBeInViewport()
+      await expect.poll(() => searchOnTop(win)).toBe(true)
+      // Only the filter row stays: the title went away with the tiles.
+      await expect(win.locator('[data-slot=page-header] h1')).not.toBeInViewport()
+      const page = (await scroller.boundingBox())!
+      const bar = (await win
+        .locator('[data-slot=page-header] [data-slot=filter-bar]')
+        .boundingBox())!
+      expect(bar.y - page.y).toBeGreaterThanOrEqual(8)
+      expect(bar.y - page.y).toBeLessThanOrEqual(24)
+      await expect.poll(() => edgeShown(win)).toBe(true)
+      // A focused field stops under the strip, not behind it (scroll-padding of the page).
+      expect(
+        await scroller.evaluate((el) => parseFloat(getComputedStyle(el).scrollPaddingTop))
+      ).toBeGreaterThan(40)
+
+      // Back at the top: the whole header, no line.
+      await scroller.evaluate((el) => el.scrollTo({ top: 0 }))
+      await expect(win.locator('[data-slot=page-header] h1')).toBeInViewport()
+      await expect.poll(() => edgeShown(win)).toBe(false)
+      await expect.poll(async () => (await scrollAreas(win)).nested).toBe(0)
+    } finally {
+      for (const id of ids) await rpc('clients.remove', id)
+    }
+  })
+
+  test('список прокручується сам: заголовок на місці, лінія під шапкою — лише коли прокручено', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const token = uid()
+    const ids: string[] = []
+    for (let i = 0; i < 40; i++)
+      ids.push((await rpc('notes.create', { title: `Прокрутка ${token} ${i}` })).id)
+    try {
+      await go('/notes')
+      const scroller = win.locator('[data-page-scroller]')
+      await expect(win.locator('[data-slot=page] [data-row-key]').first()).toBeAttached()
+      await expect(scroller).not.toHaveAttribute('data-page-whole', 'true')
+      await expect(win.locator('[data-slot=page-header]')).not.toHaveAttribute(
+        'data-sticky',
+        'true'
+      )
+      expect(await edgeShown(win)).toBe(false)
+
+      // The list's own scroll box (the page's region), scrolled to its end.
+      const scrollList = (top: 'end' | 0): Promise<void> =>
+        win.evaluate((to) => {
+          const list = [...document.querySelectorAll<HTMLElement>('[data-page-scroller] *')].find(
+            (el) =>
+              /(auto|scroll)/.test(getComputedStyle(el).overflowY) &&
+              el.scrollHeight > el.clientHeight + 40
+          )
+          list?.scrollTo({ top: to === 'end' ? list.scrollHeight : 0 })
+        }, top)
+      await scrollList('end')
+      await expect.poll(() => edgeShown(win)).toBe(true)
+      await expect(win.locator('[data-slot=page-header] h1')).toBeInViewport()
+      await expect.poll(() => searchOnTop(win)).toBe(true)
+      await scrollList(0)
+      await expect.poll(() => edgeShown(win)).toBe(false)
+    } finally {
+      for (const id of ids) await rpc('notes.remove', id)
+    }
   })
 })

@@ -112,14 +112,15 @@ export function MasterDetail({
     // the page header end on one line. Auto size (the library sets 100% inline): at 100% the box stayed the parent's
     // size and lost 8px on one side to the margins.
     // Too narrow for both (useOverlayMode): the record panel leaves the row and covers the whole Page (`relative`),
-    // the list keeps its full width under it. The same tree either way: switching modes (the AI chat opened, the
-    // window resized) never remounts the record and never loses an edit in progress.
+    // the list keeps its full width under it; z-30 — over the page header stuck on top too (z-20, usePageStick).
+    // The same tree either way: switching modes (the AI chat opened, the window resized) never remounts the record
+    // and never loses an edit in progress.
     <ResizablePanelGroup
       elementRef={measureRef}
       orientation="horizontal"
       style={FILL}
       className={cn(
-        '-my-1 -mr-3 -ml-1 min-h-0 flex-1 *:data-detail-overlay:absolute *:data-detail-overlay:inset-0 *:data-detail-overlay:z-10',
+        '-my-1 -mr-3 -ml-1 min-h-0 flex-1 *:data-detail-overlay:absolute *:data-detail-overlay:inset-0 *:data-detail-overlay:z-30',
         className
       )}
     >

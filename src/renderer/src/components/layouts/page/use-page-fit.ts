@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, useState } f
 import { flushSync } from 'react-dom'
 import type { PageFrame } from './page-frame'
 import { pickRegion, scrollsWhole } from './page-model'
+import { useListScrolledMark } from './use-list-scrolled-mark'
 
 const FITS = { whole: false, fixed: 0, viewport: 0, below: 0 }
 
@@ -25,6 +26,7 @@ export function usePageFit(): [PageFrame, (el: HTMLDivElement | null) => void] {
   const regions = useRef(new Set<HTMLElement>())
   const [regionsVersion, bump] = useReducer((n: number) => n + 1, 0)
   const [fit, setFit] = useState(FITS)
+  const [stick, setStick] = useState(0)
   // The mode last applied (only `measure` changes it): read by the observer without re-attaching it.
   const current = useRef(FITS)
 
@@ -108,9 +110,11 @@ export function usePageFit(): [PageFrame, (el: HTMLDivElement | null) => void] {
     }
   }, [scroller, regionsVersion])
 
+  useListScrolledMark(scroller, regions, regionsVersion)
+
   const frame = useMemo(
-    () => ({ ...fit, scroller, register, need }),
-    [fit, scroller, register, need]
+    () => ({ ...fit, stick: fit.whole ? stick : 0, setStick, scroller, register, need }),
+    [fit, stick, scroller, register, need]
   )
   return [frame, setScroller]
 }

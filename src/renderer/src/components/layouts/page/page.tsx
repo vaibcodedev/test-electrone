@@ -3,8 +3,13 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { PageFrameContext, usePageFill } from './page-frame'
 import { usePageFit } from './use-page-fit'
+import { usePageStick } from './use-page-stick'
 
-/** Page title block: big display type, optional subtitle and actions on the right. */
+/**
+ * Page title block: big display type, optional subtitle and actions on the right. While the page scrolls as one, its
+ * filter row (FilterBar among the children) stays on top and the rest scrolls away (usePageStick); a hairline under
+ * the header shows only while rows go under it (globals.css «page-header-edge»).
+ */
 export function PageHeader({
   title,
   subtitle,
@@ -18,11 +23,22 @@ export function PageHeader({
   className?: string
   children?: ReactNode
 }): ReactElement {
+  const { ref, top } = usePageStick()
+  const sticky = top !== null
   return (
     // shrink-0: in a short window the Page column must not squeeze the header (the filters drew over the list).
+    // Stuck: the panel's own paper under it (rows go under the strip, not through it); z-20 over the rows' own
+    // raised controls, under a record laid over the page (MasterDetail, z-30).
     <header
+      ref={ref}
       data-slot="page-header"
-      className={cn('flex shrink-0 flex-col gap-4 px-8 pt-7 pb-5', className)}
+      data-sticky={sticky || undefined}
+      style={sticky ? { top } : undefined}
+      className={cn(
+        'relative flex shrink-0 flex-col gap-4 px-8 pt-7 pb-5',
+        sticky && 'sticky z-20 bg-card',
+        className
+      )}
     >
       {/* min-h-10: as tall without actions (/trash) as with them, so the subtitle does not jump between pages. */}
       <div className="flex min-h-10 flex-wrap items-start justify-between gap-x-6 gap-y-3">
@@ -47,6 +63,7 @@ export function PageHeader({
         </div>
       )}
       {children}
+      <span aria-hidden data-slot="page-header-edge" />
     </header>
   )
 }
@@ -106,6 +123,8 @@ export function Page({
         ref={scrollerRef}
         data-page-scroller=""
         data-page-whole={frame.whole || undefined}
+        // The header's strip stuck on top: a field focused by Tab stops under it (WCAG 2.4.11), not behind it.
+        style={frame.stick ? { scrollPaddingTop: frame.stick } : undefined}
         className={cn(
           'flex min-h-0 flex-1 flex-col',
           frame.whole && 'block overflow-x-hidden overflow-y-auto'

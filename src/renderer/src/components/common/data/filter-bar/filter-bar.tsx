@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils'
  * The filter row of a list page, always in the same order: chips on the left (wrap if needed), then on the
  * right `trailing` — TagFilter and SearchInput (w-72). `secondary` (a ValueFilter: topic, company, task type) follows
  * the chips in their column: without chips it takes their place on the first line, not a second line under an empty
- * half. «/» finds the search in the same place on every screen. `emptyBase` — the section has no records at all (not
+ * half. «/» finds the search in the same place on every screen; in a PageHeader the row stays on top while the page
+ * scrolls as one. `emptyBase` — the section has no records at all (not
  * «nothing matches»): there is nothing to filter or search, so the row is not drawn and every empty page looks the same.
  */
 export function FilterBar({
@@ -29,7 +30,8 @@ export function FilterBar({
     // edge) — instead of squeezing many chips into a narrow column of five rows. A few chips stay beside it. The
     // growth goes by weight: on a shared line the chips take ~all the free room (1000 : 1), alone the trailing all.
     // Longhands: Chromium drops the whole `flex` shorthand when its basis is calc-size().
-    <div className={cn('flex flex-wrap items-start gap-2', className)}>
+    // data-slot: the row the PageHeader keeps on top while the page scrolls as one (usePageStick).
+    <div data-slot="filter-bar" className={cn('flex flex-wrap items-start gap-2', className)}>
       {(chips || secondary) && (
         <div className="flex min-w-0 grow-[1000] basis-[calc-size(max-content,min(size,24rem))] flex-wrap items-center gap-2">
           {chips}

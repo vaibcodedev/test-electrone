@@ -23,6 +23,8 @@ export function useListScroller(own?: boolean): {
   boxRef: RefObject<HTMLDivElement | null>
   page: HTMLElement | null
   margin: number
+  /** The page header's strip stuck over the page's scroll (0 while the list scrolls itself): rows stop under it. */
+  stick: number
 } {
   const fill = usePageFill(own ? 'own' : 'list')
   const boxRef = useRef<HTMLDivElement | null>(null)
@@ -54,5 +56,5 @@ export function useListScroller(own?: boolean): {
         )
       : 0
   )
-  return { box, inner: setInnerEl, boxRef, page, margin }
+  return { box, inner: setInnerEl, boxRef, page, margin, stick: fill.stick }
 }

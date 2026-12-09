@@ -110,6 +110,8 @@ export function VirtualGrid<T>({
     count,
     getScrollElement: () => scroll.page ?? scroll.boxRef.current,
     scrollMargin: scroll.margin,
+    // Scrolled to a row (the open record, the reading place) it stops under the header stuck on top, not behind it.
+    scrollPaddingStart: scroll.stick,
     estimateSize: () => rowHeight,
     overscan: 3,
     gap

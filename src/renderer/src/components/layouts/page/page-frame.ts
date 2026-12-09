@@ -20,6 +20,13 @@ export interface PageFrame {
   viewport: number
   /** The page's own space under the list region (its bottom padding). */
   below: number
+  /**
+   * While the page scrolls as one: the height of the header's strip that stays on top (its filter row, PageHeader),
+   * so a list scrolled to a row or a focused field doesn't stop under it; 0 otherwise.
+   */
+  stick: number
+  /** The PageHeader reports its staying strip (usePageStick). */
+  setStick: (px: number) => void
   /** Registers an element that takes the page's free height (a list, PageBody); returns the unregister. */
   register: (el: HTMLElement) => () => void
   /**
@@ -58,6 +65,8 @@ export function usePageFill(mode: PageFillMode = 'list'): {
   ref: RefCallback<HTMLElement>
   scroller: HTMLElement | null
   fixed: number
+  /** The header strip over the page's scroll (PageFrame.stick): a list scrolled to a row stops under it. */
+  stick: number
   style: CSSProperties | undefined
 } {
   const own = mode === 'own'
@@ -79,6 +88,7 @@ export function usePageFill(mode: PageFillMode = 'list'): {
     ref,
     scroller: inPage && mode === 'list' ? frame.scroller : null,
     fixed: frame?.fixed ?? 0,
+    stick: inPage ? frame.stick : 0,
     style:
       inPage && mode === 'bounded'
         ? { height: Math.max(0, frame.viewport - frame.below) }

@@ -565,6 +565,33 @@
     @apply bg-card text-card-foreground rounded-3xl;
   }
 
+  /* The page header's hairline (PageHeader): only while rows go under the header — the list scrolled from its top
+     (data-list-scrolled on the page's scroll area, use-list-scrolled-mark.ts) or, while the page scrolls as one,
+     the header stuck with its filter row on top (use-page-stick.ts). The page's top at rest has no line. */
+  [data-slot='page-header-edge'] {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--border);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms var(--ease-soft);
+  }
+  [data-list-scrolled]
+    [data-slot='page-header']:not([data-sticky])
+    > [data-slot='page-header-edge'] {
+    opacity: 1;
+  }
+  [data-slot='page-header'][data-sticky] {
+    container: page-header / scroll-state;
+  }
+  @container page-header scroll-state(stuck: top) {
+    [data-slot='page-header-edge'] {
+      opacity: 1;
+    }
+  }
+
   /*
     Notched card (signature element): a top-right cut-out in the frame colour with
     inverted corners, where round action buttons sit. Works on any solid background.
