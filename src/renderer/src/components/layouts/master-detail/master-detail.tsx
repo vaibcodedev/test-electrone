@@ -23,6 +23,7 @@ import {
 } from './master-detail-model'
 import { useOverlayMode } from './use-overlay-mode'
 import { usePageFrame } from '@/components/layouts/page'
+import { pageHeading, rescueFocus, rowControl, rowOf } from '@/lib/ui/focus'
 
 /**
  * Two-pane layout (shadcn Resizable): list on the left, detail editor on the right.
@@ -75,6 +76,23 @@ export function MasterDetail({
     const timer = setTimeout(release, holding ? HOLD_MS : exit)
     return () => clearTimeout(timer)
   }, [holding, closing, heldLeaving, overlay])
+  // Esc or ✕ from inside the record: the pane turns inert as it leaves and focus fell to <body>. The record's row
+  // takes it (VirtualCollection hands it to the tile when the tiles come back); not in the list — the page heading.
+  // Kept past the exit (a «Зберегти зміни?» fading out may still hold focus then); a record opened meanwhile ends it.
+  const closingKey = closing ? held.open : null
+  const rescue = useRef<(() => void) | null>(null)
+  useLayoutEffect(() => {
+    if (!closingKey) return
+    rescue.current?.()
+    rescue.current = rescueFocus(
+      () => rowControl(rowOf(closingKey, group.current ?? document)) ?? pageHeading(),
+      { ms: 1500 }
+    )
+  }, [closingKey])
+  useEffect(() => {
+    if (open) rescue.current?.()
+  }, [open])
+  useEffect(() => () => rescue.current?.(), [])
   const shown = detail ?? (holding || closing ? held.node : null)
   // A record beside the list needs height too: under the page's header a short window left it ~300px (its title
   // and little else). Asked from the page while it shows; too little — the page scrolls as one and the record

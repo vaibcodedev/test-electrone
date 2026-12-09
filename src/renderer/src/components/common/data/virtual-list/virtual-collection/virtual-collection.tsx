@@ -3,6 +3,7 @@ import { DetailShownContext } from '@/components/layouts/master-detail'
 import { showsTiles, type CollectionView } from '@/lib/ui/collection-view'
 import { VirtualGrid } from '../virtual-grid'
 import { VirtualList } from '../virtual-list'
+import { useSwapFocus } from './use-swap-focus'
 
 /** What a page's `useInfiniteApi` gives: the loaded records and the paging around them. */
 export interface CollectionSource<T> {
@@ -49,6 +50,8 @@ export function VirtualCollection<T>({
   const detailShown = useContext(DetailShownContext)
   // Tiles and rows are two lists: the one that mounts takes the reading place of the one that went (useListPlace).
   const [placeOwner] = useState(() => ({}))
+  const tilesShown = showsTiles(view, detailShown)
+  useSwapFocus(tilesShown, activeKey)
   const paging = {
     items: source.items,
     loading: source.isLoading,
@@ -63,7 +66,7 @@ export function VirtualCollection<T>({
     className,
     placeOwner
   }
-  return showsTiles(view, detailShown) ? (
+  return tilesShown ? (
     <VirtualGrid
       {...paging}
       minColumnWidth={tiles.minColumnWidth}
