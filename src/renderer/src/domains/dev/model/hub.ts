@@ -1,3 +1,4 @@
+import { plural } from '@/lib/format/format'
 import type { EntityType } from '@shared/entity-types'
 import type { RelatedRecord } from '@shared/domain/dev-hub'
 
@@ -28,3 +29,8 @@ export function groupRelated(items: RelatedRecord[]): RelatedGroup[] {
 
 export const RELATED_HINT =
   'Дошка, нотатки, сніпети, помилки й закладки проєкту — усе на його сторінці. Зв’язок видно з обох записів.'
+
+/** «1 запис згадує «Vault»», «3 записи згадують …», «5 записів згадують …». */
+export function mentionsHeadline(count: number, name: string): string {
+  return `${count} ${plural(count, ['запис згадує', 'записи згадують', 'записів згадують'])} «${name}»`
+}
