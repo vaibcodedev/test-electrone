@@ -132,7 +132,8 @@ export function buildApi(c: Container): Api {
     planAi: c.planAi.api(),
     review: c.review.api(),
     capture: captureApi(c),
-    telegram: c.telegram.api()
+    telegram: c.telegram.api(),
+    phone: c.phone.api()
   }
   const quickAdd = new QuickAddService(modulesApi, c.db)
 

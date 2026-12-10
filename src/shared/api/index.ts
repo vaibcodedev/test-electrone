@@ -57,11 +57,13 @@ import type {
   TextMenuApi,
   UpdatesApi
 } from './system'
+import type { PhoneApi } from './phone'
 import type { TelegramApi } from './telegram'
 import type { TimerApi } from './time'
 import type { BoardsApi, CardsApi, ChecklistsApi, EventsApi, IdeasApi, NotesApi } from './workspace'
 import type { ActiveTimer, PendingIdle } from '../domain/time'
 import type { TelegramStatus } from '../domain/telegram'
+import type { PhoneStatus } from '../domain/phone/status'
 
 export interface Api {
   ideas: IdeasApi
@@ -106,6 +108,7 @@ export interface Api {
   review: ReviewApi
   capture: CaptureApi
   telegram: TelegramApi
+  phone: PhoneApi
   tags: TagsApi
   links: LinksApi
   mentions: MentionsApi
@@ -151,6 +154,8 @@ export interface MainEvents {
   'timer:idle': PendingIdle
   /** The Telegram bot's status changed (polling started, failed, a record added, the chat paired). */
   'telegram:status': TelegramStatus
+  /** «Телефон»: publishing started, finished or failed, settings changed. */
+  'phone:status': PhoneStatus
 }
 
 export type MainEventName = keyof MainEvents
@@ -169,7 +174,8 @@ export const MAIN_EVENTS: MainEventName[] = [
   'text-menu:open',
   'timer:changed',
   'timer:idle',
-  'telegram:status'
+  'telegram:status',
+  'phone:status'
 ]
 
 /** Shape of the RPC envelope; errors are serialised explicitly to keep messages intact. */
@@ -231,5 +237,6 @@ export type {
   SandboxApi
 } from './system'
 export type { TelegramApi } from './telegram'
+export type { PhoneApi } from './phone'
 export type { TimerApi } from './time'
 export type { IdeasApi, BoardsApi, CardsApi, ChecklistsApi, EventsApi, NotesApi } from './workspace'

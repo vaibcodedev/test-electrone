@@ -11,6 +11,8 @@ import { z } from 'zod'
 import { ENGLISH_NEW_PER_DAY, ENGLISH_REVIEWS_PER_DAY } from '@shared/domain/english'
 import { DEFAULT_IDLE_MINUTES } from '@shared/domain/time'
 import { log } from './logger'
+import { INSTALL_ID_RE } from '@shared/domain/phone/protocol'
+import { PHONE_SECTIONS } from '@shared/domain/phone/snapshot'
 
 export interface WindowState {
   x?: number
@@ -63,6 +65,41 @@ export const NO_TELEGRAM: TelegramConfig = {
   botUsername: null
 }
 
+/**
+ * «Телефон»: publishing to the person's Worker (the owner key, the read token and the data key live in `secrets`).
+ * Outside `settings` on purpose: only PhoneService writes it.
+ */
+export const phoneConfigSchema = z.object({
+  enabled: z.boolean(),
+  /** The Worker's origin from the setup code. */
+  url: z.string().max(300).nullable(),
+  sections: z.array(z.enum(PHONE_SECTIONS)).max(PHONE_SECTIONS.length),
+  /** This installation (dev and the installed app have their own config, so their own id). */
+  installId: z.string().regex(INSTALL_ID_RE).nullable(),
+  /** The read token's hash was registered with the Worker since the keys last changed. */
+  readerSent: z.boolean(),
+  /** «Від’єднати» could not reach the Worker: the next publish wipes it first. */
+  wipePending: z.boolean(),
+  /** SHA-256 of the last published sections: an unchanged base is not published again. */
+  lastHash: z.string().max(100).nullable(),
+  lastPublishedAt: z.number().nullable(),
+  lastSize: z.number().nullable()
+})
+
+export type PhoneConfig = z.infer<typeof phoneConfigSchema>
+
+export const NO_PHONE: PhoneConfig = {
+  enabled: false,
+  url: null,
+  sections: [...PHONE_SECTIONS],
+  installId: null,
+  readerSent: false,
+  wipePending: false,
+  lastHash: null,
+  lastPublishedAt: null,
+  lastSize: null
+}
+
 const NO_BACKUP_FOLDER: BackupFolderState = {
   path: null,
   machineId: null,
@@ -98,6 +135,7 @@ export interface ConfigShape {
   /** Last minute Vault was alive with a timer running: a longer gap on the next start asks «Залишити / Відкинути». */
   timerAliveAt: number | null
   telegram: TelegramConfig
+  phone: PhoneConfig
 }
 
 export interface StoredCaptureClient {
@@ -153,7 +191,8 @@ export const DEFAULTS: ConfigShape = {
   aiMonths: [],
   captureClients: [],
   timerAliveAt: null,
-  telegram: NO_TELEGRAM
+  telegram: NO_TELEGRAM,
+  phone: NO_PHONE
 }
 
 /**
@@ -187,3 +226,6 @@ export const readBackupFolder = (raw: unknown): BackupFolderState =>
 
 export const readTelegram = (raw: unknown): TelegramConfig =>
   readSection('telegram', telegramConfigSchema, NO_TELEGRAM, raw)
+
+export const readPhone = (raw: unknown): PhoneConfig =>
+  readSection('phone', phoneConfigSchema, NO_PHONE, raw)

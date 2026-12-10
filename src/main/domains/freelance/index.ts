@@ -31,7 +31,7 @@ import {
 import { messageTemplates, platforms, portfolioCases, proposals, redFlags } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { SoftRepository } from '../../core/soft-repository'
-import { seedOnce, type SeedLedger } from '../../core/config-store'
+import { seedOnce, type SeedLedger } from '../../core/seed-once'
 import type { EntityDescriptor } from '../../core/registry'
 import { newId, now } from '../../core/util'
 import type { ModuleContext } from '../context'

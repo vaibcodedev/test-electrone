@@ -1,0 +1,57 @@
+/**
+ * What the snapshot builder may read: the same API methods the app's pages call (live records only — the trash,
+ * credentials, local projects, files and every secret are simply not here). The container passes the real Api.
+ */
+import type {
+  BookmarksApi,
+  ChecklistsApi,
+  ClaudeApi,
+  ClientsApi,
+  DebtsApi,
+  EnglishApi,
+  FinanceApi,
+  IdeasApi,
+  JobsApi,
+  LibrariesApi,
+  NotesApi,
+  PlansApi,
+  ProjectsApi,
+  TemplatesApi
+} from '@shared/api'
+import type { Tag } from '@shared/domain/common'
+
+export interface PhoneSources {
+  checklists: Pick<ChecklistsApi, 'list' | 'get'>
+  templates: Pick<TemplatesApi, 'list'>
+  clients: Pick<ClientsApi, 'list'>
+  projects: Pick<ProjectsApi, 'list'>
+  finance: Pick<FinanceApi, 'month' | 'incomes' | 'income' | 'expenses' | 'subscriptions'>
+  debts: Pick<DebtsApi, 'list' | 'summary'>
+  plans: Pick<PlansApi, 'list' | 'context'>
+  ideas: Pick<IdeasApi, 'list'>
+  notes: Pick<NotesApi, 'list'>
+  claude: Pick<ClaudeApi, 'list'>
+  libraries: Pick<LibrariesApi, 'list'>
+  bookmarks: Pick<BookmarksApi, 'list'>
+  english: Pick<EnglishApi, 'list'>
+  jobs: Pick<JobsApi, 'questions'>
+}
+
+const PAGE = 500
+/** Records per section at most: a phone copy, not an archive. */
+export const SECTION_MAX = 20_000
+
+/** Every page of a paged list method, up to SECTION_MAX records. */
+export async function pageAll<T>(
+  page: (q: { limit: number; offset: number }) => Promise<T[]>
+): Promise<T[]> {
+  const out: T[] = []
+  for (let offset = 0; offset < SECTION_MAX; offset += PAGE) {
+    const rows = await page({ limit: PAGE, offset })
+    out.push(...rows)
+    if (rows.length < PAGE) break
+  }
+  return out.slice(0, SECTION_MAX)
+}
+
+export const tagNames = (tags: Tag[] | undefined): string[] => (tags ?? []).map((t) => t.name)

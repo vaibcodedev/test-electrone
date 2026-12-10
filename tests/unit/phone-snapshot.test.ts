@@ -1,0 +1,264 @@
+/**
+ * What goes to the phone: only the chosen sections, field by field. Never an access record or any secret, a local
+ * project, a trashed record, a picture or file path — checked on a real database (CRM, checklists, templates) and on
+ * stand-in sources whose records carry secret-looking extra fields.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PhoneSources } from '@main/services/phone/sources'
+import { PHONE_SECTIONS, snapshotSchema } from '@shared/domain/phone/snapshot'
+import { openVault, type Vault } from './support/vault'
+
+vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
+vi.mock('@main/core/logger', async () => (await import('./support/electron-mock')).loggerMock)
+
+const { buildSnapshot } = await import('@main/services/phone/snapshot-builder')
+
+const SECRET = 'SECRET-must-not-leave'
+const NOW = new Date(2026, 11, 10, 12).getTime()
+
+/** Fields a record might grow one day: none of them may reach the phone. */
+const leaky = {
+  password: SECRET,
+  secret: SECRET,
+  secrets: SECRET,
+  token: SECRET,
+  adminUrl: `https://${SECRET}.example`,
+  faviconPath: `files/${SECRET}.png`,
+  imagePath: `files/${SECRET}.png`,
+  coverPath: `files/${SECRET}.png`,
+  credential: { id: 'c', label: SECRET },
+  deletedAt: null
+}
+
+/** Plain values for every field a section lists (each stub overrides what it checks). */
+const text = Object.fromEntries(
+  (
+    'title description kind situation purpose trigger note bodyName body name company email phone messenger ' +
+    'website country status currency notes howToCommunicate billing repoUrl stagingUrl prodUrl folder summary ' +
+    'content url npmUrl githubUrl docsUrl installCmd term translation transcription example exampleTranslation ' +
+    'context stage category topic question answer lang direction ratePeriod projectTitle period deadline startMonth'
+  )
+    .split(' ')
+    .map((k) => [k, ''])
+)
+const numbers = Object.fromEntries(
+  (
+    'total done impact projectCount activeProjectCount rate fixedPrice trackedMinutes outstandingAmount ' +
+    'overduePayments amount at gross fee net paidAt billingDay billingMonth balance startBalance paidThisMonth ' +
+    'charged progress rating difficulty saved'
+  )
+    .split(' ')
+    .map((k) => [k, 0])
+)
+const filler = {
+  ...text,
+  ...numbers,
+  works: false,
+  reading: false,
+  active: true,
+  essential: false,
+  ownExpense: true,
+  versions: [],
+  paid: {},
+  outstanding: {},
+  overdue: {},
+  clientId: null,
+  clientName: null,
+  platformName: null,
+  siteName: null,
+  startAt: null,
+  dueAt: null,
+  closedAt: null,
+  payDay: null,
+  minPayment: null,
+  required: null,
+  nextDueAt: null
+}
+
+const base = {
+  ...filler,
+  id: 'r1',
+  createdAt: 1,
+  updatedAt: 2,
+  tags: [{ id: 't', name: 'робота' }],
+  ...leaky
+}
+const listOf =
+  <T>(row: object) =>
+  async (): Promise<T[]> => [row as unknown as T]
+
+const money = { UAH: 100 }
+const month = {
+  month: '2026-12',
+  incomeTotal: money,
+  net: money,
+  otherIncome: money,
+  expenses: money,
+  creditPurchases: {},
+  profit: money,
+  expensesByCategory: [{ category: 'fun', amount: 1, currency: 'UAH', ...leaky }],
+  income: [],
+  ...leaky
+}
+
+/** Every source the builder may read, each returning one record with the leaky extras. */
+function stubSources(): PhoneSources {
+  return {
+    checklists: {
+      list: listOf({ ...base, title: 'Реліз', description: '', kind: 'run', total: 1, done: 0 }),
+      get: async () =>
+        ({
+          ...base,
+          title: 'Реліз',
+          items: [{ id: 'i', text: 'Зібрати', hint: '', section: '', done: false, ...leaky }]
+        }) as never
+    },
+    templates: {
+      list: listOf({
+        ...base,
+        title: 'Відгук',
+        body: 'Текст',
+        bodyName: '',
+        versions: [],
+        note: ''
+      })
+    },
+    clients: { list: listOf({ ...base, name: 'ТОВ', paid: money, outstanding: {}, overdue: {} }) },
+    projects: { list: listOf({ ...base, title: 'Сайт', paid: money }) },
+    finance: {
+      month: async () => month as never,
+      incomes: listOf({ ...base, title: 'Зарплата', amount: 10, currency: 'UAH', kind: 'salary' }),
+      income: listOf({
+        ...base,
+        paymentId: 'p',
+        projectTitle: 'Сайт',
+        gross: 10,
+        fee: 1,
+        net: 9,
+        ...leaky
+      }),
+      expenses: listOf({ ...base, title: 'Кава', subscriptionId: null, debtId: 'd' }),
+      subscriptions: listOf({ ...base, title: 'Хостинг', url: `https://${SECRET}.example` })
+    },
+    debts: {
+      list: listOf({ ...base, title: 'Кредитка', balance: 500, overdue: null }),
+      summary: async () =>
+        ({
+          count: 1,
+          owe: money,
+          owed: {},
+          dueThisMonth: {},
+          next: {
+            id: 'd',
+            title: 'Кредитка',
+            at: NOW,
+            amount: 1,
+            currency: 'UAH',
+            overdue: false,
+            ...leaky
+          },
+          closedCount: 0,
+          ...leaky
+        }) as never
+    },
+    plans: {
+      list: listOf({ ...base, title: 'Відпустка', kind: 'save', amount: 1000, saved: 100 }),
+      context: async () => ({ broken: true }) as never
+    },
+    ideas: { list: listOf({ ...base, title: 'Ідея', body: '', status: 'new', impact: 3 }) },
+    notes: { list: listOf({ ...base, title: 'Нотатка', body: 'тіло', folder: '' }) },
+    claude: { list: listOf({ ...base, title: 'Промпт', content: '…' }) },
+    libraries: { list: listOf({ ...base, name: 'zod' }) },
+    bookmarks: { list: listOf({ ...base, title: 'Стаття', url: 'https://example.com' }) },
+    english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
+    jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) }
+  }
+}
+
+describe('phone snapshot: stand-in sources', () => {
+  it('holds only the listed fields of every section', async () => {
+    const snap = await buildSnapshot(stubSources(), PHONE_SECTIONS, NOW, '0.1.0')
+    const json = JSON.stringify(snap)
+    expect(json).not.toContain(SECRET)
+    expect(json).not.toContain('deletedAt')
+    expect(json).not.toContain('createdAt":1,')
+    expect(Object.keys(snap.sections).sort()).toEqual([...PHONE_SECTIONS].sort())
+    expect(snap.sections.notes?.[0]).toMatchObject({ title: 'Нотатка', tags: ['робота'] })
+    expect(snap.sections.expenses?.items[0]).toMatchObject({ debt: true, regular: false })
+    expect(snap.sections.debts?.items[0].balance).toBe(500)
+    // The plan engine could not count this context: the plan still goes, without numbers.
+    expect(snap.sections.plans?.items[0]).toMatchObject({ title: 'Відпустка', status: 'unknown' })
+    expect(snap.sections.income?.months).toHaveLength(12)
+    expect(snapshotSchema.safeParse(JSON.parse(json)).success).toBe(true)
+  })
+
+  it('sections that were not chosen are neither read nor sent', async () => {
+    const src = stubSources()
+    const read = vi.fn(src.debts.list)
+    src.debts.list = read
+    const snap = await buildSnapshot(src, ['notes'], NOW, '0.1.0')
+    expect(Object.keys(snap.sections)).toEqual(['notes'])
+    expect(read).not.toHaveBeenCalled()
+  })
+})
+
+describe('phone snapshot: a real database', () => {
+  let v: Vault
+  beforeEach(() => {
+    v = openVault()
+  })
+  afterEach(() => v.close())
+
+  /** The real modules for the sections the test helper has; the rest — empty. */
+  function sources(): PhoneSources {
+    const none = async (): Promise<never[]> => []
+    const stub = stubSources()
+    return {
+      ...stub,
+      checklists: v.api.checklists,
+      templates: v.api.templates,
+      clients: v.api.clients,
+      projects: v.api.projects,
+      ideas: { list: none },
+      notes: { list: none }
+    }
+  }
+
+  it('accesses of clients and projects never reach the phone', async () => {
+    const client = await v.api.clients.create({ name: 'Клієнт' })
+    const project = await v.api.projects.create({ title: 'Магазин', clientId: client.id })
+    await v.crm.credentialsApi().create({
+      kind: 'account',
+      projectId: project.id,
+      label: 'Адмінка',
+      url: 'https://admin.shop.example',
+      login: 'owner-login-x',
+      secret: 'hunter2-password-x'
+    })
+    const json = JSON.stringify(await buildSnapshot(sources(), ['clients'], NOW, 't'))
+    expect(json).toContain('Магазин')
+    for (const s of ['hunter2-password-x', 'owner-login-x', 'admin.shop.example', 'Адмінка'])
+      expect(json).not.toContain(s)
+  })
+
+  it('trashed records stay on the computer; checklist items come along', async () => {
+    const kept = await v.api.checklists.create({ title: 'Перед релізом', kind: 'run' })
+    await v.api.checklists.addItem({ checklistId: kept.id, text: 'Прогнати тести' })
+    const gone = await v.api.checklists.create({ title: 'Стара перевірка' })
+    await v.api.checklists.remove(gone.id)
+    const t = await v.api.templates.create({ title: 'Видалений шаблон', body: 'x' })
+    await v.api.templates.remove(t.id)
+    const snap = await buildSnapshot(sources(), ['checklists', 'templates'], NOW, 't')
+    const json = JSON.stringify(snap)
+    expect(json).not.toContain('Стара перевірка')
+    expect(json).not.toContain('Видалений шаблон')
+    const list = snap.sections.checklists?.find((c) => c.title === 'Перед релізом')
+    expect(list?.items.map((i) => i.text)).toEqual(['Прогнати тести'])
+  })
+
+  it('the builder cannot even ask for accesses, local projects or files', () => {
+    const keys = Object.keys(sources())
+    for (const k of ['credentials', 'devProjects', 'files', 'designs', 'components', 'snippets'])
+      expect(keys).not.toContain(k)
+  })
+})

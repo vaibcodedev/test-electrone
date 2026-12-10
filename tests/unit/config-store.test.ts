@@ -10,7 +10,8 @@ import * as fs from 'fs'
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { dirname, join } from 'path'
-import { ConfigStore, DEFAULT_SETTINGS, seedOnce } from '@main/core/config-store'
+import { ConfigStore, DEFAULT_SETTINGS } from '@main/core/config-store'
+import { seedOnce } from '@main/core/seed-once'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
 vi.mock('fs', async (importOriginal) => {

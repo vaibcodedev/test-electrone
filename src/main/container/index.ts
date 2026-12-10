@@ -15,7 +15,6 @@ import { ExtensionFolder } from '../services/extension-folder'
 import { WindowManager } from '../system/window-manager'
 import { TextMenuController } from '../system/text-menu'
 import { TrayController } from '../system/tray'
-import { IdleWatch, powerMonitorSource } from '../system/idle-watch'
 import { timerRoute } from '@shared/domain/time'
 import { ShortcutController } from '../system/shortcuts'
 import { Updater } from '../system/updater'
@@ -32,6 +31,9 @@ import { ContainerDomains } from './domains'
 import { registerCalendarFeeds } from './register-calendar'
 import { createTelegram } from './telegram'
 import type { TelegramService } from '../services/telegram'
+import { createPhone } from './phone'
+import type { PhoneService } from '../services/phone'
+import { startIdleWatch } from './idle'
 
 export class Container extends ContainerDomains {
   /** Built in the constructor: it needs the profile (no copies to an outside folder from the sandbox). */
@@ -49,10 +51,11 @@ export class Container extends ContainerDomains {
   readonly sandbox: SandboxService
   /** «Telegram»: links and ideas from the phone, polled while Vault runs (init starts it). */
   readonly telegram: TelegramService
+  /** «Телефон»: the encrypted copy on the person's Cloudflare Worker, published while Vault runs (init starts it). */
+  readonly phone: PhoneService
   readonly api: Api
   /** «Вас не було N хв»: started by init() (powerMonitor needs app ready); off in automated runs. */
-  private idleWatch: IdleWatch | null = null
-  private heartbeat: NodeJS.Timeout | null = null
+  private stopIdle: () => void = () => undefined
   private disposed = false
 
   /** `profile`: «Тестовий режим» or the real data; index.ts has already pointed userData at its folder. */
@@ -176,6 +179,7 @@ export class Container extends ContainerDomains {
       canWrite: profile.kind === 'main'
     })
     this.telegram = createTelegram(this)
+    this.phone = createPhone(this)
     this.api = buildApi(this)
     this.capture = new CaptureServer(
       this.config,
@@ -196,9 +200,12 @@ export class Container extends ContainerDomains {
     })
   }
 
-  /** Before dispose on quit: the Telegram message in hand is finished (at most 3 s) while the database is open. */
+  /**
+   * Before dispose on quit, while the database is open: the Telegram message in hand is finished and unpublished
+   * changes go to the phone (at most 3 s each, side by side).
+   */
   async settle(): Promise<void> {
-    await this.telegram.stop(3000)
+    await Promise.all([this.telegram.stop(3000), this.phone.flush(3000)])
   }
 
   /**
@@ -216,33 +223,18 @@ export class Container extends ContainerDomains {
         log.error('[dispose]', name, e)
       }
     }
-    step('timer', () => {
-      this.idleWatch?.stop()
-      if (this.heartbeat) clearInterval(this.heartbeat)
-    })
+    step('timer', () => this.stopIdle())
     step('reminders', () => this.reminders.stop())
     step('scripts', () => this.scripts.killAll())
     step('capture', () => this.capture.stop())
     step('telegram', () => void this.telegram.stop())
+    step('phone', () => this.phone.stop())
     step('backup', () => this.backup.stop())
     step('updater', () => this.updater.stop())
     step('tray', () => this.tray.destroy())
     step('config', () => this.config.flush())
     step('ai chats', () => this.aiChats.flush())
     step('db', () => this.db.close())
-  }
-
-  /**
-   * The idle question: input / lock / sleep while a timer runs, and the gap of a Vault closed with a timer running
-   * (heartbeat once a minute). Automated runs (VAULT_NO_NOTIFY) skip it unless VAULT_IDLE_TEST asks for it.
-   */
-  private startIdleWatch(): void {
-    if (process.env.VAULT_NO_NOTIFY === '1' && process.env.VAULT_IDLE_TEST !== '1') return
-    this.timer.checkClosedGap()
-    this.timer.beat()
-    this.heartbeat = setInterval(() => this.timer.beat(), 60_000)
-    this.idleWatch = new IdleWatch(powerMonitorSource(), this.timer)
-    this.idleWatch.start()
   }
 
   /** Opens the database (runs pending migrations, a safety copy is made before them). */
@@ -278,7 +270,7 @@ export class Container extends ContainerDomains {
     })
     housekeep('timer', () => {
       this.timer.reconcile()
-      this.startIdleWatch()
+      this.stopIdle = startIdleWatch(this.timer)
     })
     housekeep('checklist seeds', () => this.checklists.seedIfEmpty(this.config))
     housekeep('freelance seeds', () => this.freelance.seedIfEmpty(this.config))
@@ -287,6 +279,7 @@ export class Container extends ContainerDomains {
     housekeep('design file sizes', () => this.media.backfillImageBytes())
     registerCalendarFeeds(this)
     housekeep('telegram', () => void this.telegram.start())
+    housekeep('phone', () => this.phone.start())
     housekeep('trash purge', () => this.trash.purgeExpired())
     housekeep('stale drafts', () => this.trash.purgeStaleDrafts())
     // A newer bundled extension goes to the folder Chrome loads (async; logs and never throws).

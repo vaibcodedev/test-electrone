@@ -6,7 +6,7 @@
 import type { Api } from '@shared/api'
 import type { ProfileKind, SeedProgress, SeedSet } from '@shared/domain/sandbox'
 import { SEED_SET_META, SEED_SETS } from '@shared/domain/sandbox'
-import type { SeedLedger } from '../core/config-store'
+import type { SeedLedger } from '../core/seed-once'
 import type { EventBus } from '../core/event-bus'
 import { log } from '../core/logger'
 import { addDays, startOfDay, UserError } from '../core/util'
