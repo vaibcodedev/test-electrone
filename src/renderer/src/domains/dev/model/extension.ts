@@ -1,10 +1,11 @@
 import type { CaptureClient } from '@shared/domain/dev'
 import { fmtDayFull } from '@/lib/format/format'
 
+export const EXTENSIONS_PAGE = 'chrome://extensions'
+
 export const INSTALL_STEPS = [
   'Увімкніть «Режим розробника» праворуч угорі.',
-  'Натисніть «Завантажити розпаковане».',
-  'Вставте шлях (Ctrl+V) у поле «Папка» й натисніть «Вибрати папку».'
+  'Натисніть «Завантажити розпаковане».'
 ]
 
 /** «Розширення Vault · …abcdef · з 25 листопада»: which extension got the key, and when. */

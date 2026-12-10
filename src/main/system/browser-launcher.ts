@@ -1,7 +1,8 @@
 /**
  * Opens chrome://extensions for «Встановити розширення». shell.openExternal cannot open chrome:// pages
  * (Windows has no handler for that scheme), so Chrome itself is started with the URL: an already running
- * Chrome opens it as a new tab. Chrome is looked up in the App Paths registry key, then in the usual folders.
+ * Chrome may open just a new tab instead (it guards chrome:// pages), so the settings card also offers the
+ * address to copy. Chrome is looked up in the App Paths registry key, then in the usual folders.
  */
 import { execFile, spawn } from 'child_process'
 import { existsSync } from 'fs'
