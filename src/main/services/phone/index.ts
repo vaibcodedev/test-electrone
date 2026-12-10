@@ -1,16 +1,14 @@
 /**
  * «Телефон»: publishes an end-to-end encrypted snapshot of the chosen sections to the person's own Cloudflare Worker
- * (when — scheduler.ts; how — publish-once.ts; state — publisher.ts). `mode`: `live` — Electron's net; `quiet` —
- * automated runs, a pretend Worker; `off` — «Тестовий режим». One operation at a time (`serial`): a publish never
- * meets a half-rotated key.
+ * (when — scheduler.ts; how — publish-once.ts; state — publisher.ts), which Vault sets up there itself
+ * (cloud-actions.ts). `mode`: `live` — Electron's net; `quiet` — automated runs, a pretend Worker and Cloudflare;
+ * `off` — «Тестовий режим». One operation at a time (`serial`): a publish never meets a half-rotated key.
  */
 import type { PhoneApi } from '@shared/api'
-import { decodeSetupCode } from '@shared/domain/phone/pairing'
 import {
   phoneEnabledSchema,
   phoneForgetSchema,
   phoneSectionsSchema,
-  phoneSetupSchema,
   type PhonePairing,
   type PhoneStatus
 } from '@shared/domain/phone/status'
@@ -18,62 +16,17 @@ import { NO_PHONE } from '../../core/config-shape'
 import { log } from '../../core/logger'
 import { UserError } from '../../core/util'
 import { phoneApi } from './api'
-import { CONFLICT, describeFailure, logLine } from './errors'
+import { PhoneCloudActions } from './cloud-actions'
+import { describeFailure, logLine } from './errors'
 import { RETRY_MS } from './scheduler'
-import { wipeAt, writerFor } from './publish-once'
-import { PhonePublisher } from './publisher'
-import {
-  BAD_CODE,
-  checkSetup,
-  FORGET_NOT_WIPED,
-  newInstallId,
-  OLD_NOT_WIPED,
-  pairingCode
-} from './setup'
+import { writerFor } from './publish-once'
+import { FORGET_NOT_WIPED, pairingCode } from './setup'
 
 export type { PhoneStore } from './publish-once'
 export type { PhoneDeps } from './publisher'
 export { UNAVAILABLE_IN_SANDBOX } from './setup'
 
-export class PhoneService extends PhonePublisher {
-  async connect(input: unknown): Promise<PhoneStatus> {
-    this.ensureAvailable()
-    const setup = decodeSetupCode(phoneSetupSchema.parse(input).code)
-    if (!setup) throw new UserError(BAD_CODE)
-    return this.serial(async () => {
-      this.keys.assertKeychain()
-      const installId = this.store.phone.installId ?? newInstallId()
-      // Kept even when the code is refused: the Worker may have recorded it as the writer.
-      this.store.updatePhone({ installId })
-      const { conflict } = await checkSetup(this.deps.fetch, setup, installId)
-      const old = this.store.phone.url
-      const sameUrl = old === setup.url
-      // The old Worker would keep serving the last snapshot to the old phone: wiped first, or nothing changes.
-      const oldKeys = this.keys.get()
-      if (old && !sameUrl && oldKeys) {
-        const target = { url: old, owner: oldKeys.owner, installId }
-        if ((await wipeAt(this.deps.fetch, target, this.warn)) === 'failed')
-          throw new UserError(OLD_NOT_WIPED)
-      }
-      this.keys.setOwner(setup.owner)
-      // Another address: the old phone must not read the new one with the old keys.
-      if (sameUrl) this.keys.ensure()
-      else this.keys.rotate()
-      this.store.updatePhone({
-        url: setup.url,
-        installId,
-        enabled: true,
-        readerSent: false,
-        wipePending: false,
-        lastHash: null
-      })
-      this.conflict = conflict
-      this.setState(conflict ? 'error' : 'idle', conflict ? CONFLICT : null)
-      if (!conflict) this.when.soon()
-      return this.status()
-    })
-  }
-
+export class PhoneService extends PhoneCloudActions {
   async setEnabled(input: unknown): Promise<PhoneStatus> {
     const { enabled } = phoneEnabledSchema.parse(input)
     if (enabled) this.configured()
@@ -167,8 +120,10 @@ export class PhoneService extends PhonePublisher {
   }
 
   /**
-   * «Забути сховище»: the cloud copy is wiped, then every key and the address are forgotten. When the wipe fails, nothing
-   * is forgotten (the owner key is what wipes it later) — unless `force`, which the card asks for separately.
+   * «Забути сховище»: the cloud copy is wiped, then the address and the keys of publishing are forgotten. When the wipe
+   * fails, nothing is forgotten (the owner key is what wipes it later) — unless `force`, which the card asks for
+   * separately. A storage Vault created stays known with the Cloudflare token (it is `partial` then): «Продовжити»
+   * connects to it again, «Скасувати й прибрати» deletes it from Cloudflare, «Забути без видалення» forgets it too.
    */
   async forget(input?: unknown): Promise<PhoneStatus> {
     this.ensureAvailable()
@@ -181,8 +136,9 @@ export class PhoneService extends PhonePublisher {
         this.setState('error', FORGET_NOT_WIPED)
         throw new UserError(FORGET_NOT_WIPED)
       }
-      this.keys.clear()
-      this.store.updatePhone({ ...NO_PHONE, installId: this.store.phone.installId })
+      this.keys.clearPublishing()
+      const { installId, cloud } = this.store.phone
+      this.store.updatePhone({ ...NO_PHONE, installId, cloud })
       return this.stopped()
     })
   }

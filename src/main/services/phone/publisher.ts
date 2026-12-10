@@ -4,9 +4,13 @@
  * settings actions on top.
  */
 import { PhoneNetworkError, type PhoneFetch } from '@shared/domain/phone/client'
+import type { PhoneCloudStatus, PhoneCloudStep } from '@shared/domain/phone/cloud'
 import type { PhoneState, PhoneStatus } from '@shared/domain/phone/status'
 import { log } from '../../core/logger'
 import { now as clock, UserError } from '../../core/util'
+import type { BundleSource } from './cloudflare/bundle'
+import type { CloudflareFetch } from './cloudflare/client'
+import { workerUrl } from './cloudflare/deploy'
 import { describeFailure, logLine } from './errors'
 import { FOREIGN_MACHINE, PhoneKeyring, type Cipher, type PhoneKeys } from './keys'
 import { publishOnce, wipeAt, type PhoneStore, type WipeResult } from './publish-once'
@@ -18,6 +22,10 @@ export interface PhoneDeps {
   store: PhoneStore
   cipher: Cipher
   fetch: PhoneFetch
+  /** The Cloudflare API (setting the storage up from Vault): Electron's net, or the fake one in automated runs. */
+  cloudflare: CloudflareFetch
+  /** The phone app and the Worker shipped with this build. */
+  bundle: BundleSource
   mode: 'live' | 'quiet' | 'off'
   /** The app's API (only read methods are used). */
   sources: () => PhoneSources
@@ -42,6 +50,8 @@ export class PhonePublisher {
   protected conflict = false
   protected readonly when: PublishScheduler
   protected chain: Promise<unknown> = Promise.resolve()
+  /** What Vault is doing in Cloudflare now. */
+  protected cloudStep: PhoneCloudStep | null = null
   /** The fingerprint of the base the last publish (or «unchanged») saw, and the hash it left. */
   private seen: { print: string; hash: string | null } | null = null
   /** data:changed events so far: part of the fingerprint (a restored backup reopens the connection). */
@@ -71,7 +81,31 @@ export class PhonePublisher {
       lastPublishedAt: cfg.lastPublishedAt,
       lastSize: cfg.lastSize,
       pending: this.when.dirty,
-      wipePending: cfg.wipePending
+      wipePending: cfg.wipePending,
+      cloud: this.cloudStatus()
+    }
+  }
+
+  /**
+   * Vault publishes to the Worker it created: its record is finished and the address and owner key are that Worker's.
+   * A record without that (a setup that stopped, a storage forgotten, a failed switch from another one) is `partial`.
+   */
+  protected cloudAttached(): boolean {
+    const rec = this.store.phone.cloud
+    if (!rec?.version || !rec.subdomain) return false
+    return this.store.phone.url === workerUrl(rec) && this.keys.hasOwner()
+  }
+
+  private cloudStatus(): PhoneCloudStatus {
+    const rec = this.store.phone.cloud
+    const shipped = this.deps.bundle.version()
+    const ready = this.cloudAttached()
+    return {
+      state: !rec ? 'none' : ready ? 'ready' : 'partial',
+      token: this.keys.hasCloudToken(),
+      updateAvailable: ready && !!shipped && rec?.version !== shipped,
+      step: this.cloudStep,
+      bundled: !!shipped
     }
   }
 

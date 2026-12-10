@@ -19,8 +19,6 @@ export default defineConfig(
       '.claude',
       // Local state and temporary bundles of `wrangler dev`.
       '**/.wrangler',
-      // The built phone app (minified).
-      'cloud/pwa-dist',
       // Local visual baselines: the app writes its extension into the test data folder there.
       '.visual'
     ]

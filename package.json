@@ -23,12 +23,12 @@
     "test:visual": "npm run build && node scripts/visual.mjs check",
     "start": "node scripts/electron-vite.mjs preview",
     "dev": "node scripts/electron-vite.mjs dev",
-    "build": "npm run typecheck && npm run lint:arch && npm run check:icons && node scripts/electron-vite.mjs build",
+    "build": "npm run typecheck && npm run lint:arch && npm run check:icons && node scripts/electron-vite.mjs build && node scripts/build-phone.mjs",
     "postinstall": "install-electron",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win --publish never",
-    "build:mac": "node scripts/electron-vite.mjs build && electron-builder --mac",
-    "build:linux": "node scripts/electron-vite.mjs build && electron-builder --linux",
+    "build:mac": "node scripts/electron-vite.mjs build && node scripts/build-phone.mjs && electron-builder --mac",
+    "build:linux": "node scripts/electron-vite.mjs build && node scripts/build-phone.mjs && electron-builder --linux",
     "db:generate": "drizzle-kit generate",
     "release:win": "npm run build && electron-builder --win --publish never && node scripts/publish-release.mjs",
     "snap": "node scripts/snap.mjs",
@@ -39,9 +39,7 @@
     "build-storybook": "node scripts/storybook.mjs build -o storybook-static",
     "check:classes": "node scripts/check-classes.mjs",
     "check:icons": "node scripts/audit-icons.mjs",
-    "mobile:build": "node scripts/vite-mobile.mjs build",
-    "phone:setup": "npm run mobile:build && node scripts/phone-setup.mjs",
-    "phone:deploy": "npm run mobile:build && node scripts/phone-setup.mjs --deploy-only"
+    "mobile:build": "node scripts/build-phone.mjs"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",

@@ -1,21 +1,35 @@
 /** Settings → Телефон: an encrypted copy of chosen sections on the person's own Cloudflare Worker, read by the phone. */
 
 import type {
+  PhoneCloudResult,
+  PhoneCloudSetupInput,
+  PhoneCloudTokenInput
+} from '../domain/phone/cloud'
+import type {
   PhoneEnabledInput,
   PhoneForgetInput,
   PhonePairing,
   PhoneSectionsInput,
-  PhoneSetupInput,
   PhoneStatus
 } from '../domain/phone/status'
 
 export interface PhoneApi {
   status(): Promise<PhoneStatus>
   /**
-   * Saves the setup code from `npm run phone:setup` (checked with the Worker first), makes new keys and turns
-   * publishing on. Another copy of Vault publishes there already — saved anyway, `conflict` in the status.
+   * «Налаштувати»: with a Cloudflare API token (or the saved one), Vault creates the D1 database, uploads the Worker
+   * with the phone app, connects and turns publishing on. Continues a setup that stopped half-way. The token sees
+   * several accounts and none was chosen — `accounts` comes back and nothing is done yet.
    */
-  connect(input: PhoneSetupInput): Promise<PhoneStatus>
+  setupCloud(input?: PhoneCloudSetupInput): Promise<PhoneCloudResult>
+  /** «Оновити сховище»: the Worker and the phone app shipped with this Vault; keys and data stay. */
+  updateCloud(input?: PhoneCloudTokenInput): Promise<PhoneStatus>
+  /** «Видалити сховище»: deletes the Worker and the database Vault created, then forgets the storage. */
+  removeCloud(input?: PhoneCloudTokenInput): Promise<PhoneStatus>
+  /**
+   * Forgets the Cloudflare token and — unless Vault publishes to it — the record of the storage it created (left in
+   * Cloudflare, to delete in its dashboard). No request is made.
+   */
+  forgetCloud(): Promise<PhoneStatus>
   setEnabled(input: PhoneEnabledInput): Promise<PhoneStatus>
   setSections(input: PhoneSectionsInput): Promise<PhoneStatus>
   /** Publishes now, even when nothing changed. */

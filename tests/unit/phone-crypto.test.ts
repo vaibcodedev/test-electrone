@@ -1,5 +1,5 @@
 /**
- * «Телефон»: the snapshot encryption (WebCrypto AES-GCM over gzip, chunked) and the setup / pairing codes — the
+ * «Телефон»: the snapshot encryption (WebCrypto AES-GCM over gzip, chunked) and the pairing code — the
  * contract the phone app relies on.
  */
 import { describe, expect, it } from 'vitest'
@@ -10,13 +10,7 @@ import {
   sealSnapshot
 } from '@shared/domain/phone/crypto'
 import { fromBase64Url, randomToken, toBase64Url } from '@shared/domain/phone/encoding'
-import {
-  decodePairingCode,
-  decodeSetupCode,
-  encodePairingCode,
-  encodeSetupCode,
-  phoneOrigin
-} from '@shared/domain/phone/pairing'
+import { decodePairingCode, encodePairingCode, phoneOrigin } from '@shared/domain/phone/pairing'
 import { CHUNK_PLAIN_BYTES, CHUNK_TEXT_MAX } from '@shared/domain/phone/protocol'
 
 /** Text that hardly compresses: random base64. */
@@ -65,17 +59,10 @@ describe('snapshot encryption', () => {
   })
 })
 
-describe('setup and pairing codes', () => {
+describe('the pairing code', () => {
   const url = 'https://vault-phone.someone.workers.dev'
 
-  it('round-trip, whitespace and line breaks of a pasted code are ignored', () => {
-    const owner = randomToken()
-    const setup = encodeSetupCode({ v: 1, url, owner })
-    expect(decodeSetupCode(`  ${setup.slice(0, 20)}\n${setup.slice(20)} `)).toEqual({
-      v: 1,
-      url,
-      owner
-    })
+  it('round-trips, whitespace and line breaks of a pasted code are ignored', () => {
     const pairing = {
       v: 1 as const,
       url,
@@ -83,22 +70,21 @@ describe('setup and pairing codes', () => {
       key: randomToken(),
       caps: ['read' as const]
     }
-    expect(decodePairingCode(encodePairingCode(pairing))).toEqual(pairing)
+    const code = encodePairingCode(pairing)
+    expect(decodePairingCode(`  ${code.slice(0, 20)}\n${code.slice(20)} `)).toEqual(pairing)
   })
 
-  it('the setup script builds the same setup code (Buffer base64url of the JSON)', () => {
-    const owner = randomToken()
-    const code = `VAULT-SETUP-1.${Buffer.from(JSON.stringify({ v: 1, url, owner })).toString('base64url')}`
-    expect(decodeSetupCode(code)).toEqual({ v: 1, url, owner })
-  })
-
-  it('one code is never taken for the other, and damaged codes are refused', () => {
-    const owner = randomToken()
-    const setup = encodeSetupCode({ v: 1, url, owner })
-    expect(decodePairingCode(setup)).toBeNull()
-    expect(decodeSetupCode(setup.slice(0, -3))).toBeNull()
-    expect(decodeSetupCode('VAULT-SETUP-1.e30')).toBeNull()
-    expect(decodeSetupCode('hello')).toBeNull()
+  it('damaged codes are refused', () => {
+    const code = encodePairingCode({
+      v: 1,
+      url,
+      read: randomToken(),
+      key: randomToken(),
+      caps: ['read']
+    })
+    expect(decodePairingCode(code.slice(0, -3))).toBeNull()
+    expect(decodePairingCode('VAULT-PHONE-1.e30')).toBeNull()
+    expect(decodePairingCode('hello')).toBeNull()
   })
 
   it('the address: https origin only (http just for localhost)', () => {
@@ -109,8 +95,7 @@ describe('setup and pairing codes', () => {
     expect(phoneOrigin('https://user:pw@a.workers.dev')).toBeNull()
     expect(phoneOrigin('https://a.workers.dev/?x=1')).toBeNull()
     expect(phoneOrigin('javascript:alert(1)')).toBeNull()
-    expect(
-      decodeSetupCode(encodeSetupCode({ v: 1, url: 'http://evil.example', owner: randomToken() }))
-    ).toBeNull()
+    const evil = { v: 1 as const, read: randomToken(), key: randomToken(), caps: ['read' as const] }
+    expect(decodePairingCode(encodePairingCode({ ...evil, url: 'http://evil.example' }))).toBeNull()
   })
 })

@@ -1,6 +1,6 @@
 /**
- * The phone app (a PWA): built into cloud/pwa-dist, which the Worker serves under a strict CSP (cloud/src/http.ts) —
- * no inline scripts or styles, nothing from other hosts, no data: fonts. Run through `npm run mobile:build`.
+ * The phone app (a PWA): built into out/phone/pwa, which the Worker serves under a strict CSP (cloud/src/http.ts) —
+ * no inline scripts or styles, nothing from other hosts, no data: fonts. Run through scripts/build-phone.mjs (part of `npm run build`).
  */
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -47,7 +47,7 @@ export default defineConfig({
   resolve: { alias: aliases('@', '@shared'), dedupe: ['react', 'react-dom'] },
   plugins: [react(), tailwindcss(), serviceWorker()],
   build: {
-    outDir: resolve('cloud/pwa-dist'),
+    outDir: resolve('out/phone/pwa'),
     emptyOutDir: true,
     // Inlined assets would be data: addresses, which the CSP refuses for fonts.
     assetsInlineLimit: 0,

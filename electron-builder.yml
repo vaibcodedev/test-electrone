@@ -8,6 +8,8 @@ directories:
 # electron-builder itself). A list of exclusions shipped local screenshots, Storybook and tests inside app.asar.
 files:
   - out/**
+  # The phone app and the Worker go unpacked to resources/phone (below), not into app.asar.
+  - '!out/phone/**'
   - resources/**
 # SQL migrations are applied at startup from resources/migrations.
 extraResources:
@@ -16,6 +18,9 @@ extraResources:
   # Unpacked Chrome extension (load via chrome://extensions → «Загрузить распакованное»).
   - from: extension
     to: extension
+  # «Телефон»: what Vault uploads to the person's Cloudflare (npm run build → out/phone).
+  - from: out/phone
+    to: phone
 asarUnpack:
   - resources/**
   - '**/*.node'

@@ -1,9 +1,11 @@
 /**
  * «Телефон»: viewing Vault on the phone while the computer is off — an end-to-end encrypted snapshot on the person's
- * own Cloudflare Worker. protocol.ts — the wire contract; crypto.ts — encryption; pairing.ts — the setup and pairing
- * codes; snapshot.ts / sections.ts — what a snapshot holds; client.ts — HTTP clients for Vault and the phone app.
+ * own Cloudflare Worker. protocol.ts — the wire contract; crypto.ts — encryption; pairing.ts — the pairing code;
+ * cloud.ts — setting up the person's Cloudflare from Vault; snapshot.ts / sections.ts — what a snapshot holds;
+ * client.ts — HTTP clients for Vault and the phone app.
  */
 export * from './client'
+export * from './cloud'
 export * from './crypto'
 export * from './encoding'
 export * from './pairing'

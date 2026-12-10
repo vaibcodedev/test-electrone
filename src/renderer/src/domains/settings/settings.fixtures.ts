@@ -209,7 +209,7 @@ export const TELEGRAM_SANDBOX: TelegramStatus = {
   unavailable: 'У «Тестовому режимі» бот не працює — вийдіть із нього, щоб підключити Telegram.'
 }
 
-/** «Телефон»: not set up yet — the setup code field. */
+/** «Телефон»: not set up yet — the steps and the Cloudflare token field. */
 export const PHONE_NONE: PhoneStatus = {
   available: true,
   unavailable: null,
@@ -223,18 +223,40 @@ export const PHONE_NONE: PhoneStatus = {
   lastPublishedAt: null,
   lastSize: null,
   pending: false,
-  wipePending: false
+  wipePending: false,
+  cloud: { state: 'none', token: false, updateAvailable: false, step: null, bundled: true }
+}
+
+/** Set up half-way (offline, a limit): «Продовжити» with the saved token. */
+export const PHONE_PARTIAL: PhoneStatus = {
+  ...PHONE_NONE,
+  error: null,
+  cloud: { ...PHONE_NONE.cloud, state: 'partial', token: true }
 }
 
 export const PHONE_CONNECTED: PhoneStatus = {
   ...PHONE_NONE,
   configured: true,
-  url: 'https://vault-phone.my-name.workers.dev',
+  url: 'https://vault-phone-k3x9a2q7.vault-m4p8.workers.dev',
+  cloud: { ...PHONE_NONE.cloud, state: 'ready', token: true },
   enabled: true,
   sections: PHONE_SECTIONS.filter((s) => s !== 'english' && s !== 'questions'),
   state: 'idle',
   lastPublishedAt: T0 - 3 * 60_000,
   lastSize: 48_200
+}
+
+/** This Vault ships a newer phone app: «Оновити сховище». */
+export const PHONE_UPDATE: PhoneStatus = {
+  ...PHONE_CONNECTED,
+  cloud: { ...PHONE_CONNECTED.cloud, updateAvailable: true }
+}
+
+/** Set up by hand before Vault could do it itself (npm run phone:setup of the earlier betas). */
+export const PHONE_MANUAL: PhoneStatus = {
+  ...PHONE_CONNECTED,
+  url: 'https://vault-phone.my-name.workers.dev',
+  cloud: PHONE_NONE.cloud
 }
 
 export const PHONE_OFFLINE: PhoneStatus = {

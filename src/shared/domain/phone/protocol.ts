@@ -3,7 +3,8 @@
  * phone app (reader). Plain constants and types without dependencies — the Worker imports this file as is.
  *
  * Credentials (all 32 random bytes, base64url):
- *  - owner key — the Worker secret OWNER_KEY, made by `npm run phone:setup`; only Vault has it (in the setup code).
+ *  - owner key — the Worker secret OWNER_KEY, made by Vault when it deploys the Worker to the person's Cloudflare; only
+ *    Vault has it.
  *    Every write needs it: nobody else can create or fill storage on the public address.
  *  - read token — made by Vault, the Worker keeps only its SHA-256; the phone has it (in the pairing code). It reads
  *    the current snapshot and nothing else: the phone can never overwrite it.

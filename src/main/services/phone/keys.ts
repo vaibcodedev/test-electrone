@@ -1,7 +1,8 @@
 /**
- * The three secrets of «Телефон» in config.json `secrets`, encrypted by the OS keychain (SecretBox / DPAPI): the
- * owner key (writes to the Worker), the read token and the data key (both also in the pairing code). Never in the
- * renderer (except the pairing code on request), the log, an error, an export or a backup.
+ * The secrets of «Телефон» in config.json `secrets`, encrypted by the OS keychain (SecretBox / DPAPI): the owner key
+ * (writes to the Worker), the read token and the data key (both also in the pairing code), and the Cloudflare API
+ * token with the owner key of a Worker being deployed. Never in the renderer (except the pairing code on request), the
+ * log, an error, an export or a backup.
  */
 import { newDataKey } from '@shared/domain/phone/crypto'
 import { randomToken } from '@shared/domain/phone/encoding'
@@ -10,6 +11,10 @@ import { UserError } from '../../core/util'
 const OWNER = 'phone:owner'
 const READ = 'phone:read'
 const KEY = 'phone:key'
+/** The Cloudflare API token: kept so «Оновити сховище» and «Видалити сховище» are one click. */
+const CF_TOKEN = 'phone:cloudflare'
+/** The owner key of a Worker Vault is deploying: it becomes the owner key once connected. */
+const NEXT_OWNER = 'phone:owner-next'
 
 export interface SecretStore {
   secret(key: string): string | null
@@ -94,7 +99,39 @@ export class PhoneKeyring {
     if (!this.read(READ) || !this.read(KEY)) this.rotate()
   }
 
-  clear(): void {
+  /** The keys of publishing (owner, read token, data key); the Cloudflare token and a pending owner key stay. */
+  clearPublishing(): void {
     for (const k of [OWNER, READ, KEY]) this.store.setSecret(k, null)
+  }
+
+  /** Every key of «Телефон», the Cloudflare token included. */
+  clear(): void {
+    for (const k of [OWNER, READ, KEY, CF_TOKEN, NEXT_OWNER]) this.store.setSecret(k, null)
+  }
+
+  /** Saved and readable here: a token from another computer or user counts as none (the card asks again). */
+  hasCloudToken(): boolean {
+    return this.read(CF_TOKEN) !== null
+  }
+
+  cloudToken(): string | null {
+    return this.read(CF_TOKEN)
+  }
+
+  setCloudToken(token: string | null): void {
+    this.write(CF_TOKEN, token)
+  }
+
+  /** The owner key for the Worker being deployed: made once and kept, so a retry uploads the same one. */
+  nextOwner(): string {
+    const saved = this.read(NEXT_OWNER)
+    if (saved) return saved
+    const owner = randomToken()
+    this.write(NEXT_OWNER, owner)
+    return owner
+  }
+
+  clearNextOwner(): void {
+    this.store.setSecret(NEXT_OWNER, null)
   }
 }

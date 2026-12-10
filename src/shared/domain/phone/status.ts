@@ -1,9 +1,7 @@
 /** «Налаштування › Телефон»: what the card sends and what it shows. Never a token or a key — only the pairing code, on request. */
 import { z } from 'zod'
+import type { PhoneCloudStatus } from './cloud'
 import { PHONE_SECTIONS, type PhoneSection } from './snapshot'
-
-export const phoneSetupSchema = z.object({ code: z.string().trim().min(1).max(2000) })
-export type PhoneSetupInput = z.input<typeof phoneSetupSchema>
 
 export const phoneEnabledSchema = z.object({ enabled: z.boolean() })
 export type PhoneEnabledInput = z.input<typeof phoneEnabledSchema>
@@ -31,7 +29,7 @@ export interface PhoneStatus {
   /** false — not in this copy («Тестовий режим»); `unavailable` says why. */
   available: boolean
   unavailable: string | null
-  /** The setup code was pasted (the address and the owner key are saved). */
+  /** Connected to a storage (the address and the owner key are saved). */
   configured: boolean
   /** The Worker's address (origin). */
   url: string | null
@@ -51,6 +49,8 @@ export interface PhoneStatus {
    * as it can (publishing on or off).
    */
   wipePending: boolean
+  /** The storage on the person's Cloudflare as Vault set it up (cloud.ts). */
+  cloud: PhoneCloudStatus
 }
 
 /** The pairing code for the phone: QR or text. Shown only on request, never stored by the renderer. */

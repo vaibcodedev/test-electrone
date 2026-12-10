@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { ENGLISH_NEW_PER_DAY, ENGLISH_REVIEWS_PER_DAY } from '@shared/domain/english'
 import { DEFAULT_IDLE_MINUTES } from '@shared/domain/time'
 import { log } from './logger'
+import { CLOUDFLARE_ACCOUNT_RE } from '@shared/domain/phone/cloud'
 import { INSTALL_ID_RE } from '@shared/domain/phone/protocol'
 import { PHONE_SECTIONS } from '@shared/domain/phone/snapshot'
 
@@ -65,13 +66,42 @@ export const NO_TELEGRAM: TelegramConfig = {
   botUsername: null
 }
 
+const CLOUD_NAME_RE = /^vault-phone-[a-z0-9]{8}$/
+
 /**
- * «Телефон»: publishing to the person's Worker (the owner key, the read token and the data key live in `secrets`).
- * Outside `settings` on purpose: only PhoneService writes it.
+ * The storage Vault created on the person's Cloudflare (services/phone/cloudflare): what it may update and delete —
+ * nothing else on that account is ever touched. Saved step by step, so a setup that stopped half-way continues.
+ */
+export const phoneCloudSchema = z.object({
+  accountId: z.string().regex(CLOUDFLARE_ACCOUNT_RE),
+  /** The Worker's name, random and checked as free before Vault took it. */
+  scriptName: z.string().regex(CLOUD_NAME_RE),
+  databaseName: z.string().regex(CLOUD_NAME_RE),
+  /** The D1 database Vault created (or found under its own reserved name after a lost answer). */
+  databaseId: z
+    .string()
+    .regex(/^[0-9a-f-]{32,36}$/)
+    .nullable(),
+  /** The account's workers.dev subdomain. */
+  subdomain: z
+    .string()
+    .regex(/^[a-z0-9-]{1,63}$/)
+    .nullable(),
+  /** The Worker was uploaded at least once (from then on deleting it is Vault's to do). */
+  uploaded: z.boolean(),
+  /** The bundle version (out/phone/bundle.json) deployed last; null — not finished yet. */
+  version: z.string().max(64).nullable()
+})
+
+export type PhoneCloudConfig = z.infer<typeof phoneCloudSchema>
+
+/**
+ * «Телефон»: publishing to the person's Worker (the owner key, the read token, the data key and the Cloudflare token
+ * live in `secrets`). Outside `settings` on purpose: only PhoneService writes it.
  */
 export const phoneConfigSchema = z.object({
   enabled: z.boolean(),
-  /** The Worker's origin from the setup code. */
+  /** The Worker's origin. */
   url: z.string().max(300).nullable(),
   sections: z.array(z.enum(PHONE_SECTIONS)).max(PHONE_SECTIONS.length),
   /** This installation (dev and the installed app have their own config, so their own id). */
@@ -83,7 +113,8 @@ export const phoneConfigSchema = z.object({
   /** SHA-256 of the last published sections: an unchanged base is not published again. */
   lastHash: z.string().max(100).nullable(),
   lastPublishedAt: z.number().nullable(),
-  lastSize: z.number().nullable()
+  lastSize: z.number().nullable(),
+  cloud: phoneCloudSchema.nullable()
 })
 
 export type PhoneConfig = z.infer<typeof phoneConfigSchema>
@@ -97,7 +128,8 @@ export const NO_PHONE: PhoneConfig = {
   wipePending: false,
   lastHash: null,
   lastPublishedAt: null,
-  lastSize: null
+  lastSize: null,
+  cloud: null
 }
 
 const NO_BACKUP_FOLDER: BackupFolderState = {
