@@ -1,0 +1,146 @@
+/** Фінанси in a phone snapshot: month totals, records and the derived numbers Vault counted. */
+import { z } from 'zod'
+import { id, money, num, str, ts } from './fields'
+
+/** Totals of one month as the Фінанси pages count them (MonthReport). */
+export const financeMonthSchema = z.object({
+  /** yyyy-mm */
+  month: str,
+  incomeTotal: money,
+  /** Contract payments, net of the platform fee. */
+  contracts: money,
+  otherIncome: money,
+  expenses: money,
+  creditPurchases: money,
+  profit: money,
+  expensesByCategory: z.array(z.object({ category: str, amount: num, currency: str }))
+})
+
+export const incomeSchema = z.object({
+  months: z.array(financeMonthSchema),
+  /** Other income (one-off and regular ones marked «Отримано»). */
+  other: z.array(
+    z.object({ id, title: str, amount: num, currency: str, kind: str, at: ts, note: str })
+  ),
+  /** Paid contract payments with the platform fee applied. */
+  contracts: z.array(
+    z.object({
+      id,
+      projectTitle: str,
+      clientName: str.nullable(),
+      platformName: str.nullable(),
+      gross: num,
+      fee: num,
+      net: num,
+      currency: str,
+      paidAt: ts
+    })
+  )
+})
+
+export const expensesSchema = z.object({
+  months: z.array(financeMonthSchema),
+  items: z.array(
+    z.object({
+      id,
+      title: str,
+      amount: num,
+      currency: str,
+      category: str,
+      at: ts,
+      note: str,
+      /** Paid as a regular payment. */
+      regular: z.boolean(),
+      /** Interest or a fee of a debt (read-only in Vault). */
+      debt: z.boolean()
+    })
+  ),
+  /** «Регулярні платежі». */
+  regular: z.array(
+    z.object({
+      id,
+      title: str,
+      amount: num,
+      currency: str,
+      /** monthly | yearly */
+      period: str,
+      billingDay: num,
+      billingMonth: num,
+      category: str,
+      active: z.boolean(),
+      essential: z.boolean(),
+      /** false — «Платить клієнт»: counted in no total. */
+      ownExpense: z.boolean(),
+      note: str
+    })
+  )
+})
+
+export const debtsSchema = z.object({
+  summary: z.object({
+    count: num,
+    owe: money,
+    owed: money,
+    dueThisMonth: money,
+    next: z
+      .object({ title: str, at: ts, amount: num.nullable(), currency: str, overdue: z.boolean() })
+      .nullable()
+  }),
+  items: z.array(
+    z.object({
+      id,
+      updatedAt: ts,
+      title: str,
+      /** owe — «Я винен»; owed — «Мені винні». */
+      direction: str,
+      kind: str,
+      currency: str,
+      /** Derived from the history; negative — overpaid. */
+      balance: num,
+      startBalance: num,
+      /** open | closed */
+      status: str,
+      closedAt: ts.nullable(),
+      dueAt: ts.nullable(),
+      payDay: num.nullable(),
+      rate: num.nullable(),
+      ratePeriod: str,
+      minPayment: num.nullable(),
+      required: num.nullable(),
+      paidThisMonth: num,
+      nextDueAt: ts.nullable(),
+      overdue: z.object({ at: ts, what: str }).nullable(),
+      charged: num,
+      note: str
+    })
+  )
+})
+
+export const plansSchema = z.object({
+  /** The base currency of the forecast. */
+  base: str,
+  /** The first month whose free money is below 0. */
+  deficit: z.object({ month: str, amount: num }).nullable(),
+  items: z.array(
+    z.object({
+      id,
+      updatedAt: ts,
+      title: str,
+      kind: str,
+      note: str,
+      currency: str,
+      start: str,
+      deadline: str,
+      /** fits | late | … (PlanStatus). */
+      status: str,
+      problem: str.nullable(),
+      target: num,
+      saved: num,
+      need: num,
+      monthly: num,
+      shortfall: num,
+      reachedAt: str.nullable(),
+      month: z.object({ month: str, plan: num, done: num, rest: num, behind: num }).nullable()
+    })
+  )
+})

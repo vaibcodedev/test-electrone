@@ -22,3 +22,8 @@ storybook-static
 
 # local visual baselines (tests/visual)
 .visual
+
+# Phone Worker (cloud/): the phone app build, the generated config with the database id, wrangler's local state
+cloud/pwa-dist
+cloud/wrangler.generated.jsonc
+.wrangler

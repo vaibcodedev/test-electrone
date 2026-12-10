@@ -6,7 +6,8 @@
     ".storybook/main.ts",
     "src/main/**/*",
     "src/preload/**/*",
-    "src/shared/**/*"
+    "src/shared/**/*",
+    "cloud/src/**/*"
   ],
   "compilerOptions": {
     "composite": true,

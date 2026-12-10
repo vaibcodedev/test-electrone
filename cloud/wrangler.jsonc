@@ -1,0 +1,26 @@
+// Vault «Телефон» Worker. This file is for `wrangler dev` (a local D1, the id below is a placeholder);
+// `npm run phone:setup` writes wrangler.generated.jsonc next to it with the real database id (not in git).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "vault-phone",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    // The phone app's build goes here; the Worker runs first for every request to add security headers.
+    "directory": "./pwa-dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vault-phone",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": false }
+}
