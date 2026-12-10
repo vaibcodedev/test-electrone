@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { PhoneStatus } from '@shared/domain/phone/status'
 import { useApiMutation } from '@/api/query'
 import { CLOUD_STEP_LABEL } from '../../model/phone'
@@ -22,27 +22,35 @@ export interface CloudAction {
 export function useCloudAction(
   status: PhoneStatus,
   method: 'updateCloud' | 'removeCloud',
-  successMessage: string
+  successMessage: string,
+  /** Done: the status after it and the address before it (events may have re-rendered the card meanwhile). */
+  onDone?: (next: PhoneStatus, urlBefore: string | null) => void
 ): CloudAction {
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const urlBefore = useRef<string | null>(null)
   const action = useApiMutation('phone', method, {
     silent: true,
     successMessage,
-    onSuccess: () => {
+    onSuccess: (next) => {
       setAsking(false)
       setError(null)
+      onDone?.(next, urlBefore.current)
     },
     onError: (e) => setError(e.message)
   })
   const { step } = status.cloud
   return {
     start: () => {
+      urlBefore.current = status.url
       setError(null)
       if (status.cloud.token) action.mutate(undefined)
       else setAsking(true)
     },
-    withToken: (token) => action.mutate({ token }),
+    withToken: (token) => {
+      urlBefore.current = status.url
+      action.mutate({ token })
+    },
     // A refused token is forgotten by main: then a new one is asked for right here.
     asking: asking || (error !== null && !status.cloud.token),
     cancel: () => {

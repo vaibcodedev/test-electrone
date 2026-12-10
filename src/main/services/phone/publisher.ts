@@ -10,6 +10,7 @@ import { log } from '../../core/logger'
 import { now as clock, UserError } from '../../core/util'
 import type { BundleSource } from './cloudflare/bundle'
 import type { CloudflareFetch } from './cloudflare/client'
+import { workerUrl } from './cloudflare/deploy'
 import { describeFailure, logLine } from './errors'
 import { FOREIGN_MACHINE, PhoneKeyring, type Cipher, type PhoneKeys } from './keys'
 import { publishOnce, wipeAt, type PhoneStore, type WipeResult } from './publish-once'
@@ -85,13 +86,24 @@ export class PhonePublisher {
     }
   }
 
+  /**
+   * Vault publishes to the Worker it created: its record is finished and the address and owner key are that Worker's.
+   * A record without that (a setup that stopped, a storage forgotten, a failed switch from another one) is `partial`.
+   */
+  protected cloudAttached(): boolean {
+    const rec = this.store.phone.cloud
+    if (!rec?.version || !rec.subdomain) return false
+    return this.store.phone.url === workerUrl(rec) && this.keys.hasOwner()
+  }
+
   private cloudStatus(): PhoneCloudStatus {
     const rec = this.store.phone.cloud
     const shipped = this.deps.bundle.version()
+    const ready = this.cloudAttached()
     return {
-      state: !rec ? 'none' : rec.version ? 'ready' : 'partial',
+      state: !rec ? 'none' : ready ? 'ready' : 'partial',
       token: this.keys.hasCloudToken(),
-      updateAvailable: !!rec?.version && !!shipped && rec.version !== shipped,
+      updateAvailable: ready && !!shipped && rec?.version !== shipped,
       step: this.cloudStep,
       bundled: !!shipped
     }

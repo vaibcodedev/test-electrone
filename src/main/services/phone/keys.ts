@@ -99,13 +99,19 @@ export class PhoneKeyring {
     if (!this.read(READ) || !this.read(KEY)) this.rotate()
   }
 
+  /** The keys of publishing (owner, read token, data key); the Cloudflare token and a pending owner key stay. */
+  clearPublishing(): void {
+    for (const k of [OWNER, READ, KEY]) this.store.setSecret(k, null)
+  }
+
   /** Every key of «Телефон», the Cloudflare token included. */
   clear(): void {
     for (const k of [OWNER, READ, KEY, CF_TOKEN, NEXT_OWNER]) this.store.setSecret(k, null)
   }
 
+  /** Saved and readable here: a token from another computer or user counts as none (the card asks again). */
   hasCloudToken(): boolean {
-    return this.store.secret(CF_TOKEN) !== null
+    return this.read(CF_TOKEN) !== null
   }
 
   cloudToken(): string | null {

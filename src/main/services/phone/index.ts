@@ -120,10 +120,10 @@ export class PhoneService extends PhoneCloudActions {
   }
 
   /**
-   * «Забути сховище»: the cloud copy is wiped, then every key (the Cloudflare token too), the address and the record of
-   * what Vault created are forgotten — the Worker itself stays in Cloudflare («Видалити сховище» removes it). When the
-   * wipe fails, nothing is forgotten (the owner key is what wipes it later) — unless `force`, which the card asks for
-   * separately.
+   * «Забути сховище»: the cloud copy is wiped, then the address and the keys of publishing are forgotten. When the wipe
+   * fails, nothing is forgotten (the owner key is what wipes it later) — unless `force`, which the card asks for
+   * separately. A storage Vault created stays known with the Cloudflare token (it is `partial` then): «Продовжити»
+   * connects to it again, «Скасувати й прибрати» deletes it from Cloudflare, «Забути без видалення» forgets it too.
    */
   async forget(input?: unknown): Promise<PhoneStatus> {
     this.ensureAvailable()
@@ -136,8 +136,9 @@ export class PhoneService extends PhoneCloudActions {
         this.setState('error', FORGET_NOT_WIPED)
         throw new UserError(FORGET_NOT_WIPED)
       }
-      this.keys.clear()
-      this.store.updatePhone({ ...NO_PHONE, installId: this.store.phone.installId })
+      this.keys.clearPublishing()
+      const { installId, cloud } = this.store.phone
+      this.store.updatePhone({ ...NO_PHONE, installId, cloud })
       return this.stopped()
     })
   }

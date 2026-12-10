@@ -8,10 +8,19 @@ import { useCloudAction } from './use-cloud-action'
 
 /**
  * This Vault ships a newer Worker or phone app than the one in Cloudflare: «Оновити сховище» uploads it (keys, data
- * and the paired phone stay). Without a saved token it asks for one in place.
+ * and the paired phone stay). Without a saved token it asks for one in place. `onUrlChanged` — the workers.dev
+ * subdomain was renamed in Cloudflare: the phone needs the new code.
  */
-export function PhoneUpdateRow({ status }: { status: PhoneStatus }): ReactElement {
-  const update = useCloudAction(status, 'updateCloud', 'Сховище оновлено')
+export function PhoneUpdateRow({
+  status,
+  onUrlChanged
+}: {
+  status: PhoneStatus
+  onUrlChanged: () => void
+}): ReactElement {
+  const update = useCloudAction(status, 'updateCloud', 'Сховище оновлено', (next, before) => {
+    if (before && next.url !== before) onUrlChanged()
+  })
   return (
     <>
       <SettingsRow

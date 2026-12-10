@@ -36,7 +36,12 @@ const withStatus = (status: PhoneStatus): Story => ({
 
 /** Not set up: a Cloudflare account, a token from the pre-filled page, «Налаштувати». */
 export const NotSetUp: Story = withStatus(PHONE_NONE)
-/** Stopped half-way: «Продовжити» with the saved token or «Скасувати й прибрати». */
+/** A token is saved, nothing set up yet (the account choice was left): set up with it or forget it. */
+export const SavedToken: Story = withStatus({
+  ...PHONE_NONE,
+  cloud: { ...PHONE_NONE.cloud, token: true }
+})
+/** Stopped half-way or forgotten: «Продовжити», «Скасувати й прибрати» or «Забути без видалення». */
 export const HalfSetUp: Story = withStatus(PHONE_PARTIAL)
 /** A dev checkout before npm run build: the phone app is not in the build. */
 export const NotBuilt: Story = withStatus({

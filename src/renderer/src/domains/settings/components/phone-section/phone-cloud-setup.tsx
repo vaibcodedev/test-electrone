@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { CLOUD_STEP_LABEL } from '../../model/phone'
 import { PhoneAccountPicker } from './phone-account-picker'
+import { PhoneForgetCloud } from './phone-forget-cloud'
 import { PhoneTokenField } from './phone-token-field'
 
 const linkButton = (label: string, url: string): ReactElement => (
@@ -48,8 +49,9 @@ export function PhoneCloudSetup({
     onError: (e) => setError(e.message)
   })
   const remove = useApiMutation('phone', 'removeCloud', {
-    successMessage: 'Незавершене сховище прибрано з Cloudflare'
+    successMessage: 'Сховище прибрано з Cloudflare'
   })
+  const forget = useApiMutation('phone', 'forgetCloud', { successMessage: 'Забуто' })
   const { cloud } = status
   const busy = setup.isPending
     ? cloud.step
@@ -77,11 +79,12 @@ export function PhoneCloudSetup({
           Vault.
         </p>
       )}
-      {partial && cloud.token ? (
+      {cloud.token ? (
         <div className="flex flex-col gap-2">
           <p className="text-caption text-muted-foreground">
-            Налаштування не завершилося. «Продовжити» почне з того кроку, де Vault зупинився; уже
-            створене в Cloudflare буде використано знову.
+            {partial
+              ? 'Сховище, яке створив Vault, зараз не підключене: налаштування перервалося або сховище забули. «Продовжити» почне з того кроку, де Vault зупинився, і візьме вже створене в Cloudflare.'
+              : 'Токен Cloudflare збережено — налаштувати можна без вставляння.'}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -90,15 +93,22 @@ export function PhoneCloudSetup({
               onClick={() => setup.mutate(undefined)}
             >
               {busy && <Spinner data-icon="inline-start" />}
-              {busy ?? 'Продовжити'}
+              {busy ?? (partial ? 'Продовжити' : 'Налаштувати')}
             </Button>
-            <Button
-              variant="soft"
-              disabled={!!busy || remove.isPending}
-              onClick={() => remove.mutate(undefined)}
-            >
-              {remove.isPending ? 'Прибираю…' : 'Скасувати й прибрати'}
-            </Button>
+            {partial && (
+              <Button
+                variant="soft"
+                disabled={!!busy || remove.isPending}
+                onClick={() => remove.mutate(undefined)}
+              >
+                {remove.isPending ? 'Прибираю…' : 'Скасувати й прибрати'}
+              </Button>
+            )}
+            <PhoneForgetCloud
+              partial={partial}
+              disabled={!!busy || forget.isPending}
+              onForget={() => forget.mutate(undefined)}
+            />
             {onCancel && (
               <Button variant="soft" disabled={!!busy} onClick={onCancel}>
                 Закрити
@@ -136,6 +146,18 @@ export function PhoneCloudSetup({
             onSubmit={(token) => setup.mutate({ token })}
             onCancel={onCancel}
           />
+          {partial && (
+            <div className="flex items-center gap-2">
+              <p className="text-caption text-muted-foreground">
+                Налаштування сховища не завершилося — вставте токен, щоб продовжити.
+              </p>
+              <PhoneForgetCloud
+                partial
+                disabled={forget.isPending}
+                onForget={() => forget.mutate(undefined)}
+              />
+            </div>
+          )}
         </>
       )}
     </div>

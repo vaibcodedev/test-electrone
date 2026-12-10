@@ -8,6 +8,8 @@ export const TOKEN_LACKS =
 export const NO_ACCOUNT =
   'Токен не бачить жодного акаунта Cloudflare. Створіть його кнопкою «Створити токен» і виберіть свій акаунт.'
 export const ACCOUNT_GONE = 'Цей акаунт більше не доступний токену — виберіть інший.'
+export const OTHER_ACCOUNT =
+  'Сховище Vault уже створено в іншому акаунті Cloudflare, а цей токен його не бачить. Вставте токен того акаунта або спершу приберіть сховище («Скасувати й прибрати», «Видалити сховище») чи забудьте його («Забути без видалення»).'
 export const D1_LIMIT =
   'В акаунті Cloudflare вже максимум баз D1. Видаліть непотрібну в панелі Cloudflare (Storage & Databases › D1) і натисніть «Продовжити».'
 export const NO_SUBDOMAIN =

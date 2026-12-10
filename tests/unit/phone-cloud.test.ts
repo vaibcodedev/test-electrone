@@ -13,8 +13,9 @@ import { decodePairingCode } from '@shared/domain/phone/pairing'
 import type { PhoneStatus } from '@shared/domain/phone/status'
 import type { PhoneConfig } from '@main/core/config-shape'
 import { FakeCloudflare } from '@main/services/phone/cloudflare/fake'
+import type { PhoneTarget } from '@main/services/phone/setup'
 import type { PhoneSources } from '@main/services/phone/sources'
-import { fakeCloud, memoryBundle, type FakeCloud } from './support/phone'
+import { fakeCloud, memoryBundle, ORIGIN, type FakeCloud } from './support/phone'
 
 const logged: unknown[][] = []
 vi.mock('@main/core/logger', () => ({
@@ -31,6 +32,7 @@ const errors = await import('@main/services/phone/cloudflare/errors')
 const { reserve } = await import('@main/services/phone/cloudflare/deploy')
 const { folderBundle } = await import('@main/services/phone/cloudflare/bundle')
 const { CloudflareClient } = await import('@main/services/phone/cloudflare/client')
+const { OLD_NOT_WIPED } = await import('@main/services/phone/setup')
 
 const TOKEN = 'cf_' + 'x'.repeat(40)
 const ACCOUNT = 'a'.repeat(32)
@@ -53,7 +55,11 @@ class MemoryStore {
 
 const keychain = {
   encrypt: (p: string): string => `enc:${Buffer.from(p).toString('base64')}`,
-  decrypt: (s: string): string => Buffer.from(s.slice(4), 'base64').toString()
+  decrypt: (s: string): string => {
+    // Encrypted on another computer or by another user: the OS keychain can't open it.
+    if (s === 'enc:foreign') throw new Error('cannot decrypt')
+    return Buffer.from(s.slice(4), 'base64').toString()
+  }
 }
 
 const notes = (): PhoneSources =>
@@ -75,6 +81,8 @@ function binding(cf: FakeCloudflare, name: string): Record<string, unknown> | un
 interface Setup {
   cf: FakeCloudflare
   worker: FakeCloud
+  /** A storage set up by hand in an earlier beta, at ORIGIN. */
+  manual: FakeCloud
   store: MemoryStore
   phone: InstanceType<typeof PhoneService>
   bundle: ReturnType<typeof memoryBundle>
@@ -84,6 +92,7 @@ interface Setup {
 function setup(mode: 'live' | 'off' = 'live'): Setup {
   const cf = new FakeCloudflare(TOKEN)
   const worker = fakeCloud()
+  const manual = fakeCloud()
   const store = new MemoryStore()
   store.phone = { ...store.phone, sections: ['notes'] }
   const statuses: PhoneStatus[] = []
@@ -93,6 +102,7 @@ function setup(mode: 'live' | 'off' = 'live'): Setup {
     cipher: keychain,
     // The Worker answers with the owner key Vault uploaded to it.
     fetch: (url, init) => {
+      if (url.startsWith(ORIGIN)) return manual.fetch(url, init)
       worker.env.OWNER_KEY = String(binding(cf, 'OWNER_KEY')?.text ?? '')
       return worker.fetch(url, init)
     },
@@ -103,7 +113,14 @@ function setup(mode: 'live' | 'off' = 'live'): Setup {
     appVersion: 'test',
     emit: (s) => statuses.push(s)
   })
-  return { cf, worker, store, phone, bundle, statuses }
+  return { cf, worker, manual, store, phone, bundle, statuses }
+}
+
+/** Connected to the hand-made storage the way an earlier beta left it. */
+async function connectManual(s: Setup): Promise<void> {
+  const p = s.phone as unknown as { attach(t: PhoneTarget): Promise<void> }
+  await p.attach({ url: ORIGIN, owner: s.manual.owner })
+  await s.phone.publishNow()
 }
 
 afterEach(() => {
@@ -173,11 +190,13 @@ describe('«Телефон» on Cloudflare: setting up', () => {
     expect(cf.log).toEqual(['GET /accounts'])
     expect(store.phone.cloud).toBeNull()
     expect(phone.status().cloud.token).toBe(true)
-    expect(await phone.setupCloud({ accountId: other.id })).toEqual({ accounts: null })
-    expect(store.phone.cloud?.accountId).toBe(other.id)
     await expect(phone.setupCloud({ accountId: 'c'.repeat(32) })).rejects.toThrow(
       errors.ACCOUNT_GONE
     )
+    expect(await phone.setupCloud({ accountId: other.id })).toEqual({ accounts: null })
+    expect(store.phone.cloud?.accountId).toBe(other.id)
+    // Taken: another account is not picked over it.
+    await expect(phone.setupCloud({ accountId: ACCOUNT })).rejects.toThrow(errors.OTHER_ACCOUNT)
   })
 
   it('never touches a Worker or a database Vault did not create', async () => {
@@ -376,6 +395,104 @@ describe('«Телефон» on Cloudflare: updating and deleting', () => {
     )
     expect(store.phone.cloud).toBeNull()
     expect(phone.status().cloud).toMatchObject({ state: 'none', token: false })
+  })
+})
+
+describe('«Телефон» on Cloudflare: never stuck, never orphaned', () => {
+  it('switching from a hand-made storage whose copy cannot be wiped: not ready, the old one untouched', async () => {
+    const s = setup()
+    await connectManual(s)
+    const owner = s.store.secrets.get('phone:owner')
+    s.manual.offline = true
+    await expect(s.phone.setupCloud({ token: TOKEN })).rejects.toThrow(OLD_NOT_WIPED)
+    expect(s.phone.status()).toMatchObject({
+      configured: true,
+      url: ORIGIN,
+      cloud: { state: 'partial' }
+    })
+    expect(s.store.secrets.get('phone:owner')).toBe(owner)
+    // «Скасувати й прибрати» deletes only what Vault created; publishing to the old storage goes on.
+    await s.phone.removeCloud()
+    expect(s.cf.workers.size).toBe(0)
+    expect(s.cf.databases.size).toBe(0)
+    expect(s.phone.status()).toMatchObject({
+      configured: true,
+      url: ORIGIN,
+      cloud: { state: 'none' }
+    })
+    expect(s.store.secrets.get('phone:owner')).toBe(owner)
+    // Back online, the switch goes through and wipes the old copy.
+    s.manual.offline = false
+    await s.phone.setupCloud({ token: TOKEN })
+    expect(s.phone.status().cloud.state).toBe('ready')
+    expect(s.manual.env.DB.count('snapshots')).toBe(0)
+  })
+
+  it('a token Vault cannot read is no token: the card asks for a new one', () => {
+    const { phone, store } = setup()
+    store.secrets.set('phone:cloudflare', 'enc:foreign')
+    expect(phone.status().cloud.token).toBe(false)
+  })
+
+  it('a token of another account never leaves the storage behind: refused until it is deleted or forgotten', async () => {
+    const { cf, phone, store } = setup()
+    await phone.setupCloud({ token: TOKEN })
+    await phone.forget()
+    const rec = store.phone.cloud
+    const other = { id: 'b'.repeat(32), name: 'Інший' }
+    cf.accounts = [other]
+    await expect(phone.setupCloud({ token: TOKEN })).rejects.toThrow(errors.OTHER_ACCOUNT)
+    cf.accounts = [{ id: ACCOUNT, name: 'Мій' }, other]
+    await expect(phone.setupCloud({ accountId: other.id })).rejects.toThrow(errors.OTHER_ACCOUNT)
+    expect(store.phone.cloud).toEqual(rec)
+    expect(cf.workers.size).toBe(1)
+    // «Забути без видалення»: then the other account is fine.
+    await phone.forgetCloud()
+    expect(store.phone.cloud).toBeNull()
+    cf.accounts = [other]
+    await phone.setupCloud({ token: TOKEN })
+    expect(store.phone.cloud?.accountId).toBe(other.id)
+  })
+
+  it('«Оновити сховище» after the workers.dev subdomain was renamed: the same Worker at its new address', async () => {
+    const { cf, phone, store } = setup()
+    await phone.setupCloud({ token: TOKEN })
+    cf.subdomains.set(ACCOUNT, 'renamed')
+    const st = await phone.updateCloud()
+    expect(st.url).toBe(`https://${store.phone.cloud?.scriptName}.renamed.workers.dev`)
+    expect(st.cloud.state).toBe('ready')
+    expect(cf.workers.size).toBe(1)
+    expect(decodePairingCode((await phone.pairing()).code)?.url).toBe(st.url)
+  })
+
+  it('«Забути» on Vault’s own storage keeps the way to delete it, and to connect again', async () => {
+    const { cf, phone, store } = setup()
+    await phone.setupCloud({ token: TOKEN })
+    const st = await phone.forget({ force: true })
+    expect(st).toMatchObject({
+      configured: false,
+      url: null,
+      cloud: { state: 'partial', token: true }
+    })
+    expect(store.secrets.has('phone:owner')).toBe(false)
+    await phone.setupCloud()
+    expect(phone.status()).toMatchObject({ configured: true, cloud: { state: 'ready' } })
+    await phone.forget()
+    await phone.removeCloud()
+    expect(cf.workers.size).toBe(0)
+    expect(cf.databases.size).toBe(0)
+    expect(phone.status().cloud).toMatchObject({ state: 'none', token: false })
+  })
+
+  it('a saved token can be forgotten (after not choosing an account, say)', async () => {
+    const { cf, phone } = setup()
+    cf.accounts.push({ id: 'b'.repeat(32), name: 'Робочий' })
+    await phone.setupCloud({ token: TOKEN })
+    expect(phone.status().cloud).toMatchObject({ state: 'none', token: true })
+    const before = cf.log.length
+    await phone.forgetCloud()
+    expect(phone.status().cloud.token).toBe(false)
+    expect(cf.log.length).toBe(before)
   })
 })
 

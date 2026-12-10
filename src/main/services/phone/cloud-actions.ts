@@ -49,16 +49,22 @@ export class PhoneCloudActions extends PhonePublisher {
         if ('choices' in choice) return { accounts: choice.choices }
         const bundle = await this.bundle()
         const owner = this.keys.nextOwner()
-        const { url } = await deploy(ctx, choice.account, bundle, owner)
+        const { record, url } = await deploy(ctx, choice.account, bundle, owner)
         ctx.step('connect')
+        // Ready only once connected: a switch that failed (the old copy not wiped) leaves it «partial».
         await this.attach({ url, owner })
+        this.store.updatePhone({ cloud: { ...record, version: bundle.version } })
         this.keys.clearNextOwner()
         return { accounts: null }
       })
     )
   }
 
-  /** «Оновити сховище»: the Worker and the phone app of this Vault; the keys and the data stay. */
+  /**
+   * «Оновити сховище»: the Worker and the phone app of this Vault; the keys and the data stay. The account's
+   * workers.dev subdomain renamed in the dashboard: the same Worker answers at the new address, which Vault takes
+   * (the phone needs the new code — the card shows it).
+   */
   async updateCloud(input?: unknown): Promise<PhoneStatus> {
     this.ensureAvailable()
     const { token } = phoneCloudTokenSchema.parse(input)
@@ -67,17 +73,22 @@ export class PhoneCloudActions extends PhonePublisher {
       this.inCloud(token, async (ctx) => {
         const rec = this.store.phone.cloud
         const { keys } = this.configured()
-        if (!rec?.version) throw new UserError(NOT_MANAGED)
+        if (!rec || !this.cloudAttached()) throw new UserError(NOT_MANAGED)
         if (token) this.keys.setCloudToken(token)
-        await deploy(ctx, rec.accountId, await this.bundle(), keys.owner)
+        const bundle = await this.bundle()
+        const { record, url } = await deploy(ctx, rec.accountId, bundle, keys.owner)
+        if (url !== this.store.phone.url) this.store.updatePhone({ url, readerSent: false })
+        this.store.updatePhone({ cloud: { ...record, version: bundle.version } })
+        this.when.soon()
         return this.status()
       })
     )
   }
 
   /**
-   * «Видалити сховище»: the Worker and the database Vault created are deleted from Cloudflare (the copy goes with
-   * them). A finished storage — then everything is forgotten; one set up half-way — only that attempt.
+   * «Видалити сховище» / «Скасувати й прибрати»: the Worker and the database Vault created are deleted from Cloudflare
+   * (the copy goes with them). The storage Vault publishes to — then everything is forgotten; one not in use (half-way,
+   * forgotten, a switch from another storage that failed) — only it: the storage Vault does publish to stays as it is.
    */
   async removeCloud(input?: unknown): Promise<PhoneStatus> {
     this.ensureAvailable()
@@ -87,8 +98,9 @@ export class PhoneCloudActions extends PhonePublisher {
         const rec = this.store.phone.cloud
         if (!rec) throw new UserError(NOT_MANAGED)
         if (token) this.keys.setCloudToken(token)
+        const inUse = this.cloudAttached()
         await removeCloud(ctx, rec)
-        if (rec.version) {
+        if (inUse) {
           this.when.cancel()
           this.keys.clear()
           this.store.updatePhone({ ...NO_PHONE, installId: this.store.phone.installId })
@@ -102,6 +114,24 @@ export class PhoneCloudActions extends PhonePublisher {
         return this.status()
       })
     )
+  }
+
+  /**
+   * «Забути токен» / «Забути без видалення»: the Cloudflare token is forgotten and — unless Vault publishes to it — the
+   * record of what Vault created. Nothing in Cloudflare is touched: a Worker and a database left there are deleted in
+   * its dashboard. Never asks the network.
+   */
+  async forgetCloud(): Promise<PhoneStatus> {
+    this.ensureAvailable()
+    return this.serial(async () => {
+      this.keys.setCloudToken(null)
+      if (!this.cloudAttached()) {
+        this.store.updatePhone({ cloud: null })
+        this.keys.clearNextOwner()
+      }
+      this.deps.emit(this.status())
+      return this.status()
+    })
   }
 
   /**

@@ -10,7 +10,7 @@ import type { Container } from './index'
 /** A request to the Worker never hangs for longer than this. */
 const TIMEOUT_MS = 60_000
 
-/** Electron's net, to the Cloudflare API only (the deployer never asks for another host). */
+/** Electron's net, to the Cloudflare API only (the deployer never asks for another host), never following a redirect. */
 const cloudflareNet: CloudflareFetch = (url, init) => {
   if (!url.startsWith(`${CLOUDFLARE_API}/`))
     return Promise.reject(new Error('not the cloudflare api'))
@@ -18,6 +18,7 @@ const cloudflareNet: CloudflareFetch = (url, init) => {
     method: init.method,
     headers: init.headers,
     body: init.body,
+    redirect: 'error',
     signal: init.signal ?? AbortSignal.timeout(TIMEOUT_MS)
   })
 }
@@ -43,7 +44,12 @@ export function createPhone(c: Container): PhoneService {
     fetch:
       mode === 'live'
         ? (url, init) =>
-            net.fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(TIMEOUT_MS) })
+            net.fetch(url, {
+              ...init,
+              // The owner key goes in a header: a redirect must not carry it anywhere else.
+              redirect: 'error',
+              signal: init.signal ?? AbortSignal.timeout(TIMEOUT_MS)
+            })
         : fakePhoneFetch,
     cloudflare: mode === 'live' ? cloudflareNet : new FakeCloudflare(null).fetch,
     bundle: folderBundle(bundleDir()),

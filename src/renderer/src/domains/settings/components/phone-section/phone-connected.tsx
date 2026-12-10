@@ -76,7 +76,9 @@ export function PhoneConnected({
           зітре сам, а телефон треба буде підключити наново.
         </p>
       )}
-      {cloud.state === 'ready' && cloud.updateAvailable && <PhoneUpdateRow status={status} />}
+      {cloud.state === 'ready' && cloud.updateAvailable && (
+        <PhoneUpdateRow status={status} onUrlChanged={() => setPaired(true)} />
+      )}
       <SettingsRow
         label="Публікувати для телефона"
         hint="Після змін, під час запуску й закриття Vault; без змін нічого не надсилається"

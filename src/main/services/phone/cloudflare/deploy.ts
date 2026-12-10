@@ -10,7 +10,7 @@ import type { PhoneCloudConfig } from '../../../core/config-shape'
 import { UserError } from '../../../core/util'
 import { assetHash, type PhoneBundle } from './bundle'
 import { CF, CloudflareError, type Account, type CloudflareClient } from './client'
-import { ACCOUNT_GONE, NO_ACCOUNT, NO_SUBDOMAIN } from './errors'
+import { ACCOUNT_GONE, NO_ACCOUNT, NO_SUBDOMAIN, OTHER_ACCOUNT } from './errors'
 
 /** Keep equal to cloud/wrangler.jsonc (used by `wrangler dev`). */
 export const WORKER_COMPATIBILITY_DATE = '2026-10-01'
@@ -33,25 +33,33 @@ export const randomSuffix = (): string =>
 
 export type AccountChoice = { account: string } | { choices: Account[] }
 
-/** The account to use: the one asked for, the one already in the record, the only one — or the list to ask from. */
+/**
+ * The account to use: the one already in the record, the one asked for, the only one — or the list to ask from.
+ * What Vault created in one account is never silently left behind for another: a token that does not see it, or a
+ * choice of another account, is refused until that storage is deleted or forgotten.
+ */
 export async function chooseAccount(ctx: DeployContext, wanted?: string): Promise<AccountChoice> {
   ctx.step('account')
   const accounts = await ctx.client.accounts()
   if (accounts.length === 0) throw new UserError(NO_ACCOUNT)
   const has = (id: string): boolean => accounts.some((a) => a.id === id)
+  const saved = ctx.record()?.accountId
+  if (saved && (!has(saved) || (wanted && wanted !== saved))) throw new UserError(OTHER_ACCOUNT)
+  if (saved) return { account: saved }
   if (wanted) {
     if (!has(wanted)) throw new UserError(ACCOUNT_GONE)
     return { account: wanted }
   }
-  const saved = ctx.record()?.accountId
-  if (saved && has(saved)) return { account: saved }
   return accounts.length === 1 ? { account: accounts[0].id } : { choices: accounts }
 }
 
 /** The record for this account; a new one takes a name no Worker and no database of the account has. */
 export async function reserve(ctx: DeployContext, account: string): Promise<PhoneCloudConfig> {
   const saved = ctx.record()
-  if (saved?.accountId === account) return saved
+  if (saved) {
+    if (saved.accountId !== account) throw new UserError(OTHER_ACCOUNT)
+    return saved
+  }
   const scripts = await ctx.client.scripts(account)
   for (let i = 0; i < ATTEMPTS; i++) {
     const name = `vault-phone-${(ctx.suffix ?? randomSuffix)()}`
@@ -230,8 +238,8 @@ export const workerUrl = (rec: PhoneCloudConfig): string =>
   `https://${rec.scriptName}.${rec.subdomain}.workers.dev`
 
 /**
- * Everything after the account is known: database, schema, address, files, Worker. Returns the record with the
- * deployed version and the Worker's address.
+ * Everything after the account is known: database, schema, address, files, Worker. Returns the record and the Worker's
+ * address; the caller saves `version` once the storage is really in use (connected, or updated in place).
  */
 export async function deploy(
   ctx: DeployContext,
@@ -245,9 +253,7 @@ export async function deploy(
   rec = await ensureSubdomain(ctx, rec)
   const assets = await uploadFiles(ctx, rec, bundle)
   rec = await deployWorker(ctx, rec, bundle, owner, assets)
-  const done = { ...rec, version: bundle.version }
-  ctx.save(done)
-  return { record: done, url: workerUrl(done) }
+  return { record: rec, url: workerUrl(rec) }
 }
 
 /** «Видалити сховище»: the Worker (only once Vault has uploaded it) and the database Vault created. */

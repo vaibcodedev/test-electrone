@@ -25,6 +25,11 @@ export interface PhoneApi {
   updateCloud(input?: PhoneCloudTokenInput): Promise<PhoneStatus>
   /** «Видалити сховище»: deletes the Worker and the database Vault created, then forgets the storage. */
   removeCloud(input?: PhoneCloudTokenInput): Promise<PhoneStatus>
+  /**
+   * Forgets the Cloudflare token and — unless Vault publishes to it — the record of the storage it created (left in
+   * Cloudflare, to delete in its dashboard). No request is made.
+   */
+  forgetCloud(): Promise<PhoneStatus>
   setEnabled(input: PhoneEnabledInput): Promise<PhoneStatus>
   setSections(input: PhoneSectionsInput): Promise<PhoneStatus>
   /** Publishes now, even when nothing changed. */
