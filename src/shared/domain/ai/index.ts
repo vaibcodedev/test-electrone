@@ -10,6 +10,8 @@ export {
   isLocalUrl
 } from './presets'
 export type { AiProtocol, AiPresetId, AiPresetGroup, AiPreset } from './presets'
+export { typicalPrice, AI_PRICES_CHECKED } from './prices'
+export type { AiPriceValue, AiTypicalPrice } from './prices'
 export {
   aiSettingsSchema,
   DEFAULT_AI_SETTINGS,
@@ -19,6 +21,10 @@ export {
   aiConfigPatchSchema,
   aiKeySchema,
   aiUsageSchema,
+  aiMonthUsageSchema,
+  aiMonthsSchema,
+  aiPriceSchema,
+  AI_PRICE_MAX,
   aiSuggestTagsSchema,
   aiRequestKeySchema,
   aiCancelSchema
@@ -27,6 +33,9 @@ export type {
   AiSettings,
   AiConfigPatch,
   AiUsage,
+  AiMonthUsage,
+  AiPrice,
+  AiPriceStatus,
   AiStatus,
   AiTestResult,
   AiTagSuggestion,

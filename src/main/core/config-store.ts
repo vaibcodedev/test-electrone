@@ -3,9 +3,11 @@ import { settingsSchema, type Settings, type SettingsPatch } from '@shared/domai
 import {
   aiSettingsSchema,
   aiUsageSchema,
+  aiMonthsSchema,
   DEFAULT_AI_SETTINGS,
   type AiSettings,
-  type AiUsage
+  type AiUsage,
+  type AiMonthUsage
 } from '@shared/domain/ai'
 import { log } from './logger'
 import { retryBusy } from './util'
@@ -84,6 +86,7 @@ export class ConfigStore {
         : [],
       ai: readSection('AI setting', aiSettingsSchema, DEFAULT_AI_SETTINGS, raw.ai),
       aiUsage: aiUsageSchema.safeParse(raw.aiUsage).data ?? structuredClone(DEFAULTS.aiUsage),
+      aiMonths: aiMonthsSchema.safeParse(raw.aiMonths).data ?? [],
       captureClients: Array.isArray(raw.captureClients)
         ? raw.captureClients.filter(isStoredClient).slice(0, 20)
         : [],
@@ -204,6 +207,15 @@ export class ConfigStore {
 
   set aiUsage(usage: AiUsage) {
     this.data.aiUsage = usage
+    this.scheduleWrite()
+  }
+
+  get aiMonths(): AiMonthUsage[] {
+    return this.data.aiMonths.map((m) => ({ ...m }))
+  }
+
+  set aiMonths(months: AiMonthUsage[]) {
+    this.data.aiMonths = months
     this.scheduleWrite()
   }
 

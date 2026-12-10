@@ -9,18 +9,25 @@ import {
   type AiConfigPatch,
   type AiProtocol,
   type AiSettings,
+  type AiMonthUsage,
+  type AiPresetId,
+  type AiPriceStatus,
   type AiStatus,
-  type AiUsage
+  type AiUsage,
+  typicalPrice
 } from '@shared/domain/ai'
 import type { EntityRef, Tag, TagWithUsage } from '@shared/domain/common'
 import { dayKey, now as clock, UserError } from '../../core/util'
 import type { AiAdapter, AiConnection } from './adapter'
+import { effectivePrice, monthOf, monthsStatus } from './usage'
 
 /** The slice of ConfigStore the service needs (ConfigStore implements it). */
 export interface AiStore {
   readonly aiSettings: AiSettings
   updateAiSettings(next: AiSettings): void
   aiUsage: AiUsage
+  /** This month and the previous one: requests, tokens, approximate cost. */
+  aiMonths: AiMonthUsage[]
   secret(key: string): string | null
   setSecret(key: string, value: string | null): void
 }
@@ -84,6 +91,18 @@ export abstract class AiConfig {
     return u.day === today ? u : { day: today, requests: 0, inputTokens: 0, outputTokens: 0 }
   }
 
+  /** The price per 1M tokens a request to this model is counted with, and where it comes from. */
+  protected price(opts: { preset: AiPresetId; model: string; local: boolean }): AiPriceStatus {
+    const custom = this.settings.price
+    const typical = opts.local ? null : typicalPrice(opts.preset, opts.model)
+    return {
+      ...effectivePrice({ local: opts.local, custom, typical }),
+      custom,
+      typical,
+      free: opts.local
+    }
+  }
+
   /** Where and how to send, or the first thing still missing (in Ukrainian). */
   private resolve(s: AiSettings): {
     conn: AiConnection | null
@@ -122,12 +141,13 @@ export abstract class AiConfig {
     const preset = aiPreset(s.preset)
     const local = conn?.local ?? (preset.local || (preset.id === 'custom' && isLocalUrl(s.baseUrl)))
     const usage = this.usage()
+    const model = s.model || preset.model
     // consented is internal: it's given in the warning, not on the settings screen.
     const { consented, ...settings } = s
     return {
       settings,
       baseUrl: preset.id === 'custom' ? s.baseUrl : preset.baseUrl,
-      model: s.model || preset.model,
+      model,
       local,
       keyHint,
       missing,
@@ -138,7 +158,9 @@ export abstract class AiConfig {
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
         limit: s.dailyLimit
-      }
+      },
+      ...monthsStatus(this.deps.store.aiMonths, monthOf(dayKey(this.now()))),
+      price: this.price({ preset: s.preset, model, local })
     }
   }
 
@@ -148,6 +170,12 @@ export abstract class AiConfig {
     const next = aiSettingsSchema.parse({ ...current, ...data })
     // Another provider's model name would only fail: the new one starts from its recommended model.
     if (data.preset && data.preset !== current.preset && data.model === undefined) next.model = ''
+    // A price belongs to a model: another one starts from its typical price (or none).
+    const otherModel =
+      next.preset !== current.preset ||
+      next.model !== current.model ||
+      next.baseUrl !== current.baseUrl
+    if (otherModel && data.price === undefined) next.price = null
     // The key and the consent were given to that server: another address starts without them (a typo or a
     // pasted address must not receive them silently).
     if (current.baseUrl && next.baseUrl !== current.baseUrl) {

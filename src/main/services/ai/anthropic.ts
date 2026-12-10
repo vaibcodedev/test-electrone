@@ -86,7 +86,8 @@ export class AnthropicAdapter implements AiAdapter {
         (u.input_tokens ?? 0) +
         (u.cache_creation_input_tokens ?? 0) +
         (u.cache_read_input_tokens ?? 0),
-      outputTokens: u.output_tokens ?? 0
+      outputTokens: u.output_tokens ?? 0,
+      ...(u.input_tokens === undefined && u.output_tokens === undefined ? { noUsage: true } : {})
     }
   }
 

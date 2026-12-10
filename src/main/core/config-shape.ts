@@ -1,7 +1,12 @@
 /** What config.json holds: its sections, defaults and how each is read back (a broken section falls back alone). */
 
 import { DEFAULT_QUICK_ADD_SHORTCUT, settingsSchema, type Settings } from '@shared/domain/system'
-import { DEFAULT_AI_SETTINGS, type AiSettings, type AiUsage } from '@shared/domain/ai'
+import {
+  DEFAULT_AI_SETTINGS,
+  type AiMonthUsage,
+  type AiSettings,
+  type AiUsage
+} from '@shared/domain/ai'
 import { z } from 'zod'
 import { ENGLISH_NEW_PER_DAY, ENGLISH_REVIEWS_PER_DAY } from '@shared/domain/english'
 import { DEFAULT_IDLE_MINUTES } from '@shared/domain/time'
@@ -86,6 +91,8 @@ export interface ConfigShape {
   ai: AiSettings
   /** Today's AI requests and tokens, so the daily limit survives a restart. */
   aiUsage: AiUsage
+  /** AI requests, tokens and approximate cost of this month and the previous one («Приблизна вартість»). */
+  aiMonths: AiMonthUsage[]
   /** Browser extensions paired by «Дозволити» (origins only, never the key). */
   captureClients: StoredCaptureClient[]
   /** Last minute Vault was alive with a timer running: a longer gap on the next start asks «Залишити / Відкинути». */
@@ -143,6 +150,7 @@ export const DEFAULTS: ConfigShape = {
   seeded: [],
   ai: DEFAULT_AI_SETTINGS,
   aiUsage: { day: '', requests: 0, inputTokens: 0, outputTokens: 0 },
+  aiMonths: [],
   captureClients: [],
   timerAliveAt: null,
   telegram: NO_TELEGRAM
