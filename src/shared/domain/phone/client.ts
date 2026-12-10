@@ -161,13 +161,29 @@ export class PhoneWriter {
 export interface LoadedSnapshot {
   meta: CurrentSnapshot
   snapshot: PhoneSnapshot
+  /** The ciphertext as downloaded: what the phone caches. */
+  chunks: string[]
+}
+
+/** The data key as text (from the pairing code) or already imported (importDataKey). */
+export type ReaderPairing = Pick<PairingPayload, 'url' | 'read'> & { key: string | CryptoKey }
+
+/** Decrypts and checks downloaded or cached chunks. */
+export async function readSnapshot(
+  id: string,
+  chunks: string[],
+  key: string | CryptoKey
+): Promise<PhoneSnapshot> {
+  const snapshot = parseSnapshot(await openSnapshot(id, chunks, key))
+  if (!snapshot) throw new PhoneDataError('unknown snapshot format')
+  return snapshot
 }
 
 /** The phone's side: the read token and the data key from the pairing code. */
 export class PhoneReader {
   constructor(
     private readonly fetchFn: PhoneFetch,
-    private readonly pairing: Pick<PairingPayload, 'url' | 'read' | 'key'>
+    private readonly pairing: ReaderPairing
   ) {}
 
   private req(path: string, signal?: AbortSignal): Promise<string> {
@@ -200,9 +216,8 @@ export class PhoneReader {
         if (attempt === 0 && e instanceof PhoneHttpError && e.status === 404) continue
         throw e
       }
-      const snapshot = parseSnapshot(await openSnapshot(meta.id, chunks, this.pairing.key))
-      if (!snapshot) throw new PhoneDataError('unknown snapshot format')
-      return { meta, snapshot }
+      const snapshot = await readSnapshot(meta.id, chunks, this.pairing.key)
+      return { meta, snapshot, chunks }
     }
     throw new PhoneDataError('snapshot keeps changing')
   }

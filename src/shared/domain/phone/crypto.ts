@@ -30,11 +30,14 @@ export async function sha256(text: string): Promise<string> {
   return toBase64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', utf8(text))))
 }
 
-async function importKey(key: string): Promise<CryptoKey> {
+async function importKey(key: string, usages: ('encrypt' | 'decrypt')[]): Promise<CryptoKey> {
   const raw = fromBase64Url(key)
   if (raw.length !== 32) throw new PhoneCryptoError('bad key')
-  return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+  return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, usages)
 }
+
+/** The data key for reading only, non-extractable: what the phone keeps instead of the text of the key. */
+export const importDataKey = (key: string): Promise<CryptoKey> => importKey(key, ['decrypt'])
 
 async function pipe(bytes: Bytes, stream: CompressionStream | DecompressionStream): Promise<Bytes> {
   const out = new Response(new Blob([bytes]).stream().pipeThrough(stream))
@@ -58,7 +61,7 @@ export async function sealSnapshot(
   const packed = await pipe(utf8(json), new CompressionStream('gzip'))
   const count = Math.max(1, Math.ceil(packed.length / CHUNK_PLAIN_BYTES))
   if (count > MAX_CHUNKS) throw new PhoneCryptoError('snapshot too large')
-  const k = await importKey(key)
+  const k = await importKey(key, ['encrypt'])
   const chunks: string[] = []
   for (let i = 0; i < count; i++) {
     const iv = randomBytes(IV_BYTES)
@@ -79,9 +82,13 @@ export async function sealSnapshot(
 }
 
 /** Decrypts the chunks of snapshot `id` back to its JSON; a wrong key or any tampering — PhoneCryptoError. */
-export async function openSnapshot(id: string, chunks: string[], key: string): Promise<string> {
+export async function openSnapshot(
+  id: string,
+  chunks: string[],
+  key: string | CryptoKey
+): Promise<string> {
   if (chunks.length < 1 || chunks.length > MAX_CHUNKS) throw new PhoneCryptoError('bad chunks')
-  const k = await importKey(key)
+  const k = typeof key === 'string' ? await importDataKey(key) : key
   const parts: Bytes[] = []
   for (let i = 0; i < chunks.length; i++) {
     let bytes: Bytes
