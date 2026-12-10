@@ -23,28 +23,31 @@ export function PhoneSections({ sections }: { sections: PhoneSection[] }): React
     const next = PHONE_SECTIONS.filter((x) => (x === s ? on : sections.includes(x)))
     save.mutate({ sections: next })
   }
+  // The card is a div: a <legend> draws itself on the fieldset’s edge, outside the card’s padding.
   return (
-    <FieldSet className="rounded-2xl bg-card p-3">
-      <FieldLegend variant="label">Що бачить телефон</FieldLegend>
-      <FieldDescription className="text-caption">
-        Лише текст. Доступи й паролі, локальні проєкти, файли й записи з кошика на телефон не
-        потрапляють ніколи.
-      </FieldDescription>
-      <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2 gap-2 md:grid-cols-3">
-        {PHONE_SECTIONS.map((s) => (
-          <Field key={s} orientation="horizontal">
-            <Checkbox
-              id={`${id}-${s}`}
-              checked={sections.includes(s)}
-              disabled={save.isPending}
-              onCheckedChange={(on) => toggle(s, on === true)}
-            />
-            <FieldLabel htmlFor={`${id}-${s}`} className="font-normal">
-              {PHONE_SECTION_LABEL[s]}
-            </FieldLabel>
-          </Field>
-        ))}
-      </FieldGroup>
-    </FieldSet>
+    <div className="rounded-xl bg-card px-4 py-3">
+      <FieldSet>
+        <FieldLegend variant="label">Що бачить телефон</FieldLegend>
+        <FieldDescription className="text-caption">
+          Лише текст. Доступи й паролі, локальні проєкти, файли й записи з кошика на телефон не
+          потрапляють ніколи.
+        </FieldDescription>
+        <FieldGroup data-slot="checkbox-group" className="grid grid-cols-2 gap-2 md:grid-cols-3">
+          {PHONE_SECTIONS.map((s) => (
+            <Field key={s} orientation="horizontal">
+              <Checkbox
+                id={`${id}-${s}`}
+                checked={sections.includes(s)}
+                disabled={save.isPending}
+                onCheckedChange={(on) => toggle(s, on === true)}
+              />
+              <FieldLabel htmlFor={`${id}-${s}`} className="font-normal">
+                {PHONE_SECTION_LABEL[s]}
+              </FieldLabel>
+            </Field>
+          ))}
+        </FieldGroup>
+      </FieldSet>
+    </div>
   )
 }
