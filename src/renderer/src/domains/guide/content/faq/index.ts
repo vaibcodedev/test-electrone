@@ -4,6 +4,7 @@ import { SEARCH_FAQ } from './search'
 import { DATA_FAQ } from './data'
 import { EXTENSION_AI_FAQ } from './extension-ai'
 import { TELEGRAM_FAQ } from './telegram'
+import { PHONE_FAQ } from './phone'
 import { MODULES_FAQ } from './modules'
 import { FINANCE_FAQ } from './finance'
 import { WORK_FAQ } from './work'
@@ -16,6 +17,7 @@ export const FAQ: Faq[] = [
   ...DATA_FAQ,
   ...EXTENSION_AI_FAQ,
   ...TELEGRAM_FAQ,
+  ...PHONE_FAQ,
   ...MODULES_FAQ,
   ...FINANCE_FAQ,
   ...WORK_FAQ,

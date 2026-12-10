@@ -23,6 +23,8 @@ src/
     domain/<д>.ts | <д>/       schema (zod), types, limits, labels, чиста логіка (складний домен — папкою; plan-engine/ — рушій фінпланів)
     *.ts                       наскрізне: colors, dates, wikilinks, entity-types, app-map, bridge, url…
   preload/                     rpc, on(whitelist), pathForFile
+  mobile/                      PWA «Телефон» (перегляд на iPhone): lib (стан, IndexedDB), model (знімок → екрани), components;
+                               збирається окремо (`npm run mobile:build` → cloud/pwa-dist), з renderer бере лише ui, підписи та формати
   main/
     container/                 composition root: index, base, domains, build-api, register-calendar
     core/                      paths, config-store, registry, soft-repository, ordering, srs, logger…
