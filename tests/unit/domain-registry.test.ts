@@ -227,6 +227,7 @@ describe('domain registry', () => {
       'github',
       'extension',
       'telegram',
+      'phone',
       'bookmarks'
     ])
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length)

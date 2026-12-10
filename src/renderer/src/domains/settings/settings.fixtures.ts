@@ -1,5 +1,7 @@
 import type { AiStatus } from '@shared/domain/ai'
 import type { TelegramStatus } from '@shared/domain/telegram'
+import { PHONE_SECTIONS } from '@shared/domain/phone/snapshot'
+import type { PhoneStatus } from '@shared/domain/phone/status'
 import type { AppInfo, BackupEntry, Settings, StorageUsage } from '@shared/domain/system'
 import { DAY, T0 } from '@/lib/storybook/sample-data'
 
@@ -205,4 +207,55 @@ export const TELEGRAM_SANDBOX: TelegramStatus = {
   ...TELEGRAM_NONE,
   available: false,
   unavailable: 'У «Тестовому режимі» бот не працює — вийдіть із нього, щоб підключити Telegram.'
+}
+
+/** «Телефон»: not set up yet — the setup code field. */
+export const PHONE_NONE: PhoneStatus = {
+  available: true,
+  unavailable: null,
+  configured: false,
+  url: null,
+  enabled: false,
+  sections: [...PHONE_SECTIONS],
+  state: 'off',
+  error: null,
+  conflict: false,
+  lastPublishedAt: null,
+  lastSize: null,
+  pending: false
+}
+
+export const PHONE_CONNECTED: PhoneStatus = {
+  ...PHONE_NONE,
+  configured: true,
+  url: 'https://vault-phone.my-name.workers.dev',
+  enabled: true,
+  sections: PHONE_SECTIONS.filter((s) => s !== 'english' && s !== 'questions'),
+  state: 'idle',
+  lastPublishedAt: T0 - 3 * 60_000,
+  lastSize: 48_200
+}
+
+export const PHONE_OFFLINE: PhoneStatus = {
+  ...PHONE_CONNECTED,
+  state: 'error',
+  error: 'Немає зв’язку зі сховищем — Vault спробує ще раз за кілька хвилин.',
+  pending: true
+}
+
+export const PHONE_CONFLICT: PhoneStatus = {
+  ...PHONE_CONNECTED,
+  state: 'error',
+  conflict: true,
+  lastPublishedAt: null,
+  lastSize: null,
+  error:
+    'За цією адресою вже публікує інша копія Vault (наприклад, встановлена або dev). «Перейняти» зробить публікувальником цю.'
+}
+
+export const PHONE_SANDBOX: PhoneStatus = {
+  ...PHONE_NONE,
+  available: false,
+  unavailable:
+    'У «Тестовому режимі» телефон не підключається — вийдіть із нього, щоб публікувати дані.'
 }

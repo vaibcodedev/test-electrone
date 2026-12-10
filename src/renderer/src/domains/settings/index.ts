@@ -22,6 +22,12 @@ export const manifest = defineDomain({
       order: 22,
       load: () =>
         import('./components/telegram-section').then((m) => ({ default: m.TelegramSection }))
+    },
+    {
+      // Viewing Vault on the phone (an encrypted copy in the person's Cloudflare): next to the bot from the phone.
+      id: 'phone',
+      order: 23,
+      load: () => import('./components/phone-section').then((m) => ({ default: m.PhoneSection }))
     }
   ]
 })
