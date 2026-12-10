@@ -37,10 +37,8 @@ export class ConfigStore {
   private data: ConfigShape
   private listeners = new Set<Listener>()
   private writeTimer: NodeJS.Timeout | null = null
-  /**
-   * The file exists but could not be read (locked by an antivirus, no access): never write over it,
-   * or the encrypted keys and the seed ledger in it would be lost. Changes live until the app closes.
-   */
+  /** The file exists but can't be read (antivirus lock, no access): never write over it, or the encrypted
+   * keys and the seed ledger in it are lost. Changes live until the app closes. */
   private readOnly = false
 
   constructor(private readonly file: string) {

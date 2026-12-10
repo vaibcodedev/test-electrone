@@ -27,7 +27,9 @@ test.afterEach(async ({ vault }) => {
     preset: 'gemini',
     baseUrl: '',
     model: '',
-    dailyLimit: 100
+    dailyLimit: 100,
+    price: null,
+    smartSearch: true
   })
   await reload(vault.win)
 })
@@ -61,11 +63,36 @@ test('the section is off by default; a preset brings its price, key field and li
   await win.getByRole('alertdialog').getByRole('button', { name: 'Видалити' }).click()
   await expect(ai.getByLabel('Ключ Google Gemini')).toBeVisible()
 
+  // The price per 1M tokens: Gemini's free tier is $0; Claude starts from Anthropic's price, the person's own
+  // replaces it and «Типова» brings it back.
+  const input = ai.getByRole('textbox', { name: 'Ціна за 1M токенів: вхід, USD' })
+  const output = ai.getByRole('textbox', { name: 'Ціна за 1M токенів: вихід, USD' })
+  await expect(input).toHaveValue('0')
+  await expect(ai.getByText(/^Типова: безкоштовний рівень/)).toBeVisible()
+  await ai.getByRole('combobox', { name: 'Провайдер' }).click()
+  await win.getByRole('option', { name: 'Claude (Anthropic)' }).click()
+  await expect(input).toHaveValue('0,1')
+  await expect(output).toHaveValue('0,5')
+  await input.fill('0,25')
+  await input.press('Enter')
+  await expect(ai.getByText(/^Ваша ціна\. Типова — \$0,1 \/ \$0,5/)).toBeVisible()
+  expect((await vault.rpc('ai.status')).price.custom).toEqual({ input: 0.25, output: 0.5 })
+  await ai.getByRole('button', { name: 'Типова' }).click()
+  await expect(input).toHaveValue('0,1')
+  await expect(ai.getByText(/^Цього місяця: /)).toBeVisible()
+  await expect(ai.getByText(/^Приблизно: токени × ціна за 1M/)).toBeVisible()
+  await expect(ai.getByRole('switch', { name: 'Розумний пошук по базі' })).toHaveAttribute(
+    'aria-checked',
+    'true'
+  )
+
   // A local app: no key, nothing leaves the computer, the check asks whether it runs.
   await ai.getByRole('combobox', { name: 'Провайдер' }).click()
   await win.getByRole('option', { name: 'Ollama — на цьому комп’ютері' }).click()
   await expect(ai.getByText(/нічого не йде в інтернет/)).toBeVisible()
   await expect(ai.getByLabel(/^Ключ/)).toHaveCount(0)
+  // Free on this computer: no price to set.
+  await expect(input).toHaveCount(0)
   await expect(ai.getByRole('button', { name: 'Перевірити, чи запущено' })).toBeVisible()
   await expect(
     ai.getByText(

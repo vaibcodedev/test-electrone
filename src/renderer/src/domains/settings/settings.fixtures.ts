@@ -98,7 +98,56 @@ export const AI_STATUS: AiStatus = {
     unpriced: 0
   },
   previousMonth: null,
-  price: { input: 0, output: 0, custom: null, typical: null, free: false }
+  price: {
+    input: 0,
+    output: 0,
+    custom: null,
+    typical: {
+      input: 0,
+      output: 0,
+      note: 'безкоштовний рівень — $0; якщо ввімкнули оплату в сервісі, вкажіть ціну моделі'
+    },
+    free: false
+  }
+}
+
+/** Claude Haiku 5.5 at the typical price: a sum this month, a few requests estimated, last month under it. */
+export const AI_STATUS_PAID: AiStatus = {
+  ...AI_STATUS,
+  settings: { ...AI_STATUS.settings, preset: 'anthropic' },
+  baseUrl: 'https://api.anthropic.com',
+  model: 'claude-haiku-5-5',
+  month: {
+    month: '2026-12',
+    requests: 85,
+    inputTokens: 412_400,
+    outputTokens: 93_100,
+    estimated: 3,
+    cost: 0.0878,
+    priced: 85,
+    unpriced: 0
+  },
+  previousMonth: {
+    month: '2026-11',
+    requests: 240,
+    inputTokens: 1_320_000,
+    outputTokens: 301_000,
+    estimated: 0,
+    cost: 0.2825,
+    priced: 230,
+    unpriced: 10
+  },
+  price: {
+    input: 0.1,
+    output: 0.5,
+    custom: null,
+    typical: {
+      input: 0.1,
+      output: 0.5,
+      note: 'ціна Claude Haiku 5.5 за сторінкою Anthropic на 03.11.2026'
+    },
+    free: false
+  }
 }
 
 export const AI_STATUS_OFF: AiStatus = {
