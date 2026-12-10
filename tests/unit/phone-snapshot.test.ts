@@ -192,6 +192,22 @@ describe('phone snapshot: stand-in sources', () => {
     expect(snapshotSchema.safeParse(JSON.parse(json)).success).toBe(true)
   })
 
+  it('carries the colours of the tags it uses: palette hex only', async () => {
+    const src = stubSources()
+    const tags = [
+      { id: 'a', name: 'робота', color: '#7C8CF8' },
+      { id: 'b', name: 'без кольору', color: null },
+      { id: 'c', name: 'дивна', color: `url(https://${SECRET}.example)` }
+    ]
+    src.notes.list = listOf({ ...base, tags, title: 'Нотатка', body: '', folder: '' })
+    const snap = await buildSnapshot(src, ['notes'], NOW, 't')
+    expect(snap.sections.notes?.[0].tags).toEqual(['робота', 'без кольору', 'дивна'])
+    expect(snap.tagColors).toEqual({ робота: '#7c8cf8' })
+    expect(JSON.stringify(snap)).not.toContain(SECRET)
+    // A snapshot of an older Vault has no colours and still reads.
+    expect(snapshotSchema.safeParse({ ...snap, tagColors: undefined }).success).toBe(true)
+  })
+
   it('sections that were not chosen are neither read nor sent', async () => {
     const src = stubSources()
     const read = vi.fn(src.debts.list)

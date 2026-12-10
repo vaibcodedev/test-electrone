@@ -3,11 +3,14 @@
  * Text only: no pictures, icons, covers or attachments.
  */
 import type { SectionData } from '@shared/domain/phone/snapshot'
-import { pageAll, tagNames, type PhoneSources } from './sources'
+import { pageAll, type PhoneSources, type TagNames } from './sources'
 
 type S = PhoneSources
 
-export async function checklistsSection(src: S): Promise<SectionData<'checklists'>> {
+export async function checklistsSection(
+  src: S,
+  tags: TagNames
+): Promise<SectionData<'checklists'>> {
   const lists = await pageAll((q) => src.checklists.list(q))
   const out: SectionData<'checklists'> = []
   for (const c of lists) {
@@ -16,7 +19,7 @@ export async function checklistsSection(src: S): Promise<SectionData<'checklists
     out.push({
       id: c.id,
       updatedAt: c.updatedAt,
-      tags: tagNames(c.tags),
+      tags: tags.of(c.tags),
       title: c.title,
       description: c.description,
       kind: c.kind,
@@ -33,11 +36,11 @@ export async function checklistsSection(src: S): Promise<SectionData<'checklists
   return out
 }
 
-export async function templatesSection(src: S): Promise<SectionData<'templates'>> {
+export async function templatesSection(src: S, tags: TagNames): Promise<SectionData<'templates'>> {
   return (await pageAll((q) => src.templates.list(q))).map((t) => ({
     id: t.id,
     updatedAt: t.updatedAt,
-    tags: tagNames(t.tags),
+    tags: tags.of(t.tags),
     title: t.title,
     situation: t.situation,
     purpose: t.purpose,
@@ -51,11 +54,11 @@ export async function templatesSection(src: S): Promise<SectionData<'templates'>
 }
 
 /** Clients and their projects with the sums Vault counts (paid, outstanding). No access records, no admin links. */
-export async function clientsSection(src: S): Promise<SectionData<'clients'>> {
+export async function clientsSection(src: S, tags: TagNames): Promise<SectionData<'clients'>> {
   const clients = (await pageAll((q) => src.clients.list(q))).map((c) => ({
     id: c.id,
     updatedAt: c.updatedAt,
-    tags: tagNames(c.tags),
+    tags: tags.of(c.tags),
     name: c.name,
     company: c.company,
     email: c.email,
@@ -76,7 +79,7 @@ export async function clientsSection(src: S): Promise<SectionData<'clients'>> {
   const projects = (await pageAll((q) => src.projects.list(q))).map((p) => ({
     id: p.id,
     updatedAt: p.updatedAt,
-    tags: tagNames(p.tags),
+    tags: tags.of(p.tags),
     clientId: p.clientId,
     clientName: p.clientName,
     platformName: p.platformName,
@@ -100,11 +103,11 @@ export async function clientsSection(src: S): Promise<SectionData<'clients'>> {
   return { clients, projects }
 }
 
-export async function ideasSection(src: S): Promise<SectionData<'ideas'>> {
+export async function ideasSection(src: S, tags: TagNames): Promise<SectionData<'ideas'>> {
   return (await pageAll((q) => src.ideas.list(q))).map((i) => ({
     id: i.id,
     updatedAt: i.updatedAt,
-    tags: tagNames(i.tags),
+    tags: tags.of(i.tags),
     title: i.title,
     body: i.body,
     status: i.status,
@@ -112,22 +115,22 @@ export async function ideasSection(src: S): Promise<SectionData<'ideas'>> {
   }))
 }
 
-export async function notesSection(src: S): Promise<SectionData<'notes'>> {
+export async function notesSection(src: S, tags: TagNames): Promise<SectionData<'notes'>> {
   return (await pageAll((q) => src.notes.list(q))).map((n) => ({
     id: n.id,
     updatedAt: n.updatedAt,
-    tags: tagNames(n.tags),
+    tags: tags.of(n.tags),
     title: n.title,
     body: n.body,
     folder: n.folder
   }))
 }
 
-export async function claudeSection(src: S): Promise<SectionData<'claude'>> {
+export async function claudeSection(src: S, tags: TagNames): Promise<SectionData<'claude'>> {
   return (await pageAll((q) => src.claude.list(q))).map((c) => ({
     id: c.id,
     updatedAt: c.updatedAt,
-    tags: tagNames(c.tags),
+    tags: tags.of(c.tags),
     kind: c.kind,
     title: c.title,
     summary: c.summary,
@@ -137,11 +140,11 @@ export async function claudeSection(src: S): Promise<SectionData<'claude'>> {
   }))
 }
 
-export async function librariesSection(src: S): Promise<SectionData<'libraries'>> {
+export async function librariesSection(src: S, tags: TagNames): Promise<SectionData<'libraries'>> {
   return (await pageAll((q) => src.libraries.list(q))).map((l) => ({
     id: l.id,
     updatedAt: l.updatedAt,
-    tags: tagNames(l.tags),
+    tags: tags.of(l.tags),
     name: l.name,
     purpose: l.purpose,
     notes: l.notes,
@@ -153,11 +156,11 @@ export async function librariesSection(src: S): Promise<SectionData<'libraries'>
   }))
 }
 
-export async function bookmarksSection(src: S): Promise<SectionData<'bookmarks'>> {
+export async function bookmarksSection(src: S, tags: TagNames): Promise<SectionData<'bookmarks'>> {
   return (await pageAll((q) => src.bookmarks.list(q))).map((b) => ({
     id: b.id,
     updatedAt: b.updatedAt,
-    tags: tagNames(b.tags),
+    tags: tags.of(b.tags),
     title: b.title,
     url: b.url,
     kind: b.kind,
@@ -171,11 +174,11 @@ export async function bookmarksSection(src: S): Promise<SectionData<'bookmarks'>
   }))
 }
 
-export async function englishSection(src: S): Promise<SectionData<'english'>> {
+export async function englishSection(src: S, tags: TagNames): Promise<SectionData<'english'>> {
   return (await pageAll((q) => src.english.list(q))).map((w) => ({
     id: w.id,
     updatedAt: w.updatedAt,
-    tags: tagNames(w.tags),
+    tags: tags.of(w.tags),
     term: w.term,
     translation: w.translation,
     kind: w.kind,
@@ -188,11 +191,11 @@ export async function englishSection(src: S): Promise<SectionData<'english'>> {
   }))
 }
 
-export async function questionsSection(src: S): Promise<SectionData<'questions'>> {
+export async function questionsSection(src: S, tags: TagNames): Promise<SectionData<'questions'>> {
   return (await pageAll((q) => src.jobs.questions(q))).map((q) => ({
     id: q.id,
     updatedAt: q.updatedAt,
-    tags: tagNames(q.tags),
+    tags: tags.of(q.tags),
     category: q.category,
     topic: q.topic,
     question: q.question,

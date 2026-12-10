@@ -54,4 +54,24 @@ export async function pageAll<T>(
   return out.slice(0, SECTION_MAX)
 }
 
-export const tagNames = (tags: Tag[] | undefined): string[] => (tags ?? []).map((t) => t.name)
+/** A colour the phone may draw: a hex colour of the tag palette, nothing else. */
+const HEX = /^#[0-9a-f]{6}$/i
+
+/**
+ * Tag names of the records, field by field; on the way it notes each tag's colour, so the phone draws the tags the
+ * way Vault does (one map for the whole snapshot, only for the tags it uses).
+ */
+export class TagNames {
+  private readonly seen = new Map<string, string>()
+
+  of = (tags: Tag[] | undefined): string[] =>
+    (tags ?? []).map((t) => {
+      if (t.color && HEX.test(t.color)) this.seen.set(t.name, t.color.toLowerCase())
+      return t.name
+    })
+
+  /** Name → colour, in name order (equal data gives equal JSON). */
+  colors(): Record<string, string> {
+    return Object.fromEntries([...this.seen].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+  }
+}

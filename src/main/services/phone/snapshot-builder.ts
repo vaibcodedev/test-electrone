@@ -32,8 +32,8 @@ import {
   questionsSection,
   templatesSection
 } from './sections-records'
-import { hiddenTypes, phoneSafe } from './safe-text'
-import type { PhoneSources } from './sources'
+import { hiddenTypes, phoneSafe, phoneSafeText } from './safe-text'
+import { TagNames, type PhoneSources } from './sources'
 
 /** Lets other work of the main process (IPC, windows) run between sections. */
 const breathe = (): Promise<void> => new Promise((r) => setImmediate(r))
@@ -41,7 +41,8 @@ const breathe = (): Promise<void> => new Promise((r) => setImmediate(r))
 export async function buildSections(
   src: PhoneSources,
   chosen: readonly PhoneSection[],
-  now: number
+  now: number,
+  tags: TagNames = new TagNames()
 ): Promise<SnapshotSections> {
   const want = new Set(chosen)
   const out: SnapshotSections = {}
@@ -54,13 +55,13 @@ export async function buildSections(
     await breathe()
     switch (s) {
       case 'checklists':
-        out.checklists = await checklistsSection(src)
+        out.checklists = await checklistsSection(src, tags)
         break
       case 'templates':
-        out.templates = await templatesSection(src)
+        out.templates = await templatesSection(src, tags)
         break
       case 'clients':
-        out.clients = await clientsSection(src)
+        out.clients = await clientsSection(src, tags)
         break
       case 'income':
         out.income = await incomeSection(src, now, await sharedMonths())
@@ -75,25 +76,25 @@ export async function buildSections(
         out.plans = await plansSection(src)
         break
       case 'ideas':
-        out.ideas = await ideasSection(src)
+        out.ideas = await ideasSection(src, tags)
         break
       case 'notes':
-        out.notes = await notesSection(src)
+        out.notes = await notesSection(src, tags)
         break
       case 'claude':
-        out.claude = await claudeSection(src)
+        out.claude = await claudeSection(src, tags)
         break
       case 'libraries':
-        out.libraries = await librariesSection(src)
+        out.libraries = await librariesSection(src, tags)
         break
       case 'bookmarks':
-        out.bookmarks = await bookmarksSection(src)
+        out.bookmarks = await bookmarksSection(src, tags)
         break
       case 'english':
-        out.english = await englishSection(src)
+        out.english = await englishSection(src, tags)
         break
       case 'questions':
-        out.questions = await questionsSection(src)
+        out.questions = await questionsSection(src, tags)
         break
     }
   }
@@ -107,11 +108,19 @@ export async function buildSnapshot(
   now: number,
   appVersion: string
 ): Promise<PhoneSnapshot> {
+  const tags = new TagNames()
+  const hidden = hiddenTypes(chosen)
+  const sections = phoneSafe(await buildSections(src, chosen, now, tags), hidden)
+  // Keyed by the tag names exactly as the sections carry them (made safe the same way).
+  const tagColors = Object.fromEntries(
+    Object.entries(tags.colors()).map(([name, color]) => [phoneSafeText(name, hidden), color])
+  )
   return snapshotSchema.parse({
     format: SNAPSHOT_FORMAT,
     protocol: PHONE_PROTOCOL,
     createdAt: now,
     appVersion,
-    sections: phoneSafe(await buildSections(src, chosen, now), hiddenTypes(chosen))
+    sections,
+    tagColors
   })
 }

@@ -66,7 +66,12 @@ export const snapshotSchema = z.object({
     bookmarks: sectionSchemas.bookmarks.optional(),
     english: sectionSchemas.english.optional(),
     questions: sectionSchemas.questions.optional()
-  })
+  }),
+  /**
+   * Tag name → its colour (`#rrggbb` of the tag palette) for the tags the sections use. Snapshots of older Vaults have
+   * none: the phone draws such tags without a colour.
+   */
+  tagColors: z.record(z.string(), z.string()).optional()
 })
 
 export type PhoneSnapshot = z.output<typeof snapshotSchema>
