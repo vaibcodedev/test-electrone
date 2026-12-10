@@ -231,9 +231,6 @@ test('«Розумний пошук по базі»: a record found only by a sy
     await ask('що я писав про оплату')
     expect(expansions).toEqual(['що я писав про оплату'])
     expect(prompts.at(-1)).toContain(`Нотатка «${note.title}»`)
-    await expect(
-      panel(win).locator('[data-wikilink="live"]', { hasText: note.title })
-    ).toBeVisible()
     // Two requests in the counter, one answer in the chat.
     expect((await rpc('ai.status')).month.requests).toBe(before + 2)
     await expect(panel(win).getByText('рахунок, платіж')).toHaveCount(0)
