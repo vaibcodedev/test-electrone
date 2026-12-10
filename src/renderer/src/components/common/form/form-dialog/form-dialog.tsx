@@ -16,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { SubmitButton } from '../submit-button'
+import { Badge } from '@/components/ui/badge'
 
 /** Form values as one comparable string: key order is the order the dialog builds its payload in. */
 const fingerprint = (values: unknown): string => JSON.stringify(values ?? null)
@@ -121,18 +122,20 @@ export function FormDialog({
           </FormAttemptContext.Provider>
           <DialogFooter>
             {/* Always mounted: a live region that appears together with its text is not announced. */}
-            <p
-              id={reasonId}
-              aria-live="polite"
-              className={cn(
-                'mr-auto self-center text-caption text-muted-foreground',
-                // The generic phrase steps aside once a field says what is wrong.
-                reason === FILL_REQUIRED &&
-                  'group-has-aria-invalid/form:hidden group-has-data-[invalid=true]/form:hidden'
+            <div id={reasonId} aria-live="polite" className="mr-auto self-center">
+              {reason && (
+                <Badge
+                  variant="warn"
+                  // The generic phrase steps aside once a field says what is wrong.
+                  className={cn(
+                    reason === FILL_REQUIRED &&
+                      'group-has-aria-invalid/form:hidden group-has-data-[invalid=true]/form:hidden'
+                  )}
+                >
+                  {reason}
+                </Badge>
               )}
-            >
-              {reason}
-            </p>
+            </div>
             <Button type="button" variant="soft" onClick={() => onOpenChange(false)}>
               {cancelLabel}
             </Button>
