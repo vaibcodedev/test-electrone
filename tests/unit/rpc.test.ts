@@ -52,7 +52,8 @@ describe('formatError', () => {
   })
   // A read taken for a write: its own answer sent data:changed, every active query was fetched again, this one
   // too, and so on without end (templates.situations re-rendered the open template dozens of times a second).
-  it('no method the renderer reads through a query counts as a write', () => {
+  // Reads every renderer source file: in a full run on a busy machine it needs more than the default 5 s.
+  it('no method the renderer reads through a query counts as a write', { timeout: 30_000 }, () => {
     const root = resolve('src/renderer/src')
     const calls = new Set<string>()
     for (const file of readdirSync(root, { recursive: true, encoding: 'utf-8' })) {
