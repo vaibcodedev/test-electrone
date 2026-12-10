@@ -5,7 +5,7 @@ paths:
   - 'src/main/services/phone/**'
   - 'src/shared/domain/phone/**'
   - 'src/shared/api/phone.ts'
-  - 'scripts/phone-setup.mjs'
+  - 'scripts/build-phone.mjs'
   - 'src/renderer/src/domains/settings/components/phone-section/**'
 ---
 
@@ -16,5 +16,6 @@ paths:
 - **Стирання хмарної копії:** ключ власника лишається, доки стирання не вдалося (інакше копію вже не стерти).
 - **Мережа** — лише через порт `PhoneFetch` (у прогонах фейк, у «Тестовому режимі» вимкнено).
 - **Worker** змінюється лише адитивно (нова міграція, нові маршрути; версія протоколу є в кодах).
-- **PWA:** суворий CSP без inline-стилів, тому без sonner і діалогів Radix, zod — `jitless`. Cloudflare перенаправляє `/index.html` на `/` (service worker кешує `/`); перезбірка `pwa-dist` під запущеним `wrangler dev` дає 404 до перезапуску.
+- **PWA:** суворий CSP без inline-стилів, тому без sonner і діалогів Radix, zod — `jitless`. Cloudflare перенаправляє `/index.html` на `/` (service worker кешує `/`); перезбірка `out/phone/pwa` під запущеним `wrangler dev` дає 404 до перезапуску.
+- **Cloudflare з Vault** — лише через `services/phone/cloudflare/client.ts` і порт `CloudflareFetch`; змінювати й видаляти можна тільки назване в записі `phone.cloud`, кожен крок зберігає результат одразу, «готово» — лише коли Vault справді туди публікує. `WORKER_COMPATIBILITY_DATE` (`deploy.ts`) = `compatibility_date` у `wrangler.jsonc`. Зміна Worker чи PWA показує людям «Оновити сховище», тож Worker працює й зі старим застосунком на телефоні.
 - **Тести Worker:** `tests/unit/support/fake-d1.ts` і `support/phone.ts`.

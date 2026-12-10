@@ -193,7 +193,7 @@ electron-vite (React + TS) · Tailwind v4 + shadcn (перестилізован
 
 - `npm run dev` — розробка; `npm run typecheck`; `npm run build:win` — інсталятор у `dist/`
 - `npm run db:generate` — міграція зі схеми
-- `npm run phone:setup` / `phone:deploy` — розгортання PWA в Cloudflare користувача; запускати лише на його прохання
+- `npm run build` збирає й `out/phone` (застосунок і Worker для телефона); `npm run mobile:build` — лише його
 - `npm run storybook` (порт 6006) / `npm run build-storybook` — каталог компонентів (`docs/architecture.md` §8): історії `*.stories.tsx` лежать поруч із компонентом, `window.vault` підміняє `.storybook/mock-api.ts`, обидві теми перемикачем. Новий або змінений компонент `common` / `layouts` / доменний — нова або оновлена історія (для `components/ui` історії вже є). Запускати лише через npm-скрипти (`scripts/storybook.mjs`)
 - `npm test` — unit-тести (vitest, `tests/unit`, ~1 хв; один файл — `npm test -- tests/unit/<файл>`); `npm run test:e2e` — збірка + e2e на зібраному застосунку (`tests/e2e`, ~1,5 хв); `npm run test:e2e:only` — без перезбірки
 - `node scripts/snap-all.mjs <dir>` — скриншоти всіх станів (списки, картки звичайні/майже порожні/величезні, форми створення, режим правки, порожня база; обидві теми); `node scripts/snap-extension.mjs <dir>` — попап і налаштування розширення в усіх станах; `node scripts/audit-overflow.mjs <dir>` і `audit-empty.mjs` — автоматичний пошук переповнень і порожніх/завислих екранів. Дані для них — `scripts/fixtures.mjs`. Запускати після великих UI-правок (потрібен `npm run build`); порядок роботи — `docs/quality-pass.md`
