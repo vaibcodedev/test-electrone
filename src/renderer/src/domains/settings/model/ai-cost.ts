@@ -48,7 +48,7 @@ export function monthNotes(
   else if (m.unpriced) notes.push(`${requests(m.unpriced)} без ціни не враховано`)
   if (m.estimated)
     notes.push(
-      `оцінка: для ${requests(m.estimated)} сервіс не повідомив токени, пораховано за довжиною тексту`
+      `Оцінка: для ${fmtNumber(m.estimated)} ${plural(m.estimated, ['запиту', 'запитів', 'запитів'])} сервіс не повідомив токени — пораховано за довжиною тексту`
     )
   if (previous) notes.push(`${monthName(previous.month)}: ${monthSummary(previous, price.free)}`)
   return notes
