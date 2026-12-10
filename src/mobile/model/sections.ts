@@ -1,0 +1,93 @@
+import {
+  PHONE_SECTION_LABEL,
+  PHONE_SECTIONS,
+  type PhoneSection,
+  type PhoneSnapshot,
+  type SnapshotSections
+} from '@shared/domain/phone'
+import { clientGroups } from './clients'
+import { debtGroups, expenseGroups, incomeGroups, planGroups } from './finance'
+import {
+  bookmarkGroups,
+  checklistGroups,
+  claudeGroups,
+  ideaGroups,
+  libraryGroups,
+  noteGroups,
+  questionGroups,
+  templateGroups,
+  wordGroups
+} from './records'
+import type { Entry, Group, SectionView } from './types'
+
+const BUILD: { [S in PhoneSection]: (data: NonNullable<SnapshotSections[S]>) => Group[] } = {
+  checklists: checklistGroups,
+  templates: templateGroups,
+  clients: clientGroups,
+  income: incomeGroups,
+  expenses: expenseGroups,
+  debts: debtGroups,
+  plans: planGroups,
+  ideas: ideaGroups,
+  notes: noteGroups,
+  claude: claudeGroups,
+  libraries: libraryGroups,
+  bookmarks: bookmarkGroups,
+  english: wordGroups,
+  questions: questionGroups
+}
+
+/** Month totals and summaries are not records: they don't count. */
+const NOT_RECORDS = new Set(['months', 'summary', 'deficit'])
+
+function view<S extends PhoneSection>(id: S, sections: SnapshotSections): SectionView | null {
+  const data = sections[id]
+  if (!data) return null
+  const groups = BUILD[id](data as NonNullable<SnapshotSections[S]>).filter((g) => g.entries.length)
+  const count = groups
+    .filter((g) => !NOT_RECORDS.has(g.id))
+    .reduce((n, g) => n + g.entries.length, 0)
+  return { id, label: PHONE_SECTION_LABEL[id], groups, count }
+}
+
+/** The sections of a snapshot in the order of the app's menu. */
+export const sectionViews = (snapshot: PhoneSnapshot): SectionView[] =>
+  PHONE_SECTIONS.map((id) => view(id, snapshot.sections)).filter((v) => v !== null)
+
+export const findEntry = (section: SectionView, key: string): Entry | null => {
+  for (const g of section.groups) for (const e of g.entries) if (e.key === key) return e
+  return null
+}
+
+export type Row =
+  | { type: 'header'; id: string; title: string }
+  | { type: 'entry'; id: string; section: PhoneSection; entry: Entry }
+
+const header = (id: string, title: string): Row => ({ type: 'header', id, title })
+
+const entryRow = (section: PhoneSection, entry: Entry): Row => ({
+  type: 'entry',
+  id: `${section}/${entry.key}`,
+  section,
+  entry
+})
+
+export const sectionRows = (section: SectionView): Row[] =>
+  section.groups.flatMap((g) => [
+    ...(g.title ? [header(`${section.id}:${g.id}`, g.title)] : []),
+    ...g.entries.map((e) => entryRow(section.id, e))
+  ])
+
+/** Entries of every section that contain all the words of the query, under their section's name. */
+export function searchRows(sections: SectionView[], query: string): Row[] {
+  const words = query.toLocaleLowerCase('uk').split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  return sections.flatMap((s) => {
+    const found = s.groups
+      .flatMap((g) => g.entries)
+      .filter((e) => words.every((w) => e.search.includes(w)))
+    return found.length
+      ? [header(s.id, `${s.label} · ${found.length}`), ...found.map((e) => entryRow(s.id, e))]
+      : []
+  })
+}

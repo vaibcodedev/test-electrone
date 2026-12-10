@@ -12,7 +12,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -100,13 +100,12 @@ function writeConfig(id) {
   )
 }
 
+/** The phone app must be built (the npm scripts do it first): never publish an empty or half-built folder. */
 function ensureAssets() {
-  if (existsSync(join(ASSETS, 'index.html'))) return
-  mkdirSync(ASSETS, { recursive: true })
-  writeFileSync(
-    join(ASSETS, 'index.html'),
-    '<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width">' +
-      '<title>Vault</title><p>Застосунок для телефона ще не зібрано. Запустіть npm run phone:deploy після його збірки.</p></html>\n'
+  if (['index.html', 'sw.js', 'manifest.webmanifest'].every((f) => existsSync(join(ASSETS, f))))
+    return
+  fail(
+    'Застосунок для телефона не зібрано — запускайте через npm run phone:setup або phone:deploy.'
   )
 }
 
@@ -121,6 +120,7 @@ async function askUrl() {
 
 async function main() {
   if (!existsSync(WRANGLER)) fail('Немає wrangler — спершу виконайте npm install.')
+  ensureAssets()
   console.log('Vault «Телефон»: налаштування Cloudflare\n')
 
   if (!capture(['whoami', '--json']).ok) {
@@ -136,7 +136,6 @@ async function main() {
     if (!id) fail('Базу створено, але її не видно у списку — запустіть налаштування ще раз.')
   }
   writeConfig(id)
-  ensureAssets()
 
   console.log('→ Застосовую схему бази…')
   run(['d1', 'migrations', 'apply', DB_NAME, '--remote', '--force', '-c', CONFIG], 'Схема бази')

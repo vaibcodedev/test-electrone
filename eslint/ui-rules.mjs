@@ -277,7 +277,7 @@ const plugin = {
 
 export const uiRules = [
   {
-    files: ['src/renderer/src/**/*.tsx', 'src/renderer/src/**/*.ts'],
+    files: ['src/renderer/src/**/*.tsx', 'src/renderer/src/**/*.ts', 'src/mobile/**/*.{ts,tsx}'],
     ignores: ['src/renderer/src/components/ui/**', '**/*.stories.tsx'],
     plugins: { 'vault-ui': plugin },
     rules: {
@@ -291,7 +291,8 @@ export const uiRules = [
     files: [
       'src/renderer/src/components/**/*.tsx',
       'src/renderer/src/domains/*/components/**/*.tsx',
-      'src/renderer/src/domains/*/*/components/**/*.tsx'
+      'src/renderer/src/domains/*/*/components/**/*.tsx',
+      'src/mobile/components/**/*.tsx'
     ],
     ignores: ['**/*.stories.tsx'],
     plugins: { 'vault-ui': plugin },

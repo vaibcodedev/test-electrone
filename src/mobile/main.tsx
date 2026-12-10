@@ -1,0 +1,30 @@
+import './lib/setup'
+import './styles.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { App } from './components/app'
+import { PhoneController } from './lib/controller'
+import { IdbStorage } from './lib/storage'
+
+const controller = new PhoneController(
+  new IdbStorage(),
+  (url, init) => fetch(url, { ...init, cache: 'no-store' }),
+  window.location.origin
+)
+void controller.start()
+
+// Fresh data when the app is opened again or the network comes back.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void controller.refresh()
+})
+window.addEventListener('online', () => void controller.refresh())
+
+// Without it iOS may throw the stored copy away under pressure.
+void navigator.storage?.persist?.()
+if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js')
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App controller={controller} />
+  </StrictMode>
+)

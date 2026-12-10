@@ -1,0 +1,177 @@
+/** The phone app without a browser: pairing, the cached copy, refresh, disconnect; the model of the screens. */
+import { describe, expect, it } from 'vitest'
+import { PhoneWriter, type PhoneFetch } from '@shared/domain/phone/client'
+import { newDataKey, sealSnapshot, sha256 } from '@shared/domain/phone/crypto'
+import { randomToken } from '@shared/domain/phone/encoding'
+import { encodePairingCode } from '@shared/domain/phone/pairing'
+import { SNAPSHOT_FORMAT, type PhoneSnapshot } from '@shared/domain/phone/snapshot'
+import {
+  BAD_PAIRING,
+  DISCONNECTED,
+  NOT_ACCEPTED,
+  OFFLINE,
+  OTHER_ADDRESS,
+  PhoneController,
+  STALE,
+  type ReadyState
+} from '../../src/mobile/lib/controller'
+import type { PhoneStorage, StoredCopy, StoredPairing } from '../../src/mobile/lib/storage'
+import { monthName } from '../../src/mobile/model/helpers'
+import { searchRows, sectionViews } from '../../src/mobile/model/sections'
+import { fakeCloud, ORIGIN, type FakeCloud } from './support/phone'
+
+class MemoryStorage implements PhoneStorage {
+  paired: StoredPairing | null = null
+  cached: StoredCopy | null = null
+  pairing = async (): Promise<StoredPairing | null> => this.paired
+  copy = async (): Promise<StoredCopy | null> => this.cached
+  savePairing = async (p: StoredPairing): Promise<void> => void (this.paired = p)
+  saveCopy = async (c: StoredCopy | null): Promise<void> => void (this.cached = c)
+  wipe = async (): Promise<void> => {
+    this.paired = null
+    this.cached = null
+  }
+}
+
+const snapshot = (createdAt: number, title: string): PhoneSnapshot => ({
+  format: SNAPSHOT_FORMAT,
+  protocol: 1,
+  createdAt,
+  appVersion: 't',
+  sections: {
+    notes: [{ id: 'n', updatedAt: 1, tags: ['робота'], title, body: 'Тіло нотатки', folder: '' }]
+  }
+})
+
+interface Setup {
+  cloud: FakeCloud
+  storage: MemoryStorage
+  app: PhoneController
+  code: string
+  publish: (createdAt: number, title: string) => Promise<void>
+  writer: PhoneWriter
+  offline: { on: boolean }
+  fetch: PhoneFetch
+}
+
+async function setup(): Promise<Setup> {
+  const cloud = fakeCloud()
+  const writer = new PhoneWriter(cloud.fetch, ORIGIN, cloud.owner, 'AAAAAAAAAAAAAAAAAAAAAA')
+  const key = newDataKey()
+  const read = randomToken()
+  await writer.claim(false)
+  await writer.setReader(await sha256(read))
+  const offline = { on: false }
+  const fetch: PhoneFetch = (url, init) => {
+    if (offline.on) throw new TypeError('offline')
+    return cloud.fetch(url, init)
+  }
+  const storage = new MemoryStorage()
+  return {
+    cloud,
+    storage,
+    writer,
+    offline,
+    fetch,
+    app: new PhoneController(storage, fetch, ORIGIN),
+    code: encodePairingCode({ v: 1, url: ORIGIN, read, key, caps: ['read'] }),
+    publish: async (createdAt, title) =>
+      writer.publish(await sealSnapshot(JSON.stringify(snapshot(createdAt, title)), key))
+  }
+}
+
+const ready = (app: PhoneController): ReadyState => {
+  const s = app.getState()
+  if (s.status !== 'ready') throw new Error(`state ${s.status}`)
+  return s
+}
+
+const title = (app: PhoneController): string | undefined =>
+  ready(app).snapshot?.sections.notes?.[0].title
+
+describe('phone app: pairing and refresh', () => {
+  it('pairs, keeps a non-extractable key and the encrypted copy, opens it offline', async () => {
+    const s = await setup()
+    await s.publish(10, 'Перша')
+    expect(await s.app.pair(s.code)).toBeNull()
+    await s.app.refresh()
+    expect(title(s.app)).toBe('Перша')
+    expect(s.storage.paired?.key.extractable).toBe(false)
+    expect(s.storage.paired?.key.usages).toEqual(['decrypt'])
+    expect(JSON.stringify(s.storage.cached)).not.toContain('Перша')
+
+    s.offline.on = true
+    const again = new PhoneController(s.storage, s.fetch, ORIGIN)
+    await again.start()
+    expect(title(again)).toBe('Перша')
+    expect(ready(again).error).toBe(OFFLINE)
+  })
+
+  it('nothing published yet — paired with no data', async () => {
+    const s = await setup()
+    expect(await s.app.pair(s.code)).toBeNull()
+    await s.app.refresh()
+    expect(ready(s.app)).toMatchObject({ snapshot: null, error: null, syncing: false })
+  })
+
+  it('refuses a wrong code, a foreign address and a code the storage does not accept', async () => {
+    const s = await setup()
+    expect(await s.app.pair('hello')).toBe(BAD_PAIRING)
+    expect(await new PhoneController(s.storage, s.fetch, 'https://x.example').pair(s.code)).toBe(
+      OTHER_ADDRESS
+    )
+    await s.writer.setReader(null)
+    expect(await s.app.pair(s.code)).toBe(NOT_ACCEPTED)
+    expect(s.storage.paired).toBeNull()
+  })
+
+  it('never goes back to an older snapshot', async () => {
+    const s = await setup()
+    await s.publish(20, 'Новіша')
+    await s.app.pair(s.code)
+    await s.app.refresh()
+    await s.publish(10, 'Старіша')
+    await s.app.refresh()
+    expect(title(s.app)).toBe('Новіша')
+    expect(ready(s.app).error).toBe(STALE)
+    expect(s.storage.cached?.createdAt).toBe(20)
+  })
+
+  it('401 — disconnected in Vault: everything on the phone is wiped', async () => {
+    const s = await setup()
+    await s.publish(10, 'Перша')
+    await s.app.pair(s.code)
+    await s.app.refresh()
+    await s.writer.wipe()
+    await s.app.refresh()
+    expect(s.app.getState()).toEqual({ status: 'unpaired', notice: DISCONNECTED })
+    expect(s.storage.paired).toBeNull()
+    expect(s.storage.cached).toBeNull()
+  })
+
+  it('«Відключити» while a refresh is on its way keeps nothing', async () => {
+    const s = await setup()
+    await s.publish(10, 'Перша')
+    await s.app.pair(s.code)
+    const refreshing = s.app.refresh()
+    await s.app.disconnect()
+    await refreshing
+    expect(s.app.getState().status).toBe('unpaired')
+    expect(s.storage.cached).toBeNull()
+  })
+})
+
+describe('phone app: screens', () => {
+  it('names a month on its own, not after «до»', () => {
+    expect(monthName('2026-12')).toBe('Грудень 2026')
+    expect(monthName('2027-06-15')).toBe('Червень 2027')
+  })
+
+  it('searches every section by title, text and tags', () => {
+    const views = sectionViews(snapshot(1, 'Список покупок'))
+    expect(views.map((v) => [v.id, v.count])).toEqual([['notes', 1]])
+    expect(searchRows(views, 'покупок ТІЛО')).toHaveLength(2)
+    expect(searchRows(views, 'робота')).toHaveLength(2)
+    expect(searchRows(views, 'немає такого')).toEqual([])
+  })
+})

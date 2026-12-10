@@ -4,7 +4,7 @@ import { aliases } from '../aliases.mjs'
 
 /** Debug catalogue of the renderer components (docs/architecture.md §8). Stories live next to their component. */
 const config: StorybookConfig = {
-  stories: ['../src/renderer/src/**/*.stories.@(ts|tsx)'],
+  stories: ['../src/renderer/src/**/*.stories.@(ts|tsx)', '../src/mobile/**/*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-themes', '@storybook/addon-a11y'],
   framework: '@storybook/react-vite',
   async viteFinal(viteConfig) {

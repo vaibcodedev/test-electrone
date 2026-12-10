@@ -17,6 +17,8 @@ export default defineConfig(
       '**/storybook-static',
       '.agents',
       '.claude',
+      // Local state and temporary bundles of `wrangler dev`.
+      '**/.wrangler',
       // Local visual baselines: the app writes its extension into the test data folder there.
       '.visual'
     ]
@@ -51,6 +53,12 @@ export default defineConfig(
     // The Chrome extension is plain browser JavaScript: chrome.* globals, no TypeScript return types.
     files: ['extension/**/*.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.webextensions } },
+    rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
+  },
+  {
+    // The phone app's service worker: plain browser JavaScript.
+    files: ['src/mobile/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
     rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
   },
   {

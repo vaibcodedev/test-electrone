@@ -27,7 +27,7 @@ export const architecture = [
     }
   },
   {
-    files: ['src/renderer/**/*.{ts,tsx}'],
+    files: ['src/renderer/**/*.{ts,tsx}', 'src/mobile/**/*.{ts,tsx}'],
     ignores: LAYOUT.exempt,
     plugins: { vault },
     rules: {

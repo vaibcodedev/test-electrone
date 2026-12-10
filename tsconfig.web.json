@@ -8,7 +8,9 @@
     "src/renderer/src/**/*.tsx",
     "src/renderer/preview/**/*",
     "src/preload/*.d.ts",
-    "src/shared/**/*"
+    "src/shared/**/*",
+    "src/mobile/**/*.ts",
+    "src/mobile/**/*.tsx"
   ],
   "compilerOptions": {
     "composite": true,

@@ -1,6 +1,6 @@
 {
   "extends": "@electron-toolkit/tsconfig/tsconfig.web.json",
-  "include": ["tests/**/*", "vitest.config.mts", "playwright.config.ts", "src/renderer/src/**/*", "src/shared/**/*", "src/main/**/*", "src/preload/*.d.ts"],
+  "include": ["tests/**/*", "vitest.config.mts", "playwright.config.ts", "src/renderer/src/**/*", "src/shared/**/*", "src/main/**/*", "src/preload/*.d.ts", "src/mobile/**/*.ts", "src/mobile/**/*.tsx"],
   "compilerOptions": {
     "composite": false,
     "noEmit": true,
