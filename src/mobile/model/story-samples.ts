@@ -1,0 +1,115 @@
+/** Records for the phone app's stories (Storybook only): built by the real model from a small snapshot. */
+import type { PhoneSnapshot } from '@shared/domain/phone'
+import { sectionViews } from './sections'
+import type { Entry, SectionView } from './types'
+
+const NOW = new Date(2026, 11, 10, 18, 0).getTime()
+const D = 86_400_000
+
+export const SAMPLE_SNAPSHOT: PhoneSnapshot = {
+  format: 'vault-phone-snapshot',
+  protocol: 1,
+  createdAt: NOW,
+  appVersion: '0.1.0',
+  tagColors: { shopify: '#d4f542', терміново: '#f06b6b', seo: '#3fbf9b' },
+  sections: {
+    checklists: [
+      {
+        id: 'c1',
+        updatedAt: NOW - 3_600_000,
+        tags: ['seo'],
+        title: 'Bloom Store — запуск',
+        description: 'Базова технічна й контентна оптимізація.',
+        kind: 'run',
+        total: 4,
+        done: 2,
+        items: [
+          { text: 'robots.txt і sitemap.xml', hint: '', section: 'Технічне', done: true },
+          {
+            text: 'Канонічні URL',
+            hint: 'Перевірити в Search Console',
+            section: 'Технічне',
+            done: true
+          },
+          { text: 'Унікальні title', hint: '', section: 'Контент', done: false },
+          { text: 'alt у зображень', hint: '', section: 'Контент', done: false }
+        ]
+      }
+    ],
+    ideas: [
+      {
+        id: 'i1',
+        updatedAt: NOW - 3_600_000,
+        tags: ['shopify', 'терміново'],
+        title: 'Плагін для Shopify: швидкі превью колекцій',
+        body: 'Генерувати **превью** колекцій із метафілдів.\n\n```ts\nconst x = await loader()\n```',
+        status: 'in_progress',
+        impact: 3
+      }
+    ],
+    bookmarks: [
+      {
+        id: 'b1',
+        updatedAt: NOW - D,
+        tags: [],
+        title: 'Electron security checklist',
+        url: 'https://www.electronjs.org/docs/latest/tutorial/security',
+        kind: 'docs',
+        description: 'Офіційний чек-лист безпеки.',
+        siteName: 'electronjs.org',
+        status: 'in_progress',
+        reading: true,
+        progress: 40,
+        rating: 4,
+        notes: ''
+      }
+    ],
+    debts: {
+      summary: {
+        count: 1,
+        owe: { UAH: 8_830, USD: 300 },
+        owed: {},
+        dueThisMonth: { UAH: 526.5 },
+        next: {
+          title: 'Кредитка',
+          at: NOW + 15 * D,
+          amount: 526.5,
+          currency: 'UAH',
+          overdue: false
+        }
+      },
+      items: [
+        {
+          id: 'd1',
+          updatedAt: NOW,
+          title: 'Кредитка',
+          direction: 'owe',
+          kind: 'card',
+          currency: 'UAH',
+          balance: 8_830,
+          startBalance: 10_000,
+          status: 'open',
+          closedAt: null,
+          dueAt: null,
+          payDay: 25,
+          rate: 3,
+          ratePeriod: 'month',
+          minPayment: 526.5,
+          required: 526.5,
+          paidThisMonth: 2_000,
+          nextDueAt: NOW + 15 * D,
+          overdue: null,
+          charged: 330,
+          note: ''
+        }
+      ]
+    }
+  }
+}
+
+export const SAMPLE_SECTIONS: SectionView[] = sectionViews(SAMPLE_SNAPSHOT)
+
+export const sampleSection = (id: SectionView['id']): SectionView =>
+  SAMPLE_SECTIONS.find((s) => s.id === id) ?? SAMPLE_SECTIONS[0]
+
+export const sampleEntry = (id: SectionView['id']): Entry => sampleSection(id).groups[0].entries[0]

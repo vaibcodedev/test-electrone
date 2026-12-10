@@ -1,32 +1,43 @@
-/** Фінанси: month totals, records and debts as Vault counted them — the phone only shows the numbers. */
-import { STATUS as PLAN_STATUS } from '@/domains/finance/plans/model/labels'
-import { DEBT_KIND_LABEL } from '@shared/domain/debts'
-import {
-  EXPENSE_CATEGORY_LABEL,
-  INCOME_KIND_LABEL,
-  REGULAR_PERIOD_LABEL
-} from '@shared/domain/finance'
+/** Доходи й витрати: month totals and records as Vault counted them — the phone only shows the numbers. */
+import { EXPENSE_CATEGORY_LABEL, INCOME_KIND_LABEL } from '@shared/domain/finance'
 import type { SectionData } from '@shared/domain/phone'
-import { PLAN_KIND_LABEL } from '@shared/domain/plans'
-import { day, entry, facts, labelOf, markdown, monthName, sum, sums } from './helpers'
-import type { Entry, Group } from './types'
+import { day, entry, facts, labelOf, markdown, monthName, sum, sums, tileSums } from './helpers'
+import type { Entry, Figure, Group, Mark } from './types'
 
 type Month = SectionData<'income'>['months'][number]
+
+/** What a section adds over its list: totals in tiles, a warning. */
+export interface SectionParts {
+  groups: Group[]
+  summary?: Figure[]
+  notice?: string
+}
+
+/** How often a regular payment is charged (SUBSCRIPTION_PERIODS). */
+const PAYMENT_PERIOD: Record<string, string> = { monthly: 'Щомісяця', yearly: 'Щороку' }
+
+const none = (value: string): string => value || '0'
+
+/** Sums of several currencies inside a sentence. */
+const list = (m: Record<string, number>): string => none(sums(m)).replaceAll(' · ', ', ')
 
 const monthEntry = (m: Month, aside: string): Entry =>
   entry({
     key: `m-${m.month}`,
     title: monthName(m.month),
-    hint: `Прибуток: ${sums(m.profit) || '0'}`,
+    hint: `Прибуток: ${none(sums(m.profit))}`,
     aside,
     blocks: [
+      {
+        type: 'hero',
+        label: 'Прибуток',
+        value: none(sums(m.profit)),
+        caption: `Дохід: ${list(m.incomeTotal)}. Витрати: ${list(m.expenses)}.`
+      },
       ...facts([
-        { label: 'Дохід', value: sums(m.incomeTotal) },
         { label: 'Оплати за проєктами', value: sums(m.contracts) },
         { label: 'Інші доходи', value: sums(m.otherIncome) },
-        { label: 'Витрати', value: sums(m.expenses) },
-        { label: 'Покупки в борг', value: sums(m.creditPurchases) },
-        { label: 'Прибуток', value: sums(m.profit) }
+        { label: 'Покупки в борг', value: sums(m.creditPurchases) }
       ]),
       ...facts(
         m.expensesByCategory.map((c) => ({
@@ -38,19 +49,29 @@ const monthEntry = (m: Month, aside: string): Entry =>
     ]
   })
 
-export function incomeGroups(data: SectionData<'income'>): Group[] {
+/** The newest month first: the tiles over the list are its totals. */
+const latest = (months: Month[]): Month | undefined =>
+  [...months].sort((a, b) => (a.month < b.month ? 1 : -1))[0]
+
+const monthTiles = (m: Month | undefined): Figure[] | undefined =>
+  m && [
+    { label: `Дохід · ${monthName(m.month)}`, value: none(tileSums(m.incomeTotal)) },
+    { label: 'Витрати', value: none(tileSums(m.expenses)) },
+    { label: 'Прибуток', value: none(tileSums(m.profit)) }
+  ]
+
+const platform = (name: string | null): Mark[] => (name ? [{ text: name, tone: 'outline' }] : [])
+
+export function incomeGroups(data: SectionData<'income'>): SectionParts {
   const other = data.other.map((i) =>
     entry({
       key: `o-${i.id}`,
       title: i.title || labelOf(INCOME_KIND_LABEL, i.kind),
       hint: day(i.at),
       aside: sum(i.amount, i.currency),
+      marks: [{ text: labelOf(INCOME_KIND_LABEL, i.kind), tone: 'outline' }],
       blocks: [
-        ...facts([
-          { label: 'Сума', value: sum(i.amount, i.currency) },
-          { label: 'Дата', value: day(i.at) },
-          { label: 'Тип', value: labelOf(INCOME_KIND_LABEL, i.kind) }
-        ]),
+        { type: 'hero', label: 'Сума', value: sum(i.amount, i.currency), aside: day(i.at) },
         ...markdown(i.note, 'Нотатка')
       ]
     })
@@ -61,41 +82,51 @@ export function incomeGroups(data: SectionData<'income'>): Group[] {
       title: c.projectTitle,
       hint: [day(c.paidAt), c.clientName].filter(Boolean).join(' · '),
       aside: sum(c.net, c.currency),
-      blocks: facts([
-        { label: 'На руки', value: sum(c.net, c.currency) },
-        { label: 'Сума', value: sum(c.gross, c.currency) },
-        { label: 'Комісія', value: c.fee ? sum(c.fee, c.currency) : '' },
-        { label: 'Оплачено', value: day(c.paidAt) },
-        { label: 'Клієнт', value: c.clientName ?? '' },
-        { label: 'Платформа', value: c.platformName ?? '' }
-      ])
+      marks: platform(c.platformName),
+      blocks: [
+        {
+          type: 'hero',
+          label: 'На руки',
+          value: sum(c.net, c.currency),
+          aside: day(c.paidAt),
+          caption: c.fee
+            ? `Сума ${sum(c.gross, c.currency)} · комісія ${sum(c.fee, c.currency)}`
+            : undefined
+        },
+        ...facts([
+          { label: 'Клієнт', value: c.clientName ?? '' },
+          { label: 'Платформа', value: c.platformName ?? '' }
+        ])
+      ]
     })
   )
-  return [
-    {
-      id: 'months',
-      title: 'По місяцях',
-      entries: data.months.map((m) => monthEntry(m, sums(m.incomeTotal)))
-    },
-    { id: 'contracts', title: 'Оплати за проєктами', entries: contracts },
-    { id: 'other', title: 'Інші доходи', entries: other }
-  ]
+  return {
+    summary: monthTiles(latest(data.months)),
+    groups: [
+      { id: 'contracts', title: 'Оплати за проєктами', entries: contracts },
+      { id: 'other', title: 'Інші доходи', entries: other },
+      {
+        id: 'months',
+        title: 'По місяцях',
+        entries: data.months.map((m) => monthEntry(m, sums(m.incomeTotal)))
+      }
+    ]
+  }
 }
 
-export function expenseGroups(data: SectionData<'expenses'>): Group[] {
+export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
   const items = data.items.map((e) =>
     entry({
       key: `e-${e.id}`,
       title: e.title || labelOf(EXPENSE_CATEGORY_LABEL, e.category),
-      hint: [day(e.at), labelOf(EXPENSE_CATEGORY_LABEL, e.category)].join(' · '),
+      hint: day(e.at),
       aside: sum(e.amount, e.currency),
+      marks: [
+        { text: labelOf(EXPENSE_CATEGORY_LABEL, e.category), tone: 'outline' },
+        ...(e.regular ? [{ text: 'Регулярний', tone: 'soft' as const }] : [])
+      ],
       blocks: [
-        ...facts([
-          { label: 'Сума', value: sum(e.amount, e.currency) },
-          { label: 'Дата', value: day(e.at) },
-          { label: 'Категорія', value: labelOf(EXPENSE_CATEGORY_LABEL, e.category) },
-          { label: 'Регулярний платіж', value: e.regular ? 'так' : '' }
-        ]),
+        { type: 'hero', label: 'Сума', value: sum(e.amount, e.currency), aside: day(e.at) },
         ...markdown(e.note, 'Нотатка')
       ]
     })
@@ -104,158 +135,35 @@ export function expenseGroups(data: SectionData<'expenses'>): Group[] {
     entry({
       key: `r-${s.id}`,
       title: s.title,
-      hint: s.active ? labelOf(REGULAR_PERIOD_LABEL, s.period) : 'Вимкнено',
+      hint: `${labelOf(PAYMENT_PERIOD, s.period)}, ${s.billingDay}-го`,
       aside: sum(s.amount, s.currency),
+      marks: [
+        { text: labelOf(EXPENSE_CATEGORY_LABEL, s.category), tone: 'outline' },
+        ...(s.essential ? [{ text: 'Обов’язковий', tone: 'soft' as const }] : []),
+        ...(s.active ? [] : [{ text: 'Вимкнено', tone: 'soft' as const }]),
+        ...(s.ownExpense ? [] : [{ text: 'Платить клієнт', tone: 'info' as const }])
+      ],
       blocks: [
-        ...facts([
-          { label: 'Сума', value: sum(s.amount, s.currency) },
-          { label: 'Періодичність', value: labelOf(REGULAR_PERIOD_LABEL, s.period) },
-          { label: 'День списання', value: String(s.billingDay) },
-          { label: 'Категорія', value: labelOf(EXPENSE_CATEGORY_LABEL, s.category) },
-          { label: 'Обов’язковий', value: s.essential ? 'так' : '' },
-          { label: 'Платить клієнт', value: s.ownExpense ? '' : 'так' },
-          { label: 'Стан', value: s.active ? 'активний' : 'вимкнено' }
-        ]),
+        {
+          type: 'hero',
+          label: labelOf(PAYMENT_PERIOD, s.period),
+          value: sum(s.amount, s.currency),
+          aside: `Списання ${s.billingDay}-го`
+        },
         ...markdown(s.note, 'Нотатка')
       ]
     })
   )
-  return [
-    {
-      id: 'months',
-      title: 'По місяцях',
-      entries: data.months.map((m) => monthEntry(m, sums(m.expenses)))
-    },
-    { id: 'regular', title: 'Регулярні платежі', entries: regular },
-    { id: 'items', title: 'Витрати', entries: items }
-  ]
-}
-
-type Debt = SectionData<'debts'>['items'][number]
-
-const debtHint = (d: Debt): string => {
-  if (d.overdue) return 'Прострочено'
-  return d.nextDueAt ? `Наступний платіж: ${day(d.nextDueAt)}` : labelOf(DEBT_KIND_LABEL, d.kind)
-}
-
-const debtEntry = (d: Debt): Entry => {
-  const money = (n: number | null): string => (n ? sum(n, d.currency) : '')
-  return entry({
-    key: d.id,
-    title: d.title,
-    hint: debtHint(d),
-    aside: sum(d.balance, d.currency),
-    blocks: [
-      ...facts([
-        { label: 'Залишок', value: sum(d.balance, d.currency) },
-        { label: 'Було', value: sum(d.startBalance, d.currency) },
-        { label: 'Напрямок', value: d.direction === 'owed' ? 'Мені винні' : 'Я винен' },
-        { label: 'Тип', value: labelOf(DEBT_KIND_LABEL, d.kind) },
-        { label: 'Термін', value: day(d.dueAt) },
-        { label: 'День платежу', value: d.payDay === null ? '' : String(d.payDay) },
-        { label: 'Обов’язковий платіж', value: money(d.required) },
-        { label: 'Сплачено цього місяця', value: money(d.paidThisMonth) },
-        { label: 'Наступний платіж', value: day(d.nextDueAt) },
-        { label: 'Відсотки й комісії', value: money(d.charged) },
-        { label: 'Закрито', value: day(d.closedAt) }
-      ]),
-      ...markdown(d.note, 'Нотатка')
+  return {
+    summary: monthTiles(latest(data.months)),
+    groups: [
+      { id: 'regular', title: 'Регулярні платежі', entries: regular },
+      { id: 'items', title: 'Витрати', entries: items },
+      {
+        id: 'months',
+        title: 'По місяцях',
+        entries: data.months.map((m) => monthEntry(m, sums(m.expenses)))
+      }
     ]
-  })
-}
-
-function debtSummary(s: SectionData<'debts'>['summary']): Entry {
-  const next = s.next
-  const nextText = next
-    ? [next.title, day(next.at), next.amount === null ? '' : sum(next.amount, next.currency)]
-        .filter(Boolean)
-        .join(' · ')
-    : ''
-  return entry({
-    key: 'summary',
-    title: 'Підсумок',
-    hint: [sums(s.owe) && `Я винен: ${sums(s.owe)}`, sums(s.owed) && `Мені: ${sums(s.owed)}`]
-      .filter(Boolean)
-      .join(' · '),
-    blocks: facts([
-      { label: 'Я винен', value: sums(s.owe) },
-      { label: 'Мені винні', value: sums(s.owed) },
-      { label: 'Цього місяця', value: sums(s.dueThisMonth) },
-      { label: next?.overdue ? 'Прострочено' : 'Найближчий платіж', value: nextText }
-    ])
-  })
-}
-
-export function debtGroups(data: SectionData<'debts'>): Group[] {
-  const of = (id: string, title: string, match: (d: Debt) => boolean): Group => ({
-    id,
-    title,
-    entries: data.items.filter(match).map(debtEntry)
-  })
-  return [
-    { id: 'summary', title: '', entries: [debtSummary(data.summary)] },
-    of('owe', 'Я винен', (d) => d.status !== 'closed' && d.direction !== 'owed'),
-    of('owed', 'Мені винні', (d) => d.status !== 'closed' && d.direction === 'owed'),
-    of('closed', 'Закриті', (d) => d.status === 'closed')
-  ]
-}
-
-type Plan = SectionData<'plans'>['items'][number]
-
-function planEntry(p: Plan): Entry {
-  const status =
-    (PLAN_STATUS as Record<string, { label: string } | undefined>)[p.status]?.label ?? ''
-  const money = (n: number): string => (n ? sum(n, p.currency) : '')
-  const month = p.month
-  return entry({
-    key: p.id,
-    title: p.title,
-    hint: status,
-    aside: money(p.target),
-    blocks: [
-      ...facts([
-        { label: 'Стан', value: status },
-        { label: 'Тип', value: labelOf(PLAN_KIND_LABEL, p.kind) },
-        { label: 'Потрібно', value: money(p.target) },
-        { label: 'Вже є', value: money(p.saved) },
-        { label: 'Лишилось', value: money(p.need) },
-        { label: 'На місяць', value: money(p.monthly) },
-        { label: 'Не вистачає', value: money(p.shortfall) },
-        { label: 'Термін', value: p.deadline && monthName(p.deadline) },
-        { label: 'Досягнете', value: p.reachedAt ? monthName(p.reachedAt) : '' },
-        { label: 'Заваджає', value: p.problem ?? '' }
-      ]),
-      ...(month
-        ? facts(
-            [
-              { label: 'За планом', value: sum(month.plan, p.currency) },
-              { label: 'Зроблено', value: sum(month.done, p.currency) },
-              { label: 'Лишилось', value: sum(month.rest, p.currency) },
-              { label: 'Відставання', value: money(month.behind) }
-            ],
-            monthName(month.month)
-          )
-        : []),
-      ...markdown(p.note, 'Нотатка')
-    ]
-  })
-}
-
-export function planGroups(data: SectionData<'plans'>): Group[] {
-  const plans: Group = { id: 'plans', title: '', entries: data.items.map(planEntry) }
-  const d = data.deficit
-  if (!d) return [plans]
-  const month = monthName(d.month)
-  const amount = sum(d.amount, data.base)
-  const warning = entry({
-    key: 'deficit',
-    title: 'Не вистачає грошей',
-    hint: month,
-    aside: amount,
-    blocks: facts([
-      { label: 'Місяць', value: month },
-      { label: 'Не вистачає', value: amount }
-    ])
-  })
-  return [{ id: 'deficit', title: '', entries: [warning] }, plans]
+  }
 }

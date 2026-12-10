@@ -1,33 +1,36 @@
 import { useState, type ReactElement } from 'react'
 import { Unplug } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 
 /**
  * «Відключити цей телефон», confirmed in place: an overlay dialog would inject a <style> element, which the CSP
- * refuses.
+ * refuses. A quiet action at the end of the home screen; the dangerous button appears only in the confirmation.
  */
 export function DisconnectCard({ onDisconnect }: { onDisconnect: () => void }): ReactElement {
   const [confirming, setConfirming] = useState(false)
   if (!confirming)
     return (
-      <Button variant="soft" size="lg" className="mt-4" onClick={() => setConfirming(true)}>
+      <Button variant="soft" size="lg" className="self-start" onClick={() => setConfirming(true)}>
         <Unplug /> Відключити цей телефон
       </Button>
     )
   return (
-    <Card className="mt-4 rounded-2xl py-4">
-      <CardContent className="flex flex-col gap-3 px-4">
-        <p>Дані з цього телефона буде стерто. Щоб бачити їх знову, відскануйте код із Vault.</p>
-        <div className="flex gap-2">
-          <Button variant="destructive" size="lg" onClick={onDisconnect}>
-            Відключити
-          </Button>
-          <Button variant="soft" size="lg" onClick={() => setConfirming(false)}>
-            Скасувати
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <section
+      role="group"
+      aria-label="Відключити цей телефон"
+      className="flex flex-col gap-3 rounded-3xl bg-surface p-4"
+    >
+      <p className="text-body">
+        Дані з цього телефона буде стерто. Щоб бачити їх знову, відскануйте код із Vault.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="destructive" size="lg" onClick={onDisconnect}>
+          <Unplug /> Відключити
+        </Button>
+        <Button variant="soft" size="lg" onClick={() => setConfirming(false)}>
+          Скасувати
+        </Button>
+      </div>
+    </section>
   )
 }

@@ -51,7 +51,7 @@ export default defineConfig({
     emptyOutDir: true,
     // Inlined assets would be data: addresses, which the CSP refuses for fonts.
     assetsInlineLimit: 0,
-    // One local-only chunk (QR reader, markdown, schemas): splitting it would not make the first start faster.
+    // The app and the QR reader (loaded only for pairing); the service worker keeps both for offline starts.
     chunkSizeWarningLimit: 900,
     modulePreload: { polyfill: false }
   }

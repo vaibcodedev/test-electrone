@@ -16,8 +16,9 @@ import {
   type ReadyState
 } from '../../src/mobile/lib/controller'
 import type { PhoneStorage, StoredCopy, StoredPairing } from '../../src/mobile/lib/storage'
-import { monthName } from '../../src/mobile/model/helpers'
-import { searchRows, sectionViews } from '../../src/mobile/model/sections'
+import { monthName, tileSum } from '../../src/mobile/model/helpers'
+import { linkedRecord, navGroups, sectionIcon } from '../../src/mobile/model/nav'
+import { searchRows, sectionViews, tagColors } from '../../src/mobile/model/sections'
 import { fakeCloud, ORIGIN, type FakeCloud } from './support/phone'
 
 class MemoryStorage implements PhoneStorage {
@@ -165,6 +166,35 @@ describe('phone app: screens', () => {
   it('names a month on its own, not after «до»', () => {
     expect(monthName('2026-12')).toBe('Грудень 2026')
     expect(monthName('2027-06-15')).toBe('Червень 2027')
+  })
+
+  it('groups the sections like the menu, with its icons', () => {
+    const groups = navGroups(sectionViews(snapshot(1, 'x')))
+    expect(groups.map((g) => [g.title, g.sections.map((s) => s.label)])).toEqual([
+      ['База знань', ['Нотатки']]
+    ])
+    expect(sectionIcon('notes')).toBeDefined()
+  })
+
+  it('opens a record link on the phone only for what the phone shows', () => {
+    expect(linkedRecord('project', 'p1')).toEqual({ section: 'clients', key: 'p-p1' })
+    expect(linkedRecord('idea', 'i1')).toEqual({ section: 'ideas', key: 'i1' })
+    expect(linkedRecord('devProject', 'x')).toBeNull()
+    expect(linkedRecord('snippet', 'x')).toBeNull()
+  })
+
+  it('takes only hex tag colours; an older snapshot has none', () => {
+    const snap = { ...snapshot(1, 'x'), tagColors: { a: '#7c8cf8', b: 'url(x)', c: 'red' } }
+    expect([...tagColors(snap)]).toEqual([['a', '#7c8cf8']])
+    expect(tagColors(snapshot(1, 'x')).size).toBe(0)
+  })
+
+  it('writes a tile sum whole from 1 000 and breaks it only before the currency', () => {
+    // The currency sign depends on the ICU build («грн» in Chromium, «₴» in Node): only the shape is checked.
+    const [number, sign] = tileSum(25_000, 'UAH').split(' ')
+    expect(number).toMatch(/^25[\u00a0\u202f]000$/)
+    expect(sign).toBeTruthy()
+    expect(tileSum(300.5, 'USD')).toMatch(/^300,50 \S+$/)
   })
 
   it('searches every section by title, text and tags', () => {

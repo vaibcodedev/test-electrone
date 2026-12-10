@@ -1,11 +1,43 @@
 /** A snapshot turned into what the screens draw: sections → groups → entries → blocks of a record. */
 import type { PhoneSection } from '@shared/domain/phone'
 
+/** Badge colours a status may take (docs/design-system.md §6): lime stays the screen's one accent. */
+export type Tone = 'soft' | 'outline' | 'info' | 'warn' | 'success' | 'destructive'
+
+/** A badge: a type, a status, a state. */
+export interface Mark {
+  text: string
+  tone: Tone
+  /** A colour dot before the text, like a tag's (a template's «для чого»). */
+  dot?: string
+}
+
 export interface Fact {
   label: string
   value: string
   /** mailto:, tel: or a web address. */
   href?: string
+  /** The value is a status: drawn as a badge of this tone. */
+  tone?: Tone
+}
+
+/** A number with its label (a stat tile, a figure on a card). */
+export interface Figure {
+  label: string
+  value: string
+  hint?: string
+  /** Something is wrong (overdue, a shortfall): the label says so in warn. */
+  warn?: boolean
+}
+
+/** «Готово X з Y»; `states` — one segment per item (a checklist). */
+export interface Progress {
+  done: number
+  total: number
+  label?: string
+  states?: boolean[]
+  /** A sum, not a count of steps: one bar, no segments. */
+  continuous?: boolean
 }
 
 export interface CheckItem {
@@ -17,19 +49,46 @@ export interface CheckItem {
 
 export type Block =
   | { type: 'facts'; label?: string; rows: Fact[] }
-  /** Markdown; `copy` adds «Копіювати» (a prompt). */
+  /** Markdown; `copy` adds «Скопіювати» (a prompt). */
   | { type: 'markdown'; label?: string; text: string; copy?: boolean }
-  /** Plain text with its line breaks, always with «Копіювати». */
-  | { type: 'code'; label?: string; text: string }
+  /** Code (an install command): highlighted on the code background, with «Скопіювати». */
+  | { type: 'code'; label?: string; text: string; lang: string }
+  /** Plain text with its line breaks (a template, examples), with «Скопіювати». */
+  | { type: 'text'; label?: string; text: string }
   | { type: 'checklist'; items: CheckItem[] }
+  /** The record's main number on an ink card (a debt's balance, a plan's monthly sum, a month's profit). */
+  | {
+      type: 'hero'
+      label: string
+      value: string
+      aside?: string
+      caption?: string
+      progress?: Progress
+      note?: string
+    }
+  | { type: 'figures'; label?: string; items: Figure[] }
+  /** A checklist's «4/10» tile with its segments. */
+  | { type: 'progress'; progress: Progress }
 
 export interface Entry {
   /** Unique within its section (the address of the record). */
   key: string
   title: string
+  /** The second line of the card: a description, a date, a client. */
   hint: string
+  /** On the card's right: a sum (money) or a short value. */
   aside?: string
+  /** Type and status badges, on the card and above the record's title. */
+  marks?: Mark[]
   tags: string[]
+  /** A bar on the card (a checklist, reading progress). */
+  progress?: Progress
+  /** Small tiles on the card (a client's paid / expected). */
+  figures?: Figure[]
+  /** A bookmark: its site mark (drawn from the address, never loaded). */
+  site?: { url: string; title: string }
+  /** Last change: the card's time and «Змінено …» under the record. */
+  updatedAt?: number
   /** Everything searchable, lower case. */
   search: string
   blocks: Block[]
@@ -45,5 +104,10 @@ export interface SectionView {
   id: PhoneSection
   label: string
   groups: Group[]
+  /** Records (month totals and summaries are not counted). */
   count: number
+  /** Tiles over the list: the section's totals (debts, the current month). */
+  summary?: Figure[]
+  /** A warning over the list (a plan's deficit). */
+  notice?: string
 }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type ReactElement } from 'react'
 import { Spinner } from '@/components/ui/spinner'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import type { PhoneController } from '../../lib/controller'
 import { PairScreen } from '../pair-screen'
 import { PairedScreens } from './paired-screens'
@@ -7,12 +8,14 @@ import { PairedScreens } from './paired-screens'
 export function App({ controller }: { controller: PhoneController }): ReactElement {
   const state = useSyncExternalStore(controller.subscribe, controller.getState)
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4">
-      {state.status === 'loading' && <Spinner className="mx-auto mt-24 size-6" />}
-      {state.status === 'unpaired' && (
-        <PairScreen notice={state.notice} onPair={(code) => controller.pair(code)} />
-      )}
-      {state.status === 'ready' && <PairedScreens state={state} controller={controller} />}
-    </main>
+    <TooltipProvider>
+      <main className="mx-auto flex max-w-2xl flex-col">
+        {state.status === 'loading' && <Spinner className="mx-auto mt-24 size-6" />}
+        {state.status === 'unpaired' && (
+          <PairScreen notice={state.notice} onPair={(code) => controller.pair(code)} />
+        )}
+        {state.status === 'ready' && <PairedScreens state={state} controller={controller} />}
+      </main>
+    </TooltipProvider>
   )
 }

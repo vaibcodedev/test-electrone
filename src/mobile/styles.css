@@ -1,10 +1,13 @@
 @import '../renderer/src/styles/globals.css';
 
-/* The classes of this app and of the shadcn components it takes from the renderer. */
+/* The classes of this app and of the components it takes from the renderer. */
 @source '.';
 @source '../renderer/src/components/ui';
+@source '../renderer/src/components/common/data/progress-line';
+@source '../renderer/src/components/common/data/segment-bar';
+@source '../renderer/src/components/common/record/tags';
 
-/* A page that scrolls as a whole, inside the iPhone's safe areas. */
+/* A page that scrolls as a whole on the sage frame, inside the iPhone's safe areas. */
 html,
 body,
 #root {
@@ -18,8 +21,12 @@ body {
 }
 #root {
   min-height: 100dvh;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: 0 max(0.5rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
+}
+/* Under the status bar: the top bar of a screen (sticky) or the space above the home screen. */
+.safe-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
 }
 a {
   -webkit-tap-highlight-color: transparent;

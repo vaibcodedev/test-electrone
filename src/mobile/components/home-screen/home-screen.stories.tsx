@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { SAMPLE_SECTIONS, SAMPLE_SNAPSHOT } from '../../model/story-samples'
 import { HomeScreen } from './home-screen'
 
 const nothing = (): void => undefined
@@ -23,4 +24,11 @@ export const NothingPublished: Story = {}
 
 export const Loading: Story = {
   args: { state: { status: 'ready', snapshot: null, syncing: true, error: null } }
+}
+
+export const Ready: Story = {
+  args: {
+    state: { status: 'ready', snapshot: SAMPLE_SNAPSHOT, syncing: false, error: null },
+    sections: SAMPLE_SECTIONS
+  }
 }

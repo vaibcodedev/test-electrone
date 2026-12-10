@@ -6,7 +6,8 @@ import {
   type SnapshotSections
 } from '@shared/domain/phone'
 import { clientGroups } from './clients'
-import { debtGroups, expenseGroups, incomeGroups, planGroups } from './finance'
+import { debtGroups, planGroups } from './debts-plans'
+import { expenseGroups, incomeGroups, type SectionParts } from './finance'
 import {
   bookmarkGroups,
   checklistGroups,
@@ -20,7 +21,9 @@ import {
 } from './records'
 import type { Entry, Group, SectionView } from './types'
 
-const BUILD: { [S in PhoneSection]: (data: NonNullable<SnapshotSections[S]>) => Group[] } = {
+const BUILD: {
+  [S in PhoneSection]: (data: NonNullable<SnapshotSections[S]>) => Group[] | SectionParts
+} = {
   checklists: checklistGroups,
   templates: templateGroups,
   clients: clientGroups,
@@ -37,17 +40,19 @@ const BUILD: { [S in PhoneSection]: (data: NonNullable<SnapshotSections[S]>) => 
   questions: questionGroups
 }
 
-/** Month totals and summaries are not records: they don't count. */
-const NOT_RECORDS = new Set(['months', 'summary', 'deficit'])
+/** Month totals are not records: they don't count. */
+const NOT_RECORDS = new Set(['months'])
 
 function view<S extends PhoneSection>(id: S, sections: SnapshotSections): SectionView | null {
   const data = sections[id]
   if (!data) return null
-  const groups = BUILD[id](data as NonNullable<SnapshotSections[S]>).filter((g) => g.entries.length)
+  const built = BUILD[id](data as NonNullable<SnapshotSections[S]>)
+  const parts = Array.isArray(built) ? { groups: built } : built
+  const groups = parts.groups.filter((g) => g.entries.length)
   const count = groups
     .filter((g) => !NOT_RECORDS.has(g.id))
     .reduce((n, g) => n + g.entries.length, 0)
-  return { id, label: PHONE_SECTION_LABEL[id], groups, count }
+  return { ...parts, id, label: PHONE_SECTION_LABEL[id], groups, count }
 }
 
 /** The sections of a snapshot in the order of the app's menu. */
@@ -90,4 +95,11 @@ export function searchRows(sections: SectionView[], query: string): Row[] {
       ? [header(s.id, `${s.label} · ${found.length}`), ...found.map((e) => entryRow(s.id, e))]
       : []
   })
+}
+
+const HEX = /^#[0-9a-f]{6}$/i
+
+/** Tag colours of the snapshot: only real hex colours reach a style (older snapshots have none). */
+export function tagColors(snapshot: PhoneSnapshot | null): ReadonlyMap<string, string> {
+  return new Map(Object.entries(snapshot?.tagColors ?? {}).filter(([, c]) => HEX.test(c)))
 }

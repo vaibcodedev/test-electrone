@@ -1,39 +1,17 @@
 import type { ReactElement } from 'react'
-import { ChevronRight, RefreshCw, Search } from 'lucide-react'
-import { fmtDateTime } from '@/lib/format/format'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Item, ItemContent, ItemTitle } from '@/components/ui/item'
-import { Spinner } from '@/components/ui/spinner'
+import { CloudDownload, SearchX, Search } from 'lucide-react'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import type { ReadyState } from '../../lib/controller'
-import { sectionHref } from '../../lib/route'
 import { searchRows } from '../../model/sections'
 import type { SectionView } from '../../model/types'
 import { DisconnectCard } from '../disconnect-card'
+import { EmptyView } from '../empty-view'
 import { EntryList } from '../entry-list'
+import { HomeHero } from '../home-hero'
+import { PaperPanel } from '../paper-panel'
+import { SectionNav } from '../section-nav'
 
-const sectionList = (sections: SectionView[]): ReactElement => (
-  <nav aria-label="Розділи" className="flex flex-col gap-1.5">
-    {sections.map((s) => (
-      <Item key={s.id} asChild variant="muted" size="sm">
-        <a href={sectionHref(s.id)}>
-          <ItemContent>
-            <ItemTitle className="text-lead">{s.label}</ItemTitle>
-          </ItemContent>
-          {s.count > 0 && <span className="text-muted-foreground">{s.count}</span>}
-          <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
-        </a>
-      </Item>
-    ))}
-  </nav>
-)
-
-const nothingYet = (state: ReadyState): string =>
-  state.syncing
-    ? 'Завантажую дані…'
-    : 'Vault ще нічого не опублікував. На комп’ютері відкрийте Налаштування › Телефон і натисніть «Опублікувати зараз».'
-
-/** «Дані станом на …», search over every section, the sections, disconnect. */
+/** The lime card with the copy's date, then search over every section and the sections as Vault's menu has them. */
 export function HomeScreen({
   state,
   sections,
@@ -50,51 +28,62 @@ export function HomeScreen({
   onDisconnect: () => void
 }): ReactElement {
   const found = query.trim() ? searchRows(sections, query) : null
+  const records = sections.reduce((n, s) => n + s.count, 0)
   return (
     <>
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-display text-title">Vault</h1>
-          {state.snapshot && (
-            <p className="text-caption text-muted-foreground">
-              Дані станом на {fmtDateTime(state.snapshot.createdAt)}
-            </p>
-          )}
-        </div>
-        <Button variant="soft" size="lg" disabled={state.syncing} onClick={onRefresh}>
-          {state.syncing ? <Spinner /> : <RefreshCw />}
-          Оновити
-        </Button>
-      </header>
-      {state.error && (
-        <p role="status" className="text-warn">
-          {state.error}
-        </p>
-      )}
-      {!state.snapshot && <p className="text-muted-foreground">{nothingYet(state)}</p>}
-      {state.snapshot && (
-        <>
-          <div className="relative">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              aria-label="Пошук у всіх розділах"
-              placeholder="Пошук у всіх розділах"
-              enterKeyHint="search"
-              className="h-11 pl-9"
-              value={query}
-              onChange={(e) => onQuery(e.target.value)}
-            />
-          </div>
-          {found === null && sectionList(sections)}
-          {found?.length === 0 && <p className="text-muted-foreground">Нічого не знайдено.</p>}
-          {found && found.length > 0 && <EntryList rows={found} />}
-        </>
-      )}
-      <DisconnectCard onDisconnect={onDisconnect} />
+      <div className="safe-top" />
+      <HomeHero
+        createdAt={state.snapshot?.createdAt ?? null}
+        records={records}
+        sections={sections.length}
+        syncing={state.syncing}
+        onRefresh={onRefresh}
+      />
+      <PaperPanel className="mt-2">
+        {state.error && (
+          <p role="status" className="rounded-2xl bg-warn/12 px-4 py-3 text-body text-warn">
+            {state.error}
+          </p>
+        )}
+        {!state.snapshot && (
+          <EmptyView
+            icon={CloudDownload}
+            title={state.syncing ? 'Завантажую дані…' : 'Даних поки немає'}
+            hint={
+              state.syncing
+                ? undefined
+                : 'На комп’ютері відкрийте Налаштування › Телефон і натисніть «Опублікувати зараз».'
+            }
+          />
+        )}
+        {state.snapshot && (
+          <>
+            <InputGroup className="h-11">
+              <InputGroupAddon>
+                <Search aria-hidden />
+              </InputGroupAddon>
+              <InputGroupInput
+                type="search"
+                aria-label="Пошук у всіх розділах"
+                placeholder="Пошук у всіх розділах"
+                enterKeyHint="search"
+                value={query}
+                onChange={(e) => onQuery(e.target.value)}
+              />
+            </InputGroup>
+            {found === null && <SectionNav sections={sections} />}
+            {found?.length === 0 && (
+              <EmptyView
+                icon={SearchX}
+                title="Нічого не знайдено"
+                hint={`За запитом «${query.trim()}» нічого немає.`}
+              />
+            )}
+            {found && found.length > 0 && <EntryList rows={found} />}
+          </>
+        )}
+        <DisconnectCard onDisconnect={onDisconnect} />
+      </PaperPanel>
     </>
   )
 }

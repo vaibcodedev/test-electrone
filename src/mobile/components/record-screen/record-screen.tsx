@@ -1,33 +1,48 @@
 import type { ReactElement } from 'react'
-import type { PhoneSection } from '@shared/domain/phone'
-import { Badge } from '@/components/ui/badge'
+import { siteLabel } from '@/domains/bookmarks/model/site'
+import { fmtDateTime } from '@/lib/format/format'
+import type { Entry, SectionView } from '../../model/types'
 import { sectionHref } from '../../lib/route'
-import type { Entry } from '../../model/types'
+import { EntryTags } from '../entry-tags'
+import { PaperPanel } from '../paper-panel'
 import { RecordBlock } from '../record-block'
 import { ScreenHeader } from '../screen-header'
+import { SiteMark } from '../site-mark'
+import { TopBar } from '../top-bar'
 
-/** A record: read only. */
+/** A record, read only, laid out like Vault's record view: badges, headline, its blocks, tags, when it changed. */
 export function RecordScreen({
   section,
   entry
 }: {
-  section: PhoneSection
+  section: Pick<SectionView, 'id' | 'label'>
   entry: Entry
 }): ReactElement {
   return (
     <>
-      <ScreenHeader title={entry.title} back={sectionHref(section)}>
+      <TopBar back={{ href: sectionHref(section.id), label: section.label }} />
+      <PaperPanel key={entry.key}>
+        <ScreenHeader title={entry.title} marks={entry.marks} record>
+          {entry.site && (
+            <div className="flex items-center gap-2 text-caption text-muted-foreground">
+              <SiteMark url={entry.site.url} title={entry.site.title} size="sm" />
+              <span className="min-w-0 truncate">{siteLabel(entry.site.url)}</span>
+            </div>
+          )}
+        </ScreenHeader>
+        {entry.blocks.map((block, i) => (
+          <RecordBlock key={i} block={block} />
+        ))}
         {entry.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {entry.tags.map((tag) => (
-              <Badge key={tag}>{tag}</Badge>
-            ))}
-          </div>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-caption leading-snug font-semibold text-muted-foreground">Мітки</h2>
+            <EntryTags names={entry.tags} />
+          </section>
         )}
-      </ScreenHeader>
-      {entry.blocks.map((block, i) => (
-        <RecordBlock key={`${entry.key}-${i}`} block={block} />
-      ))}
+        {entry.updatedAt !== undefined && (
+          <p className="text-meta text-muted-foreground">Змінено {fmtDateTime(entry.updatedAt)}</p>
+        )}
+      </PaperPanel>
     </>
   )
 }

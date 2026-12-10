@@ -1,10 +1,15 @@
-import { useState, type ReactElement } from 'react'
+import { lazy, Suspense, useState, type ReactElement } from 'react'
 import { ScanQrCode, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
-import { QrScanner } from '../qr-scanner'
+import { BrandMark } from '@/components/common/brand-mark'
+import { PaperPanel } from '../paper-panel'
+
+/** The QR reader (a large library) loads only when the camera is opened: a paired phone never needs it. */
+const QrScanner = lazy(() => import('../qr-scanner').then((m) => ({ default: m.QrScanner })))
 
 /** Safari and an installed app keep separate data on iOS: the pairing has to happen inside the installed one. */
 const inSafariOnIos = (): boolean =>
@@ -34,55 +39,63 @@ export function PairScreen({
 
   return (
     <>
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-title">Vault</h1>
-        <p className="text-muted-foreground">
-          Перегляд вашого Vault на телефоні. На комп’ютері відкрийте Налаштування › Телефон ›
-          «Підключити телефон».
-        </p>
-      </header>
-      {notice && (
-        <p role="status" className="text-warn">
-          {notice}
-        </p>
-      )}
-      {inSafariOnIos() && (
-        <Card className="rounded-2xl py-4">
-          <CardContent className="px-4">
-            Спершу додайте застосунок на екран «Додому»: «Поділитися», далі «На екран “Додому”».
-            Відкрийте його звідти й підключайте вже там: Safari зберігає дані окремо.
-          </CardContent>
-        </Card>
-      )}
-      {scanning ? (
-        <>
-          <QrScanner onCode={(value) => void pair(value)} />
-          <Button variant="soft" size="lg" onClick={() => setScanning(false)}>
-            <X /> Закрити камеру
+      <div className="safe-top" />
+      <PaperPanel>
+        <header className="flex flex-col gap-3">
+          <span className="flex size-12 items-center justify-center rounded-full bg-ink text-ink-accent">
+            <BrandMark className="size-6" />
+          </span>
+          <h1 className="font-display text-title">Vault</h1>
+          <p className="text-muted-foreground">
+            Перегляд вашого Vault на телефоні. На комп’ютері відкрийте Налаштування › Телефон ›
+            «Підключити телефон».
+          </p>
+        </header>
+        {notice && (
+          <p role="status" className="text-warn">
+            {notice}
+          </p>
+        )}
+        {inSafariOnIos() && (
+          <Card className="py-4">
+            <CardContent className="px-5">
+              Спершу додайте застосунок на екран «Додому»: «Поділитися», далі «На екран “Додому”».
+              Відкрийте його звідти й підключайте вже там: Safari зберігає дані окремо.
+            </CardContent>
+          </Card>
+        )}
+        {scanning ? (
+          <>
+            <Suspense fallback={<Spinner className="mx-auto size-6" />}>
+              <QrScanner onCode={(value) => void pair(value)} />
+            </Suspense>
+            <Button variant="soft" size="lg" onClick={() => setScanning(false)}>
+              <X /> Закрити камеру
+            </Button>
+          </>
+        ) : (
+          <Button variant="lime" size="lg" disabled={busy} onClick={() => setScanning(true)}>
+            <ScanQrCode /> Сканувати QR-код
           </Button>
-        </>
-      ) : (
-        <Button variant="lime" size="lg" disabled={busy} onClick={() => setScanning(true)}>
-          <ScanQrCode /> Сканувати QR-код
+        )}
+        <Field data-invalid={error ? true : undefined}>
+          <FieldLabel htmlFor="pairing-code">Або вставте код текстом</FieldLabel>
+          <Textarea
+            id="pairing-code"
+            value={code}
+            placeholder="VAULT-PHONE-1.…"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-invalid={error ? true : undefined}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          {error && <FieldError>{error}</FieldError>}
+        </Field>
+        <Button size="lg" disabled={busy || !code.trim()} onClick={() => void pair(code)}>
+          {busy ? 'Перевіряю…' : 'Підключити'}
         </Button>
-      )}
-      <Field data-invalid={error ? true : undefined}>
-        <FieldLabel htmlFor="pairing-code">Або вставте код текстом</FieldLabel>
-        <Textarea
-          id="pairing-code"
-          value={code}
-          placeholder="VAULT-PHONE-1.…"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-invalid={error ? true : undefined}
-          onChange={(e) => setCode(e.target.value)}
-        />
-        {error && <FieldError>{error}</FieldError>}
-      </Field>
-      <Button size="lg" disabled={busy || !code.trim()} onClick={() => void pair(code)}>
-        {busy ? 'Перевіряю…' : 'Підключити'}
-      </Button>
+      </PaperPanel>
     </>
   )
 }
