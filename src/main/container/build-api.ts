@@ -8,6 +8,7 @@ import { AiChatService } from '../services/ai/chat'
 import { AiActionRunner, type AiActionApi as AiActionRunnerApi } from '../services/ai/actions'
 import { RegistryRecordWriter } from '../services/ai/record-writer'
 import { registryChatBase } from '../services/ai/chat-base'
+import { QueryExpander } from '../services/ai/query-expansion'
 import { aiSafeText } from '@shared/wikilinks'
 import { AppApiFactory } from '../system/app-api'
 import { timerApi } from '../services/timer/timer-api'
@@ -44,6 +45,8 @@ function createAiChat(c: Container, api: AiActionRunnerApi): AiChatService {
         trash: c.trash
       })
     }),
+    // «Розумний пошук по базі»: only the question goes to the model; a switch in the AI settings.
+    expander: new QueryExpander({ ai: c.ai, enabled: () => c.config.aiSettings.smartSearch }),
     changed: (type) => c.bus.dataChanged([type])
   })
 }

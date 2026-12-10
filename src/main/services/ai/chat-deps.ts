@@ -11,8 +11,21 @@ import type { ChatRecord } from './chat-prompt'
 export interface AiRequester {
   request(
     req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
-    opts: { recordText: boolean; consent?: boolean; key?: string }
+    opts: {
+      recordText: boolean
+      consent?: boolean
+      key?: string
+      /** At most this long per attempt. */
+      timeoutMs?: number
+      /** A helper request: refused rather than taking the last request of the day. */
+      helper?: boolean
+    }
   ): Promise<AiReply>
+}
+
+/** «Розумний пошук по базі»: more words for the question (synonyms, other forms); [] — search by its own words. */
+export interface AiQueryExpander {
+  expand(question: string, key?: string): Promise<string[]>
 }
 
 /** The base as the chat reads it (container wires the registry and the search index). */
@@ -30,6 +43,8 @@ export interface AiChatDeps {
   history: AiChatHistory
   base: AiChatBase
   actions: AiActionRunner
+  /** Widens the search with the model's synonyms; without it — the question's own words only. */
+  expander?: AiQueryExpander
   /** Tells every window a record of this type changed (EventBus). */
   changed: (type: EntityType) => void
   now?: () => number

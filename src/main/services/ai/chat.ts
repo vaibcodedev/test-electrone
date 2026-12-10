@@ -33,6 +33,7 @@ import {
   type ChatRecord
 } from './chat-prompt'
 import type { AiChatDeps } from './chat-deps'
+import { EXPAND_MAX, mergeRanked, synonymStem, type RankedList } from './query-expansion'
 
 /** The messages without the last question and its answer (an answer is always saved with its question). */
 function withoutLastTurn(messages: AiChatMessage[]): AiChatMessage[] {
@@ -62,20 +63,32 @@ export class AiChatService {
     this.now = deps.now ?? clock
   }
 
-  /** Records found for the question: every word first, then any of them; live records only. */
-  private find(question: string): ChatRecord[] {
+  /**
+   * Records found for the question, live and visible to AI only: every word first, then any of them; then any of the
+   * model's synonyms («Розумний пошук по базі»), ranked below what the question's own words found.
+   */
+  private async find(question: string, key?: string): Promise<ChatRecord[]> {
     const words = keywords(question)
-    if (!words.length) return []
-    const refs = this.deps.base.search(words, { any: false, limit: SOURCES_MAX })
-    if (refs.length < 3) {
-      const seen = new Set(refs.map((r) => `${r.type}:${r.id}`))
-      for (const r of this.deps.base.search(words, { any: true, limit: SOURCES_MAX * 2 })) {
-        if (!seen.has(`${r.type}:${r.id}`)) refs.push(r)
-        seen.add(`${r.type}:${r.id}`)
-      }
+    const extra = this.deps.expander ? await this.deps.expander.expand(question, key) : []
+    const synonyms = [...new Set(keywords(extra.join(' '), EXPAND_MAX).map(synonymStem))].filter(
+      (w) => !words.includes(w)
+    )
+    const lists: RankedList[] = []
+    if (words.length) {
+      const all = this.deps.base.search(words, { any: false, limit: SOURCES_MAX })
+      lists.push({ refs: all, weight: 3 })
+      if (all.length < 3)
+        lists.push({
+          refs: this.deps.base.search(words, { any: true, limit: SOURCES_MAX * 2 }),
+          weight: 2
+        })
     }
-    return refs
-      .slice(0, SOURCES_MAX)
+    if (synonyms.length)
+      lists.push({
+        refs: this.deps.base.search(synonyms, { any: true, limit: SOURCES_MAX * 2 }),
+        weight: 1
+      })
+    return mergeRanked(lists, SOURCES_MAX)
       .map((r) => this.deps.base.record(r))
       .filter((r): r is ChatRecord => !!r)
   }
@@ -92,7 +105,7 @@ export class AiChatService {
       stored && retry ? { ...stored, messages: withoutLastTurn(stored.messages) } : stored
     const at = this.now()
     const record = context ? this.deps.base.record(context) : null
-    const found = search ? this.find(text) : null
+    const found = search ? await this.find(text, key) : null
     const block = found ? sourcesBlock(found) : null
     const reply = await this.deps.ai.request(
       {

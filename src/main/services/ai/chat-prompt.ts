@@ -109,10 +109,10 @@ const STOP = new Set(
 )
 
 /**
- * Search words of a question: no fillers, no short words, at most 8. A long word is cut to its first letters
+ * Search words of a question: no fillers, no short words, at most `max` (8). A long word is cut to its first letters
  * so other forms match by prefix («налаштовував» finds «налаштування»).
  */
-export function keywords(question: string): string[] {
+export function keywords(question: string, max = 8): string[] {
   const out: string[] = []
   for (const raw of question
     .normalize('NFKC')
@@ -121,7 +121,7 @@ export function keywords(question: string): string[] {
     if (raw.length < 3 || STOP.has(raw) || /^\d+$/.test(raw)) continue
     const word = raw.length > 7 ? raw.slice(0, 6) : raw
     if (!out.includes(word)) out.push(word)
-    if (out.length === 8) break
+    if (out.length === max) break
   }
   return out
 }
