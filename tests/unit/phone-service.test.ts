@@ -194,7 +194,9 @@ describe('PhoneService', () => {
   it('«Тестовий режим»: unavailable, nothing is sent', async () => {
     const { phone, cloud } = setup({ mode: 'off' })
     expect(phone.status()).toMatchObject({ available: false, unavailable: UNAVAILABLE_IN_SANDBOX })
-    await expect(phone.setupCloud({ token: 'T'.repeat(40) })).rejects.toThrow(UNAVAILABLE_IN_SANDBOX)
+    await expect(phone.setupCloud({ token: 'T'.repeat(40) })).rejects.toThrow(
+      UNAVAILABLE_IN_SANDBOX
+    )
     phone.start()
     phone.changed()
     expect(cloud.log).toEqual([])

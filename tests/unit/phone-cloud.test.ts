@@ -59,7 +59,9 @@ const keychain = {
 const notes = (): PhoneSources =>
   ({
     notes: {
-      list: async () => [{ id: 'n1', updatedAt: 1, tags: [], title: 'Нотатка', body: '', folder: '' }]
+      list: async () => [
+        { id: 'n1', updatedAt: 1, tags: [], title: 'Нотатка', body: '', folder: '' }
+      ]
     }
   }) as unknown as PhoneSources
 
@@ -115,7 +117,12 @@ describe('«Телефон» on Cloudflare: setting up', () => {
     expect(await phone.setupCloud({ token: TOKEN })).toEqual({ accounts: null })
     const st = phone.status()
     expect(st).toMatchObject({ configured: true, enabled: true })
-    expect(st.cloud).toMatchObject({ state: 'ready', token: true, updateAvailable: false, step: null })
+    expect(st.cloud).toMatchObject({
+      state: 'ready',
+      token: true,
+      updateAvailable: false,
+      step: null
+    })
     const rec = store.phone.cloud
     if (!rec) throw new Error('no record')
     // A new account: its workers.dev subdomain was registered.
@@ -190,7 +197,10 @@ describe('«Телефон» on Cloudflare: setting up', () => {
     await phone.setupCloud({ token: TOKEN })
     await phone.updateCloud()
     await phone.removeCloud()
-    expect(cf.workers.get('vault-phone')).toMatchObject({ code: 'theirs', metadata: { mine: true } })
+    expect(cf.workers.get('vault-phone')).toMatchObject({
+      code: 'theirs',
+      metadata: { mine: true }
+    })
     expect(cf.databases.get('11111111-1111-4111-8111-111111111111')?.sql).toEqual([])
     expect(cf.log.filter((l) => /vault-phone$|1111-111111111111/.test(l))).toEqual([])
     expect(cf.workers.size).toBe(1)
@@ -199,7 +209,12 @@ describe('«Телефон» on Cloudflare: setting up', () => {
 
   it('a reserved name is one nothing on the account has', async () => {
     const cf = new FakeCloudflare(TOKEN)
-    cf.workers.set('vault-phone-aaaaaaaa', { account: ACCOUNT, metadata: {}, code: '', workersDev: false })
+    cf.workers.set('vault-phone-aaaaaaaa', {
+      account: ACCOUNT,
+      metadata: {},
+      code: '',
+      workersDev: false
+    })
     cf.databases.set('22222222-2222-4222-8222-222222222222', {
       account: ACCOUNT,
       name: 'vault-phone-bbbbbbbb',
@@ -218,7 +233,11 @@ describe('«Телефон» on Cloudflare: setting up', () => {
       },
       ACCOUNT
     )
-    expect(rec).toMatchObject({ scriptName: 'vault-phone-cccccccc', uploaded: false, version: null })
+    expect(rec).toMatchObject({
+      scriptName: 'vault-phone-cccccccc',
+      uploaded: false,
+      version: null
+    })
     expect(saved).toEqual(rec)
   })
 
@@ -321,7 +340,12 @@ describe('«Телефон» on Cloudflare: updating and deleting', () => {
     const st = await phone.removeCloud()
     expect(cf.workers.size).toBe(0)
     expect(cf.databases.size).toBe(0)
-    expect(st).toMatchObject({ configured: false, url: null, enabled: false, cloud: { state: 'none' } })
+    expect(st).toMatchObject({
+      configured: false,
+      url: null,
+      enabled: false,
+      cloud: { state: 'none' }
+    })
     expect(store.secrets.size).toBe(0)
     expect(store.phone.cloud).toBeNull()
   })
@@ -347,7 +371,9 @@ describe('«Телефон» on Cloudflare: updating and deleting', () => {
     await phone.removeCloud()
     expect(cf.databases.size).toBe(0)
     // The Worker was never uploaded: nothing of that name is deleted.
-    expect(cf.log.some((l) => l.startsWith('DELETE') && l.includes('/workers/scripts/'))).toBe(false)
+    expect(cf.log.some((l) => l.startsWith('DELETE') && l.includes('/workers/scripts/'))).toBe(
+      false
+    )
     expect(store.phone.cloud).toBeNull()
     expect(phone.status().cloud).toMatchObject({ state: 'none', token: false })
   })

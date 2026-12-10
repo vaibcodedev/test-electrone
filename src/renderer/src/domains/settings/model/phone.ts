@@ -1,5 +1,6 @@
 /** Settings → Телефон: which step the card shows, how the publishing state reads, the QR modules. */
 import qrcode from 'qrcode-generator'
+import type { PhoneCloudStep } from '@shared/domain/phone/cloud'
 import type { PhoneStatus } from '@shared/domain/phone/status'
 import type { StateBadge } from './telegram'
 
@@ -10,10 +11,20 @@ export function phoneStage(status: PhoneStatus): PhoneStage {
   return status.configured ? 'connected' : 'setup'
 }
 
-/** The setup code: «VAULT-SETUP-1.» and base64url — a generous ceiling for the field. */
-export const SETUP_CODE_MAX = 2000
+/** A Cloudflare API token (CLOUDFLARE_TOKEN_RE allows up to 300). */
+export const TOKEN_MAX = 300
 
-export const SETUP_COMMAND = 'npm run phone:setup'
+/** What the button says while Vault works in Cloudflare. */
+export const CLOUD_STEP_LABEL: Record<PhoneCloudStep, string> = {
+  account: 'Перевіряю токен…',
+  database: 'Створюю базу…',
+  schema: 'Готую базу…',
+  address: 'Вмикаю адресу…',
+  files: 'Завантажую застосунок…',
+  worker: 'Публікую Worker…',
+  connect: 'Підключаю…',
+  remove: 'Видаляю…'
+}
 
 /** The badge next to «Публікувати для телефона». */
 export function phoneBadge(status: PhoneStatus): StateBadge {

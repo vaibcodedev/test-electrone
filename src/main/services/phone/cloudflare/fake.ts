@@ -104,9 +104,7 @@ export class FakeCloudflare {
       return ok({ jwt: 'completion-token' }, 201)
     }
     if (rest === 'workers/scripts' && m === 'GET')
-      return ok(
-        [...this.workers].filter(([, w]) => w.account === account).map(([id]) => ({ id }))
-      )
+      return ok([...this.workers].filter(([, w]) => w.account === account).map(([id]) => ({ id })))
     if (rest === 'workers/subdomain') {
       if (m === 'GET') {
         const sub = this.subdomains.get(account)

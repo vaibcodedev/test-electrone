@@ -152,7 +152,10 @@ export class PhoneCloudActions extends PhonePublisher {
   }
 
   /** Runs Cloudflare steps with the token given (or saved), showing each step; failures in plain words. */
-  private async inCloud<T>(token: string | undefined, fn: (ctx: DeployContext) => Promise<T>): Promise<T> {
+  private async inCloud<T>(
+    token: string | undefined,
+    fn: (ctx: DeployContext) => Promise<T>
+  ): Promise<T> {
     this.keys.assertKeychain()
     const t = token ?? this.keys.cloudToken()
     if (!t) throw new UserError(NEED_TOKEN)

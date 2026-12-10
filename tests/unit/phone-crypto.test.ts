@@ -75,7 +75,13 @@ describe('the pairing code', () => {
   })
 
   it('damaged codes are refused', () => {
-    const code = encodePairingCode({ v: 1, url, read: randomToken(), key: randomToken(), caps: ['read'] })
+    const code = encodePairingCode({
+      v: 1,
+      url,
+      read: randomToken(),
+      key: randomToken(),
+      caps: ['read']
+    })
     expect(decodePairingCode(code.slice(0, -3))).toBeNull()
     expect(decodePairingCode('VAULT-PHONE-1.e30')).toBeNull()
     expect(decodePairingCode('hello')).toBeNull()

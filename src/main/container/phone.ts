@@ -12,7 +12,8 @@ const TIMEOUT_MS = 60_000
 
 /** Electron's net, to the Cloudflare API only (the deployer never asks for another host). */
 const cloudflareNet: CloudflareFetch = (url, init) => {
-  if (!url.startsWith(`${CLOUDFLARE_API}/`)) return Promise.reject(new Error('not the cloudflare api'))
+  if (!url.startsWith(`${CLOUDFLARE_API}/`))
+    return Promise.reject(new Error('not the cloudflare api'))
   return net.fetch(url, {
     method: init.method,
     headers: init.headers,

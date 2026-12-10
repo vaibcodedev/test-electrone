@@ -1,18 +1,19 @@
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 import { phoneStage } from '../../model/phone'
 import { PhoneConnected } from './phone-connected'
-import { PhoneSetupField } from './phone-setup-field'
+import { PhoneCloudSetup } from './phone-cloud-setup'
 import { usePhoneStatus } from './use-phone-status'
 
 /**
  * Settings → Телефон (a registry card): an end-to-end encrypted copy of chosen sections on the person's own
- * Cloudflare Worker, for viewing on the phone while the computer is off. Steps: the setup code → publishing with
- * the code for the phone (QR / text) → «Від’єднати».
+ * Cloudflare Worker, for viewing on the phone while the computer is off. Steps: a Cloudflare token → Vault sets the
+ * storage up → the code for the phone (QR / text) opens by itself → publishing; «Оновити» / «Видалити сховище».
  */
 export function PhoneSection(): ReactElement | null {
   const status = usePhoneStatus()
+  const [fresh, setFresh] = useState(false)
   if (!status) return null
   const stage = phoneStage(status)
   return (
@@ -26,8 +27,10 @@ export function PhoneSection(): ReactElement | null {
           <Badge variant="soft">вимкнено</Badge>
         </SettingsRow>
       )}
-      {stage === 'setup' && <PhoneSetupField />}
-      {stage === 'connected' && <PhoneConnected status={status} />}
+      {stage === 'setup' && <PhoneCloudSetup status={status} onDone={() => setFresh(true)} />}
+      {stage === 'connected' && (
+        <PhoneConnected status={status} pairNow={fresh} onPaired={() => setFresh(false)} />
+      )}
       {status.error && stage !== 'unavailable' && (
         <p role="status" className="px-1 text-caption text-destructive">
           {status.error}

@@ -78,9 +78,15 @@ export const phoneCloudSchema = z.object({
   scriptName: z.string().regex(CLOUD_NAME_RE),
   databaseName: z.string().regex(CLOUD_NAME_RE),
   /** The D1 database Vault created (or found under its own reserved name after a lost answer). */
-  databaseId: z.string().regex(/^[0-9a-f-]{32,36}$/).nullable(),
+  databaseId: z
+    .string()
+    .regex(/^[0-9a-f-]{32,36}$/)
+    .nullable(),
   /** The account's workers.dev subdomain. */
-  subdomain: z.string().regex(/^[a-z0-9-]{1,63}$/).nullable(),
+  subdomain: z
+    .string()
+    .regex(/^[a-z0-9-]{1,63}$/)
+    .nullable(),
   /** The Worker was uploaded at least once (from then on deleting it is Vault's to do). */
   uploaded: z.boolean(),
   /** The bundle version (out/phone/bundle.json) deployed last; null — not finished yet. */

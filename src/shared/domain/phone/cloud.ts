@@ -54,14 +54,7 @@ export interface PhoneCloudAccount {
  * account → database → schema → address → files → worker → connect; `remove` — deleting the storage.
  */
 export type PhoneCloudStep =
-  | 'account'
-  | 'database'
-  | 'schema'
-  | 'address'
-  | 'files'
-  | 'worker'
-  | 'connect'
-  | 'remove'
+  'account' | 'database' | 'schema' | 'address' | 'files' | 'worker' | 'connect' | 'remove'
 
 export interface PhoneCloudStatus {
   /**

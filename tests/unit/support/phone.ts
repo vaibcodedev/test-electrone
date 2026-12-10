@@ -40,7 +40,9 @@ export function fakeCloud(now?: () => number): FakeCloud {
 }
 
 /** What the build ships for Cloudflare, in memory: the real migration, a tiny app and Worker. `version` can change. */
-export function memoryBundle(over: Partial<PhoneBundle> = {}): BundleSource & { current: PhoneBundle } {
+export function memoryBundle(
+  over: Partial<PhoneBundle> = {}
+): BundleSource & { current: PhoneBundle } {
   const enc = new TextEncoder()
   const source = {
     current: {
@@ -50,7 +52,11 @@ export function memoryBundle(over: Partial<PhoneBundle> = {}): BundleSource & { 
         { name: '0001_init.sql', sql: readFileSync('cloud/migrations/0001_init.sql', 'utf8') }
       ],
       assets: [
-        { path: '/index.html', data: enc.encode('<!doctype html>'), type: 'text/html; charset=utf-8' },
+        {
+          path: '/index.html',
+          data: enc.encode('<!doctype html>'),
+          type: 'text/html; charset=utf-8'
+        },
         { path: '/sw.js', data: enc.encode('self.x=1'), type: 'text/javascript; charset=utf-8' },
         { path: '/icons/icon-192.png', data: new Uint8Array([137, 80, 78, 71]), type: 'image/png' }
       ],

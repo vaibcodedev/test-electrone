@@ -24,7 +24,9 @@ src/
     *.ts                       наскрізне: colors, dates, wikilinks, entity-types, app-map, bridge, url…
   preload/                     rpc, on(whitelist), pathForFile
   mobile/                      PWA «Телефон» (перегляд на iPhone): lib (стан, IndexedDB), model (знімок → екрани), components;
-                               збирається окремо (`npm run mobile:build` → cloud/pwa-dist), з renderer бере лише ui, підписи та формати
+                               збирається в `npm run build` (scripts/build-phone.mjs → out/phone разом із Worker з cloud/ і міграціями D1;
+                               інсталятор кладе їх у resources/phone), з renderer бере лише ui, підписи та формати. Розгортає їх у
+                               Cloudflare людини сам Vault через REST API: main/services/phone/cloudflare (клієнт, кроки, фейк)
   main/
     container/                 composition root: index, base, domains, build-api, register-calendar
     core/                      paths, config-store, registry, soft-repository, ordering, srs, logger…

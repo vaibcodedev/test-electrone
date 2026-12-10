@@ -10,11 +10,25 @@ import { SettingsRow } from '@/components/common/form/settings-section'
 import { phoneBadge, sizeText } from '../../model/phone'
 import { PhonePairingDialog } from './phone-pairing-dialog'
 import { PhoneSections } from './phone-sections'
-import { PhoneSetupField } from './phone-setup-field'
+import { PhoneCloudSetup } from './phone-cloud-setup'
+import { PhoneRemoveCloud } from './phone-remove-cloud'
+import { PhoneUpdateRow } from './phone-update-row'
 
-/** Set up: the address, on/off with the state, the last publish, the sections, the code for the phone, disconnect. */
-export function PhoneConnected({ status }: { status: PhoneStatus }): ReactElement {
+/**
+ * Set up: the address (and an update of it), on/off with the state, the last publish, the sections, the code for the
+ * phone, disconnect, delete. `pairNow` — just set up: the code for the phone opens by itself.
+ */
+export function PhoneConnected({
+  status,
+  pairNow = false,
+  onPaired
+}: {
+  status: PhoneStatus
+  pairNow?: boolean
+  onPaired?: () => void
+}): ReactElement {
   const [replacing, setReplacing] = useState(false)
+  const [paired, setPaired] = useState(false)
   const setEnabled = useApiMutation('phone', 'setEnabled')
   const publish = useApiMutation('phone', 'publishNow')
   const takeover = useApiMutation('phone', 'takeover', {
@@ -32,17 +46,37 @@ export function PhoneConnected({ status }: { status: PhoneStatus }): ReactElemen
   const last = status.lastPublishedAt
     ? `Востаннє: ${fmtDateTime(status.lastPublishedAt)}${status.lastSize ? `, ${sizeText(status.lastSize)}` : ''}`
     : 'Ще не публікувалося'
-  if (replacing) return <PhoneSetupField onCancel={() => setReplacing(false)} />
+  const { cloud } = status
+  if (replacing)
+    return (
+      <PhoneCloudSetup
+        status={status}
+        onCancel={() => setReplacing(false)}
+        onDone={() => {
+          setReplacing(false)
+          setPaired(true)
+        }}
+      />
+    )
   return (
     <>
       <SettingsRow
-        label="Сховище"
+        label={cloud.state === 'none' ? 'Сховище (налаштоване вручну)' : 'Сховище'}
         hint={<span className="block truncate font-mono">{status.url}</span>}
       >
-        <Button size="sm" variant="soft" onClick={() => setReplacing(true)}>
-          Змінити
-        </Button>
+        {cloud.state !== 'ready' && (
+          <Button size="sm" variant="soft" onClick={() => setReplacing(true)}>
+            {cloud.state === 'partial' ? 'Продовжити налаштування' : 'Налаштувати через Cloudflare'}
+          </Button>
+        )}
       </SettingsRow>
+      {cloud.state === 'none' && (
+        <p className="px-1 text-caption text-muted-foreground">
+          Це сховище Vault не оновлює. Налаштуйте нове через Cloudflare — копію в старому Vault
+          зітре сам, а телефон треба буде підключити наново.
+        </p>
+      )}
+      {cloud.state === 'ready' && cloud.updateAvailable && <PhoneUpdateRow status={status} />}
       <SettingsRow
         label="Публікувати для телефона"
         hint="Після змін, під час запуску й закриття Vault; без змін нічого не надсилається"
@@ -88,7 +122,14 @@ export function PhoneConnected({ status }: { status: PhoneStatus }): ReactElemen
         label="Підключити телефон"
         hint="QR-код або текст для застосунку на телефоні: адреса, доступ на читання й ключ шифрування"
       >
-        <PhonePairingDialog />
+        <PhonePairingDialog
+          url={status.url}
+          openNow={pairNow || paired}
+          onOpened={() => {
+            setPaired(false)
+            onPaired?.()
+          }}
+        />
       </SettingsRow>
       <PhoneSections sections={status.sections} />
       {status.wipePending && (
@@ -124,18 +165,21 @@ export function PhoneConnected({ status }: { status: PhoneStatus }): ReactElemen
               Від’єднати
             </Button>
           </Confirm>
-          <Confirm
-            title="Забути сховище?"
-            description="Копію в сховищі буде стерто, а адресу й ключі — забуто. Якщо сховище не відповість, Vault нічого не забуде й скаже про це. Сам Worker у Cloudflare лишиться — його можна видалити в панелі Cloudflare."
-            confirmLabel="Забути"
-            onConfirm={() => forget.mutate(undefined)}
-          >
-            <Button size="sm" variant="soft" disabled={forget.isPending}>
-              Забути
-            </Button>
-          </Confirm>
+          {cloud.state !== 'ready' && (
+            <Confirm
+              title="Забути сховище?"
+              description="Копію в сховищі буде стерто, а адресу й ключі — забуто. Якщо сховище не відповість, Vault нічого не забуде й скаже про це. Сам Worker у Cloudflare лишиться — його можна видалити в панелі Cloudflare."
+              confirmLabel="Забути"
+              onConfirm={() => forget.mutate(undefined)}
+            >
+              <Button size="sm" variant="soft" disabled={forget.isPending}>
+                Забути
+              </Button>
+            </Confirm>
+          )}
         </div>
       </SettingsRow>
+      {cloud.state === 'ready' && <PhoneRemoveCloud status={status} />}
     </>
   )
 }

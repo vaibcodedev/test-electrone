@@ -171,7 +171,12 @@ export async function uploadFiles(
     })
     if (single) {
       for (const { hash, a } of files)
-        done = (await client.uploadOne(rec.accountId, session.jwt, { hash, data: a.data, type: a.type })) ?? done
+        done =
+          (await client.uploadOne(rec.accountId, session.jwt, {
+            hash,
+            data: a.data,
+            type: a.type
+          })) ?? done
     } else {
       const parts = files.map(({ hash, a }) => ({
         hash,
