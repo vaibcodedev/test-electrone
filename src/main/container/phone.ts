@@ -1,16 +1,35 @@
+import { join } from 'node:path'
 import { app, net } from 'electron'
 import { PhoneService } from '../services/phone'
+import { folderBundle } from '../services/phone/cloudflare/bundle'
+import { CLOUDFLARE_API, type CloudflareFetch } from '../services/phone/cloudflare/client'
+import { FakeCloudflare } from '../services/phone/cloudflare/fake'
 import { fakePhoneFetch } from '../services/phone/fake-transport'
 import type { Container } from './index'
 
 /** A request to the Worker never hangs for longer than this. */
 const TIMEOUT_MS = 60_000
 
+/** Electron's net, to the Cloudflare API only (the deployer never asks for another host). */
+const cloudflareNet: CloudflareFetch = (url, init) => {
+  if (!url.startsWith(`${CLOUDFLARE_API}/`)) return Promise.reject(new Error('not the cloudflare api'))
+  return net.fetch(url, {
+    method: init.method,
+    headers: init.headers,
+    body: init.body,
+    signal: init.signal ?? AbortSignal.timeout(TIMEOUT_MS)
+  })
+}
+
+/** What Vault uploads to Cloudflare: resources/phone when installed, out/phone after `npm run build` in development. */
+const bundleDir = (): string =>
+  app.isPackaged ? join(process.resourcesPath, 'phone') : join(app.getAppPath(), 'out', 'phone')
+
 /**
  * «Телефон» for this process. «Тестовий режим» — off (its test data never leaves the computer). Automated runs of an
- * unpackaged build (VAULT_NO_NOTIFY / VAULT_FAKE_LINK_META) — a pretend Worker. Otherwise Electron's net. The dev
- * build has its own config (its own install id and keys), so it never publishes as the installed Vault: pasting the
- * same setup code into both shows «інша копія Vault» instead of overwriting.
+ * unpackaged build (VAULT_NO_NOTIFY / VAULT_FAKE_LINK_META) — a pretend Worker and a pretend Cloudflare. Otherwise
+ * Electron's net. The dev build has its own config (its own install id and keys), so it never publishes as the
+ * installed Vault: set up on the same storage, it shows «інша копія Vault» instead of overwriting.
  */
 export function createPhone(c: Container): PhoneService {
   const automated =
@@ -25,6 +44,8 @@ export function createPhone(c: Container): PhoneService {
         ? (url, init) =>
             net.fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(TIMEOUT_MS) })
         : fakePhoneFetch,
+    cloudflare: mode === 'live' ? cloudflareNet : new FakeCloudflare(null).fetch,
+    bundle: folderBundle(bundleDir()),
     mode,
     sources: () => c.api,
     appVersion: app.getVersion(),

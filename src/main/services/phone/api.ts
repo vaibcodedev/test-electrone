@@ -5,7 +5,9 @@ import type { PhoneService } from './index'
 export function phoneApi(s: PhoneService): PhoneApi {
   return {
     status: async () => s.status(),
-    connect: (input) => s.connect(input),
+    setupCloud: (input) => s.setupCloud(input),
+    updateCloud: (input) => s.updateCloud(input),
+    removeCloud: (input) => s.removeCloud(input),
     setEnabled: (input) => s.setEnabled(input),
     setSections: (input) => s.setSections(input),
     publishNow: () => s.publishNow(),

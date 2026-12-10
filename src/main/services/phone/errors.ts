@@ -4,9 +4,11 @@ import { PhoneDataError, PhoneHttpError, PhoneNetworkError } from '@shared/domai
 
 export const OFFLINE = 'Немає зв’язку зі сховищем — Vault спробує ще раз за кілька хвилин.'
 export const BAD_OWNER =
-  'Сховище не прийняло ключ — запустіть npm run phone:setup ще раз і вставте новий код налаштування.'
+  'Сховище не прийняло ключ Vault — натисніть «Оновити сховище» або налаштуйте сховище знову.'
 export const NOT_CONFIGURED =
-  'Сховище ще не має ключа власника — запустіть npm run phone:setup ще раз і вставте новий код.'
+  'Сховище ще не має ключа власника — натисніть «Оновити сховище» або налаштуйте сховище знову.'
+export const NOT_YET =
+  'Сховище ще не відповідає (нова адреса workers.dev оживає кілька хвилин) — Vault спробує ще раз сам.'
 export const CONFLICT =
   'За цією адресою вже публікує інша копія Vault (наприклад, встановлена або dev). «Перейняти» зробить публікувальником цю.'
 export const TOO_LARGE = 'Копія завелика для телефона — вимкніть частину розділів.'
@@ -30,6 +32,9 @@ export function describeFailure(e: unknown): PhoneFailure {
     if (e.code === 'not-configured')
       return { message: NOT_CONFIGURED, conflict: false, retry: false }
     if (e.status === 413) return { message: TOO_LARGE, conflict: false, retry: false }
+    // Not the Worker's own answer: its address does not exist yet (or any more).
+    if (e.status === 404 && e.code === null)
+      return { message: NOT_YET, conflict: false, retry: true }
     if (e.status >= 500 || e.status === 429)
       return { message: OFFLINE, conflict: false, retry: true }
   }

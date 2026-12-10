@@ -1,16 +1,17 @@
 /**
- * PhoneService end to end over the real Worker handler and a fake D1: the setup code, publishing (and not publishing
+ * PhoneService end to end over the real Worker handler and a fake D1: connecting, publishing (and not publishing
  * an unchanged base), what the phone reads with the pairing code, «Від’єднати», two copies of Vault on one address,
  * «Тестовий режим», no keychain, offline — and no key ever in the status or the log.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PhoneReader } from '@shared/domain/phone/client'
-import { decodePairingCode, encodeSetupCode } from '@shared/domain/phone/pairing'
-import { randomToken } from '@shared/domain/phone/encoding'
+import { decodePairingCode } from '@shared/domain/phone/pairing'
 import type { PhoneStatus } from '@shared/domain/phone/status'
 import type { PhoneConfig } from '@main/core/config-shape'
+import type { PhoneTarget } from '@main/services/phone/setup'
 import type { PhoneSources } from '@main/services/phone/sources'
-import { fakeCloud, ORIGIN, type FakeCloud } from './support/phone'
+import { FakeCloudflare } from '@main/services/phone/cloudflare/fake'
+import { fakeCloud, memoryBundle, ORIGIN, type FakeCloud } from './support/phone'
 
 const logged: unknown[][] = []
 vi.mock('@main/core/logger', () => ({
@@ -24,9 +25,9 @@ vi.mock('@main/core/logger', () => ({
 const { PhoneService, UNAVAILABLE_IN_SANDBOX } = await import('@main/services/phone')
 const { NO_PHONE, phoneConfigSchema } = await import('@main/core/config-shape')
 const { NO_KEYCHAIN } = await import('@main/services/phone/keys')
-const { BAD_CODE, FORGET_NOT_WIPED, OLD_NOT_WIPED } = await import('@main/services/phone/setup')
+const { FORGET_NOT_WIPED, OLD_NOT_WIPED } = await import('@main/services/phone/setup')
 const { RETRY_MS } = await import('@main/services/phone/scheduler')
-const { BAD_OWNER, CONFLICT, OFFLINE } = await import('@main/services/phone/errors')
+const { CONFLICT, OFFLINE } = await import('@main/services/phone/errors')
 
 class MemoryStore {
   phone: PhoneConfig = structuredClone(NO_PHONE)
@@ -69,7 +70,8 @@ interface Setup {
   phone: InstanceType<typeof PhoneService>
   statuses: PhoneStatus[]
   titles: string[]
-  code: string
+  /** Connects to the fake Worker the way a finished Cloudflare setup does. */
+  connect: (target?: PhoneTarget) => Promise<PhoneStatus>
 }
 
 interface SetupOptions {
@@ -91,14 +93,21 @@ function setup(opts: SetupOptions = {}): Setup {
     store,
     cipher: opts.cipher ?? keychain,
     fetch: opts.fetch ?? cloud.fetch,
+    cloudflare: new FakeCloudflare().fetch,
+    bundle: memoryBundle(),
     mode: opts.mode ?? 'live',
     sources: () => notes(() => titles, opts.reads),
     appVersion: 'test',
     emit: (s) => statuses.push(s),
     ...opts.deps
   })
-  const code = encodeSetupCode({ v: 1, url: ORIGIN, owner: cloud.owner })
-  return { cloud, store, phone, statuses, titles, code }
+  const connect = async (target?: PhoneTarget): Promise<PhoneStatus> => {
+    // attach() is what setupCloud ends with (cloud-actions.ts); the deploy itself — phone-cloud.test.ts.
+    const p = phone as unknown as { attach(t: PhoneTarget): Promise<void> }
+    await p.attach(target ?? { url: ORIGIN, owner: cloud.owner })
+    return phone.status()
+  }
+  return { cloud, store, phone, statuses, titles, connect }
 }
 
 async function phoneReads(phone: Setup['phone'], cloud: FakeCloud): Promise<string[] | null> {
@@ -111,19 +120,9 @@ async function phoneReads(phone: Setup['phone'], cloud: FakeCloud): Promise<stri
 const commits = (cloud: FakeCloud): number => cloud.log.filter((l) => l.endsWith('/commit')).length
 
 describe('PhoneService', () => {
-  it('the setup code is checked by the Worker before anything is saved', async () => {
-    const { phone, store, code } = setup()
-    await expect(phone.connect({ code: 'VAULT-SETUP-1.xyz' })).rejects.toThrow(BAD_CODE)
-    const wrong = encodeSetupCode({ v: 1, url: ORIGIN, owner: randomToken() })
-    await expect(phone.connect({ code: wrong })).rejects.toThrow(BAD_OWNER)
-    expect(store.phone.url).toBeNull()
-    expect(store.secrets.size).toBe(0)
-    expect((await phone.connect({ code })).configured).toBe(true)
-  })
-
   it('publishes, and the phone reads it with the pairing code; an unchanged base is not sent again', async () => {
-    const { phone, cloud, code, titles } = setup()
-    const st = await phone.connect({ code })
+    const { phone, cloud, connect, titles } = setup()
+    const st = await connect()
     expect(st).toMatchObject({ configured: true, enabled: true, url: ORIGIN, conflict: false })
     await phone.publishNow()
     expect(await phoneReads(phone, cloud)).toEqual(['Перша нотатка'])
@@ -140,8 +139,8 @@ describe('PhoneService', () => {
   })
 
   it('no key, token or owner key in the status, its events or the log', async () => {
-    const { phone, cloud, code, statuses, store } = setup()
-    await phone.connect({ code })
+    const { phone, cloud, connect, statuses, store } = setup()
+    await connect()
     await phone.publishNow()
     cloud.offline = true
     await phone.publishNow()
@@ -156,8 +155,8 @@ describe('PhoneService', () => {
   })
 
   it('«Від’єднати» wipes the cloud copy, gives new keys and stops publishing', async () => {
-    const { phone, cloud, code } = setup()
-    await phone.connect({ code })
+    const { phone, cloud, connect } = setup()
+    await connect()
     await phone.publishNow()
     const old = decodePairingCode((await phone.pairing()).code)
     if (!old) throw new Error('bad pairing code')
@@ -176,10 +175,11 @@ describe('PhoneService', () => {
 
   it('two copies of Vault on one address: the second is told, takes over, the first stops', async () => {
     const installed = setup()
-    await installed.phone.connect({ code: installed.code })
+    await installed.connect()
     await installed.phone.publishNow()
     const dev = setup({ cloud: installed.cloud })
-    const st = await dev.phone.connect({ code: dev.code })
+    await dev.connect()
+    const st = await dev.phone.publishNow()
     expect(st).toMatchObject({ conflict: true, error: CONFLICT })
     expect(await phoneReads(installed.phone, installed.cloud)).toEqual(['Перша нотатка'])
     dev.titles[0] = 'З dev'
@@ -192,9 +192,9 @@ describe('PhoneService', () => {
   })
 
   it('«Тестовий режим»: unavailable, nothing is sent', async () => {
-    const { phone, cloud, code } = setup({ mode: 'off' })
+    const { phone, cloud } = setup({ mode: 'off' })
     expect(phone.status()).toMatchObject({ available: false, unavailable: UNAVAILABLE_IN_SANDBOX })
-    await expect(phone.connect({ code })).rejects.toThrow(UNAVAILABLE_IN_SANDBOX)
+    await expect(phone.setupCloud({ token: 'T'.repeat(40) })).rejects.toThrow(UNAVAILABLE_IN_SANDBOX)
     phone.start()
     phone.changed()
     expect(cloud.log).toEqual([])
@@ -205,15 +205,16 @@ describe('PhoneService', () => {
       encrypt: (p: string): string => `plain:${p}`,
       decrypt: (s: string): string => s
     }
-    const { phone, store, cloud, code } = setup({ cipher: plain })
-    await expect(phone.connect({ code })).rejects.toThrow(NO_KEYCHAIN)
+    const { phone, store, cloud, connect } = setup({ cipher: plain })
+    await expect(phone.setupCloud({ token: 'T'.repeat(40) })).rejects.toThrow(NO_KEYCHAIN)
+    await expect(connect()).rejects.toThrow(NO_KEYCHAIN)
     expect(store.secrets.size).toBe(0)
     expect(cloud.log).toEqual([])
   })
 
   it('offline: an error in words, the changes wait', async () => {
-    const { phone, cloud, code } = setup()
-    await phone.connect({ code })
+    const { phone, cloud, connect } = setup()
+    await connect()
     cloud.offline = true
     const st = await phone.publishNow()
     expect(st).toMatchObject({ state: 'error', error: OFFLINE, pending: true })
@@ -227,8 +228,8 @@ describe('PhoneService: wiping and forgetting', () => {
 
   it('«Від’єднати» offline: the wipe stays pending and runs by itself with publishing off', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
-    const { phone, cloud, code } = setup()
-    await phone.connect({ code })
+    const { phone, cloud, connect } = setup()
+    await connect()
     await phone.publishNow()
     cloud.offline = true
     const st = await phone.disconnect()
@@ -241,8 +242,8 @@ describe('PhoneService: wiping and forgetting', () => {
   })
 
   it("«Забути» keeps the owner key while the copy can't be wiped; «без стирання» forgets anyway", async () => {
-    const { phone, cloud, code, store } = setup()
-    await phone.connect({ code })
+    const { phone, cloud, connect, store } = setup()
+    await connect()
     await phone.publishNow()
     cloud.offline = true
     await expect(phone.forget()).rejects.toThrow(FORGET_NOT_WIPED)
@@ -259,15 +260,15 @@ describe('PhoneService: wiping and forgetting', () => {
     const b = fakeCloud()
     const fetchBoth: FakeCloud['fetch'] = (url, init) =>
       (url.startsWith(OTHER_ORIGIN) ? b : a).fetch(url, init)
-    const { phone, code } = setup({ cloud: a, fetch: fetchBoth })
-    await phone.connect({ code })
+    const { phone, connect } = setup({ cloud: a, fetch: fetchBoth })
+    await connect()
     await phone.publishNow()
-    const codeB = encodeSetupCode({ v: 1, url: OTHER_ORIGIN, owner: b.owner })
+    const targetB = { url: OTHER_ORIGIN, owner: b.owner }
     a.offline = true
-    await expect(phone.connect({ code: codeB })).rejects.toThrow(OLD_NOT_WIPED)
+    await expect(connect(targetB)).rejects.toThrow(OLD_NOT_WIPED)
     expect(phone.status().url).toBe(ORIGIN)
     a.offline = false
-    expect((await phone.connect({ code: codeB })).url).toBe(OTHER_ORIGIN)
+    expect((await connect(targetB)).url).toBe(OTHER_ORIGIN)
     expect(a.env.DB.count('snapshots')).toBe(0)
     await phone.publishNow()
     expect(b.env.DB.count('snapshots')).toBe(1)
@@ -275,8 +276,8 @@ describe('PhoneService: wiping and forgetting', () => {
 
   it('the pairing code is copied through the secret clipboard, never returned', async () => {
     const copied: string[] = []
-    const { phone, code } = setup({ deps: { copySecret: async (t) => void copied.push(t) } })
-    await phone.connect({ code })
+    const { phone, connect } = setup({ deps: { copySecret: async (t) => void copied.push(t) } })
+    await connect()
     expect(await phone.copyPairing()).toBeUndefined()
     expect(copied).toEqual([(await phone.pairing()).code])
   })
@@ -284,8 +285,8 @@ describe('PhoneService: wiping and forgetting', () => {
   it('an unchanged base (same fingerprint and day) is not even built', async () => {
     const reads = { n: 0 }
     let print = 'a'
-    const { phone, code } = setup({ reads, deps: { fingerprint: () => print } })
-    await phone.connect({ code })
+    const { phone, connect } = setup({ reads, deps: { fingerprint: () => print } })
+    await connect()
     await phone.publishNow()
     const flushed = async (): Promise<void> => {
       ;(phone as unknown as { when: { soon(ms?: number): void } }).when.soon(0)

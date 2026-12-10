@@ -8,7 +8,8 @@
     "src/preload/**/*",
     "src/shared/**/*",
     "cloud/src/**/*",
-    "src/mobile/vite.config.mts"
+    "src/mobile/vite.config.mts",
+    "cloud/vite.config.mts"
   ],
   "compilerOptions": {
     "composite": true,

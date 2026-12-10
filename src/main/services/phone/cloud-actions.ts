@@ -1,0 +1,184 @@
+/**
+ * «Телефон» on the person's own Cloudflare, from Settings: «Налаштувати» (token → account → D1 → Worker with the phone
+ * app → connected), «Оновити сховище» (a newer Worker or phone app shipped with Vault) and «Видалити сховище». The
+ * steps — cloudflare/deploy.ts; here: the token, the keys, the state and the connection.
+ *
+ * The Cloudflare token is kept encrypted (secret-box, `enc:` only): the phone app changes with Vault releases, and asking
+ * for a new token on every update would push people to keep it in a plain file. A token Cloudflare refuses is
+ * forgotten at once. It never goes back to the renderer, the log or an error.
+ */
+import {
+  phoneCloudSetupSchema,
+  phoneCloudTokenSchema,
+  type PhoneCloudResult
+} from '@shared/domain/phone/cloud'
+import type { PhoneStatus } from '@shared/domain/phone/status'
+import { log } from '../../core/logger'
+import { UserError } from '../../core/util'
+import type { PhoneBundle } from './cloudflare/bundle'
+import { CloudflareClient } from './cloudflare/client'
+import { chooseAccount, deploy, removeCloud, type DeployContext } from './cloudflare/deploy'
+import {
+  cloudflareLogLine,
+  cloudflareMessage,
+  NEED_TOKEN,
+  NOT_BUILT,
+  NOT_MANAGED,
+  TOKEN_REFUSED,
+  tokenRefused
+} from './cloudflare/errors'
+import { wipeAt } from './publish-once'
+import { PhonePublisher } from './publisher'
+import { newInstallId, OLD_NOT_WIPED, type PhoneTarget } from './setup'
+import { NO_PHONE } from '../../core/config-shape'
+
+export class PhoneCloudActions extends PhonePublisher {
+  /**
+   * «Налаштувати»: with a new token (or the saved one, to continue or after choosing the account). The token sees
+   * several accounts and none is chosen — `accounts` to ask from, nothing else done.
+   */
+  async setupCloud(input?: unknown): Promise<PhoneCloudResult> {
+    this.ensureAvailable()
+    const { token, accountId } = phoneCloudSetupSchema.parse(input)
+    this.ensureBundled()
+    return this.serial(() =>
+      this.inCloud(token, async (ctx) => {
+        const choice = await chooseAccount(ctx, accountId)
+        // The token has proved itself: kept for «Продовжити», updates and deleting.
+        if (token) this.keys.setCloudToken(token)
+        if ('choices' in choice) return { accounts: choice.choices }
+        const bundle = await this.bundle()
+        const owner = this.keys.nextOwner()
+        const { url } = await deploy(ctx, choice.account, bundle, owner)
+        ctx.step('connect')
+        await this.attach({ url, owner })
+        this.keys.clearNextOwner()
+        return { accounts: null }
+      })
+    )
+  }
+
+  /** «Оновити сховище»: the Worker and the phone app of this Vault; the keys and the data stay. */
+  async updateCloud(input?: unknown): Promise<PhoneStatus> {
+    this.ensureAvailable()
+    const { token } = phoneCloudTokenSchema.parse(input)
+    this.ensureBundled()
+    return this.serial(() =>
+      this.inCloud(token, async (ctx) => {
+        const rec = this.store.phone.cloud
+        const { keys } = this.configured()
+        if (!rec?.version) throw new UserError(NOT_MANAGED)
+        if (token) this.keys.setCloudToken(token)
+        await deploy(ctx, rec.accountId, await this.bundle(), keys.owner)
+        return this.status()
+      })
+    )
+  }
+
+  /**
+   * «Видалити сховище»: the Worker and the database Vault created are deleted from Cloudflare (the copy goes with
+   * them). A finished storage — then everything is forgotten; one set up half-way — only that attempt.
+   */
+  async removeCloud(input?: unknown): Promise<PhoneStatus> {
+    this.ensureAvailable()
+    const { token } = phoneCloudTokenSchema.parse(input)
+    return this.serial(() =>
+      this.inCloud(token, async (ctx) => {
+        const rec = this.store.phone.cloud
+        if (!rec) throw new UserError(NOT_MANAGED)
+        if (token) this.keys.setCloudToken(token)
+        await removeCloud(ctx, rec)
+        if (rec.version) {
+          this.when.cancel()
+          this.keys.clear()
+          this.store.updatePhone({ ...NO_PHONE, installId: this.store.phone.installId })
+          this.conflict = false
+          this.when.taken()
+          this.setState('off', null)
+        } else {
+          this.keys.clearNextOwner()
+          this.keys.setCloudToken(null)
+        }
+        return this.status()
+      })
+    )
+  }
+
+  /**
+   * Publishing goes to `target` from now on. Another address than before: the copy there is wiped first (or nothing
+   * changes) and the phone needs a new code. A fresh Worker is not asked anything here: the first publish claims it,
+   * and an address that is not live yet is retried by itself.
+   */
+  protected async attach(target: PhoneTarget): Promise<void> {
+    this.keys.assertKeychain()
+    const installId = this.store.phone.installId ?? newInstallId()
+    this.store.updatePhone({ installId })
+    const old = this.store.phone.url
+    const sameUrl = old === target.url
+    const oldKeys = this.keys.get()
+    if (old && !sameUrl && oldKeys) {
+      const at = { url: old, owner: oldKeys.owner, installId }
+      if ((await wipeAt(this.deps.fetch, at, this.warn)) === 'failed')
+        throw new UserError(OLD_NOT_WIPED)
+    }
+    this.keys.setOwner(target.owner)
+    // Another address: the old phone must not read the new one with the old keys.
+    if (sameUrl) this.keys.ensure()
+    else this.keys.rotate()
+    this.store.updatePhone({
+      url: target.url,
+      installId,
+      enabled: true,
+      readerSent: false,
+      wipePending: false,
+      lastHash: null
+    })
+    this.conflict = false
+    this.setState('idle', null)
+    this.when.soon()
+  }
+
+  private ensureBundled(): void {
+    if (!this.deps.bundle.version()) throw new UserError(NOT_BUILT)
+  }
+
+  private async bundle(): Promise<PhoneBundle> {
+    try {
+      return await this.deps.bundle.load()
+    } catch (e) {
+      log.warn('[phone] bundle', e instanceof Error ? e.message : String(e))
+      throw new UserError(NOT_BUILT)
+    }
+  }
+
+  /** Runs Cloudflare steps with the token given (or saved), showing each step; failures in plain words. */
+  private async inCloud<T>(token: string | undefined, fn: (ctx: DeployContext) => Promise<T>): Promise<T> {
+    this.keys.assertKeychain()
+    const t = token ?? this.keys.cloudToken()
+    if (!t) throw new UserError(NEED_TOKEN)
+    const ctx: DeployContext = {
+      client: new CloudflareClient(this.deps.cloudflare, t),
+      record: () => this.store.phone.cloud,
+      save: (cloud) => this.store.updatePhone({ cloud }),
+      step: (step) => {
+        this.cloudStep = step
+        this.deps.emit(this.status())
+      }
+    }
+    try {
+      return await fn(ctx)
+    } catch (e) {
+      if (e instanceof UserError) throw e
+      log.warn(`[phone] cloudflare ${this.cloudStep ?? ''}`.trim(), cloudflareLogLine(e))
+      if (tokenRefused(e)) {
+        // Forgotten when it is the saved one; a new token refused before it was saved leaves that alone.
+        if (this.keys.cloudToken() === t) this.keys.setCloudToken(null)
+        throw new UserError(TOKEN_REFUSED)
+      }
+      throw new UserError(cloudflareMessage(e))
+    } finally {
+      this.cloudStep = null
+      this.deps.emit(this.status())
+    }
+  }
+}

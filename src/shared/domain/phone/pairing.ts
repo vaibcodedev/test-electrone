@@ -1,15 +1,11 @@
 /**
- * The two codes of «Телефон», both «<PREFIX>.<base64url(JSON)>» — one line to paste or a QR code to scan:
- *  - setup code — printed once by `npm run phone:setup` (scripts/phone-setup.mjs builds the same format) and pasted
- *    into Vault: the Worker's address and the owner key. Never shown to the phone.
- *  - pairing code — shown by Vault on request (QR or text): the address, the read token and the data key. The phone
- *    keeps it; it can read and decrypt the snapshot, never write it.
+ * The pairing code of «Телефон», «VAULT-PHONE-1.<base64url(JSON)>» — shown by Vault on request (QR or text): the
+ * address, the read token and the data key. The phone keeps it; it can read and decrypt the snapshot, never write it.
  */
 import { z } from 'zod'
 import { fromBase64Url, fromUtf8, toBase64Url, utf8 } from './encoding'
 import { PHONE_PROTOCOL, TOKEN_RE } from './protocol'
 
-export const SETUP_PREFIX = 'VAULT-SETUP-1'
 export const PAIRING_PREFIX = 'VAULT-PHONE-1'
 
 /** What the phone may do with the pairing code. Stage 2 adds 'inbox'. */
@@ -47,13 +43,6 @@ const originSchema = z
 
 const token = z.string().regex(TOKEN_RE)
 
-export const setupPayloadSchema = z.object({
-  v: z.literal(PHONE_PROTOCOL),
-  url: originSchema,
-  owner: token
-})
-export type SetupPayload = z.output<typeof setupPayloadSchema>
-
 export const pairingPayloadSchema = z.object({
   v: z.literal(PHONE_PROTOCOL),
   url: originSchema,
@@ -79,12 +68,6 @@ function decode<T>(prefix: string, schema: z.ZodType<T>, code: string): T | null
     return null
   }
 }
-
-export const encodeSetupCode = (p: SetupPayload): string => encode(SETUP_PREFIX, p)
-
-/** null — not a setup code (or damaged): the caller says so in plain words. */
-export const decodeSetupCode = (code: string): SetupPayload | null =>
-  decode(SETUP_PREFIX, setupPayloadSchema, code)
 
 export const encodePairingCode = (p: PairingPayload): string => encode(PAIRING_PREFIX, p)
 
