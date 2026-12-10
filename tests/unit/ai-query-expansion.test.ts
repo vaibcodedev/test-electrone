@@ -15,7 +15,8 @@ import {
   mergeRanked,
   parseExpansion,
   QueryExpander,
-  synonymStem
+  synonymStem,
+  type AiExpansionState
 } from '@main/services/ai/query-expansion'
 import { UserError } from '@main/core/util'
 
@@ -70,6 +71,17 @@ describe('the model’s answer', () => {
     expect(parseExpansion('{"words": ["a", "b"]}')).toEqual(['words'])
   })
 
+  it('a word with an apostrophe is split there, as the index splits it', () => {
+    expect(parseExpansion("зв’язок, памʼять, сім'я, don‘t")).toEqual([
+      'зв',
+      'язок',
+      'пам',
+      'ять',
+      'сім',
+      'don'
+    ])
+  })
+
   it('letters of any script and combined forms are kept as one normalized word', () => {
     expect(parseExpansion('ґанок, café, Straße, 東京, ﬁle')).toEqual([
       'ґанок',
@@ -109,12 +121,18 @@ describe('which questions are widened', () => {
 
 function expander(
   answer: (prompt: string) => Promise<ReturnType<typeof reply>>,
-  enabled = true
-): { x: QueryExpander; request: ReturnType<typeof vi.fn<AiRequester['request']>> } {
+  state: Partial<AiExpansionState> = {}
+): {
+  x: QueryExpander
+  request: ReturnType<typeof vi.fn<AiRequester['request']>>
+  state: AiExpansionState
+} {
   const request = vi.fn<AiRequester['request']>(async (req) => answer(req.prompt))
+  const now: AiExpansionState = { enabled: true, consented: true, connection: 'a', ...state }
   return {
-    x: new QueryExpander({ ai: { request }, enabled: () => enabled, timeoutMs: 50 }),
-    request
+    x: new QueryExpander({ ai: { request }, state: () => now, timeoutMs: 50 }),
+    request,
+    state: now
   }
 }
 
@@ -129,16 +147,74 @@ describe('the expansion request', () => {
       maxTokens: 1024,
       effort: 'low'
     })
-    expect(opts).toEqual({ recordText: false, key: 'k1', timeoutMs: 50, helper: true })
+    expect(opts).toEqual({
+      recordText: false,
+      key: 'k1',
+      timeoutMs: 50,
+      helper: true,
+      signal: expect.any(AbortSignal)
+    })
+    expect(opts.signal?.aborted).toBe(false)
   })
 
-  it('switched off or an exact query — no request at all', async () => {
-    const off = expander(async () => reply('x'), false)
+  it('switched off, no consent yet for a cloud provider, or an exact query — no request at all', async () => {
+    const off = expander(async () => reply('x'), { enabled: false })
     expect(await off.x.expand('оплата')).toEqual([])
     expect(off.request).not.toHaveBeenCalled()
+    // The question would go out before the warning: after the consent it is asked.
+    const cloud = expander(async () => reply('платіж'), { consented: false })
+    expect(await cloud.x.expand('оплата')).toEqual([])
+    expect(cloud.request).not.toHaveBeenCalled()
+    cloud.state.consented = true
+    expect(await cloud.x.expand('оплата')).toEqual(['платіж'])
     const on = expander(async () => reply('x'))
     expect(await on.x.expand('https://example.com')).toEqual([])
     expect(on.request).not.toHaveBeenCalled()
+  })
+
+  it('its deadline really stops the request; two timeouts in a row — off until the connection changes', async () => {
+    let signal: AbortSignal | undefined
+    const slow = expander(() => new Promise(() => undefined))
+    slow.request.mockImplementation((_req, opts) => {
+      signal = opts.signal
+      return new Promise(() => undefined)
+    })
+    expect(await slow.x.expand('оплата')).toEqual([])
+    expect(signal?.aborted).toBe(true)
+    expect(await slow.x.expand('платежі')).toEqual([])
+    expect(await slow.x.expand('рахунки')).toEqual([])
+    expect(slow.request).toHaveBeenCalledTimes(2)
+    // Another model: asked again.
+    slow.state.connection = 'b'
+    expect(await slow.x.expand('рахунки')).toEqual([])
+    expect(slow.request).toHaveBeenCalledTimes(3)
+  })
+
+  it('a request ended by its own deadline is a timeout, not the person’s «Зупинити»', async () => {
+    const { x, request } = expander(async () => reply('x'))
+    request.mockImplementation(
+      (_req, opts) =>
+        new Promise((_, reject) =>
+          opts.signal?.addEventListener('abort', () => reject(new AiCancelledError()))
+        )
+    )
+    expect(await x.expand('оплата')).toEqual([])
+  })
+
+  it('a success resets the timeouts in a row', async () => {
+    let hang = true
+    const { x, request } = expander(async () => reply('платіж'))
+    request.mockImplementation(() =>
+      hang ? new Promise(() => undefined) : Promise.resolve(reply('платіж'))
+    )
+    expect(await x.expand('один')).toEqual([])
+    hang = false
+    expect(await x.expand('два')).toEqual(['платіж'])
+    hang = true
+    expect(await x.expand('три')).toEqual([])
+    hang = false
+    expect(await x.expand('чотири')).toEqual(['платіж'])
+    expect(request).toHaveBeenCalledTimes(4)
   })
 
   it('a failure, a timeout or garbage gives no words and no error', async () => {
@@ -226,26 +302,36 @@ describe('«Шукати в моїй базі» with the expansion', () => {
       body: 'Виставити до 5 числа',
       words: ['рахунки', 'клієнтам']
     },
-    pay: { title: 'Оплата хостингу', body: 'Щомісяця', words: ['оплата', 'хостингу'] }
+    pay: { title: 'Оплата хостингу', body: 'Щомісяця', words: ['оплата', 'хостингу'] },
+    domain: { title: 'Домен', body: 'Оплата щороку', words: ['домен', 'оплата', 'щороку'] },
+    vps: { title: 'VPS', body: 'Оплата картою', words: ['vps', 'оплата', 'картою'] }
   }
-  const base: AiChatBase = {
+  const baseOf = (ids: string[]): AiChatBase => ({
     record: (r) => {
       const rec = RECORDS[r.id]
       return rec ? { ref: r, title: rec.title, body: rec.body } : null
     },
     search: (words) =>
-      Object.entries(RECORDS)
+      ids
         // As FTS5 does with `"word"*`: a query word is a prefix of a word of the record.
-        .filter(([, r]) => r.words.some((w) => words.some((q) => w.startsWith(q))))
-        .map(([id]) => ref(id)),
+        .filter((id) => RECORDS[id].words.some((w) => words.some((q) => w.startsWith(q))))
+        .map((id) => ref(id)),
     boards: () => []
-  }
+  })
 
-  function chat(words: string[] | Error): {
+  function chat(
+    words: string[] | Error,
+    ids = ['bills', 'pay']
+  ): {
     service: AiChatService
     request: ReturnType<typeof vi.fn<AiRequester['request']>>
+    expand: ReturnType<typeof vi.fn<(q: string) => Promise<string[]>>>
   } {
     const request = vi.fn<AiRequester['request']>(async () => reply('Ось що знайшлося [1].'))
+    const expand = vi.fn<(q: string) => Promise<string[]>>(async () => {
+      if (words instanceof Error) throw words
+      return words
+    })
     const chats = new Map<string, AiChat>()
     const service = new AiChatService({
       ai: { request },
@@ -255,18 +341,23 @@ describe('«Шукати в моїй базі» with the expansion', () => {
         save: (c) => void chats.set(c.id, c),
         remove: (id) => void chats.delete(id)
       },
-      base,
+      base: baseOf(ids),
       actions: {} as AiActionRunner,
-      expander: {
-        expand: async () => {
-          if (words instanceof Error) throw words
-          return words
-        }
-      },
+      expander: { expand },
       changed: () => {}
     })
-    return { service, request }
+    return { service, request, expand }
   }
+
+  it('no words of its own in the question, or 3 records found by them — no expansion', async () => {
+    const empty = chat(['рахунок'])
+    await empty.service.send({ text: 'що як де', search: true })
+    expect(empty.expand).not.toHaveBeenCalled()
+    const enough = chat(['рахунок'], ['bills', 'pay', 'domain', 'vps'])
+    await enough.service.send({ text: 'оплата', search: true })
+    expect(enough.expand).not.toHaveBeenCalled()
+    expect(enough.request.mock.calls[0][0].prompt).not.toContain('Рахунки клієнтам')
+  })
 
   it('finds a record by a synonym (other forms too), below the one found by the question’s own word', async () => {
     // «рахунок» from the model finds «Рахунки»: a synonym is searched by its stem.

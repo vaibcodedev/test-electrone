@@ -68,6 +68,15 @@ export class AiCancelledError extends UserError {
 /** The provider is overloaded: AiService may try the preset's fallback model before giving up. */
 export class AiOverloadedError extends UserError {}
 
+/**
+ * The first token count a provider sent that is a real one (a finite number ≥ 0, rounded); undefined — none. One bad
+ * value from a server (a string, NaN, a negative) must never reach the counters in config.json.
+ */
+export function tokenCount(...values: unknown[]): number | undefined {
+  const v = values.find((x): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0)
+  return v === undefined ? undefined : Math.round(v)
+}
+
 export function joinUrl(base: string, path: string): string {
   return `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
 }

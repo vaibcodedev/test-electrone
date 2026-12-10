@@ -8,7 +8,13 @@ import {
 } from '@shared/domain/ai'
 import { dayKey, NotFoundError, UserError } from '../../core/util'
 import { log } from '../../core/logger'
-import { AiOverloadedError, type AiConnection, type AiReply, type AiRequest } from './adapter'
+import {
+  AiCancelledError,
+  AiOverloadedError,
+  type AiConnection,
+  type AiReply,
+  type AiRequest
+} from './adapter'
 import { buildTagPrompt, parseTagReply, TAG_SYSTEM, toSuggestions } from './tags'
 import { AiConfig, NOT_CHAT_MODEL, SETTINGS_HINT, TIMEOUT } from './config'
 import { addRequest, monthOf, requestCost, requestTokens } from './usage'
@@ -19,6 +25,11 @@ export interface AiSendLimits {
   timeoutMs?: number
   /** A helper request (the search expansion): refused when it would take the last request of the day. */
   helper?: boolean
+  /**
+   * The feature's own stop (the expansion's deadline): joined with the request's controller, so the request really
+   * ends — no retries, no spare model, nothing counted. `cancel(key)` still stops it as well.
+   */
+  signal?: AbortSignal
 }
 
 /**
@@ -45,8 +56,11 @@ export class AiService extends AiConfig {
       throw new UserError(
         `Денний ліміт вичерпано: ${before.requests} з ${s.dailyLimit} запитів. Змінити його можна в ${SETTINGS_HINT}`
       )
+    if (limits.signal?.aborted) throw new AiCancelledError()
     const controller = new AbortController()
     this.inflight.set(controller, key)
+    const stop = (): void => controller.abort()
+    limits.signal?.addEventListener('abort', stop, { once: true })
     const timeoutMs = Math.min(
       conn.local ? TIMEOUT.local : TIMEOUT.cloud,
       limits.timeoutMs ?? Number.POSITIVE_INFINITY
@@ -78,17 +92,22 @@ export class AiService extends AiConfig {
         reply = await call(spare)
         used = spare
       }
-      this.count(conn, used, req, reply)
+      this.count(conn, used, used === model, req, reply)
       return reply
     } finally {
+      limits.signal?.removeEventListener('abort', stop)
       this.inflight.delete(controller)
     }
   }
 
-  /** Today's counter (the daily limit) and this month's tokens and approximate cost. */
+  /**
+   * Today's counter (the daily limit) and this month's tokens and approximate cost. The person's own price is for
+   * the model they chose (`chosen`); the preset's spare model is counted with its typical price, or none.
+   */
   private count(
     conn: AiConnection,
     model: string,
+    chosen: boolean,
     req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
     reply: AiReply
   ): void {
@@ -100,7 +119,7 @@ export class AiService extends AiConfig {
       inputTokens: u.inputTokens + tokens.input,
       outputTokens: u.outputTokens + tokens.output
     }
-    const price = this.price({ preset: conn.preset.id, model, local: conn.local })
+    const price = this.price({ preset: conn.preset.id, model, local: conn.local, own: chosen })
     this.deps.store.aiMonths = addRequest(
       this.deps.store.aiMonths,
       monthOf(dayKey(this.now())),

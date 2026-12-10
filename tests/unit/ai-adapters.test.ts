@@ -1,8 +1,13 @@
 /** AI adapters over a stubbed fetch: request shape, usage, and every failure in plain Ukrainian. */
 import { describe, expect, it, vi } from 'vitest'
 import { aiPreset, type AiPresetId } from '@shared/domain/ai'
-import { AiHttp, type AiConnection, type FetchFn } from '@main/services/ai/adapter'
-import { AnthropicAdapter, ANTHROPIC_VERSION, supportsEffort } from '@main/services/ai/anthropic'
+import { AiHttp, tokenCount, type AiConnection, type FetchFn } from '@main/services/ai/adapter'
+import {
+  AnthropicAdapter,
+  ANTHROPIC_VERSION,
+  messagesUsage,
+  supportsEffort
+} from '@main/services/ai/anthropic'
 import { chatUsage, OpenAiAdapter } from '@main/services/ai/openai'
 import { UserError } from '@main/core/util'
 
@@ -329,6 +334,22 @@ describe('the log', () => {
 })
 
 describe('token counts of an answer («Приблизна вартість»)', () => {
+  it('a bad value from a server is never a count: finite, ≥ 0, whole — the same for both formats', () => {
+    expect(tokenCount(Number.NaN, -3, '12', Infinity, 7.6)).toBe(8)
+    expect(tokenCount(undefined, null)).toBeUndefined()
+    expect(chatUsage({ prompt_tokens: Number.NaN, completion_tokens: -1 })).toBeNull()
+    expect(messagesUsage({ input_tokens: Number.NaN, output_tokens: -1 })).toBeNull()
+    expect(
+      messagesUsage({
+        input_tokens: 10.4,
+        output_tokens: 3,
+        cache_read_input_tokens: Number.POSITIVE_INFINITY,
+        cache_creation_input_tokens: -5
+      })
+    ).toEqual({ input: 10, output: 3 })
+    expect(messagesUsage(null)).toBeNull()
+  })
+
   it('reads both OpenAI-compatible forms; no usage at all is marked for an estimate', async () => {
     expect(chatUsage({ prompt_tokens: 12, completion_tokens: 3 })).toEqual({ input: 12, output: 3 })
     expect(chatUsage({ input_tokens: 7, output_tokens: 2 })).toEqual({ input: 7, output: 2 })

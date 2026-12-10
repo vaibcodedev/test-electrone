@@ -5,7 +5,7 @@
  */
 
 import type { AiMonthUsage, AiPriceValue } from '@shared/domain/ai'
-import type { AiReply, AiRequest } from './adapter'
+import { tokenCount, type AiReply, type AiRequest } from './adapter'
 
 /** Characters per token for an estimate (Cyrillic costs more than English: on the safe side). */
 export const ESTIMATE_CHARS_PER_TOKEN = 3
@@ -28,7 +28,12 @@ export function requestTokens(
   reply: AiReply
 ): RequestTokens {
   if (!reply.noUsage)
-    return { input: reply.inputTokens, output: reply.outputTokens, estimated: false }
+    // Checked again: a stored NaN or a negative would reset the whole month on the next read.
+    return {
+      input: tokenCount(reply.inputTokens) ?? 0,
+      output: tokenCount(reply.outputTokens) ?? 0,
+      estimated: false
+    }
   const sent =
     req.system.length +
     req.prompt.length +
@@ -42,7 +47,8 @@ export function requestCost(
   price: { input: number | null; output: number | null } | null
 ): number | null {
   if (!price || (price.input === null && price.output === null)) return null
-  return ((price.input ?? 0) * tokens.input + (price.output ?? 0) * tokens.output) / 1_000_000
+  const cost = ((price.input ?? 0) * tokens.input + (price.output ?? 0) * tokens.output) / 1_000_000
+  return Number.isFinite(cost) && cost >= 0 ? cost : null
 }
 
 /** `YYYY-MM` of a local day key (`YYYY-MM-DD`). */

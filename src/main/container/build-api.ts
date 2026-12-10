@@ -46,7 +46,17 @@ function createAiChat(c: Container, api: AiActionRunnerApi): AiChatService {
       })
     }),
     // «Розумний пошук по базі»: only the question goes to the model; a switch in the AI settings.
-    expander: new QueryExpander({ ai: c.ai, enabled: () => c.config.aiSettings.smartSearch }),
+    expander: new QueryExpander({
+      ai: c.ai,
+      state: () => {
+        const s = c.ai.status()
+        return {
+          enabled: s.ready && s.settings.smartSearch,
+          consented: s.consented,
+          connection: `${s.settings.preset}|${s.baseUrl}|${s.model}`
+        }
+      }
+    }),
     changed: (type) => c.bus.dataChanged([type])
   })
 }

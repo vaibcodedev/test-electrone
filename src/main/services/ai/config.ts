@@ -92,8 +92,14 @@ export abstract class AiConfig {
   }
 
   /** The price per 1M tokens a request to this model is counted with, and where it comes from. */
-  protected price(opts: { preset: AiPresetId; model: string; local: boolean }): AiPriceStatus {
-    const custom = this.settings.price
+  protected price(opts: {
+    preset: AiPresetId
+    model: string
+    local: boolean
+    /** The model the settings show (false — the preset's spare one: the person's price isn't for it). */
+    own?: boolean
+  }): AiPriceStatus {
+    const custom = opts.own === false ? null : this.settings.price
     const typical = opts.local ? null : typicalPrice(opts.preset, opts.model)
     return {
       ...effectivePrice({ local: opts.local, custom, typical }),

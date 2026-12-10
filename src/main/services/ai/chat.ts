@@ -64,30 +64,31 @@ export class AiChatService {
   }
 
   /**
-   * Records found for the question, live and visible to AI only: every word first, then any of them; then any of the
-   * model's synonyms («Розумний пошук по базі»), ranked below what the question's own words found.
+   * Records found for the question, live and visible to AI only: every word first, then any of them. Only when the
+   * question's own words found fewer than 3 does the model add synonyms («Розумний пошук по базі»); what they find
+   * fills the places left, ranked below what the question's own words found.
    */
   private async find(question: string, key?: string): Promise<ChatRecord[]> {
     const words = keywords(question)
-    const extra = this.deps.expander ? await this.deps.expander.expand(question, key) : []
-    const synonyms = [...new Set(keywords(extra.join(' '), EXPAND_MAX).map(synonymStem))].filter(
-      (w) => !words.includes(w)
-    )
-    const lists: RankedList[] = []
-    if (words.length) {
-      const all = this.deps.base.search(words, { any: false, limit: SOURCES_MAX })
-      lists.push({ refs: all, weight: 3 })
-      if (all.length < 3)
+    if (!words.length) return []
+    const all = this.deps.base.search(words, { any: false, limit: SOURCES_MAX })
+    const lists: RankedList[] = [{ refs: all, weight: 3 }]
+    if (all.length < 3)
+      lists.push({
+        refs: this.deps.base.search(words, { any: true, limit: SOURCES_MAX * 2 }),
+        weight: 2
+      })
+    if (this.deps.expander && mergeRanked(lists, SOURCES_MAX).length < 3) {
+      const extra = await this.deps.expander.expand(question, key)
+      const synonyms = [...new Set(keywords(extra.join(' '), EXPAND_MAX).map(synonymStem))].filter(
+        (w) => !words.includes(w)
+      )
+      if (synonyms.length)
         lists.push({
-          refs: this.deps.base.search(words, { any: true, limit: SOURCES_MAX * 2 }),
-          weight: 2
+          refs: this.deps.base.search(synonyms, { any: true, limit: SOURCES_MAX * 2 }),
+          weight: 1
         })
     }
-    if (synonyms.length)
-      lists.push({
-        refs: this.deps.base.search(synonyms, { any: true, limit: SOURCES_MAX * 2 }),
-        weight: 1
-      })
     return mergeRanked(lists, SOURCES_MAX)
       .map((r) => this.deps.base.record(r))
       .filter((r): r is ChatRecord => !!r)

@@ -19,6 +19,8 @@ export interface AiRequester {
       timeoutMs?: number
       /** A helper request: refused rather than taking the last request of the day. */
       helper?: boolean
+      /** The feature's own stop (a deadline): the request really ends. */
+      signal?: AbortSignal
     }
   ): Promise<AiReply>
 }

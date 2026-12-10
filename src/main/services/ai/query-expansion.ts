@@ -52,6 +52,8 @@ export function parseExpansion(text: string): string[] {
     .normalize('NFKC')
     .replace(/<think>[\s\S]*?(<\/think>|$)/gi, ' ')
     .replace(/```[\w-]*/g, ' ')
+    // «зв’язок», «пам’ять»: the index splits a word at an apostrophe, so the search does too.
+    .replace(/['’‘ʼ]/g, ' ')
   const out: string[] = []
   for (const item of body.split(/[,;\n\r\t|/]+/)) {
     const parts = item
@@ -95,24 +97,48 @@ export function looksExact(question: string): boolean {
   )
 }
 
+/** Timeouts in a row after which a slow (often local) model is not asked again this session. */
+export const EXPAND_TIMEOUTS_MAX = 2
+
+/** What the expander needs to know before asking (AiService's status, wired by the container). */
+export interface AiExpansionState {
+  /** AI is on and set up, and «Розумний пошук по базі» is on. */
+  enabled: boolean
+  /** The question may go to this provider: it is on this computer, or the person already agreed. */
+  consented: boolean
+  /** Provider, address and model: another one starts the session's memory (cache, timeouts) anew. */
+  connection: string
+}
+
 /**
  * Asks the configured model for more words, once per question in a session. Counted in the usage like any request,
- * never shown as a message; the chat's «Зупинити» (its key) stops it — then the chat stops too.
+ * never shown as a message; the chat's «Зупинити» (its key) stops it — then the chat stops too. Its own deadline
+ * really ends the request; after EXPAND_TIMEOUTS_MAX timeouts in a row the model is not asked until the connection
+ * changes. Before the person agreed to send texts to a cloud provider nothing is asked: the question would go out
+ * ahead of the warning.
  */
 export class QueryExpander implements AiQueryExpander {
   private readonly cache = new Map<string, string[]>()
+  private timeouts = 0
+  private connection = ''
 
   constructor(
     private readonly deps: {
       ai: AiRequester
-      /** «Розумний пошук по базі» is on. */
-      enabled: () => boolean
+      state: () => AiExpansionState
       timeoutMs?: number
     }
   ) {}
 
   async expand(question: string, key?: string): Promise<string[]> {
-    if (!this.deps.enabled() || looksExact(question)) return []
+    const state = this.deps.state()
+    if (state.connection !== this.connection) {
+      this.connection = state.connection
+      this.cache.clear()
+      this.timeouts = 0
+    }
+    if (!state.enabled || !state.consented || this.timeouts >= EXPAND_TIMEOUTS_MAX) return []
+    if (looksExact(question)) return []
     const q = question.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, QUESTION_MAX)
     if (!q) return []
     const id = q.toLocaleLowerCase('uk')
@@ -124,27 +150,31 @@ export class QueryExpander implements AiQueryExpander {
       return cached
     }
     const timeoutMs = this.deps.timeoutMs ?? EXPAND_TIMEOUT_MS
+    const deadline = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     try {
+      // The race covers a request that ignores the signal; the abort ends the real one.
       const reply = await Promise.race([
         this.deps.ai.request(
           { system: EXPAND_SYSTEM, prompt: q, maxTokens: 1024, effort: 'low' },
-          { recordText: false, key, timeoutMs, helper: true }
+          { recordText: false, key, timeoutMs, helper: true, signal: deadline.signal }
         ),
         new Promise<null>((resolve) => {
-          timer = setTimeout(() => resolve(null), timeoutMs)
+          timer = setTimeout(() => {
+            deadline.abort()
+            resolve(null)
+          }, timeoutMs)
         })
       ])
-      if (!reply) {
-        log.warn(`[ai] search expansion: no answer in ${timeoutMs} ms`)
-        return []
-      }
+      if (!reply) return this.timedOut(timeoutMs)
+      this.timeouts = 0
       const words = parseExpansion(reply.text)
       this.cache.set(id, words)
       if (this.cache.size > CACHE_SIZE) this.cache.delete(this.cache.keys().next().value as string)
       log.info(`[ai] search expansion: ${words.length} words`)
       return words
     } catch (e) {
+      if (deadline.signal.aborted) return this.timedOut(timeoutMs)
       if (e instanceof AiCancelledError) throw e
       // The reason only (a Ukrainian sentence of ours), never the question.
       log.warn(`[ai] search expansion skipped: ${(e as Error).message}`)
@@ -152,6 +182,14 @@ export class QueryExpander implements AiQueryExpander {
     } finally {
       clearTimeout(timer)
     }
+  }
+
+  private timedOut(ms: number): string[] {
+    this.timeouts++
+    log.warn(
+      `[ai] search expansion: no answer in ${ms} ms${this.timeouts >= EXPAND_TIMEOUTS_MAX ? ', off for this session' : ''}`
+    )
+    return []
   }
 }
 

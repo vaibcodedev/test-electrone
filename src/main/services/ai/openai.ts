@@ -2,6 +2,7 @@ import { UserError } from '../../core/util'
 import { log } from '../../core/logger'
 import {
   joinUrl,
+  tokenCount,
   type AiAdapter,
   type AiConnection,
   type AiHttp,
@@ -27,15 +28,12 @@ interface ChatResponse {
   } | null
 }
 
-const tokenCount = (...values: (number | undefined)[]): number | undefined =>
-  values.find((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0)
-
 /** Token counts of an answer; null — the server sent none (a local server or a proxy may not). */
 export function chatUsage(usage: ChatResponse['usage']): { input: number; output: number } | null {
   const input = tokenCount(usage?.prompt_tokens, usage?.input_tokens)
   const output = tokenCount(usage?.completion_tokens, usage?.output_tokens)
   if (input === undefined && output === undefined) return null
-  return { input: Math.round(input ?? 0), output: Math.round(output ?? 0) }
+  return { input: input ?? 0, output: output ?? 0 }
 }
 
 function contentText(

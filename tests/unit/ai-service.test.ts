@@ -14,7 +14,7 @@ import {
   type AiUsage
 } from '@shared/domain/ai'
 import { AiService, type AiStore } from '@main/services/ai'
-import { AiOverloadedError, AiAdapter, AiReply } from '@main/services/ai/adapter'
+import { AiCancelledError, AiOverloadedError, AiAdapter, AiReply } from '@main/services/ai/adapter'
 import { ConfigStore } from '@main/core/config-store'
 import {
   addRequest,
@@ -406,6 +406,13 @@ describe('approximate cost («Цього місяця»)', () => {
       output: 0,
       estimated: false
     })
+    // A bad count never reaches config.json (a NaN would drop the whole month on the next read).
+    expect(
+      requestTokens(req, { ...reply, noUsage: undefined, inputTokens: NaN, outputTokens: -2 })
+    ).toEqual({ input: 0, output: 0, estimated: false })
+    expect(
+      requestCost({ input: 1, output: 1 }, { input: Number.POSITIVE_INFINITY, output: 0 })
+    ).toBeNull()
   })
 
   it('keeps this month and the previous one; a new month starts from zero', () => {
@@ -473,6 +480,75 @@ describe('approximate cost («Цього місяця»)', () => {
     expect(s.month).toMatchObject({ month: '2026-12', requests: 1, priced: 1, cost: 0 })
     expect(s.previousMonth).toMatchObject({ month: '2026-11', requests: 3, unpriced: 1 })
     expect(store.aiMonths).toHaveLength(2)
+  })
+
+  it('the person’s price is for the chosen model: the spare one is counted with its typical price', async () => {
+    const { ai, complete } = setup({ inputTokens: 2000, outputTokens: 1000 })
+    ai.setConfig({ preset: 'anthropic', enabled: true, price: { input: 1, output: 1 } })
+    ai.setKey({ key: 'sk-ant-test-0001' })
+    complete.mockRejectedValueOnce(new AiOverloadedError('Claude зараз перевантажений'))
+    await ai.test()
+    expect(complete.mock.calls.at(-1)?.[0].model).toBe('claude-sonnet-5-5')
+    // Sonnet 5.5: $2 / $10 per 1M, not the $1 / $1 set for Haiku.
+    expect(ai.status().month.cost).toBeCloseTo(0.014, 10)
+  })
+
+  it('another provider, model or address starts from the typical price', () => {
+    const { ai } = setup()
+    ai.setConfig({ preset: 'anthropic', price: { input: 1, output: 2 } })
+    expect(ai.status().price.custom).toEqual({ input: 1, output: 2 })
+    ai.setConfig({ preset: 'openai' })
+    expect(ai.status().price.custom).toBeNull()
+    ai.setConfig({ price: { input: 3, output: null } })
+    ai.setConfig({ model: 'gpt-other' })
+    expect(ai.status().price.custom).toBeNull()
+    ai.setConfig({
+      preset: 'custom',
+      baseUrl: 'http://localhost:9/v1',
+      price: { input: 1, output: 1 }
+    })
+    ai.setConfig({ baseUrl: 'http://localhost:10/v1' })
+    expect(ai.status().price.custom).toBeNull()
+    // A price given with the change is kept.
+    ai.setConfig({ preset: 'anthropic', price: { input: 5, output: 6 } })
+    expect(ai.status().price.custom).toEqual({ input: 5, output: 6 })
+  })
+
+  it('a helper request never takes the last request of the day', async () => {
+    const { ai, complete } = setup()
+    ai.setConfig({ preset: 'ollama', enabled: true, dailyLimit: 2 })
+    const req = { system: 's', prompt: 'p', maxTokens: 10 }
+    await ai.request(req, { recordText: false })
+    expect(await reason(ai.request(req, { recordText: false, helper: true }))).toBe(
+      'Останній запит дня лишається для відповіді'
+    )
+    expect(complete).toHaveBeenCalledTimes(1)
+    await ai.request(req, { recordText: false })
+    expect(ai.status().usage.requests).toBe(2)
+  })
+
+  it('a feature’s own signal ends the request: nothing is counted', async () => {
+    const { ai, complete } = setup()
+    ai.setConfig({ preset: 'ollama', enabled: true })
+    const req = { system: 's', prompt: 'p', maxTokens: 10 }
+    const done = new AbortController()
+    done.abort()
+    await expect(
+      ai.request(req, { recordText: false, signal: done.signal })
+    ).rejects.toBeInstanceOf(AiCancelledError)
+    expect(complete).not.toHaveBeenCalled()
+    complete.mockImplementationOnce(
+      (_conn, r) =>
+        new Promise((_, reject) =>
+          r.signal?.addEventListener('abort', () => reject(new AiCancelledError()))
+        )
+    )
+    const deadline = new AbortController()
+    const pending = ai.request(req, { recordText: false, signal: deadline.signal })
+    deadline.abort()
+    await expect(pending).rejects.toBeInstanceOf(AiCancelledError)
+    expect(ai.status().usage.requests).toBe(0)
+    expect(ai.status().month.requests).toBe(0)
   })
 
   it('config.json: an older file without the months, or a broken value, reads as none', () => {
