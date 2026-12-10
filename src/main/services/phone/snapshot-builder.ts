@@ -1,6 +1,7 @@
 /**
  * Builds the phone snapshot of the chosen sections and checks it against the shared schema (which also drops any
- * field it doesn't list — a second allowlist after the per-section mapping).
+ * field it doesn't list — a second allowlist after the per-section mapping). Record links to what the phone never
+ * shows lose their names (safe-text.ts). Between sections it yields to the event loop, so the window stays responsive.
  */
 import {
   PHONE_SECTIONS,
@@ -31,7 +32,11 @@ import {
   questionsSection,
   templatesSection
 } from './sections-records'
+import { hiddenTypes, phoneSafe } from './safe-text'
 import type { PhoneSources } from './sources'
+
+/** Lets other work of the main process (IPC, windows) run between sections. */
+const breathe = (): Promise<void> => new Promise((r) => setImmediate(r))
 
 export async function buildSections(
   src: PhoneSources,
@@ -46,6 +51,7 @@ export async function buildSections(
   // In the fixed order, so equal data always gives equal JSON (and the same hash).
   for (const s of PHONE_SECTIONS) {
     if (!want.has(s)) continue
+    await breathe()
     switch (s) {
       case 'checklists':
         out.checklists = await checklistsSection(src)
@@ -60,7 +66,7 @@ export async function buildSections(
         out.income = await incomeSection(src, now, await sharedMonths())
         break
       case 'expenses':
-        out.expenses = await expensesSection(src, now, await sharedMonths())
+        out.expenses = await expensesSection(src, now, await sharedMonths(), want.has('debts'))
         break
       case 'debts':
         out.debts = await debtsSection(src)
@@ -106,6 +112,6 @@ export async function buildSnapshot(
     protocol: PHONE_PROTOCOL,
     createdAt: now,
     appVersion,
-    sections: await buildSections(src, chosen, now)
+    sections: phoneSafe(await buildSections(src, chosen, now), hiddenTypes(chosen))
   })
 }

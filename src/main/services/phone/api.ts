@@ -11,7 +11,8 @@ export function phoneApi(s: PhoneService): PhoneApi {
     publishNow: () => s.publishNow(),
     takeover: () => s.takeover(),
     pairing: () => s.pairing(),
+    copyPairing: () => s.copyPairing(),
     disconnect: () => s.disconnect(),
-    forget: () => s.forget()
+    forget: (input) => s.forget(input)
   }
 }

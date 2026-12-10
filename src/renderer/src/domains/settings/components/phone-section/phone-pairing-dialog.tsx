@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { copyText } from '@/components/common/actions/copy-text'
 import { qrPath } from '../../model/phone'
 
 /** The code as a QR: dark on light in both themes (a scanner reads it best that way). */
@@ -37,6 +36,10 @@ function PairingQr({ code }: { code: string }): ReactElement {
 export function PhonePairingDialog(): ReactElement {
   const [code, setCode] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  // Copied by main through the secret clipboard: cleared after a minute if it is still there.
+  const copy = useApiMutation('phone', 'copyPairing', {
+    successMessage: 'Код скопійовано — буфер очиститься за хвилину'
+  })
   const pairing = useApiMutation('phone', 'pairing', {
     onSuccess: (p) => {
       setCode(p.code)
@@ -71,8 +74,8 @@ export function PhonePairingDialog(): ReactElement {
           <DialogFooter className="gap-2">
             <Button
               variant="soft"
-              disabled={!code}
-              onClick={() => code && void copyText(code, 'Код скопійовано')}
+              disabled={!code || copy.isPending}
+              onClick={() => copy.mutate(undefined)}
             >
               <Copy data-icon="inline-start" /> Скопіювати текстом
             </Button>

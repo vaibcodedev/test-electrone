@@ -3,7 +3,7 @@
  * month totals, `finance.incomes` / `finance.income` for «Доходи», `finance.expenses` for «Витрати», `debts.list`
  * with the balance derived from the history, the Фінплани engine over `plans.context`). The phone only shows numbers.
  */
-import type { MonthReport } from '@shared/domain/finance'
+import { EXPENSE_CATEGORY_LABEL, type MonthReport } from '@shared/domain/finance'
 import type { SectionData } from '@shared/domain/phone/snapshot'
 import { forecastPlans, type PlanResult } from '@shared/domain/plan-engine'
 import { addMonths, monthEnd, monthOf } from '@shared/domain/plans/months'
@@ -78,14 +78,16 @@ export async function incomeSection(
   return { months, other, contracts }
 }
 
+/** `debtNames` — the Борги section goes too; otherwise interest rows don't carry the debt's name («Відсотки: Банк»). */
 export async function expensesSection(
   src: S,
   now: number,
-  months: FinanceMonths
+  months: FinanceMonths,
+  debtNames: boolean
 ): Promise<SectionData<'expenses'>> {
   const items = (await src.finance.expenses(recordRange(now))).map((e) => ({
     id: e.id,
-    title: e.title,
+    title: e.debtId !== null && !debtNames ? EXPENSE_CATEGORY_LABEL.interest : e.title,
     amount: e.amount,
     currency: e.currency,
     category: e.category,

@@ -3,7 +3,7 @@
  * an unchanged base), what the phone reads with the pairing code, «Від’єднати», two copies of Vault on one address,
  * «Тестовий режим», no keychain, offline — and no key ever in the status or the log.
  */
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PhoneReader } from '@shared/domain/phone/client'
 import { decodePairingCode, encodeSetupCode } from '@shared/domain/phone/pairing'
 import { randomToken } from '@shared/domain/phone/encoding'
@@ -24,7 +24,8 @@ vi.mock('@main/core/logger', () => ({
 const { PhoneService, UNAVAILABLE_IN_SANDBOX } = await import('@main/services/phone')
 const { NO_PHONE, phoneConfigSchema } = await import('@main/core/config-shape')
 const { NO_KEYCHAIN } = await import('@main/services/phone/keys')
-const { BAD_CODE } = await import('@main/services/phone/setup')
+const { BAD_CODE, FORGET_NOT_WIPED, OLD_NOT_WIPED } = await import('@main/services/phone/setup')
+const { RETRY_MS } = await import('@main/services/phone/scheduler')
 const { BAD_OWNER, CONFLICT, OFFLINE } = await import('@main/services/phone/errors')
 
 class MemoryStore {
@@ -49,9 +50,9 @@ const keychain = {
 }
 
 /** Notes only (the sections are narrowed to them in every test). */
-function notes(titles: () => string[]): PhoneSources {
+function notes(titles: () => string[], reads?: { n: number }): PhoneSources {
   const list = async (): Promise<never[]> =>
-    titles().map((title, i) => ({
+    (reads && reads.n++, titles()).map((title, i) => ({
       id: `n${i}`,
       updatedAt: 1,
       tags: [],
@@ -71,9 +72,16 @@ interface Setup {
   code: string
 }
 
-function setup(
-  opts: { cloud?: FakeCloud; mode?: 'live' | 'off'; cipher?: typeof keychain } = {}
-): Setup {
+interface SetupOptions {
+  cloud?: FakeCloud
+  mode?: 'live' | 'off'
+  cipher?: typeof keychain
+  fetch?: FakeCloud['fetch']
+  deps?: Partial<ConstructorParameters<typeof PhoneService>[0]>
+  reads?: { n: number }
+}
+
+function setup(opts: SetupOptions = {}): Setup {
   const cloud = opts.cloud ?? fakeCloud()
   const store = new MemoryStore()
   store.phone = { ...store.phone, sections: ['notes'] }
@@ -82,11 +90,12 @@ function setup(
   const phone = new PhoneService({
     store,
     cipher: opts.cipher ?? keychain,
-    fetch: cloud.fetch,
+    fetch: opts.fetch ?? cloud.fetch,
     mode: opts.mode ?? 'live',
-    sources: () => notes(() => titles),
+    sources: () => notes(() => titles, opts.reads),
     appVersion: 'test',
-    emit: (s) => statuses.push(s)
+    emit: (s) => statuses.push(s),
+    ...opts.deps
   })
   const code = encodeSetupCode({ v: 1, url: ORIGIN, owner: cloud.owner })
   return { cloud, store, phone, statuses, titles, code }
@@ -210,5 +219,84 @@ describe('PhoneService', () => {
     expect(st).toMatchObject({ state: 'error', error: OFFLINE, pending: true })
     cloud.offline = false
     expect(await phone.publishNow()).toMatchObject({ state: 'idle', pending: false })
+  })
+})
+
+describe('PhoneService: wiping and forgetting', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('«Від’єднати» offline: the wipe stays pending and runs by itself with publishing off', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+    const { phone, cloud, code } = setup()
+    await phone.connect({ code })
+    await phone.publishNow()
+    cloud.offline = true
+    const st = await phone.disconnect()
+    expect(st).toMatchObject({ enabled: false, wipePending: true })
+    expect(cloud.env.DB.count('snapshots')).toBe(1)
+    cloud.offline = false
+    await vi.advanceTimersByTimeAsync(RETRY_MS + 1000)
+    await vi.waitFor(() => expect(cloud.env.DB.count('snapshots')).toBe(0))
+    expect(phone.status()).toMatchObject({ wipePending: false, enabled: false })
+  })
+
+  it("«Забути» keeps the owner key while the copy can't be wiped; «без стирання» forgets anyway", async () => {
+    const { phone, cloud, code, store } = setup()
+    await phone.connect({ code })
+    await phone.publishNow()
+    cloud.offline = true
+    await expect(phone.forget()).rejects.toThrow(FORGET_NOT_WIPED)
+    expect(phone.status()).toMatchObject({ configured: true, wipePending: true })
+    expect(store.secrets.size).toBe(3)
+    const st = await phone.forget({ force: true })
+    expect(st).toMatchObject({ configured: false, url: null, wipePending: false })
+    expect(store.secrets.size).toBe(0)
+  })
+
+  it("a new address: the old copy is wiped first; when it can't be, nothing changes", async () => {
+    const OTHER_ORIGIN = 'https://vault-phone-2.example.workers.dev'
+    const a = fakeCloud()
+    const b = fakeCloud()
+    const fetchBoth: FakeCloud['fetch'] = (url, init) =>
+      (url.startsWith(OTHER_ORIGIN) ? b : a).fetch(url, init)
+    const { phone, code } = setup({ cloud: a, fetch: fetchBoth })
+    await phone.connect({ code })
+    await phone.publishNow()
+    const codeB = encodeSetupCode({ v: 1, url: OTHER_ORIGIN, owner: b.owner })
+    a.offline = true
+    await expect(phone.connect({ code: codeB })).rejects.toThrow(OLD_NOT_WIPED)
+    expect(phone.status().url).toBe(ORIGIN)
+    a.offline = false
+    expect((await phone.connect({ code: codeB })).url).toBe(OTHER_ORIGIN)
+    expect(a.env.DB.count('snapshots')).toBe(0)
+    await phone.publishNow()
+    expect(b.env.DB.count('snapshots')).toBe(1)
+  })
+
+  it('the pairing code is copied through the secret clipboard, never returned', async () => {
+    const copied: string[] = []
+    const { phone, code } = setup({ deps: { copySecret: async (t) => void copied.push(t) } })
+    await phone.connect({ code })
+    expect(await phone.copyPairing()).toBeUndefined()
+    expect(copied).toEqual([(await phone.pairing()).code])
+  })
+
+  it('an unchanged base (same fingerprint and day) is not even built', async () => {
+    const reads = { n: 0 }
+    let print = 'a'
+    const { phone, code } = setup({ reads, deps: { fingerprint: () => print } })
+    await phone.connect({ code })
+    await phone.publishNow()
+    const flushed = async (): Promise<void> => {
+      ;(phone as unknown as { when: { soon(ms?: number): void } }).when.soon(0)
+      await phone.flush(5000)
+    }
+    await flushed()
+    const after = reads.n
+    await flushed()
+    expect(reads.n).toBe(after)
+    print = 'b'
+    await flushed()
+    expect(reads.n).toBe(after + 1)
   })
 })

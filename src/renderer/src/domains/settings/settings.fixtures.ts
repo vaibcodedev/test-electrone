@@ -222,7 +222,8 @@ export const PHONE_NONE: PhoneStatus = {
   conflict: false,
   lastPublishedAt: null,
   lastSize: null,
-  pending: false
+  pending: false,
+  wipePending: false
 }
 
 export const PHONE_CONNECTED: PhoneStatus = {
@@ -251,6 +252,16 @@ export const PHONE_CONFLICT: PhoneStatus = {
   lastSize: null,
   error:
     'За цією адресою вже публікує інша копія Vault (наприклад, встановлена або dev). «Перейняти» зробить публікувальником цю.'
+}
+
+/** «Від’єднати» offline: the old copy is still in the cloud, Vault wipes it when it can. */
+export const PHONE_WIPE_PENDING: PhoneStatus = {
+  ...PHONE_CONNECTED,
+  enabled: false,
+  state: 'off',
+  lastPublishedAt: null,
+  lastSize: null,
+  wipePending: true
 }
 
 export const PHONE_SANDBOX: PhoneStatus = {

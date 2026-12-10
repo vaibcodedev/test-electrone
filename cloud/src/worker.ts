@@ -86,9 +86,11 @@ class Api {
   }
 
   private async reader(request: Request): Promise<Response | null> {
+    // A missing or malformed header is refused before any D1 query (the free plan counts them).
     const given = bearer(request)
+    if (!given) return fail('unauthorized')
     const hash = await this.store.meta('reader')
-    if (!given || !hash) return fail('unauthorized')
+    if (!hash) return fail('unauthorized')
     return same(await sha256(given), hash) ? null : fail('unauthorized')
   }
 

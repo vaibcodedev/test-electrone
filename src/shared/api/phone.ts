@@ -2,6 +2,7 @@
 
 import type {
   PhoneEnabledInput,
+  PhoneForgetInput,
   PhonePairing,
   PhoneSectionsInput,
   PhoneSetupInput,
@@ -23,8 +24,13 @@ export interface PhoneApi {
   takeover(): Promise<PhoneStatus>
   /** The pairing code (QR / text) — the only secret that reaches the renderer, and only on this request. */
   pairing(): Promise<PhonePairing>
+  /** Copies the pairing code in main; the clipboard is cleared after 60 s if it still holds it. */
+  copyPairing(): Promise<void>
   /** «Від’єднати телефон»: wipes the copy in the cloud, makes new keys, stops publishing. */
   disconnect(): Promise<PhoneStatus>
-  /** Forgets the address and every key (the cloud copy is wiped first when it can be). */
-  forget(): Promise<PhoneStatus>
+  /**
+   * Forgets the address and every key. The cloud copy is wiped first; when that fails nothing is forgotten (the owner
+   * key is what can wipe it later) — unless `force`.
+   */
+  forget(input?: PhoneForgetInput): Promise<PhoneStatus>
 }

@@ -23,7 +23,11 @@ export function PhoneConnected({ status }: { status: PhoneStatus }): ReactElemen
   const disconnect = useApiMutation('phone', 'disconnect', {
     successMessage: 'Телефон від’єднано, копію в сховищі стерто'
   })
-  const forget = useApiMutation('phone', 'forget', { successMessage: 'Сховище забуто' })
+  // The reason a wipe failed is in the card (status.error), not a toast.
+  const forget = useApiMutation('phone', 'forget', {
+    successMessage: 'Сховище забуто',
+    silent: true
+  })
   const badge = phoneBadge(status)
   const last = status.lastPublishedAt
     ? `Востаннє: ${fmtDateTime(status.lastPublishedAt)}${status.lastSize ? `, ${sizeText(status.lastSize)}` : ''}`
@@ -87,6 +91,23 @@ export function PhoneConnected({ status }: { status: PhoneStatus }): ReactElemen
         <PhonePairingDialog />
       </SettingsRow>
       <PhoneSections sections={status.sections} />
+      {status.wipePending && (
+        <SettingsRow
+          label="Стара копія ще в сховищі"
+          hint="Її не вдалося стерти: немає зв’язку. Vault зітре її сам, щойно сховище відповість, — навіть із вимкненою публікацією."
+        >
+          <Confirm
+            title="Забути без стирання?"
+            description="Vault забуде адресу й ключі, а копія лишиться в сховищі: її зможе прочитати старий код телефона, доки ви не видалите Worker у панелі Cloudflare."
+            confirmLabel="Забути без стирання"
+            onConfirm={() => forget.mutate({ force: true })}
+          >
+            <Button size="sm" variant="soft" disabled={forget.isPending}>
+              Забути без стирання
+            </Button>
+          </Confirm>
+        </SettingsRow>
+      )}
       <SettingsRow
         label="Від’єднати телефон"
         hint="Стирає копію в сховищі й робить нові ключі — старий код перестає працювати"
@@ -105,7 +126,7 @@ export function PhoneConnected({ status }: { status: PhoneStatus }): ReactElemen
           </Confirm>
           <Confirm
             title="Забути сховище?"
-            description="Копію в сховищі буде стерто (якщо воно доступне), а адресу й ключі — забуто. Сам Worker у Cloudflare лишиться — його можна видалити в панелі Cloudflare."
+            description="Копію в сховищі буде стерто, а адресу й ключі — забуто. Якщо сховище не відповість, Vault нічого не забуде й скаже про це. Сам Worker у Cloudflare лишиться — його можна видалити в панелі Cloudflare."
             confirmLabel="Забути"
             onConfirm={() => forget.mutate(undefined)}
           >

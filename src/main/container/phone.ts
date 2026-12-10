@@ -28,6 +28,10 @@ export function createPhone(c: Container): PhoneService {
     mode,
     sources: () => c.api,
     appVersion: app.getVersion(),
+    // Changes made through this one connection since it opened: equal — nothing to build.
+    fingerprint: () =>
+      String((c.db.sqlite.prepare('SELECT total_changes() AS n').get() as { n: number }).n),
+    copySecret: (text) => c.secretClipboard.copy(text, 60),
     emit: (status) => c.bus.emit('phone:status', status)
   })
   c.bus.onDataChanged(() => phone.changed())

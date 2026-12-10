@@ -53,10 +53,12 @@ export abstract class ContainerDomains extends ContainerBase {
     changed: () => this.bus.dataChanged(['bookmark'])
   })
   readonly media = new MediaModule(this.moduleCtx)
+  /** Copies a secret and clears the clipboard after a while: accesses and the phone's pairing code. */
+  readonly secretClipboard = new SecretClipboard(clipboard)
   readonly crm = new CrmModule(
     this.moduleCtx,
     this.timer,
-    new SecretClipboard(clipboard),
+    this.secretClipboard,
     new SshTerminal(this.outside.ssh)
   )
   readonly checklists = new ChecklistsModule(this.moduleCtx)

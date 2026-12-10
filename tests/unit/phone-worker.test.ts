@@ -103,6 +103,21 @@ describe('the Worker: who may do what', () => {
     expect((await reader.load())?.snapshot.sections.notes?.[0].title).toBe('one')
   })
 
+  it('a missing or malformed Authorization is refused before any D1 query', async () => {
+    const cloud = fakeCloud()
+    const before = cloud.env.DB.queries
+    expect((await raw(cloud, 'GET', ROUTES.current, null)).status).toBe(401)
+    const bad = await handle(
+      new Request(`${ORIGIN}${chunkRoute('A'.repeat(22), 0)}`, {
+        headers: { authorization: 'Bearer short' }
+      }),
+      cloud.env
+    )
+    expect(bad.status).toBe(401)
+    expect((await raw(cloud, 'POST', ROUTES.snapshots, null, '{}')).status).toBe(401)
+    expect(cloud.env.DB.queries).toBe(before)
+  })
+
   it('no reader registered or a wrong token — the phone gets 401', async () => {
     const { cloud, writer, key } = await ready()
     await writer.publish(await sealSnapshot(snapshotJson('x'), key))

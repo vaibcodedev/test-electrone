@@ -7,7 +7,8 @@ import {
   PHONE_CONNECTED,
   PHONE_NONE,
   PHONE_OFFLINE,
-  PHONE_SANDBOX
+  PHONE_SANDBOX,
+  PHONE_WIPE_PENDING
 } from '../../settings.fixtures'
 import { PhoneSection } from './'
 
@@ -37,3 +38,5 @@ export const Offline: Story = withStatus(PHONE_OFFLINE)
 /** Another copy of Vault (installed or dev) publishes to the same address. */
 export const OtherCopy: Story = withStatus(PHONE_CONFLICT)
 export const InSandbox: Story = withStatus(PHONE_SANDBOX)
+/** Disconnected offline: the cloud copy waits to be wiped. */
+export const WipePending: Story = withStatus(PHONE_WIPE_PENDING)

@@ -202,6 +202,36 @@ describe('phone snapshot: stand-in sources', () => {
   })
 })
 
+describe('phone snapshot: names of records the phone never shows', () => {
+  const body =
+    'Див. [Клієнтський сервер](vault:devProject/p1), [Монобанк](vault:debt/d1), ' +
+    '[Відпустка](vault:finplan/f1) і [Ідея](vault:idea/i1)'
+
+  it('local projects always, debts and plans when their sections are off', async () => {
+    const src = stubSources()
+    src.notes.list = listOf({ ...base, title: 'Нотатка', body, folder: '' })
+    src.finance.expenses = listOf({
+      ...base,
+      title: 'Відсотки: Монобанк',
+      category: 'interest',
+      subscriptionId: null,
+      debtId: 'd1'
+    })
+    const off = JSON.stringify(await buildSnapshot(src, ['notes', 'expenses'], NOW, 't'))
+    for (const name of ['Клієнтський сервер', 'Монобанк', 'Відпустка', 'devProject/p1', 'debt/d1'])
+      expect(off).not.toContain(name)
+    expect(off).toContain('[Ідея](vault:idea/i1)')
+    expect(off).toContain('[прихований запис]')
+    const on = JSON.stringify(
+      await buildSnapshot(src, ['notes', 'expenses', 'debts', 'plans'], NOW, 't')
+    )
+    expect(on).toContain('[Монобанк](vault:debt/d1)')
+    expect(on).toContain('Відсотки: Монобанк')
+    expect(on).toContain('[Відпустка](vault:finplan/f1)')
+    expect(on).not.toContain('Клієнтський сервер')
+  })
+})
+
 describe('phone snapshot: a real database', () => {
   let v: Vault
   beforeEach(() => {

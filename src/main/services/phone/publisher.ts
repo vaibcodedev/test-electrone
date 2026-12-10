@@ -1,14 +1,15 @@
 /**
- * The publishing half of «Телефон»: state, scheduling (scheduler.ts) and one publish at a time (publish-once.ts).
- * PhoneService adds the settings actions on top.
+ * The publishing half of «Телефон»: state, scheduling (scheduler.ts), one publish at a time (publish-once.ts) and the
+ * wipe left over from an offline «Від’єднати» (retried whether publishing is on or off). PhoneService adds the
+ * settings actions on top.
  */
-import type { PhoneFetch } from '@shared/domain/phone/client'
+import { PhoneNetworkError, type PhoneFetch } from '@shared/domain/phone/client'
 import type { PhoneState, PhoneStatus } from '@shared/domain/phone/status'
 import { log } from '../../core/logger'
 import { now as clock, UserError } from '../../core/util'
 import { describeFailure, logLine } from './errors'
 import { FOREIGN_MACHINE, PhoneKeyring, type Cipher, type PhoneKeys } from './keys'
-import { publishOnce, type PhoneStore } from './publish-once'
+import { publishOnce, wipeAt, type PhoneStore, type WipeResult } from './publish-once'
 import { PublishScheduler, RETRY_MS, START_DELAY_MS } from './scheduler'
 import { NOT_SET_UP, UNAVAILABLE_IN_SANDBOX } from './setup'
 import type { PhoneSources } from './sources'
@@ -22,6 +23,13 @@ export interface PhoneDeps {
   sources: () => PhoneSources
   appVersion: string
   emit: (status: PhoneStatus) => void
+  /**
+   * A cheap mark of the database's state (SQLite `total_changes()`): while it, the day and the sections are the same
+   * as at the last publish, nothing is built at all — the main thread is not spent on an unchanged base.
+   */
+  fingerprint?: () => string
+  /** Copies a secret and clears the clipboard later (SecretClipboard). */
+  copySecret?: (text: string) => Promise<void>
   now?: () => number
 }
 
@@ -34,6 +42,10 @@ export class PhonePublisher {
   protected conflict = false
   protected readonly when: PublishScheduler
   protected chain: Promise<unknown> = Promise.resolve()
+  /** The fingerprint of the base the last publish (or «unchanged») saw, and the hash it left. */
+  private seen: { print: string; hash: string | null } | null = null
+  /** data:changed events so far: part of the fingerprint (a restored backup reopens the connection). */
+  private changes = 0
 
   constructor(protected readonly deps: PhoneDeps) {
     this.store = deps.store
@@ -58,7 +70,8 @@ export class PhonePublisher {
       conflict: this.conflict,
       lastPublishedAt: cfg.lastPublishedAt,
       lastSize: cfg.lastSize,
-      pending: this.when.dirty
+      pending: this.when.dirty,
+      wipePending: cfg.wipePending
     }
   }
 
@@ -81,14 +94,17 @@ export class PhonePublisher {
     return next
   }
 
-  /** Once the database is open: a publish shortly after the start, and the safety net. */
+  /** Once the database is open: a publish (or the pending wipe) shortly after the start, and the safety net. */
   start(): void {
     if (this.deps.mode === 'off') return
     if (this.active()) {
       this.state = 'idle'
       this.when.soon(START_DELAY_MS)
-    }
-    this.when.startSafetyNet(() => this.changed())
+    } else if (this.store.phone.wipePending) this.when.at(START_DELAY_MS)
+    this.when.startSafetyNet(() => {
+      if (this.active()) this.when.changed()
+      else if (this.store.phone.wipePending) this.when.at(0)
+    })
   }
 
   stop(): void {
@@ -98,6 +114,7 @@ export class PhonePublisher {
 
   /** Data changed somewhere in Vault: publish once things are quiet, but never wait longer than MAX_WAIT_MS. */
   changed(): void {
+    this.changes++
     if (this.active()) this.when.changed()
   }
 
@@ -113,13 +130,48 @@ export class PhonePublisher {
     clearTimeout(timer)
   }
 
+  protected warn = (what: string, e: unknown): void => log.warn(`[phone] ${what}`, logLine(e))
+
+  /** Wipes the copy at the saved address (the wipe «Від’єднати» could not do); `failed` — still pending. */
+  protected async wipeSaved(keys: PhoneKeys): Promise<WipeResult> {
+    const { url, installId } = this.store.phone
+    if (!url || !installId) return 'wiped'
+    const result = await wipeAt(this.deps.fetch, { url, owner: keys.owner, installId }, this.warn)
+    this.store.updatePhone(
+      result === 'failed' ? { wipePending: true } : { wipePending: false, readerSent: false }
+    )
+    return result
+  }
+
+  private print(): string | null {
+    if (!this.deps.fingerprint) return null
+    const { sections } = this.store.phone
+    const day = new Date(this.now()).toDateString()
+    return `${this.changes}|${this.deps.fingerprint()}|${day}|${sections.join(',')}`
+  }
+
   protected async run(force: boolean): Promise<void> {
     const keys = this.keys.get()
-    if (!keys || this.deps.mode === 'off' || (!force && !this.active())) return
+    if (!keys || this.deps.mode === 'off') return
+    if (!force && !this.active()) {
+      // Publishing is off, but a copy that «Від’єднати» could not wipe is still in the cloud.
+      if (this.store.phone.wipePending && (await this.wipeSaved(keys)) === 'failed')
+        this.when.at(RETRY_MS)
+      this.deps.emit(this.status())
+      return
+    }
     this.when.cancel()
+    const print = this.print()
+    const { lastHash } = this.store.phone
+    if (!force && print !== null && this.seen?.print === print && this.seen.hash === lastHash) {
+      this.when.taken()
+      return
+    }
     this.when.taken()
     this.setState('publishing', null)
     try {
+      if (this.store.phone.wipePending && (await this.wipeSaved(keys)) === 'failed')
+        throw new PhoneNetworkError('wipe failed')
       await publishOnce({
         store: this.store,
         fetch: this.deps.fetch,
@@ -129,6 +181,7 @@ export class PhonePublisher {
         at: this.now(),
         force
       })
+      this.seen = print === null ? null : { print, hash: this.store.phone.lastHash }
       this.conflict = false
       this.setState('idle', null)
     } catch (e) {

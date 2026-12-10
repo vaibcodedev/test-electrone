@@ -8,6 +8,7 @@ import type { PhoneApi } from '@shared/api'
 import { decodeSetupCode } from '@shared/domain/phone/pairing'
 import {
   phoneEnabledSchema,
+  phoneForgetSchema,
   phoneSectionsSchema,
   phoneSetupSchema,
   type PhonePairing,
@@ -18,9 +19,17 @@ import { log } from '../../core/logger'
 import { UserError } from '../../core/util'
 import { phoneApi } from './api'
 import { CONFLICT, describeFailure, logLine } from './errors'
-import { wipeCloud, writerFor } from './publish-once'
+import { RETRY_MS } from './scheduler'
+import { wipeAt, writerFor } from './publish-once'
 import { PhonePublisher } from './publisher'
-import { BAD_CODE, checkSetup, newInstallId, pairingCode } from './setup'
+import {
+  BAD_CODE,
+  checkSetup,
+  FORGET_NOT_WIPED,
+  newInstallId,
+  OLD_NOT_WIPED,
+  pairingCode
+} from './setup'
 
 export type { PhoneStore } from './publish-once'
 export type { PhoneDeps } from './publisher'
@@ -37,7 +46,15 @@ export class PhoneService extends PhonePublisher {
       // Kept even when the code is refused: the Worker may have recorded it as the writer.
       this.store.updatePhone({ installId })
       const { conflict } = await checkSetup(this.deps.fetch, setup, installId)
-      const sameUrl = this.store.phone.url === setup.url
+      const old = this.store.phone.url
+      const sameUrl = old === setup.url
+      // The old Worker would keep serving the last snapshot to the old phone: wiped first, or nothing changes.
+      const oldKeys = this.keys.get()
+      if (old && !sameUrl && oldKeys) {
+        const target = { url: old, owner: oldKeys.owner, installId }
+        if ((await wipeAt(this.deps.fetch, target, this.warn)) === 'failed')
+          throw new UserError(OLD_NOT_WIPED)
+      }
       this.keys.setOwner(setup.owner)
       // Another address: the old phone must not read the new one with the old keys.
       if (sameUrl) this.keys.ensure()
@@ -112,26 +129,29 @@ export class PhoneService extends PhonePublisher {
     return { code: pairingCode(url, keys) }
   }
 
-  private warn = (what: string, e: unknown): void => log.warn(`[phone] ${what}`, logLine(e))
-
-  /** Wipes the cloud copy (when this copy writes there), then `after` changes the keys and the settings. */
-  private reset(after: () => void): Promise<PhoneStatus> {
-    return this.serial(async () => {
-      this.when.cancel()
-      const keys = this.keys.get()
-      if (keys) await wipeCloud(this.store, this.deps.fetch, keys.owner, this.warn)
-      after()
-      this.conflict = false
-      this.when.taken()
-      this.setState('off', null)
-      return this.status()
-    })
+  /** The pairing code to the clipboard, cleared after 60 s if it is still there (it never passes the renderer). */
+  async copyPairing(): Promise<void> {
+    const { code } = await this.pairing()
+    if (!this.deps.copySecret) throw new UserError('Копіювання тут недоступне')
+    await this.deps.copySecret(code)
   }
 
-  /** «Від’єднати телефон»: the cloud copy is wiped, the read token and the data key are new, publishing stops. */
+  private stopped(): PhoneStatus {
+    this.conflict = false
+    this.when.taken()
+    this.setState('off', null)
+    return this.status()
+  }
+
+  /**
+   * «Від’єднати телефон»: the cloud copy is wiped, the read token and the data key are new, publishing stops. Offline,
+   * the owner key stays and the wipe is retried by itself (`wipePending`), publishing on or off.
+   */
   async disconnect(): Promise<PhoneStatus> {
-    this.configured()
-    return this.reset(() => {
+    const { keys } = this.configured()
+    return this.serial(async () => {
+      this.when.cancel()
+      const result = await this.wipeSaved(keys)
       this.keys.rotate()
       this.store.updatePhone({
         enabled: false,
@@ -140,15 +160,30 @@ export class PhoneService extends PhonePublisher {
         lastPublishedAt: null,
         lastSize: null
       })
+      const status = this.stopped()
+      if (result === 'failed') this.when.at(RETRY_MS)
+      return status
     })
   }
 
-  /** «Забути сховище»: the cloud copy is wiped when possible, every key and the address are forgotten. */
-  async forget(): Promise<PhoneStatus> {
+  /**
+   * «Забути сховище»: the cloud copy is wiped, then every key and the address are forgotten. When the wipe fails, nothing
+   * is forgotten (the owner key is what wipes it later) — unless `force`, which the card asks for separately.
+   */
+  async forget(input?: unknown): Promise<PhoneStatus> {
     this.ensureAvailable()
-    return this.reset(() => {
+    const { force } = phoneForgetSchema.parse(input)
+    return this.serial(async () => {
+      this.when.cancel()
+      const keys = this.keys.get()
+      if (keys && (await this.wipeSaved(keys)) === 'failed' && !force) {
+        this.when.at(RETRY_MS)
+        this.setState('error', FORGET_NOT_WIPED)
+        throw new UserError(FORGET_NOT_WIPED)
+      }
       this.keys.clear()
       this.store.updatePhone({ ...NO_PHONE, installId: this.store.phone.installId })
+      return this.stopped()
     })
   }
 

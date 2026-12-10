@@ -13,6 +13,12 @@ export const phoneSectionsSchema = z.object({
 })
 export type PhoneSectionsInput = z.input<typeof phoneSectionsSchema>
 
+/** «Забути»: `force` — forget even though the cloud copy could not be wiped (it stays readable by the old code). */
+export const phoneForgetSchema = z
+  .object({ force: z.boolean().default(false) })
+  .default({ force: false })
+export type PhoneForgetInput = z.input<typeof phoneForgetSchema>
+
 /**
  * - `off` — not publishing (not set up, switched off, or not available here);
  * - `idle` — on, nothing to do now;
@@ -40,6 +46,11 @@ export interface PhoneStatus {
   lastSize: number | null
   /** Changes since the last publish are waiting for the next one. */
   pending: boolean
+  /**
+   * «Від’єднати» / a change of address could not reach the Worker: the old copy is still there, Vault wipes it as soon
+   * as it can (publishing on or off).
+   */
+  wipePending: boolean
 }
 
 /** The pairing code for the phone: QR or text. Shown only on request, never stored by the renderer. */
