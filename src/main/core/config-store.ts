@@ -3,9 +3,11 @@ import { settingsSchema, type Settings, type SettingsPatch } from '@shared/domai
 import {
   aiSettingsSchema,
   aiUsageSchema,
+  aiMonthsSchema,
   DEFAULT_AI_SETTINGS,
   type AiSettings,
-  type AiUsage
+  type AiUsage,
+  type AiMonthUsage
 } from '@shared/domain/ai'
 import { log } from './logger'
 import { retryBusy } from './util'
@@ -35,10 +37,8 @@ export class ConfigStore {
   private data: ConfigShape
   private listeners = new Set<Listener>()
   private writeTimer: NodeJS.Timeout | null = null
-  /**
-   * The file exists but could not be read (locked by an antivirus, no access): never write over it,
-   * or the encrypted keys and the seed ledger in it would be lost. Changes live until the app closes.
-   */
+  /** The file exists but can't be read (antivirus lock, no access): never write over it, or the encrypted
+   * keys and the seed ledger in it are lost. Changes live until the app closes. */
   private readOnly = false
 
   constructor(private readonly file: string) {
@@ -84,6 +84,7 @@ export class ConfigStore {
         : [],
       ai: readSection('AI setting', aiSettingsSchema, DEFAULT_AI_SETTINGS, raw.ai),
       aiUsage: aiUsageSchema.safeParse(raw.aiUsage).data ?? structuredClone(DEFAULTS.aiUsage),
+      aiMonths: aiMonthsSchema.safeParse(raw.aiMonths).data ?? [],
       captureClients: Array.isArray(raw.captureClients)
         ? raw.captureClients.filter(isStoredClient).slice(0, 20)
         : [],
@@ -204,6 +205,15 @@ export class ConfigStore {
 
   set aiUsage(usage: AiUsage) {
     this.data.aiUsage = usage
+    this.scheduleWrite()
+  }
+
+  get aiMonths(): AiMonthUsage[] {
+    return this.data.aiMonths.map((m) => ({ ...m }))
+  }
+
+  set aiMonths(months: AiMonthUsage[]) {
+    this.data.aiMonths = months
     this.scheduleWrite()
   }
 

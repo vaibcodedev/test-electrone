@@ -192,7 +192,15 @@ export const CHAT: AiChat = {
 }
 
 export const STATUS: AiStatus = {
-  settings: { enabled: true, preset: 'gemini', baseUrl: '', model: '', dailyLimit: 100 },
+  settings: {
+    enabled: true,
+    preset: 'gemini',
+    baseUrl: '',
+    model: '',
+    dailyLimit: 100,
+    price: null,
+    smartSearch: true
+  },
   baseUrl: 'https://generativelanguage.googleapis.com',
   model: 'gemini-2.5-flash',
   local: false,
@@ -200,5 +208,17 @@ export const STATUS: AiStatus = {
   missing: null,
   ready: true,
   consented: true,
-  usage: { requests: 12, inputTokens: 8400, outputTokens: 2100, limit: 100 }
+  usage: { requests: 12, inputTokens: 8400, outputTokens: 2100, limit: 100 },
+  month: {
+    month: '2026-12',
+    requests: 85,
+    inputTokens: 12_400,
+    outputTokens: 3100,
+    estimated: 0,
+    cost: 0,
+    priced: 85,
+    unpriced: 0
+  },
+  previousMonth: null,
+  price: { input: 0, output: 0, custom: null, typical: null, free: false }
 }

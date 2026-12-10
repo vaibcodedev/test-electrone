@@ -14,6 +14,7 @@ import {
   aiSettingsSchema,
   DEFAULT_AI_SETTINGS,
   type AiSettings,
+  type AiMonthUsage,
   type AiUsage
 } from '@shared/domain/ai'
 import { addMonths, latestDeadline, monthOf } from '@shared/domain/plans'
@@ -35,6 +36,7 @@ class MemoryStore implements AiStore {
     preset: 'ollama'
   })
   aiUsage: AiUsage = { day: '', requests: 0, inputTokens: 0, outputTokens: 0 }
+  aiMonths: AiMonthUsage[] = []
   updateAiSettings(next: AiSettings): void {
     this.aiSettings = aiSettingsSchema.parse(next)
   }

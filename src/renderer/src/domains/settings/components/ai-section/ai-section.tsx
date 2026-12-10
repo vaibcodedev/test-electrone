@@ -29,11 +29,14 @@ import { SettingsRow, SettingsSection } from '@/components/common/form/settings-
 import { AiAddressRow } from '../ai-address-row'
 import { AiKeyField } from '../ai-key-field'
 import { AiTestButton } from '../ai-test-button'
+import { AiPriceRow } from '../ai-price-row'
+import { AiMonthCost } from '../ai-month-cost'
 import { AI_LIMITS, AI_RANGES, modelHint } from '../../model/ai-section'
 
 /**
  * Settings → «Штучний інтелект»: switch, provider presets with their price and privacy, key (masked once
- * saved), model, daily limit, today's usage and a connection check. Off by default.
+ * saved), model, its price per 1M tokens, daily limit, today's usage, this month's approximate cost, the smart search
+ * of the base and a connection check. Off by default.
  */
 export function AiSection(): ReactElement | null {
   const { data: status } = useApi('ai', 'status')
@@ -127,6 +130,10 @@ export function AiSection(): ReactElement | null {
         )}
       </SettingsRow>
 
+      {!status.price.free && (
+        <AiPriceRow price={status.price} onChange={(price) => set({ price })} />
+      )}
+
       <SettingsRow
         label="Ліміт запитів на день"
         hint="Захищає від зайвих витрат: далі запити чекають до завтра"
@@ -151,6 +158,21 @@ export function AiSection(): ReactElement | null {
         label={`Використано сьогодні: ${fmtNumber(usage.requests)} з ${fmtNumber(usage.limit)} ${plural(usage.limit, ['запиту', 'запитів', 'запитів'])}${tokens ? ` · ${fmtNumber(tokens)} ${plural(tokens, ['токен', 'токени', 'токенів'])}` : ''}`}
         className="px-1 pt-1"
       />
+
+      <AiMonthCost status={status} />
+
+      <SettingsRow
+        label="Розумний пошук по базі"
+        hint="«Шукати в моїй базі» спершу просить ШІ підібрати до запитання синоніми й інші форми слів: іде лише текст запитання, +1 запит до ліміту"
+      >
+        {(id) => (
+          <Switch
+            id={id}
+            checked={settings.smartSearch}
+            onCheckedChange={(smartSearch) => set({ smartSearch })}
+          />
+        )}
+      </SettingsRow>
 
       <AiTestButton
         key={`${preset.id}:${settings.baseUrl}:${settings.model}`}

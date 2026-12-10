@@ -10,11 +10,20 @@ import {
   DEFAULT_AI_SETTINGS,
   isLocalUrl,
   type AiSettings,
+  type AiMonthUsage,
   type AiUsage
 } from '@shared/domain/ai'
 import { AiService, type AiStore } from '@main/services/ai'
-import { AiOverloadedError, AiAdapter, AiReply } from '@main/services/ai/adapter'
+import { AiCancelledError, AiOverloadedError, AiAdapter, AiReply } from '@main/services/ai/adapter'
 import { ConfigStore } from '@main/core/config-store'
+import {
+  addRequest,
+  ESTIMATE_CHARS_PER_TOKEN,
+  monthsStatus,
+  previousMonth,
+  requestCost,
+  requestTokens
+} from '@main/services/ai/usage'
 import { UserError } from '@main/core/util'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -23,6 +32,7 @@ vi.mock('@main/core/logger', async () => (await import('./support/electron-mock'
 class MemoryStore implements AiStore {
   aiSettings: AiSettings = structuredClone(DEFAULT_AI_SETTINGS)
   aiUsage: AiUsage = { day: '', requests: 0, inputTokens: 0, outputTokens: 0 }
+  aiMonths: AiMonthUsage[] = []
   secrets: Record<string, string> = {}
   updateAiSettings(next: AiSettings): void {
     this.aiSettings = aiSettingsSchema.parse(next)
@@ -43,7 +53,8 @@ const secrets = {
 
 function setup(
   reply: Partial<AiReply> = {},
-  models: string[] = ['loaded-model']
+  models: string[] = ['loaded-model'],
+  now: () => number = () => new Date(2026, 10, 25, 12).getTime()
 ): {
   ai: AiService
   store: MemoryStore
@@ -67,7 +78,7 @@ function setup(
       tagsOf: () => [],
       allTags: () => [{ id: 't1', name: 'React', color: null, createdAt: 0, usage: 3 }]
     },
-    now: () => new Date(2026, 10, 25, 12).getTime()
+    now
   })
   return { ai, store, complete }
 }
@@ -89,7 +100,9 @@ describe('AI settings schema', () => {
       baseUrl: '',
       model: '',
       dailyLimit: 100,
-      consented: []
+      consented: [],
+      price: null,
+      smartSearch: true
     })
     for (const p of AI_PRESETS) {
       if (p.id === 'custom') expect(p.baseUrl).toBe('')
@@ -367,5 +380,203 @@ describe('cancelling a request', () => {
     await vi.waitFor(() => expect(calls).toHaveLength(2))
     ai.setConfig({ enabled: false })
     await expect(second).rejects.toThrow('Запит скасовано')
+  })
+})
+
+describe('approximate cost («Цього місяця»)', () => {
+  const tokens = { input: 2000, output: 1000, estimated: false }
+
+  it('a request costs tokens × the price per 1M; an empty part counts as nothing, no price — no sum', () => {
+    expect(requestCost(tokens, { input: 0.1, output: 0.5 })).toBeCloseTo(0.0007, 10)
+    expect(requestCost(tokens, { input: 2, output: null })).toBeCloseTo(0.004, 10)
+    expect(requestCost(tokens, { input: null, output: null })).toBeNull()
+    expect(requestCost(tokens, null)).toBeNull()
+  })
+
+  it('without the provider’s count the tokens are estimated from the text', () => {
+    const req = { system: 'abc', prompt: 'defgh', history: [{ role: 'user' as const, text: 'ij' }] }
+    const reply = { text: 'OK!', model: 'm', inputTokens: 0, outputTokens: 0, noUsage: true }
+    expect(requestTokens(req, reply)).toEqual({
+      input: Math.ceil(10 / ESTIMATE_CHARS_PER_TOKEN),
+      output: 1,
+      estimated: true
+    })
+    expect(requestTokens(req, { ...reply, noUsage: undefined, inputTokens: 7 })).toEqual({
+      input: 7,
+      output: 0,
+      estimated: false
+    })
+    // A bad count never reaches config.json (a NaN would drop the whole month on the next read).
+    expect(
+      requestTokens(req, { ...reply, noUsage: undefined, inputTokens: NaN, outputTokens: -2 })
+    ).toEqual({ input: 0, output: 0, estimated: false })
+    expect(
+      requestCost({ input: 1, output: 1 }, { input: Number.POSITIVE_INFINITY, output: 0 })
+    ).toBeNull()
+  })
+
+  it('keeps this month and the previous one; a new month starts from zero', () => {
+    expect(previousMonth('2026-01')).toBe('2025-12')
+    expect(previousMonth('2026-12')).toBe('2026-11')
+    let months = addRequest([], '2026-11', tokens, 0.5)
+    months = addRequest(months, '2026-11', { ...tokens, estimated: true }, null)
+    expect(months).toEqual([
+      {
+        month: '2026-11',
+        requests: 2,
+        inputTokens: 4000,
+        outputTokens: 2000,
+        estimated: 1,
+        cost: 0.5,
+        priced: 1,
+        unpriced: 1
+      }
+    ])
+    months = addRequest(months, '2026-12', tokens, 0.25)
+    expect(months.map((m) => m.month)).toEqual(['2026-12', '2026-11'])
+    expect(monthsStatus(months, '2026-12').previousMonth?.requests).toBe(2)
+    // February: November is dropped, December is the previous month.
+    months = addRequest(months, '2027-01', tokens, 0)
+    expect(months.map((m) => m.month)).toEqual(['2027-01', '2026-12'])
+    const later = monthsStatus(months, '2027-03')
+    expect(later.month).toMatchObject({ month: '2027-03', requests: 0, cost: 0 })
+    expect(later.previousMonth).toBeNull()
+  })
+
+  it('the service counts with the typical price, the person’s own, none, or free on this computer', async () => {
+    let at = new Date(2026, 10, 30, 23).getTime()
+    const { ai, store } = setup({ inputTokens: 2000, outputTokens: 1000 }, [], () => at)
+    // Claude Haiku 5.5: the typical price from Anthropic’s page.
+    ai.setConfig({ preset: 'anthropic', enabled: true })
+    ai.setKey({ key: 'sk-ant-test-0001' })
+    expect(ai.status().price).toMatchObject({ input: 0.1, output: 0.5, custom: null, free: false })
+    await ai.test()
+    expect(ai.status().month).toMatchObject({ month: '2026-11', requests: 1, priced: 1 })
+    expect(ai.status().month.cost).toBeCloseTo(0.0007, 10)
+    // OpenAI: no typical price known — counted as a request without a price.
+    ai.setConfig({ preset: 'openai' })
+    ai.setKey({ key: 'sk-openai-test-01' })
+    expect(ai.status().price).toMatchObject({ input: null, output: null, typical: null })
+    await ai.test()
+    expect(ai.status().month).toMatchObject({ requests: 2, priced: 1, unpriced: 1 })
+    // The person’s own price; another model starts again from the typical one.
+    ai.setConfig({ price: { input: 1, output: 4 } })
+    expect(ai.status().price).toMatchObject({
+      input: 1,
+      output: 4,
+      custom: { input: 1, output: 4 }
+    })
+    await ai.test()
+    expect(ai.status().month.cost).toBeCloseTo(0.0007 + 0.006, 10)
+    ai.setConfig({ model: 'gpt-other' })
+    expect(ai.status().price.custom).toBeNull()
+    // On this computer: free.
+    ai.setConfig({ preset: 'ollama' })
+    expect(ai.status().price).toMatchObject({ input: 0, output: 0, free: true })
+    // December: a new month, November is the previous one.
+    at = new Date(2026, 11, 1, 9).getTime()
+    await ai.test()
+    const s = ai.status()
+    expect(s.month).toMatchObject({ month: '2026-12', requests: 1, priced: 1, cost: 0 })
+    expect(s.previousMonth).toMatchObject({ month: '2026-11', requests: 3, unpriced: 1 })
+    expect(store.aiMonths).toHaveLength(2)
+  })
+
+  it('the person’s price is for the chosen model: the spare one is counted with its typical price', async () => {
+    const { ai, complete } = setup({ inputTokens: 2000, outputTokens: 1000 })
+    ai.setConfig({ preset: 'anthropic', enabled: true, price: { input: 1, output: 1 } })
+    ai.setKey({ key: 'sk-ant-test-0001' })
+    complete.mockRejectedValueOnce(new AiOverloadedError('Claude зараз перевантажений'))
+    await ai.test()
+    expect(complete.mock.calls.at(-1)?.[0].model).toBe('claude-sonnet-5-5')
+    // Sonnet 5.5: $2 / $10 per 1M, not the $1 / $1 set for Haiku.
+    expect(ai.status().month.cost).toBeCloseTo(0.014, 10)
+  })
+
+  it('another provider, model or address starts from the typical price', () => {
+    const { ai } = setup()
+    ai.setConfig({ preset: 'anthropic', price: { input: 1, output: 2 } })
+    expect(ai.status().price.custom).toEqual({ input: 1, output: 2 })
+    ai.setConfig({ preset: 'openai' })
+    expect(ai.status().price.custom).toBeNull()
+    ai.setConfig({ price: { input: 3, output: null } })
+    ai.setConfig({ model: 'gpt-other' })
+    expect(ai.status().price.custom).toBeNull()
+    ai.setConfig({
+      preset: 'custom',
+      baseUrl: 'http://localhost:9/v1',
+      price: { input: 1, output: 1 }
+    })
+    ai.setConfig({ baseUrl: 'http://localhost:10/v1' })
+    expect(ai.status().price.custom).toBeNull()
+    // A price given with the change is kept.
+    ai.setConfig({ preset: 'anthropic', price: { input: 5, output: 6 } })
+    expect(ai.status().price.custom).toEqual({ input: 5, output: 6 })
+  })
+
+  it('a helper request never takes the last request of the day', async () => {
+    const { ai, complete } = setup()
+    ai.setConfig({ preset: 'ollama', enabled: true, dailyLimit: 2 })
+    const req = { system: 's', prompt: 'p', maxTokens: 10 }
+    await ai.request(req, { recordText: false })
+    expect(await reason(ai.request(req, { recordText: false, helper: true }))).toBe(
+      'Останній запит дня лишається для відповіді'
+    )
+    expect(complete).toHaveBeenCalledTimes(1)
+    await ai.request(req, { recordText: false })
+    expect(ai.status().usage.requests).toBe(2)
+  })
+
+  it('a feature’s own signal ends the request: nothing is counted', async () => {
+    const { ai, complete } = setup()
+    ai.setConfig({ preset: 'ollama', enabled: true })
+    const req = { system: 's', prompt: 'p', maxTokens: 10 }
+    const done = new AbortController()
+    done.abort()
+    await expect(
+      ai.request(req, { recordText: false, signal: done.signal })
+    ).rejects.toBeInstanceOf(AiCancelledError)
+    expect(complete).not.toHaveBeenCalled()
+    complete.mockImplementationOnce(
+      (_conn, r) =>
+        new Promise((_, reject) =>
+          r.signal?.addEventListener('abort', () => reject(new AiCancelledError()))
+        )
+    )
+    const deadline = new AbortController()
+    const pending = ai.request(req, { recordText: false, signal: deadline.signal })
+    deadline.abort()
+    await expect(pending).rejects.toBeInstanceOf(AiCancelledError)
+    expect(ai.status().usage.requests).toBe(0)
+    expect(ai.status().month.requests).toBe(0)
+  })
+
+  it('config.json: an older file without the months, or a broken value, reads as none', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vault-ai-months-'))
+    const old = join(dir, 'old.json')
+    writeFileSync(
+      old,
+      JSON.stringify({
+        aiUsage: { day: '2026-11-25', requests: 1, inputTokens: 1, outputTokens: 1 }
+      })
+    )
+    expect(new ConfigStore(old).aiMonths).toEqual([])
+    const broken = join(dir, 'broken.json')
+    writeFileSync(broken, JSON.stringify({ aiMonths: [{ month: 'листопад', requests: -1 }] }))
+    expect(new ConfigStore(broken).aiMonths).toEqual([])
+    const partial = join(dir, 'partial.json')
+    writeFileSync(partial, JSON.stringify({ aiMonths: [{ month: '2026-11', requests: 3 }] }))
+    expect(new ConfigStore(partial).aiMonths).toEqual([
+      {
+        month: '2026-11',
+        requests: 3,
+        inputTokens: 0,
+        outputTokens: 0,
+        estimated: 0,
+        cost: 0,
+        priced: 0,
+        unpriced: 0
+      }
+    ])
   })
 })

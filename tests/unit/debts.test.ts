@@ -347,6 +347,32 @@ describe('debts: privacy', () => {
     expect(opts.recordText).toBe(true)
   })
 
+  it('a synonym from «Розумний пошук» never brings a debt: the found records pass the same filter', async () => {
+    const { d } = await card()
+    await v.api.clients.create({ name: 'Кредитка Приват', notes: 'Ліміт 20 000' })
+    const request = vi.fn<AiRequester['request']>(async () => ({
+      text: 'Добре.',
+      model: 'stub',
+      inputTokens: 1,
+      outputTokens: 1
+    }))
+    const chat = new AiChatService({
+      ai: { request },
+      history: { list: () => [], get: () => null, save: () => {}, remove: () => {} },
+      base: registryChatBase({ registry: v.registry, search: v.search, boards: () => [] }),
+      actions: {} as AiActionRunner,
+      // The model "knows" the debt's words: they still search only what AI may see.
+      expander: { expand: async () => ['монобанк', 'кредитка', 'таємна'] },
+      changed: () => {}
+    })
+    await chat.send({ text: 'що там з карткою', search: true })
+    const sent = JSON.stringify(request.mock.calls[0][0])
+    expect(sent).toContain('Кредитка Приват')
+    expect(sent).not.toContain('Монобанк')
+    expect(sent).not.toContain('Таємна нотатка')
+    expect(sent).not.toContain(d.id)
+  })
+
   it('the page string and the open-record chip leave debts out; the private list matches the descriptors', () => {
     expect(aiSafePage('/finance/debts?open=abc')).toBe('/finance/debts')
     expect(aiSafePage('/finance/debts?open=abc&month=2026-03')).toBe('/finance/debts?month=2026-03')

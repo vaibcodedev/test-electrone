@@ -6,11 +6,31 @@ import {
   type AiTagSuggestion,
   type AiTestResult
 } from '@shared/domain/ai'
-import { NotFoundError, UserError } from '../../core/util'
+import { dayKey, NotFoundError, UserError } from '../../core/util'
 import { log } from '../../core/logger'
-import { AiOverloadedError, type AiConnection, type AiReply, type AiRequest } from './adapter'
+import {
+  AiCancelledError,
+  AiOverloadedError,
+  type AiConnection,
+  type AiReply,
+  type AiRequest
+} from './adapter'
 import { buildTagPrompt, parseTagReply, TAG_SYSTEM, toSuggestions } from './tags'
 import { AiConfig, NOT_CHAT_MODEL, SETTINGS_HINT, TIMEOUT } from './config'
+import { addRequest, monthOf, requestCost, requestTokens } from './usage'
+
+/** Extra limits of one request: a shorter wait, and a helper request that must leave the person's last one. */
+export interface AiSendLimits {
+  /** At most this long per attempt (instead of the cloud / local default). */
+  timeoutMs?: number
+  /** A helper request (the search expansion): refused when it would take the last request of the day. */
+  helper?: boolean
+  /**
+   * The feature's own stop (the expansion's deadline): joined with the request's controller, so the request really
+   * ends — no retries, no spare model, nothing counted. `cancel(key)` still stops it as well.
+   */
+  signal?: AbortSignal
+}
 
 /**
  * «Штучний інтелект» on the person's own key. Requests go only from main (net.fetch); the key is stored with
@@ -25,17 +45,26 @@ export class AiService extends AiConfig {
   private async send(
     conn: AiConnection,
     req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
-    key: string | null = null
+    key: string | null = null,
+    limits: AiSendLimits = {}
   ): Promise<AiReply> {
     const s = this.settings
     const before = this.usage()
+    if (limits.helper && before.requests + 1 >= s.dailyLimit)
+      throw new UserError('Останній запит дня лишається для відповіді')
     if (before.requests >= s.dailyLimit)
       throw new UserError(
         `Денний ліміт вичерпано: ${before.requests} з ${s.dailyLimit} запитів. Змінити його можна в ${SETTINGS_HINT}`
       )
+    if (limits.signal?.aborted) throw new AiCancelledError()
     const controller = new AbortController()
     this.inflight.set(controller, key)
-    const timeoutMs = conn.local ? TIMEOUT.local : TIMEOUT.cloud
+    const stop = (): void => controller.abort()
+    limits.signal?.addEventListener('abort', stop, { once: true })
+    const timeoutMs = Math.min(
+      conn.local ? TIMEOUT.local : TIMEOUT.cloud,
+      limits.timeoutMs ?? Number.POSITIVE_INFINITY
+    )
     try {
       const adapter = this.deps.adapters[conn.preset.protocol]
       let model = conn.model
@@ -50,6 +79,7 @@ export class AiService extends AiConfig {
       const call = (m: string): ReturnType<typeof adapter.complete> =>
         adapter.complete({ ...conn, model: m }, { ...req, timeoutMs, signal: controller.signal })
       let reply: Awaited<ReturnType<typeof adapter.complete>>
+      let used = model
       try {
         reply = await call(model)
       } catch (e) {
@@ -60,18 +90,42 @@ export class AiService extends AiConfig {
           throw e
         log.warn(`[ai] ${conn.preset.id} ${model} overloaded, trying ${spare}`)
         reply = await call(spare)
+        used = spare
       }
-      const u = this.usage()
-      this.deps.store.aiUsage = {
-        day: u.day,
-        requests: u.requests + 1,
-        inputTokens: u.inputTokens + reply.inputTokens,
-        outputTokens: u.outputTokens + reply.outputTokens
-      }
+      this.count(conn, used, used === model, req, reply)
       return reply
     } finally {
+      limits.signal?.removeEventListener('abort', stop)
       this.inflight.delete(controller)
     }
+  }
+
+  /**
+   * Today's counter (the daily limit) and this month's tokens and approximate cost. The person's own price is for
+   * the model they chose (`chosen`); the preset's spare model is counted with its typical price, or none.
+   */
+  private count(
+    conn: AiConnection,
+    model: string,
+    chosen: boolean,
+    req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
+    reply: AiReply
+  ): void {
+    const tokens = requestTokens(req, reply)
+    const u = this.usage()
+    this.deps.store.aiUsage = {
+      day: u.day,
+      requests: u.requests + 1,
+      inputTokens: u.inputTokens + tokens.input,
+      outputTokens: u.outputTokens + tokens.output
+    }
+    const price = this.price({ preset: conn.preset.id, model, local: conn.local, own: chosen })
+    this.deps.store.aiMonths = addRequest(
+      this.deps.store.aiMonths,
+      monthOf(dayKey(this.now())),
+      tokens,
+      requestCost(tokens, price)
+    )
   }
 
   /** «Перевірити підключення»: a tiny request (no record text), works before the switch is on. */
@@ -136,9 +190,9 @@ export class AiService extends AiConfig {
    */
   async request(
     req: Omit<AiRequest, 'timeoutMs' | 'signal'>,
-    opts: { recordText: boolean; consent?: boolean; key?: string }
+    opts: { recordText: boolean; consent?: boolean; key?: string } & AiSendLimits
   ): Promise<AiReply> {
-    return this.send(this.ready(opts), req, opts.key ?? null)
+    return this.send(this.ready(opts), req, opts.key ?? null, opts)
   }
 
   async suggestTags(input: AiSuggestTagsInput): Promise<AiTagSuggestion[]> {

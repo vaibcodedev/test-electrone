@@ -2,6 +2,7 @@ import { UserError } from '../../core/util'
 import { log } from '../../core/logger'
 import {
   joinUrl,
+  tokenCount,
   type AiAdapter,
   type AiConnection,
   type AiHttp,
@@ -35,6 +36,22 @@ export function supportsEffort(model: string): boolean {
   return (
     major >= 5 || (major === 4 && (m[1] === 'opus' || m[1] === 'sonnet') && Number(m[3] ?? 0) >= 6)
   )
+}
+
+/**
+ * Token counts of an answer, each checked as `tokenCount` does; null — none sent (then they are estimated). Cached
+ * input is input too: the counter shows everything that was sent.
+ */
+export function messagesUsage(
+  usage: MessagesResponse['usage'] | null | undefined
+): { input: number; output: number } | null {
+  const input = tokenCount(usage?.input_tokens)
+  const output = tokenCount(usage?.output_tokens)
+  if (input === undefined && output === undefined) return null
+  const cached =
+    (tokenCount(usage?.cache_creation_input_tokens) ?? 0) +
+    (tokenCount(usage?.cache_read_input_tokens) ?? 0)
+  return { input: (input ?? 0) + cached, output: output ?? 0 }
 }
 
 /** Anthropic Messages API: `POST /v1/messages` with `x-api-key` and `anthropic-version`. */
@@ -77,16 +94,13 @@ export class AnthropicAdapter implements AiAdapter {
       log.warn(`[ai] anthropic: empty answer, stop_reason=${data.stop_reason}`)
       throw new UserError('Claude повернув порожню відповідь — спробуйте ще раз')
     }
-    const u = data.usage ?? {}
+    const usage = messagesUsage(data.usage)
     return {
       text,
       model: data.model ?? conn.model,
-      // Cached input is input too: the daily counter shows everything that was sent.
-      inputTokens:
-        (u.input_tokens ?? 0) +
-        (u.cache_creation_input_tokens ?? 0) +
-        (u.cache_read_input_tokens ?? 0),
-      outputTokens: u.output_tokens ?? 0
+      inputTokens: usage?.input ?? 0,
+      outputTokens: usage?.output ?? 0,
+      ...(usage ? {} : { noUsage: true })
     }
   }
 

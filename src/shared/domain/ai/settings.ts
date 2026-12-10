@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { entityRefSchema, patchOf } from '../common'
 import { AI_PRESET_IDS, isLocalUrl } from './presets'
+import type { AiTypicalPrice } from './prices'
 
 /* ───────────── Settings (config.json, outside the database) ───────────── */
 
@@ -18,6 +19,16 @@ export function insecureAiAddress(url: string): boolean {
 
 export const INSECURE_AI_ADDRESS =
   'Адреса не на цьому комп’ютері — лише https://, інакше ключ і тексти записів підуть мережею незашифрованими'
+
+/** Price per 1M tokens, USD, up to this (the dearest models cost tens). */
+export const AI_PRICE_MAX = 1000
+
+const priceField = z.number().min(0).max(AI_PRICE_MAX).nullable()
+
+/** «Ціна за 1M токенів»: the person's own price; a part left empty (null) is not counted. */
+export const aiPriceSchema = z.object({ input: priceField, output: priceField })
+
+export type AiPrice = z.infer<typeof aiPriceSchema>
 
 /** Address of «Своя адреса»; the other presets carry their own. */
 const addressField = z
@@ -37,7 +48,11 @@ export const aiSettingsSchema = z.object({
   /** Requests a day: a cap on spending (and on a runaway loop). */
   dailyLimit: z.number().int().min(1).max(5000).default(100),
   /** Cloud presets the person allowed to receive record texts (asked once per provider). */
-  consented: z.array(z.enum(AI_PRESET_IDS)).max(AI_PRESET_IDS.length).default([])
+  consented: z.array(z.enum(AI_PRESET_IDS)).max(AI_PRESET_IDS.length).default([]),
+  /** The person's price per 1M tokens; null — the model's typical one (if Vault knows it). Reset with the model. */
+  price: aiPriceSchema.nullable().default(null),
+  /** «Розумний пошук по базі»: the question's words are widened with synonyms by the model before the search. */
+  smartSearch: z.boolean().default(true)
 })
 
 export type AiSettings = z.infer<typeof aiSettingsSchema>
@@ -65,7 +80,47 @@ export const aiUsageSchema = z.object({
 
 export type AiUsage = z.infer<typeof aiUsageSchema>
 
+const count = z.number().int().min(0).default(0)
+
+/**
+ * One calendar month of requests (config.json `aiMonths`, the current and the previous one): tokens as the provider
+ * counted them, or estimated by the text length when it didn't say; the approximate cost of the requests that had a
+ * price, and how many had none.
+ */
+export const aiMonthUsageSchema = z.object({
+  /** `YYYY-MM`, local time. */
+  month: z.string().regex(/^\d{4}-\d{2}$/),
+  requests: count,
+  inputTokens: count,
+  outputTokens: count,
+  /** Requests whose tokens were estimated from the text (the provider sent no usage). */
+  estimated: count,
+  /** USD of the priced requests (local models count as $0). */
+  cost: z.number().min(0).default(0),
+  /** Requests counted in `cost`. */
+  priced: count,
+  /** Requests without a price: not in `cost`. */
+  unpriced: count
+})
+
+export type AiMonthUsage = z.infer<typeof aiMonthUsageSchema>
+
+export const aiMonthsSchema = z.array(aiMonthUsageSchema).max(12)
+
 /* ───────────── What main tells the renderer ───────────── */
+
+/** «Ціна за 1M токенів» as the settings show it. */
+export interface AiPriceStatus {
+  /** What a request is counted with now; null — that part isn't counted. */
+  input: number | null
+  output: number | null
+  /** The person set it (null — the typical one, or none). */
+  custom: AiPrice | null
+  /** The model's typical price, when Vault knows it. */
+  typical: AiTypicalPrice | null
+  /** A model on this computer: free, the fields are hidden. */
+  free: boolean
+}
 
 export interface AiStatus {
   settings: Omit<AiSettings, 'consented'>
@@ -82,6 +137,10 @@ export interface AiStatus {
   /** The record text may go to this provider (always true for local ones). */
   consented: boolean
   usage: { requests: number; inputTokens: number; outputTokens: number; limit: number }
+  /** This month so far (zeros on the 1st), and the previous month when it had requests. */
+  month: AiMonthUsage
+  previousMonth: AiMonthUsage | null
+  price: AiPriceStatus
 }
 
 export interface AiTestResult {

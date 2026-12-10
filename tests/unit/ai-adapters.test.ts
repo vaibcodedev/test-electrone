@@ -1,9 +1,14 @@
 /** AI adapters over a stubbed fetch: request shape, usage, and every failure in plain Ukrainian. */
 import { describe, expect, it, vi } from 'vitest'
 import { aiPreset, type AiPresetId } from '@shared/domain/ai'
-import { AiHttp, type AiConnection, type FetchFn } from '@main/services/ai/adapter'
-import { AnthropicAdapter, ANTHROPIC_VERSION, supportsEffort } from '@main/services/ai/anthropic'
-import { OpenAiAdapter } from '@main/services/ai/openai'
+import { AiHttp, tokenCount, type AiConnection, type FetchFn } from '@main/services/ai/adapter'
+import {
+  AnthropicAdapter,
+  ANTHROPIC_VERSION,
+  messagesUsage,
+  supportsEffort
+} from '@main/services/ai/anthropic'
+import { chatUsage, OpenAiAdapter } from '@main/services/ai/openai'
 import { UserError } from '@main/core/util'
 
 vi.mock('@main/core/logger', async () => (await import('./support/electron-mock')).loggerMock)
@@ -325,5 +330,57 @@ describe('the log', () => {
     const logged = warn.mock.calls.flat().map(String).join(' ')
     expect(logged).toContain('chars')
     expect(logged).not.toContain('Петром')
+  })
+})
+
+describe('token counts of an answer («Приблизна вартість»)', () => {
+  it('a bad value from a server is never a count: finite, ≥ 0, whole — the same for both formats', () => {
+    expect(tokenCount(Number.NaN, -3, '12', Infinity, 7.6)).toBe(8)
+    expect(tokenCount(undefined, null)).toBeUndefined()
+    expect(chatUsage({ prompt_tokens: Number.NaN, completion_tokens: -1 })).toBeNull()
+    expect(messagesUsage({ input_tokens: Number.NaN, output_tokens: -1 })).toBeNull()
+    expect(
+      messagesUsage({
+        input_tokens: 10.4,
+        output_tokens: 3,
+        cache_read_input_tokens: Number.POSITIVE_INFINITY,
+        cache_creation_input_tokens: -5
+      })
+    ).toEqual({ input: 10, output: 3 })
+    expect(messagesUsage(null)).toBeNull()
+  })
+
+  it('reads both OpenAI-compatible forms; no usage at all is marked for an estimate', async () => {
+    expect(chatUsage({ prompt_tokens: 12, completion_tokens: 3 })).toEqual({ input: 12, output: 3 })
+    expect(chatUsage({ input_tokens: 7, output_tokens: 2 })).toEqual({ input: 7, output: 2 })
+    expect(chatUsage({ prompt_tokens: 5 })).toEqual({ input: 5, output: 0 })
+    expect(chatUsage(null)).toBeNull()
+    expect(chatUsage(undefined)).toBeNull()
+    expect(chatUsage({})).toBeNull()
+    const bare = { ...chat('Привіт'), usage: undefined }
+    const reply = await new OpenAiAdapter(new AiHttp(stub(json(200, bare)), noSleep)).complete(
+      conn('ollama'),
+      req
+    )
+    expect(reply).toMatchObject({ inputTokens: 0, outputTokens: 0, noUsage: true })
+  })
+
+  it('Anthropic without usage is marked too; with it — cached input counts as input', async () => {
+    const answer = (usage?: unknown): Response =>
+      json(200, { model: 'claude-haiku-5-5', content: [{ type: 'text', text: 'OK' }], usage })
+    const adapter = (r: Response): AnthropicAdapter =>
+      new AnthropicAdapter(new AiHttp(stub(r), noSleep))
+    expect(await adapter(answer()).complete(conn('anthropic'), req)).toMatchObject({
+      noUsage: true
+    })
+    const counted = await adapter(
+      answer({ input_tokens: 10, output_tokens: 4, cache_read_input_tokens: 90 })
+    ).complete(conn('anthropic'), req)
+    expect(counted).toEqual({
+      text: 'OK',
+      model: 'claude-haiku-5-5',
+      inputTokens: 100,
+      outputTokens: 4
+    })
   })
 })

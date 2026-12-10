@@ -41,13 +41,33 @@ const LEAKY = `Ось схема: ![схема](${LEAKY_IMAGE})\n\nДоклад�
  * Answers like a model: «посилання» — a picture and links with data in their addresses, an action block for «додай ідею», a checklist template for «чек-листа», a citation when
  * the base results come with it. `systems` — the system prompts it got (the app map, the current page).
  */
-function stubServer(token: string, prompts: string[], systems: string[] = []): Server {
+function stubServer(
+  token: string,
+  prompts: string[],
+  systems: string[] = [],
+  expansions: string[] = []
+): Server {
   return createServer((req, res) => {
     let body = ''
     req.on('data', (c) => (body += c))
     req.on('end', () => {
       const data = JSON.parse(body) as ChatRequest
       const last = data.messages.at(-1)?.content ?? ''
+      const answer = (content: string): void => {
+        res.setHeader('content-type', 'application/json')
+        res.end(
+          JSON.stringify({
+            model: 'stub',
+            choices: [{ message: { content }, finish_reason: 'stop' }],
+            usage: { prompt_tokens: 40, completion_tokens: 10 }
+          })
+        )
+      }
+      // «Розумний пошук по базі»: the question alone, answered with related words.
+      if (data.messages[0]?.content.startsWith('Vault search expansion')) {
+        expansions.push(last)
+        return answer('рахунок, платіж')
+      }
       prompts.push(last)
       systems.push(data.messages[0]?.content ?? '')
       const block = (actions: unknown[]): string =>
@@ -73,14 +93,7 @@ function stubServer(token: string, prompts: string[], systems: string[] = []): S
                   '```'
                 ].join('\n')
               : 'Привіт!'
-      res.setHeader('content-type', 'application/json')
-      res.end(
-        JSON.stringify({
-          model: 'stub',
-          choices: [{ message: { content }, finish_reason: 'stop' }],
-          usage: { prompt_tokens: 40, completion_tokens: 10 }
-        })
-      )
+      answer(content)
     })
   })
 }
@@ -91,7 +104,8 @@ test.afterEach(async ({ vault }) => {
     preset: 'gemini',
     baseUrl: '',
     model: '',
-    dailyLimit: 100
+    dailyLimit: 100,
+    smartSearch: true
   })
   await vault.win.reload()
   await vault.win.waitForFunction(
@@ -174,6 +188,58 @@ test('the chat proposes an idea, and only «Застосувати» creates it;
     await win.keyboard.press('Escape')
     await expect(panel(win)).toHaveCount(0)
     expect((await rpc('ai.status')).usage.requests).toBeGreaterThanOrEqual(2)
+  } finally {
+    server.close()
+  }
+})
+
+test('«Розумний пошук по базі»: a record found only by a synonym the model gave; off — not found', async ({
+  vault
+}) => {
+  const { win, rpc } = vault
+  const token = uid()
+  const prompts: string[] = []
+  const expansions: string[] = []
+  const server = stubServer(token, prompts, [], expansions)
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const ask = async (question: string): Promise<void> => {
+    await win.keyboard.press('Control+K')
+    const palette = win.getByRole('dialog')
+    await palette.getByRole('combobox').fill(question)
+    await palette.getByRole('option', { name: `Спитати ШІ: ${question}` }).click()
+    await expect(panel(win).getByText('Так, це записано в нотатці').last()).toBeVisible()
+  }
+  try {
+    const { port } = server.address() as AddressInfo
+    await rpc('ai.setConfig', {
+      enabled: true,
+      preset: 'custom',
+      baseUrl: `http://127.0.0.1:${port}/v1`,
+      model: 'stub'
+    })
+    const note = await rpc('notes.create', {
+      title: `Рахунки клієнтам ${token}`,
+      body: 'Виставляти до 5 числа'
+    })
+    await win.reload()
+    await win.waitForFunction(
+      () => typeof (window as unknown as { vault?: { rpc?: unknown } }).vault?.rpc === 'function'
+    )
+    const before = (await rpc('ai.status')).month.requests
+
+    // «оплату» is nowhere in the note: the model's «рахунок» finds «Рахунки».
+    await ask('що я писав про оплату')
+    expect(expansions).toEqual(['що я писав про оплату'])
+    expect(prompts.at(-1)).toContain(`Нотатка «${note.title}»`)
+    // Two requests in the counter, one answer in the chat.
+    expect((await rpc('ai.status')).month.requests).toBe(before + 2)
+    await expect(panel(win).getByText('рахунок, платіж')).toHaveCount(0)
+
+    // Switched off: the question's own words only — no expansion request, the note is not found.
+    await rpc('ai.setConfig', { smartSearch: false })
+    await ask('що я писав про оплати')
+    expect(expansions).toHaveLength(1)
+    expect(prompts.at(-1)).not.toContain(note.title)
   } finally {
     server.close()
   }

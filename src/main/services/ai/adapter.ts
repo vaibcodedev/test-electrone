@@ -40,6 +40,8 @@ export interface AiReply {
   model: string
   inputTokens: number
   outputTokens: number
+  /** The answer had no token counts: the usage counter estimates them from the text. */
+  noUsage?: boolean
 }
 
 /** One wire format (Anthropic Messages / OpenAI Chat Completions) behind the same two calls. */
@@ -56,8 +58,24 @@ const OVERLOAD_STATUSES = new Set([503, 529])
 const OVERLOAD_WAITS_MS = [2000, 5000]
 const MAX_RETRIES = 1
 
+/** Stopped on purpose (the chat's «Зупинити», another provider chosen): never retried or worked around. */
+export class AiCancelledError extends UserError {
+  constructor() {
+    super('Запит скасовано')
+  }
+}
+
 /** The provider is overloaded: AiService may try the preset's fallback model before giving up. */
 export class AiOverloadedError extends UserError {}
+
+/**
+ * The first token count a provider sent that is a real one (a finite number ≥ 0, rounded); undefined — none. One bad
+ * value from a server (a string, NaN, a negative) must never reach the counters in config.json.
+ */
+export function tokenCount(...values: unknown[]): number | undefined {
+  const v = values.find((x): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0)
+  return v === undefined ? undefined : Math.round(v)
+}
 
 export function joinUrl(base: string, path: string): string {
   return `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
@@ -189,7 +207,7 @@ export class AiHttp {
         await this.sleep(
           Number.isFinite(after) && after > 0 && after <= 10 ? after * 1000 : fallback
         )
-        if (req.signal?.aborted) throw new UserError('Запит скасовано')
+        if (req.signal?.aborted) throw new AiCancelledError()
         continue
       }
       throw httpError(conn, res.status, res.text, res.headers)
@@ -202,7 +220,7 @@ export class AiHttp {
     init: { method: string; headers: Record<string, string>; body?: string },
     req: Pick<AiRequest, 'timeoutMs' | 'signal'>
   ): Promise<RawResponse> {
-    if (req.signal?.aborted) throw new UserError('Запит скасовано')
+    if (req.signal?.aborted) throw new AiCancelledError()
     const controller = new AbortController()
     let expired = false
     const timer = setTimeout(() => {
@@ -229,7 +247,7 @@ export class AiHttp {
         log.warn(`[ai] ${conn.preset.id}: no answer in ${req.timeoutMs} ms`)
         throw timedOut(conn, req.timeoutMs)
       }
-      if (req.signal?.aborted) throw new UserError('Запит скасовано')
+      if (req.signal?.aborted) throw new AiCancelledError()
       log.warn(`[ai] ${conn.preset.id}: network error`, e)
       throw offline(conn)
     } finally {

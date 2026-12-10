@@ -2,6 +2,7 @@ import { UserError } from '../../core/util'
 import { log } from '../../core/logger'
 import {
   joinUrl,
+  tokenCount,
   type AiAdapter,
   type AiConnection,
   type AiHttp,
@@ -18,7 +19,21 @@ interface ChatResponse {
     }
     finish_reason?: string | null
   }[]
-  usage?: { prompt_tokens?: number; completion_tokens?: number }
+  usage?: {
+    prompt_tokens?: number
+    completion_tokens?: number
+    /** Some OpenAI-compatible servers name them as the Responses API does. */
+    input_tokens?: number
+    output_tokens?: number
+  } | null
+}
+
+/** Token counts of an answer; null — the server sent none (a local server or a proxy may not). */
+export function chatUsage(usage: ChatResponse['usage']): { input: number; output: number } | null {
+  const input = tokenCount(usage?.prompt_tokens, usage?.input_tokens)
+  const output = tokenCount(usage?.completion_tokens, usage?.output_tokens)
+  if (input === undefined && output === undefined) return null
+  return { input: input ?? 0, output: output ?? 0 }
 }
 
 function contentText(
@@ -75,11 +90,13 @@ export class OpenAiAdapter implements AiAdapter {
         )
       throw new UserError(`${who} повернув порожню відповідь — спробуйте ще раз`)
     }
+    const usage = chatUsage(data.usage)
     return {
       text,
       model: data.model ?? conn.model,
-      inputTokens: data.usage?.prompt_tokens ?? 0,
-      outputTokens: data.usage?.completion_tokens ?? 0
+      inputTokens: usage?.input ?? 0,
+      outputTokens: usage?.output ?? 0,
+      ...(usage ? {} : { noUsage: true })
     }
   }
 
