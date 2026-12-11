@@ -249,6 +249,8 @@ describe('phone app outbox', () => {
     const p = await phone()
     const template = ready(p.app).snapshot!.sections.checklists![0]
     await p.app.add({ type: 'checklist.start', templateId: template.id, title: 'Реліз' })
+    // Sent before Vault looks (adding sends in the background: Vault could look too early).
+    await p.app.refresh()
     await p.vault()
     await p.app.refresh()
     const run = ready(p.app).snapshot!.sections.checklists!.find((c) => c.kind === 'run')!
