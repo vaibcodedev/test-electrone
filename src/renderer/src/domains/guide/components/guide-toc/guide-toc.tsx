@@ -23,7 +23,7 @@ export function GuideToc({
   return (
     <nav
       data-scroll-hover
-      className="w-56 shrink-0 overflow-y-auto pb-8 @max-4xl/page:w-44 @max-3xl/page:w-10"
+      className="relative w-56 shrink-0 overflow-y-auto pb-8 @max-4xl/page:w-44 @max-3xl/page:w-10"
       aria-label="Зміст"
     >
       <ItemGroup className="gap-0.5">
