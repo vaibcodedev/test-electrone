@@ -44,6 +44,19 @@ const SAVE_FAILED = 'Не вдалося зберегти. Спробуйте щ
 const NO_KEY = `Немає ключа. Скопіюйте його у Vault: ${SETTINGS_HINT}.`
 
 /**
+ * Tells Vault this extension's version and the version it last reloaded itself for: Vault shows «Розширення оновиться,
+ * коли ви відкриєте його в Chrome» until it hears the new one, and spots a copy Chrome loads from another folder.
+ * Sent with the key only; Vaults that do not know these headers ignore them.
+ */
+async function selfReport() {
+  const { reloadedFor } = await chrome.storage.local.get('reloadedFor')
+  return {
+    'X-Vault-Extension': chrome.runtime.getManifest().version,
+    ...(typeof reloadedFor === 'string' ? { 'X-Vault-Extension-Reloaded': reloadedFor } : {})
+  }
+}
+
+/**
  * Calls the local Vault bridge. Never talks to anything but 127.0.0.1.
  * Every request has a deadline: a hung Vault or a foreign process on the port must not leave «Зберігаю…» forever.
  * `fallback` is the error when Vault refuses without saying why.
@@ -59,7 +72,10 @@ export async function vaultFetch(
   try {
     res = await fetch(`http://127.0.0.1:${port}${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json', ...(key ? { 'X-Vault-Key': key } : {}) },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(key ? { 'X-Vault-Key': key, ...(await selfReport()) } : {})
+      },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(timeout)
     })
