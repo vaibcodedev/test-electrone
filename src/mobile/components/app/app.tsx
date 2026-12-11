@@ -12,7 +12,12 @@ export function App({ controller }: { controller: PhoneController }): ReactEleme
       <main className="mx-auto flex max-w-2xl flex-col">
         {state.status === 'loading' && <Spinner className="mx-auto mt-24 size-6" />}
         {state.status === 'unpaired' && (
-          <PairScreen notice={state.notice} onPair={(code) => controller.pair(code)} />
+          <PairScreen
+            notice={state.notice}
+            lost={state.lost}
+            onForgetLost={() => void controller.forgetLost()}
+            onPair={(code) => controller.pair(code)}
+          />
         )}
         {state.status === 'ready' && <PairedScreens state={state} controller={controller} />}
       </main>

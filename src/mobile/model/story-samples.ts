@@ -1,5 +1,6 @@
 /** Records for the phone app's stories (Storybook only): built by the real model from a small snapshot. */
-import type { PhoneSnapshot } from '@shared/domain/phone'
+import { PHONE_SECTIONS, type OutboxEntry, type PhoneSnapshot } from '@shared/domain/phone'
+import type { OutboxSnapshotView } from './pending'
 import { sectionViews } from './sections'
 import type { Entry, SectionView } from './types'
 
@@ -12,8 +13,28 @@ export const SAMPLE_SNAPSHOT: PhoneSnapshot = {
   createdAt: NOW,
   appVersion: '0.1.0',
   tagColors: { shopify: '#d4f542', терміново: '#f06b6b', seo: '#3fbf9b' },
+  inbox: {
+    key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    sections: [...PHONE_SECTIONS],
+    platforms: [{ id: 'p1', name: 'Upwork' }]
+  },
   sections: {
     checklists: [
+      {
+        id: 't1',
+        updatedAt: NOW - 5 * D,
+        tags: [],
+        title: 'Деплой',
+        description: 'Перед кожним релізом.',
+        kind: 'template',
+        total: 3,
+        done: 0,
+        items: [
+          { id: 'ti1', text: 'Тести зелені', hint: '', section: '', done: false },
+          { id: 'ti2', text: 'Версію піднято', hint: '', section: '', done: false },
+          { id: 'ti3', text: 'Реліз опубліковано', hint: '', section: '', done: false }
+        ]
+      },
       {
         id: 'c1',
         updatedAt: NOW - 3_600_000,
@@ -113,3 +134,61 @@ export const sampleSection = (id: SectionView['id']): SectionView =>
   SAMPLE_SECTIONS.find((s) => s.id === id) ?? SAMPLE_SECTIONS[0]
 
 export const sampleEntry = (id: SectionView['id']): Entry => sampleSection(id).groups[0].entries[0]
+
+/** Things added on the phone: one waiting, one refused, one just added. */
+export const SAMPLE_OUTBOX: OutboxEntry[] = [
+  {
+    id: 'o1',
+    op: {
+      type: 'idea.create',
+      title: 'Темна тема для віджета',
+      body: '',
+      status: 'inbox',
+      impact: 0
+    },
+    createdAt: NOW,
+    state: 'queued',
+    message: null
+  },
+  {
+    id: 'o2',
+    op: {
+      type: 'idea.create',
+      title: 'Синхронізація з Notion',
+      body: '',
+      status: 'inbox',
+      impact: 2
+    },
+    createdAt: NOW,
+    state: 'rejected',
+    message: 'Розділ «Ідеї» більше не надсилається на телефон'
+  },
+  {
+    id: 'o3',
+    op: {
+      type: 'checklist.start',
+      templateId: 't1',
+      title: 'Деплой — 10 грудня',
+      projectId: null,
+      ticks: [{ item: 'ti1', done: true, at: NOW }]
+    },
+    createdAt: NOW,
+    state: 'sent',
+    message: null
+  }
+]
+
+export const SAMPLE_OUTBOX_VIEW: OutboxSnapshotView = {
+  entries: SAMPLE_OUTBOX,
+  recent: [
+    {
+      entry: {
+        ...SAMPLE_OUTBOX[0],
+        id: 'o4',
+        op: { ...SAMPLE_OUTBOX[0].op, title: 'Експорт у CSV' } as OutboxEntry['op']
+      },
+      message: null,
+      ref: { type: 'idea', id: 'new' }
+    }
+  ]
+}

@@ -6,7 +6,11 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { BrandMark } from '@/components/common/brand-mark'
+import type { OutboxEntry } from '@shared/domain/phone'
+import { LostEntries } from '../lost-entries'
 import { PaperPanel } from '../paper-panel'
+
+const NONE: OutboxEntry[] = []
 
 /** The QR reader (a large library) loads only when the camera is opened: a paired phone never needs it. */
 const QrScanner = lazy(() => import('../qr-scanner').then((m) => ({ default: m.QrScanner })))
@@ -19,9 +23,14 @@ const inSafariOnIos = (): boolean =>
 /** Pairing: scan the code Vault shows, or paste it as text. */
 export function PairScreen({
   notice,
+  lost = NONE,
+  onForgetLost,
   onPair
 }: {
   notice: string | null
+  /** Added here, never applied when the phone was disconnected: shown to be copied. */
+  lost?: OutboxEntry[]
+  onForgetLost?: () => void
   /** The error text, or null when paired. */
   onPair: (code: string) => Promise<string | null>
 }): ReactElement {
@@ -56,6 +65,7 @@ export function PairScreen({
             {notice}
           </p>
         )}
+        {onForgetLost && <LostEntries entries={lost} onForget={onForgetLost} />}
         {inSafariOnIos() && (
           <Card className="py-4">
             <CardContent className="px-5">

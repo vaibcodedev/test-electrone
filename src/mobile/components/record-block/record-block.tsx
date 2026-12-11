@@ -15,7 +15,7 @@ export function RecordBlock({ block }: { block: Block }): ReactElement {
     case 'facts':
       return <FactList rows={block.rows} label={block.label} />
     case 'checklist':
-      return <ChecklistView items={block.items} />
+      return <ChecklistView items={block.items} tick={block.tick} />
     case 'code':
       return <CodeView text={block.text} label={block.label} lang={block.lang} />
     case 'text':

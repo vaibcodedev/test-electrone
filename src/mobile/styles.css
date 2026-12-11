@@ -6,6 +6,12 @@
 @source '../renderer/src/components/common/data/progress-line';
 @source '../renderer/src/components/common/data/segment-bar';
 @source '../renderer/src/components/common/record/tags';
+@source '../renderer/src/components/common/form';
+
+/* The on-screen keyboard's height (lib/use-keyboard-inset.ts): a form's bar stays above it. */
+:root {
+  --keyboard: 0px;
+}
 
 /* A page that scrolls as a whole on the sage frame, inside the iPhone's safe areas. */
 html,

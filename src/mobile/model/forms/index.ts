@@ -24,7 +24,8 @@ import {
   type PhoneSection
 } from '@shared/domain/phone'
 import { checklistStart, client, project } from './clients'
-import { debt, debtRepay, expense, income, plan, planContribute } from './finance'
+import { debt, debtRepay } from './debts'
+import { expense, income, plan, planContribute } from './finance'
 import { bookmark, claude, idea, library, note, question, template, word } from './records'
 import type {
   Draft,

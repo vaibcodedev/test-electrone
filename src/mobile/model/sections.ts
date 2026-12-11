@@ -19,6 +19,7 @@ import {
   templateGroups,
   wordGroups
 } from './records'
+import type { PendingItem } from './pending'
 import type { Entry, Group, SectionView } from './types'
 
 const BUILD: {
@@ -67,6 +68,7 @@ export const findEntry = (section: SectionView, key: string): Entry | null => {
 export type Row =
   | { type: 'header'; id: string; title: string }
   | { type: 'entry'; id: string; section: PhoneSection; entry: Entry }
+  | { type: 'pending'; id: string; item: PendingItem }
 
 const header = (id: string, title: string): Row => ({ type: 'header', id, title })
 
@@ -82,6 +84,19 @@ export const sectionRows = (section: SectionView): Row[] =>
     ...(g.title ? [header(`${section.id}:${g.id}`, g.title)] : []),
     ...g.entries.map((e) => entryRow(section.id, e))
   ])
+
+/** What was added on this phone, over the section's records; a run started here opens like a run. */
+export const pendingRows = (items: PendingItem[]): Row[] =>
+  items.length
+    ? [
+        header('pending', 'З телефона'),
+        ...items.map((item): Row =>
+          item.run
+            ? entryRow(item.section, item.run)
+            : { type: 'pending', id: `pending/${item.id}`, item }
+        )
+      ]
+    : []
 
 /** Entries of every section that contain all the words of the query, under their section's name. */
 export function searchRows(sections: SectionView[], query: string): Row[] {

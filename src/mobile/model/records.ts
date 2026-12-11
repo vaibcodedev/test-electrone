@@ -30,7 +30,7 @@ import {
   preview,
   webHref
 } from './helpers'
-import type { Entry, Group, Mark } from './types'
+import type { Entry, Group, Mark, TickTarget } from './types'
 
 /** One record of a kind, as its badge names it («Промт», not the menu's «Промти»). */
 const CLAUDE_KIND: Record<string, string> = {
@@ -46,22 +46,31 @@ const one = (entries: Entry[]): Group[] => [{ id: 'all', title: '', entries }]
 
 const outline = (text: string): Mark[] => (text ? [{ text, tone: 'outline' }] : [])
 
-type Checklist = SectionData<'checklists'>[number]
+export type Checklist = SectionData<'checklists'>[number]
 
-const checklistEntry = (c: Checklist): Entry => {
+/**
+ * A checklist as a card and a record. A run can be ticked (`tick`: its id; a run started on this phone — the id of
+ * its entry), when every item has an id; `marks` — after the type badge («Чекає на Vault»).
+ */
+export const checklistEntry = (
+  c: Checklist,
+  extra: { key?: string; tick?: TickTarget; marks?: Mark[] } = {}
+): Entry => {
   const progress = { done: c.done, total: c.total, states: c.items.map((i) => i.done) }
+  const tickable = c.kind !== 'template' && c.items.every((i) => i.id)
+  const tick = extra.tick ?? (tickable ? { run: c.id } : undefined)
   return entry({
-    key: c.id,
+    key: extra.key ?? c.id,
     title: c.title,
     hint: preview(c.description),
-    marks: outline(c.kind === 'template' ? 'Шаблон' : 'Прогін'),
+    marks: [...outline(c.kind === 'template' ? 'Шаблон' : 'Прогін'), ...(extra.marks ?? [])],
     tags: c.tags,
     progress: c.total > 0 ? progress : undefined,
     updatedAt: c.updatedAt,
     blocks: [
       ...markdown(c.description, 'Нотатки'),
       ...(c.total > 0 ? [{ type: 'progress' as const, progress }] : []),
-      { type: 'checklist', items: c.items }
+      { type: 'checklist', items: c.items, tick }
     ]
   })
 }
@@ -70,7 +79,7 @@ export function checklistGroups(data: SectionData<'checklists'>): Group[] {
   const of = (template: boolean, id: string, title: string): Group => ({
     id,
     title,
-    entries: data.filter((c) => (c.kind === 'template') === template).map(checklistEntry)
+    entries: data.filter((c) => (c.kind === 'template') === template).map((c) => checklistEntry(c))
   })
   return [of(false, 'runs', 'Прогони'), of(true, 'templates', 'Шаблони')]
 }

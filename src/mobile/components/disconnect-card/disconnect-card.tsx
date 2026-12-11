@@ -6,7 +6,14 @@ import { Button } from '@/components/ui/button'
  * «Відключити цей телефон», confirmed in place: an overlay dialog would inject a <style> element, which the CSP
  * refuses. A quiet action at the end of the home screen; the dangerous button appears only in the confirmation.
  */
-export function DisconnectCard({ onDisconnect }: { onDisconnect: () => void }): ReactElement {
+export function DisconnectCard({
+  onDisconnect,
+  waiting = 0
+}: {
+  onDisconnect: () => void
+  /** Added here and not in Vault yet: after disconnecting they can only be copied. */
+  waiting?: number
+}): ReactElement {
   const [confirming, setConfirming] = useState(false)
   if (!confirming)
     return (
@@ -23,6 +30,11 @@ export function DisconnectCard({ onDisconnect }: { onDisconnect: () => void }): 
       <p className="text-body">
         Дані з цього телефона буде стерто. Щоб бачити їх знову, відскануйте код із Vault.
       </p>
+      {waiting > 0 && (
+        <p className="text-body text-warn">
+          Ще не дійшли до Vault: {waiting}. Після відключення їх можна буде лише скопіювати.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button variant="destructive" size="lg" onClick={onDisconnect}>
           <Unplug /> Відключити

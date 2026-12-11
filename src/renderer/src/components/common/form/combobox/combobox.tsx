@@ -52,7 +52,8 @@ export function Combobox({
   loading,
   selectedLabel,
   renderView,
-  onOpenChange
+  onOpenChange,
+  searchable = true
 }: {
   id?: string
   value: string | null
@@ -82,6 +83,8 @@ export function Combobox({
   renderView?: (option: ComboboxOption) => ReactNode
   /** Lets the caller load options only while the list is open. */
   onOpenChange?: (open: boolean) => void
+  /** false — a short list without the search field (on a phone it would open the keyboard over the list). */
+  searchable?: boolean
 }): ReactElement {
   const viewMode = useReadOnly()
   const [open, setOpen] = useState(false)
@@ -146,12 +149,14 @@ export function Combobox({
         {/* Items are matched by their label (keywords), not by value: an id must neither match the search nor
             merge two options with the same label. A server search has filtered them already. */}
         <Command filter={matchLabel} shouldFilter={!onSearchChange}>
-          <CommandInput
-            value={search}
-            onValueChange={setText}
-            placeholder={searchPlaceholder}
-            maxLength={maxLength}
-          />
+          {searchable && (
+            <CommandInput
+              value={search}
+              onValueChange={setText}
+              placeholder={searchPlaceholder}
+              maxLength={maxLength}
+            />
+          )}
           <CommandList>
             <CommandEmpty>{loading ? 'Шукаю…' : emptyText}</CommandEmpty>
             <CommandGroup>

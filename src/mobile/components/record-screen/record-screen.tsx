@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { siteLabel } from '@/domains/bookmarks/model/site'
 import { fmtDateTime } from '@/lib/format/format'
 import type { Entry, SectionView } from '../../model/types'
@@ -13,10 +13,13 @@ import { TopBar } from '../top-bar'
 /** A record, read only, laid out like Vault's record view: badges, headline, its blocks, tags, when it changed. */
 export function RecordScreen({
   section,
-  entry
+  entry,
+  children
 }: {
   section: Pick<SectionView, 'id' | 'label'>
   entry: Entry
+  /** Under the heading: what can be added from the record («Запустити прогін», «Погашення»). */
+  children?: ReactNode
 }): ReactElement {
   return (
     <>
@@ -30,6 +33,7 @@ export function RecordScreen({
             </div>
           )}
         </ScreenHeader>
+        {children}
         {entry.blocks.map((block, i) => (
           <RecordBlock key={i} block={block} />
         ))}

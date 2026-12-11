@@ -41,6 +41,8 @@ export interface Progress {
 }
 
 export interface CheckItem {
+  /** Snapshots of older Vaults have none: such an item can't be ticked on the phone. */
+  id?: string
   text: string
   hint: string
   section: string
@@ -55,7 +57,8 @@ export type Block =
   | { type: 'code'; label?: string; text: string; lang: string }
   /** Plain text with its line breaks (a template, examples), with «Скопіювати». */
   | { type: 'text'; label?: string; text: string }
-  | { type: 'checklist'; items: CheckItem[] }
+  /** `tick` — a run that can be ticked here: its id, or the id of the entry that starts it on this phone. */
+  | { type: 'checklist'; items: CheckItem[]; tick?: TickTarget }
   /** The record's main number on an ink card (a debt's balance, a plan's monthly sum, a month's profit). */
   | {
       type: 'hero'
@@ -69,6 +72,8 @@ export type Block =
   | { type: 'figures'; label?: string; items: Figure[] }
   /** A checklist's «4/10» tile with its segments. */
   | { type: 'progress'; progress: Progress }
+
+export type TickTarget = { run: string } | { startOp: string }
 
 export interface Entry {
   /** Unique within its section (the address of the record). */

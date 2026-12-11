@@ -3,9 +3,12 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import { recordHref } from '../../lib/route'
 import type { Row } from '../../model/sections'
 import { EntryCard } from '../entry-card'
+import { PendingCard } from '../pending-card'
 
 const rowView = (row: Row, first: boolean): ReactElement =>
-  row.type === 'header' ? (
+  row.type === 'pending' ? (
+    <PendingCard item={row.item} />
+  ) : row.type === 'header' ? (
     <h2
       className={
         first ? 'px-1 pb-1 font-display text-heading' : 'px-1 pt-5 pb-1 font-display text-heading'

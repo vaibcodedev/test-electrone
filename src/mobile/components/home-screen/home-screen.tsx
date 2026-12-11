@@ -2,12 +2,14 @@ import type { ReactElement } from 'react'
 import { CloudDownload, SearchX, Search } from 'lucide-react'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import type { ReadyState } from '../../lib/controller'
+import type { OutboxView } from '../../lib/outbox-controller'
 import { searchRows } from '../../model/sections'
 import type { SectionView } from '../../model/types'
 import { DisconnectCard } from '../disconnect-card'
 import { EmptyView } from '../empty-view'
 import { EntryList } from '../entry-list'
 import { HomeHero } from '../home-hero'
+import { OutboxNotice } from '../outbox-notice'
 import { PaperPanel } from '../paper-panel'
 import { SectionNav } from '../section-nav'
 
@@ -15,13 +17,18 @@ import { SectionNav } from '../section-nav'
 export function HomeScreen({
   state,
   sections,
+  outbox,
+  waiting = 0,
   query,
   onQuery,
   onRefresh,
   onDisconnect
 }: {
-  state: ReadyState
+  state: Pick<ReadyState, 'snapshot' | 'syncing' | 'error'>
   sections: SectionView[]
+  outbox?: Pick<OutboxView, 'problem' | 'notice'>
+  /** Added here and not applied by Vault yet. */
+  waiting?: number
   query: string
   onQuery: (query: string) => void
   onRefresh: () => void
@@ -43,6 +50,13 @@ export function HomeScreen({
         {state.error && (
           <p role="status" className="rounded-2xl bg-warn/12 px-4 py-3 text-body text-warn">
             {state.error}
+          </p>
+        )}
+        {outbox && <OutboxNotice view={outbox} />}
+        {waiting > 0 && (
+          <p role="status" className="text-body text-muted-foreground">
+            Чекають на Vault: {waiting}. Вони підуть, щойно Vault на комп’ютері забере їх зі
+            сховища.
           </p>
         )}
         {!state.snapshot && (
@@ -82,7 +96,7 @@ export function HomeScreen({
             {found && found.length > 0 && <EntryList rows={found} />}
           </>
         )}
-        <DisconnectCard onDisconnect={onDisconnect} />
+        <DisconnectCard onDisconnect={onDisconnect} waiting={waiting} />
       </PaperPanel>
     </>
   )

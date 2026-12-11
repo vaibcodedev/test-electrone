@@ -1,7 +1,10 @@
-import type { ReactElement } from 'react'
+import { useId, type ReactElement } from 'react'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { CheckItem } from '../../model/types'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import { useAdd } from '../../lib/add-context'
+import type { CheckItem, TickTarget } from '../../model/types'
 
 interface Part {
   title: string
@@ -20,7 +23,7 @@ function parts(items: CheckItem[]): Part[] {
 }
 
 /** The mark of an item: a lime circle with a tick when done, an empty ring when not. Not a control: nothing to tick here. */
-const tick = (done: boolean): ReactElement => (
+const mark = (done: boolean): ReactElement => (
   <span
     aria-hidden
     className={cn(
@@ -32,11 +35,36 @@ const tick = (done: boolean): ReactElement => (
   </span>
 )
 
+/** An item's text and hint; while ticking it is the checkbox's label (a tap on the text ticks too). */
+const itemText = (item: CheckItem): ReactElement => (
+  <>
+    <span
+      className={cn('selectable text-lead wrap-anywhere', item.done && 'text-muted-foreground')}
+    >
+      <span className="sr-only">{item.done ? 'Виконано: ' : 'Не виконано: '}</span>
+      {item.text}
+    </span>
+    {item.hint && (
+      <span className="text-caption whitespace-pre-wrap text-muted-foreground">{item.hint}</span>
+    )}
+  </>
+)
+
 /**
- * A checklist while reading, as Vault shows a run: section headings with «X з Y», a round mark per item; a done item
- * is muted, never struck through (docs/design-system.md §7).
+ * A checklist as Vault shows a run: section headings with «X з Y», a round mark per item; a done item is muted, never
+ * struck through (docs/design-system.md §7). A run Vault takes ticks for (`tick`) is ticked here like on the computer:
+ * the round checkbox, the whole row is its label (a 44px row).
  */
-export function ChecklistView({ items }: { items: CheckItem[] }): ReactElement {
+export function ChecklistView({
+  items,
+  tick: target
+}: {
+  items: CheckItem[]
+  tick?: TickTarget
+}): ReactElement {
+  const add = useAdd()
+  const base = useId()
+  const tick = target && add?.can('checklists') ? add.tick : null
   return (
     <div className="flex flex-col gap-6">
       {parts(items).map((part, i) => (
@@ -50,27 +78,33 @@ export function ChecklistView({ items }: { items: CheckItem[] }): ReactElement {
             </div>
           )}
           <ul className="flex flex-col gap-3.5">
-            {part.items.map((item, k) => (
-              <li key={k} className="flex items-start gap-3">
-                {tick(item.done)}
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span
-                    className={cn(
-                      'selectable text-lead wrap-anywhere',
-                      item.done && 'text-muted-foreground'
-                    )}
+            {part.items.map((item, k) => {
+              const id = `${base}-${i}-${k}`
+              const itemId = item.id
+              return tick && target && itemId ? (
+                <li key={k} className="-my-1.5 flex min-h-11 items-start gap-3 py-1.5">
+                  <Checkbox
+                    id={id}
+                    variant="round"
+                    checked={item.done}
+                    onCheckedChange={(v) => tick(target, itemId, v === true)}
+                    aria-label={item.text}
+                    className="mt-0.5"
+                  />
+                  <Label
+                    htmlFor={id}
+                    className="flex min-w-0 flex-col items-start gap-0.5 leading-normal font-normal text-foreground"
                   >
-                    <span className="sr-only">{item.done ? 'Виконано: ' : 'Не виконано: '}</span>
-                    {item.text}
-                  </span>
-                  {item.hint && (
-                    <span className="text-caption whitespace-pre-wrap text-muted-foreground">
-                      {item.hint}
-                    </span>
-                  )}
-                </div>
-              </li>
-            ))}
+                    {itemText(item)}
+                  </Label>
+                </li>
+              ) : (
+                <li key={k} className="flex items-start gap-3">
+                  {mark(item.done)}
+                  <div className="flex min-w-0 flex-col gap-0.5">{itemText(item)}</div>
+                </li>
+              )
+            })}
           </ul>
         </section>
       ))}

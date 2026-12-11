@@ -8,7 +8,7 @@ const meta = {
   title: 'Mobile/HomeScreen',
   component: HomeScreen,
   args: {
-    state: { status: 'ready', snapshot: null, syncing: false, error: null },
+    state: { snapshot: null, syncing: false, error: null },
     sections: [],
     query: '',
     onQuery: nothing,
@@ -23,12 +23,21 @@ type Story = StoryObj<typeof meta>
 export const NothingPublished: Story = {}
 
 export const Loading: Story = {
-  args: { state: { status: 'ready', snapshot: null, syncing: true, error: null } }
+  args: { state: { snapshot: null, syncing: true, error: null } }
 }
 
 export const Ready: Story = {
   args: {
-    state: { status: 'ready', snapshot: SAMPLE_SNAPSHOT, syncing: false, error: null },
+    state: { snapshot: SAMPLE_SNAPSHOT, syncing: false, error: null },
     sections: SAMPLE_SECTIONS
+  }
+}
+
+export const Waiting: Story = {
+  args: {
+    state: { snapshot: SAMPLE_SNAPSHOT, syncing: false, error: null },
+    sections: SAMPLE_SECTIONS,
+    waiting: 2,
+    outbox: { problem: 'offline', notice: 'Додано у Vault: Нова ідея «Плагін для Shopify»' }
   }
 }
