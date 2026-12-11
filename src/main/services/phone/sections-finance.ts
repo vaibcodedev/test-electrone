@@ -111,7 +111,19 @@ export async function expensesSection(
     ownExpense: s.ownExpense,
     note: s.note
   }))
-  return { months, items, regular }
+  // The page's «Регулярні платежі на <місяць>» for every month the phone can switch to.
+  const regularMonths: NonNullable<SectionData<'expenses'>['regularMonths']> = []
+  for (const m of months)
+    regularMonths.push({
+      month: m.month,
+      rows: (await src.finance.subscriptionMonth({ month: m.month })).map((r) => ({
+        id: r.id,
+        dueAt: r.dueAt,
+        paid: r.expenseId !== null,
+        paidAmount: r.paidAmount
+      }))
+    })
+  return { months, items, regular, regularMonths }
 }
 
 export async function debtsSection(src: S): Promise<SectionData<'debts'>> {

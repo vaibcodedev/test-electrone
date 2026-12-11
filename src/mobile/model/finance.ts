@@ -136,8 +136,10 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
       key: `r-${s.id}`,
       title: s.title,
       hint: `${labelOf(PAYMENT_PERIOD, s.period)}, ${s.billingDay}-го`,
-      aside: sum(s.amount, s.currency),
+      // Paid for the month: what was paid, as Vault's «Оплачено» counts it.
+      aside: sum(s.paid ? (s.paidAmount ?? s.amount) : s.amount, s.currency),
       marks: [
+        ...(s.paid ? [{ text: 'Оплачено', tone: 'success' as const }] : []),
         { text: labelOf(EXPENSE_CATEGORY_LABEL, s.category), tone: 'outline' },
         ...(s.essential ? [{ text: 'Обов’язковий', tone: 'soft' as const }] : []),
         ...(s.active ? [] : [{ text: 'Вимкнено', tone: 'soft' as const }]),
@@ -148,7 +150,10 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
           type: 'hero',
           label: labelOf(PAYMENT_PERIOD, s.period),
           value: sum(s.amount, s.currency),
-          aside: `Списання ${s.billingDay}-го`
+          aside: s.dueAt === undefined ? `Списання ${s.billingDay}-го` : `Списання ${day(s.dueAt)}`,
+          caption: s.paid
+            ? `Оплачено за місяць: ${sum(s.paidAmount ?? s.amount, s.currency)}`
+            : undefined
         },
         ...markdown(s.note, 'Нотатка')
       ]

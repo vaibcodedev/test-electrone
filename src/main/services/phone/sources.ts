@@ -29,7 +29,10 @@ export interface PhoneSources {
   templates: Pick<TemplatesApi, 'list'>
   clients: Pick<ClientsApi, 'list'>
   projects: Pick<ProjectsApi, 'list'>
-  finance: Pick<FinanceApi, 'month' | 'incomes' | 'income' | 'expenses' | 'subscriptions'>
+  finance: Pick<
+    FinanceApi,
+    'month' | 'incomes' | 'income' | 'expenses' | 'subscriptions' | 'subscriptionMonth'
+  >
   debts: Pick<DebtsApi, 'list' | 'summary'>
   plans: Pick<PlansApi, 'list' | 'context'>
   ideas: Pick<IdeasApi, 'list'>

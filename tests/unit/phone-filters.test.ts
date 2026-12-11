@@ -83,6 +83,24 @@ const client = (id: string, platformId: string | null): object => ({
   platformId
 })
 
+const regular = (id: string, period: string, active: boolean): object => ({
+  id,
+  title: `Платіж ${id}`,
+  amount: 100,
+  currency: 'UAH',
+  period,
+  billingDay: 5,
+  billingMonth: 12,
+  category: 'subscription',
+  active,
+  essential: false,
+  ownExpense: true,
+  note: ''
+})
+
+const DEC5 = new Date(2026, 11, 5).getTime()
+const NOV5 = new Date(2026, 10, 5).getTime()
+
 const SECTIONS = {
   ideas: [
     idea('i1', 'inbox', ['seo'], true),
@@ -101,6 +119,32 @@ const SECTIONS = {
     summary: { count: 2, owe: {}, owed: {}, dueThisMonth: {}, next: null },
     items: [debt('d1', 'owe', 'open'), debt('d2', 'owed', 'open'), debt('d3', 'owe', 'closed')]
   },
+  expenses: {
+    months: [month('2026-12'), month('2026-11')],
+    items: [],
+    regular: [
+      regular('s1', 'monthly', true),
+      regular('s2', 'yearly', true),
+      regular('s3', 'monthly', false)
+    ],
+    // As Vault's page counts them: in November s1 was paid (less than its sum), s3 too before it was switched off.
+    regularMonths: [
+      {
+        month: '2026-12',
+        rows: [
+          { id: 's1', dueAt: DEC5, paid: false, paidAmount: null },
+          { id: 's2', dueAt: DEC5, paid: false, paidAmount: null }
+        ]
+      },
+      {
+        month: '2026-11',
+        rows: [
+          { id: 's1', dueAt: NOV5, paid: true, paidAmount: 80 },
+          { id: 's3', dueAt: NOV5, paid: true, paidAmount: 100 }
+        ]
+      }
+    ]
+  },
   clients: {
     clients: [client('k1', 'up'), client('k2', null)],
     projects: [],
@@ -108,12 +152,16 @@ const SECTIONS = {
   }
 } as unknown as SnapshotSections
 
-type Id = 'ideas' | 'income' | 'debts' | 'clients'
+type Id = 'ideas' | 'income' | 'expenses' | 'debts' | 'clients'
 
-function run(id: Id, state: FilterState): ReturnType<typeof filterSection> {
-  const full = sectionView(id, SECTIONS)
+function run(
+  id: Id,
+  state: FilterState,
+  sections: SnapshotSections = SECTIONS
+): ReturnType<typeof filterSection> {
+  const full = sectionView(id, sections)
   if (!full) throw new Error(id)
-  return filterSection(id, full, SECTIONS, state)
+  return filterSection(id, full, sections, state)
 }
 
 const titles = (id: Id, state: FilterState): string[] =>
@@ -165,6 +213,25 @@ describe('phone filters', () => {
     expect(nov?.view.summary?.[0].label).toBe('Дохід')
     expect(nov?.view.groups.find((g) => g.id === 'months')?.entries[0].key).toBe('m-2026-11')
     expect(nov?.controls.some((c) => c.kind === 'month')).toBe(true)
+  })
+
+  it('expenses: the regular payments of a month as Vault counts them, with what was paid', () => {
+    const regularOf = (state: FilterState, sections = SECTIONS): [string, string, string[]][] =>
+      (
+        run('expenses', state, sections)?.view.groups.find((g) => g.id === 'regular')?.entries ?? []
+      ).map((e) => [e.title, e.aside ?? '', (e.marks ?? []).map((m) => m.text)])
+    const nov = set('expenses', NO_FILTERS, 'month', '2026-11')
+    expect(regularOf(NO_FILTERS).map(([t]) => t)).toEqual(['Платіж s1', 'Платіж s2'])
+    const paid = regularOf(nov)
+    expect(paid.map(([t]) => t)).toEqual(['Платіж s1', 'Платіж s3'])
+    expect(paid[0][1]).toContain('80')
+    expect(paid[0][2]).toContain('Оплачено')
+    // An older snapshot without the month rows: the active monthly ones and the yearly ones billed in the month.
+    const old = {
+      ...SECTIONS,
+      expenses: { ...SECTIONS.expenses!, regularMonths: undefined }
+    } as SnapshotSections
+    expect(regularOf(nov, old).map(([t]) => t)).toEqual(['Платіж s1'])
   })
 
   it('debts: open ones by default in one list; «Закриті» once something is closed', () => {

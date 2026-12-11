@@ -71,9 +71,26 @@ export const expensesSchema = z.object({
       essential: z.boolean(),
       /** false — «Платить клієнт»: counted in no total. */
       ownExpense: z.boolean(),
-      note: str
+      note: str,
+      /** The chosen month's row (the phone fills these from `regularMonths`; Vault leaves them out here). */
+      dueAt: ts.optional(),
+      paid: z.boolean().optional(),
+      paidAmount: num.nullable().optional()
     })
-  )
+  ),
+  /**
+   * «Регулярні платежі на <місяць>» of each month in `months`, as Vault's page counts them (`subscriptionMonth`: due
+   * that month, a switched-off one only when paid for it). Older snapshots have none: the phone works it out roughly.
+   */
+  regularMonths: z
+    .array(
+      z.object({
+        /** yyyy-mm */
+        month: str,
+        rows: z.array(z.object({ id, dueAt: ts, paid: z.boolean(), paidAmount: num.nullable() }))
+      })
+    )
+    .optional()
 })
 
 export const debtsSchema = z.object({

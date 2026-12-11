@@ -140,7 +140,15 @@ function stubSources(): PhoneSources {
         ...leaky
       }),
       expenses: listOf({ ...base, title: 'Кава', subscriptionId: null, debtId: 'd' }),
-      subscriptions: listOf({ ...base, title: 'Хостинг', url: `https://${SECRET}.example` })
+      subscriptions: listOf({ ...base, title: 'Хостинг', url: `https://${SECRET}.example` }),
+      subscriptionMonth: listOf({
+        ...base,
+        title: 'Хостинг',
+        url: `https://${SECRET}.example`,
+        dueAt: NOW,
+        expenseId: 'e1',
+        paidAmount: 90
+      })
     },
     debts: {
       list: listOf({ ...base, title: 'Кредитка', balance: 500, overdue: null }),
@@ -192,6 +200,11 @@ describe('phone snapshot: stand-in sources', () => {
     expect(Object.keys(snap.sections).sort()).toEqual([...PHONE_SECTIONS].sort())
     expect(snap.sections.notes?.[0]).toMatchObject({ title: 'Нотатка', tags: ['робота'] })
     expect(snap.sections.expenses?.items[0]).toMatchObject({ debt: true, regular: false })
+    // The page's regular payments of every month, paid or not: ids, days and sums only.
+    expect(snap.sections.expenses?.regularMonths).toHaveLength(12)
+    expect(snap.sections.expenses?.regularMonths?.[0].rows).toEqual([
+      { id: expect.any(String), dueAt: NOW, paid: true, paidAmount: 90 }
+    ])
     expect(snap.sections.debts?.items[0].balance).toBe(500)
     // The plan engine could not count this context: the plan still goes, without numbers.
     expect(snap.sections.plans?.items[0]).toMatchObject({ title: 'Відпустка', status: 'unknown' })

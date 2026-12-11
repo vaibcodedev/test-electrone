@@ -245,18 +245,35 @@ export const incomeFilter: SectionFilter<'income'> = {
   ownSummary: true
 }
 
+type Expenses = SectionData<'expenses'>
+
+/**
+ * «Регулярні платежі на <місяць>» as Vault's page has them (with what was paid), in its order. A snapshot of an older
+ * Vault has no month rows: due this month are then the active monthly ones and the yearly ones billed in it.
+ */
+function regularIn(data: Expenses, month: string): Expenses['regular'] {
+  const rows = data.regularMonths?.find((m) => m.month === month)?.rows
+  if (!rows) {
+    const number = Number(month.slice(5))
+    return data.regular.filter(
+      (s) => s.active && (s.period !== 'yearly' || s.billingMonth === number)
+    )
+  }
+  const byId = new Map(data.regular.map((s) => [s.id, s]))
+  return rows.flatMap((r) => {
+    const s = byId.get(r.id)
+    return s ? [{ ...s, dueAt: r.dueAt, paid: r.paid, paidAmount: r.paidAmount }] : []
+  })
+}
+
 export const expensesFilter: SectionFilter<'expenses'> = {
   controls: monthControl,
   apply: (data, state) => {
     const month = monthIn(data, state)
-    const number = Number(month.slice(5))
     return {
       months: data.months.filter((m) => m.month === month),
       items: data.items.filter((e) => monthOf(e.at) === month),
-      // Due this month: monthly ones, yearly ones billed in it; a switched-off one is no longer due.
-      regular: data.regular.filter(
-        (s) => s.active && (s.period !== 'yearly' || s.billingMonth === number)
-      )
+      regular: regularIn(data, month)
     }
   },
   shape: (view, state, data) => {
