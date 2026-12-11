@@ -34,7 +34,7 @@ import {
   templatesSection
 } from './sections-records'
 import { hiddenTypes, phoneSafe, phoneSafeText } from './safe-text'
-import { TagNames, type PhoneSources } from './sources'
+import { Favorites, TagNames, type PhoneSources } from './sources'
 
 /** Lets other work of the main process (IPC, windows) run between sections. */
 const breathe = (): Promise<void> => new Promise((r) => setImmediate(r))
@@ -50,13 +50,15 @@ export async function buildSections(
   let months: FinanceMonths | null = null
   const sharedMonths = async (): Promise<FinanceMonths> =>
     (months ??= await financeMonths(src, now))
+  let favorites: Favorites | null = null
+  const fav = async (): Promise<Favorites> => (favorites ??= await Favorites.load(src))
   // In the fixed order, so equal data always gives equal JSON (and the same hash).
   for (const s of PHONE_SECTIONS) {
     if (!want.has(s)) continue
     await breathe()
     switch (s) {
       case 'checklists':
-        out.checklists = await checklistsSection(src, tags)
+        out.checklists = await checklistsSection(src, tags, await fav())
         break
       case 'templates':
         out.templates = await templatesSection(src, tags)
@@ -77,25 +79,25 @@ export async function buildSections(
         out.plans = await plansSection(src)
         break
       case 'ideas':
-        out.ideas = await ideasSection(src, tags)
+        out.ideas = await ideasSection(src, tags, await fav())
         break
       case 'notes':
-        out.notes = await notesSection(src, tags)
+        out.notes = await notesSection(src, tags, await fav())
         break
       case 'claude':
-        out.claude = await claudeSection(src, tags)
+        out.claude = await claudeSection(src, tags, await fav())
         break
       case 'libraries':
-        out.libraries = await librariesSection(src, tags)
+        out.libraries = await librariesSection(src, tags, await fav())
         break
       case 'bookmarks':
-        out.bookmarks = await bookmarksSection(src, tags)
+        out.bookmarks = await bookmarksSection(src, tags, await fav())
         break
       case 'english':
-        out.english = await englishSection(src, tags)
+        out.english = await englishSection(src, tags, await fav())
         break
       case 'questions':
-        out.questions = await questionsSection(src, tags)
+        out.questions = await questionsSection(src, tags, await fav())
         break
     }
   }

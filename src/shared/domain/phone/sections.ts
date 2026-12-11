@@ -7,7 +7,7 @@
  * instead of failing to read the whole snapshot. Unknown fields are dropped on reading, so a newer Vault can add them.
  */
 import { z } from 'zod'
-import { id, money, num, record, str, ts } from './fields'
+import { favorite, id, money, num, record, str, ts } from './fields'
 import { debtsSchema, expensesSchema, incomeSchema, plansSchema } from './sections-finance'
 
 export const checklistItemSchema = z.object({
@@ -25,6 +25,7 @@ export const checklistSchema = z.object({
   description: str,
   /** template | run */
   kind: str,
+  favorite,
   total: num,
   done: num,
   items: z.array(checklistItemSchema)
@@ -59,13 +60,16 @@ export const clientSchema = z.object({
   activeProjectCount: num,
   paid: money,
   outstanding: money,
-  overdue: money
+  overdue: money,
+  /** Where the client came from (a freelance platform); null — direct. Older snapshots have none. */
+  platformId: id.nullable().optional()
 })
 
 export const projectSchema = z.object({
   ...record,
   clientId: id.nullable(),
   clientName: str.nullable(),
+  platformId: id.nullable().optional(),
   platformName: str.nullable(),
   title: str,
   description: str,
@@ -85,12 +89,23 @@ export const projectSchema = z.object({
   overduePayments: num
 })
 
-export const ideaSchema = z.object({ ...record, title: str, body: str, status: str, impact: num })
+export const ideaSchema = z.object({
+  ...record,
+  favorite,
+  title: str,
+  body: str,
+  status: str,
+  impact: num
+})
 
-export const noteSchema = z.object({ ...record, title: str, body: str, folder: str })
+export const noteSchema = z.object({ ...record, favorite, title: str, body: str, folder: str })
+
+/** The freelance platforms of «Клієнти й проєкти» (the platform filter): name and its colour. */
+export const platformSchema = z.object({ id, name: str, color: str.nullable() })
 
 export const claudeSchema = z.object({
   ...record,
+  favorite,
   kind: str,
   title: str,
   summary: str,
@@ -101,6 +116,7 @@ export const claudeSchema = z.object({
 
 export const librarySchema = z.object({
   ...record,
+  favorite,
   name: str,
   purpose: str,
   notes: str,
@@ -113,6 +129,9 @@ export const librarySchema = z.object({
 
 export const bookmarkSchema = z.object({
   ...record,
+  favorite,
+  /** Last opened from Vault (the order «Нещодавно відкриті»); null — never. */
+  openedAt: ts.nullable().optional(),
   title: str,
   url: str,
   kind: str,
@@ -127,6 +146,7 @@ export const bookmarkSchema = z.object({
 
 export const wordSchema = z.object({
   ...record,
+  favorite,
   term: str,
   translation: str,
   kind: str,
@@ -140,6 +160,7 @@ export const wordSchema = z.object({
 
 export const questionSchema = z.object({
   ...record,
+  favorite,
   category: str,
   topic: str,
   question: str,
@@ -151,7 +172,12 @@ export const questionSchema = z.object({
 export const sectionSchemas = {
   checklists: z.array(checklistSchema),
   templates: z.array(templateSchema),
-  clients: z.object({ clients: z.array(clientSchema), projects: z.array(projectSchema) }),
+  clients: z.object({
+    clients: z.array(clientSchema),
+    projects: z.array(projectSchema),
+    /** Older snapshots have none: the phone offers no platform filter then. */
+    platforms: z.array(platformSchema).optional()
+  }),
   income: incomeSchema,
   expenses: expensesSchema,
   debts: debtsSchema,

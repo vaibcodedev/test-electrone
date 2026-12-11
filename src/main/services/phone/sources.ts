@@ -14,12 +14,14 @@ import type {
   JobsApi,
   LibrariesApi,
   NotesApi,
+  PinsApi,
   PlansApi,
   PlatformsApi,
   ProjectsApi,
   TemplatesApi
 } from '@shared/api'
-import type { Tag } from '@shared/domain/common'
+import type { EntityRef, Tag } from '@shared/domain/common'
+import type { EntityType } from '@shared/entity-types'
 
 export interface PhoneSources {
   checklists: Pick<ChecklistsApi, 'list' | 'get'>
@@ -38,6 +40,8 @@ export interface PhoneSources {
   jobs: Pick<JobsApi, 'questions'>
   /** The choice list of the client and project forms on the phone (snapshot `inbox`). */
   platforms: Pick<PlatformsApi, 'list'>
+  /** Which records are in «Обране» (the phone's «Обране» filter): type and id only. */
+  pins: Pick<PinsApi, 'refs'>
 }
 
 const PAGE = 500
@@ -55,6 +59,18 @@ export async function pageAll<T>(
     if (rows.length < PAGE) break
   }
   return out.slice(0, SECTION_MAX)
+}
+
+/** Records in «Обране», read once per snapshot (ids only; the trash is not among them). */
+export class Favorites {
+  private constructor(private readonly keys: ReadonlySet<string>) {}
+
+  static async load(src: Pick<PhoneSources, 'pins'>): Promise<Favorites> {
+    const refs: EntityRef[] = await src.pins.refs('favorite')
+    return new Favorites(new Set(refs.map((r) => `${r.type}:${r.id}`)))
+  }
+
+  has = (type: EntityType, id: string): boolean => this.keys.has(`${type}:${id}`)
 }
 
 /** A colour the phone may draw: a hex colour of the tag palette, nothing else. */
