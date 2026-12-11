@@ -55,22 +55,53 @@ const done = <T>(request: IDBRequest<T>): Promise<T> =>
 export class IdbStorage implements PhoneStorage {
   private db: Promise<IDBDatabase> | null = null
 
+  /**
+   * One connection while it works. A failed opening is not kept (the next call tries again), nor is a connection the
+   * browser closed (storage cleared, iOS under memory pressure) or that a newer copy of the app asks to give up.
+   */
   private open(): Promise<IDBDatabase> {
-    this.db ??= new Promise((resolve, reject) => {
+    if (this.db) return this.db
+    const opening: Promise<IDBDatabase> = new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(DB, 1)
       request.onupgradeneeded = (): void => void request.result.createObjectStore(STORE)
-      request.onsuccess = (): void => resolve(request.result)
+      request.onsuccess = (): void => {
+        const db = request.result
+        db.onclose = (): void => this.forget(opening)
+        db.onversionchange = (): void => {
+          db.close()
+          this.forget(opening)
+        }
+        resolve(db)
+      }
       request.onerror = (): void => reject(request.error ?? new Error('indexeddb'))
+    }).catch((e: unknown) => {
+      this.forget(opening)
+      throw e
     })
-    return this.db
+    this.db = opening
+    return opening
+  }
+
+  private forget(connection: Promise<IDBDatabase>): void {
+    if (this.db === connection) this.db = null
   }
 
   private async run<T>(
     mode: IDBTransactionMode,
     action: (store: IDBObjectStore) => IDBRequest<T>
   ): Promise<T> {
-    const db = await this.open()
-    return done(action(db.transaction(STORE, mode).objectStore(STORE)))
+    const connection = this.open()
+    const db = await connection
+    let tx: IDBTransaction
+    try {
+      tx = db.transaction(STORE, mode)
+    } catch (e) {
+      // Closed under us before `close` arrived: once more on a fresh connection.
+      if (!(e instanceof DOMException && e.name === 'InvalidStateError')) throw e
+      this.forget(connection)
+      tx = (await this.open()).transaction(STORE, mode)
+    }
+    return done(action(tx.objectStore(STORE)))
   }
 
   async pairing(): Promise<StoredPairing | null> {
