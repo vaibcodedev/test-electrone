@@ -16,7 +16,8 @@ const [outDir = 'shots', ...routes] = process.argv.slice(2)
 mkdirSync(outDir, { recursive: true })
 const userData = process.env.SNAP_USER_DATA ?? mkdtempSync(join(tmpdir(), 'vault-snap-'))
 
-// SNAP_EXE=dist/win-unpacked/Vault.exe tests the packaged build instead of out/.
+// SNAP_EXE=dist/win-unpacked/Vault.exe tests the packaged build instead of out/ — only one packaged without
+// `electronFuses` (electron-builder.yml): Playwright attaches through --inspect, which the fused Vault.exe ignores.
 const app = await electron.launch({
   ...(process.env.SNAP_EXE ? { executablePath: resolve(process.env.SNAP_EXE) } : {}),
   args: [

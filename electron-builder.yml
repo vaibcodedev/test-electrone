@@ -24,6 +24,21 @@ extraResources:
 asarUnpack:
   - resources/**
   - '**/*.node'
+# Chromium's own strings (context menus of text fields, PDF viewer, spellchecker names): only the languages of the
+# interface. Others cost ~40 MB unpacked.
+electronLanguages:
+  - uk
+  - en-US
+# Hardening the Electron binary (@electron/fuses): Vault.exe can't be turned into Node.js (ELECTRON_RUN_AS_NODE,
+# NODE_OPTIONS, --inspect), and it loads only its own app.asar with the hash checked. Nothing in Vault runs itself
+# as Node: npm checks use the system Node, the PDF text reader is a worker thread (node:worker_threads).
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  grantFileProtocolExtraPrivileges: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
 win:
   executableName: Vault
   target:
