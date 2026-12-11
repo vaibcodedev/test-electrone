@@ -146,7 +146,12 @@ export class InboxIntake {
       const items = await Promise.all(
         rows.map(async (r): Promise<InboxAck> => {
           const state = r.state === 'applied' ? 'applied' : 'rejected'
-          const result: InboxResult = { state, message: r.message, at: r.doneAt ?? r.receivedAt }
+          const result: InboxResult = {
+            state,
+            message: r.message,
+            at: r.doneAt ?? r.receivedAt,
+            ref: state === 'applied' ? r.ref : null
+          }
           return {
             id: r.id,
             state,

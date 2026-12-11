@@ -146,6 +146,14 @@ export type InboxItemInput = z.input<typeof inboxItemSchema>
 export const inboxResultSchema = z.object({
   state: z.enum(['applied', 'rejected']),
   message: z.string().max(500).nullable(),
-  at: timestampSchema
+  at: timestampSchema,
+  /**
+   * What was made (applied only): `type` — an entity type («checklist» for a started run, «idea»…) or a finance
+   * record's kind; the phone finds it in the next snapshot by `id`. Absent in answers to refused items.
+   */
+  ref: z
+    .object({ type: z.string().max(40), id: idSchema })
+    .nullable()
+    .optional()
 })
 export type InboxResult = z.output<typeof inboxResultSchema>
