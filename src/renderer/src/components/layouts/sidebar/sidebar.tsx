@@ -23,6 +23,7 @@ import { HubFlyout } from './hub-flyout'
 import { HubGroup } from './hub-group'
 import { SidebarIdentity } from './sidebar-identity'
 import { UpdateBanner } from './update-banner'
+import { FinishUpdate } from './finish-update'
 import { SandboxCard } from './sandbox-card'
 
 const topKey = (item: NavItem): string => item.path
@@ -129,6 +130,7 @@ export function AppSidebar(): ReactElement {
         </SidebarContent>
         <SandboxCard />
         <UpdateBanner />
+        <FinishUpdate />
         <SidebarFooter className="flex-row gap-1 border-t border-sidebar-border p-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center">
           {FOOTER.map((b) => {
             const active = pathname.startsWith(b.to)

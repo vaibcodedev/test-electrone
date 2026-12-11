@@ -89,6 +89,9 @@ export interface UiState {
   /** «Новая платформа» dialog (opened from the sidebar). */
   platformDialogOpen: boolean
   setPlatformDialogOpen: (open: boolean) => void
+  /** «Що нового» (after an update by itself; the sidebar plate, the guide and the settings reopen it). */
+  whatsNewOpen: boolean
+  setWhatsNewOpen: (open: boolean) => void
   /** Expanded hubs in the sidebar. */
   openHubs: Record<string, boolean>
   setHubOpen: (id: string, open: boolean) => void
@@ -165,6 +168,8 @@ export const useUi = create<UiState>()(
       setView: (module, view) => set((s) => ({ views: { ...s.views, [module]: view } })),
       platformDialogOpen: false,
       setPlatformDialogOpen: (platformDialogOpen) => set({ platformDialogOpen }),
+      whatsNewOpen: false,
+      setWhatsNewOpen: (whatsNewOpen) => set({ whatsNewOpen }),
       openHubs: { work: true, freelance: true },
       setHubOpen: (id, open) => set((s) => ({ openHubs: { ...s.openHubs, [id]: open } })),
       sidebarOpen: true,
