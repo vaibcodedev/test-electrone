@@ -55,10 +55,18 @@ export class PhoneOutbox {
     this.client = new PhoneInboxClient(fetchFn, pairing)
   }
 
-  /** Reads what was kept (call once at start, before anything else). */
+  /**
+   * Reads what was kept (call once at start, before anything else). An entry this version's schema no longer takes is
+   * set aside for the person to copy (storage.setAside), never dropped unseen nor sent.
+   */
   async load(): Promise<void> {
     const kept = await this.storage.load()
-    this.list = kept.filter((e) => phoneOpSchema.safeParse(e.op).success)
+    const ok = (e: OutboxEntry): boolean => phoneOpSchema.safeParse(e?.op).success
+    // Not even an entry with an operation (junk in the storage): nothing there to show or copy.
+    const bad = kept.filter((e) => !ok(e) && typeof e?.op === 'object' && e.op !== null)
+    this.list = kept.filter(ok)
+    if (bad.length) await this.storage.setAside(bad)
+    if (this.list.length !== kept.length) await this.storage.save(this.list)
     this.emit()
   }
 

@@ -423,6 +423,22 @@ describe('CaptureServer: the new targets over HTTP', () => {
     expect(json.targets).toEqual(expect.arrayContaining(['snippet', 'note', 'fix', 'design']))
   })
 
+  it('answers even when the note of which extension was heard from cannot be written', async () => {
+    const setSection = config.setSection
+    config.setSection = (): undefined => {
+      throw new Error('disk full')
+    }
+    try {
+      const res = await fetch(`${base}/ping`, {
+        headers: { 'X-Vault-Key': KEY, 'X-Vault-Extension': '0.3.9' },
+        signal: AbortSignal.timeout(5000)
+      })
+      expect(res.status).toBe(200)
+    } finally {
+      config.setSection = setSection
+    }
+  })
+
   it('saves a snippet with its tags and says where', async () => {
     const r = await post({
       target: 'snippet',

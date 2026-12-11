@@ -14,6 +14,8 @@ import {
   type PhoneCloudResult
 } from '@shared/domain/phone/cloud'
 import type { PhoneStatus } from '@shared/domain/phone/status'
+import { isNewer } from '@shared/domain/whats-new/version'
+import type { PhoneCloudConfig } from '../../core/config-shape'
 import { log } from '../../core/logger'
 import { UserError } from '../../core/util'
 import type { PhoneBundle } from './cloudflare/bundle'
@@ -67,7 +69,7 @@ export class PhoneCloudActions extends PhonePublisher {
         ctx.step('connect')
         // Ready only once connected: a switch that failed (the old copy not wiped) leaves it «partial».
         await this.attach({ url, owner })
-        this.store.updatePhone({ cloud: { ...record, version: bundle.version } })
+        this.store.updatePhone({ cloud: this.deployed(record, bundle) })
         this.keys.clearNextOwner()
         return { accounts: null }
       })
@@ -97,7 +99,7 @@ export class PhoneCloudActions extends PhonePublisher {
         const bundle = await this.bundle()
         const { record, url } = await deploy(ctx, rec.accountId, bundle, keys.owner, opts)
         if (url !== this.store.phone.url) this.store.updatePhone({ url, readerSent: false })
-        this.store.updatePhone({ cloud: { ...record, version: bundle.version } })
+        this.store.updatePhone({ cloud: this.deployed(record, bundle) })
         // «Оновити сховище» by hand after the automatic one failed: that one is finished too.
         if (this.auto.state !== 'idle') this.auto = { state: 'done', reason: null }
         this.when.soon()
@@ -114,7 +116,7 @@ export class PhoneCloudActions extends PhonePublisher {
    */
   async autoUpdateCloud(): Promise<void> {
     if (!this.deps.autoUpdate || this.deps.mode === 'off') return
-    if (!this.cloudStatus().updateAvailable || this.auto.state === 'running') return
+    if (!this.autoUpdateDue() || this.auto.state === 'running') return
     if (!this.keys.hasCloudToken()) return this.setAuto({ state: 'failed', reason: 'token' })
     this.setAuto({ state: 'running', reason: null })
     try {
@@ -128,6 +130,16 @@ export class PhoneCloudActions extends PhonePublisher {
         this.scheduleAutoUpdate(AUTO_RETRY_MS)
       } else this.setAuto({ state: 'failed', reason })
     }
+  }
+
+  /** Another bundle, shipped by a newer Vault than the one that deployed it: a downgrade waits for the button. */
+  private autoUpdateDue(): boolean {
+    const by = this.store.phone.cloud?.appVersion
+    return this.cloudStatus().updateAvailable && (!by || isNewer(this.deps.appVersion, by))
+  }
+
+  private deployed(record: PhoneCloudConfig, bundle: PhoneBundle): PhoneCloudConfig {
+    return { ...record, version: bundle.version, appVersion: this.deps.appVersion }
   }
 
   private setAuto(auto: PhoneCloudAuto): void {
@@ -146,8 +158,7 @@ export class PhoneCloudActions extends PhonePublisher {
 
   override start(): void {
     super.start()
-    if (this.deps.autoUpdate && this.cloudStatus().updateAvailable)
-      this.scheduleAutoUpdate(AUTO_START_MS)
+    if (this.deps.autoUpdate && this.autoUpdateDue()) this.scheduleAutoUpdate(AUTO_START_MS)
   }
 
   override stop(): void {

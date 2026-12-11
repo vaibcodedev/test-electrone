@@ -163,6 +163,50 @@ describe('Фінанси', () => {
     ])
   })
 
+  it('the commission is decided by the repayment’s own month, not the day Vault takes it', async () => {
+    const debt = await apply({
+      type: 'debt.create',
+      title: 'Розстрочка',
+      kind: 'installment',
+      startBalance: 1200,
+      startAt: new Date(2026, 9, 1, 12).getTime(),
+      minPayment: 100,
+      monthlyFee: 15,
+      paymentsLeft: 12
+    })
+    const nov = new Date(2026, 10, 20, 12).getTime()
+    // December's commission is already taken; a November payment queued on the phone still owes November's.
+    await apply({ type: 'debt.repay', debtId: debt.ref, amount: 115, at: s.clock.now })
+    await apply({ type: 'debt.repay', debtId: debt.ref, amount: 116, at: nov })
+    // November is paid now: a later November payment and one marked for November owe none.
+    await apply({ type: 'debt.repay', debtId: debt.ref, amount: 50, at: nov + 1000 })
+    await apply({
+      type: 'debt.repay',
+      debtId: debt.ref,
+      amount: 51,
+      at: s.clock.now,
+      forMonth: '2026-11'
+    })
+    // An explicit January payment entered in December owes January's.
+    await apply({
+      type: 'debt.repay',
+      debtId: debt.ref,
+      amount: 100,
+      at: s.clock.now,
+      forMonth: '2027-01'
+    })
+    const repays = (await s.fin.debts.api().history(debt.ref))
+      .filter((h) => h.kind === 'repay')
+      .sort((a, b) => a.amount - b.amount)
+    expect(repays.map((r) => [r.amount, r.charge, r.forMonth])).toEqual([
+      [50, null, '2026-11'],
+      [51, null, '2026-11'],
+      [100, 15, '2027-01'],
+      [115, 15, '2026-12'],
+      [116, 15, '2026-11']
+    ])
+  })
+
   it('a repayment over the balance is refused unless overpay', async () => {
     const debt = await apply({
       type: 'debt.create',

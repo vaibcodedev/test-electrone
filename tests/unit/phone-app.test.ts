@@ -1,6 +1,12 @@
 /** The phone app without a browser: pairing, the cached copy, refresh, disconnect; the model of the screens. */
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { PhoneWriter, type PhoneFetch } from '@shared/domain/phone/client'
+import type { OutboxEntry } from '@shared/domain/phone/outbox-types'
+import { LostEntries } from '../../src/mobile/components/lost-entries'
+import { opText } from '../../src/mobile/model/outbox-text'
 import { newDataKey, sealSnapshot, sha256 } from '@shared/domain/phone/crypto'
 import { randomToken } from '@shared/domain/phone/encoding'
 import { encodePairingCode } from '@shared/domain/phone/pairing'
@@ -190,5 +196,40 @@ describe('phone app: screens', () => {
     expect(searchRows(views, 'покупок ТІЛО')).toHaveLength(2)
     expect(searchRows(views, 'робота')).toHaveLength(2)
     expect(searchRows(views, 'немає такого')).toEqual([])
+  })
+})
+
+describe('phone app: what never got Vault’s answer', () => {
+  const entry = (id: string, state: OutboxEntry['state'], op: unknown): OutboxEntry => ({
+    id,
+    op: op as OutboxEntry['op'],
+    createdAt: 1,
+    state,
+    message: null
+  })
+  const lost = [
+    entry('a', 'queued', { type: 'idea.create', title: 'Не надіслана' }),
+    entry('b', 'sent', { type: 'note.create', title: 'Надіслана' }),
+    entry('c', 'queued', { type: 'future.create', title: 'З новішої версії' })
+  ]
+
+  it('lists the sent ones apart, as most likely in Vault already', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        TooltipProvider,
+        null,
+        createElement(LostEntries, { entries: lost, onForget: () => undefined })
+      )
+    )
+    expect(html).toContain('Могли не дійти до Vault: 2')
+    expect(html).toContain('Ймовірно, вже у Vault: 1')
+    const sent = html.slice(html.indexOf('Ймовірно, вже у Vault'))
+    expect(sent).toContain('Надіслана')
+    expect(sent).not.toContain('Не надіслана')
+  })
+
+  it('copies even an operation this version does not know', () => {
+    expect(opText(lost[2].op)).toBe('Запис\ntitle: З новішої версії')
+    expect(opText(lost[0].op)).toMatch(/^Нова ідея\n/)
   })
 })

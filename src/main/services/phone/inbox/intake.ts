@@ -26,13 +26,14 @@ import { log } from '../../../core/logger'
 import { NotFoundError, UserError } from '../../../core/util'
 import { applyOp, CHANGED } from './apply'
 import type { InboxLedger, LedgerRow } from './ledger'
-import type { InboxApi } from './types'
+import type { Applied, InboxApi } from './types'
 
 export const UNREADABLE =
   'Vault не зміг розшифрувати запис — його зроблено до «Від’єднати телефон» або іншим кодом'
 export const NEWER_PHONE = 'Цей запис потребує новішого Vault — оновіть Vault на комп’ютері'
+/** Vault stopped while adding it, or added it and could not note that: whether it is there is unknown. */
 export const INTERRUPTED =
-  'Vault закрився, поки додавав цей запис — перевірте, чи він з’явився, і за потреби додайте ще раз'
+  'Vault не встиг підтвердити, що додав цей запис, — перевірте, чи він з’явився, і за потреби додайте ще раз'
 export const INTERNAL = 'Не вдалося додати — подробиці в журналі Vault'
 
 /** The Worker refused the request itself (not offline, not its own trouble): retrying it as is won't help. */
@@ -128,17 +129,25 @@ export class InboxIntake {
     }
     const { op } = parsed
     if (!ledger.claim(item.id, op.type, now())) return
+    let done: Applied
     try {
       const ctx = { api: this.deps.api(), now, madeBy: (id: string) => this.madeBy(id) }
-      const done = await applyOp(ctx, op, this.deps.sections())
-      ledger.finish(item.id, op.type, 'applied', done.message, done.ref, now())
-      out.applied++
-      for (const t of CHANGED[op.type]) if (!out.changed.includes(t)) out.changed.push(t)
+      done = await applyOp(ctx, op, this.deps.sections())
     } catch (e) {
       if (!(e instanceof UserError || e instanceof NotFoundError || e instanceof ZodError))
         log.warn('[phone] inbox item failed', op.type, e instanceof Error ? e.name : typeof e)
       ledger.finish(item.id, op.type, 'rejected', reasonOf(e), null, now())
       out.rejected++
+      return
+    }
+    out.applied++
+    for (const t of CHANGED[op.type]) if (!out.changed.includes(t)) out.changed.push(t)
+    // The record is made: a ledger that can't be written now never turns it into «Не вдалося додати». The row stays
+    // `applying` — handed out again, the item is answered INTERRUPTED («перевірте, чи він з’явився»), never applied twice.
+    try {
+      ledger.finish(item.id, op.type, 'applied', done.message, done.ref, now())
+    } catch (e) {
+      log.warn('[phone] inbox ledger', op.type, e instanceof Error ? e.message : String(e))
     }
   }
 

@@ -27,6 +27,8 @@ export type ReadyState = {
   error: string | null
   /** Adding on this phone (the outbox of this pairing). */
   outbox: OutboxController
+  /** Kept by another version of the app and not taken by this one: shown to be copied (PhoneOutbox.load). */
+  lost: OutboxEntry[]
 }
 
 export type UnpairedState = {
@@ -135,7 +137,8 @@ export class PhoneController {
         }
       }
       const outbox = await this.openOutbox(this.paired)
-      this.set({ status: 'ready', snapshot, syncing: false, error: null, outbox })
+      const lost = await this.storage.lost()
+      this.set({ status: 'ready', snapshot, syncing: false, error: null, outbox, lost })
     } catch {
       return this.set({ status: 'unpaired', notice: STORAGE_FAILED, lost: [] })
     }
@@ -169,7 +172,8 @@ export class PhoneController {
     } catch {
       return STORAGE_FAILED
     }
-    this.set({ status: 'ready', snapshot: null, syncing: false, error: null, outbox })
+    // A new pairing starts with a wiped storage: what was kept aside before is gone with it.
+    this.set({ status: 'ready', snapshot: null, syncing: false, error: null, outbox, lost: [] })
     void this.refresh()
     return null
   }
@@ -210,9 +214,9 @@ export class PhoneController {
       await this.state.outbox.tick(target, item, done, this.state.snapshot)
   }
 
-  /** Lets go of what never reached Vault before the phone was disconnected. */
+  /** Lets go of what never reached Vault before the phone was disconnected, or what this app could not take. */
   async forgetLost(): Promise<void> {
-    if (this.state.status !== 'unpaired') return
+    if (this.state.status === 'loading') return
     this.set({ ...this.state, lost: [] })
     await this.storage.saveLost([]).catch(() => undefined)
   }

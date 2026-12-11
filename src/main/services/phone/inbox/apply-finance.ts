@@ -45,20 +45,22 @@ export async function createDebt(
 
 /**
  * «Погашення»: the month it counts for and an installment's commission default as in the desktop form
- * (useEntryDraft): the payment's month for a debt with monthly payments; the commission once a month.
+ * (useEntryDraft): the payment's month for a debt with monthly payments; the commission once for the month the
+ * payment counts for. The desktop form opens on today, whose month is also its default payment month; the phone's
+ * operation may reach Vault in a later month, so the month here is the payment's own, never the moment it is applied.
  */
 export async function repayDebt(ctx: ApplyContext, op: PhoneOpOf<'debt.repay'>): Promise<Applied> {
   const debt = await ctx.api.debts.get(op.debtId)
   if (!debt) throw new UserError(DEBT_GONE)
   const monthly = debt.kind === 'card' || debt.kind === 'installment' || debt.minPayment !== null
+  const forMonth = op.forMonth !== undefined ? op.forMonth : monthKey(op.at)
   let charge = op.charge
   if (charge === undefined) {
     charge = null
     if (debt.kind === 'installment') {
-      const thisMonth = monthKey(ctx.now())
+      const month = forMonth ?? monthKey(op.at)
       const feeTaken = (await ctx.api.debts.history(debt.id)).some(
-        (h) =>
-          h.kind === 'repay' && (h.forMonth ?? monthKey(h.at)) === thisMonth && (h.charge ?? 0) > 0
+        (h) => h.kind === 'repay' && (h.forMonth ?? monthKey(h.at)) === month && (h.charge ?? 0) > 0
       )
       if (!feeTaken) charge = debt.monthlyFee
     }
@@ -69,7 +71,7 @@ export async function repayDebt(ctx: ApplyContext, op: PhoneOpOf<'debt.repay'>):
     at: op.at,
     amount: op.amount,
     charge,
-    forMonth: monthly ? (op.forMonth !== undefined ? op.forMonth : monthKey(op.at)) : null,
+    forMonth: monthly ? forMonth : null,
     note: op.note,
     overpay: op.overpay
   })

@@ -112,7 +112,7 @@ function setup(mode: 'live' | 'off' = 'live', autoUpdate = false): Setup {
     mode,
     autoUpdate,
     sources: notes,
-    appVersion: 'test',
+    appVersion: '0.1.0-beta.96',
     emit: (s) => statuses.push(s)
   })
   return { cf, worker, manual, store, phone, bundle, statuses }
@@ -499,14 +499,45 @@ describe('«Телефон» on Cloudflare: never stuck, never orphaned', () => 
 })
 
 describe('«Телефон» on Cloudflare: the update after an update of Vault', () => {
-  /** Set up with the saved token, then this Vault ships a newer Worker and phone app. */
-  async function outdated(autoUpdate = true): Promise<Setup> {
+  /**
+   * Set up with the saved token by the Vault `deployedBy` (undefined — one before the record kept it), then this Vault
+   * (0.1.0-beta.96) ships another Worker and phone app.
+   */
+  async function outdated(
+    autoUpdate = true,
+    deployedBy: string | undefined = '0.1.0-beta.95'
+  ): Promise<Setup> {
     const s = setup('live', autoUpdate)
     await s.phone.setupCloud({ token: TOKEN })
+    const rec = s.store.phone.cloud
+    if (!rec) throw new Error('no record')
+    expect(rec.appVersion).toBe('0.1.0-beta.96')
+    s.store.updatePhone({ cloud: { ...rec, appVersion: deployedBy } })
     s.bundle.current = { ...s.bundle.current, version: 'v2' }
     s.cf.log.length = 0
     return s
   }
+
+  it('only when this Vault is newer than the one that deployed: a downgrade waits for the button', async () => {
+    const older = await outdated(true, undefined)
+    await older.phone.autoUpdateCloud()
+    expect(older.store.phone.cloud).toMatchObject({ version: 'v2', appVersion: '0.1.0-beta.96' })
+    for (const by of ['0.1.0-beta.97', '0.1.0-beta.96']) {
+      const newer = await outdated(true, by)
+      await newer.phone.autoUpdateCloud()
+      expect(newer.cf.log).toEqual([])
+      expect(newer.phone.status().cloud).toMatchObject({
+        updateAvailable: true,
+        auto: { state: 'idle' }
+      })
+      // «Оновити сховище» by hand still puts this Vault's there.
+      await newer.phone.updateCloud()
+      expect(newer.store.phone.cloud).toMatchObject({
+        version: 'v2',
+        appVersion: '0.1.0-beta.96'
+      })
+    }
+  })
 
   it('updates by itself with the saved token: keys stay, nothing is left to do', async () => {
     const { phone, store, cf } = await outdated()

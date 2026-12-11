@@ -37,6 +37,9 @@ export const outboxStorage = (storage: PhoneStorage, live: () => boolean): Outbo
   load: () => storage.outbox(),
   save: async (entries) => {
     if (live()) await storage.saveOutbox(entries)
+  },
+  setAside: async (entries) => {
+    if (live()) await storage.saveLost([...(await storage.lost()), ...entries])
   }
 })
 

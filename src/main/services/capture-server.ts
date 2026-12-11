@@ -62,7 +62,12 @@ export class CaptureServer extends CaptureHttp {
     if (!this.authorized(req))
       return this.json(res, 401, { ok: false, error: BAD_KEY, app: 'vault', pair: PAIR_PROTOCOL })
     const ping = req.method === 'GET' && path === '/ping'
-    noteExtension(this.config, req.headers, this.folder.version, ping, this.onExtensionSeen)
+    // Only a note of which extension was heard from: a failure to write it never costs the request its answer.
+    try {
+      noteExtension(this.config, req.headers, this.folder.version, ping, this.onExtensionSeen)
+    } catch (e) {
+      log.warn('[capture] extension seen', e instanceof Error ? e.message : String(e))
+    }
     try {
       if (req.method === 'GET' && req.url === '/ping')
         // `targets`: what this Vault saves — a newer popup asks for an update instead of a refusal; old ones ignore it.

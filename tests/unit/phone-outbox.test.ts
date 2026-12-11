@@ -43,6 +43,21 @@ const ideas = (): number =>
   (s.v.db.sqlite.prepare('SELECT COUNT(*) AS n FROM ideas').get() as { n: number }).n
 
 describe('the outbox', () => {
+  it('an entry this version no longer takes is set aside for the person, never sent nor dropped', async () => {
+    const good = await box.add({ type: 'idea.create', title: 'Добра' })
+    const odd = {
+      ...good,
+      id: 'odd-entry-id-000000001',
+      op: { type: 'idea.create', title: 7 } as unknown as typeof good.op
+    }
+    storage.entries = [odd, good, null as unknown as typeof good]
+    const again = new PhoneOutbox(storage, s.cloud.fetch, { url: ORIGIN, read: '' })
+    await again.load()
+    expect(again.entries().map((e) => e.id)).toEqual([good.id])
+    expect(storage.aside.map((e) => e.id)).toEqual([odd.id])
+    expect(storage.entries.map((e) => e.id)).toEqual([good.id])
+  })
+
   it('queues offline, sends when back, and hands back what Vault made', async () => {
     s.cloud.offline = true
     const entry = await box.add({ type: 'idea.create', title: 'У метро' })
