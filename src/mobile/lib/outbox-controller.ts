@@ -36,7 +36,13 @@ export interface OutboxView {
   /** Applied by Vault, not in the snapshot on screen yet: shown as added, ticks keep their state. */
   recent: readonly OutboxApplied[]
   problem: Exclude<OutboxProblem, 'disconnected'> | null
-  notice: string | null
+  /** For a moment: what Vault has just added, or refused (`refused`). */
+  notice: OutboxNotice | null
+}
+
+export interface OutboxNotice {
+  text: string
+  refused: boolean
 }
 
 interface Recent {
@@ -108,7 +114,8 @@ export class OutboxController {
     for (const l of this.listeners) l()
   }
 
-  private say(notice: string): void {
+  private say(text: string, refused = false): void {
+    const notice = { text, refused }
     clearTimeout(this.noticeTimer)
     this.patch({ notice })
     this.noticeTimer = setTimeout(() => this.patch({ notice: null }), NOTICE_MS)
@@ -168,7 +175,7 @@ export class OutboxController {
       this.hooks.applied()
     }
     if (result.rejected.length)
-      this.say(`Vault не додав: ${nameOf(result.rejected[0].op)} — причина в розділі`)
+      this.say(`Vault не додав: ${nameOf(result.rejected[0].op)} — причина в розділі`, true)
     this.patch({ problem: result.problem })
   }
 

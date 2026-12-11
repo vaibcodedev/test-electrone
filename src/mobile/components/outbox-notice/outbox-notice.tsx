@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { CircleAlert, CircleCheck } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { PROBLEM_TEXT, type OutboxView } from '../../lib/outbox-controller'
 
 /**
@@ -17,10 +18,17 @@ export function OutboxNotice({
       {view.notice && (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-2xl bg-surface px-4 py-3 text-body wrap-anywhere"
+          className={cn(
+            'flex items-start gap-2 rounded-2xl px-4 py-3 text-body wrap-anywhere',
+            view.notice.refused ? 'bg-destructive/10 text-destructive' : 'bg-surface'
+          )}
         >
-          <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-          {view.notice}
+          {view.notice.refused ? (
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          ) : (
+            <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          )}
+          {view.notice.text}
         </p>
       )}
       {view.problem && (

@@ -113,7 +113,14 @@ export const bookmark: FormSpec = {
   submit: 'Додати закладку',
   initial: () => ({ url: '', title: '', kind: null, notes: '' }),
   fields: () => [
-    { name: 'url', label: 'Посилання', kind: 'text', type: 'url', placeholder: 'https://…' },
+    {
+      name: 'url',
+      label: 'Посилання',
+      kind: 'text',
+      type: 'url',
+      placeholder: 'https://…',
+      required: () => true
+    },
     {
       name: 'title',
       label: 'Назва',

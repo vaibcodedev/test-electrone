@@ -132,7 +132,7 @@ describe('phone app: pairing and refresh', () => {
     await s.app.refresh()
     await s.writer.wipe()
     await s.app.refresh()
-    expect(s.app.getState()).toEqual({ status: 'unpaired', notice: DISCONNECTED })
+    expect(s.app.getState()).toEqual({ status: 'unpaired', notice: DISCONNECTED, lost: [] })
     expect(s.storage.paired).toBeNull()
     expect(s.storage.cached).toBeNull()
   })

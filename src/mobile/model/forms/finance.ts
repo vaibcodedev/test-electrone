@@ -104,7 +104,9 @@ export const plan: FormSpec = {
       kind: 'number',
       unit: currencyUnit(),
       nullable: true,
-      show: (d) => d.kind === 'save' || (d.kind === 'cushion' && d.cushionMonths === null)
+      show: (d) => d.kind === 'save' || (d.kind === 'cushion' && d.cushionMonths === null),
+      // Vault needs a target: a sum, or (a cushion) a number of months.
+      required: () => true
     },
     {
       name: 'cushionMonths',
@@ -112,7 +114,8 @@ export const plan: FormSpec = {
       kind: 'number',
       integer: true,
       nullable: true,
-      show: (d) => d.kind === 'cushion'
+      show: (d) => d.kind === 'cushion',
+      required: (d) => d.amount === null
     },
     {
       name: 'currency',

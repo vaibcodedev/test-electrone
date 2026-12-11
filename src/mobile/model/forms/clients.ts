@@ -180,7 +180,8 @@ export const checklistStart: FormSpec = {
             name: 'templateId',
             label: 'Шаблон',
             kind: 'choice' as const,
-            options: templates(ctx).map((t) => ({ value: t.id, label: t.title }))
+            options: templates(ctx).map((t) => ({ value: t.id, label: t.title })),
+            required: () => true
           }
         ]),
     { name: 'title', label: 'Назва прогону', kind: 'text' },

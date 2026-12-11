@@ -38,6 +38,9 @@ export const Waiting: Story = {
     state: { snapshot: SAMPLE_SNAPSHOT, syncing: false, error: null },
     sections: SAMPLE_SECTIONS,
     waiting: 2,
-    outbox: { problem: 'offline', notice: 'Додано у Vault: Нова ідея «Плагін для Shopify»' }
+    outbox: {
+      problem: 'offline',
+      notice: { text: 'Додано у Vault: Нова ідея «Плагін для Shopify»', refused: false }
+    }
   }
 }

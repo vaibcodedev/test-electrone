@@ -25,11 +25,11 @@ export function LostEntries({
     >
       <h2 id="lost-title" className="flex items-center gap-2 text-body font-semibold text-warn">
         <TriangleAlert aria-hidden className="size-4 shrink-0" />
-        Не дійшло до Vault: {entries.length}
+        Могли не дійти до Vault: {entries.length}
       </h2>
       <p className="text-body">
-        Телефон від’єднали, поки ці записи чекали на Vault. Скопіюйте їх і додайте на комп’ютері —
-        після «Прибрати» або нового підключення їх не буде.
+        Телефон від’єднали, поки ці записи чекали на Vault. Перевірте їх на комп’ютері й за потреби
+        додайте — тут їх можна скопіювати. Після «Прибрати» або нового підключення їх не буде.
       </p>
       <ul className="flex flex-col gap-1.5">
         {entries.map((e) => {

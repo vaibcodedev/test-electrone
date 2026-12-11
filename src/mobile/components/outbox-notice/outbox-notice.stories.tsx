@@ -14,6 +14,20 @@ export const Offline: Story = {}
 
 export const Unsupported: Story = { args: { view: { problem: 'unsupported', notice: null } } }
 
+export const Refused: Story = {
+  args: {
+    view: {
+      problem: null,
+      notice: { text: 'Vault не додав: Погашення боргу — причина в розділі', refused: true }
+    }
+  }
+}
+
 export const Added: Story = {
-  args: { view: { problem: null, notice: 'Додано у Vault: Нова ідея «Експорт у CSV»' } }
+  args: {
+    view: {
+      problem: null,
+      notice: { text: 'Додано у Vault: Нова ідея «Експорт у CSV»', refused: false }
+    }
+  }
 }

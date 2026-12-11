@@ -32,6 +32,8 @@ interface FieldBase {
   show?: (draft: Draft) => boolean
   /** Empty is sent as null (a nullable field); otherwise it is left out and the schema's default applies. */
   nullable?: boolean
+  /** Required by Vault's own rule, not the schema (a plan's sum): when this holds. */
+  required?: (draft: Draft) => boolean
 }
 
 export type FieldSpec = FieldBase &

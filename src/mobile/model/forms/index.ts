@@ -165,10 +165,18 @@ export function fieldErrors(
   return out
 }
 
-/** Required fields still empty, by label: «Заповніть: Назва, Сума». */
+/** The field must be filled: by the schema, or by Vault's rule for this form's values. */
+export const isRequired = (op: OpFormType, f: FieldSpec, draft: Draft): boolean =>
+  !!rulesOf(op).required[f.name] || !!f.required?.(draft)
+
+/**
+ * Required fields still empty, by label: «Заповніть: Назва, Сума». Also an empty field the schema refuses empty
+ * (a bookmark's link, a run's template) — the schema says so with a check, not with `.min(1)`.
+ */
 export function missingOf(spec: FormSpec, ctx: FormContext, draft: Draft): string[] {
-  const { required } = rulesOf(spec.op)
+  const parsed = phoneOpSchema.safeParse(buildOp(spec, ctx, draft))
+  const refused = new Set(parsed.success ? [] : parsed.error.issues.map((i) => String(i.path[0])))
   return visibleFields(spec, ctx, draft)
-    .filter((f) => required[f.name] && isEmpty(draft[f.name]))
+    .filter((f) => isEmpty(draft[f.name]) && (isRequired(spec.op, f, draft) || refused.has(f.name)))
     .map((f) => f.label)
 }

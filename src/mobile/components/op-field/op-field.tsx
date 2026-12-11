@@ -55,7 +55,7 @@ export function OpField({
 }): ReactElement {
   const value = draft[f.name] ?? null
   const set = (v: DraftValue): void => onChange(f.name, v)
-  const required = rules.required[f.name]
+  const required = !!rules.required[f.name] || !!f.required?.(draft)
   switch (f.kind) {
     case 'number': {
       const range = rules.ranges[f.name] ?? {}
