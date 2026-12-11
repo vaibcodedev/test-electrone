@@ -1,11 +1,12 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import type { PhoneController, ReadyState } from '../../lib/controller'
 import { useRoute } from '../../lib/route'
+import { clearSectionFilters } from '../../lib/section-filters'
 import { TagColorsContext } from '../../lib/tag-colors'
 import { findEntry, sectionViews, tagColors } from '../../model/sections'
 import { HomeScreen } from '../home-screen'
+import { FilteredSection } from '../filtered-section'
 import { RecordScreen } from '../record-screen'
-import { SectionScreen } from '../section-screen'
 
 /** The screens of a paired phone, by address. */
 export function PairedScreens({
@@ -29,8 +30,8 @@ export function PairedScreens({
       {/* A record or a section that is gone after an update: the nearest screen that still exists. */}
       {section && entry ? (
         <RecordScreen section={section} entry={entry} />
-      ) : section ? (
-        <SectionScreen section={section} />
+      ) : section && state.snapshot ? (
+        <FilteredSection section={section} sections={state.snapshot.sections} />
       ) : (
         <HomeScreen
           state={state}
@@ -40,6 +41,7 @@ export function PairedScreens({
           onRefresh={() => void controller.refresh()}
           onDisconnect={() => {
             window.location.hash = '#/'
+            clearSectionFilters()
             void controller.disconnect()
           }}
         />
