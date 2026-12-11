@@ -16,7 +16,8 @@ export const SAMPLE_SNAPSHOT: PhoneSnapshot = {
   inbox: {
     key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
     sections: [...PHONE_SECTIONS],
-    platforms: [{ id: 'p1', name: 'Upwork' }]
+    platforms: [{ id: 'p1', name: 'Upwork' }],
+    edits: true
   },
   sections: {
     checklists: [
@@ -121,7 +122,12 @@ export const SAMPLE_SNAPSHOT: PhoneSnapshot = {
           nextDueAt: NOW + 15 * D,
           overdue: null,
           charged: 330,
-          note: ''
+          note: '',
+          minPercent: 5,
+          graceUntil: null,
+          paymentsLeft: null,
+          monthlyFee: null,
+          feeStopsEarly: false
         }
       ]
     }
@@ -175,6 +181,34 @@ export const SAMPLE_OUTBOX: OutboxEntry[] = [
     createdAt: NOW,
     state: 'sent',
     message: null
+  }
+]
+
+/** A change of the sample idea waiting for Vault, and one Vault refused. */
+export const SAMPLE_EDITS: OutboxEntry[] = [
+  {
+    id: 'o5',
+    op: {
+      type: 'idea.update',
+      id: 'i1',
+      baseUpdatedAt: NOW - 3_600_000,
+      title: 'Плагін для Shopify: превью колекцій і фільтри'
+    },
+    createdAt: NOW,
+    state: 'queued',
+    message: null
+  },
+  {
+    id: 'o6',
+    op: {
+      type: 'bookmark.update',
+      id: 'b1',
+      baseUpdatedAt: NOW - D - 1,
+      notes: 'Прочитати розділ про CSP'
+    },
+    createdAt: NOW,
+    state: 'rejected',
+    message: 'Запис змінили на комп’ютері пізніше — оновіть копію на телефоні й повторіть правку'
   }
 ]
 

@@ -21,7 +21,7 @@ export const PULL_MS = 2 * 60_000
 
 export interface PhoneInboxDeps {
   ledger: InboxLedger
-  /** The app's API (create paths only). */
+  /** The app's API (create and update paths only). */
   api: () => InboxApi
   /** Records were added: data:changed for the windows. */
   changed: (types: EntityType[]) => void

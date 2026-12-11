@@ -25,3 +25,17 @@ export const Repay: Story = { args: { spec: FORMS['debt.repay'], ctx: { ...ctx, 
 export const StartRun: Story = {
   args: { spec: FORMS['checklist.start'], ctx: { ...ctx, target: 't1' } }
 }
+
+/** «Редагувати»: the adding form opened with the record's values; nothing changed — nothing to save. */
+export const EditIdea: Story = {
+  args: { spec: FORMS['idea.update'], ctx: { ...ctx, target: 'i1' } }
+}
+
+export const EditDebt: Story = {
+  args: { spec: FORMS['debt.update'], ctx: { ...ctx, target: 'd1' } }
+}
+
+/** A checklist template: its name and each item's text. */
+export const EditChecklist: Story = {
+  args: { spec: FORMS['checklist.update'], ctx: { ...ctx, target: 't1' } }
+}

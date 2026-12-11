@@ -23,3 +23,30 @@ export const ClientOrProject: Story = { args: { section: 'clients', op: 'client.
 export const OlderVault: Story = {
   args: { snapshot: { ...SAMPLE_SNAPSHOT, inbox: undefined } }
 }
+
+/** «Редагувати» a debt: who owes whom and the currency stay as on the computer. */
+export const EditDebt: Story = { args: { section: 'debts', op: 'debt.update', target: 'd1' } }
+
+/** A change of this record already with Vault: the next one waits. */
+export const EditWaits: Story = {
+  args: {
+    op: 'idea.update',
+    target: 'i1',
+    outbox: {
+      entries: [],
+      recent: [
+        {
+          entry: {
+            id: 'o7',
+            op: { type: 'idea.update', id: 'i1', baseUpdatedAt: 0, title: 'x' },
+            createdAt: 0,
+            state: 'sent',
+            message: null
+          },
+          message: null,
+          ref: { type: 'idea', id: 'i1' }
+        }
+      ]
+    }
+  }
+}

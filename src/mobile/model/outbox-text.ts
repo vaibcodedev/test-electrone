@@ -54,6 +54,7 @@ export function opText(op: PhoneOp): string {
       const text = valueText(op, f.name, (op as Record<string, unknown>)[f.name])
       if (text !== null) lines.push(`${f.label}: ${text}`)
     }
+  if (op.type === 'checklist.update') for (const i of op.items ?? []) lines.push(`Пункт: ${i.text}`)
   return lines.join('\n')
 }
 
