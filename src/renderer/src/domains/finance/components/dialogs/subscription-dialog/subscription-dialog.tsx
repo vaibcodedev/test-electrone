@@ -17,8 +17,6 @@ import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -28,7 +26,9 @@ import {
 } from '@/components/ui/select'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { CategorySelect } from '../../category-select'
-import { MONTH_NAMES, monthRange } from '@/lib/format/month'
+import { SubscriptionSwitches } from '../subscription-switches'
+import { DayOfMonthField } from '@/components/common/form/day-of-month-field'
+import { currentMonth, MONTH_NAMES, monthRange } from '@/lib/format/month'
 
 const SUB_L = limitsOf(subscriptionInputSchema)
 const SUB_R = rangesOf(subscriptionInputSchema)
@@ -64,7 +64,9 @@ export function SubscriptionDialog({
   const [amountTouched, setAmountTouched] = useState(false)
   const [currency, setCurrency] = useState<Currency>(s?.currency ?? 'USD')
   const [period, setPeriod] = useState<SubscriptionPeriod>(s?.period ?? 'monthly')
-  const [billingDay, setBillingDay] = useState<number | null>(s?.billingDay ?? new Date().getDate())
+  const [billingDay, setBillingDay] = useState<number | null>(
+    s?.billingDay ?? (month === currentMonth() ? new Date().getDate() : 1)
+  )
   // A yearly one added while a month is shown bills in that month, so it appears in that list at once.
   const [billingMonth, setBillingMonth] = useState(
     String(s?.billingMonth ?? Number(month.slice(5)) - 1)
@@ -96,6 +98,18 @@ export function SubscriptionDialog({
     ownExpense,
     essential
   }
+  // A new one added in the current month after its billing day has already passed starts next month: it is not due
+  // (nor overdue) on a day that was gone before it existed. In other months it starts with the month shown.
+  const startsThisMonth = month === currentMonth()
+  const startedAt = startsThisMonth
+    ? new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime()
+    : monthRange(month)[0]
+  const firstNextMonth =
+    !s &&
+    period === 'monthly' &&
+    startsThisMonth &&
+    billingDay !== null &&
+    billingDay < new Date().getDate()
   const titleMissing = titleTouched && !payload.title
 
   const categoryField = (
@@ -128,7 +142,7 @@ export function SubscriptionDialog({
         // startedAt only on create: a patch without it keeps the stored value (patchOf).
         const saved = s
           ? await update.mutateAsync({ id: s.id, patch: payload })
-          : await create.mutateAsync({ ...payload, startedAt: monthRange(month)[0] })
+          : await create.mutateAsync({ ...payload, startedAt })
         await onSaved?.(saved)
         onOpenChange(false)
       }}
@@ -194,17 +208,23 @@ export function SubscriptionDialog({
         />
       </Field>
       <div className="grid grid-cols-2 items-start gap-3">
-        <NumberField
-          id={`${id}-day`}
+        <Field
           label="День списання"
-          integer
-          live
-          {...SUB_R.billingDay}
-          value={billingDay}
-          onCommit={setBillingDay}
-          onValidityChange={fields.report('billingDay')}
+          htmlFor={`${id}-day`}
           error={billingDay === null ? 'Вкажіть день місяця' : undefined}
-        />
+          hint={
+            firstNextMonth
+              ? 'Цей день уже минув: перший платіж буде в наступному місяці.'
+              : undefined
+          }
+        >
+          <DayOfMonthField
+            id={`${id}-day`}
+            value={billingDay}
+            onChange={setBillingDay}
+            invalid={billingDay === null}
+          />
+        </Field>
         {period === 'yearly' ? (
           <Field label="Місяць" htmlFor={`${id}-month`}>
             <Select value={billingMonth} onValueChange={setBillingMonth}>
@@ -253,48 +273,15 @@ export function SubscriptionDialog({
           className="min-h-14"
         />
       </Field>
-      <div className="flex items-start gap-3">
-        <Switch
-          id={`${id}-own`}
-          checked={ownExpense}
-          onCheckedChange={setOwnExpense}
-          aria-describedby={`${id}-own-hint`}
-        />
-        <div className="flex flex-col gap-0.5">
-          <Label htmlFor={`${id}-own`} className="text-body text-foreground">
-            Враховувати в моїх витратах
-          </Label>
-          <p id={`${id}-own-hint`} className="text-caption text-muted-foreground">
-            Вимкніть, якщо платить клієнт: платіж лишиться в списку й календарі, але не в сумах.
-          </p>
-        </div>
-      </div>
-      <div className="flex items-start gap-3">
-        <Switch
-          id={`${id}-essential`}
-          checked={essential}
-          onCheckedChange={setEssential}
-          aria-describedby={`${id}-essential-hint`}
-        />
-        <div className="flex flex-col gap-0.5">
-          <Label htmlFor={`${id}-essential`} className="text-body text-foreground">
-            Обов’язковий
-          </Label>
-          <p id={`${id}-essential-hint`} className="text-caption text-muted-foreground">
-            Оренда, комуналка, телефон. Вимкніть для того, без чого можна обійтися, — його буде
-            видно як «можна скоротити».
-          </p>
-        </div>
-      </div>
-      {/* Only when editing: a new one switched off would vanish from the list right after «додано». */}
-      {s && (
-        <div className="flex items-center gap-3">
-          <Switch id={`${id}-active`} checked={active} onCheckedChange={setActive} />
-          <Label htmlFor={`${id}-active`} className="text-body text-foreground">
-            Активний — показувати в списку місяця
-          </Label>
-        </div>
-      )}
+      <SubscriptionSwitches
+        id={id}
+        ownExpense={ownExpense}
+        onOwnExpense={setOwnExpense}
+        essential={essential}
+        onEssential={setEssential}
+        active={s ? active : undefined}
+        onActive={setActive}
+      />
     </FormDialog>
   )
 }
