@@ -4,7 +4,7 @@ import type { EntityType } from '@shared/entity-types'
 
 /** The modules an operation may reach — through their public API, as the app's pages do. */
 export type InboxApi = {
-  checklists: Pick<Api['checklists'], 'get' | 'instantiate' | 'updateItem'>
+  checklists: Pick<Api['checklists'], 'get' | 'instantiate' | 'updateItem' | 'importTemplate'>
   templates: Pick<Api['templates'], 'create'>
   clients: Pick<Api['clients'], 'get' | 'create'>
   projects: Pick<Api['projects'], 'get' | 'create'>

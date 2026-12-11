@@ -150,6 +150,25 @@ export function runTitle(template: string, now: number): string {
   return (template.length > room ? template.slice(0, room - 1).trimEnd() + '…' : template) + suffix
 }
 
+export const checklistCreate: FormSpec = {
+  op: 'checklist.create',
+  title: 'Новий шаблон чек-листа',
+  submit: 'Додати шаблон',
+  initial: () => ({ title: '', items: '', description: '' }),
+  subtitle: () => 'Пункти — по одному в рядок. Запустити прогін можна зі сторінки шаблону.',
+  fields: () => [
+    { name: 'title', label: 'Назва', kind: 'text' },
+    {
+      name: 'items',
+      label: 'Пункти',
+      kind: 'area',
+      placeholder: 'Кожен пункт з нового рядка',
+      required: () => true
+    },
+    { name: 'description', label: 'Опис', kind: 'area', folded: true }
+  ]
+}
+
 export const checklistStart: FormSpec = {
   op: 'checklist.start',
   title: 'Запустити прогін',

@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import { limitsOf, rangesOf, requiredOf, type NumberRange } from '@/lib/form/limits'
 import {
   bookmarkCreateOp,
+  checklistCreateOp,
   checklistStartOp,
   claudeCreateOp,
   clientCreateOp,
@@ -23,7 +24,7 @@ import {
   type PhoneOpInput,
   type PhoneSection
 } from '@shared/domain/phone'
-import { checklistStart, client, project } from './clients'
+import { checklistCreate, checklistStart, client, project } from './clients'
 import { debt, debtRepay } from './debts'
 import { expense, income, plan, planContribute } from './finance'
 import { bookmark, claude, idea, library, note, question, template, word } from './records'
@@ -40,6 +41,7 @@ import type {
 export type { Draft, DraftValue, FieldSpec, FormContext, FormSpec, OpFormType, Option }
 
 export const FORMS: Record<OpFormType, FormSpec> = {
+  'checklist.create': checklistCreate,
   'checklist.start': checklistStart,
   'template.create': template,
   'client.create': client,
@@ -61,7 +63,7 @@ export const FORMS: Record<OpFormType, FormSpec> = {
 
 /** What a section's «+» offers (repayments and contributions start from their debt or plan). */
 export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
-  checklists: ['checklist.start'],
+  checklists: ['checklist.create', 'checklist.start'],
   templates: ['template.create'],
   clients: ['client.create', 'project.create'],
   income: ['income.create'],
@@ -79,11 +81,14 @@ export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
 
 /** A short name of a form for a switch between the forms of one section. */
 export const FORM_SHORT: Partial<Record<OpFormType, string>> = {
+  'checklist.create': 'Шаблон',
+  'checklist.start': 'Прогін',
   'client.create': 'Клієнт',
   'project.create': 'Проєкт'
 }
 
 const SCHEMA: Record<OpFormType, z.ZodObject> = {
+  'checklist.create': checklistCreateOp,
   'checklist.start': checklistStartOp,
   'template.create': templateCreateOp,
   'client.create': clientCreateOp,

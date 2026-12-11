@@ -258,6 +258,20 @@ describe('checklists', () => {
     return { id: t.id, items: d?.items.map((i) => i.id) ?? [] }
   }
 
+  it('a new checklist template from lines; without items it is refused', async () => {
+    const ok = await s.send({
+      type: 'checklist.create',
+      title: 'Деплой',
+      items: 'Тести\n\n  Збірка  \nРеліз'
+    })
+    const bad = await s.send({ type: 'checklist.create', title: 'Порожній', items: ' \n ' })
+    await s.take()
+    expect(s.ledger.get(bad)?.state).toBe('rejected')
+    const t = await s.v.api.checklists.get(s.ledger.get(ok)?.ref?.id ?? '')
+    expect(t).toMatchObject({ kind: 'template', title: 'Деплой' })
+    expect(t?.items.map((i) => i.text)).toEqual(['Тести', 'Збірка', 'Реліз'])
+  })
+
   it('a run started on the phone with the ticks made before Vault saw it; ticks by its item id', async () => {
     const tpl = await template()
     const start = await s.send({

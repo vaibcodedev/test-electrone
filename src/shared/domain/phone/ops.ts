@@ -18,6 +18,7 @@ import {
 } from './ops-finance'
 import {
   bookmarkCreateOp,
+  checklistCreateOp,
   checklistStartOp,
   checklistTickOp,
   claudeCreateOp,
@@ -35,6 +36,7 @@ import { PHONE_PROTOCOL } from './protocol'
 import type { PhoneSection } from './snapshot'
 
 export const phoneOpSchema = z.discriminatedUnion('type', [
+  checklistCreateOp,
   checklistStartOp,
   checklistTickOp,
   checklistTimeOp,
@@ -66,6 +68,7 @@ export type PhoneOpOf<T extends PhoneOpType> = Extract<PhoneOp, { type: T }>
 
 /** The section an operation belongs to: Vault refuses it while that section is not sent to the phone. */
 export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
+  'checklist.create': 'checklists',
   'checklist.start': 'checklists',
   'checklist.tick': 'checklists',
   'checklist.time': 'checklists',
@@ -90,6 +93,7 @@ export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
 
 /** How the phone names a waiting or refused operation. */
 export const PHONE_OP_LABEL: Record<PhoneOpType, string> = {
+  'checklist.create': 'Новий шаблон чек-листа',
   'checklist.start': 'Запуск чек-листа',
   'checklist.tick': 'Позначка в чек-листі',
   'checklist.time': 'Час на чек-листі',

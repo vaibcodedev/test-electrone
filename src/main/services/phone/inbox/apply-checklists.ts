@@ -5,6 +5,7 @@
  */
 import type { ChecklistDetails, ChecklistItem } from '@shared/domain/checklists'
 import type { PhoneOpOf } from '@shared/domain/phone/ops'
+import { CHECKLIST_ITEMS_MAX } from '@shared/domain/phone/ops-records'
 import { log } from '../../../core/logger'
 import { UserError } from '../../../core/util'
 import type { Applied, ApplyContext } from './types'
@@ -51,6 +52,27 @@ async function template(ctx: ApplyContext, id: string): Promise<ChecklistDetails
   const t = await ctx.api.checklists.get(id)
   if (!t || t.kind !== 'template') throw new UserError(TEMPLATE_GONE)
   return t
+}
+
+export const NO_ITEMS = 'У шаблоні немає жодного пункту'
+
+/** A new template, as an import makes it: one section, the lines are its items. */
+export async function createChecklist(
+  ctx: ApplyContext,
+  op: PhoneOpOf<'checklist.create'>
+): Promise<Applied> {
+  const items = op.items
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, CHECKLIST_ITEMS_MAX)
+  if (!items.length) throw new UserError(NO_ITEMS)
+  const created = await ctx.api.checklists.importTemplate({
+    title: op.title,
+    description: op.description,
+    sections: [{ items }]
+  })
+  return { ref: { type: 'checklist', id: created.id }, message: null }
 }
 
 export async function startRun(

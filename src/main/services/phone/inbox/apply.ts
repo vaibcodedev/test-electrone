@@ -6,7 +6,7 @@ import type { EntityType } from '@shared/entity-types'
 import { PHONE_OP_SECTION, type PhoneOp, type PhoneOpType } from '@shared/domain/phone/ops'
 import { PHONE_SECTION_LABEL, type PhoneSection } from '@shared/domain/phone/snapshot'
 import { UserError } from '../../../core/util'
-import { startRun, tickRun } from './apply-checklists'
+import { createChecklist, startRun, tickRun } from './apply-checklists'
 import { addTime } from './apply-time'
 import {
   contribute,
@@ -32,6 +32,7 @@ import type { Applied, ApplyContext } from './types'
 
 /** What the windows reload after an operation (the same types the app's own writes announce). */
 export const CHANGED: Record<PhoneOpType, EntityType[]> = {
+  'checklist.create': ['checklist'],
   'checklist.start': ['checklist'],
   'checklist.tick': ['checklist'],
   'checklist.time': ['checklist'],
@@ -65,6 +66,8 @@ export async function applyOp(
   const section = PHONE_OP_SECTION[op.type]
   if (!sections.includes(section)) throw new UserError(sectionOff(section))
   switch (op.type) {
+    case 'checklist.create':
+      return createChecklist(ctx, op)
     case 'checklist.start':
       return startRun(ctx, op)
     case 'checklist.tick':

@@ -57,6 +57,15 @@ export const checklistStartOp = z.object({
   ticks: z.array(phoneTickSchema).max(MAX_TICKS).default([])
 })
 
+/** A new checklist template: the items are one per line (empty lines dropped); Vault makes it as an import does. */
+export const CHECKLIST_ITEMS_MAX = 200
+export const checklistCreateOp = z.object({
+  type: z.literal('checklist.create'),
+  title: checklistInputSchema.shape.title,
+  description: checklistInputSchema.shape.description,
+  items: z.string().max(CHECKLIST_ITEMS_MAX * 200)
+})
+
 /**
  * A tick in a run: `run` — the run's id, or `startOp` — the id of the inbox item that starts it (the run is not in a
  * snapshot yet; `item` is then the template's item id). Exactly one of the two.

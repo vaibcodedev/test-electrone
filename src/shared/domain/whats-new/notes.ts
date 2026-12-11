@@ -21,6 +21,16 @@ export interface ReleaseNotes {
 
 export const RELEASE_NOTES: readonly ReleaseNotes[] = [
   {
+    version: '0.1.0-beta.98',
+    date: '2026-12-11',
+    items: [
+      {
+        title: 'Новий шаблон чек-листа з телефона',
+        text: 'У розділі «Чек-листи» на телефоні «Додати» тепер створює шаблон: назва й пункти по одному в рядок. Запустити прогін можна окремою вкладкою або зі сторінки шаблону.'
+      }
+    ]
+  },
+  {
     version: '0.1.0-beta.97',
     date: '2026-12-11',
     items: [
