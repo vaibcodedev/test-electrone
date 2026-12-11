@@ -40,9 +40,9 @@
   --border: rgb(20 22 15 / 0.09);
   --input: rgb(20 22 15 / 0.2);
   --ring: #55700a;
-  --danger: #b02a33;
-  --success: #266632;
-  --warn: #855505;
+  --danger: #a9222d;
+  --success: #21612e;
+  --warn: #7a4b00;
   --text-meta: 12px;
   --text-caption: 13px;
   --text-body: 14px;
@@ -63,7 +63,7 @@
     --border: rgb(255 255 255 / 0.08);
     --input: rgb(255 255 255 / 0.2);
     --ring: #d4f542;
-    --danger: #ff5c63;
+    --danger: #ff787c;
     --success: #6fdc84;
     --warn: #ffb547;
     color-scheme: dark;

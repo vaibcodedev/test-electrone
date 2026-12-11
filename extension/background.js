@@ -24,7 +24,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await chrome.storage.session.set({
           [`area-error:${tab.id}`]: { url: tab.url, at: Date.now() }
         })
-        await showBadge(tab.id, '!', '#b02a33')
+        await showBadge(tab.id, '!', '#a9222d')
         await chrome.action.openPopup().catch(() => {})
         sendResponse({ ok: false, error: String(e?.message || e) })
       })

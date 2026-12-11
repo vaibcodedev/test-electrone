@@ -98,7 +98,10 @@ const dark = theme(block('.dark'))
 const sand = { light: hex('#e6dbc0'), dark: hex('#120e06') }
 
 /** [label, fg(t), bg(t), min] — min 4.5 for text, 3 for rings and borders of controls; 0 = for information. */
-const tint = (name, a) => (t) => over(t[name], a, t.surface)
+const tint =
+  (name, a, under = 'surface') =>
+  (t) =>
+    over(t[name], a, t[under])
 const rows = [
   ['Текст `foreground` на `card`', (t) => t.foreground, (t) => t.card, 4.5],
   ['Текст `foreground` на `surface`', (t) => t.foreground, (t) => t.surface, 4.5],
@@ -131,6 +134,21 @@ const rows = [
   ['Бейдж `warn` (`/12` на `surface`)', (t) => t.warn, tint('warn', 0.12), 4.5],
   ['Бейдж `info` (`/12` на `surface`)', (t) => t.info, tint('info', 0.12), 4.5],
   ['Бейдж `destructive` (`/8` на `surface`)', (t) => t.destructive, tint('destructive', 0.08), 4.5],
+  // A status badge on a record card under the pointer (the card paints --tile-hover).
+  [
+    'Бейдж `success` (`/12` на `--tile-hover`)',
+    (t) => t.success,
+    tint('success', 0.12, 'tile-hover'),
+    4.5
+  ],
+  ['Бейдж `warn` (`/12` на `--tile-hover`)', (t) => t.warn, tint('warn', 0.12, 'tile-hover'), 4.5],
+  ['Бейдж `info` (`/12` на `--tile-hover`)', (t) => t.info, tint('info', 0.12, 'tile-hover'), 4.5],
+  [
+    'Бейдж `destructive` (`/8` на `--tile-hover`)',
+    (t) => t.destructive,
+    tint('destructive', 0.08, 'tile-hover'),
+    4.5
+  ],
   ['Кільце фокуса `ring` до `card`', (t) => t.ring, (t) => t.card, 3],
   ['Кільце фокуса `ring` до `surface`', (t) => t.ring, (t) => t.surface, 3],
   ['`ink-accent` (фокус на ink) до `ink`', (t) => t['ink-accent'], (t) => t.ink, 3],

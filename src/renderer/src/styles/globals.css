@@ -197,7 +197,7 @@
   --accent: #e4e7de;
   --accent-foreground: #14160f;
   /* Status colours are text colours: ≥4.5:1 to surface (bright hues live in chart-*). */
-  --destructive: #b02a33;
+  --destructive: #a9222d;
   --destructive-foreground: #ffffff;
   --border: rgb(20 22 15 / 0.09);
   /* Edge of popovers, menus and select lists: the line between them and the cards they open over. */
@@ -222,9 +222,9 @@
   --lime: #d4f542;
   --lime-foreground: #14160f;
   --lime-soft: #eef8c4;
-  --warn: #855505;
-  --info: #4a55b8;
-  --success: #266632;
+  --warn: #7a4b00;
+  --info: #424bad;
+  --success: #21612e;
 }
 
 .dark {
@@ -245,7 +245,7 @@
   --muted-foreground: #b2b4ba;
   --accent: #2d2e33;
   --accent-foreground: #f3f4f1;
-  --destructive: #ff5c63;
+  --destructive: #ff787c;
   /* White on the bright dark-theme red was 3:1; ink text gives ≈6:1. */
   --destructive-foreground: #14160f;
   --border: rgb(255 255 255 / 0.08);
