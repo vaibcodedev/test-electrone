@@ -29,9 +29,14 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return
   const key = request.mode === 'navigate' ? '/' : request
   event.respondWith(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.match(key))
-      .then((hit) => hit ?? fetch(request))
+    caches.open(CACHE).then(async (cache) => {
+      const hit = await cache.match(key)
+      if (hit) return hit
+      const res = await fetch(request)
+      // A rare font subset (not precached, vite.config.mts): kept after its first use, for offline starts.
+      if (res.ok && url.pathname.startsWith('/assets/') && url.pathname.endsWith('.woff2'))
+        await cache.put(request, res.clone())
+      return res
+    })
   )
 })

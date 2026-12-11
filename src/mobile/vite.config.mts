@@ -13,6 +13,13 @@ import { aliases } from '../../aliases.mjs'
 const root = resolve('src/mobile')
 const publicDir = join(root, 'public')
 
+/**
+ * Font subsets the interface never needs offline (Ukrainian and English text, digits, the hryvnia sign live in
+ * latin / cyrillic and their -ext). The browser asks for them only when a record holds such characters; sw.js keeps
+ * them after that first use.
+ */
+const RARE_FONT = /-(greek|vietnamese|math|symbols)-[\w-]+\.woff2$/
+
 /** sw.js with the list of the build's files; its version changes with any of them. */
 function serviceWorker(): Plugin {
   return {
@@ -31,6 +38,7 @@ function serviceWorker(): Plugin {
         ...Object.keys(bundle),
         ...copied.map((f) => f.slice(publicDir.length + 1).replaceAll('\\', '/'))
       ]
+        .filter((name) => !RARE_FONT.test(name))
         // The assets server redirects /index.html to /: a redirected answer can't serve a navigation.
         .map((name) => (name === 'index.html' ? '/' : `/${name}`))
       const source = readFileSync(join(root, 'sw.js'), 'utf8')
