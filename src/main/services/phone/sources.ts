@@ -13,6 +13,7 @@ import type {
   IdeasApi,
   JobsApi,
   LibrariesApi,
+  MentionsApi,
   NotesApi,
   PinsApi,
   PlansApi,
@@ -42,6 +43,8 @@ export interface PhoneSources {
   platforms: Pick<PlatformsApi, 'list'>
   /** Which records are in «Обране» (the phone's «Обране» filter): type and id only. */
   pins: Pick<PinsApi, 'refs'>
+  /** Whether the records free text links to are live: a link to one in the trash loses its name (safe-text.ts). */
+  mentions: Pick<MentionsApi, 'resolve'>
 }
 
 const PAGE = 500

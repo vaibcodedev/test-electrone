@@ -1,7 +1,8 @@
 /**
  * Builds the phone snapshot of the chosen sections and checks it against the shared schema (which also drops any
  * field it doesn't list — a second allowlist after the per-section mapping). Record links to what the phone never
- * shows lose their names (safe-text.ts). Between sections it yields to the event loop, so the window stays responsive.
+ * shows, or that are in the trash, lose their names (safe-text.ts). Between sections it yields to the event loop, so
+ * the window stays responsive.
  */
 import {
   PHONE_SECTIONS,
@@ -33,7 +34,7 @@ import {
   questionsSection,
   templatesSection
 } from './sections-records'
-import { hiddenTypes, phoneSafe, phoneSafeText } from './safe-text'
+import { goneLinks, hiddenTypes, phoneSafe, phoneSafeText, type HiddenLinks } from './safe-text'
 import { Favorites, TagNames, type PhoneSources } from './sources'
 
 /** Lets other work of the main process (IPC, windows) run between sections. */
@@ -116,8 +117,10 @@ export async function buildSnapshot(
   inbox?: InboxInfo
 ): Promise<PhoneSnapshot> {
   const tags = new TagNames()
-  const hidden = hiddenTypes(chosen)
-  const sections = phoneSafe(await buildSections(src, chosen, now, tags), hidden)
+  const types = hiddenTypes(chosen)
+  const raw = await buildSections(src, chosen, now, tags)
+  const hidden: HiddenLinks = { types, refs: await goneLinks(raw, types, src.mentions) }
+  const sections = phoneSafe(raw, hidden)
   // Keyed by the tag names exactly as the sections carry them (made safe the same way).
   const tagColors = Object.fromEntries(
     Object.entries(tags.colors()).map(([name, color]) => [phoneSafeText(name, hidden), color])

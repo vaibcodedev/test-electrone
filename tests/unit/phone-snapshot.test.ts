@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PhoneSources } from '@main/services/phone/sources'
+import { MentionService } from '@main/services/mention-service'
 import { PinService } from '@main/services/pin-service'
 import { PHONE_SECTIONS, snapshotSchema } from '@shared/domain/phone/snapshot'
 import { openVault, type Vault } from './support/vault'
@@ -174,7 +175,10 @@ function stubSources(): PhoneSources {
     english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
     jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) },
     platforms: { list: async () => [] },
-    pins: { refs: async () => [] }
+    pins: { refs: async () => [] },
+    mentions: {
+      resolve: async (refs) => refs.map((r) => ({ ...r, title: '', state: 'live' as const }))
+    }
   }
 }
 
@@ -303,6 +307,29 @@ describe('phone snapshot: a real database', () => {
     expect(json).not.toContain('Видалений шаблон')
     const list = snap.sections.checklists?.find((c) => c.title === 'Перед релізом')
     expect(list?.items.map((i) => i.text)).toEqual(['Прогнати тести'])
+  })
+
+  it('a link to a record in the trash loses its name, one to a live record keeps it', async () => {
+    const live = await v.api.checklists.create({ title: 'Живий чек-лист' })
+    const gone = await v.api.checklists.create({ title: 'Таємний план звільнення' })
+    await v.api.checklists.remove(gone.id)
+    const text = `[Живий чек-лист](vault:checklist/${live.id}) і [Таємний план звільнення](vault:checklist/${gone.id})`
+    await v.api.templates.create({ title: 'Відгук', body: text })
+    const mentions = new MentionService(v.db, v.registry).api()
+    const resolve = vi.fn(mentions.resolve)
+    const snap = await buildSnapshot(
+      { ...sources(), mentions: { resolve } },
+      ['templates'],
+      NOW,
+      't'
+    )
+    const json = JSON.stringify(snap)
+    expect(json).toContain(`[Живий чек-лист](vault:checklist/${live.id})`)
+    expect(json).not.toContain('Таємний план')
+    expect(json).not.toContain(gone.id)
+    expect(json).toContain('[прихований запис]')
+    // One lookup for the whole snapshot.
+    expect(resolve).toHaveBeenCalledTimes(1)
   })
 
   it('carries «Обране» and the platforms for the phone filters', async () => {
