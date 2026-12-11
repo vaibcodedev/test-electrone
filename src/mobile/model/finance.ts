@@ -1,7 +1,7 @@
 /** Доходи й витрати: month totals and records as Vault counted them — the phone only shows the numbers. */
 import { EXPENSE_CATEGORY_LABEL, INCOME_KIND_LABEL } from '@shared/domain/finance'
 import type { SectionData } from '@shared/domain/phone'
-import { day, entry, facts, labelOf, markdown, monthName, sum, sums, tileSums } from './helpers'
+import { day, entry, facts, labelOf, monthName, prose, sum, sums, tileSums } from './helpers'
 import type { Entry, Figure, Group, Mark } from './types'
 
 type Month = SectionData<'income'>['months'][number]
@@ -72,7 +72,7 @@ export function incomeGroups(data: SectionData<'income'>): SectionParts {
       marks: [{ text: labelOf(INCOME_KIND_LABEL, i.kind), tone: 'outline' }],
       blocks: [
         { type: 'hero', label: 'Сума', value: sum(i.amount, i.currency), aside: day(i.at) },
-        ...markdown(i.note, 'Нотатка')
+        ...prose(i.note, 'Нотатка')
       ]
     })
   )
@@ -127,7 +127,7 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
       ],
       blocks: [
         { type: 'hero', label: 'Сума', value: sum(e.amount, e.currency), aside: day(e.at) },
-        ...markdown(e.note, 'Нотатка')
+        ...prose(e.note, 'Нотатка')
       ]
     })
   )
@@ -155,7 +155,7 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
             ? `Оплачено за місяць: ${sum(s.paidAmount ?? s.amount, s.currency)}`
             : undefined
         },
-        ...markdown(s.note, 'Нотатка')
+        ...prose(s.note, 'Нотатка')
       ]
     })
   )

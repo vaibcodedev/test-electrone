@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { type ExtraProps } from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 import remarkGfm from 'remark-gfm'
 import { parseVaultHref } from '@shared/wikilinks'
 import { highlight } from '../../lib/highlight'
+import { CopyButton } from '../copy-button'
 import { recordHref } from '../../lib/route'
 import { linkedRecord, sectionIcon } from '../../model/nav'
 import { PHONE_SECTIONS } from '@shared/domain/phone'
@@ -17,6 +18,16 @@ function safeUrl(url: string): string {
   const ref = parseVaultHref(url)
   const to = ref && linkedRecord(ref.type, ref.id)
   return to ? recordHref(to.section, to.key) : ''
+}
+
+type Element = NonNullable<ExtraProps['node']>
+type ElementContent = Element['children'][number]
+
+/** The text of a code element as written (react-markdown passes the parsed tree as `node`). */
+function hastText(node: Element | ElementContent | undefined): string {
+  if (!node) return ''
+  if (node.type === 'text') return node.value
+  return 'children' in node ? node.children.map(hastText).join('') : ''
 }
 
 const sectionOf = (href: string): (typeof PHONE_SECTIONS)[number] | undefined =>
@@ -54,12 +65,38 @@ export function SafeMarkdown({ source }: { source: string }): ReactElement {
               </a>
             )
           },
-          code: ({ className, children }) => {
-            const lang = /language-([\w-]+)/.exec(className ?? '')?.[1]
-            if (!lang) return <code>{children}</code>
+          // A wide table scrolls inside its own box: the page never moves sideways.
+          table: ({ children }) => (
+            <div
+              role="region"
+              aria-label="Таблиця"
+              tabIndex={0}
+              className="max-w-full scroll-fade-x overflow-x-auto overscroll-x-contain"
+            >
+              <table>{children}</table>
+            </div>
+          ),
+          // A code block: highlighted like on the computer, with «Скопіювати» always shown (no hover on a phone).
+          pre: ({ node }) => {
+            const code = node?.children.find(
+              (c): c is Element => c.type === 'element' && c.tagName === 'code'
+            )
+            const classes = code?.properties.className
+            const lang = (Array.isArray(classes) ? classes : [])
+              .map(String)
+              .find((c) => c.startsWith('language-'))
+              ?.slice('language-'.length)
+            const text = hastText(code).replace(/\n$/, '')
             // highlight() escapes the text and adds only class names: no styles, nothing from outside.
-            const html = highlight(String(children).replace(/\n$/, ''), lang)
-            return <code className="hljs" dangerouslySetInnerHTML={{ __html: html }} />
+            const html = highlight(text, lang)
+            return (
+              <div className="flex items-start gap-1 rounded-xl bg-(--code-bg) py-1 pr-1">
+                <pre className="min-w-0 flex-1 bg-transparent! py-3! pr-0!">
+                  <code className="hljs" dangerouslySetInnerHTML={{ __html: html }} />
+                </pre>
+                <CopyButton text={text} variant="code" />
+              </div>
+            )
           }
         }}
       >

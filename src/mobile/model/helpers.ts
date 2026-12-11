@@ -88,6 +88,10 @@ export const code = (text: string, label: string, lang: string): Block[] =>
 export const plain = (text: string, label?: string): Block[] =>
   text.trim() ? [{ type: 'text', label, text }] : []
 
+/** A plain-text field Vault edits as a text box (not Markdown): its line breaks, no copy button. */
+export const prose = (text: string, label?: string): Block[] =>
+  text.trim() ? [{ type: 'text', label, text, copy: false }] : []
+
 function strings(value: unknown, out: string[]): void {
   if (typeof value === 'string') out.push(value)
   else if (value && typeof value === 'object') for (const v of Object.values(value)) strings(v, out)

@@ -65,3 +65,14 @@ textarea {
 [data-slot='command-item'] {
   min-height: 2.75rem;
 }
+
+/* A table in a record (SafeMarkdown): columns keep a readable width and its box scrolls sideways, not the page. */
+.prose-vault table {
+  width: max-content;
+  min-width: 100%;
+}
+.prose-vault :is(th, td) {
+  min-width: 6rem;
+  max-width: 16rem;
+  overflow-wrap: break-word;
+}

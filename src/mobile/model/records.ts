@@ -28,6 +28,7 @@ import {
   markOf,
   plain,
   preview,
+  prose,
   webHref
 } from './helpers'
 import type { Entry, Group, Mark, TickTarget } from './types'
@@ -101,12 +102,16 @@ export const templateGroups = (data: SectionData<'templates'>): Group[] =>
         ],
         tags: t.tags,
         updatedAt: t.updatedAt,
+        // In Vault's order: when to use it, the text (filled and copied here), the note to oneself.
         blocks: [
-          ...t.versions.flatMap((v, i) =>
-            plain(v.body, t.versions.length > 1 ? v.name || `Варіант ${i + 1}` : 'Текст')
+          ...prose(
+            t.trigger,
+            t.situation === 'small_talk' ? 'Фраза клієнта' : 'Коли використовувати'
           ),
-          ...facts([{ label: 'Коли надсилати', value: t.trigger }]),
-          ...markdown(t.note, 'Нотатка')
+          ...(t.versions.some((v) => v.body.trim())
+            ? [{ type: 'template' as const, versions: t.versions }]
+            : []),
+          ...prose(t.note, 'Нотатка для себе')
         ]
       })
     )
@@ -161,7 +166,7 @@ export const claudeGroups = (data: SectionData<'claude'>): Group[] =>
         tags: c.tags,
         updatedAt: c.updatedAt,
         blocks: [
-          ...markdown(c.summary, 'Коротко'),
+          ...prose(c.summary, 'Коротко'),
           ...markdown(c.content, c.kind === 'prompt' ? 'Текст промту' : 'Вміст', true),
           ...facts([link('Посилання', c.url)])
         ]
@@ -180,7 +185,7 @@ export const libraryGroups = (data: SectionData<'libraries'>): Group[] =>
         tags: l.tags,
         updatedAt: l.updatedAt,
         blocks: [
-          ...markdown(l.purpose, 'Для чого'),
+          ...prose(l.purpose, 'Для чого'),
           ...code(l.installCmd, 'Встановлення', 'bash'),
           ...facts([
             link('npm', l.npmUrl),
@@ -218,7 +223,7 @@ export const bookmarkGroups = (data: SectionData<'bookmarks'>): Group[] =>
             { label: 'Посилання', value: b.url, href: webHref(b.url) },
             { label: 'Оцінка', value: b.rating > 0 ? `${stars(b.rating)} ${b.rating} з 5` : '' }
           ]),
-          ...markdown(b.description, 'Опис'),
+          ...prose(b.description, 'Опис'),
           ...markdown(b.notes, 'Нотатки')
         ]
       })
@@ -246,8 +251,8 @@ export const wordGroups = (data: SectionData<'english'>): Group[] =>
           ]),
           ...plain(w.example, 'Приклади'),
           ...plain(w.exampleTranslation, 'Переклад прикладів'),
-          ...markdown(w.context, 'Контекст'),
-          ...markdown(w.notes, 'Нотатки')
+          ...prose(w.context, 'Джерело'),
+          ...prose(w.notes, 'Нотатки')
         ]
       })
     )

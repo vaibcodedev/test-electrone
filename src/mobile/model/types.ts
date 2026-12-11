@@ -55,8 +55,10 @@ export type Block =
   | { type: 'markdown'; label?: string; text: string; copy?: boolean }
   /** Code (an install command): highlighted on the code background, with «Скопіювати». */
   | { type: 'code'; label?: string; text: string; lang: string }
-  /** Plain text with its line breaks (a template, examples), with «Скопіювати». */
-  | { type: 'text'; label?: string; text: string }
+  /** Plain text with its line breaks: a template, examples (with «Скопіювати»), a plain note (`copy` false). */
+  | { type: 'text'; label?: string; text: string; copy?: boolean }
+  /** A template's versions: its {variables} filled in on the phone, then copied (TemplateFill). */
+  | { type: 'template'; versions: { name: string; body: string }[] }
   /** `tick` — a run that can be ticked here: its id, or the id of the entry that starts it on this phone. */
   | { type: 'checklist'; items: CheckItem[]; tick?: TickTarget }
   /** The record's main number on an ink card (a debt's balance, a plan's monthly sum, a month's profit). */
