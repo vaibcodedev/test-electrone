@@ -2,8 +2,9 @@
  * An operation as text a person can copy: its label, then «Поле: значення» for what was filled — for entries that
  * never reached Vault (the phone was disconnected) and for refused ones.
  */
-import { fmtDayFull } from '@/lib/format/format'
+import { fmtDateTime, fmtDayFull, fmtMinutes } from '@/lib/format/format'
 import {
+  isTimeOp,
   PHONE_OP_LABEL,
   type OutboxEntry,
   type PhoneOp,
@@ -19,7 +20,7 @@ const BARE = {
 
 function valueText(op: PhoneOp, name: string, value: unknown): string | null {
   if (value === null || value === undefined || value === '' || value === false) return null
-  if (op.type === 'checklist.tick') return null
+  if (op.type === 'checklist.tick' || isTimeOp(op.type)) return null
   const field = FORMS[op.type].fields(BARE).find((f) => f.name === name)
   if (!field) return null
   if (value === true) return 'так'
@@ -43,7 +44,12 @@ function rawText(op: PhoneOp): string {
 export function opText(op: PhoneOp): string {
   if (!Object.hasOwn(PHONE_OP_LABEL, op.type)) return rawText(op)
   const lines = [PHONE_OP_LABEL[op.type]]
-  if (op.type !== 'checklist.tick')
+  if (op.type === 'project.time' || op.type === 'checklist.time')
+    lines.push(
+      `Початок: ${fmtDateTime(op.startedAt)}`,
+      `Тривалість: ${fmtMinutes(Math.round((op.endedAt - op.startedAt) / 60_000))}`
+    )
+  else if (op.type !== 'checklist.tick')
     for (const f of FORMS[op.type].fields(BARE)) {
       const text = valueText(op, f.name, (op as Record<string, unknown>)[f.name])
       if (text !== null) lines.push(`${f.label}: ${text}`)

@@ -8,6 +8,7 @@ import {
   PHONE_SECTIONS,
   SNAPSHOT_FORMAT,
   snapshotSchema,
+  type ComputerTimer,
   type PhoneSection,
   type InboxInfo,
   type PhoneSnapshot,
@@ -106,6 +107,27 @@ export async function buildSections(
 }
 
 /**
+ * The computer's running timer, when it runs on a record the snapshot carries (after phoneSafe: its title is the one
+ * the phone shows). A card's or a local project's timer is not the phone's business.
+ */
+async function computerTimer(
+  src: PhoneSources,
+  sections: SnapshotSections
+): Promise<ComputerTimer | undefined> {
+  const t = await src.timer.running()
+  if (!t) return undefined
+  const title =
+    t.entityType === 'project'
+      ? sections.clients?.projects.find((p) => p.id === t.entityId)?.title
+      : t.entityType === 'checklist'
+        ? sections.checklists?.find((c) => c.id === t.entityId)?.title
+        : undefined
+  return title === undefined
+    ? undefined
+    : { type: t.entityType, id: t.entityId, title, startedAt: t.startedAt }
+}
+
+/**
  * The whole snapshot, checked by the schema; throws (ZodError) when the builder and the schema disagree. `inbox` —
  * adding from the phone is on (runner.ts).
  */
@@ -132,6 +154,7 @@ export async function buildSnapshot(
     appVersion,
     sections,
     tagColors,
-    inbox
+    inbox,
+    timer: await computerTimer(src, sections)
   })
 }

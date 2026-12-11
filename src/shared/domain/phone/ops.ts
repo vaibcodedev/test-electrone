@@ -30,15 +30,18 @@ import {
   templateCreateOp,
   wordCreateOp
 } from './ops-records'
+import { checklistTimeOp, projectTimeOp } from './ops-time'
 import { PHONE_PROTOCOL } from './protocol'
 import type { PhoneSection } from './snapshot'
 
 export const phoneOpSchema = z.discriminatedUnion('type', [
   checklistStartOp,
   checklistTickOp,
+  checklistTimeOp,
   templateCreateOp,
   clientCreateOp,
   projectCreateOp,
+  projectTimeOp,
   incomeCreateOp,
   expenseCreateOp,
   debtCreateOp,
@@ -65,9 +68,11 @@ export type PhoneOpOf<T extends PhoneOpType> = Extract<PhoneOp, { type: T }>
 export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
   'checklist.start': 'checklists',
   'checklist.tick': 'checklists',
+  'checklist.time': 'checklists',
   'template.create': 'templates',
   'client.create': 'clients',
   'project.create': 'clients',
+  'project.time': 'clients',
   'income.create': 'income',
   'expense.create': 'expenses',
   'debt.create': 'debts',
@@ -87,9 +92,11 @@ export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
 export const PHONE_OP_LABEL: Record<PhoneOpType, string> = {
   'checklist.start': 'Запуск чек-листа',
   'checklist.tick': 'Позначка в чек-листі',
+  'checklist.time': 'Час на чек-листі',
   'template.create': 'Новий шаблон',
   'client.create': 'Новий клієнт',
   'project.create': 'Новий проєкт',
+  'project.time': 'Час на проєкті',
   'income.create': 'Дохід',
   'expense.create': 'Витрата',
   'debt.create': 'Новий борг',
@@ -118,6 +125,8 @@ export function phoneOpTitle(op: PhoneOpInput): string {
     case 'bookmark.create':
       return op.title || op.url
     case 'checklist.tick':
+    case 'checklist.time':
+    case 'project.time':
     case 'debt.repay':
     case 'plan.contribute':
       return ''

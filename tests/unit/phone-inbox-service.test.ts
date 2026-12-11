@@ -62,7 +62,8 @@ async function service(wrap?: (f: PhoneFetch) => PhoneFetch): Promise<{
     clients: s.v.api.clients,
     projects: s.v.api.projects,
     platforms: s.v.api.platforms,
-    pins: { refs: async () => [] }
+    pins: { refs: async () => [] },
+    timer: { running: async () => null }
   } as unknown as PhoneSources
   const phone = new PhoneService({
     store: new MemoryStore(),

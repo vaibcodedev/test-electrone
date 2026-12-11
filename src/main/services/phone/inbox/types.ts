@@ -19,10 +19,18 @@ export type InboxApi = {
   bookmarks: Pick<Api['bookmarks'], 'createFromUrl'>
   english: Pick<Api['english'], 'create'>
   jobs: Pick<Api['jobs'], 'createQuestion'>
+  timer: Pick<Api['timer'], 'list' | 'create'>
 }
 
 export interface RecordRef {
-  type: EntityType | 'income' | 'expense' | 'debtEntry' | 'contribution' | 'checklistItem'
+  type:
+    | EntityType
+    | 'income'
+    | 'expense'
+    | 'debtEntry'
+    | 'contribution'
+    | 'checklistItem'
+    | 'timeRecord'
   id: string
 }
 

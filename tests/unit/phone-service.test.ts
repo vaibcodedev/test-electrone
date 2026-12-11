@@ -61,7 +61,11 @@ function notes(titles: () => string[], reads?: { n: number }): PhoneSources {
       body: '',
       folder: ''
     })) as never[]
-  return { notes: { list }, pins: { refs: async () => [] } } as unknown as PhoneSources
+  return {
+    notes: { list },
+    pins: { refs: async () => [] },
+    timer: { running: async () => null }
+  } as unknown as PhoneSources
 }
 
 interface Setup {

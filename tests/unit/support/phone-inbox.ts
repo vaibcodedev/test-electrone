@@ -79,7 +79,8 @@ export async function inboxSetup(): Promise<InboxSetup> {
     libraries: knowledge.librariesApi(),
     bookmarks: knowledge.bookmarksApi(),
     english: v.api.english,
-    jobs: v.api.jobs
+    jobs: v.api.jobs,
+    timer: v.api.timer
   }
   const clock = { now: new Date(2026, 11, 11, 12).getTime() }
   const cloud = fakeCloud(() => clock.now)

@@ -141,6 +141,11 @@ export class OutboxController {
     this.noticeTimer = setTimeout(() => this.patch({ notice: null }), NOTICE_MS)
   }
 
+  /** A word over the screen for a moment, where the adding notices show («Менше хвилини — час не записано»). */
+  notify(text: string): void {
+    this.say(text)
+  }
+
   /** Queues an operation (checked by the shared schema; throws when it doesn't pass) and tries to send it. */
   async add(input: PhoneOpInput, snapshot: PhoneSnapshot | null): Promise<OutboxEntry> {
     const entry = await this.outbox.add(input)

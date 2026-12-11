@@ -19,7 +19,8 @@ import type {
   PlansApi,
   PlatformsApi,
   ProjectsApi,
-  TemplatesApi
+  TemplatesApi,
+  TimerApi
 } from '@shared/api'
 import type { EntityRef, Tag } from '@shared/domain/common'
 import type { EntityType } from '@shared/entity-types'
@@ -44,6 +45,8 @@ export interface PhoneSources {
   jobs: Pick<JobsApi, 'questions'>
   /** The choice list of the client and project forms on the phone (snapshot `inbox`). */
   platforms: Pick<PlatformsApi, 'list'>
+  /** The computer's running timer and the time recorded on runs (a CRM project's comes with the project). */
+  timer: Pick<TimerApi, 'running' | 'summary'>
   /** Which records are in «Обране» (the phone's «Обране» filter): type and id only. */
   pins: Pick<PinsApi, 'refs'>
   /** Whether the records free text links to are live: a link to one in the trash loses its name (safe-text.ts). */

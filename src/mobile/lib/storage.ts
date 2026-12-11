@@ -4,6 +4,7 @@
  * Vault (the outbox). «Від’єднати» wipes it all; what never reached Vault is kept aside («lost») until it is copied.
  */
 import type { OutboxEntry, OutboxStorage } from '@shared/domain/phone'
+import type { PhoneTimer } from '../model/timer'
 
 export interface StoredPairing {
   url: string
@@ -29,6 +30,9 @@ export interface PhoneStorage {
   /** Added here but never applied when the phone was disconnected: shown until the person lets them go. */
   lost(): Promise<OutboxEntry[]>
   saveLost(entries: OutboxEntry[]): Promise<void>
+  /** The phone's running timer (model/timer.ts): its start moment, nothing else. */
+  timer(): Promise<PhoneTimer | null>
+  saveTimer(timer: PhoneTimer | null): Promise<void>
   wipe(): Promise<void>
 }
 
@@ -136,6 +140,15 @@ export class IdbStorage implements PhoneStorage {
   async saveLost(entries: OutboxEntry[]): Promise<void> {
     if (entries.length) await this.run('readwrite', (s) => s.put(entries, 'lost'))
     else await this.run('readwrite', (s) => s.delete('lost'))
+  }
+
+  async timer(): Promise<PhoneTimer | null> {
+    return ((await this.run('readonly', (s) => s.get('timer'))) as PhoneTimer) ?? null
+  }
+
+  async saveTimer(timer: PhoneTimer | null): Promise<void> {
+    if (timer) await this.run('readwrite', (s) => s.put(timer, 'timer'))
+    else await this.run('readwrite', (s) => s.delete('timer'))
   }
 
   async wipe(): Promise<void> {

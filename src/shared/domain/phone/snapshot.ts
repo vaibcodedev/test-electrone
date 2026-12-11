@@ -56,6 +56,16 @@ export const inboxInfoSchema = z.object({
 
 export type InboxInfo = z.output<typeof inboxInfoSchema>
 
+/** A timer running on the computer: which record ( of the timer: project / checklist), since when. */
+export const computerTimerSchema = z.object({
+  type: z.string().max(40),
+  id: z.string().max(100),
+  title: z.string(),
+  startedAt: z.number().int()
+})
+
+export type ComputerTimer = z.output<typeof computerTimerSchema>
+
 export const SNAPSHOT_FORMAT = 'vault-phone-snapshot'
 
 export const snapshotSchema = z.object({
@@ -85,7 +95,12 @@ export const snapshotSchema = z.object({
    * none: the phone draws such tags without a colour.
    */
   tagColors: z.record(z.string(), z.string()).optional(),
-  inbox: inboxInfoSchema.optional()
+  inbox: inboxInfoSchema.optional(),
+  /**
+   * The timer running on the computer when the snapshot was made — only on a record the phone shows (a CRM project, a
+   * checklist run): the phone shows it read only, «станом на» the snapshot. Absent — none, or older Vaults.
+   */
+  timer: computerTimerSchema.optional()
 })
 
 export type PhoneSnapshot = z.output<typeof snapshotSchema>

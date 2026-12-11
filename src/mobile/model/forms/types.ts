@@ -3,7 +3,12 @@
  * folded), drawn by one form component and turned into the operation by `buildOp` (index.ts). Limits, required
  * fields and ranges come from the operation's schema — the same as the desktop's.
  */
-import type { PhoneOpInput, PhoneOpType, PhoneSnapshot } from '@shared/domain/phone'
+import type {
+  PhoneOpInput,
+  PhoneOpType,
+  PhoneSnapshot,
+  PhoneTimeOpType
+} from '@shared/domain/phone'
 
 export type DraftValue = string | number | boolean | null
 /** The form's values by field name: text — string, number and date — number | null, choice — string | null. */
@@ -74,7 +79,8 @@ export type FieldSpec = FieldBase &
     | { kind: 'switch' }
   )
 
-export type OpFormType = Exclude<PhoneOpType, 'checklist.tick'>
+/** Operations with a form: a tick and the timer's time are made by a tap, not filled in. */
+export type OpFormType = Exclude<PhoneOpType, 'checklist.tick' | PhoneTimeOpType>
 
 export interface FormSpec {
   op: OpFormType

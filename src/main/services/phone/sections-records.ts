@@ -27,6 +27,11 @@ export async function checklistsSection(
       favorite: fav.has('checklist', c.id),
       total: c.total,
       done: c.done,
+      ...(c.kind === 'run'
+        ? {
+            trackedMinutes: (await src.timer.summary({ type: 'checklist', id: c.id })).totalMinutes
+          }
+        : {}),
       items: details.items.map((i) => ({
         id: i.id,
         text: i.text,

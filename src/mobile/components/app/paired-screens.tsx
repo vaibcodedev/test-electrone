@@ -2,17 +2,21 @@ import { useMemo, useState, useSyncExternalStore, type ReactElement } from 'reac
 import type { PhoneSection } from '@shared/domain/phone'
 import { AddContext, type AddActions } from '../../lib/add-context'
 import type { PhoneController, ReadyState } from '../../lib/controller'
-import { useRoute } from '../../lib/route'
+import { recordHref, useRoute } from '../../lib/route'
 import { clearSectionFilters } from '../../lib/section-filters'
 import { TagColorsContext } from '../../lib/tag-colors'
 import { PENDING_KEY, pendingItems, waitingCount, withPhoneTicks } from '../../model/pending'
 import { recordActions } from '../../model/record-actions'
 import { findEntry, sectionViews, tagColors } from '../../model/sections'
+import { computerTimerKey, timerTarget } from '../../model/timer'
+import { ComputerTimerNote } from '../computer-timer-note'
 import { AddScreen } from '../add-screen'
 import { HomeScreen } from '../home-screen'
 import { FilteredSection } from '../filtered-section'
 import { RecordActions } from '../record-actions'
 import { RecordScreen } from '../record-screen'
+import { TimerBar } from '../timer-bar'
+import { TimerControl } from '../timer-control'
 
 /** The screens of a paired phone, by address. */
 export function PairedScreens({
@@ -56,6 +60,11 @@ export function PairedScreens({
         : findEntry(section, key)
       : null
 
+  // The computer's timer as the snapshot saw it, and where its record is on the phone.
+  const computer = snapshot?.timer ?? null
+  const computerAt = computer ? computerTimerKey(computer) : null
+  const timer = section && key && snapshot ? timerTarget(section.id, key, snapshot) : null
+
   const screen = (): ReactElement => {
     if (route.page === 'add' && snapshot)
       return (
@@ -74,6 +83,20 @@ export function PairedScreens({
           {snapshot && add.can(section.id) && (
             <RecordActions actions={recordActions(section.id, key, snapshot)} />
           )}
+          {computer && computerAt?.section === section.id && computerAt.key === key ? (
+            // Running on the computer: read only; a second timer here would count the same time twice.
+            <ComputerTimerNote timer={computer} asOf={snapshot?.createdAt ?? 0} />
+          ) : (
+            timer &&
+            add.can(section.id) && (
+              <TimerControl
+                target={timer}
+                timer={state.timer}
+                onStart={() => void controller.startTimer(timer)}
+                onStop={() => void controller.stopTimer()}
+              />
+            )
+          )}
         </RecordScreen>
       )
     if (section && snapshot)
@@ -89,6 +112,11 @@ export function PairedScreens({
     return (
       <HomeScreen
         state={state}
+        computerTimer={
+          computer && computerAt
+            ? { timer: computer, href: recordHref(computerAt.section, computerAt.key) }
+            : null
+        }
         sections={sections}
         outbox={outbox}
         waiting={waitingCount(outbox)}
@@ -108,7 +136,16 @@ export function PairedScreens({
 
   return (
     <TagColorsContext value={colors}>
-      <AddContext value={add}>{screen()}</AddContext>
+      <AddContext value={add}>
+        {screen()}
+        {state.timer && (
+          <>
+            {/* Room under the content: the pinned bar must not cover the last row. */}
+            <div aria-hidden className="h-28" />
+            <TimerBar timer={state.timer} onStop={() => void controller.stopTimer()} />
+          </>
+        )}
+      </AddContext>
     </TagColorsContext>
   )
 }

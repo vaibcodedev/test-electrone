@@ -16,7 +16,9 @@ import {
   type PhoneOpInput,
   type PhoneSnapshot
 } from '@shared/domain/phone'
+import type { PhoneTimer, TimerTarget } from '../model/timer'
 import { OutboxController } from './outbox-controller'
+import { startTimer, stopTimer, unsentTimer } from './phone-timer'
 import type { PhoneStorage, StoredPairing } from './storage'
 
 export type ReadyState = {
@@ -29,6 +31,8 @@ export type ReadyState = {
   outbox: OutboxController
   /** Kept by another version of the app and not taken by this one: shown to be copied (PhoneOutbox.load). */
   lost: OutboxEntry[]
+  /** The phone's own running timer (model/timer.ts), or null. */
+  timer: PhoneTimer | null
 }
 
 export type UnpairedState = {
@@ -138,7 +142,8 @@ export class PhoneController {
       }
       const outbox = await this.openOutbox(this.paired)
       const lost = await this.storage.lost()
-      this.set({ status: 'ready', snapshot, syncing: false, error: null, outbox, lost })
+      const timer = await this.storage.timer()
+      this.set({ status: 'ready', snapshot, syncing: false, error: null, outbox, lost, timer })
     } catch {
       return this.set({ status: 'unpaired', notice: STORAGE_FAILED, lost: [] })
     }
@@ -173,7 +178,8 @@ export class PhoneController {
       return STORAGE_FAILED
     }
     // A new pairing starts with a wiped storage: what was kept aside before is gone with it.
-    this.set({ status: 'ready', snapshot: null, syncing: false, error: null, outbox, lost: [] })
+    const fresh = { snapshot: null, syncing: false, error: null, lost: [], timer: null }
+    this.set({ status: 'ready', ...fresh, outbox })
     void this.refresh()
     return null
   }
@@ -212,6 +218,20 @@ export class PhoneController {
   ): Promise<void> {
     if (this.state.status === 'ready')
       await this.state.outbox.tick(target, item, done, this.state.snapshot)
+  }
+
+  /** «Старт» (lib/phone-timer.ts): a timer running elsewhere is stopped first and its time sent. */
+  async startTimer(target: TimerTarget, now = Date.now()): Promise<void> {
+    if (this.state.status !== 'ready') return
+    this.patch({ timer: await startTimer(this.state, this.storage, target, now) })
+  }
+
+  /** «Стоп»: the time goes to Vault like anything added here; false — under a minute, nothing kept. */
+  async stopTimer(now = Date.now()): Promise<boolean> {
+    if (this.state.status !== 'ready') return false
+    const sent = await stopTimer(this.state, this.storage, now)
+    this.patch({ timer: null })
+    return sent
   }
 
   /** Lets go of what never reached Vault before the phone was disconnected, or what this app could not take. */
@@ -263,7 +283,9 @@ export class PhoneController {
     this.paired = null
     this.shownId = null
     clearTimeout(this.appliedTimer)
-    const unsent = this.outbox?.unsent() ?? []
+    // A running timer's time never reached Vault either: kept aside with the rest, to be copied.
+    const running = this.state.status === 'ready' ? this.state.timer : null
+    const unsent = [...(this.outbox?.unsent() ?? []), ...unsentTimer(running, Date.now())]
     this.outbox?.close()
     this.outbox = null
     const lost = [...(await this.storage.lost().catch(() => [])), ...unsent]

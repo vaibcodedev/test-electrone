@@ -28,7 +28,9 @@ export const checklistSchema = z.object({
   favorite,
   total: num,
   done: num,
-  items: z.array(checklistItemSchema)
+  items: z.array(checklistItemSchema),
+  /** Time recorded on a run (minutes, the running timer counted to the snapshot). Older snapshots have none. */
+  trackedMinutes: num.optional()
 })
 
 export const templateSchema = z.object({

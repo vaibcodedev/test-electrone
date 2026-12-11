@@ -3,7 +3,7 @@
  * (until the snapshot on screen has them) as cards at the top of their section; a run started here as a run that can
  * be ticked; ticks in runs over the snapshot's own.
  */
-import { fmtMoney } from '@/lib/format/format'
+import { fmtMinutes, fmtMoney } from '@/lib/format/format'
 import {
   PHONE_OP_LABEL,
   PHONE_OP_SECTION,
@@ -148,6 +148,10 @@ function pendingRun(
   })
 }
 
+/** A stretch of the phone's timer as the computer will round it. */
+const timeOpMinutes = (op: { startedAt: number; endedAt: number }): string =>
+  fmtMinutes(Math.round((op.endedAt - op.startedAt) / 60_000))
+
 /** The card's lines: the record's own name, the target's name for a repayment, the sum. */
 function describe(
   op: PhoneOp,
@@ -172,6 +176,14 @@ function describe(
       return { title: op.title, hint: label, aside: fmtMoney(op.amount, op.currency) }
     case 'debt.create':
       return { title: op.title, hint: label, aside: fmtMoney(op.startBalance, op.currency) }
+    case 'project.time':
+    case 'checklist.time': {
+      const title =
+        op.type === 'project.time'
+          ? snapshot.sections.clients?.projects.find((p) => p.id === op.id)?.title
+          : snapshot.sections.checklists?.find((c) => c.id === op.id)?.title
+      return { title: title ?? label, hint: label, aside: timeOpMinutes(op) }
+    }
     default: {
       const title = phoneOpTitle(op)
       return title ? { title, hint: label } : { title: label, hint: '' }

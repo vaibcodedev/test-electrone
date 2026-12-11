@@ -6,6 +6,8 @@ import type { ReadyState } from '../../lib/controller'
 import type { OutboxView } from '../../lib/outbox-controller'
 import { searchRows } from '../../model/sections'
 import type { SectionView } from '../../model/types'
+import type { ComputerTimer } from '@shared/domain/phone'
+import { ComputerTimerNote } from '../computer-timer-note'
 import { DisconnectCard } from '../disconnect-card'
 import { EmptyView } from '../empty-view'
 import { EntryList } from '../entry-list'
@@ -20,6 +22,7 @@ const NONE: OutboxEntry[] = []
 /** The lime card with the copy's date, then search over every section and the sections as Vault's menu has them. */
 export function HomeScreen({
   state,
+  computerTimer = null,
   sections,
   outbox,
   waiting = 0,
@@ -31,6 +34,8 @@ export function HomeScreen({
   onDisconnect
 }: {
   state: Pick<ReadyState, 'snapshot' | 'syncing' | 'error'>
+  /** The timer running on the computer (the snapshot's), with its record on the phone. */
+  computerTimer?: { timer: ComputerTimer; href: string } | null
   sections: SectionView[]
   outbox?: Pick<OutboxView, 'problem' | 'notice'>
   /** Added here and not applied by Vault yet. */
@@ -62,6 +67,13 @@ export function HomeScreen({
           </p>
         )}
         {outbox && <OutboxNotice view={outbox} />}
+        {computerTimer && state.snapshot && (
+          <ComputerTimerNote
+            timer={computerTimer.timer}
+            asOf={state.snapshot.createdAt}
+            href={computerTimer.href}
+          />
+        )}
         {onForgetLost && <LostEntries entries={lost} paired onForget={onForgetLost} />}
         {waiting > 0 && (
           <p role="status" className="text-body text-muted-foreground">

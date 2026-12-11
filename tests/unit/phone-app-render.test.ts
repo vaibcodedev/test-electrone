@@ -1,6 +1,6 @@
 /** The phone app's record screens as Vault draws them: templates to fill, Markdown, plain notes; its storage. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createElement } from 'react'
+import { createElement, type FunctionComponent } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SNAPSHOT_FORMAT, type PhoneSnapshot } from '@shared/domain/phone/snapshot'
@@ -22,7 +22,7 @@ const snap = (sections: PhoneSnapshot['sections']): PhoneSnapshot => ({
 const blocksOf = (s: PhoneSnapshot, section: string): Block[] =>
   sectionViews(s).find((v) => v.id === section)!.groups[0].entries[0].blocks
 
-const html = (node: Parameters<typeof createElement>[0], props: object): string =>
+const html = <P extends object>(node: FunctionComponent<P>, props: P): string =>
   renderToStaticMarkup(createElement(TooltipProvider, null, createElement(node, props)))
 
 const template = {

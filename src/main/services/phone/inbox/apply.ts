@@ -7,6 +7,7 @@ import { PHONE_OP_SECTION, type PhoneOp, type PhoneOpType } from '@shared/domain
 import { PHONE_SECTION_LABEL, type PhoneSection } from '@shared/domain/phone/snapshot'
 import { UserError } from '../../../core/util'
 import { startRun, tickRun } from './apply-checklists'
+import { addTime } from './apply-time'
 import {
   contribute,
   createDebt,
@@ -33,9 +34,11 @@ import type { Applied, ApplyContext } from './types'
 export const CHANGED: Record<PhoneOpType, EntityType[]> = {
   'checklist.start': ['checklist'],
   'checklist.tick': ['checklist'],
+  'checklist.time': ['checklist'],
   'template.create': ['template'],
   'client.create': ['client'],
   'project.create': ['project'],
+  'project.time': ['project'],
   'income.create': ['project'],
   'expense.create': ['project'],
   'debt.create': ['debt'],
@@ -66,6 +69,9 @@ export async function applyOp(
       return startRun(ctx, op)
     case 'checklist.tick':
       return tickRun(ctx, op)
+    case 'checklist.time':
+    case 'project.time':
+      return addTime(ctx, op)
     case 'template.create':
       return createTemplate(ctx, op)
     case 'client.create':

@@ -183,6 +183,10 @@ function stubSources(): PhoneSources {
     english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
     jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) },
     platforms: { list: async () => [] },
+    timer: {
+      running: async () => null,
+      summary: async () => ({ totalMinutes: 42, billableMinutes: 42, count: 1 })
+    },
     pins: { refs: async () => [] },
     mentions: {
       resolve: async (refs) => refs.map((r) => ({ ...r, title: '', state: 'live' as const }))
@@ -286,9 +290,32 @@ describe('phone snapshot: a real database', () => {
       clients: v.api.clients,
       projects: v.api.projects,
       ideas: { list: none },
-      notes: { list: none }
+      notes: { list: none },
+      timer: v.api.timer
     }
   }
+
+  it("carries the computer's running timer only on a record the phone shows, and a run's time", async () => {
+    const run = await v.api.checklists.create({ title: 'Реліз', kind: 'run' })
+    await v.api.timer.create({ type: 'checklist', id: run.id, startedAt: 0, endedAt: 90 * 60_000 })
+    await v.api.timer.start({ type: 'checklist', id: run.id })
+    const snap = await buildSnapshot(sources(), ['checklists'], NOW, 't')
+    expect(snap.timer).toEqual({
+      type: 'checklist',
+      id: run.id,
+      title: 'Реліз',
+      startedAt: expect.any(Number)
+    })
+    expect(snap.sections.checklists?.[0].trackedMinutes).toBeGreaterThanOrEqual(90)
+    // Its section is not sent: no timer either.
+    expect((await buildSnapshot(sources(), ['notes'], NOW, 't')).timer).toBeUndefined()
+    // A card's timer is not the phone's business.
+    const board = await v.api.boards.create({ title: 'Дошка' })
+    const [col] = v.boards.columns(board.id)
+    const card = await v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Картка' })
+    await v.api.timer.start({ type: 'card', id: card.id })
+    expect((await buildSnapshot(sources(), ['checklists'], NOW, 't')).timer).toBeUndefined()
+  })
 
   it('accesses of clients and projects never reach the phone', async () => {
     const client = await v.api.clients.create({ name: 'Клієнт' })

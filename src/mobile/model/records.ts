@@ -18,6 +18,7 @@ import { PURPOSE_LABEL, SITUATION_LABEL } from '@shared/domain/freelance'
 import { IDEA_STATUS_LABEL } from '@shared/domain/ideas'
 import { LIBRARY_STATUS_LABEL } from '@shared/domain/libraries'
 import type { SectionData } from '@shared/domain/phone'
+import { fmtMinutes } from '@/lib/format/format'
 import {
   code,
   entry,
@@ -69,9 +70,14 @@ export const checklistEntry = (
     progress: c.total > 0 ? progress : undefined,
     updatedAt: c.updatedAt,
     blocks: [
-      ...markdown(c.description, 'Нотатки'),
+      ...markdown(c.description, c.kind === 'template' ? 'Опис' : 'Нотатки'),
       ...(c.total > 0 ? [{ type: 'progress' as const, progress }] : []),
-      { type: 'checklist', items: c.items, tick }
+      { type: 'checklist', items: c.items, tick },
+      // A run's «Облік часу» in Vault: the time recorded on it (the phone's timer adds to it).
+      ...facts(
+        [{ label: 'Відпрацьовано', value: c.trackedMinutes ? fmtMinutes(c.trackedMinutes) : '' }],
+        'Облік часу'
+      )
     ]
   })
 }
