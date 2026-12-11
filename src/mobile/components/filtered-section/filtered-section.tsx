@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, type ReactElement } from 'react'
+import { useDeferredValue, useMemo, type ComponentProps, type ReactElement } from 'react'
 import type { SnapshotSections } from '@shared/domain/phone'
 import { useSectionFilters } from '../../lib/section-filters'
 import { filterSection, resetFilters, setFilter } from '../../model/filters'
@@ -14,12 +14,16 @@ import { SectionScreen } from '../section-screen'
  */
 export function FilteredSection({
   section,
-  sections
+  sections,
+  ...screen
 }: {
   /** The whole section (its totals). */
   section: SectionView
   sections: SnapshotSections
-}): ReactElement {
+} & Omit<
+  ComponentProps<typeof SectionScreen>,
+  'section' | 'period' | 'filters' | 'empty'
+>): ReactElement {
   const [state, setState] = useSectionFilters(section.id)
   // Typing stays quick on a big section: the list follows a moment later.
   const shown = useDeferredValue(state)
@@ -27,7 +31,7 @@ export function FilteredSection({
     () => filterSection(section.id, section, sections, shown),
     [section, sections, shown]
   )
-  if (!result) return <SectionScreen section={section} />
+  if (!result) return <SectionScreen {...screen} section={section} />
   // Nothing in the section at all: nothing to filter or search (FilterBar `emptyBase`); a month still switches.
   const bare = section.count === 0 && !result.filtered && !state.search
   const month = result.controls.find((c) => c.kind === 'month')
@@ -35,6 +39,7 @@ export function FilteredSection({
     setState(setFilter(section.id, sections, state, id, value))
   return (
     <SectionScreen
+      {...screen}
       section={result.view}
       period={
         month && (
