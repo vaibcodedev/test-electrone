@@ -43,7 +43,11 @@ const BUILD: {
 /** Month totals are not records: they don't count. */
 const NOT_RECORDS = new Set(['months'])
 
-function view<S extends PhoneSection>(id: S, sections: SnapshotSections): SectionView | null {
+/** One section of the snapshot as the screens draw it; null — the snapshot has no such section. */
+export function sectionView<S extends PhoneSection>(
+  id: S,
+  sections: SnapshotSections
+): SectionView | null {
   const data = sections[id]
   if (!data) return null
   const built = BUILD[id](data as NonNullable<SnapshotSections[S]>)
@@ -57,7 +61,7 @@ function view<S extends PhoneSection>(id: S, sections: SnapshotSections): Sectio
 
 /** The sections of a snapshot in the order of the app's menu. */
 export const sectionViews = (snapshot: PhoneSnapshot): SectionView[] =>
-  PHONE_SECTIONS.map((id) => view(id, snapshot.sections)).filter((v) => v !== null)
+  PHONE_SECTIONS.map((id) => sectionView(id, snapshot.sections)).filter((v) => v !== null)
 
 export const findEntry = (section: SectionView, key: string): Entry | null => {
   for (const g of section.groups) for (const e of g.entries) if (e.key === key) return e
