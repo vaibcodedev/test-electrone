@@ -5,6 +5,7 @@
  */
 import { PhoneWriter, type PhoneFetch } from '@shared/domain/phone/client'
 import { sealSnapshot, sha256 } from '@shared/domain/phone/crypto'
+import type { InboxInfo } from '@shared/domain/phone/snapshot'
 import type { PhoneConfig } from '../../core/config-shape'
 import type { PhoneKeys, SecretStore } from './keys'
 import { buildSnapshot } from './snapshot-builder'
@@ -24,6 +25,8 @@ export interface PublishContext {
   at: number
   /** Publish even when nothing changed («Опублікувати зараз»). */
   force: boolean
+  /** Adding from the phone is on: the snapshot carries its key and choice lists. */
+  inbox?: InboxInfo
 }
 
 export function writerFor(fetchFn: PhoneFetch, cfg: PhoneConfig, owner: string): PhoneWriter {
@@ -34,8 +37,10 @@ export function writerFor(fetchFn: PhoneFetch, cfg: PhoneConfig, owner: string):
 export async function publishOnce(ctx: PublishContext): Promise<'unchanged' | 'published'> {
   const { store, keys } = ctx
   const cfg = store.phone
-  const snapshot = await buildSnapshot(ctx.sources, cfg.sections, ctx.at, ctx.appVersion)
-  const hash = await sha256(JSON.stringify(snapshot.sections))
+  const snapshot = await buildSnapshot(ctx.sources, cfg.sections, ctx.at, ctx.appVersion, ctx.inbox)
+  // Without the inbox the hash is the sections' alone, as before it existed (no needless republish).
+  const { sections, inbox } = snapshot
+  const hash = await sha256(JSON.stringify(inbox ? { sections, inbox } : sections))
   if (!ctx.force && hash === cfg.lastHash) return 'unchanged'
   const writer = writerFor(ctx.fetch, cfg, keys.owner)
   const status = await writer.claim(false)

@@ -26,6 +26,7 @@ export async function checklistsSection(
       total: c.total,
       done: c.done,
       items: details.items.map((i) => ({
+        id: i.id,
         text: i.text,
         hint: i.hint,
         section: i.section,

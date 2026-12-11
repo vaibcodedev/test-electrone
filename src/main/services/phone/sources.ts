@@ -15,6 +15,7 @@ import type {
   LibrariesApi,
   NotesApi,
   PlansApi,
+  PlatformsApi,
   ProjectsApi,
   TemplatesApi
 } from '@shared/api'
@@ -35,6 +36,8 @@ export interface PhoneSources {
   bookmarks: Pick<BookmarksApi, 'list'>
   english: Pick<EnglishApi, 'list'>
   jobs: Pick<JobsApi, 'questions'>
+  /** The choice list of the client and project forms on the phone (snapshot `inbox`). */
+  platforms: Pick<PlatformsApi, 'list'>
 }
 
 const PAGE = 500

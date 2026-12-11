@@ -224,7 +224,8 @@ export const PHONE_NONE: PhoneStatus = {
   lastSize: null,
   pending: false,
   wipePending: false,
-  cloud: { state: 'none', token: false, updateAvailable: false, step: null, bundled: true }
+  cloud: { state: 'none', token: false, updateAvailable: false, step: null, bundled: true },
+  inbox: { supported: null, applied: 0, rejected: 0, lastAt: null }
 }
 
 /** Set up half-way (offline, a limit): «Продовжити» with the saved token. */
@@ -243,7 +244,8 @@ export const PHONE_CONNECTED: PhoneStatus = {
   sections: PHONE_SECTIONS.filter((s) => s !== 'english' && s !== 'questions'),
   state: 'idle',
   lastPublishedAt: T0 - 3 * 60_000,
-  lastSize: 48_200
+  lastSize: 48_200,
+  inbox: { supported: true, applied: 12, rejected: 1, lastAt: T0 - 40 * 60_000 }
 }
 
 /** This Vault ships a newer phone app: «Оновити сховище». */

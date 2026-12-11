@@ -8,6 +8,7 @@ import {
   SNAPSHOT_FORMAT,
   snapshotSchema,
   type PhoneSection,
+  type InboxInfo,
   type PhoneSnapshot,
   type SnapshotSections
 } from '@shared/domain/phone/snapshot'
@@ -101,12 +102,16 @@ export async function buildSections(
   return out
 }
 
-/** The whole snapshot, checked by the schema; throws (ZodError) when the builder and the schema disagree. */
+/**
+ * The whole snapshot, checked by the schema; throws (ZodError) when the builder and the schema disagree. `inbox` —
+ * adding from the phone is on (runner.ts).
+ */
 export async function buildSnapshot(
   src: PhoneSources,
   chosen: readonly PhoneSection[],
   now: number,
-  appVersion: string
+  appVersion: string,
+  inbox?: InboxInfo
 ): Promise<PhoneSnapshot> {
   const tags = new TagNames()
   const hidden = hiddenTypes(chosen)
@@ -121,6 +126,7 @@ export async function buildSnapshot(
     createdAt: now,
     appVersion,
     sections,
-    tagColors
+    tagColors,
+    inbox
   })
 }

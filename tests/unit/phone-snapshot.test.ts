@@ -171,7 +171,8 @@ function stubSources(): PhoneSources {
     libraries: { list: listOf({ ...base, name: 'zod' }) },
     bookmarks: { list: listOf({ ...base, title: 'Стаття', url: 'https://example.com' }) },
     english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
-    jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) }
+    jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) },
+    platforms: { list: async () => [] }
   }
 }
 

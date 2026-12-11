@@ -46,6 +46,8 @@ export interface ChecklistItem {
   hint: string
   section: string
   done: boolean
+  /** When it was ticked (ms); null — not ticked. */
+  doneAt?: number | null
   position: number
 }
 

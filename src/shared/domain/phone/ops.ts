@@ -139,10 +139,13 @@ export const inboxItemSchema = z.object({
 export type InboxItem = z.output<typeof inboxItemSchema>
 export type InboxItemInput = z.input<typeof inboxItemSchema>
 
-/** Vault's answer, sealed for the phone. `reason` — why it was refused, for a person. */
+/**
+ * Vault's answer, sealed for the phone. `message` — for a person: why it was refused, or a remark on an applied one
+ * («Уже є в Закладках»); null — nothing to say.
+ */
 export const inboxResultSchema = z.object({
   state: z.enum(['applied', 'rejected']),
-  reason: z.string().max(500).nullable(),
+  message: z.string().max(500).nullable(),
   at: timestampSchema
 })
 export type InboxResult = z.output<typeof inboxResultSchema>

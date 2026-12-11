@@ -51,6 +51,18 @@ export interface PhoneStatus {
   wipePending: boolean
   /** The storage on the person's Cloudflare as Vault set it up (cloud.ts). */
   cloud: PhoneCloudStatus
+  /** Adding from the phone. */
+  inbox: PhoneInboxStatus
+}
+
+/** What came from the phone (all time, this database). */
+export interface PhoneInboxStatus {
+  /** The storage takes additions: true / false — learnt at the last check; null — not asked yet. */
+  supported: boolean | null
+  applied: number
+  rejected: number
+  /** When the last record from the phone was added (ms); null — never. */
+  lastAt: number | null
 }
 
 /** The pairing code for the phone: QR or text. Shown only on request, never stored by the renderer. */

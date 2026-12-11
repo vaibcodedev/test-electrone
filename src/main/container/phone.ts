@@ -1,6 +1,8 @@
 import { join } from 'node:path'
 import { app, net } from 'electron'
+import { showNotification } from '../core/notify'
 import { PhoneService } from '../services/phone'
+import { InboxLedger } from '../services/phone/inbox/ledger'
 import { folderBundle } from '../services/phone/cloudflare/bundle'
 import { CLOUDFLARE_API, type CloudflareFetch } from '../services/phone/cloudflare/client'
 import { FakeCloudflare } from '../services/phone/cloudflare/fake'
@@ -60,6 +62,14 @@ export function createPhone(c: Container): PhoneService {
     fingerprint: () =>
       String((c.db.sqlite.prepare('SELECT total_changes() AS n').get() as { n: number }).n),
     copySecret: (text) => c.secretClipboard.copy(text, 60),
+    inbox: {
+      ledger: new InboxLedger(c.db),
+      api: () => c.api,
+      changed: (types) => c.bus.dataChanged(types),
+      // No titles or sums: finance records come this way too.
+      arrived: (count) =>
+        showNotification({ title: 'Vault', body: `З телефона додано записів: ${count}` })
+    },
     emit: (status) => c.bus.emit('phone:status', status)
   })
   c.bus.onDataChanged(() => phone.changed())

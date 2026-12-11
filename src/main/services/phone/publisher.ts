@@ -12,8 +12,9 @@ import type { BundleSource } from './cloudflare/bundle'
 import type { CloudflareFetch } from './cloudflare/client'
 import { workerUrl } from './cloudflare/deploy'
 import { describeFailure, logLine } from './errors'
+import { InboxRunner, PULL_MS, type PhoneInboxDeps } from './inbox/runner'
 import { FOREIGN_MACHINE, PhoneKeyring, type Cipher, type PhoneKeys } from './keys'
-import { publishOnce, wipeAt, type PhoneStore, type WipeResult } from './publish-once'
+import { publishOnce, wipeAt, writerFor, type PhoneStore, type WipeResult } from './publish-once'
 import { PublishScheduler, RETRY_MS, START_DELAY_MS } from './scheduler'
 import { NOT_SET_UP, UNAVAILABLE_IN_SANDBOX } from './setup'
 import type { PhoneSources } from './sources'
@@ -36,6 +37,8 @@ export interface PhoneDeps {
    * as at the last publish, nothing is built at all — the main thread is not spent on an unchanged base.
    */
   fingerprint?: () => string
+  /** Adding from the phone (absent — Vault takes nothing from it: unit tests of publishing). */
+  inbox?: PhoneInboxDeps
   /** Copies a secret and clears the clipboard later (SecretClipboard). */
   copySecret?: (text: string) => Promise<void>
   now?: () => number
@@ -56,12 +59,17 @@ export class PhonePublisher {
   private seen: { print: string; hash: string | null } | null = null
   /** data:changed events so far: part of the fingerprint (a restored backup reopens the connection). */
   private changes = 0
+  protected readonly inbox: InboxRunner | null
+  private pulling: ReturnType<typeof setInterval> | null = null
 
   constructor(protected readonly deps: PhoneDeps) {
     this.store = deps.store
     this.keys = new PhoneKeyring(deps.store, deps.cipher)
     this.now = deps.now ?? clock
     this.when = new PublishScheduler(() => void this.serial(() => this.run(false)), this.now)
+    this.inbox = deps.inbox
+      ? new InboxRunner(deps.inbox, () => this.store.phone.sections, this.now)
+      : null
   }
 
   status(): PhoneStatus {
@@ -82,7 +90,8 @@ export class PhonePublisher {
       lastSize: cfg.lastSize,
       pending: this.when.dirty,
       wipePending: cfg.wipePending,
-      cloud: this.cloudStatus()
+      cloud: this.cloudStatus(),
+      inbox: this.inbox?.status() ?? { supported: null, applied: 0, rejected: 0, lastAt: null }
     }
   }
 
@@ -139,11 +148,34 @@ export class PhonePublisher {
       if (this.active()) this.when.changed()
       else if (this.store.phone.wipePending) this.when.at(0)
     })
+    if (this.inbox) {
+      this.pulling = setInterval(() => void this.serial(() => this.pull()), PULL_MS)
+      this.pulling.unref?.()
+    }
   }
 
   stop(): void {
     this.when.cancel()
     this.when.stopSafetyNet()
+    if (this.pulling) clearInterval(this.pulling)
+    this.pulling = null
+  }
+
+  /** Between publishes: what the phone added; new records go out at once. */
+  protected async pull(): Promise<void> {
+    const keys = this.keys.get()
+    if (!this.inbox || !keys || !this.active() || this.store.phone.wipePending) return
+    const before = this.inbox.supported
+    const added = await this.inbox.take(
+      writerFor(this.deps.fetch, this.store.phone, keys.owner),
+      keys
+    )
+    // New records, or the Worker has just got the inbox («Оновити сховище»): the phone needs a new snapshot.
+    if (added || (before !== true && this.inbox.supported)) {
+      this.seen = null
+      this.when.soon()
+    }
+    this.deps.emit(this.status())
   }
 
   /** Data changed somewhere in Vault: publish once things are quiet, but never wait longer than MAX_WAIT_MS. */
@@ -206,15 +238,14 @@ export class PhonePublisher {
     try {
       if (this.store.phone.wipePending && (await this.wipeSaved(keys)) === 'failed')
         throw new PhoneNetworkError('wipe failed')
-      await publishOnce({
-        store: this.store,
-        fetch: this.deps.fetch,
-        sources: this.deps.sources(),
-        appVersion: this.deps.appVersion,
-        keys,
-        at: this.now(),
-        force
-      })
+      // What the phone added goes out in this same snapshot.
+      await this.inbox?.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
+      await this.publish(keys, force)
+      // The first publish claims the address: only now may the inbox be asked (then the phone learns it can add).
+      if (this.inbox && this.inbox.supported === null) {
+        await this.inbox.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
+        if (this.inbox.supported) await this.publish(keys, false)
+      }
       this.seen = print === null ? null : { print, hash: this.store.phone.lastHash }
       this.conflict = false
       this.setState('idle', null)
@@ -226,6 +257,20 @@ export class PhonePublisher {
       this.setState('error', f.message)
       if (f.retry) this.when.at(RETRY_MS)
     }
+  }
+
+  private async publish(keys: PhoneKeys, force: boolean): Promise<void> {
+    const sources = this.deps.sources()
+    await publishOnce({
+      store: this.store,
+      fetch: this.deps.fetch,
+      sources,
+      appVersion: this.deps.appVersion,
+      keys,
+      at: this.now(),
+      force,
+      inbox: await this.inbox?.info(keys, sources, this.store.phone.sections)
+    })
   }
 
   protected ensureAvailable(): void {
