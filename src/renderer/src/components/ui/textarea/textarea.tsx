@@ -34,11 +34,11 @@ function Textarea({ className, readOnly, onInput, ...props }: React.ComponentPro
         'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
         className,
         // Reading: still a Tab stop (to select and copy the value), so the focus stays visible as an outline.
-        // No border or padding: the text is flush with the label, its capitals at the label → value distance
+        // No border. The 4px padding (so the rounded corner does not clip the first letter) is taken back by a negative margin and a wider box: the text stays flush with the label, its capitals at the label → value distance
         // (globals.css «Label → value while reading»).
         // Full height, no inner scroll: the pane already scrolls, a second scrollbar inside it hid the text.
         viewMode &&
-          'min-h-0 max-h-none overflow-visible border-0 bg-transparent px-0 py-0 focus-visible:bg-transparent focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring rounded-md placeholder:text-transparent'
+          'min-h-0 max-h-none overflow-visible border-0 bg-transparent -mx-1 -my-0.5 w-[calc(100%+0.5rem)] max-w-none px-1 py-0.5 focus-visible:bg-transparent focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring rounded-md placeholder:text-transparent'
       )}
       {...props}
     />

@@ -51,7 +51,7 @@ export function BookmarkRow({
         {b.title}
       </RecordCard.Title>
       <RecordCard.Menu />
-      <RecordCard.Description className="line-clamp-1">
+      <RecordCard.Description className="line-clamp-2">
         {about || <MissingText>{NO_DESCRIPTION}</MissingText>}
       </RecordCard.Description>
       <RecordCard.Meta>
