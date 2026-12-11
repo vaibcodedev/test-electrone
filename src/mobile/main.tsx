@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './components/app'
 import { PhoneController } from './lib/controller'
 import { IdbStorage } from './lib/storage'
+import { watchAppUpdate } from './lib/app-update'
 
 /** How often an open app asks about entries waiting for Vault. */
 const WAITING_POLL_MS = 30_000
@@ -28,6 +29,7 @@ setInterval(() => {
 
 // Without it iOS may throw the stored copy away under pressure.
 void navigator.storage?.persist?.()
+watchAppUpdate()
 if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js')
 
 createRoot(document.getElementById('root')!).render(
