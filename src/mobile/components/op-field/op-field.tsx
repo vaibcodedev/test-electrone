@@ -72,6 +72,8 @@ export function OpField({
           required={required}
           error={error}
           live
+          // 44px like the form's other fields (the desktop's input group is 36px).
+          className="[&_[data-slot=input-group]]:h-11"
         />
       )
     }
@@ -164,7 +166,7 @@ function control(
         return (
           <Segmented
             label={f.label}
-            size="default"
+            size="touch"
             wrap
             value={value === null ? '' : String(value)}
             onChange={(v) => set(v === '' ? null : v)}

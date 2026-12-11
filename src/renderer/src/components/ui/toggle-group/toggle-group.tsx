@@ -80,10 +80,17 @@ function ToggleGroupItem({
         }),
         'w-auto min-w-0 shrink-0 focus:z-10 focus-visible:z-10',
         // Segment track has p-1: items are 8px shorter so the whole control matches an input's height (36px).
+        // `touch` (the phone app): the tap area still reaches the track's edges — 44px, as Apple HIG asks.
         (context.variant || variant) === 'segment' &&
-          ({ default: 'h-7', sm: 'h-6', xs: 'h-6', lg: 'h-8', touch: 'h-9' } as const)[
-            (context.size || size || 'default') as 'default'
-          ],
+          (
+            {
+              default: 'h-7',
+              sm: 'h-6',
+              xs: 'h-6',
+              lg: 'h-8',
+              touch: 'relative h-9 after:absolute after:inset-x-0 after:-inset-y-1'
+            } as const
+          )[(context.size || size || 'default') as 'default'],
         className
       )}
     >

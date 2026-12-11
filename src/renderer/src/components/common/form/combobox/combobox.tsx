@@ -147,8 +147,13 @@ export function Combobox({
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0" align="start">
         {/* Items are matched by their label (keywords), not by value: an id must neither match the search nor
-            merge two options with the same label. A server search has filtered them already. */}
-        <Command filter={matchLabel} shouldFilter={!onSearchChange}>
+            merge two options with the same label. A server search has filtered them already. The list opens at the
+            chosen option (defaultValue), not at its top. */}
+        <Command
+          filter={matchLabel}
+          shouldFilter={!onSearchChange}
+          defaultValue={value ?? undefined}
+        >
           {searchable && (
             <CommandInput
               value={search}

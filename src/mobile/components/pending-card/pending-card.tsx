@@ -47,8 +47,9 @@ export function PendingCard({ item }: { item: PendingItem }): ReactElement {
           {item.message}
         </p>
       )}
+      {/* The buttons fill their row, also when a narrow phone puts each on its own. */}
       {item.state === 'rejected' && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 *:grow">
           <CopyButton text={opText(item.op)} />
           <Button variant="soft" size="lg" onClick={() => add?.dismiss(item.id)}>
             <X /> Прибрати

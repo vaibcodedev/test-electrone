@@ -42,7 +42,7 @@ export function LostEntries({
           )
         })}
       </ul>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 *:grow">
         <CopyButton text={entriesText(entries)} />
         {confirming ? (
           <Button variant="destructive" size="lg" onClick={onForget}>

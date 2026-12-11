@@ -56,7 +56,7 @@ export function AddScreen({
         {siblings.length > 1 && accepts && (
           <Segmented
             label="Що додати"
-            size="default"
+            size="touch"
             value={op}
             onChange={(next) => window.location.replace(addHref(next))}
             options={siblings.map((o) => ({ value: o, label: FORM_SHORT[o] ?? FORMS[o].title }))}

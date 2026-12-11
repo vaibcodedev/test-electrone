@@ -105,7 +105,8 @@ export function FilterPick({
           </Tooltip>
         )}
       </ButtonGroup>
-      <CollapsibleContent className="order-last basis-full">
+      {/* min-w-0: a long tag is cut with «…» instead of widening the page. */}
+      <CollapsibleContent className="order-last max-w-full min-w-0 basis-full">
         <div className="flex flex-col gap-3 rounded-2xl bg-surface p-3">
           {control.find && flat.length >= SEARCH_FROM && (
             <SearchInput
