@@ -1,12 +1,16 @@
 import type { ReactElement } from 'react'
-import { RefreshCw, Sparkles } from 'lucide-react'
+import { History, RefreshCw, Sparkles } from 'lucide-react'
 import { useUi } from '@/stores/ui-store'
 import type { Settings, UpdateStatus } from '@shared/domain/system'
 import { useApi, useApiMutation } from '@/api/query'
 import { cn } from '@/lib/utils'
+import { openUrl } from '@/lib/platform/open-url'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
+
+/** Every published version: the way back if an update does not start (download the older installer and run it). */
+const RELEASES_URL = 'https://github.com/vaibcodedev/test-electrone/releases'
 
 /** One line under «Завантажувати оновлення автоматично» per updater state; none for idle / checking. */
 function hintOf(status: UpdateStatus | undefined): string | undefined {
@@ -67,6 +71,9 @@ export function UpdatesSection({
         </Button>
         <Button variant="outline" onClick={() => openWhatsNew(true)}>
           <Sparkles /> Що нового
+        </Button>
+        <Button variant="outline" onClick={() => void openUrl(RELEASES_URL)}>
+          <History /> Попередні версії
         </Button>
         {(update?.state === 'ready' || update?.state === 'available') && (
           // Soft, not lime: the sidebar plate already carries this action on every screen.
