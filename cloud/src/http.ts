@@ -62,8 +62,33 @@ const STATUS: Record<PhoneErrorCode, number> = {
   'not-found': 404,
   'too-large': 413,
   incomplete: 409,
-  'method-not-allowed': 405
+  'method-not-allowed': 405,
+  'inbox-full': 409
 }
 
 export const fail = (error: PhoneErrorCode): Response =>
   secured(Response.json({ error }, { status: STATUS[error] }), true)
+
+const JSON_MAX = 4096
+
+/** A body of at most `max` characters; null — bigger (or a declared length above it). */
+export async function body(request: Request, max: number): Promise<string | null> {
+  const declared = Number(request.headers.get('content-length') ?? '0')
+  if (declared > max * 4) return null
+  const t = await request.text()
+  return t.length > max ? null : t
+}
+
+export async function jsonBody(
+  request: Request,
+  max = JSON_MAX
+): Promise<Record<string, unknown> | null> {
+  const t = await body(request, max)
+  if (t === null) return null
+  try {
+    const v: unknown = JSON.parse(t)
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}

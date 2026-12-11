@@ -11,6 +11,8 @@ import { id, money, num, record, str, ts } from './fields'
 import { debtsSchema, expensesSchema, incomeSchema, plansSchema } from './sections-finance'
 
 export const checklistItemSchema = z.object({
+  /** Snapshots of Vaults before adding from the phone have none: such items can't be ticked on the phone. */
+  id: id.optional(),
   text: str,
   hint: str,
   section: str,

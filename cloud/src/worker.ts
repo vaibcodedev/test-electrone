@@ -16,7 +16,9 @@ import {
   TOKEN_RE,
   type OwnerStatus
 } from '../../src/shared/domain/phone/protocol'
-import { fail, ok, secured, text } from './http'
+import { body, fail, jsonBody, ok, secured, text } from './http'
+import { InboxStore } from './inbox-store'
+import { inboxRoute, isInboxPath } from './inbox-routes'
 import { PhoneStore, type D1Like } from './store'
 
 export interface Env {
@@ -26,7 +28,6 @@ export interface Env {
   OWNER_KEY?: string
 }
 
-const JSON_MAX = 4096
 const CHUNK_PATH = /^\/api\/v1\/snapshots\/([A-Za-z0-9_-]{22})\/chunks\/(\d{1,3})$/
 const COMMIT_PATH = /^\/api\/v1\/snapshots\/([A-Za-z0-9_-]{22})\/commit$/
 const B64URL = /^[A-Za-z0-9_-]+$/
@@ -44,36 +45,19 @@ function bearer(request: Request): string | null {
   return m ? m[1] : null
 }
 
-/** A body of at most `max` characters; null — bigger (or a declared length above it). */
-async function body(request: Request, max: number): Promise<string | null> {
-  const declared = Number(request.headers.get('content-length') ?? '0')
-  if (declared > max * 4) return null
-  const t = await request.text()
-  return t.length > max ? null : t
-}
-
-async function jsonBody(request: Request): Promise<Record<string, unknown> | null> {
-  const t = await body(request, JSON_MAX)
-  if (t === null) return null
-  try {
-    const v: unknown = JSON.parse(t)
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null
-  } catch {
-    return null
-  }
-}
-
 const installIdOf = (b: Record<string, unknown> | null): string | null =>
   typeof b?.installId === 'string' && INSTALL_ID_RE.test(b.installId) ? b.installId : null
 
 class Api {
   private readonly store: PhoneStore
+  private readonly inbox: InboxStore
 
   constructor(
     private readonly env: Env,
     now?: () => number
   ) {
     this.store = new PhoneStore(env.DB, now)
+    this.inbox = new InboxStore(env.DB, now)
   }
 
   /** null — the owner; otherwise the error to answer with. */
@@ -112,6 +96,17 @@ class Api {
 
   async handle(request: Request, path: string): Promise<Response> {
     const m = request.method
+    if (isInboxPath(path))
+      return inboxRoute(
+        request,
+        path,
+        {
+          reader: () => this.reader(request),
+          owner: () => this.owner(request),
+          writer: (b) => this.writer(b)
+        },
+        this.inbox
+      )
     if (path === ROUTES.current || (CHUNK_PATH.test(path) && m === 'GET')) {
       if (m !== 'GET') return fail('method-not-allowed')
       const denied = await this.reader(request)

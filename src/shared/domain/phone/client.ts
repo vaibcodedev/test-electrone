@@ -10,6 +10,10 @@ import {
   ROUTES,
   type BeginRequest,
   type ClaimRequest,
+  type InboxAck,
+  type InboxAckRequest,
+  type InboxPullRequest,
+  type InboxPullResult,
   type CurrentSnapshot,
   type OwnerStatus,
   type PhoneErrorCode,
@@ -57,7 +61,8 @@ export class PhoneDataError extends Error {
   }
 }
 
-async function call(
+/** One request with the token; the body text, or PhoneHttpError / PhoneNetworkError. */
+export async function phoneRequest(
   fetchFn: PhoneFetch,
   origin: string,
   path: string,
@@ -96,7 +101,7 @@ async function call(
   throw new PhoneHttpError(res.status, code)
 }
 
-function json<T>(text: string): T {
+export function phoneJson<T>(text: string): T {
   try {
     return JSON.parse(text) as T
   } catch {
@@ -118,17 +123,20 @@ export class PhoneWriter {
     path: string,
     init: { method: PhoneFetchInit['method']; json?: unknown; text?: string }
   ): Promise<string> {
-    return call(this.fetchFn, this.origin, path, this.ownerKey, { ...init, signal: this.signal })
+    return phoneRequest(this.fetchFn, this.origin, path, this.ownerKey, {
+      ...init,
+      signal: this.signal
+    })
   }
 
   async status(): Promise<OwnerStatus> {
-    return json<OwnerStatus>(await this.req(ROUTES.status, { method: 'GET' }))
+    return phoneJson<OwnerStatus>(await this.req(ROUTES.status, { method: 'GET' }))
   }
 
   /** Makes this installation the writer; another one there already — PhoneHttpError 409 unless `takeover`. */
   async claim(takeover: boolean): Promise<OwnerStatus> {
     const body: ClaimRequest = { installId: this.installId, takeover }
-    return json<OwnerStatus>(await this.req(ROUTES.claim, { method: 'POST', json: body }))
+    return phoneJson<OwnerStatus>(await this.req(ROUTES.claim, { method: 'POST', json: body }))
   }
 
   async setReader(hash: string | null): Promise<void> {
@@ -150,6 +158,21 @@ export class PhoneWriter {
       method: 'POST',
       json: { installId: this.installId }
     })
+  }
+
+  /** Items the phone added and Vault has not answered yet, oldest first. A Worker without the inbox — 404 not-found. */
+  async pullInbox(): Promise<InboxPullResult> {
+    const body: InboxPullRequest = { installId: this.installId }
+    return phoneJson<InboxPullResult>(
+      await this.req(ROUTES.inboxPull, { method: 'POST', json: body })
+    )
+  }
+
+  /** Vault's answers: the items leave the queue (their state and sealed answer stay for the phone a while). */
+  async ackInbox(items: InboxAck[]): Promise<void> {
+    if (!items.length) return
+    const body: InboxAckRequest = { installId: this.installId, items }
+    await this.req(ROUTES.inboxAck, { method: 'POST', json: body })
   }
 
   /** Removes everything stored at the address: snapshots, the reader, the writer. */
@@ -187,13 +210,16 @@ export class PhoneReader {
   ) {}
 
   private req(path: string, signal?: AbortSignal): Promise<string> {
-    return call(this.fetchFn, this.pairing.url, path, this.pairing.read, { method: 'GET', signal })
+    return phoneRequest(this.fetchFn, this.pairing.url, path, this.pairing.read, {
+      method: 'GET',
+      signal
+    })
   }
 
   /** What is published now; null — nothing yet. 401 — the phone was disconnected (PhoneHttpError). */
   async current(signal?: AbortSignal): Promise<CurrentSnapshot | null> {
     try {
-      return json<CurrentSnapshot>(await this.req(ROUTES.current, signal))
+      return phoneJson<CurrentSnapshot>(await this.req(ROUTES.current, signal))
     } catch (e) {
       if (e instanceof PhoneHttpError && e.status === 404) return null
       throw e

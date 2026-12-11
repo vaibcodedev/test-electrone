@@ -150,14 +150,14 @@ export class PhoneStore {
     await this.db.batch(this.dropStaleStatements())
   }
 
-  /** Every snapshot and chunk; `all` — the writer and the reader too. */
+  /** Every snapshot and chunk; `all` — the writer, the reader and the inbox too. */
   async wipe(all: boolean): Promise<void> {
     await this.db.batch([
       this.db.prepare('DELETE FROM chunks').bind(),
       this.db.prepare('DELETE FROM snapshots').bind(),
-      all
-        ? this.db.prepare('DELETE FROM meta').bind()
-        : this.db.prepare("DELETE FROM meta WHERE key IN ('current', 'previous')").bind()
+      ...(all
+        ? [this.db.prepare('DELETE FROM meta').bind(), this.db.prepare('DELETE FROM inbox').bind()]
+        : [this.db.prepare("DELETE FROM meta WHERE key IN ('current', 'previous')").bind()])
     ])
   }
 }

@@ -8,7 +8,11 @@ import { PHONE_PROTOCOL, TOKEN_RE } from './protocol'
 
 export const PAIRING_PREFIX = 'VAULT-PHONE-1'
 
-/** What the phone may do with the pairing code. Stage 2 adds 'inbox'. */
+/**
+ * What the phone may do with the pairing code. Adding from the phone needs no capability here: the read token also
+ * appends to the inbox, and the key comes inside the snapshot (protocol.ts) — an older phone app would refuse a code
+ * with a value it does not know.
+ */
 export const PHONE_CAPS = ['read'] as const
 export type PhoneCap = (typeof PHONE_CAPS)[number]
 

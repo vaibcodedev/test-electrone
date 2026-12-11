@@ -63,7 +63,7 @@ export class FakeD1 implements D1Like {
     return this.db.transaction(() => statements.map((s) => (s as FakeStatement).exec()))()
   }
 
-  count(table: 'meta' | 'snapshots' | 'chunks'): number {
+  count(table: 'meta' | 'snapshots' | 'chunks' | 'inbox'): number {
     return (this.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
   }
 }

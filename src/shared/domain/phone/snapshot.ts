@@ -3,7 +3,7 @@
  * Versioned by `protocol`; the phone reads it with `parseSnapshot` after decrypting (crypto.ts).
  */
 import { z } from 'zod'
-import { PHONE_PROTOCOL } from './protocol'
+import { PHONE_PROTOCOL, TOKEN_RE } from './protocol'
 import { sectionSchemas } from './sections'
 
 /** In the order the phone shows them. Names follow the app's menu. */
@@ -43,6 +43,19 @@ export const PHONE_SECTION_LABEL: Record<PhoneSection, string> = {
   questions: 'До співбесід'
 }
 
+/**
+ * Adding from the phone: present when Vault takes additions and its Worker has the inbox. `key` — the inbox key
+ * (inbox-crypto.ts); `sections` — where adding is allowed (strings: a newer Vault may know more); `platforms` — the
+ * choice list of the client and project forms (only when Клієнти й проєкти is sent). Older phone apps ignore it.
+ */
+export const inboxInfoSchema = z.object({
+  key: z.string().regex(TOKEN_RE),
+  sections: z.array(z.string().max(50)).max(50),
+  platforms: z.array(z.object({ id: z.string().max(100), name: z.string() })).max(1000)
+})
+
+export type InboxInfo = z.output<typeof inboxInfoSchema>
+
 export const SNAPSHOT_FORMAT = 'vault-phone-snapshot'
 
 export const snapshotSchema = z.object({
@@ -71,7 +84,8 @@ export const snapshotSchema = z.object({
    * Tag name → its colour (`#rrggbb` of the tag palette) for the tags the sections use. Snapshots of older Vaults have
    * none: the phone draws such tags without a colour.
    */
-  tagColors: z.record(z.string(), z.string()).optional()
+  tagColors: z.record(z.string(), z.string()).optional(),
+  inbox: inboxInfoSchema.optional()
 })
 
 export type PhoneSnapshot = z.output<typeof snapshotSchema>
