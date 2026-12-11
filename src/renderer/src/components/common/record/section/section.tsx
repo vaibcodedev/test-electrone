@@ -14,7 +14,7 @@ export function Section({
   heading = 'section',
   children
 }: {
-  title: string
+  title: ReactNode
   hint?: ReactNode
   action?: ReactNode
   heading?: 'section' | 'label'

@@ -1,16 +1,19 @@
-import { useMemo, type ReactElement } from 'react'
-import { Link } from 'react-router'
+import { useMemo, useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { Credential } from '@shared/domain/credentials'
-import { ENTITY_META } from '@shared/entity-types'
 import { useDetailMode } from '@/components/common/record/detail-mode-model'
-import { SectionLabel } from '@/components/common/data/section-label'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/common/record/section'
+import { SearchInput } from '@/components/common/data/search-input'
+import { TitleCount } from '@/components/common/data/title-count'
+import { NoResults } from '@/components/common/feedback/no-results'
 import { useInlineForm } from '@/hooks/form/use-inline-form'
+import { countLabel } from '@/lib/format/format'
 import { CredentialForm } from '../credential-form'
 import { type CredentialOwner, type OwnerChoice } from '../../../model/types'
-import { CredentialCard } from '../credential-card'
+import { CREDENTIAL_FORMS, SEARCH_FROM, matchesCredential } from '../../../model/credential-view'
+import { CredentialGroup } from '../credential-group'
+import { CredentialList } from '../credential-list'
 
 interface Group {
   key: string
@@ -31,10 +34,11 @@ function groupByOwner(items: Credential[], projects: OwnerChoice['projects']): G
 }
 
 /**
- * Accesses of a client or project, by kind (сервер, база, API-ключ…). Secrets are revealed on demand and never
- * cached; «+ Доступ» asks for the kind first, then that kind's fields. On the client page (`projects`) the list also
- * holds the accesses of its projects — each stored once, with its owner — grouped «Загальні», then per project, and
- * «Для» picks or changes the owner.
+ * Accesses of a client or project, by kind (сервер, база, API-ключ…): compact cards that open to every field.
+ * The header counts them; from five on there is a search (name, kind, host, login, service, notes — never a
+ * secret). Secrets are revealed on demand and never cached; «+ Доступ» asks for the kind first, then that kind's
+ * fields. On the client page (`projects`) the list also holds the accesses of its projects — each stored once, with
+ * its owner — in folding groups «Загальні», then per project, and «Для» picks or changes the owner.
  */
 export function CredentialsSection({
   items,
@@ -48,58 +52,78 @@ export function CredentialsSection({
 }): ReactElement {
   const mode = useDetailMode()
   const [adding, setAdding] = useInlineForm('доступ')
+  const [query, setQuery] = useState('')
   const owners = useMemo<OwnerChoice | undefined>(
     () => ('clientId' in owner && projects ? { clientId: owner.clientId, projects } : undefined),
     [owner, projects]
   )
-  const groups = owners ? groupByOwner(items, owners.projects) : null
+  const searching = items.length >= SEARCH_FROM && !!query.trim()
+  const shown = useMemo(
+    () => (searching ? items.filter((c) => matchesCredential(c, query)) : items),
+    [items, query, searching]
+  )
+  const groups = useMemo(
+    () => (owners ? groupByOwner(shown, owners.projects) : null),
+    [owners, shown]
+  )
   // One group (only the client's own, or only one project's) needs no heading… unless it is a project's.
   const headed = !!groups && (groups.length > 1 || groups.some((g) => g.project))
-  const card = (c: Credential): ReactElement => (
-    <CredentialCard key={c.id} item={c} owner={owner} owners={owners} />
-  )
   return (
     <Section
-      title="Доступи"
+      title={
+        <>
+          Доступи
+          {items.length > 0 && <TitleCount n={items.length} forms={CREDENTIAL_FORMS} />}
+        </>
+      }
       action={
-        !adding && (
-          <Button variant="soft" size="sm" data-edit-only onClick={() => setAdding(true)}>
-            <Plus /> Доступ
-          </Button>
-        )
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+          {items.length >= SEARCH_FROM && (
+            <SearchInput
+              value={query}
+              onChange={setQuery}
+              placeholder="Пошук доступу"
+              className="w-56 min-w-28"
+            />
+          )}
+          {!adding && (
+            <Button variant="soft" size="sm" data-edit-only onClick={() => setAdding(true)}>
+              <Plus /> Доступ
+            </Button>
+          )}
+        </div>
       }
     >
       {adding && <CredentialForm owner={owner} owners={owners} onDone={() => setAdding(false)} />}
-      {items.length > 0 &&
+      {/* Mounted with the search, so the count is read out as it changes. */}
+      {items.length >= SEARCH_FROM && (
+        <p role="status" className="sr-only">
+          {searching ? `Знайдено ${countLabel(shown.length, false, CREDENTIAL_FORMS)}` : ''}
+        </p>
+      )}
+      {shown.length > 0 &&
         (groups && headed ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {groups.map((g) => (
-              <section
+              <CredentialGroup
                 key={g.key}
-                className="flex flex-col gap-2"
-                data-credential-group={g.project?.id ?? 'client'}
-              >
-                <SectionLabel>
-                  {g.project ? (
-                    <Button variant="link" className="truncate text-caption font-semibold" asChild>
-                      <Link
-                        to={ENTITY_META.project.route(g.project.id)}
-                        title={`Проєкт: ${g.project.title}`}
-                      >
-                        Проєкт: {g.project.title}
-                      </Link>
-                    </Button>
-                  ) : (
-                    'Загальні'
-                  )}
-                </SectionLabel>
-                {g.items.map(card)}
-              </section>
+                project={g.project}
+                items={g.items}
+                owner={owner}
+                owners={owners}
+                forceOpen={searching}
+              />
             ))}
           </div>
         ) : (
-          <div className="flex flex-col gap-2">{items.map(card)}</div>
+          <CredentialList items={shown} owner={owner} owners={owners} />
         ))}
+      {searching && !shown.length && (
+        <NoResults
+          hint={`За запитом «${query.trim()}» доступів немає. Пошук не дивиться в паролі й ключі.`}
+          onReset={() => setQuery('')}
+        />
+      )}
       {!items.length && !adding && (
         <div className="flex flex-col items-start gap-3">
           <p className="trim-cap text-body leading-relaxed text-muted-foreground">

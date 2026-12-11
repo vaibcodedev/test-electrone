@@ -9,9 +9,9 @@ const meta = {
   args: { label: 'Пароль', secret: { id: 'k1', field: 'secret' } },
   decorators: [
     (Story): ReactElement => (
-      <div className="w-80">
+      <dl className="@container/fields flex w-96 flex-col rounded-xl bg-card p-1">
         <Story />
-      </div>
+      </dl>
     )
   ]
 } satisfies Meta<typeof SecretCell>

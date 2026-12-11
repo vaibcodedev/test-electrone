@@ -25,6 +25,20 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Account: Story = {}
+/** Open: every field as a table, the payment and the notes. */
+export const ServerOpen: Story = { args: { item: server, defaultOpen: true } }
+export const DatabaseOpen: Story = { args: { item: database, defaultOpen: true } }
+/** A card under 24rem (960 with the AI chat): the primary action keeps only its icon. */
+export const Narrow: Story = {
+  args: { item: server },
+  decorators: [
+    (Story): ReactElement => (
+      <div className="w-72">
+        <Story />
+      </div>
+    )
+  ]
+}
 export const Server: Story = { args: { item: server } }
 export const Database: Story = { args: { item: database } }
 export const ApiKeyExpiring: Story = { args: { item: apiKey } }

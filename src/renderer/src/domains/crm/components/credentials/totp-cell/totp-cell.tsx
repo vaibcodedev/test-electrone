@@ -1,13 +1,16 @@
 import { useEffect, useState, type ReactElement } from 'react'
-import { Copy } from 'lucide-react'
 import { useApi } from '@/api/query'
 import { copyText } from '@/components/common/actions/copy-text'
-import { IconAction } from '@/components/common/actions/icon-action'
+import { Skeleton } from '@/components/ui/skeleton'
+import { CopyAction } from '../copy-action'
 import { ValueCell } from '../value-cell'
 
-/** The current 2FA code with its countdown; main computes it, the key never leaves main. */
+/**
+ * The current 2FA code with its countdown; main computes it, the key never leaves main. Asked for only while the
+ * card is open (the row unmounts when it folds). Loading — a code-wide skeleton; failure — «недоступний».
+ */
 export function TotpCell({ id }: { id: string }): ReactElement {
-  const { data, refetch, isError } = useApi('credentials', 'totp', id, {
+  const { data, refetch, isError, isLoading } = useApi('credentials', 'totp', id, {
     staleTime: 0,
     gcTime: 0,
     refetchOnWindowFocus: false
@@ -27,25 +30,21 @@ export function TotpCell({ id }: { id: string }): ReactElement {
     <ValueCell
       label="Код 2FA"
       value={
-        <span className="flex items-baseline gap-2">
+        isLoading ? (
+          <Skeleton className="h-4 w-16 rounded-full" />
+        ) : (
           <span className="tabular-nums" data-totp-code>
             {isError ? 'недоступний' : pretty}
           </span>
-          {code && (
-            <span className="font-sans text-meta text-muted-foreground tabular-nums">
-              ще {left} с
-            </span>
-          )}
-        </span>
+        )
       }
     >
-      <IconAction
+      {code && <span className="text-meta text-muted-foreground tabular-nums">ще {left} с</span>}
+      <CopyAction
         label="Скопіювати код 2FA"
         disabled={!code}
-        onClick={() => code && void copyText(code, 'Код 2FA скопійовано')}
-      >
-        <Copy />
-      </IconAction>
+        onCopy={() => (code ? copyText(code, 'Код 2FA скопійовано') : Promise.resolve(false))}
+      />
     </ValueCell>
   )
 }

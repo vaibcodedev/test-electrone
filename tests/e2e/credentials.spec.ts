@@ -1,7 +1,8 @@
 import { expect, test, uid } from './fixtures'
 
 /**
- * Доступи за типами: a server access through the UI → its main line and the SSH command → «+ Оплата»
+ * Доступи за типами: a server access through the UI → its main line, «Термінал», the named copy of the address →
+ * «Усі поля» opens the fields (the SSH command among them) → «+ Оплата»
  * makes a regular payment in Фінанси › Витрати with a link back; the client page lists the project's access under its
  * project. RPC checks where the UI can't see (the clipboard, the stored link).
  */
@@ -40,8 +41,23 @@ test.describe('доступи: сервер → команда SSH → опла�
     // The password never comes to the page: dots until «Показати».
     await expect(card).not.toContainText(`pw-${token}`)
 
-    // Shown next to the command; never clicked here — it would open a real terminal window.
-    await expect(card.getByRole('button', { name: 'Відкрити в терміналі' })).toBeEnabled()
+    // The server's one primary action; never clicked here — it would open a real terminal window.
+    await expect(card.getByRole('button', { name: 'Термінал' })).toBeEnabled()
+    // The copy beside the main line says what it copies.
+    await card.getByRole('button', { name: 'Скопіювати адресу' }).click()
+    await expect(win.getByText('Адресу скопійовано').first()).toBeVisible()
+    expect(await app.evaluate(async ({ clipboard }) => clipboard.readText())).toBe(
+      `root@${host}:2222`
+    )
+
+    // Folded, the fields aren't there at all; «Усі поля» opens them as a table.
+    const fold = card.locator('[data-credential-fold]')
+    await expect(fold).toHaveAttribute('aria-expanded', 'false')
+    await expect(card.locator('[data-credential-field]')).toHaveCount(0)
+    await fold.click()
+    await expect(fold).toHaveAttribute('aria-expanded', 'true')
+    await expect(card.locator('[data-credential-field="Хост"]')).toContainText(host)
+    await expect(card.locator('[data-credential-field="Пароль"]')).not.toContainText(`pw-${token}`)
     await card.getByRole('button', { name: 'Скопіювати команду SSH' }).click()
     await expect(win.getByText('Команду SSH скопійовано').first()).toBeVisible()
     const copied = await app.evaluate(async ({ clipboard }) => clipboard.readText())

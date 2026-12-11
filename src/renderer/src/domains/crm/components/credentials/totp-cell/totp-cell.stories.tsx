@@ -16,9 +16,9 @@ const meta = {
       ]
     ]),
     (Story): ReactElement => (
-      <div className="w-80">
+      <dl className="@container/fields flex w-96 flex-col rounded-xl bg-card p-1">
         <Story />
-      </div>
+      </dl>
     )
   ]
 } satisfies Meta<typeof TotpCell>
