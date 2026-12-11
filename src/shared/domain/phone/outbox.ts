@@ -32,7 +32,6 @@ import {
 const problemOf = (e: unknown): OutboxProblem => {
   if (e instanceof PhoneNetworkError) return 'offline'
   if (e instanceof PhoneHttpError) {
-    if (e.status === 401) return 'disconnected'
     if (e.status === 404 && e.code === 'not-found') return 'outdated'
     if (e.code === 'inbox-full') return 'full'
     if (e.status === 404 || e.status >= 500 || e.status === 429) return 'offline'
@@ -138,6 +137,16 @@ export class PhoneOutbox {
     return this.flushing
   }
 
+  /**
+   * A 401 on the inbox is not proof of a disconnected phone: a Worker without the inbox (older, rolled back) answers
+   * its routes as owner routes — 401 too. The snapshot route tells them apart.
+   */
+  private async problemOf(e: unknown): Promise<OutboxProblem> {
+    if (!(e instanceof PhoneHttpError && e.status === 401)) return problemOf(e)
+    const reads = await this.client.reads().catch(() => null)
+    return reads === false ? 'disconnected' : reads ? 'outdated' : 'offline'
+  }
+
   private cryptoKey(text: string): Promise<CryptoKey> {
     if (this.key?.text !== text) this.key = { text, key: importInboxKey(text) }
     return this.key.key
@@ -177,7 +186,7 @@ export class PhoneOutbox {
               state: 'rejected',
               message: e.status === 413 ? OUTBOX_TOO_LARGE : OUTBOX_NOT_TAKEN
             }
-          else return problemOf(e)
+          else return this.problemOf(e)
         }
       }
       this.list = this.list.map((x) => (x.id === entry.id ? { ...x, ...next } : x))
@@ -195,7 +204,7 @@ export class PhoneOutbox {
       try {
         states = await this.client.status(sent.slice(i, i + INBOX_STATUS_MAX))
       } catch (e) {
-        return problemOf(e)
+        return this.problemOf(e)
       }
       for (const s of states) {
         const entry = this.list.find((e) => e.id === s.id)

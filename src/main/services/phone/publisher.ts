@@ -166,7 +166,8 @@ export class PhonePublisher {
   /** Between publishes: what the phone added; new records go out at once. */
   protected async pull(): Promise<void> {
     const keys = this.keys.get()
-    if (!this.inbox || !keys || !this.active() || this.store.phone.wipePending) return
+    if (!this.inbox || !keys || this.quitting || !this.active() || this.store.phone.wipePending)
+      return
     const before = this.inbox.supported
     const added = await this.inbox.take(
       writerFor(this.deps.fetch, this.store.phone, keys.owner),
@@ -200,6 +201,13 @@ export class PhonePublisher {
   }
 
   protected warn = (what: string, e: unknown): void => log.warn(`[phone] ${what}`, logLine(e))
+
+  /** Before a wipe (disconnect, forget, a new address): what the phone added is taken first, not wiped. */
+  protected async takeBeforeWipe(keys: PhoneKeys): Promise<void> {
+    const { url, installId, wipePending } = this.store.phone
+    if (!this.inbox || this.quitting || !url || !installId || wipePending || this.conflict) return
+    await this.inbox.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
+  }
 
   /** Wipes the copy at the saved address (the wipe «Від’єднати» could not do); `failed` — still pending. */
   protected async wipeSaved(keys: PhoneKeys): Promise<WipeResult> {

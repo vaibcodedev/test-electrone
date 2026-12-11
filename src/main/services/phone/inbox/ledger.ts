@@ -114,6 +114,14 @@ export class InboxLedger {
     })()
   }
 
+  /**
+   * Answered items that could not even be opened (another key, not JSON) are forgotten: they made nothing, a second
+   * delivery is refused the same way, and junk sent with a leaked read token must not pile up here.
+   */
+  dropUnreadable(): void {
+    this.db.sqlite.prepare("DELETE FROM phone_inbox WHERE acked = 1 AND op = 'unknown'").run()
+  }
+
   counts(): InboxCounts {
     const r = this.db.sqlite
       .prepare(

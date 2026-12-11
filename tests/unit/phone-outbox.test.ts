@@ -27,7 +27,8 @@ beforeEach(async () => {
   net.oldWorker = false
   const fetchFn: PhoneFetch = async (url, init) => {
     if (net.oldWorker && new URL(url).pathname.startsWith('/api/v1/inbox/'))
-      return { status: 404, text: async () => '{"error":"not-found"}' }
+      // A Worker before the inbox takes these for owner routes: 401 to the read token.
+      return { status: 401, text: async () => '{"error":"unauthorized"}' }
     const res = await s.cloud.fetch(url, init)
     if (net.loseAnswer) throw new TypeError('connection reset')
     return res

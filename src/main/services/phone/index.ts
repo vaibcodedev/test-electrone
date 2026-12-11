@@ -63,6 +63,7 @@ export class PhoneService extends PhoneCloudActions {
     return this.serial(async () => {
       const { keys } = this.configured()
       try {
+        // The other copy's data goes, its inbox too: sealed for that copy's phone, this one could not open it.
         await writerFor(this.deps.fetch, this.store.phone, keys.owner).claim(true)
       } catch (e) {
         log.warn('[phone] takeover', logLine(e))
@@ -104,6 +105,7 @@ export class PhoneService extends PhoneCloudActions {
     const { keys } = this.configured()
     return this.serial(async () => {
       this.when.cancel()
+      await this.takeBeforeWipe(keys)
       const result = await this.wipeSaved(keys)
       this.keys.rotate()
       this.store.updatePhone({
@@ -131,6 +133,7 @@ export class PhoneService extends PhoneCloudActions {
     return this.serial(async () => {
       this.when.cancel()
       const keys = this.keys.get()
+      if (keys) await this.takeBeforeWipe(keys)
       if (keys && (await this.wipeSaved(keys)) === 'failed' && !force) {
         this.when.at(RETRY_MS)
         this.setState('error', FORGET_NOT_WIPED)

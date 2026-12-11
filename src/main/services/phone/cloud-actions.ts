@@ -147,6 +147,7 @@ export class PhoneCloudActions extends PhonePublisher {
     const sameUrl = old === target.url
     const oldKeys = this.keys.get()
     if (old && !sameUrl && oldKeys) {
+      await this.takeBeforeWipe(oldKeys)
       const at = { url: old, owner: oldKeys.owner, installId }
       if ((await wipeAt(this.deps.fetch, at, this.warn)) === 'failed')
         throw new UserError(OLD_NOT_WIPED)

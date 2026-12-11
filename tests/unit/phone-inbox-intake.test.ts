@@ -4,6 +4,7 @@
  * another key, another id, unknown operations, bad links, switched-off sections — and the phone reads why.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PhoneHttpError } from '@shared/domain/phone/client'
 import { newDataKey } from '@shared/domain/phone/crypto'
 import { deriveInboxKey, sealInboxItem } from '@shared/domain/phone/inbox-crypto'
 import { INBOX_ITEM_FORMAT } from '@shared/domain/phone/ops'
@@ -70,6 +71,24 @@ describe('applied once', () => {
   })
 })
 
+describe('answers', () => {
+  it('a batch of answers the Worker refuses goes one by one; one that never passes holds nothing up', async () => {
+    const a = await s.send({ type: 'idea.create', title: 'A' })
+    const b = await s.send({ type: 'idea.create', title: 'B' })
+    const real = s.writer.ackInbox.bind(s.writer)
+    const ack = vi.spyOn(s.writer, 'ackInbox').mockImplementation(async (items) => {
+      if (items.length > 1 || items[0].id === a) throw new PhoneHttpError(400, 'bad-request')
+      return real(items)
+    })
+    const out = await s.take()
+    ack.mockRestore()
+    expect(out.applied).toBe(2)
+    expect(await s.answer(b)).toMatchObject({ state: 'applied' })
+    expect(s.ledger.unacked(10)).toEqual([])
+    expect(ideaCount()).toBe(2)
+  })
+})
+
 describe('untrusted input', () => {
   it('sealed with another key (an old pairing): refused, nothing made', async () => {
     const other = await deriveInboxKey(newDataKey())
@@ -77,6 +96,8 @@ describe('untrusted input', () => {
     await s.take()
     expect(ideaCount()).toBe(0)
     expect(await s.answer(id)).toMatchObject({ state: 'rejected', message: UNREADABLE })
+    // Answered, it is not kept: junk sent with a leaked read token does not pile up.
+    expect(s.ledger.get(id)).toBeNull()
   })
 
   it('an item sealed for one id and sent under another is unreadable', async () => {
@@ -91,7 +112,7 @@ describe('untrusted input', () => {
     const other = newItemId()
     await s.phone.put(other, await sealInboxItem(id, JSON.stringify(body), s.key))
     await s.take()
-    expect(s.ledger.get(other)?.message).toBe(UNREADABLE)
+    expect((await s.answer(other))?.message).toBe(UNREADABLE)
     // Sealed for its own id but claiming another inside: refused too.
     const inner = newItemId()
     await s.phone.put(inner, await sealInboxItem(inner, JSON.stringify(body), s.key))

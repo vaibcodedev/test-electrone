@@ -5,6 +5,7 @@
  */
 import type { ChecklistDetails, ChecklistItem } from '@shared/domain/checklists'
 import type { PhoneOpOf } from '@shared/domain/phone/ops'
+import { log } from '../../../core/logger'
 import { UserError } from '../../../core/util'
 import type { Applied, ApplyContext } from './types'
 
@@ -12,6 +13,8 @@ export const TEMPLATE_GONE = 'Шаблон чек-листа не знайден
 export const RUN_GONE = 'Чек-лист не знайдено — можливо, його видалено на комп’ютері'
 export const START_FAILED = 'Цей чек-лист не запустився на комп’ютері — позначку не збережено'
 export const ITEM_GONE = 'Такого пункту в чек-листі вже немає'
+export const TICKS_LOST =
+  'Чек-лист запущено, але не всі позначки з телефона збережено — відмітьте їх ще раз'
 
 /** The run's copy of a template item: the run copies positions (and texts) in order. */
 function copyOf(
@@ -37,7 +40,8 @@ async function tick(
 ): Promise<boolean> {
   if (item.done === done) return false
   // Ticked on the computer after the phone's untick: the computer's tick is the later change.
-  if (!done && item.doneAt && item.doneAt > at) return false
+  // The phone's clock may run ahead: a tick is never later than now.
+  if (!done && item.doneAt && item.doneAt > Math.min(at, ctx.now())) return false
   await ctx.api.checklists.updateItem({ id: item.id, patch: { done } })
   return true
 }
@@ -60,20 +64,32 @@ export async function startRun(
     title: op.title,
     projectId
   })
-  if (op.ticks.length) {
-    const run = await ctx.api.checklists.get(created.id)
-    if (run) {
-      // The last tick of each item counts.
-      const last = new Map(
-        [...op.ticks].sort((a, b) => a.at - b.at).map((t) => [t.item, t] as const)
-      )
-      for (const t of last.values()) {
-        const item = copyOf(tpl, run, t.item)
-        if (item) await tick(ctx, item, t.done, t.at)
-      }
-    }
+  const ref = { type: 'checklist' as const, id: created.id }
+  // The run exists from here on: a tick that fails must not make the start look refused (and invite a second run).
+  try {
+    await startTicks(ctx, op, tpl, created.id)
+  } catch (e) {
+    log.warn('[phone] run ticks', e instanceof Error ? e.name : typeof e)
+    return { ref, message: TICKS_LOST }
   }
-  return { ref: { type: 'checklist', id: created.id }, message: null }
+  return { ref, message: null }
+}
+
+/** The ticks made on the phone before Vault started the run: the last one of each item counts. */
+async function startTicks(
+  ctx: ApplyContext,
+  op: PhoneOpOf<'checklist.start'>,
+  tpl: ChecklistDetails,
+  runId: string
+): Promise<void> {
+  if (!op.ticks.length) return
+  const run = await ctx.api.checklists.get(runId)
+  if (!run) return
+  const last = new Map([...op.ticks].sort((a, b) => a.at - b.at).map((t) => [t.item, t] as const))
+  for (const t of last.values()) {
+    const item = copyOf(tpl, run, t.item)
+    if (item) await tick(ctx, item, t.done, t.at)
+  }
 }
 
 export async function tickRun(

@@ -1,5 +1,5 @@
 /** The phone's side of the inbox over HTTP, with the read token: put a sealed item, ask what became of items. */
-import { phoneJson, phoneRequest, type PhoneFetch } from './client'
+import { PhoneHttpError, phoneJson, phoneRequest, type PhoneFetch } from './client'
 import {
   inboxItemRoute,
   ROUTES,
@@ -37,5 +37,20 @@ export class PhoneInboxClient {
       })
     )
     return Array.isArray(res.items) ? res.items : []
+  }
+
+  /** The read token still reads the snapshot: false — 401 there too (the phone was disconnected). */
+  async reads(signal?: AbortSignal): Promise<boolean> {
+    try {
+      await phoneRequest(this.fetchFn, this.pairing.url, ROUTES.current, this.pairing.read, {
+        method: 'GET',
+        signal
+      })
+      return true
+    } catch (e) {
+      if (e instanceof PhoneHttpError && e.status === 404) return true
+      if (e instanceof PhoneHttpError && e.status === 401) return false
+      throw e
+    }
   }
 }

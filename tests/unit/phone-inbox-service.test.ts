@@ -136,6 +136,37 @@ describe('adding from the phone', () => {
     expect(newKey).not.toBe(oldKey)
   })
 
+  it('«Від’єднати» takes what the phone added before wiping; quitting takes nothing', async () => {
+    const { phone, cloud } = await service()
+    await phone.publishNow()
+    const pairing = decodePairingCode((await phone.pairing()).code)
+    if (!pairing) throw new Error('no pairing')
+    const key = (await new PhoneReader(cloud.fetch, pairing).load())?.snapshot.inbox?.key ?? ''
+    const client = new PhoneInboxClient(cloud.fetch, pairing)
+    const put = async (title: string): Promise<void> => {
+      const id = newItemId()
+      const item = {
+        format: INBOX_ITEM_FORMAT,
+        protocol: 1,
+        id,
+        createdAt: 1,
+        op: { type: 'idea.create', title }
+      }
+      await client.put(id, await sealInboxItem(id, JSON.stringify(item), key))
+    }
+    await put('Перед від’єднанням')
+    await phone.disconnect()
+    expect(await s.ideas.api().list()).toMatchObject([{ title: 'Перед від’єднанням' }])
+    expect(cloud.env.DB.count('inbox')).toBe(0)
+
+    await phone.setEnabled({ enabled: true })
+    await phone.publishNow()
+    await phone.flush(1000)
+    const pulls = cloud.log.filter((l) => l.endsWith('/inbox/pull')).length
+    await (phone as unknown as { pull(): Promise<void> }).pull()
+    expect(cloud.log.filter((l) => l.endsWith('/inbox/pull')).length).toBe(pulls)
+  })
+
   it('a Worker without the inbox: nothing breaks, the snapshot offers no adding', async () => {
     const oldWorker =
       (f: PhoneFetch): PhoneFetch =>

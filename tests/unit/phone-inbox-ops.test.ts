@@ -4,6 +4,7 @@
  * made before Vault saw them, and the later change winning a tick.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TICKS_LOST } from '@main/services/phone/inbox/apply-checklists'
 import { inboxSetup, type InboxSetup } from './support/phone-inbox'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -268,6 +269,44 @@ describe('checklists', () => {
       true,
       false
     ])
+  })
+
+  it('a run made but its ticks failing is reported applied (no second run invited)', async () => {
+    const tpl = await template()
+    s.api.checklists = {
+      ...s.api.checklists,
+      updateItem: async () => {
+        throw new Error('disk full')
+      }
+    }
+    const start = await s.send({
+      type: 'checklist.start',
+      templateId: tpl.id,
+      title: 'Run',
+      ticks: [{ item: tpl.items[0], done: true, at: 1 }]
+    })
+    await s.take()
+    expect(s.ledger.get(start)).toMatchObject({ state: 'applied', message: TICKS_LOST })
+    expect(await s.v.api.checklists.get(s.ledger.get(start)?.ref?.id ?? '')).toMatchObject({
+      kind: 'run'
+    })
+  })
+
+  it('a phone clock running ahead does not beat a later tick on the computer', async () => {
+    const tpl = await template()
+    const run = await s.v.api.checklists.instantiate({ templateId: tpl.id, title: 'Run' })
+    const items = (await s.v.api.checklists.get(run.id))?.items ?? []
+    await s.v.api.checklists.updateItem({ id: items[0].id, patch: { done: true } })
+    await s.send({
+      type: 'checklist.tick',
+      run: run.id,
+      item: items[0].id,
+      done: false,
+      at: Date.now() + 86_400_000
+    })
+    s.clock.now = Date.now() - 60_000
+    await s.take()
+    expect((await s.v.api.checklists.get(run.id))?.items[0].done).toBe(true)
   })
 
   it('a tick for a run whose start was refused, a template that is gone, a run that is gone', async () => {

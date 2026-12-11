@@ -5,7 +5,7 @@
  */
 import { ZodError } from 'zod'
 import type { EntityType } from '@shared/entity-types'
-import type { PhoneWriter } from '@shared/domain/phone/client'
+import { PhoneHttpError, type PhoneWriter } from '@shared/domain/phone/client'
 import { openInboxItem, sealInboxResult } from '@shared/domain/phone/inbox-crypto'
 import {
   inboxItemSchema,
@@ -16,6 +16,7 @@ import {
 import {
   INBOX_ID_RE,
   INBOX_PULL_MAX,
+  INBOX_RESULT_TEXT_MAX,
   type InboxAck,
   type InboxPulledItem
 } from '@shared/domain/phone/protocol'
@@ -33,6 +34,10 @@ export const NEWER_PHONE = 'Цей запис потребує новішого 
 export const INTERRUPTED =
   'Vault закрився, поки додавав цей запис — перевірте, чи він з’явився, і за потреби додайте ще раз'
 export const INTERNAL = 'Не вдалося додати — подробиці в журналі Vault'
+
+/** The Worker refused the request itself (not offline, not its own trouble): retrying it as is won't help. */
+const refused = (e: unknown): boolean =>
+  e instanceof PhoneHttpError && (e.status === 400 || e.status === 413)
 
 /** Pulls per cycle at most: a long queue is taken over the next cycles, the main thread is not held. */
 const ROUNDS = 8
@@ -142,31 +147,49 @@ export class InboxIntake {
     return row?.state === 'applied' ? row.ref : null
   }
 
-  /** Sends the answers the Worker hasn't got yet (sealed for the phone). */
+  /** One sealed answer; too long for the Worker (it never should be) — the state alone. */
+  private async ack(row: LedgerRow, key: string, bare = false): Promise<InboxAck> {
+    const state = row.state === 'applied' ? 'applied' : 'rejected'
+    const result: InboxResult = {
+      state,
+      message: bare ? null : row.message,
+      at: row.doneAt ?? row.receivedAt,
+      ref: state === 'applied' && !bare ? row.ref : null
+    }
+    const sealed = await sealInboxResult(row.id, JSON.stringify(result), key)
+    if (sealed.length > INBOX_RESULT_TEXT_MAX && !bare) return this.ack(row, key, true)
+    return { id: row.id, state, result: sealed }
+  }
+
+  /**
+   * Sends the answers the Worker hasn't got yet (sealed for the phone). An answer the Worker refuses never holds up
+   * the rest: the batch goes one by one, a refused one once more bare, then it is given up (logged).
+   */
   private async answer(writer: PhoneWriter, key: string): Promise<void> {
     const { ledger } = this.deps
     for (;;) {
       const rows = ledger.unacked(INBOX_PULL_MAX)
       if (!rows.length) return
-      const items = await Promise.all(
-        rows.map(async (r): Promise<InboxAck> => {
-          const state = r.state === 'applied' ? 'applied' : 'rejected'
-          const result: InboxResult = {
-            state,
-            message: r.message,
-            at: r.doneAt ?? r.receivedAt,
-            ref: state === 'applied' ? r.ref : null
-          }
-          return {
-            id: r.id,
-            state,
-            result: await sealInboxResult(r.id, JSON.stringify(result), key)
-          }
-        })
-      )
-      await writer.ackInbox(items)
+      try {
+        await writer.ackInbox(await Promise.all(rows.map((r) => this.ack(r, key))))
+      } catch (e) {
+        if (!refused(e)) throw e
+        for (const r of rows) await this.ackAlone(writer, r, key)
+      }
       ledger.markAcked(rows.map((r) => r.id))
+      ledger.dropUnreadable()
       if (rows.length < INBOX_PULL_MAX) return
     }
+  }
+
+  private async ackAlone(writer: PhoneWriter, row: LedgerRow, key: string): Promise<void> {
+    for (const bare of [false, true]) {
+      try {
+        return await writer.ackInbox([await this.ack(row, key, bare)])
+      } catch (e) {
+        if (!refused(e)) throw e
+      }
+    }
+    log.warn('[phone] inbox answer refused', row.op)
   }
 }
