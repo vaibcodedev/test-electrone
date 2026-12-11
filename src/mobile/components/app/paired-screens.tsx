@@ -46,11 +46,13 @@ export function PairedScreens({
       : sections.find((s) => s.id === route.section)
   const pending = section && snapshot ? pendingItems(section.id, snapshot, outbox) : []
   const key = route.page === 'record' ? route.key : null
-  // A run started here opens from its card like any run.
+  // A run started here opens from its card like any run; once Vault's run is on screen, the same address shows it.
+  const started = key?.startsWith(PENDING_KEY) ? outbox.runs[key.slice(PENDING_KEY.length)] : null
   const entry =
     section && key
       ? key.startsWith(PENDING_KEY)
-        ? (pending.find((p) => p.run?.key === key)?.run ?? null)
+        ? (pending.find((p) => p.run?.key === key)?.run ??
+          (started ? findEntry(section, started.run) : null))
         : findEntry(section, key)
       : null
 

@@ -15,7 +15,11 @@ import {
   type PhoneOpInput,
   type PhoneSnapshot
 } from '@shared/domain/phone'
+import type { StartedRun } from '../model/pending'
+import { plural } from '@/lib/format/format'
 import { outboxStorage, type PhoneStorage } from './storage'
+
+const RECORDS: [string, string, string] = ['запис', 'записи', 'записів']
 
 export const PROBLEM_TEXT: Record<Exclude<OutboxProblem, 'disconnected'>, string> = {
   unsupported:
@@ -35,6 +39,11 @@ export interface OutboxView {
   entries: readonly OutboxEntry[]
   /** Applied by Vault, not in the snapshot on screen yet: shown as added, ticks keep their state. */
   recent: readonly OutboxApplied[]
+  /**
+   * Runs Vault started from entries made here (by the start entry's id): a tick made on such a run before its record
+   * reached the phone goes by the start (`startOp`), and shows on Vault's run once that is on screen.
+   */
+  runs: Readonly<Record<string, StartedRun>>
   problem: Exclude<OutboxProblem, 'disconnected'> | null
   /** For a moment: what Vault has just added, or refused (`refused`). */
   notice: OutboxNotice | null
@@ -51,9 +60,20 @@ interface Recent {
   seen: number
 }
 
-const nameOf = (op: PhoneOpInput): string => {
-  const title = phoneOpTitle(op)
-  return title ? `${PHONE_OP_LABEL[op.type]} «${title}»` : PHONE_OP_LABEL[op.type]
+/** Longest title a notice repeats: the whole of it is on the entry's card under the notice. */
+const NOTICE_TITLE_MAX = 40
+
+/** «Нова ідея «Плагін для Shopify: швидкі…»»: a long title is cut at a word with «…». */
+export const nameOf = (op: PhoneOpInput): string => {
+  const title = phoneOpTitle(op).replace(/\s+/g, ' ').trim()
+  if (!title) return PHONE_OP_LABEL[op.type]
+  let short = title
+  if ([...title].length > NOTICE_TITLE_MAX) {
+    const cut = [...title].slice(0, NOTICE_TITLE_MAX).join('')
+    const space = cut.lastIndexOf(' ')
+    short = `${(space > NOTICE_TITLE_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s,.:;—–-]+$/, '')}…`
+  }
+  return `${PHONE_OP_LABEL[op.type]} «${short}»`
 }
 
 /** Every record id in a snapshot (any `id` string inside its sections). */
@@ -72,7 +92,7 @@ function idsOf(snapshot: PhoneSnapshot): Set<string> {
 
 export class OutboxController {
   private readonly outbox: PhoneOutbox
-  private view: OutboxView = { entries: [], recent: [], problem: null, notice: null }
+  private view: OutboxView = { entries: [], recent: [], runs: {}, problem: null, notice: null }
   private recent: Recent[] = []
   private readonly listeners = new Set<() => void>()
   private closed = false
@@ -163,19 +183,29 @@ export class OutboxController {
       const ids = snapshot ? idsOf(snapshot) : new Set<string>()
       const fresh = result.applied.filter((a) => !a.ref || !ids.has(a.ref.id))
       this.recent = [...this.recent, ...fresh.map((applied) => ({ applied, seen: 0 }))]
-      this.patch({ recent: this.recent.map((r) => r.applied) })
+      const runs = { ...this.view.runs }
+      for (const a of result.applied)
+        if (a.entry.op.type === 'checklist.start' && a.ref?.type === 'checklist')
+          runs[a.entry.id] = { run: a.ref.id, template: a.entry.op.templateId }
+      this.patch({ recent: this.recent.map((r) => r.applied), runs })
       const shown = result.applied.filter((a) => a.entry.op.type !== 'checklist.tick')
       const [first] = shown
       if (first)
         this.say(
           shown.length > 1
-            ? `Додано у Vault: ${shown.length} записи`
+            ? `Додано у Vault: ${shown.length} ${plural(shown.length, RECORDS)}`
             : `Додано у Vault: ${nameOf(first.entry.op)}${first.message ? `. ${first.message}` : ''}`
         )
       this.hooks.applied()
     }
-    if (result.rejected.length)
-      this.say(`Vault не додав: ${nameOf(result.rejected[0].op)} — причина в розділі`, true)
+    const refused = result.rejected.length
+    if (refused)
+      this.say(
+        refused > 1
+          ? `Vault не додав ${refused} ${plural(refused, RECORDS)} — причини в їхніх розділах`
+          : `Vault не додав: ${nameOf(result.rejected[0].op)} — причина в розділі`,
+        true
+      )
     this.patch({ problem: result.problem })
   }
 

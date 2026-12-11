@@ -40,6 +40,14 @@ export interface PendingItem {
 export interface OutboxSnapshotView {
   entries: readonly OutboxEntry[]
   recent: readonly OutboxApplied[]
+  /** Runs Vault started from entries made here, by the start entry's id. */
+  runs?: Readonly<Record<string, StartedRun>>
+}
+
+/** A run Vault started from an entry made here, and the template it copies. */
+export interface StartedRun {
+  run: string
+  template: string
 }
 
 export const PENDING_MARK: Record<PendingState, Mark> = {
@@ -61,13 +69,27 @@ const ticksOf = (view: OutboxSnapshotView): Tick[] =>
     .filter((op): op is Tick => op.type === 'checklist.tick')
     .sort((a, b) => a.at - b.at)
 
-/** The snapshot with the ticks made here that Vault hasn't shown back yet. */
+/**
+ * The snapshot with the ticks made here that Vault hasn't shown back yet, the last one of an item winning. A tick made
+ * by the start of a run (before Vault's run reached the phone) names the template's item: it lands on the run's copy.
+ */
 export function withPhoneTicks(snapshot: PhoneSnapshot, view: OutboxSnapshotView): PhoneSnapshot {
-  const runs = new Map<string, Map<string, boolean>>()
-  for (const t of ticksOf(view))
-    if (t.run) runs.set(t.run, (runs.get(t.run) ?? new Map()).set(t.item, t.done))
   const lists = snapshot.sections.checklists
-  if (!runs.size || !lists) return snapshot
+  if (!lists) return snapshot
+  const runs = new Map<string, Map<string, boolean>>()
+  const set = (run: string, item: string, done: boolean): void =>
+    void runs.set(run, (runs.get(run) ?? new Map<string, boolean>()).set(item, done))
+  const copies = new Map<string, Map<string, string>>()
+  for (const t of ticksOf(view)) {
+    if (t.run) set(t.run, t.item, t.done)
+    const started = t.startOp !== undefined ? view.runs?.[t.startOp] : undefined
+    if (!started || t.startOp === undefined) continue
+    let copy = copies.get(t.startOp)
+    if (!copy) copies.set(t.startOp, (copy = runCopy(lists, started)))
+    const own = copy.get(t.item)
+    if (own) set(started.run, own, t.done)
+  }
+  if (!runs.size) return snapshot
   const checklists = lists.map((c) => {
     const ticks = runs.get(c.id)
     if (!ticks) return c
@@ -77,6 +99,22 @@ export function withPhoneTicks(snapshot: PhoneSnapshot, view: OutboxSnapshotView
     return { ...c, items, done: items.filter((i) => i.done).length }
   })
   return { ...snapshot, sections: { ...snapshot.sections, checklists } }
+}
+
+/**
+ * The run's own item for each item of its template: a run copies its template's items in order (Vault matches them
+ * the same way, apply-checklists.ts). Empty until the run is in the snapshot.
+ */
+function runCopy(lists: readonly Checklist[], started: StartedRun): Map<string, string> {
+  const run = lists.find((c) => c.id === started.run)
+  const template = lists.find((c) => c.id === started.template)
+  const out = new Map<string, string>()
+  if (!run || !template) return out
+  template.items.forEach((item, i) => {
+    const own = run.items[i]
+    if (item.id && own?.id && own.text === item.text) out.set(item.id, own.id)
+  })
+  return out
 }
 
 /** A run started here, drawn from its template with the ticks made since. */

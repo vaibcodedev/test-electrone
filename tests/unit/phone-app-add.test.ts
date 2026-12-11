@@ -14,6 +14,7 @@ import { PHONE_SECTIONS, type PhoneSnapshot } from '@shared/domain/phone/snapsho
 import type { PhoneSources } from '@main/services/phone/sources'
 import { DISCONNECTED, PhoneController, type ReadyState } from '../../src/mobile/lib/controller'
 import { MemoryPhoneStorage } from '../../src/mobile/lib/memory-storage'
+import { nameOf } from '../../src/mobile/lib/outbox-controller'
 import {
   buildOp,
   FORMS,
@@ -144,6 +145,15 @@ describe('phone forms', () => {
     expect(op.dueAt).toBeNull()
   })
 
+  it('a notice names an entry by a short title, never the whole long one', () => {
+    expect(nameOf({ type: 'idea.create', title: 'Ідея в метро' })).toBe('Нова ідея «Ідея в метро»')
+    const long = nameOf({
+      type: 'idea.create',
+      title: 'Плагін для Shopify: швидкі превью колекцій із метафілдів і кешем у KV на весь магазин'
+    })
+    expect(long).toBe('Нова ідея «Плагін для Shopify: швидкі превью…»')
+  })
+
   it('a refused entry can be copied as text', () => {
     const text = opText(
       phoneOpSchema.parse({
@@ -168,6 +178,8 @@ describe('phone app outbox', () => {
     app: PhoneController
     storage: MemoryPhoneStorage
     vault: () => Promise<void>
+    /** Vault takes what was sent and answers, without publishing a newer snapshot yet. */
+    take: () => Promise<void>
     publish: () => Promise<void>
   }> {
     const { snapshot } = await seeded()
@@ -203,6 +215,7 @@ describe('phone app outbox', () => {
       app,
       storage,
       publish,
+      take: () => intake.cycle(s.writer, inboxKey).then(() => undefined),
       vault: async () => {
         await intake.cycle(s.writer, inboxKey)
         await publish()
@@ -247,6 +260,42 @@ describe('phone app outbox', () => {
     await p.app.refresh()
     const kept = ready(p.app).snapshot!.sections.checklists!.find((c) => c.id === run.id)!
     expect(kept.items.map((i) => i.done)).toEqual([false, true])
+  })
+
+  it('a tick in a run started here shows at once, also when Vault’s run arrives before the tick', async () => {
+    const p = await phone()
+    const template = ready(p.app).snapshot!.sections.checklists![0]
+    const start = (await p.app.add({
+      type: 'checklist.start',
+      templateId: template.id,
+      title: 'Реліз'
+    }))!
+    await p.app.refresh()
+    const view = (): ReturnType<ReadyState['outbox']['getView']> => ready(p.app).outbox.getView()
+    expect(view().entries.map((e) => e.state)).toEqual(['sent'])
+    const pendingRun = (): { done: number } | undefined => {
+      const run = pendingItems('checklists', ready(p.app).snapshot!, view()).find((i) => i.run)?.run
+      return run && { done: run.progress?.done ?? 0 }
+    }
+
+    // Sent: the tick is an entry of its own, the run started here shows it.
+    await p.app.tick({ startOp: start.id }, template.items[0].id!, true)
+    expect(pendingRun()).toEqual({ done: 1 })
+
+    // Vault starts the run (the tick is not taken yet) and answers; its snapshot comes later.
+    await p.app.refresh()
+    await p.take()
+    await p.app.refresh()
+    expect(pendingRun()).toEqual({ done: 1 })
+    await p.app.tick({ startOp: start.id }, template.items[1].id!, true)
+    await p.publish()
+    await p.app.refresh()
+
+    // The run is Vault's now: the ticks made here stay on it until Vault shows them back.
+    const shown = withPhoneTicks(ready(p.app).snapshot!, view())
+    const run = shown.sections.checklists!.find((c) => c.kind === 'run')!
+    expect(run.items.slice(0, 2).map((i) => i.done)).toEqual([true, true])
+    expect(view().runs[start.id]).toEqual({ run: run.id, template: template.id })
   })
 
   it('offline it waits, and goes once the network is back', async () => {
