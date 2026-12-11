@@ -12,7 +12,7 @@ import { log } from '../../../core/logger'
 import { logLine } from '../errors'
 import type { PhoneKeys } from '../keys'
 import type { PhoneSources } from '../sources'
-import { InboxIntake } from './intake'
+import { InboxIntake, type IntakeOutcome } from './intake'
 import type { InboxLedger } from './ledger'
 import type { InboxApi } from './types'
 
@@ -47,20 +47,19 @@ export class InboxRunner {
    * another writer (409: the publish says so) and offline are left for the publish to report.
    */
   async take(writer: PhoneWriter, keys: PhoneKeys): Promise<boolean> {
-    let added = 0
+    const out: IntakeOutcome = { applied: 0, rejected: 0, changed: [] }
     try {
-      const out = await this.intake.cycle(writer, await deriveInboxKey(keys.key))
+      await this.intake.cycle(writer, await deriveInboxKey(keys.key), out)
       this.supported = true
-      added = out.applied
-      if (out.changed.length) this.deps.changed(out.changed)
     } catch (e) {
       if (e instanceof PhoneHttpError && e.status === 404 && e.code === 'not-found')
         this.supported = false
       else if (!(e instanceof PhoneHttpError && e.code === 'other-writer'))
         log.warn('[phone] inbox', logLine(e))
     }
-    if (added) this.deps.arrived(added)
-    return added > 0
+    if (out.changed.length) this.deps.changed(out.changed)
+    if (out.applied) this.deps.arrived(out.applied)
+    return out.applied > 0
   }
 
   /** The snapshot's `inbox`: only while the Worker takes additions. */

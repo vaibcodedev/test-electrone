@@ -1,7 +1,8 @@
 /** Settings → Телефон: which step the card shows, how the publishing state reads, the QR modules. */
 import qrcode from 'qrcode-generator'
 import type { PhoneCloudStep } from '@shared/domain/phone/cloud'
-import type { PhoneStatus } from '@shared/domain/phone/status'
+import type { PhoneInboxStatus, PhoneStatus } from '@shared/domain/phone/status'
+import { fmtDateTime } from '@/lib/format/format'
 import type { StateBadge } from './telegram'
 
 export type PhoneStage = 'unavailable' | 'setup' | 'connected'
@@ -59,4 +60,16 @@ export function qrPath(text: string): { size: number; d: string } {
   for (let r = 0; r < size; r++)
     for (let c = 0; c < size; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`
   return { size, d }
+}
+
+/** What came from the phone, for the card; null — nothing to say yet (the storage was not asked). */
+export function inboxLine(inbox: PhoneInboxStatus): string | null {
+  if (inbox.supported === false)
+    return 'Сховище ще не приймає записів з телефона — оновіть його («Оновити сховище»)'
+  if (!inbox.applied && !inbox.rejected)
+    return inbox.supported ? 'З телефона ще нічого не додавали' : null
+  const parts = [`З телефона додано: ${inbox.applied}`]
+  if (inbox.rejected) parts.push(`відхилено: ${inbox.rejected}`)
+  if (inbox.lastAt) parts.push(`востаннє ${fmtDateTime(inbox.lastAt)}`)
+  return parts.join(' · ')
 }

@@ -69,7 +69,7 @@ function parse(id: string, json: string): { op: PhoneOp } | { reason: string; ty
   if (parsed.success && parsed.data.id === id) return { op: parsed.data.op }
   const type = (raw as { op?: { type?: unknown } } | null)?.op?.type
   const name = typeof type === 'string' ? type.slice(0, 40) : 'unknown'
-  if (typeof type === 'string' && !(type in PHONE_OP_SECTION))
+  if (typeof type === 'string' && !Object.hasOwn(PHONE_OP_SECTION, type))
     return { reason: NEWER_PHONE, type: name }
   return { reason: parsed.success ? INTERNAL : reasonOf(parsed.error), type: name }
 }
@@ -77,9 +77,15 @@ function parse(id: string, json: string): { op: PhoneOp } | { reason: string; ty
 export class InboxIntake {
   constructor(private readonly deps: IntakeDeps) {}
 
-  /** Pulls and applies what waits; `inboxKey` — derived from the data key (inbox-crypto.ts). */
-  async cycle(writer: PhoneWriter, inboxKey: string): Promise<IntakeOutcome> {
-    const out: IntakeOutcome = { applied: 0, rejected: 0, changed: [] }
+  /**
+   * Pulls and applies what waits; `inboxKey` — derived from the data key (inbox-crypto.ts). `out` is filled as items
+   * are applied, so a cycle broken off (offline half-way) still tells what it added.
+   */
+  async cycle(
+    writer: PhoneWriter,
+    inboxKey: string,
+    out: IntakeOutcome = { applied: 0, rejected: 0, changed: [] }
+  ): Promise<IntakeOutcome> {
     await this.answer(writer, inboxKey)
     for (let round = 0; round < ROUNDS; round++) {
       const { items, more } = await writer.pullInbox()
@@ -87,7 +93,6 @@ export class InboxIntake {
       await this.answer(writer, inboxKey)
       if (!more || !Array.isArray(items) || !items.length) break
     }
-    out.changed = [...new Set(out.changed)]
     return out
   }
 
@@ -123,7 +128,7 @@ export class InboxIntake {
       const done = await applyOp(ctx, op, this.deps.sections())
       ledger.finish(item.id, op.type, 'applied', done.message, done.ref, now())
       out.applied++
-      out.changed.push(...CHANGED[op.type])
+      for (const t of CHANGED[op.type]) if (!out.changed.includes(t)) out.changed.push(t)
     } catch (e) {
       if (!(e instanceof UserError || e instanceof NotFoundError || e instanceof ZodError))
         log.warn('[phone] inbox item failed', op.type, e instanceof Error ? e.name : typeof e)

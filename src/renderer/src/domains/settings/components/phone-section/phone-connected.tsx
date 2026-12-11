@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { SettingsRow } from '@/components/common/form/settings-section'
-import { phoneBadge, sizeText } from '../../model/phone'
+import { inboxLine, phoneBadge, sizeText } from '../../model/phone'
 import { PhonePairingDialog } from './phone-pairing-dialog'
 import { PhoneSections } from './phone-sections'
 import { PhoneCloudSetup } from './phone-cloud-setup'
@@ -47,6 +47,7 @@ export function PhoneConnected({
     ? `Востаннє: ${fmtDateTime(status.lastPublishedAt)}${status.lastSize ? `, ${sizeText(status.lastSize)}` : ''}`
     : 'Ще не публікувалося'
   const { cloud } = status
+  const fromPhone = inboxLine(status.inbox)
   if (replacing)
     return (
       <PhoneCloudSetup
@@ -109,7 +110,19 @@ export function PhoneConnected({
           </Button>
         </SettingsRow>
       ) : (
-        <SettingsRow label="Копія для телефона" hint={last}>
+        <SettingsRow
+          label="Копія для телефона"
+          hint={
+            fromPhone ? (
+              <>
+                <span className="block">{last}</span>
+                <span className="block">{fromPhone}</span>
+              </>
+            ) : (
+              last
+            )
+          }
+        >
           <Button
             size="sm"
             variant="soft"

@@ -61,6 +61,8 @@ export class PhonePublisher {
   private changes = 0
   protected readonly inbox: InboxRunner | null
   private pulling: ReturnType<typeof setInterval> | null = null
+  /** Quitting: the last publish takes nothing from the phone (a record half-added at exit would be refused later). */
+  private quitting = false
 
   constructor(protected readonly deps: PhoneDeps) {
     this.store = deps.store
@@ -187,6 +189,7 @@ export class PhonePublisher {
   /** Quitting: changes not published yet go out, waiting at most `waitMs`. */
   async flush(waitMs: number): Promise<void> {
     this.stop()
+    this.quitting = true
     if (!this.when.dirty || !this.active()) return
     let timer: ReturnType<typeof setTimeout> | undefined
     await Promise.race([
@@ -239,12 +242,13 @@ export class PhonePublisher {
       if (this.store.phone.wipePending && (await this.wipeSaved(keys)) === 'failed')
         throw new PhoneNetworkError('wipe failed')
       // What the phone added goes out in this same snapshot.
-      await this.inbox?.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
+      const inbox = this.quitting ? null : this.inbox
+      await inbox?.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
       await this.publish(keys, force)
       // The first publish claims the address: only now may the inbox be asked (then the phone learns it can add).
-      if (this.inbox && this.inbox.supported === null) {
-        await this.inbox.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
-        if (this.inbox.supported) await this.publish(keys, false)
+      if (inbox && inbox.supported === null) {
+        await inbox.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
+        if (inbox.supported) await this.publish(keys, false)
       }
       this.seen = print === null ? null : { print, hash: this.store.phone.lastHash }
       this.conflict = false
