@@ -12,7 +12,7 @@ import {
   PHONE_SANDBOX,
   PHONE_UPDATE,
   PHONE_WIPE_PENDING
-} from '../../settings.fixtures'
+} from '../../phone.fixtures'
 import { PhoneSection } from './'
 
 const meta = {
