@@ -24,7 +24,7 @@ export function ValueCell({
     <div
       data-credential-field={label}
       className={cn(
-        'grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-1.5 transition-colors duration-150 ease-soft hover:bg-foreground/4',
+        'grid min-h-9 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-1 transition-colors duration-150 ease-soft hover:bg-foreground/4',
         '@sm/fields:grid-cols-[8rem_minmax(0,1fr)_auto]',
         wide && 'items-start'
       )}

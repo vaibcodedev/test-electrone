@@ -4,6 +4,7 @@ import type { Credential } from '@shared/domain/credentials'
 import { useDetailMode } from '@/components/common/record/detail-mode-model'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/common/record/section'
+import { EditableScope } from '@/components/common/record/editable-scope'
 import { SearchInput } from '@/components/common/data/search-input'
 import { TitleCount } from '@/components/common/data/title-count'
 import { NoResults } from '@/components/common/feedback/no-results'
@@ -79,12 +80,15 @@ export function CredentialsSection({
       action={
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
           {items.length >= SEARCH_FROM && (
-            <SearchInput
-              value={query}
-              onChange={setQuery}
-              placeholder="Пошук доступу"
-              className="w-56 min-w-28"
-            />
+            // A search changes what is shown, not the record: it works while reading too.
+            <EditableScope>
+              <SearchInput
+                value={query}
+                onChange={setQuery}
+                placeholder="Пошук доступу"
+                className="w-56 min-w-28"
+              />
+            </EditableScope>
           )}
           {!adding && (
             <Button variant="soft" size="sm" data-edit-only onClick={() => setAdding(true)}>

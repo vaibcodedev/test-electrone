@@ -9,14 +9,16 @@ import {
 } from '@shared/domain/credentials'
 import { hostOf } from '@/lib/format/format'
 
-/** «Сервер · Hetzner», «База даних · PostgreSQL · SSL»: the kind and what tells two of a kind apart. */
+/**
+ * «Сервер · Hetzner», «База даних · PostgreSQL · SSL»: the kind and what tells two of a kind apart. Not FTP's
+ * protocol: the main line starts with it (`sftp://…`).
+ */
 export function credentialKindLine(item: Credential): string {
   const f = item.fields
   const details: (string | undefined)[] = []
   if (item.kind === 'server') details.push(f.provider)
   if (item.kind === 'database')
     details.push(DB_ENGINE_LABEL[f.engine ?? 'postgresql'], f.ssl ? 'SSL' : undefined)
-  if (item.kind === 'ftp') details.push((f.protocol ?? 'sftp').toUpperCase())
   if (item.kind === 'mail') details.push(MAIL_SECURITY_LABEL[f.security ?? 'ssl'])
   // An account's main line is its login: the site it belongs to goes here.
   if (item.kind === 'account' && item.login && item.url) details.push(hostOf(item.url))
