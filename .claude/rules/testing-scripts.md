@@ -61,3 +61,8 @@ paths:
 
 - «Тестовий режим» має набори: порожня, звичайна, усі стани, багато. З dev: `npm run dev -- -- --vault-sandbox --vault-sandbox-reset --vault-sandbox-seed=many` (`states`, `demo`; без `seed` — порожня). Скриншоти: `SNAP_SANDBOX=1 SNAP_SET=many node scripts/snap.mjs <dir> /…`. UI-правки дивитись на «Усі стани» й «Багато».
 - `src/main/services/seed/{sparse,extreme*,png}.ts` читає ще й Node напряму (`scripts/fixtures.mjs`): у них лише `import type`, значення приходять через контекст. Нова сутність чи блок — додати в набори.
+
+## Оновлення і контраст
+
+- `VAULT_SNAP_WHATS_NEW` підробляє оновлення для скриншотів і e2e; `VAULT_FAKE_PHONE_UPDATE=1` вмикає автооновлення сховища в прогонах.
+- У Playwright контраст міряти до повносторінкового скриншота: після нього курсор лишається над карткою і дає хибні провали.
