@@ -92,7 +92,14 @@ export class ChecklistsModule extends ChecklistsStore {
           for (const item of this.items(template.id)) {
             this.db
               .insert(checklistItems)
-              .values({ ...item, id: newId(), checklistId: created.id, done: false, doneAt: null })
+              .values({
+                ...item,
+                id: newId(),
+                checklistId: created.id,
+                done: false,
+                doneAt: null,
+                undoneAt: null
+              })
               .run()
           }
           return created
@@ -112,7 +119,7 @@ export class ChecklistsModule extends ChecklistsStore {
       reset: async (id) => {
         this.db
           .update(checklistItems)
-          .set({ done: false, doneAt: null })
+          .set({ done: false, doneAt: null, undoneAt: now() })
           .where(eq(checklistItems.checklistId, idArg.parse(id)))
           .run()
         repo.touch(id)
@@ -173,7 +180,9 @@ export class ChecklistsModule extends ChecklistsStore {
         const { id, patch } = updateArgs(checklistItemPatchSchema).parse(args)
         const values = {
           ...patch,
-          ...(patch.done !== undefined ? { doneAt: patch.done ? now() : null } : {})
+          // An untick keeps its time: a tick from the phone made before it loses (phone/inbox/apply-checklists.ts).
+          ...(patch.done === true ? { doneAt: now() } : {}),
+          ...(patch.done === false ? { doneAt: null, undoneAt: now() } : {})
         }
         const item = this.db
           .update(checklistItems)

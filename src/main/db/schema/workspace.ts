@@ -108,6 +108,8 @@ export const checklistItems = sqliteTable(
     section: text().notNull().default(''),
     done: integer({ mode: 'boolean' }).notNull().default(false),
     doneAt: integer(),
+    /** When it was last unticked: a tick from the phone made before it loses (phone/inbox/apply-checklists.ts). */
+    undoneAt: integer(),
     position: real().notNull()
   },
   (t) => [index('checklist_items_list_idx').on(t.checklistId)]

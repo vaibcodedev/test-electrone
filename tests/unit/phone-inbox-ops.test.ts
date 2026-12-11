@@ -271,6 +271,41 @@ describe('checklists', () => {
     ])
   })
 
+  it('an untick on the computer wins over an older tick from the phone, not over a newer one', async () => {
+    const tpl = await template()
+    const run = await s.v.api.checklists.instantiate({ templateId: tpl.id, title: 'Run' })
+    const items = (await s.v.api.checklists.get(run.id))?.items ?? []
+    for (const item of items.slice(0, 2)) {
+      await s.v.api.checklists.updateItem({ id: item.id, patch: { done: true } })
+      await s.v.api.checklists.updateItem({ id: item.id, patch: { done: false } })
+    }
+    // Ticked on the phone an hour before the untick: the untick stays.
+    const old = await s.send({
+      type: 'checklist.tick',
+      run: run.id,
+      item: items[0].id,
+      done: true,
+      at: Date.now() - 3_600_000
+    })
+    // Ticked on the phone after it: the tick is the later change.
+    const fresh = await s.send({
+      type: 'checklist.tick',
+      run: run.id,
+      item: items[1].id,
+      done: true,
+      at: Date.now() + 1000
+    })
+    s.clock.now = Date.now() + 60_000
+    await s.take()
+    expect(s.ledger.get(old)?.message).toMatch(/пізніше/)
+    expect(s.ledger.get(fresh)?.message).toBeNull()
+    expect((await s.v.api.checklists.get(run.id))?.items.map((i) => i.done)).toEqual([
+      false,
+      true,
+      false
+    ])
+  })
+
   it('a run made but its ticks failing is reported applied (no second run invited)', async () => {
     const tpl = await template()
     s.api.checklists = {

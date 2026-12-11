@@ -48,6 +48,8 @@ export interface ChecklistItem {
   done: boolean
   /** When it was ticked (ms); null — not ticked. */
   doneAt?: number | null
+  /** When it was last unticked (ms); null — never since this was kept. */
+  undoneAt?: number | null
   position: number
 }
 

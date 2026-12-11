@@ -1,7 +1,7 @@
 /**
  * Checklists from the phone: a run started from a template (as «Запустити» on the computer) and ticks in runs. A tick
- * made on the phone loses to a later tick on the computer (the item's `doneAt` is after it): the later change wins.
- * An untick on the computer leaves no time behind, so a phone tick older than it still applies.
+ * made on the phone loses to a later change on the computer (the item's `doneAt` or `undoneAt` is after it): the
+ * later change wins. An untick from before `undoneAt` was kept leaves no time, so an older phone tick still applies.
  */
 import type { ChecklistDetails, ChecklistItem } from '@shared/domain/checklists'
 import type { PhoneOpOf } from '@shared/domain/phone/ops'
@@ -39,9 +39,10 @@ async function tick(
   at: number
 ): Promise<boolean> {
   if (item.done === done) return false
-  // Ticked on the computer after the phone's untick: the computer's tick is the later change.
+  // Changed on the computer after the phone's tick: the computer's change is the later one.
   // The phone's clock may run ahead: a tick is never later than now.
-  if (!done && item.doneAt && item.doneAt > Math.min(at, ctx.now())) return false
+  const changedAt = done ? item.undoneAt : item.doneAt
+  if (changedAt && changedAt > Math.min(at, ctx.now())) return false
   await ctx.api.checklists.updateItem({ id: item.id, patch: { done } })
   return true
 }
