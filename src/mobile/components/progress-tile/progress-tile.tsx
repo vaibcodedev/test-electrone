@@ -5,7 +5,7 @@ import type { Progress } from '../../model/types'
 /** A checklist's progress as in Vault: «4/10» in display type beside its segments and «Готово 4 з 10». */
 export function ProgressTile({ progress }: { progress: Progress }): ReactElement {
   return (
-    <section className="flex items-center gap-4 rounded-3xl bg-surface px-5 py-4">
+    <section className="flex items-center gap-4 rounded-3xl px-5 py-4 inset-ring inset-ring-border">
       <p aria-hidden className="shrink-0 font-display text-stat tabular-nums leading-none">
         {progress.done}
         <span className="text-muted-foreground">/{progress.total}</span>

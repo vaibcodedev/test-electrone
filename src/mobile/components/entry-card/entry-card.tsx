@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { fmtRelative } from '@/lib/format/format'
 import { Item } from '@/components/ui/item'
 import { ProgressLine } from '@/components/common/data/progress-line'
@@ -14,7 +15,8 @@ const TAGS_ON_CARD = 3
 /**
  * A record in a list, drawn like Vault's record card (`RecordCard`): a surface tile with the title and one line about
  * it, a sum on the right, a bar or small tiles when the record has them, then its badges and tags with the time of the
- * last change. The whole card opens the record.
+ * last change. The whole card opens the record: a phone has no hover, so its chevron says so at rest (static tiles have
+ * none and no fill, FigureTiles), and the card answers the press with the desktop hover look.
  */
 export function EntryCard({ href, entry: e }: { href: string; entry: Entry }): ReactElement {
   const meta = (e.marks?.length ?? 0) > 0 || e.tags.length > 0 || e.updatedAt !== undefined
@@ -22,7 +24,7 @@ export function EntryCard({ href, entry: e }: { href: string; entry: Entry }): R
     <Item
       asChild
       variant="muted"
-      className="flex-col flex-nowrap items-stretch gap-3 rounded-3xl p-4"
+      className="flex-col flex-nowrap items-stretch gap-3 rounded-3xl p-4 transition-[background-color,box-shadow] active:bg-(--tile-hover) active:inset-ring active:inset-ring-(--card-ring)"
     >
       <a href={href}>
         <div className="flex items-start gap-3">
@@ -38,6 +40,10 @@ export function EntryCard({ href, entry: e }: { href: string; entry: Entry }): R
               ))}
             </span>
           )}
+          <ChevronRight
+            aria-hidden
+            className="-mr-1 mt-0.5 size-4 shrink-0 text-muted-foreground"
+          />
         </div>
         {e.progress && (
           <ProgressLine

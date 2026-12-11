@@ -3,15 +3,21 @@ import { TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Figure } from '../../model/types'
 
+/**
+ * Static numbers: no fill, a thin outline — flatter than the record cards (filled, with a chevron), so on a phone,
+ * without hover, nothing here looks like it opens.
+ */
+const FLAT = 'inset-ring inset-ring-border'
+
 const TONE = {
   /** The section's totals: the first tile is ink, like the first money tile of a Vault page. */
   summary: {
-    box: 'bg-surface',
+    box: FLAT,
     first: 'bg-ink text-ink-foreground',
     value: 'font-display text-stat-sm'
   },
   /** Inside a record on paper. */
-  record: { box: 'bg-surface', first: '', value: 'font-display text-stat-sm' },
+  record: { box: FLAT, first: '', value: 'font-display text-stat-sm' },
   /** Inside a card (surface): the paper tiles of a client's or a debt's card. */
   card: { box: 'bg-card', first: '', value: 'text-lead font-semibold' }
 } as const
