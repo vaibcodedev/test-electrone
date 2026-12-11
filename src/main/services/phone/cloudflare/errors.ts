@@ -1,4 +1,5 @@
 /** What a failed Cloudflare request means for the person, in words for the card: what to do next, no token, no ids. */
+import { UserError } from '../../../core/util'
 import { CF, CloudflareError, CloudflareNetworkError } from './client'
 
 export const TOKEN_REFUSED =
@@ -23,6 +24,16 @@ export const NOT_BUILT =
   'У цій збірці немає застосунку для телефона — виконайте npm run build і перезапустіть Vault.'
 export const NOT_MANAGED =
   'Це сховище налаштоване не через Vault — оновити чи видалити його звідси не можна.'
+
+export const PART_MISSING =
+  'Частини сховища в Cloudflare немає (її видалили в панелі). Натисніть «Оновити сховище» — Vault створить її знову.'
+
+/** The update Vault runs by itself found the Worker, the database or the address gone: it never creates them. */
+export class CloudPartMissing extends UserError {
+  constructor() {
+    super(PART_MISSING)
+  }
+}
 
 /** True — the token itself is refused: Vault forgets it and asks for a new one. */
 export function tokenRefused(e: unknown): boolean {

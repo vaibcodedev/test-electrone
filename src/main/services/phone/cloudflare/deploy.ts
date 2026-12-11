@@ -10,7 +10,7 @@ import type { PhoneCloudConfig } from '../../../core/config-shape'
 import { UserError } from '../../../core/util'
 import { assetHash, type PhoneBundle } from './bundle'
 import { CF, CloudflareError, type Account, type CloudflareClient } from './client'
-import { ACCOUNT_GONE, NO_ACCOUNT, NO_SUBDOMAIN, OTHER_ACCOUNT } from './errors'
+import { ACCOUNT_GONE, CloudPartMissing, NO_ACCOUNT, NO_SUBDOMAIN, OTHER_ACCOUNT } from './errors'
 
 /** Keep equal to cloud/wrangler.jsonc (used by `wrangler dev`). */
 export const WORKER_COMPATIBILITY_DATE = '2026-10-01'
@@ -80,13 +80,23 @@ export async function reserve(ctx: DeployContext, account: string): Promise<Phon
   throw new Error('no free name')
 }
 
+/**
+ * `create: false` — the update Vault runs by itself: what is gone from the account (deleted in the dashboard) is not
+ * made again, the run stops with CloudPartMissing and the person decides («Оновити сховище»).
+ */
+export interface DeployOptions {
+  create: boolean
+}
+
 export async function ensureDatabase(
   ctx: DeployContext,
-  rec: PhoneCloudConfig
+  rec: PhoneCloudConfig,
+  { create }: DeployOptions = { create: true }
 ): Promise<PhoneCloudConfig> {
   ctx.step('database')
   const { client } = ctx
   if (rec.databaseId && (await client.database(rec.accountId, rec.databaseId))) return rec
+  if (!create) throw new CloudPartMissing()
   // Under the reserved name it can only be Vault's own: created when the answer got lost.
   const [found] = await client.databasesNamed(rec.accountId, rec.databaseName)
   const db = found ?? (await client.createDatabase(rec.accountId, rec.databaseName))
@@ -122,11 +132,13 @@ export async function migrate(
 /** The account's workers.dev subdomain, registered when it has none yet. */
 export async function ensureSubdomain(
   ctx: DeployContext,
-  rec: PhoneCloudConfig
+  rec: PhoneCloudConfig,
+  { create }: DeployOptions = { create: true }
 ): Promise<PhoneCloudConfig> {
   ctx.step('address')
   const { client } = ctx
   let sub = await client.subdomain(rec.accountId)
+  if (!sub && !create) throw new CloudPartMissing()
   for (let i = 0; !sub && i < ATTEMPTS; i++) {
     try {
       sub = await client.createSubdomain(rec.accountId, `vault-${(ctx.suffix ?? randomSuffix)()}`)
@@ -245,12 +257,16 @@ export async function deploy(
   ctx: DeployContext,
   account: string,
   bundle: PhoneBundle,
-  owner: string
+  owner: string,
+  opts: DeployOptions = { create: true }
 ): Promise<{ record: PhoneCloudConfig; url: string }> {
   let rec = await reserve(ctx, account)
-  rec = await ensureDatabase(ctx, rec)
+  // Uploading a Worker of a name the account has no more would make it again.
+  if (!opts.create && !(await ctx.client.scripts(rec.accountId)).includes(rec.scriptName))
+    throw new CloudPartMissing()
+  rec = await ensureDatabase(ctx, rec, opts)
   await migrate(ctx, rec, bundle)
-  rec = await ensureSubdomain(ctx, rec)
+  rec = await ensureSubdomain(ctx, rec, opts)
   const assets = await uploadFiles(ctx, rec, bundle)
   rec = await deployWorker(ctx, rec, bundle, owner, assets)
   return { record: rec, url: workerUrl(rec) }

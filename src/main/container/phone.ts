@@ -56,6 +56,9 @@ export function createPhone(c: Container): PhoneService {
     cloudflare: mode === 'live' ? cloudflareNet : new FakeCloudflare(null).fetch,
     bundle: folderBundle(bundleDir()),
     mode,
+    // After an update of Vault the storage updates itself; automated runs — only when they ask (the fake Cloudflare).
+    autoUpdate:
+      mode === 'live' || (mode === 'quiet' && process.env.VAULT_FAKE_PHONE_UPDATE === '1'),
     sources: () => c.api,
     appVersion: app.getVersion(),
     // Changes made through this one connection since it opened: equal — nothing to build.

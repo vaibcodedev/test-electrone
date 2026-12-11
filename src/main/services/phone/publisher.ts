@@ -4,7 +4,7 @@
  * settings actions on top.
  */
 import { PhoneNetworkError, type PhoneFetch } from '@shared/domain/phone/client'
-import type { PhoneCloudStatus, PhoneCloudStep } from '@shared/domain/phone/cloud'
+import type { PhoneCloudAuto, PhoneCloudStatus, PhoneCloudStep } from '@shared/domain/phone/cloud'
 import type { PhoneState, PhoneStatus } from '@shared/domain/phone/status'
 import { log } from '../../core/logger'
 import { now as clock, UserError } from '../../core/util'
@@ -28,6 +28,11 @@ export interface PhoneDeps {
   /** The phone app and the Worker shipped with this build. */
   bundle: BundleSource
   mode: 'live' | 'quiet' | 'off'
+  /**
+   * After an update of Vault the storage takes the new Worker and phone app by itself (PhoneCloudActions): on in the
+   * installed app, off in automated runs unless they ask for it, never in «Тестовий режим». Absent — off.
+   */
+  autoUpdate?: boolean
   /** The app's API (only read methods are used). */
   sources: () => PhoneSources
   appVersion: string
@@ -55,6 +60,8 @@ export class PhonePublisher {
   protected chain: Promise<unknown> = Promise.resolve()
   /** What Vault is doing in Cloudflare now. */
   protected cloudStep: PhoneCloudStep | null = null
+  /** The update Vault runs by itself after an update of Vault. */
+  protected auto: PhoneCloudAuto = { state: 'idle', reason: null }
   /** The fingerprint of the base the last publish (or «unchanged») saw, and the hash it left. */
   private seen: { print: string; hash: string | null } | null = null
   /** data:changed events so far: part of the fingerprint (a restored backup reopens the connection). */
@@ -107,7 +114,7 @@ export class PhonePublisher {
     return this.store.phone.url === workerUrl(rec) && this.keys.hasOwner()
   }
 
-  private cloudStatus(): PhoneCloudStatus {
+  protected cloudStatus(): PhoneCloudStatus {
     const rec = this.store.phone.cloud
     const shipped = this.deps.bundle.version()
     const ready = this.cloudAttached()
@@ -116,7 +123,8 @@ export class PhonePublisher {
       token: this.keys.hasCloudToken(),
       updateAvailable: ready && !!shipped && rec?.version !== shipped,
       step: this.cloudStep,
-      bundled: !!shipped
+      bundled: !!shipped,
+      auto: { ...this.auto }
     }
   }
 

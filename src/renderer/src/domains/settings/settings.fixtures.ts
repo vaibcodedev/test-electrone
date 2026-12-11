@@ -224,7 +224,14 @@ export const PHONE_NONE: PhoneStatus = {
   lastSize: null,
   pending: false,
   wipePending: false,
-  cloud: { state: 'none', token: false, updateAvailable: false, step: null, bundled: true },
+  cloud: {
+    state: 'none',
+    token: false,
+    updateAvailable: false,
+    step: null,
+    bundled: true,
+    auto: { state: 'idle', reason: null }
+  },
   inbox: { supported: null, applied: 0, rejected: 0, lastAt: null }
 }
 
