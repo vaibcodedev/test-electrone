@@ -21,6 +21,16 @@ export interface ReleaseNotes {
 
 export const RELEASE_NOTES: readonly ReleaseNotes[] = [
   {
+    version: '0.1.0-beta.102',
+    date: '2026-12-12',
+    items: [
+      {
+        title: 'Картка доступу без порожнього поля зліва',
+        text: 'Іконка типу доступу тепер стоїть біля назви, а рядок типу, головний рядок і таблиця полів починаються від лівого краю картки.'
+      }
+    ]
+  },
+  {
     version: '0.1.0-beta.101',
     date: '2026-12-12',
     items: [

@@ -57,13 +57,14 @@ export function CredentialCard({
         data-credential={item.kind}
         data-open={open || undefined}
       >
-        <RecordCard.Media>
-          <span className="grid size-9 place-items-center rounded-xl bg-foreground/[0.07] text-muted-foreground">
+        {/* The icon stands in the title, not in a column of its own: the lines under it start at the card's edge. */}
+        <RecordCard.Title>
+          <span className="mr-2.5 inline-grid size-9 place-items-center rounded-xl bg-foreground/[0.07] align-middle text-muted-foreground">
             <Icon className="size-4" />
             <span className="sr-only">{CREDENTIAL_KIND_LABEL[item.kind]}</span>
           </span>
-        </RecordCard.Media>
-        <RecordCard.Title>{item.label}</RecordCard.Title>
+          {item.label}
+        </RecordCard.Title>
         <RecordCard.Menu>
           <CredentialActions item={item} open={open} onEdit={onEdit} />
         </RecordCard.Menu>
