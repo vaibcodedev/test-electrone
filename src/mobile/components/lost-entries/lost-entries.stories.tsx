@@ -11,4 +11,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** After «Відключити»: the sent one is listed apart, as most likely in Vault already. */
 export const Some: Story = {}
+
+/** Kept by another version of the app, shown on the home screen of a paired phone. */
+export const Paired: Story = { args: { paired: true } }

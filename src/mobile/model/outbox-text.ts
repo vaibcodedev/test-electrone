@@ -31,7 +31,17 @@ function valueText(op: PhoneOp, name: string, value: unknown): string | null {
   return String(value)
 }
 
+/** An operation this app does not know (made by another version of it): its plain fields. */
+function rawText(op: PhoneOp): string {
+  const lines = ['Запис']
+  for (const [name, value] of Object.entries(op))
+    if (name !== 'type' && (typeof value === 'string' || typeof value === 'number') && value !== '')
+      lines.push(`${name}: ${value}`)
+  return lines.join('\n')
+}
+
 export function opText(op: PhoneOp): string {
+  if (!Object.hasOwn(PHONE_OP_LABEL, op.type)) return rawText(op)
   const lines = [PHONE_OP_LABEL[op.type]]
   if (op.type !== 'checklist.tick')
     for (const f of FORMS[op.type].fields(BARE)) {

@@ -337,4 +337,30 @@ describe('phone app outbox', () => {
     expect(again.getState()).toMatchObject({ lost: [] })
     expect(p.storage.aside).toEqual([])
   })
+
+  it('kept by another version of the app and not taken by this one: shown to copy, not dropped', async () => {
+    const p = await phone()
+    await p.app.add(idea)
+    await p.app.refresh()
+    const [kept] = p.storage.queue
+    const future = {
+      ...kept,
+      id: 'future-entry-id-000001',
+      op: { type: 'future.create', title: 'З новішої версії' } as unknown as typeof kept.op
+    }
+    p.storage.queue = [kept, future]
+    const again = new PhoneController(p.storage, s.cloud.fetch, ORIGIN)
+    await again.start()
+    expect(
+      ready(again)
+        .outbox.getView()
+        .entries.map((e) => e.id)
+    ).toEqual([kept.id])
+    expect(ready(again).lost.map((e) => e.id)).toEqual([future.id])
+    expect(p.storage.queue.map((e) => e.id)).toEqual([kept.id])
+    // Disconnected later, it is still among what can be copied.
+    await again.disconnect()
+    const state = again.getState()
+    expect(state.status === 'unpaired' && state.lost.map((e) => e.id)).toEqual([future.id, kept.id])
+  })
 })

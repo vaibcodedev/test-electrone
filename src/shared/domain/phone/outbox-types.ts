@@ -48,6 +48,11 @@ export interface OutboxApplied {
 export interface OutboxStorage {
   load(): Promise<OutboxEntry[]>
   save(entries: OutboxEntry[]): Promise<void>
+  /**
+   * Kept entries this app's schema no longer takes (made by another version of the app): added to what the person sees
+   * to copy («lost»), never dropped unseen. Called before they leave the queue.
+   */
+  setAside(entries: OutboxEntry[]): Promise<void>
 }
 
 /**
@@ -72,10 +77,14 @@ export const OUTBOX_NOT_TAKEN = 'Сховище не прийняло запис
 
 export class MemoryOutboxStorage implements OutboxStorage {
   entries: OutboxEntry[] = []
+  aside: OutboxEntry[] = []
   async load(): Promise<OutboxEntry[]> {
     return structuredClone(this.entries)
   }
   async save(entries: OutboxEntry[]): Promise<void> {
     this.entries = structuredClone(entries)
+  }
+  async setAside(entries: OutboxEntry[]): Promise<void> {
+    this.aside = [...this.aside, ...structuredClone(entries)]
   }
 }

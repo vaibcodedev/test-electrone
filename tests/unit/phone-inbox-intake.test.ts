@@ -60,6 +60,24 @@ describe('applied once', () => {
     expect(await s.answer(id)).toMatchObject({ state: 'rejected', message: INTERRUPTED })
   })
 
+  it('made, but the ledger could not note it: never «Не вдалося додати», never made twice', async () => {
+    const id = await s.send({ type: 'idea.create', title: 'Зроблена' })
+    const finish = s.ledger.finish.bind(s.ledger)
+    const spy = vi.spyOn(s.ledger, 'finish').mockImplementation((...args) => {
+      if (args[2] === 'applied') throw new Error('SQLITE_FULL')
+      finish(...args)
+    })
+    const out = await s.take()
+    spy.mockRestore()
+    expect(out).toMatchObject({ applied: 1, rejected: 0, changed: ['idea'] })
+    expect(ideaCount()).toBe(1)
+    expect(s.ledger.get(id)?.state).toBe('applying')
+    // Handed out again: «перевірте, чи він з’явився», not applied a second time.
+    await s.take()
+    expect(ideaCount()).toBe(1)
+    expect(await s.answer(id)).toMatchObject({ state: 'rejected', message: INTERRUPTED })
+  })
+
   it('applies in the order the phone sent; reports the counts and the changed types', async () => {
     await s.send({ type: 'idea.create', title: 'A' })
     await s.send({ type: 'note.create', title: 'B' })

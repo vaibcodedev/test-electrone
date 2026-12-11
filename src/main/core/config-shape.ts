@@ -91,7 +91,12 @@ export const phoneCloudSchema = z.object({
   /** The Worker was uploaded at least once (from then on deleting it is Vault's to do). */
   uploaded: z.boolean(),
   /** The bundle version (out/phone/bundle.json) deployed last; null — not finished yet. */
-  version: z.string().max(64).nullable()
+  version: z.string().max(64).nullable(),
+  /**
+   * The Vault that deployed `version` («0.1.0-beta.96»): the automatic update never puts an older Vault's Worker and
+   * phone app over a newer one's. Absent — deployed by a Vault before this field (always older).
+   */
+  appVersion: z.string().max(64).nullable().optional()
 })
 
 export type PhoneCloudConfig = z.infer<typeof phoneCloudSchema>

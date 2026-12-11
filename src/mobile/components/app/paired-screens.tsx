@@ -92,6 +92,8 @@ export function PairedScreens({
         sections={sections}
         outbox={outbox}
         waiting={waitingCount(outbox)}
+        lost={state.lost}
+        onForgetLost={() => void controller.forgetLost()}
         query={query}
         onQuery={setQuery}
         onRefresh={() => void controller.refresh()}

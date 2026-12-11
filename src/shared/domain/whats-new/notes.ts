@@ -21,6 +21,16 @@ export interface ReleaseNotes {
 
 export const RELEASE_NOTES: readonly ReleaseNotes[] = [
   {
+    version: '0.1.0-beta.96',
+    date: '2026-12-11',
+    items: [
+      {
+        title: 'Комісія розстрочки з телефона',
+        text: 'Погашення розстрочки, внесене на телефоні, бере щомісячну комісію за свій місяць — навіть якщо Vault отримав його вже в наступному. Як і на комп’ютері, комісія додається лише раз на місяць.'
+      }
+    ]
+  },
+  {
     version: '0.1.0-beta.95',
     date: '2026-12-11',
     items: [
