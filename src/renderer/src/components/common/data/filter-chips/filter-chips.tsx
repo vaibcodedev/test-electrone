@@ -25,7 +25,8 @@ export function FilterChips<T extends string>({
   onChange: (value: T | undefined) => void
   allLabel?: string
   className?: string
-  size?: 'sm' | 'xs' | 'default'
+  /** `touch` — 44px, the phone app. */
+  size?: 'sm' | 'xs' | 'default' | 'touch'
   tone?: 'accent' | 'neutral'
   /** Name of the group for screen readers («Сайт», «Стадія»). */
   label?: string

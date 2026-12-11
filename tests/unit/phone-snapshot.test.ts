@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PhoneSources } from '@main/services/phone/sources'
+import { PinService } from '@main/services/pin-service'
 import { PHONE_SECTIONS, snapshotSchema } from '@shared/domain/phone/snapshot'
 import { openVault, type Vault } from './support/vault'
 
@@ -172,7 +173,8 @@ function stubSources(): PhoneSources {
     bookmarks: { list: listOf({ ...base, title: 'Стаття', url: 'https://example.com' }) },
     english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
     jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) },
-    platforms: { list: async () => [] }
+    platforms: { list: async () => [] },
+    pins: { refs: async () => [] }
   }
 }
 
@@ -301,6 +303,37 @@ describe('phone snapshot: a real database', () => {
     expect(json).not.toContain('Видалений шаблон')
     const list = snap.sections.checklists?.find((c) => c.title === 'Перед релізом')
     expect(list?.items.map((i) => i.text)).toEqual(['Прогнати тести'])
+  })
+
+  it('carries «Обране» and the platforms for the phone filters', async () => {
+    const upwork = await v.api.platforms.create({ name: 'Upwork', color: '#14a800', notes: SECRET })
+    const client = await v.api.clients.create({ name: 'Клієнт', platformId: upwork.id })
+    await v.api.projects.create({ title: 'Магазин', clientId: client.id, platformId: upwork.id })
+    await v.api.projects.create({ title: 'Напряму', clientId: client.id })
+    const fav = await v.api.checklists.create({ title: 'Обраний' })
+    await v.api.checklists.create({ title: 'Звичайний' })
+    const pins = new PinService(v.db, v.registry)
+    pins.toggle({ type: 'checklist', id: fav.id }, 'favorite')
+    const src = { ...sources(), platforms: v.api.platforms, pins: pins.api() }
+    const snap = await buildSnapshot(src, ['clients', 'checklists'], NOW, 't')
+    expect(JSON.stringify(snap)).not.toContain(SECRET)
+    const clients = snap.sections.clients
+    expect(clients?.platforms).toEqual([{ id: upwork.id, name: 'Upwork', color: '#14a800' }])
+    expect(clients?.clients[0].platformId).toBe(upwork.id)
+    expect(clients?.projects.map((p) => [p.title, p.platformId]).sort()).toEqual([
+      ['Магазин', upwork.id],
+      ['Напряму', null]
+    ])
+    const lists = snap.sections.checklists ?? []
+    expect(Object.fromEntries(lists.map((c) => [c.title, c.favorite]))).toEqual({
+      Обраний: true,
+      Звичайний: false
+    })
+    // A snapshot of an older Vault has none of these and still reads.
+    const old = JSON.parse(JSON.stringify(snap)) as typeof snap
+    delete old.sections.clients?.platforms
+    for (const c of old.sections.checklists ?? []) delete c.favorite
+    expect(snapshotSchema.safeParse(old).success).toBe(true)
   })
 
   it('the builder cannot even ask for accesses, local projects or files', () => {

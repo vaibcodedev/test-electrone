@@ -69,7 +69,7 @@ async function seeded(): Promise<{
   })
   const platforms = (await s.v.api.platforms.list()).map((p) => ({ id: p.id, name: p.name }))
   const snapshot = await buildSnapshot(
-    s.api as unknown as PhoneSources,
+    { ...s.api, pins: { refs: async () => [] } } as unknown as PhoneSources,
     PHONE_SECTIONS,
     s.clock.now,
     't',
@@ -178,7 +178,7 @@ describe('phone app outbox', () => {
     let at = s.clock.now
     const publish = async (): Promise<void> => {
       const fresh = await buildSnapshot(
-        s.api as unknown as PhoneSources,
+        { ...s.api, pins: { refs: async () => [] } } as unknown as PhoneSources,
         PHONE_SECTIONS,
         ++at,
         't',

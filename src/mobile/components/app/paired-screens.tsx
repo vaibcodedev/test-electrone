@@ -3,15 +3,16 @@ import type { PhoneSection } from '@shared/domain/phone'
 import { AddContext, type AddActions } from '../../lib/add-context'
 import type { PhoneController, ReadyState } from '../../lib/controller'
 import { useRoute } from '../../lib/route'
+import { clearSectionFilters } from '../../lib/section-filters'
 import { TagColorsContext } from '../../lib/tag-colors'
 import { PENDING_KEY, pendingItems, waitingCount, withPhoneTicks } from '../../model/pending'
 import { recordActions } from '../../model/record-actions'
 import { findEntry, sectionViews, tagColors } from '../../model/sections'
 import { AddScreen } from '../add-screen'
 import { HomeScreen } from '../home-screen'
+import { FilteredSection } from '../filtered-section'
 import { RecordActions } from '../record-actions'
 import { RecordScreen } from '../record-screen'
-import { SectionScreen } from '../section-screen'
 
 /** The screens of a paired phone, by address. */
 export function PairedScreens({
@@ -73,10 +74,11 @@ export function PairedScreens({
           )}
         </RecordScreen>
       )
-    if (section)
+    if (section && snapshot)
       return (
-        <SectionScreen
+        <FilteredSection
           section={section}
+          sections={snapshot.sections}
           pending={pending}
           canAdd={add.can(section.id)}
           outbox={outbox}
@@ -93,6 +95,7 @@ export function PairedScreens({
         onRefresh={() => void controller.refresh()}
         onDisconnect={() => {
           window.location.hash = '#/'
+          clearSectionFilters()
           void controller.disconnect()
         }}
       />

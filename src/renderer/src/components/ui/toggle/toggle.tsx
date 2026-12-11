@@ -41,6 +41,8 @@ const toggleVariants = cva(
         sm: 'h-8 min-w-8 px-3',
         xs: 'h-7 min-w-7 px-2.5 text-caption',
         lg: 'h-10 min-w-10 px-4',
+        // The phone app's filter row: a 44px touch target (Apple HIG), the type of the row unchanged.
+        touch: 'h-11 min-w-11 px-4',
         // An icon toggle beside «⋯» in a card corner (★): the same 24px box and the 4px invisible hit area as
         // Button `icon-xs` (docs/design-system.md §17).
         'icon-xs': 'relative size-6 min-w-6 px-0 after:absolute after:-inset-1'

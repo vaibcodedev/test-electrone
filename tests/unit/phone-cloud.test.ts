@@ -68,7 +68,8 @@ const notes = (): PhoneSources =>
       list: async () => [
         { id: 'n1', updatedAt: 1, tags: [], title: 'Нотатка', body: '', folder: '' }
       ]
-    }
+    },
+    pins: { refs: async () => [] }
   }) as unknown as PhoneSources
 
 /** The deployed Worker's binding of that name (its owner key, its database). */

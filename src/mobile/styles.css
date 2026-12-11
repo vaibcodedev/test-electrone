@@ -5,6 +5,9 @@
 @source '../renderer/src/components/ui';
 @source '../renderer/src/components/common/data/progress-line';
 @source '../renderer/src/components/common/data/segment-bar';
+@source '../renderer/src/components/common/data/filter-chips';
+@source '../renderer/src/components/common/data/search-input';
+@source '../renderer/src/components/common/form/segmented';
 @source '../renderer/src/components/common/record/tags';
 @source '../renderer/src/components/common/form';
 

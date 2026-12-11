@@ -20,7 +20,8 @@ export function Segmented<T extends string>({
   value: T
   onChange: (value: T) => void
   className?: string
-  size?: 'sm' | 'xs' | 'default'
+  /** `touch` — 44px, the phone app. */
+  size?: 'sm' | 'xs' | 'default' | 'touch'
   /** Name of the group for screen readers («Для чого»). */
   label?: string
   /** Options go onto a second row when the group doesn't fit (a form field on a narrow page) — no side scroll. */

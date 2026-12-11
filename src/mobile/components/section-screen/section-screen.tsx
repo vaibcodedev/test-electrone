@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { CircleAlert, Inbox, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { OutboxView } from '../../lib/outbox-controller'
@@ -20,14 +20,18 @@ const RECORDS: [string, string, string] = ['запис', 'записи', 'зап
 const NONE: PendingItem[] = []
 
 /**
- * A section as a Vault page: the title with its count, its totals in tiles, a warning, the records as cards — and,
- * where Vault takes additions, «Додати» on the top bar and what was added here over the records.
+/**
+ * A section as a Vault page: the title with its count, its totals in tiles, a warning, the page's filter row, the
+ * records as cards — and, where Vault takes additions, «Додати» on the top bar and what was added here over them.
  */
 export function SectionScreen({
   section,
   pending = NONE,
   canAdd = false,
-  outbox
+  outbox,
+  period,
+  filters,
+  empty
 }: {
   section: SectionView
   /** Added on this phone: waiting for Vault, refused, just added. */
@@ -35,7 +39,14 @@ export function SectionScreen({
   /** Vault takes additions here: «Додати». */
   canAdd?: boolean
   outbox?: Pick<OutboxView, 'problem' | 'notice'>
+  /** The month the totals and the records are of, over the totals (filtered-section). */
+  period?: ReactNode
+  /** The page's filter row (filtered-section). */
+  filters?: ReactNode
+  /** Instead of «Записів поки немає» (nothing under the filters). */
+  empty?: ReactNode
 }): ReactElement {
+  // What waits for Vault stays on top whatever the filters hide.
   const rows = [...pendingRows(pending), ...sectionRows(section)]
   return (
     <>
@@ -51,6 +62,7 @@ export function SectionScreen({
       <PaperPanel key={section.id} className="min-h-[calc(100dvh-5rem)]">
         <ScreenHeader title={section.label} count={section.count} countForms={RECORDS} />
         {outbox && <OutboxNotice view={outbox} />}
+        {period}
         {section.summary && <FigureTiles items={section.summary} tone="summary" />}
         {section.notice && (
           <p
@@ -61,8 +73,11 @@ export function SectionScreen({
             {section.notice}
           </p>
         )}
+        {filters}
         {rows.length ? (
           <EntryList rows={rows} />
+        ) : empty ? (
+          empty
         ) : (
           <EmptyView
             icon={sectionIcon(section.id) ?? Inbox}
