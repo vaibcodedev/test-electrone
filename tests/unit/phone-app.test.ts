@@ -15,24 +15,11 @@ import {
   STALE,
   type ReadyState
 } from '../../src/mobile/lib/controller'
-import type { PhoneStorage, StoredCopy, StoredPairing } from '../../src/mobile/lib/storage'
+import { MemoryPhoneStorage as MemoryStorage } from '../../src/mobile/lib/memory-storage'
 import { monthName, tileSum } from '../../src/mobile/model/helpers'
 import { linkedRecord, navGroups, sectionIcon } from '../../src/mobile/model/nav'
 import { searchRows, sectionViews, tagColors } from '../../src/mobile/model/sections'
 import { fakeCloud, ORIGIN, type FakeCloud } from './support/phone'
-
-class MemoryStorage implements PhoneStorage {
-  paired: StoredPairing | null = null
-  cached: StoredCopy | null = null
-  pairing = async (): Promise<StoredPairing | null> => this.paired
-  copy = async (): Promise<StoredCopy | null> => this.cached
-  savePairing = async (p: StoredPairing): Promise<void> => void (this.paired = p)
-  saveCopy = async (c: StoredCopy | null): Promise<void> => void (this.cached = c)
-  wipe = async (): Promise<void> => {
-    this.paired = null
-    this.cached = null
-  }
-}
 
 const snapshot = (createdAt: number, title: string): PhoneSnapshot => ({
   format: SNAPSHOT_FORMAT,

@@ -6,6 +6,9 @@ import { App } from './components/app'
 import { PhoneController } from './lib/controller'
 import { IdbStorage } from './lib/storage'
 
+/** How often an open app asks about entries waiting for Vault. */
+const WAITING_POLL_MS = 30_000
+
 const controller = new PhoneController(
   new IdbStorage(),
   (url, init) => fetch(url, { ...init, cache: 'no-store' }),
@@ -18,6 +21,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') void controller.refresh()
 })
 window.addEventListener('online', () => void controller.refresh())
+// Added here and not answered yet: Vault takes the inbox every two minutes while it runs.
+setInterval(() => {
+  if (document.visibilityState === 'visible' && controller.waiting()) void controller.refresh()
+}, WAITING_POLL_MS)
 
 // Without it iOS may throw the stored copy away under pressure.
 void navigator.storage?.persist?.()

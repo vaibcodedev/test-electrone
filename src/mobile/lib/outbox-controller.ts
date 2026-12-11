@@ -1,0 +1,198 @@
+/**
+ * Adding on the phone: the outbox of one pairing (PhoneOutbox over the phone's storage) and what the screens show of
+ * it — the waiting entries, the ones Vault has just applied (until the snapshot on screen has them), the reason
+ * sending stopped and a short notice. No DOM and no React; the pairing's controller owns one (controller.ts).
+ */
+import {
+  PHONE_OP_LABEL,
+  phoneOpTitle,
+  PhoneOutbox,
+  type FlushResult,
+  type OutboxApplied,
+  type OutboxEntry,
+  type OutboxProblem,
+  type PhoneFetch,
+  type PhoneOpInput,
+  type PhoneSnapshot
+} from '@shared/domain/phone'
+import { outboxStorage, type PhoneStorage } from './storage'
+
+export const PROBLEM_TEXT: Record<Exclude<OutboxProblem, 'disconnected'>, string> = {
+  unsupported:
+    'Vault ще не приймає записи з телефона. На комп’ютері оновіть Vault і натисніть Налаштування › Телефон › «Оновити сховище».',
+  outdated:
+    'Сховище старіше за Vault. На комп’ютері натисніть Налаштування › Телефон › «Оновити сховище» — записи чекають на телефоні.',
+  offline: 'Немає зв’язку. Записи чекають на телефоні й підуть, щойно з’явиться мережа.',
+  full: 'У сховищі забагато записів, що чекають на Vault. Увімкніть Vault на комп’ютері — він їх забере.',
+  failed: 'Не вдалося надіслати записи. Спробую ще раз під час наступного оновлення.'
+}
+
+/** How long a notice («Додано у Vault: …») stays. */
+const NOTICE_MS = 5000
+
+export interface OutboxView {
+  /** Waiting (`queued`, `sent`) and refused entries, in the order they were made. */
+  entries: readonly OutboxEntry[]
+  /** Applied by Vault, not in the snapshot on screen yet: shown as added, ticks keep their state. */
+  recent: readonly OutboxApplied[]
+  problem: Exclude<OutboxProblem, 'disconnected'> | null
+  notice: string | null
+}
+
+interface Recent {
+  applied: OutboxApplied
+  /** Snapshots seen since it was applied without the record in them. */
+  seen: number
+}
+
+const nameOf = (op: PhoneOpInput): string => {
+  const title = phoneOpTitle(op)
+  return title ? `${PHONE_OP_LABEL[op.type]} «${title}»` : PHONE_OP_LABEL[op.type]
+}
+
+/** Every record id in a snapshot (any `id` string inside its sections). */
+function idsOf(snapshot: PhoneSnapshot): Set<string> {
+  const out = new Set<string>()
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) for (const x of v) walk(x)
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v))
+        if (k === 'id' && typeof x === 'string') out.add(x)
+        else walk(x)
+  }
+  walk(snapshot.sections)
+  return out
+}
+
+export class OutboxController {
+  private readonly outbox: PhoneOutbox
+  private view: OutboxView = { entries: [], recent: [], problem: null, notice: null }
+  private recent: Recent[] = []
+  private readonly listeners = new Set<() => void>()
+  private closed = false
+  private noticeTimer: ReturnType<typeof setTimeout> | undefined
+
+  constructor(
+    storage: PhoneStorage,
+    fetchFn: PhoneFetch,
+    pairing: { url: string; read: string },
+    private readonly hooks: {
+      /** The storage answered 401: the phone was disconnected in Vault. */
+      disconnected: () => void
+      /** Vault applied something: its record comes with a newer snapshot. */
+      applied: () => void
+    }
+  ) {
+    this.outbox = new PhoneOutbox(
+      outboxStorage(storage, () => !this.closed),
+      fetchFn,
+      pairing
+    )
+    this.outbox.subscribe(() => this.patch({ entries: this.outbox.entries() }))
+  }
+
+  load(): Promise<void> {
+    return this.outbox.load()
+  }
+
+  getView = (): OutboxView => this.view
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener)
+    return () => void this.listeners.delete(listener)
+  }
+
+  private patch(patch: Partial<OutboxView>): void {
+    if (this.closed) return
+    this.view = { ...this.view, ...patch }
+    for (const l of this.listeners) l()
+  }
+
+  private say(notice: string): void {
+    clearTimeout(this.noticeTimer)
+    this.patch({ notice })
+    this.noticeTimer = setTimeout(() => this.patch({ notice: null }), NOTICE_MS)
+  }
+
+  /** Queues an operation (checked by the shared schema; throws when it doesn't pass) and tries to send it. */
+  async add(input: PhoneOpInput, snapshot: PhoneSnapshot | null): Promise<OutboxEntry> {
+    const entry = await this.outbox.add(input)
+    void this.flush(snapshot)
+    return entry
+  }
+
+  async tick(
+    target: { run: string } | { startOp: string },
+    item: string,
+    done: boolean,
+    snapshot: PhoneSnapshot | null
+  ): Promise<void> {
+    await this.outbox.tick(target, item, done)
+    void this.flush(snapshot)
+  }
+
+  dismiss(id: string): Promise<void> {
+    return this.outbox.dismiss(id)
+  }
+
+  /** Entries that never reached Vault's database: what disconnecting would lose. */
+  unsent(): OutboxEntry[] {
+    return this.outbox.entries().filter((e) => e.state !== 'rejected')
+  }
+
+  /** Sends what waits with the inbox key of `snapshot` (the newest on screen) and asks what became of it. */
+  async flush(snapshot: PhoneSnapshot | null): Promise<void> {
+    if (this.closed) return
+    let result: FlushResult
+    try {
+      result = await this.outbox.flush(snapshot?.inbox?.key)
+    } catch {
+      return this.patch({ problem: 'failed' })
+    }
+    if (this.closed) return
+    if (result.problem === 'disconnected') return this.hooks.disconnected()
+    if (result.applied.length) {
+      // A record already in the snapshot on screen (published before the answer was read) is simply there.
+      const ids = snapshot ? idsOf(snapshot) : new Set<string>()
+      const fresh = result.applied.filter((a) => !a.ref || !ids.has(a.ref.id))
+      this.recent = [...this.recent, ...fresh.map((applied) => ({ applied, seen: 0 }))]
+      this.patch({ recent: this.recent.map((r) => r.applied) })
+      const shown = result.applied.filter((a) => a.entry.op.type !== 'checklist.tick')
+      const [first] = shown
+      if (first)
+        this.say(
+          shown.length > 1
+            ? `Додано у Vault: ${shown.length} записи`
+            : `Додано у Vault: ${nameOf(first.entry.op)}${first.message ? `. ${first.message}` : ''}`
+        )
+      this.hooks.applied()
+    }
+    if (result.rejected.length)
+      this.say(`Vault не додав: ${nameOf(result.rejected[0].op)} — причина в розділі`)
+    this.patch({ problem: result.problem })
+  }
+
+  /**
+   * A newer snapshot is on screen: what Vault applied leaves the «just added» list once its record is there (ticks and
+   * records without a ref — with the first newer snapshot, a record not found — with the second).
+   */
+  seen(snapshot: PhoneSnapshot): void {
+    if (!this.recent.length) return
+    const ids = idsOf(snapshot)
+    this.recent = this.recent
+      .map((r) => ({ ...r, seen: r.seen + 1 }))
+      .filter((r) => {
+        const ref = r.applied.ref
+        if (!ref || r.applied.entry.op.type === 'checklist.tick') return false
+        return !ids.has(ref.id) && r.seen < 2
+      })
+    this.patch({ recent: this.recent.map((r) => r.applied) })
+  }
+
+  /** The pairing is gone: nothing is written or announced any more. */
+  close(): void {
+    clearTimeout(this.noticeTimer)
+    this.closed = true
+    this.listeners.clear()
+  }
+}

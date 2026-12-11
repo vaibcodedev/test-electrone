@@ -1,0 +1,96 @@
+/**
+ * The phone's forms, described as data: one FormSpec per operation (what the form asks, in which order, what is
+ * folded), drawn by one form component and turned into the operation by `buildOp` (index.ts). Limits, required
+ * fields and ranges come from the operation's schema — the same as the desktop's.
+ */
+import type { PhoneOpInput, PhoneOpType, PhoneSnapshot } from '@shared/domain/phone'
+
+export type DraftValue = string | number | boolean | null
+/** The form's values by field name: text — string, number and date — number | null, choice — string | null. */
+export type Draft = Record<string, DraftValue>
+
+export interface FormContext {
+  snapshot: PhoneSnapshot
+  /** The record the form is for (a debt to repay, a plan, a checklist template); undefined — a new record. */
+  target?: string
+  now: number
+}
+
+export interface Option {
+  value: string
+  label: string
+}
+
+interface FieldBase {
+  /** The operation's field. */
+  name: string
+  label: string
+  /** Under «Ще поля»: everything not required, except the few a record is usually written with. */
+  folded?: boolean
+  hint?: string
+  /** Shown only when this holds (a debt's fields of its kind); a hidden field is not sent — the default applies. */
+  show?: (draft: Draft) => boolean
+  /** Empty is sent as null (a nullable field); otherwise it is left out and the schema's default applies. */
+  nullable?: boolean
+}
+
+export type FieldSpec = FieldBase &
+  (
+    | {
+        kind: 'text'
+        /** The keyboard: email, phone, a link. */
+        type?: 'text' | 'email' | 'tel' | 'url'
+        capitalize?: 'sentences' | 'none'
+        autoComplete?: string
+        placeholder?: string
+        /** An English word or a command: no capital letter, no autocorrect, the right dictionary. */
+        lang?: string
+      }
+    | { kind: 'area'; placeholder?: string; lang?: string }
+    | {
+        kind: 'number'
+        integer?: boolean
+        /** A unit inside the field: the currency of the sum, %. */
+        unit?: (draft: Draft) => string
+      }
+    | { kind: 'date' }
+    | {
+        kind: 'month'
+        min: (ctx: FormContext) => string
+        max: (ctx: FormContext) => string
+      }
+    | {
+        kind: 'choice'
+        options: Option[] | ((ctx: FormContext, draft: Draft) => Option[])
+        /** An empty choice with this name (the value is then null / left out). */
+        none?: string
+        /** A few short options side by side instead of a list with search. */
+        segment?: boolean
+        /** The values are numbers (impact, difficulty). */
+        numeric?: boolean
+      }
+    | { kind: 'switch' }
+  )
+
+export type OpFormType = Exclude<PhoneOpType, 'checklist.tick'>
+
+export interface FormSpec {
+  op: OpFormType
+  /** The screen's title: «Нова ідея», «Погашення боргу». */
+  title: string
+  /** The submit's label. */
+  submit: string
+  fields: (ctx: FormContext) => FieldSpec[]
+  /** The form when it opens (today's date, the plan's currency, the run's name). */
+  initial: (ctx: FormContext) => Draft
+  /** Values that follow a change (a run's name after its template, a debt's kind after its direction). */
+  derive?: (changed: string, draft: Draft, ctx: FormContext) => Draft
+  /** Fields the form doesn't show (the debt or plan it is for). */
+  fixed?: (ctx: FormContext) => Partial<Record<string, unknown>>
+  /** A line under the title: what it is for («Приват картка · залишок 12 000 грн»). */
+  subtitle?: (ctx: FormContext) => string | null
+  /** The form can't be filled (no template to start, a closed debt): why. */
+  unavailable?: (ctx: FormContext) => string | null
+}
+
+export type BuiltOp = PhoneOpInput

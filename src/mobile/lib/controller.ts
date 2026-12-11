@@ -11,9 +11,12 @@ import {
   PhoneNetworkError,
   PhoneReader,
   readSnapshot,
+  type OutboxEntry,
   type PhoneFetch,
+  type PhoneOpInput,
   type PhoneSnapshot
 } from '@shared/domain/phone'
+import { OutboxController } from './outbox-controller'
 import type { PhoneStorage, StoredPairing } from './storage'
 
 export type ReadyState = {
@@ -22,10 +25,18 @@ export type ReadyState = {
   snapshot: PhoneSnapshot | null
   syncing: boolean
   error: string | null
+  /** Adding on this phone (the outbox of this pairing). */
+  outbox: OutboxController
 }
 
-export type PhoneAppState =
-  { status: 'loading' } | { status: 'unpaired'; notice: string | null } | ReadyState
+export type UnpairedState = {
+  status: 'unpaired'
+  notice: string | null
+  /** Added here, never applied by Vault when the phone was disconnected: shown to be copied. */
+  lost: OutboxEntry[]
+}
+
+export type PhoneAppState = { status: 'loading' } | UnpairedState | ReadyState
 
 export const DISCONNECTED =
   'Телефон від’єднано у Vault. Дані з цього телефона стерто — відскануйте новий код, щоб підключитися знову.'
@@ -42,6 +53,9 @@ export const UNREADABLE =
 export const OUTDATED =
   'Vault на комп’ютері новіший за цей застосунок. Оновіть його на комп’ютері: Налаштування › Телефон › «Оновити сховище».'
 export const FAILED = 'Не вдалося оновити дані. Спробуйте пізніше.'
+/** After Vault applied something: its newer snapshot is published right after the answer. */
+const APPLIED_REFRESH_MS = 4000
+
 export const STORAGE_FAILED =
   'Браузер не дає зберігати дані (приватний режим?). Вимкніть його й відкрийте застосунок знову.'
 
@@ -63,6 +77,8 @@ export class PhoneController {
   /** Bumped by pairing and wiping: an answer that arrives afterwards is dropped. */
   private epoch = 0
   private running: Promise<void> | null = null
+  private outbox: OutboxController | null = null
+  private appliedTimer: ReturnType<typeof setTimeout> | undefined
 
   constructor(
     private readonly storage: PhoneStorage,
@@ -87,11 +103,27 @@ export class PhoneController {
     if (this.state.status === 'ready') this.set({ ...this.state, ...patch })
   }
 
+  /** The outbox of a pairing; Vault applying something asks for the newer snapshot that has it a little later. */
+  private async openOutbox(pairing: StoredPairing): Promise<OutboxController> {
+    this.outbox?.close()
+    const outbox = new OutboxController(this.storage, this.fetchFn, pairing, {
+      disconnected: () => void this.disconnect(DISCONNECTED),
+      applied: () => {
+        clearTimeout(this.appliedTimer)
+        this.appliedTimer = setTimeout(() => void this.refresh(), APPLIED_REFRESH_MS)
+      }
+    })
+    this.outbox = outbox
+    await outbox.load()
+    return outbox
+  }
+
   /** Reads what the phone kept (works offline), then asks for a newer copy. */
   async start(): Promise<void> {
     try {
       this.paired = await this.storage.pairing()
-      if (!this.paired) return this.set({ status: 'unpaired', notice: null })
+      if (!this.paired)
+        return this.set({ status: 'unpaired', notice: null, lost: await this.storage.lost() })
       const copy = await this.storage.copy()
       let snapshot: PhoneSnapshot | null = null
       if (copy) {
@@ -102,9 +134,10 @@ export class PhoneController {
           await this.storage.saveCopy(null)
         }
       }
-      this.set({ status: 'ready', snapshot, syncing: false, error: null })
+      const outbox = await this.openOutbox(this.paired)
+      this.set({ status: 'ready', snapshot, syncing: false, error: null, outbox })
     } catch {
-      return this.set({ status: 'unpaired', notice: STORAGE_FAILED })
+      return this.set({ status: 'unpaired', notice: STORAGE_FAILED, lost: [] })
     }
     await this.refresh()
   }
@@ -114,9 +147,10 @@ export class PhoneController {
     const payload = decodePairingCode(code)
     if (!payload) return BAD_PAIRING
     if (payload.url !== this.origin) return OTHER_ADDRESS
+    let pairing: StoredPairing
     try {
       const key = await importDataKey(payload.key)
-      const pairing = { url: payload.url, read: payload.read, key }
+      pairing = { url: payload.url, read: payload.read, key }
       await new PhoneReader(this.fetchFn, pairing).current()
       await this.storage.wipe()
       await this.storage.savePairing(pairing)
@@ -129,14 +163,58 @@ export class PhoneController {
       if (e instanceof PhoneNetworkError) return OFFLINE
       return e instanceof PhoneHttpError ? FAILED : STORAGE_FAILED
     }
-    this.set({ status: 'ready', snapshot: null, syncing: false, error: null })
+    let outbox: OutboxController
+    try {
+      outbox = await this.openOutbox(pairing)
+    } catch {
+      return STORAGE_FAILED
+    }
+    this.set({ status: 'ready', snapshot: null, syncing: false, error: null, outbox })
     void this.refresh()
     return null
   }
 
+  /** A newer copy, then sending what was added here (and asking what became of it). */
   refresh(): Promise<void> {
-    this.running ??= this.sync().finally(() => (this.running = null))
+    this.running ??= this.sync()
+      .then(() => this.flush())
+      .finally(() => (this.running = null))
     return this.running
+  }
+
+  private async flush(): Promise<void> {
+    if (this.state.status === 'ready') await this.state.outbox.flush(this.state.snapshot)
+  }
+
+  /** Something sent waits for Vault's answer: worth asking again while the app is open. */
+  waiting(): boolean {
+    return (
+      this.state.status === 'ready' &&
+      this.state.outbox.getView().entries.some((e) => e.state !== 'rejected')
+    )
+  }
+
+  /** Queues what a form made and sends it (offline it waits on the phone). */
+  async add(input: PhoneOpInput): Promise<OutboxEntry | null> {
+    if (this.state.status !== 'ready') return null
+    return this.state.outbox.add(input, this.state.snapshot)
+  }
+
+  /** A tick in a checklist run (from the snapshot, or one started here). */
+  async tick(
+    target: { run: string } | { startOp: string },
+    item: string,
+    done: boolean
+  ): Promise<void> {
+    if (this.state.status === 'ready')
+      await this.state.outbox.tick(target, item, done, this.state.snapshot)
+  }
+
+  /** Lets go of what never reached Vault before the phone was disconnected. */
+  async forgetLost(): Promise<void> {
+    if (this.state.status !== 'unpaired') return
+    this.set({ ...this.state, lost: [] })
+    await this.storage.saveLost([]).catch(() => undefined)
   }
 
   private async sync(): Promise<void> {
@@ -153,6 +231,7 @@ export class PhoneController {
         return this.patch({ syncing: false, error: STALE })
       this.shownId = loaded.meta.id
       this.patch({ snapshot: loaded.snapshot, syncing: false, error: null })
+      this.state.outbox.seen(loaded.snapshot)
       // Not cached — still on screen; the next start downloads it again.
       await this.storage
         .saveCopy({
@@ -170,12 +249,22 @@ export class PhoneController {
     }
   }
 
-  /** Forgets everything on this phone. */
+  /**
+   * Forgets everything on this phone — except what was added here and never reached Vault's database: that is kept
+   * aside and shown, so it can be copied before it goes (forgetLost).
+   */
   async disconnect(notice: string | null = null): Promise<void> {
+    if (this.state.status === 'unpaired') return
     this.epoch++
     this.paired = null
     this.shownId = null
-    this.set({ status: 'unpaired', notice })
+    clearTimeout(this.appliedTimer)
+    const unsent = this.outbox?.unsent() ?? []
+    this.outbox?.close()
+    this.outbox = null
+    const lost = [...(await this.storage.lost().catch(() => [])), ...unsent]
+    this.set({ status: 'unpaired', notice, lost })
     await this.storage.wipe().catch(() => undefined)
+    await this.storage.saveLost(lost).catch(() => undefined)
   }
 }

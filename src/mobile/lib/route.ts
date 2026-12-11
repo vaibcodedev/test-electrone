@@ -1,14 +1,28 @@
-/** Hash addresses: «#/», «#/s/<section>», «#/s/<section>/<record>» — the system's «back» gesture works. */
+/**
+ * Hash addresses: «#/», «#/s/<section>», «#/s/<section>/<record>», «#/add/<operation>[/<record id>]» (a form: a new
+ * record, or a repayment of that debt…) — the system's «back» gesture works.
+ */
 import { useLayoutEffect, useSyncExternalStore } from 'react'
-import { PHONE_SECTIONS, type PhoneSection } from '@shared/domain/phone'
+import {
+  PHONE_OP_SECTION,
+  PHONE_SECTIONS,
+  type PhoneOpType,
+  type PhoneSection
+} from '@shared/domain/phone'
 
 export type Route =
   | { page: 'home' }
   | { page: 'section'; section: PhoneSection }
   | { page: 'record'; section: PhoneSection; key: string }
+  | { page: 'add'; section: PhoneSection; op: PhoneOpType; target?: string }
 
 export function parseRoute(hash: string): Route {
   const [, s, section, key] = hash.replace(/^#/, '').split('/')
+  if (s === 'add' && Object.hasOwn(PHONE_OP_SECTION, section)) {
+    const op = section as PhoneOpType
+    const target = key ? decodeURIComponent(key) : undefined
+    return { page: 'add', section: PHONE_OP_SECTION[op], op, target }
+  }
   const known = PHONE_SECTIONS.find((id) => id === section)
   if (s !== 's' || !known) return { page: 'home' }
   return key
@@ -20,6 +34,9 @@ export const sectionHref = (section: PhoneSection): string => `#/s/${section}`
 
 export const recordHref = (section: PhoneSection, key: string): string =>
   `#/s/${section}/${encodeURIComponent(key)}`
+
+export const addHref = (op: PhoneOpType, target?: string): string =>
+  target ? `#/add/${op}/${encodeURIComponent(target)}` : `#/add/${op}`
 
 /** Where each list was scrolled to, by address. */
 const positions = new Map<string, number>()
@@ -46,7 +63,8 @@ export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash)
   useLayoutEffect(() => {
     window.history.scrollRestoration = 'manual'
-    window.scrollTo(0, parseRoute(hash).page === 'record' ? 0 : (positions.get(hash) ?? 0))
+    const page = parseRoute(hash).page
+    window.scrollTo(0, page === 'record' || page === 'add' ? 0 : (positions.get(hash) ?? 0))
   }, [hash])
   return parseRoute(hash)
 }

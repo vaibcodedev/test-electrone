@@ -1,7 +1,10 @@
 /**
  * What the phone keeps (IndexedDB, this origin only): the pairing — address, read token and the data key as a
- * non-extractable CryptoKey — and the last downloaded snapshot, still encrypted.
+ * non-extractable CryptoKey —, the last downloaded snapshot, still encrypted, and what was added here and waits for
+ * Vault (the outbox). «Від’єднати» wipes it all; what never reached Vault is kept aside («lost») until it is copied.
  */
+import type { OutboxEntry, OutboxStorage } from '@shared/domain/phone'
+
 export interface StoredPairing {
   url: string
   read: string
@@ -20,8 +23,22 @@ export interface PhoneStorage {
   copy(): Promise<StoredCopy | null>
   savePairing(pairing: StoredPairing): Promise<void>
   saveCopy(copy: StoredCopy | null): Promise<void>
+  /** What was added here and waits for Vault (PhoneOutbox's storage). */
+  outbox(): Promise<OutboxEntry[]>
+  saveOutbox(entries: OutboxEntry[]): Promise<void>
+  /** Added here but never applied when the phone was disconnected: shown until the person lets them go. */
+  lost(): Promise<OutboxEntry[]>
+  saveLost(entries: OutboxEntry[]): Promise<void>
   wipe(): Promise<void>
 }
+
+/** The outbox's port over the phone's storage; `live` false — the pairing is gone, nothing is written any more. */
+export const outboxStorage = (storage: PhoneStorage, live: () => boolean): OutboxStorage => ({
+  load: () => storage.outbox(),
+  save: async (entries) => {
+    if (live()) await storage.saveOutbox(entries)
+  }
+})
 
 const DB = 'vault-phone'
 const STORE = 'kv'
@@ -68,6 +85,23 @@ export class IdbStorage implements PhoneStorage {
   async saveCopy(copy: StoredCopy | null): Promise<void> {
     if (copy) await this.run('readwrite', (s) => s.put(copy, 'copy'))
     else await this.run('readwrite', (s) => s.delete('copy'))
+  }
+
+  async outbox(): Promise<OutboxEntry[]> {
+    return ((await this.run('readonly', (s) => s.get('outbox'))) as OutboxEntry[]) ?? []
+  }
+
+  async saveOutbox(entries: OutboxEntry[]): Promise<void> {
+    await this.run('readwrite', (s) => s.put(entries, 'outbox'))
+  }
+
+  async lost(): Promise<OutboxEntry[]> {
+    return ((await this.run('readonly', (s) => s.get('lost'))) as OutboxEntry[]) ?? []
+  }
+
+  async saveLost(entries: OutboxEntry[]): Promise<void> {
+    if (entries.length) await this.run('readwrite', (s) => s.put(entries, 'lost'))
+    else await this.run('readwrite', (s) => s.delete('lost'))
   }
 
   async wipe(): Promise<void> {
