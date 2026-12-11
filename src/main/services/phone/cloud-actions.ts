@@ -26,15 +26,12 @@ import {
   type DeployOptions
 } from './cloudflare/deploy'
 import {
-  CF_BUSY,
-  CF_OFFLINE,
-  CloudPartMissing,
+  autoFailure,
   cloudflareLogLine,
   cloudflareMessage,
   NEED_TOKEN,
   NOT_BUILT,
   NOT_MANAGED,
-  TOKEN_LACKS,
   TOKEN_REFUSED,
   tokenRefused
 } from './cloudflare/errors'
@@ -46,16 +43,6 @@ import { NO_PHONE } from '../../core/config-shape'
 /** The automatic update a little after the start (not in the busy first seconds); again after a failure to connect. */
 const AUTO_START_MS = 20_000
 const AUTO_RETRY_MS = 10 * 60_000
-
-/** Why the automatic update stopped: `retry` — by itself later; the rest — the person's step. */
-function autoFailure(e: unknown): 'retry' | Exclude<PhoneCloudAuto['reason'], null> {
-  if (e instanceof CloudPartMissing) return 'missing'
-  const message = e instanceof Error ? e.message : ''
-  if (message === CF_OFFLINE || message === CF_BUSY) return 'retry'
-  if (message === TOKEN_REFUSED || message === NEED_TOKEN) return 'token'
-  if (message === TOKEN_LACKS) return 'permission'
-  return 'other'
-}
 
 export class PhoneCloudActions extends PhonePublisher {
   private autoTimer: ReturnType<typeof setTimeout> | null = null

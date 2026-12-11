@@ -1,4 +1,5 @@
 /** What a failed Cloudflare request means for the person, in words for the card: what to do next, no token, no ids. */
+import type { PhoneCloudAuto } from '@shared/domain/phone/cloud'
 import { UserError } from '../../../core/util'
 import { CF, CloudflareError, CloudflareNetworkError } from './client'
 
@@ -58,4 +59,14 @@ export const CF_FAILED =
 export function cloudflareLogLine(e: unknown): string {
   if (e instanceof CloudflareError) return e.message
   return e instanceof Error ? `${e.name}: ${e.message}` : String(e)
+}
+
+/** Why the update Vault runs by itself stopped: `retry` — by itself later; the rest — the person's step. */
+export function autoFailure(e: unknown): 'retry' | Exclude<PhoneCloudAuto['reason'], null> {
+  if (e instanceof CloudPartMissing) return 'missing'
+  const message = e instanceof Error ? e.message : ''
+  if (message === CF_OFFLINE || message === CF_BUSY) return 'retry'
+  if (message === TOKEN_REFUSED || message === NEED_TOKEN) return 'token'
+  if (message === TOKEN_LACKS) return 'permission'
+  return 'other'
 }
