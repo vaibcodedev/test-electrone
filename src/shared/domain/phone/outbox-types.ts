@@ -20,7 +20,9 @@
  *    the snapshot → `tick({ run }, item.id, done)`; in a run started here and not in a snapshot yet →
  *    `tick({ startOp: entry.id }, templateItemId, done)` (show it as the template's items with those ticks). Once
  *    applied, `applied[].ref.id` is the run's id in the next snapshot.
- * Only adding: the phone never edits or deletes a record (ticks are the one change).
+ *  - «Редагувати» (only when `inbox.edits`): the record's form with its values; `add` an edit operation (ops-edit.ts)
+ *    with the changed fields and the version seen — a change of the same record still queued joins it.
+ * The phone never deletes a record.
  */
 import type { InboxResult, PhoneOp } from './ops'
 

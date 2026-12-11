@@ -104,7 +104,7 @@ function control(
   ctx: FormContext,
   rules: FormRules
 ): ReactElement | null {
-  const max = rules.limits[f.name]
+  const max = rules.limits[f.name] ?? (f.kind === 'text' ? f.max : undefined)
   switch (f.kind) {
     case 'text': {
       const kb = f.type && f.type !== 'text' ? KEYBOARD[f.type] : undefined

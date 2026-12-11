@@ -15,6 +15,7 @@ import {
   fieldErrors,
   missingOf,
   rulesOf,
+  unchanged,
   visibleFields,
   type DraftValue,
   type FormContext,
@@ -38,9 +39,10 @@ function enterMovesOn(e: KeyboardEvent<HTMLFormElement>): void {
 }
 
 /**
- * A phone form: what is required first, the rest under «Ще поля»; the submit stays on a bar above the keyboard. The
- * desktop's form rules (useFormGate: the reason in the button, the first field to fix gets the focus; limits and
- * required fields from the schema) — and the operation is checked by the same schema Vault checks it with.
+ * A phone form (a new record, or a change of one — only what changed is sent): what is required first, the rest under
+ * «Ще поля»; the submit stays on a bar above the keyboard. The desktop's form rules (useFormGate: the reason in the
+ * button, the first field to fix gets the focus; limits and required fields from the schema) — and the operation is
+ * checked by the same schema Vault checks it with.
  */
 export function OpForm({
   spec,
@@ -54,9 +56,11 @@ export function OpForm({
 }): ReactElement {
   useKeyboardInset()
   const base = useId()
-  // A restart for a newer app keeps what was typed (lib/form-stash.ts).
-  const [draft, setDraft] = useStashedDraft(`${spec.op}/${ctx.target ?? ''}`, () =>
-    spec.initial(ctx)
+  // A restart for a newer app keeps what was typed (lib/form-stash.ts) — a change only while the record is the same
+  // version: typed over an older one, it would send that version's values back.
+  const [draft, setDraft] = useStashedDraft(
+    `${spec.op}/${ctx.target ?? ''}/${JSON.stringify(spec.fixed?.(ctx) ?? {})}`,
+    () => spec.initial(ctx)
   )
   const [more, setMore] = useState(false)
   const [pending, setPending] = useState(false)
@@ -75,7 +79,9 @@ export function OpForm({
       ? `Заповніть: ${missing.join(', ')}`
       : Object.keys(errors).length
         ? 'Виправте поля з помилками'
-        : undefined)
+        : unchanged(spec, ctx, draft)
+          ? 'Нічого не змінено'
+          : undefined)
 
   const change = (name: string, value: DraftValue): void => {
     setFailed(null)

@@ -5,6 +5,7 @@ import type { PhoneController, ReadyState } from '../../lib/controller'
 import { recordHref, useRoute } from '../../lib/route'
 import { clearSectionFilters } from '../../lib/section-filters'
 import { TagColorsContext } from '../../lib/tag-colors'
+import { markEdited, withPhoneEdits } from '../../model/edits'
 import { PENDING_KEY, pendingItems, waitingCount, withPhoneTicks } from '../../model/pending'
 import { recordActions } from '../../model/record-actions'
 import { findEntry, sectionViews, tagColors } from '../../model/sections'
@@ -29,12 +30,15 @@ export function PairedScreens({
   const route = useRoute()
   const [query, setQuery] = useState('')
   const outbox = useSyncExternalStore(state.outbox.subscribe, state.outbox.getView)
-  // Ticks made here show at once, before Vault sends them back.
+  // Ticks and changes made here show at once, before Vault sends them back.
   const snapshot = useMemo(
-    () => (state.snapshot ? withPhoneTicks(state.snapshot, outbox) : null),
+    () => (state.snapshot ? withPhoneEdits(withPhoneTicks(state.snapshot, outbox), outbox) : null),
     [state.snapshot, outbox]
   )
-  const sections = useMemo(() => (snapshot ? sectionViews(snapshot) : []), [snapshot])
+  const sections = useMemo(
+    () => (snapshot ? markEdited(sectionViews(snapshot), outbox) : []),
+    [snapshot, outbox]
+  )
   const colors = useMemo(() => tagColors(snapshot), [snapshot])
   const add = useMemo<AddActions>(
     () => ({
@@ -73,6 +77,7 @@ export function PairedScreens({
           op={route.op}
           target={route.target}
           snapshot={snapshot}
+          outbox={outbox}
           onSubmit={async (op) => void (await controller.add(op))}
         />
       )

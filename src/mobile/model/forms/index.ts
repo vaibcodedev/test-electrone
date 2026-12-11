@@ -1,6 +1,13 @@
-/** Every form of the phone by operation, which a section's «+» offers, and turning a filled form into an operation. */
+/**
+ * Every form of the phone by operation (adding, and «Редагувати» — edit*.ts), which a section's «+» offers, and turning a
+ * filled form into an operation.
+ */
 import type { z } from 'zod'
 import { limitsOf, rangesOf, requiredOf, type NumberRange } from '@/lib/form/limits'
+import { bookmarkInputSchema } from '@shared/domain/bookmarks'
+import { checklistInputSchema } from '@shared/domain/checklists'
+import { debtInputSchema } from '@shared/domain/debts'
+import { planInputSchema } from '@shared/domain/plans'
 import {
   bookmarkCreateOp,
   checklistCreateOp,
@@ -20,6 +27,7 @@ import {
   projectCreateOp,
   questionCreateOp,
   templateCreateOp,
+  webUrl,
   wordCreateOp,
   type PhoneOpInput,
   type PhoneSection
@@ -28,6 +36,20 @@ import { checklistCreate, checklistStart, client, project } from './clients'
 import { debt, debtRepay } from './debts'
 import { expense, income, plan, planContribute } from './finance'
 import { bookmark, claude, idea, library, note, question, template, word } from './records'
+import { expenseEdit, debtEdit, incomeEdit, planEdit } from './edit-finance'
+import {
+  bookmarkEdit,
+  checklistEdit,
+  claudeEdit,
+  clientEdit,
+  ideaEdit,
+  libraryEdit,
+  noteEdit,
+  projectEdit,
+  questionEdit,
+  templateEdit,
+  wordEdit
+} from './edit-records'
 import type {
   Draft,
   DraftValue,
@@ -58,7 +80,22 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'library.create': library,
   'bookmark.create': bookmark,
   'word.create': word,
-  'question.create': question
+  'question.create': question,
+  'checklist.update': checklistEdit,
+  'template.update': templateEdit,
+  'client.update': clientEdit,
+  'project.update': projectEdit,
+  'income.update': incomeEdit,
+  'expense.update': expenseEdit,
+  'debt.update': debtEdit,
+  'plan.update': planEdit,
+  'idea.update': ideaEdit,
+  'note.update': noteEdit,
+  'claude.update': claudeEdit,
+  'library.update': libraryEdit,
+  'bookmark.update': bookmarkEdit,
+  'word.update': wordEdit,
+  'question.update': questionEdit
 }
 
 /** What a section's «+» offers (repayments and contributions start from their debt or plan). */
@@ -105,7 +142,25 @@ const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'library.create': libraryCreateOp,
   'bookmark.create': bookmarkCreateOp,
   'word.create': wordCreateOp,
-  'question.create': questionCreateOp
+  'question.create': questionCreateOp,
+  // A change: the limits and the required fields of the record (its schema without defaults is all optional).
+  'checklist.update': checklistInputSchema.pick({ title: true, description: true }),
+  'template.update': templateCreateOp,
+  'client.update': clientCreateOp,
+  'project.update': projectCreateOp,
+  'income.update': incomeCreateOp,
+  'expense.update': expenseCreateOp,
+  'debt.update': debtInputSchema,
+  'plan.update': planInputSchema,
+  'idea.update': ideaCreateOp,
+  'note.update': noteCreateOp,
+  'claude.update': claudeCreateOp,
+  'library.update': libraryCreateOp,
+  'bookmark.update': bookmarkInputSchema
+    .pick({ title: true, kind: true, notes: true })
+    .extend({ url: webUrl }),
+  'word.update': wordCreateOp,
+  'question.update': questionCreateOp
 }
 
 export interface FormRules {
@@ -140,10 +195,22 @@ export const visibleFields = (spec: FormSpec, ctx: FormContext, draft: Draft): F
 export const isEmpty = (v: DraftValue | undefined): boolean =>
   v === null || v === undefined || (typeof v === 'string' && !v.trim())
 
+/** The fields a change sends: those that differ from the record's values (all of them when adding). */
+function sentFields(spec: FormSpec, ctx: FormContext, draft: Draft): FieldSpec[] {
+  const shown = visibleFields(spec, ctx, draft)
+  if (!spec.edit) return shown
+  const start = spec.initial(ctx)
+  return shown.filter((f) => (draft[f.name] ?? null) !== (start[f.name] ?? null))
+}
+
+/** A change that changes nothing: nothing to send. */
+export const unchanged = (spec: FormSpec, ctx: FormContext, draft: Draft): boolean =>
+  !!spec.edit && !sentFields(spec, ctx, draft).length
+
 /** The operation a filled form makes: shown fields only; an empty one is null (nullable) or left to its default. */
 export function buildOp(spec: FormSpec, ctx: FormContext, draft: Draft): PhoneOpInput {
-  const out: Record<string, unknown> = { type: spec.op, ...spec.fixed?.(ctx) }
-  for (const f of visibleFields(spec, ctx, draft)) {
+  const out: Record<string, unknown> = {}
+  for (const f of sentFields(spec, ctx, draft)) {
     const v = draft[f.name]
     if (v === null || v === undefined || (f.kind === 'choice' && v === '')) {
       if (f.nullable) out[f.name] = null
@@ -151,7 +218,11 @@ export function buildOp(spec: FormSpec, ctx: FormContext, draft: Draft): PhoneOp
     }
     out[f.name] = f.kind === 'choice' && f.numeric ? Number(v) : v
   }
-  return out as PhoneOpInput
+  return {
+    type: spec.op,
+    ...spec.fixed?.(ctx),
+    ...(spec.toOp ? spec.toOp(out) : out)
+  } as PhoneOpInput
 }
 
 /** What the shared schema says about the filled fields (an empty one is the required check's business). */
