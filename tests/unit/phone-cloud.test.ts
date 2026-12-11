@@ -90,7 +90,7 @@ interface Setup {
   statuses: PhoneStatus[]
 }
 
-function setup(mode: 'live' | 'off' = 'live'): Setup {
+function setup(mode: 'live' | 'off' = 'live', autoUpdate = false): Setup {
   const cf = new FakeCloudflare(TOKEN)
   const worker = fakeCloud()
   const manual = fakeCloud()
@@ -110,6 +110,7 @@ function setup(mode: 'live' | 'off' = 'live'): Setup {
     cloudflare: cf.fetch,
     bundle,
     mode,
+    autoUpdate,
     sources: notes,
     appVersion: 'test',
     emit: (s) => statuses.push(s)
@@ -494,6 +495,107 @@ describe('«Телефон» on Cloudflare: never stuck, never orphaned', () => 
     await phone.forgetCloud()
     expect(phone.status().cloud.token).toBe(false)
     expect(cf.log.length).toBe(before)
+  })
+})
+
+describe('«Телефон» on Cloudflare: the update after an update of Vault', () => {
+  /** Set up with the saved token, then this Vault ships a newer Worker and phone app. */
+  async function outdated(autoUpdate = true): Promise<Setup> {
+    const s = setup('live', autoUpdate)
+    await s.phone.setupCloud({ token: TOKEN })
+    s.bundle.current = { ...s.bundle.current, version: 'v2' }
+    s.cf.log.length = 0
+    return s
+  }
+
+  it('updates by itself with the saved token: keys stay, nothing is left to do', async () => {
+    const { phone, store, cf } = await outdated()
+    const owner = binding(cf, 'OWNER_KEY')?.text
+    await phone.autoUpdateCloud()
+    expect(phone.status().cloud).toMatchObject({
+      updateAvailable: false,
+      auto: { state: 'done', reason: null }
+    })
+    expect(store.phone.cloud?.version).toBe('v2')
+    expect(binding(cf, 'OWNER_KEY')?.text).toBe(owner)
+    // Up to date: another call asks Cloudflare nothing.
+    const before = cf.log.length
+    await phone.autoUpdateCloud()
+    expect(cf.log.length).toBe(before)
+  })
+
+  it('offline: tries again later by itself', async () => {
+    vi.useFakeTimers()
+    try {
+      const { phone, cf } = await outdated()
+      cf.failOn(/^GET .*\/workers\/scripts$/, 'offline')
+      await phone.autoUpdateCloud()
+      expect(phone.status().cloud.auto).toEqual({ state: 'retry', reason: null })
+      await vi.advanceTimersByTimeAsync(10 * 60_000)
+      await vi.waitFor(() =>
+        expect(phone.status().cloud).toMatchObject({
+          updateAvailable: false,
+          auto: { state: 'done' }
+        })
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a refused or missing token, a missing permission: the person’s step, no retry', async () => {
+    const a = await outdated()
+    a.cf.token = 'revoked_' + 'z'.repeat(40)
+    await a.phone.autoUpdateCloud()
+    expect(a.phone.status().cloud).toMatchObject({
+      token: false,
+      updateAvailable: true,
+      auto: { state: 'failed', reason: 'token' }
+    })
+    // Without a token nothing goes out at all.
+    const sent = a.cf.log.length
+    await a.phone.autoUpdateCloud()
+    expect(a.cf.log.length).toBe(sent)
+    expect(a.phone.status().cloud.auto.reason).toBe('token')
+    const b = await outdated()
+    b.cf.failOn(/^GET .*\/workers\/scripts$/, { status: 403, codes: [10000] })
+    await b.phone.autoUpdateCloud()
+    expect(b.phone.status().cloud.auto).toEqual({ state: 'failed', reason: 'permission' })
+    // «Оновити сховище» by hand finishes it.
+    await b.phone.updateCloud()
+    expect(b.phone.status().cloud).toMatchObject({
+      updateAvailable: false,
+      auto: { state: 'done' }
+    })
+  })
+
+  it('never creates anything: a Worker, a database or an address deleted in the dashboard stays deleted', async () => {
+    const a = await outdated()
+    a.cf.workers.clear()
+    await a.phone.autoUpdateCloud()
+    expect(a.phone.status().cloud.auto).toEqual({ state: 'failed', reason: 'missing' })
+    expect(a.cf.workers.size).toBe(0)
+    expect(a.cf.log.every((l) => l.startsWith('GET '))).toBe(true)
+    const b = await outdated()
+    b.cf.databases.clear()
+    await b.phone.autoUpdateCloud()
+    expect(b.phone.status().cloud.auto.reason).toBe('missing')
+    expect(b.cf.databases.size).toBe(0)
+    const c = await outdated()
+    c.cf.subdomains.clear()
+    await c.phone.autoUpdateCloud()
+    expect(c.phone.status().cloud.auto.reason).toBe('missing')
+    expect(c.cf.subdomains.size).toBe(0)
+  })
+
+  it('off unless asked (automated runs), and never in «Тестовий режим»', async () => {
+    const { phone, cf } = await outdated(false)
+    await phone.autoUpdateCloud()
+    expect(cf.log).toEqual([])
+    expect(phone.status().cloud.auto.state).toBe('idle')
+    const off = setup('off', true)
+    await off.phone.autoUpdateCloud()
+    expect(off.cf.log).toEqual([])
   })
 })
 

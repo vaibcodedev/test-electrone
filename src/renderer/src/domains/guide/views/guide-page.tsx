@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { Settings } from 'lucide-react'
+import { Settings, Sparkles } from 'lucide-react'
+import { useUi } from '@/stores/ui-store'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { FAQ_IDS } from '../content/faq'
@@ -14,6 +15,7 @@ import { useScrollSpy } from '../hooks/use-scroll-spy'
 /** Onboarding / help: everything in one page with a scroll-spy table of contents and an FAQ. */
 export function GuidePage(): ReactElement {
   const navigate = useNavigate()
+  const openWhatsNew = useUi((s) => s.setWhatsNewOpen)
   const faq = useOpenFaq()
   const { scroller, active, jump } = useScrollSpy({
     sectionIds: SECTION_IDS,
@@ -29,9 +31,14 @@ export function GuidePage(): ReactElement {
         title="Гайд Vault"
         subtitle="Усе про розділи, гарячі клавіші, де лежать ваші дані, і відповіді на часті питання."
         actions={
-          <Button variant="soft" onClick={() => navigate('/settings')}>
-            <Settings /> Налаштування
-          </Button>
+          <>
+            <Button variant="soft" onClick={() => openWhatsNew(true)}>
+              <Sparkles /> Що нового
+            </Button>
+            <Button variant="soft" onClick={() => navigate('/settings')}>
+              <Settings /> Налаштування
+            </Button>
+          </>
         }
       />
       {/* No bottom padding here: the text scrolls to the panel's edge instead of being cut 32px above it. */}

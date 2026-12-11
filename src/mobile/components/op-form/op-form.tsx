@@ -1,4 +1,5 @@
 import { useId, useState, type KeyboardEvent, type ReactElement } from 'react'
+import { useStashedDraft } from '../../lib/form-stash'
 import { ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -53,7 +54,10 @@ export function OpForm({
 }): ReactElement {
   useKeyboardInset()
   const base = useId()
-  const [draft, setDraft] = useState(() => spec.initial(ctx))
+  // A restart for a newer app keeps what was typed (lib/form-stash.ts).
+  const [draft, setDraft] = useStashedDraft(`${spec.op}/${ctx.target ?? ''}`, () =>
+    spec.initial(ctx)
+  )
   const [more, setMore] = useState(false)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)

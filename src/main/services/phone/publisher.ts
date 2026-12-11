@@ -4,7 +4,7 @@
  * settings actions on top.
  */
 import { PhoneNetworkError, type PhoneFetch } from '@shared/domain/phone/client'
-import type { PhoneCloudStatus, PhoneCloudStep } from '@shared/domain/phone/cloud'
+import type { PhoneCloudAuto, PhoneCloudStatus, PhoneCloudStep } from '@shared/domain/phone/cloud'
 import type { PhoneState, PhoneStatus } from '@shared/domain/phone/status'
 import { log } from '../../core/logger'
 import { now as clock, UserError } from '../../core/util'
@@ -28,14 +28,13 @@ export interface PhoneDeps {
   /** The phone app and the Worker shipped with this build. */
   bundle: BundleSource
   mode: 'live' | 'quiet' | 'off'
+  /** After an update of Vault the storage updates itself (PhoneCloudActions.autoUpdateCloud); absent — off. */
+  autoUpdate?: boolean
   /** The app's API (only read methods are used). */
   sources: () => PhoneSources
   appVersion: string
   emit: (status: PhoneStatus) => void
-  /**
-   * A cheap mark of the database's state (SQLite `total_changes()`): while it, the day and the sections are the same
-   * as at the last publish, nothing is built at all — the main thread is not spent on an unchanged base.
-   */
+  /** A cheap mark of the base (SQLite `total_changes()`): unchanged, with the same day and sections — nothing is built. */
   fingerprint?: () => string
   /** Adding from the phone (absent — Vault takes nothing from it: unit tests of publishing). */
   inbox?: PhoneInboxDeps
@@ -53,8 +52,9 @@ export class PhonePublisher {
   protected conflict = false
   protected readonly when: PublishScheduler
   protected chain: Promise<unknown> = Promise.resolve()
-  /** What Vault is doing in Cloudflare now. */
-  protected cloudStep: PhoneCloudStep | null = null
+  protected cloudStep: PhoneCloudStep | null = null // what Vault is doing in Cloudflare now
+  /** «Оновити сховище» run by Vault itself after an update of Vault (PhoneCloudActions). */
+  protected auto: PhoneCloudAuto = { state: 'idle', reason: null }
   /** The fingerprint of the base the last publish (or «unchanged») saw, and the hash it left. */
   private seen: { print: string; hash: string | null } | null = null
   /** data:changed events so far: part of the fingerprint (a restored backup reopens the connection). */
@@ -107,7 +107,7 @@ export class PhonePublisher {
     return this.store.phone.url === workerUrl(rec) && this.keys.hasOwner()
   }
 
-  private cloudStatus(): PhoneCloudStatus {
+  protected cloudStatus(): PhoneCloudStatus {
     const rec = this.store.phone.cloud
     const shipped = this.deps.bundle.version()
     const ready = this.cloudAttached()
@@ -116,7 +116,8 @@ export class PhonePublisher {
       token: this.keys.hasCloudToken(),
       updateAvailable: ready && !!shipped && rec?.version !== shipped,
       step: this.cloudStep,
-      bundled: !!shipped
+      bundled: !!shipped,
+      auto: { ...this.auto }
     }
   }
 

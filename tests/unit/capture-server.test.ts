@@ -384,6 +384,8 @@ describe('CaptureServer: the new targets over HTTP', () => {
     settings: { captureEnabled: true, capturePort: 0 },
     secret: () => KEY,
     setSecret: () => undefined,
+    section: () => null,
+    setSection: () => undefined,
     onSettingsChange: () => () => undefined
   }
   let server: CaptureServer
@@ -586,6 +588,13 @@ describe('CaptureServer: pairing over HTTP', () => {
     setSecret(name: string, value: string | null) {
       this.secrets[name] = value
     },
+    seen: null as unknown,
+    section() {
+      return this.seen
+    },
+    setSection(_key: string, value: unknown) {
+      this.seen = value
+    },
     onSettingsChange: () => () => undefined
   }
   const changes: (string | null)[] = []
@@ -623,6 +632,27 @@ describe('CaptureServer: pairing over HTTP', () => {
     const res = await fetch(`${base}${path}`, { method, headers })
     return { status: res.status, json: (await res.json()) as Record<string, unknown> }
   }
+
+  it('keeps what the extension says about its version; an old popup without it still works', async () => {
+    config.seen = null
+    const old = await call('/ping', { 'X-Vault-Key': KEY }, 'GET')
+    expect(old.status).toBe(200)
+    expect(config.seen).toMatchObject({ version: null, target: '0.3.0', legacyPings: 1 })
+    const fresh = await call(
+      '/ping',
+      { 'X-Vault-Key': KEY, 'X-Vault-Extension': '0.3.0', 'X-Vault-Extension-Reloaded': '0.3.0' },
+      'GET'
+    )
+    expect(fresh.status).toBe(200)
+    expect(config.seen).toMatchObject({ version: '0.3.0', reloadedFor: '0.3.0', legacyPings: 0 })
+    // Not a version: ignored, never refused.
+    const odd = await call('/ping', { 'X-Vault-Key': KEY, 'X-Vault-Extension': '<x>' }, 'GET')
+    expect(odd.status).toBe(200)
+    // Without the key nothing is kept.
+    config.seen = null
+    await call('/ping', { 'X-Vault-Extension': '0.3.0' }, 'GET')
+    expect(config.seen).toBeNull()
+  })
 
   it('tells a popup without a key that this Vault can pair, and reports the extension version', async () => {
     const nokey = await call('/ping', {}, 'GET')

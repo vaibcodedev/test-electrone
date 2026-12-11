@@ -232,7 +232,7 @@ describe('domain registry', () => {
     ])
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length)
     const shown = overlays()
-    expect(shown.map((o) => o.id)).toEqual(['platform-dialog'])
+    expect(shown.map((o) => o.id)).toEqual(['platform-dialog', 'whats-new'])
     expect(new Set(shown.map((o) => o.id)).size).toBe(shown.length)
   })
 })

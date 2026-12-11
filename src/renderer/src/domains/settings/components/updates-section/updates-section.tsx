@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, Sparkles } from 'lucide-react'
+import { useUi } from '@/stores/ui-store'
 import type { Settings, UpdateStatus } from '@shared/domain/system'
 import { useApi, useApiMutation } from '@/api/query'
 import { cn } from '@/lib/utils'
@@ -39,6 +40,7 @@ export function UpdatesSection({
   const { data: update } = useApi('updates', 'status')
   const check = useApiMutation('updates', 'check')
   const install = useApiMutation('updates', 'install')
+  const openWhatsNew = useUi((s) => s.setWhatsNewOpen)
 
   return (
     <SettingsSection
@@ -62,6 +64,9 @@ export function UpdatesSection({
           onClick={() => check.mutate(undefined)}
         >
           <RefreshCw className={cn(check.isPending && 'animate-spin')} /> Перевірити
+        </Button>
+        <Button variant="outline" onClick={() => openWhatsNew(true)}>
+          <Sparkles /> Що нового
         </Button>
         {(update?.state === 'ready' || update?.state === 'available') && (
           // Soft, not lime: the sidebar plate already carries this action on every screen.

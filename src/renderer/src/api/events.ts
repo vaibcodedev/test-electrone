@@ -26,6 +26,9 @@ export function useMainEvent<E extends MainEventName>(
   useEffect(() => subscribe(event, (p) => handler(p as MainEvents[E])), [event, handler])
 }
 
+const refetchWhatsNew = (): Promise<void> =>
+  queryClient.invalidateQueries({ queryKey: ['whatsNew'] })
+
 /** Wires main-process events into the app: cache refresh, navigation, global search. */
 export function useMainEventsBridge(): void {
   const navigate = useNavigate()
@@ -42,6 +45,9 @@ export function useMainEventsBridge(): void {
       ),
       // The title-bar pill and the «Вас не було» question read `timer.running`; the tray and the idle watch
       // change it without a page action.
+      // «Завершіть оновлення» follows the steps: the storage for the phone, the extension's report, a closed dialog.
+      subscribe('whats-new:changed', () => void refetchWhatsNew()),
+      subscribe('phone:status', () => void refetchWhatsNew()),
       subscribe('timer:changed', () => void queryClient.invalidateQueries({ queryKey: ['timer'] })),
       subscribe('timer:idle', () => void queryClient.invalidateQueries({ queryKey: ['timer'] })),
       subscribe('navigate', (p) => {

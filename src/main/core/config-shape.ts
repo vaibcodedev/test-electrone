@@ -14,6 +14,7 @@ import { log } from './logger'
 import { CLOUDFLARE_ACCOUNT_RE } from '@shared/domain/phone/cloud'
 import { INSTALL_ID_RE } from '@shared/domain/phone/protocol'
 import { PHONE_SECTIONS } from '@shared/domain/phone/snapshot'
+import { NO_WHATS_NEW, type ExtensionSeen, type WhatsNewConfig } from './config-sections'
 
 export interface WindowState {
   x?: number
@@ -168,6 +169,9 @@ export interface ConfigShape {
   timerAliveAt: number | null
   telegram: TelegramConfig
   phone: PhoneConfig
+  /** «Що нового» and the extension's own report: config-sections.ts. */
+  whatsNew: WhatsNewConfig
+  extensionSeen: ExtensionSeen | null
 }
 
 export interface StoredCaptureClient {
@@ -224,7 +228,9 @@ export const DEFAULTS: ConfigShape = {
   captureClients: [],
   timerAliveAt: null,
   telegram: NO_TELEGRAM,
-  phone: NO_PHONE
+  phone: NO_PHONE,
+  whatsNew: NO_WHATS_NEW,
+  extensionSeen: null
 }
 
 /**

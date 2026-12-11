@@ -70,6 +70,18 @@ export interface PhoneCloudStatus {
   step: PhoneCloudStep | null
   /** The phone app and the Worker are part of this build (a dev checkout needs `npm run build` first). */
   bundled: boolean
+  /** The update Vault runs by itself after an update of Vault. */
+  auto: PhoneCloudAuto
+}
+
+/**
+ * «Оновити сховище» done by Vault itself, with the saved token, after an update of Vault: `running`; `retry` — no
+ * network or Cloudflare busy, tried again later; `done`; `failed` — only the person can fix it (`reason`: no token or a
+ * refused one, the token lacks a permission, a part of the storage is gone, anything else); `idle` — nothing to do.
+ */
+export interface PhoneCloudAuto {
+  state: 'idle' | 'running' | 'retry' | 'done' | 'failed'
+  reason: 'token' | 'permission' | 'missing' | 'other' | null
 }
 
 /** `accounts` — the token sees several accounts and none was chosen yet: the card asks which one. */

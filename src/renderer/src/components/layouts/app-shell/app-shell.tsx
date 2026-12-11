@@ -26,6 +26,7 @@ import { useMainEvent, useMainEventsBridge } from '@/api/events'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
 import { useGlobalShortcuts } from '@/hooks/nav/use-global-shortcuts'
 import { useKeyboardFocus } from '@/hooks/nav/use-keyboard-focus'
+import { useWhatsNewAutoOpen } from '@/hooks/app/use-whats-new-auto-open'
 import { AppSidebar } from '../sidebar'
 import { SidebarToggle } from './sidebar-toggle'
 import { SandboxBadge } from './sandbox-badge'
@@ -143,6 +144,7 @@ export function AppShell({ Frame = NoFrame, titleBarEnd, overlays }: AppShellPro
     handle?.skeleton && SKELETON_KINDS.includes(handle.skeleton) ? handle.skeleton : 'list'
   const setQuickAddOpen = useUi((s) => s.setQuickAddOpen)
   useMainEventsBridge()
+  useWhatsNewAutoOpen()
   // Background messages from main (e.g. «команда code не найдена»).
   const onToast = useCallback((t: MainEvents['toast']) => {
     if (t.kind === 'error') toast.error(t.message)

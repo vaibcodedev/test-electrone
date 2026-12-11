@@ -1,4 +1,6 @@
 /** What a failed Cloudflare request means for the person, in words for the card: what to do next, no token, no ids. */
+import type { PhoneCloudAuto } from '@shared/domain/phone/cloud'
+import { UserError } from '../../../core/util'
 import { CF, CloudflareError, CloudflareNetworkError } from './client'
 
 export const TOKEN_REFUSED =
@@ -24,6 +26,16 @@ export const NOT_BUILT =
 export const NOT_MANAGED =
   'Це сховище налаштоване не через Vault — оновити чи видалити його звідси не можна.'
 
+export const PART_MISSING =
+  'Частини сховища в Cloudflare немає (її видалили в панелі). Натисніть «Оновити сховище» — Vault створить її знову.'
+
+/** The update Vault runs by itself found the Worker, the database or the address gone: it never creates them. */
+export class CloudPartMissing extends UserError {
+  constructor() {
+    super(PART_MISSING)
+  }
+}
+
 /** True — the token itself is refused: Vault forgets it and asks for a new one. */
 export function tokenRefused(e: unknown): boolean {
   return e instanceof CloudflareError && (e.status === 401 || e.has(9109) || e.has(6003))
@@ -47,4 +59,14 @@ export const CF_FAILED =
 export function cloudflareLogLine(e: unknown): string {
   if (e instanceof CloudflareError) return e.message
   return e instanceof Error ? `${e.name}: ${e.message}` : String(e)
+}
+
+/** Why the update Vault runs by itself stopped: `retry` — by itself later; the rest — the person's step. */
+export function autoFailure(e: unknown): 'retry' | Exclude<PhoneCloudAuto['reason'], null> {
+  if (e instanceof CloudPartMissing) return 'missing'
+  const message = e instanceof Error ? e.message : ''
+  if (message === CF_OFFLINE || message === CF_BUSY) return 'retry'
+  if (message === TOKEN_REFUSED || message === NEED_TOKEN) return 'token'
+  if (message === TOKEN_LACKS) return 'permission'
+  return 'other'
 }

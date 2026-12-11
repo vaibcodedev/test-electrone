@@ -178,6 +178,7 @@ export function buildApi(c: Container): Api {
     storage: c.storage.api(),
     settings: appApi.settings(),
     updates: appApi.updates(),
+    whatsNew: { state: async () => c.whatsNew.state(), dismiss: async () => c.whatsNew.dismiss() },
     app: appApi.app(),
     textMenu: c.textMenu.api(),
     sandbox: c.sandbox.api()

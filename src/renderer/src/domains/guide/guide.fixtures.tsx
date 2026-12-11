@@ -1,6 +1,7 @@
 import { Lightbulb, NotebookText, Rocket } from 'lucide-react'
 import { P, Points, Steps, Tip, Where } from './components/blocks'
 import type { Faq, GuideSection } from './model/types'
+import type { AfterUpdateAction } from '@shared/domain/whats-new'
 
 export const SECTION: GuideSection = {
   id: 'start',
@@ -41,3 +42,36 @@ export const FAQ_LONG: Faq = {
   q: 'Дуже довге запитання, яке не вміщується в один рядок і має перенестися на другий, не ламаючи кнопку?',
   a: 'Дуже довга відповідь. '.repeat(30)
 }
+
+/** «Після оновлення» in every state a step can be in. */
+export const AFTER_UPDATE_STEPS: AfterUpdateAction[] = [
+  {
+    id: 'phone',
+    state: 'action',
+    title: 'Сховище для телефона',
+    text: 'Cloudflare не прийняв збережений токен або його немає. Вставте новий у картці «Телефон» — Vault оновить сховище.',
+    button: { label: 'Вставити токен', route: '/settings#phone' },
+    note: 'На телефоні з’явиться «Є оновлення» — натисніть «Перезапустити». Якщо напису немає, закрийте застосунок на телефоні повністю й відкрийте знову.'
+  },
+  {
+    id: 'extension',
+    state: 'waiting',
+    title: 'Розширення для Chrome',
+    text: 'Розширення оновиться, коли ви відкриєте його в Chrome.'
+  }
+]
+
+export const AFTER_UPDATE_DONE: AfterUpdateAction[] = [
+  {
+    id: 'phone',
+    state: 'working',
+    title: 'Сховище для телефона',
+    text: 'Vault оновлює його сам — нічого робити не треба.'
+  },
+  {
+    id: 'extension',
+    state: 'done',
+    title: 'Розширення для Chrome',
+    text: 'Оновлено до версії 0.3.4.'
+  }
+]
