@@ -1,5 +1,6 @@
 /** An SSH target: checks of every part and the ssh arguments. */
 
+import { homedir } from 'os'
 import { isIP } from 'net'
 import { SSH_DEFAULT_PORT } from '@shared/domain/credentials'
 import { UserError } from '../core/util'
@@ -42,7 +43,7 @@ export const SSH_ERRORS = {
     'Поле «Користувач» не підходить для SSH: лише латинські літери, цифри та . _ - @, без пробілів і не з дефіса на початку.',
   port: 'Поле «Порт» має бути цілим числом від 1 до 65535.',
   keyPath:
-    'Поле «Файл ключа»: вкажіть повний шлях до файлу на цьому комп’ютері, як-от C:\\Users\\…\\.ssh\\id_ed25519 — без лапок і символів $ % ; & | < > ^ !',
+    'Поле «Файл ключа»: вкажіть шлях до файлу на цьому комп’ютері: повний (C:\\Users\\…\\.ssh\\id_ed25519) або від домашньої папки (~/.ssh/id_ed25519) — без лапок і символів $ % ; & | < > ^ !',
   keyMissing: 'Файл ключа не знайдено на цьому комп’ютері — перевірте поле «Файл ключа».'
 } as const
 
@@ -79,13 +80,16 @@ function checkPort(raw: unknown): number {
 
 async function checkKeyPath(
   raw: unknown,
-  isFile: (p: string) => Promise<boolean>
+  isFile: (p: string) => Promise<boolean>,
+  home: string
 ): Promise<string> {
   if (raw === null || raw === undefined) return ''
   if (typeof raw !== 'string') throw new UserError(SSH_ERRORS.keyPath)
   // `C:/Users/…` is the same path; Windows takes either separator.
-  const v = raw.trim().replace(/\//g, '\\')
-  if (!v) return ''
+  const typed = raw.trim().replace(/\//g, '\\')
+  if (!typed) return ''
+  // `~\.ssh\id_ed25519` — the home folder, as in the terminal.
+  const v = typed === '~' || typed.startsWith('~\\') ? home + typed.slice(1) : typed
   if (!isSafeWindowsPath(v)) throw new UserError(SSH_ERRORS.keyPath)
   if (!(await isFile(v))) throw new UserError(SSH_ERRORS.keyMissing)
   return v
@@ -94,12 +98,13 @@ async function checkKeyPath(
 /** Checks every part of the target; a UserError names the field to fix. */
 export async function checkSshTarget(
   t: SshTargetInput,
-  isFile: (p: string) => Promise<boolean>
+  isFile: (p: string) => Promise<boolean>,
+  home: string = homedir()
 ): Promise<SshTarget> {
   const host = checkHost(t.host)
   const port = checkPort(t.port)
   const login = checkLogin(t.login)
-  return { host, port, login, keyPath: await checkKeyPath(t.keyPath, isFile) }
+  return { host, port, login, keyPath: await checkKeyPath(t.keyPath, isFile, home) }
 }
 
 /**

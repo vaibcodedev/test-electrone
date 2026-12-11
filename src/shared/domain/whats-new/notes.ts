@@ -21,6 +21,16 @@ export interface ReleaseNotes {
 
 export const RELEASE_NOTES: readonly ReleaseNotes[] = [
   {
+    version: '0.1.0-beta.100',
+    date: '2026-12-11',
+    items: [
+      {
+        title: 'SSH-ключ зі шляхом ~/.ssh/…',
+        text: 'У доступі SSH шлях до файлу ключа можна вказати від домашньої папки, наприклад ~/.ssh/id_ed25519: «Відкрити в терміналі» більше не просить повний шлях.'
+      }
+    ]
+  },
+  {
     version: '0.1.0-beta.99',
     date: '2026-12-11',
     items: [

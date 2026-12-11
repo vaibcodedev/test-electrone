@@ -44,7 +44,8 @@ const SSH = 'C:\\Windows\\System32\\OpenSSH\\ssh.exe'
 const PS = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe'
 const WT = 'C:\\Users\\o\\AppData\\Local\\Microsoft\\WindowsApps\\wt.exe'
 const ENV = { SystemRoot: 'C:\\Windows', LOCALAPPDATA: 'C:\\Users\\o\\AppData\\Local', PATH: '' }
-const files = new Set([KEY, SSH, PS])
+const HOME = 'C:\\Users\\Іван Петренко'
+const files = new Set([KEY, SSH, PS, HOME + '\\.ssh\\id_ed25519', HOME + '\\.ssh\\id_rsa'])
 const isFile = async (p: string): Promise<boolean> => files.has(p)
 
 const target = (over: Partial<SshTargetInput> = {}): SshTargetInput => ({
@@ -90,6 +91,16 @@ describe('the target is checked by allow-lists', () => {
     expect(
       (await checkSshTarget(target({ keyPath: KEY.replace(/\\/g, '/') }), isFile)).keyPath
     ).toBe(KEY)
+  })
+
+  it('reads ~/ as the home folder (and still refuses what is not a safe path after it)', async () => {
+    const home = HOME
+    const key = (p: string): Promise<string> =>
+      checkSshTarget(target({ keyPath: p }), isFile, home).then((t) => t.keyPath)
+    expect(await key('~/.ssh/id_ed25519')).toBe(home + '\\.ssh\\id_ed25519')
+    expect(await key('~\\.ssh\\id_rsa')).toBe(home + '\\.ssh\\id_rsa')
+    await expect(key('~/.ssh/a;calc')).rejects.toBeInstanceOf(UserError)
+    await expect(key('~other/.ssh/id')).rejects.toBeInstanceOf(UserError)
   })
 
   it('refuses hosts that ssh, a shell or wt.exe could read as something else', async () => {
@@ -154,7 +165,6 @@ describe('the target is checked by allow-lists', () => {
     for (const keyPath of [
       'id_rsa',
       '.ssh\\id_rsa',
-      '~\\.ssh\\id_rsa',
       '%USERPROFILE%\\.ssh\\id_rsa',
       '\\\\server\\share\\key',
       '-oProxyCommand=calc',
