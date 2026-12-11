@@ -8,6 +8,6 @@ export const presenceKey = (): string => 'finish-update'
 /** «Завершіть оновлення (2)». */
 export const plateTitle = (pending: number): string => `Завершіть оновлення (${pending})`
 
-/** «Ще 1 крок» / «Ще 3 кроки» under the title. */
+/** «1 крок чекає на вас» / «2 кроки чекають на вас» under the title. */
 export const plateHint = (pending: number): string =>
-  `Ще ${pending} ${plural(pending, ['крок', 'кроки', 'кроків'])} після оновлення`
+  `${pending} ${plural(pending, ['крок чекає', 'кроки чекають', 'кроків чекають'])} на вас`

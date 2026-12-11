@@ -45,10 +45,8 @@ export function WhatsNewDialog(): ReactElement {
         <DialogHeader>
           <DialogTitle>Що нового у Vault</DialogTitle>
           <DialogDescription>
-            {data?.version ? `Версія ${data.version}.` : ''}{' '}
-            {actions.length > 0
-              ? 'Що Vault зробив після оновлення і що лишилося, — нижче; галочки він ставить сам.'
-              : 'Коротко про зміни.'}
+            {data?.version ? `Vault оновлено до версії ${data.version}.` : ''}{' '}
+            {actions.length > 0 ? 'Галочки біля кроків Vault ставить сам.' : ''}
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="flex flex-col gap-6">
