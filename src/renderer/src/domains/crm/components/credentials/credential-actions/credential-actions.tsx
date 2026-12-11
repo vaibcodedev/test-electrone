@@ -1,57 +1,35 @@
 import type { ReactElement } from 'react'
-import { Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react'
+import { ChevronDown, Pencil } from 'lucide-react'
 import type { Credential } from '@shared/domain/credentials'
-import { useApiMutation } from '@/api/query'
-import { hostOf } from '@/lib/format/format'
-import { openUrl } from '@/lib/platform/open-url'
-import { copyText } from '@/components/common/actions/copy-text'
-import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
+import { CollapsibleTrigger } from '@/components/ui/collapsible'
+import { PrimaryAction } from '../primary-action'
 
 /**
- * The access card's corner, before «⋯»: copy the main line, open the site; while the record is edited — the pencil
- * and «Видалити доступ» (asked first). No secret passes through here.
+ * The access card's corner, before «⋯»: the kind's one primary action, the fold (all fields), and — while the record
+ * is edited — the pencil. Deleting is in «⋯» (asked first), not a bin on every card. No secret passes through here.
  */
 export function CredentialActions({
   item,
-  line,
+  open,
   onEdit
 }: {
   item: Credential
-  line: string
+  open: boolean
   onEdit: () => void
 }): ReactElement {
-  const remove = useApiMutation('credentials', 'remove', { successMessage: 'Доступ видалено' })
-  // An account's main line is its login (no cell of its own): the copy is named after it.
-  const isLogin = item.kind === 'account' && !!item.login && line === item.login
   return (
     <>
-      {line && (
-        <IconAction
-          label={isLogin ? 'Скопіювати логін' : 'Скопіювати головний рядок'}
-          onClick={() => void copyText(line, isLogin ? 'Логін скопійовано' : undefined)}
-        >
-          <Copy />
+      <PrimaryAction item={item} className="mr-1" />
+      <CollapsibleTrigger asChild>
+        <IconAction label={open ? 'Згорнути поля' : 'Усі поля'} data-credential-fold>
+          <ChevronDown className="transition-transform duration-200 ease-soft in-aria-expanded:rotate-180" />
         </IconAction>
-      )}
-      {item.url && item.kind !== 'account' && item.kind !== 'hosting' && (
-        <IconAction label={`Відкрити ${hostOf(item.url)}`} onClick={() => void openUrl(item.url)}>
-          <ExternalLink />
-        </IconAction>
-      )}
-      <span data-edit-only className="flex items-center gap-1">
+      </CollapsibleTrigger>
+      <span data-edit-only className="flex items-center">
         <IconAction label="Змінити доступ" onClick={onEdit}>
           <Pencil />
         </IconAction>
-        <Confirm
-          title={`Видалити доступ «${item.label}»?`}
-          description="Паролі й ключі буде видалено без можливості відновлення. Регулярний платіж, якщо є, залишиться у Фінансах."
-          onConfirm={() => remove.mutate(item.id)}
-        >
-          <IconAction label="Видалити доступ" className="hover:text-destructive">
-            <Trash2 />
-          </IconAction>
-        </Confirm>
       </span>
     </>
   )

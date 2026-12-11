@@ -1,26 +1,14 @@
 import type { ReactElement } from 'react'
-import { ShieldCheck } from 'lucide-react'
-import { DB_ENGINE_LABEL, MAIL_SECURITY_LABEL, type Credential } from '@shared/domain/credentials'
+import type { Credential } from '@shared/domain/credentials'
 import { EditHintText } from '@/components/common/record/detail-mode'
-import { Badge } from '@/components/ui/badge'
 import { cellsOf } from '../credential-cells'
 import { CredentialPayment } from '../credential-payment'
-import { QuickActions } from '../quick-actions'
-import { TermBadge } from '../term-badge'
-
-/** What the kind's badges say next to the main line: the DB engine, SSL, the mail encryption. */
-function kindDetails(item: Credential): string[] {
-  const f = item.fields
-  if (item.kind === 'database')
-    return [DB_ENGINE_LABEL[f.engine ?? 'postgresql'], ...(f.ssl ? ['SSL'] : [])]
-  if (item.kind === 'ftp') return [(f.protocol ?? 'sftp').toUpperCase()]
-  if (item.kind === 'mail') return [MAIL_SECURITY_LABEL[f.security ?? 'ssl']]
-  return []
-}
 
 /**
- * The access card under its name: the kind's badges, a cell per field with «Скопіювати» (secrets stay dots and are
- * copied by main: cellsOf), the kind's quick action and the term, the payment, the notes.
+ * The open card under its main line: the fields as one table «поле → значення» on paper (`bg-card` inside the
+ * surface card, 18 → `p-1` → 14), a copy beside every value, secrets as dots shown and copied on demand (cellsOf);
+ * then the payment and the notes. Mounted only while the card is open: a shown secret and the 2FA code are gone the
+ * moment it folds.
  */
 export function CredentialBody({
   item,
@@ -30,26 +18,16 @@ export function CredentialBody({
   editing: boolean
 }): ReactElement {
   const cells = cellsOf(item)
-  const details = kindDetails(item)
-  const totp = item.secretsSet.includes('totp')
   return (
-    <>
-      {(details.length > 0 || totp) && (
-        <div className="flex flex-wrap gap-1.5">
-          {details.map((d) => (
-            <Badge key={d}>{d}</Badge>
-          ))}
-          {totp && (
-            <Badge>
-              <ShieldCheck /> 2FA
-            </Badge>
-          )}
-        </div>
-      )}
+    // The gap to the line above is inside the folding content (a gap on the root jumped at the end of the fold).
+    <div className="flex flex-col gap-3 pt-3" data-credential-body>
       {cells.length > 0 ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2">
+        <dl
+          aria-label={`Поля доступу «${item.label}»`}
+          className="@container/fields flex flex-col rounded-xl bg-card p-1"
+        >
           {cells}
-        </div>
+        </dl>
       ) : (
         // Editing: the pencil is right above, so the hint only says what is missing.
         <p className="text-caption text-muted-foreground">
@@ -62,14 +40,12 @@ export function CredentialBody({
           )}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 empty:hidden">
-        <QuickActions item={item} />
-        <TermBadge item={item} />
-      </div>
       <CredentialPayment item={item} />
       {item.notes && (
-        <p className="line-clamp-2 text-caption text-muted-foreground">{item.notes}</p>
+        <p className="selectable text-caption whitespace-pre-line text-muted-foreground">
+          {item.notes}
+        </p>
       )}
-    </>
+    </div>
   )
 }

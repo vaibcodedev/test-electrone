@@ -2,8 +2,10 @@ import { type ReactNode, type ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * One value cell (Хост, Логін, Пароль…): label on top, monospace value, its actions on the right. `full` — the whole
- * value for the tooltip of a cut one (never a secret).
+ * One row of an access's fields (`<dl>` of CredentialBody): the label, the monospace value, its actions at the right
+ * edge — a table, not a tile per field. In a narrow card (the list `@container/fields` under 24rem) the label goes
+ * above the value. `full` — the whole value for the tooltip of a cut one (never a secret); `wide` — a revealed
+ * multi-line secret wraps instead of being cut.
  */
 export function ValueCell({
   label,
@@ -20,18 +22,26 @@ export function ValueCell({
 }): ReactElement {
   return (
     <div
+      data-credential-field={label}
       className={cn(
-        'flex min-w-0 items-center gap-2 rounded-xl bg-card px-3 py-2',
-        wide && 'col-span-full'
+        'grid min-h-9 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-1 transition-colors duration-150 ease-soft hover:bg-foreground/4',
+        '@sm/fields:grid-cols-[8rem_minmax(0,1fr)_auto]',
+        wide && 'items-start'
       )}
     >
-      <div className="min-w-0 flex-1">
-        <div className="text-meta text-muted-foreground">{label}</div>
-        <div className="selectable truncate font-mono text-body" title={full}>
-          {value}
-        </div>
-      </div>
-      {children && <div className="flex shrink-0 items-center">{children}</div>}
+      <dt className="col-span-full truncate text-caption text-muted-foreground @sm/fields:col-span-1">
+        {label}
+      </dt>
+      <dd
+        className={cn(
+          'selectable min-w-0 font-mono text-caption text-foreground',
+          wide ? 'whitespace-pre-wrap break-all' : 'truncate'
+        )}
+        title={full}
+      >
+        {value}
+      </dd>
+      {children && <dd className="-mr-1 flex shrink-0 items-center gap-1">{children}</dd>}
     </div>
   )
 }

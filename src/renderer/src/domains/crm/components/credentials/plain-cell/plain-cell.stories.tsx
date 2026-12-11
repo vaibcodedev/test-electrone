@@ -9,9 +9,9 @@ const meta = {
   args: { label: 'Хост', value: '203.0.113.10' },
   decorators: [
     (Story): ReactElement => (
-      <div className="w-80">
+      <dl className="@container/fields flex w-96 flex-col rounded-xl bg-card p-1">
         <Story />
-      </div>
+      </dl>
     )
   ]
 } satisfies Meta<typeof PlainCell>

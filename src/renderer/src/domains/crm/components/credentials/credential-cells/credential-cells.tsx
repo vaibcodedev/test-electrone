@@ -4,6 +4,7 @@ import {
   FTP_DEFAULT_PORT,
   MAIL_DEFAULT_PORTS,
   serverPort,
+  sshCommand,
   type Credential,
   type CredentialSecretRef
 } from '@shared/domain/credentials'
@@ -11,7 +12,7 @@ import { PlainCell } from '../plain-cell'
 import { SecretCell } from '../secret-cell'
 import { TotpCell } from '../totp-cell'
 
-/** The cells of the kind, in reading order; empty ones aren't drawn («—» looked like data). */
+/** The field rows of the kind, in reading order; empty ones aren't drawn («—» looked like data). */
 export function cellsOf(item: Credential): ReactElement[] {
   const f = item.fields
   const cells: ReactElement[] = []
@@ -52,7 +53,17 @@ export function cellsOf(item: Credential): ReactElement[] {
       if (has('privateKey')) secret('SSH-ключ', 'privateKey', true)
       if (has('passphrase')) secret('Passphrase', 'passphrase')
       plain('Файл ключа', f.keyPath)
-      plain('Провайдер', f.provider)
+      // The provider is in the line under the name; the command is one copy away instead of a button of its own.
+      if (f.host)
+        cells.push(
+          <PlainCell
+            key="ssh"
+            label="Команда SSH"
+            value={sshCommand(item)}
+            copyLabel="Скопіювати команду SSH"
+            copied="Команду SSH скопійовано"
+          />
+        )
       break
     case 'database':
       plain('Хост', f.host)
