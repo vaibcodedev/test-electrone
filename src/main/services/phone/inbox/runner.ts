@@ -21,7 +21,7 @@ export const PULL_MS = 2 * 60_000
 
 export interface PhoneInboxDeps {
   ledger: InboxLedger
-  /** The app's API (create paths only). */
+  /** The app's API (create and update paths only). */
   api: () => InboxApi
   /** Records were added: data:changed for the windows. */
   changed: (types: EntityType[]) => void
@@ -74,7 +74,7 @@ export class InboxRunner {
       : []
     // In the fixed order: equal settings give equal JSON (and the same hash).
     const accepts = PHONE_SECTIONS.filter((x) => sections.includes(x))
-    return { key: await deriveInboxKey(keys.key), sections: accepts, platforms }
+    return { key: await deriveInboxKey(keys.key), sections: accepts, platforms, edits: true }
   }
 
   status(): PhoneInboxStatus {

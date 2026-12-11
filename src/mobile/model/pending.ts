@@ -15,6 +15,7 @@ import {
   type PhoneSection,
   type PhoneSnapshot
 } from '@shared/domain/phone'
+import { asEdit, editedRecord, recordName } from './edits'
 import { checklistEntry, type Checklist } from './records'
 import type { Entry, Mark } from './types'
 
@@ -35,6 +36,8 @@ export interface PendingItem {
   op: PhoneOp
   /** A run started here: opens as a run with its items. */
   run?: Entry
+  /** A change of a record (not a new one). */
+  edit?: boolean
 }
 
 export interface OutboxSnapshotView {
@@ -55,6 +58,16 @@ export const PENDING_MARK: Record<PendingState, Mark> = {
   rejected: { text: 'Не додано', tone: 'destructive' },
   added: { text: 'Додано у Vault', tone: 'success' }
 }
+
+/** The same for a change of a record. */
+export const EDIT_PENDING_MARK: Record<PendingState, Mark> = {
+  ...PENDING_MARK,
+  rejected: { text: 'Не збережено', tone: 'destructive' },
+  added: { text: 'Збережено у Vault', tone: 'success' }
+}
+
+export const pendingMark = (item: Pick<PendingItem, 'state' | 'edit'>): Mark =>
+  (item.edit ? EDIT_PENDING_MARK : PENDING_MARK)[item.state]
 
 /** A key of a run started here among a section's records. */
 export const PENDING_KEY = 'outbox:'
@@ -185,7 +198,9 @@ function describe(
       return { title: title ?? label, hint: label, aside: timeOpMinutes(op) }
     }
     default: {
-      const title = phoneOpTitle(op)
+      const edit = asEdit(op)
+      const title =
+        phoneOpTitle(op) || (edit ? recordName(editedRecord(snapshot.sections, edit)) : '')
       return title ? { title, hint: label } : { title: label, hint: '' }
     }
   }
@@ -205,6 +220,7 @@ function item(
     message,
     op: entry.op,
     ...describe(entry.op, snapshot),
+    edit: !!asEdit(entry.op),
     run: state === 'rejected' ? undefined : pendingRun(entry, state, snapshot, view)
   }
 }

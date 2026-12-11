@@ -46,12 +46,15 @@ export const PHONE_SECTION_LABEL: Record<PhoneSection, string> = {
 /**
  * Adding from the phone: present when Vault takes additions and its Worker has the inbox. `key` — the inbox key
  * (inbox-crypto.ts); `sections` — where adding is allowed (strings: a newer Vault may know more); `platforms` — the
- * choice list of the client and project forms (only when Клієнти й проєкти is sent). Older phone apps ignore it.
+ * choice list of the client and project forms (only when Клієнти й проєкти is sent); `edits` — Vault also takes
+ * changes of the records it sent (ops-edit.ts; older Vaults leave it out: the phone offers no «Редагувати»). Older
+ * phone apps ignore it.
  */
 export const inboxInfoSchema = z.object({
   key: z.string().regex(TOKEN_RE),
   sections: z.array(z.string().max(50)).max(50),
-  platforms: z.array(z.object({ id: z.string().max(100), name: z.string() })).max(1000)
+  platforms: z.array(z.object({ id: z.string().max(100), name: z.string() })).max(1000),
+  edits: z.boolean().optional()
 })
 
 export type InboxInfo = z.output<typeof inboxInfoSchema>

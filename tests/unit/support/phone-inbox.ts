@@ -80,7 +80,11 @@ export async function inboxSetup(): Promise<InboxSetup> {
     bookmarks: knowledge.bookmarksApi(),
     english: v.api.english,
     jobs: v.api.jobs,
-    timer: v.api.timer
+    timer: v.api.timer,
+    // Every linked record live: a link the phone's copy hides is one of a type it never gets.
+    mentions: {
+      resolve: async (refs) => refs.map((r) => ({ ...r, title: '', state: 'live' as const }))
+    }
   }
   const clock = { now: new Date(2026, 11, 11, 12).getTime() }
   const cloud = fakeCloud(() => clock.now)

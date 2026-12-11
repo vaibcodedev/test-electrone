@@ -128,7 +128,13 @@ export const debtsSchema = z.object({
       nextDueAt: ts.nullable(),
       overdue: z.object({ at: ts, what: str }).nullable(),
       charged: num,
-      note: str
+      note: str,
+      /** The rest of the terms, for «Редагувати» on the phone. Older snapshots have none: no editing then. */
+      minPercent: num.nullable().optional(),
+      graceUntil: ts.nullable().optional(),
+      paymentsLeft: num.nullable().optional(),
+      monthlyFee: num.nullable().optional(),
+      feeStopsEarly: z.boolean().optional()
     })
   )
 })
@@ -157,7 +163,20 @@ export const plansSchema = z.object({
       monthly: num,
       shortfall: num,
       reachedAt: str.nullable(),
-      month: z.object({ month: str, plan: num, done: num, rest: num, behind: num }).nullable()
+      month: z.object({ month: str, plan: num, done: num, rest: num, behind: num }).nullable(),
+      /**
+       * The plan's own question, for «Редагувати» on the phone (`target`, `start` and `saved` above are the forecast's).
+       * Older snapshots have none: no editing then.
+       */
+      own: z
+        .object({
+          amount: num.nullable(),
+          cushionMonths: num.nullable(),
+          currency: str,
+          startMonth: str,
+          debtOrder: str
+        })
+        .optional()
     })
   )
 })

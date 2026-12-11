@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { CloudOff } from 'lucide-react'
 import { Segmented } from '@/components/common/form/segmented'
 import {
+  isEditOp,
   PHONE_SECTION_LABEL,
   type PhoneOpInput,
   type PhoneOpType,
@@ -10,6 +11,7 @@ import {
 } from '@shared/domain/phone'
 import { PROBLEM_TEXT } from '../../lib/outbox-controller'
 import { addHref, goBack, recordHref, sectionHref } from '../../lib/route'
+import { editKey } from '../../model/edits'
 import { FORM_SHORT, FORMS, SECTION_FORMS, type FormContext } from '../../model/forms'
 import { EmptyView } from '../empty-view'
 import { OpForm } from '../op-form'
@@ -18,15 +20,16 @@ import { ScreenHeader } from '../screen-header'
 import { TopBar } from '../top-bar'
 
 /**
- * Adding on the phone: the form of one operation (a new record, a repayment of a debt, a run of a template). Sent, it
- * goes back where it was opened from, where the new record waits for Vault. A Vault or a storage that takes no
- * additions yet gets the way to fix it instead of the form.
+ * Adding on the phone: the form of one operation (a new record, a repayment of a debt, a run of a template, a change
+ * of a record). Sent, it goes back where it was opened from, where the record waits for Vault. A Vault or a storage
+ * that takes no additions yet gets the way to fix it instead of the form.
  */
 export function AddScreen({
   section,
   op,
   target,
   snapshot,
+  outbox,
   onSubmit
 }: {
   section: PhoneSection
@@ -34,15 +37,24 @@ export function AddScreen({
   /** The record the form is for (a debt, a plan, a template). */
   target?: string
   snapshot: PhoneSnapshot
+  /** What waits for Vault: a change of a record waiting there holds the next one back. */
+  outbox?: FormContext['outbox']
   onSubmit: (op: PhoneOpInput) => Promise<void>
 }): ReactElement {
   const [now] = useState(Date.now)
+  const edit = isEditOp(op)
   const back = target
-    ? { href: recordHref(section, target), label: PHONE_SECTION_LABEL[section] }
+    ? {
+        href: recordHref(section, edit ? editKey(op, target) : target),
+        label: PHONE_SECTION_LABEL[section]
+      }
     : { href: sectionHref(section), label: PHONE_SECTION_LABEL[section] }
   const spec = op === 'checklist.tick' ? null : FORMS[op]
-  const ctx: FormContext = { snapshot, target, now }
-  const accepts = !!snapshot.inbox?.sections.includes(section)
+  // A change is made against the copy it was opened on: a newer copy arriving meanwhile must not become its base
+  // (the fields left as they were would then send the older values over the computer's change).
+  const [opened] = useState(snapshot)
+  const ctx: FormContext = { snapshot: edit ? opened : snapshot, target, now, outbox }
+  const accepts = !!snapshot.inbox?.sections.includes(section) && (!edit || !!snapshot.inbox.edits)
   const unavailable = spec?.unavailable?.(ctx) ?? null
   const siblings = target ? [] : SECTION_FORMS[section]
   return (
@@ -65,11 +77,17 @@ export function AddScreen({
         {!accepts || !spec ? (
           <EmptyView
             icon={CloudOff}
-            title="Додавати з телефона поки не можна"
+            title={
+              edit ? 'Змінювати з телефона поки не можна' : 'Додавати з телефона поки не можна'
+            }
             hint={PROBLEM_TEXT.unsupported}
           />
         ) : unavailable ? (
-          <EmptyView icon={CloudOff} title="Тут нічого додати" hint={unavailable} />
+          <EmptyView
+            icon={CloudOff}
+            title={edit ? 'Зараз не змінити' : 'Тут нічого додати'}
+            hint={unavailable}
+          />
         ) : (
           <OpForm
             key={`${op}/${target ?? ''}`}

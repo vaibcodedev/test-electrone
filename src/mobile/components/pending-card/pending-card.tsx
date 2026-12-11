@@ -5,14 +5,14 @@ import { Button } from '@/components/ui/button'
 import { Item } from '@/components/ui/item'
 import { useAdd } from '../../lib/add-context'
 import { opText } from '../../model/outbox-text'
-import { PENDING_MARK, type PendingItem } from '../../model/pending'
+import { pendingMark, type PendingItem } from '../../model/pending'
 import { CopyButton } from '../copy-button'
 import { Marks } from '../marks'
 
 /**
  * Something added on this phone, at the top of its section, drawn like a record card: what it is, its sum, and where it
  * stands — «Чекає на Vault», «Додано у Vault» (with Vault's remark), or «Не додано» with Vault's reason, its text to
- * copy and «Прибрати».
+ * copy and «Прибрати». A change of a record reads «Збережено у Vault» / «Не збережено».
  */
 export function PendingCard({ item }: { item: PendingItem }): ReactElement {
   const add = useAdd()
@@ -34,7 +34,7 @@ export function PendingCard({ item }: { item: PendingItem }): ReactElement {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Marks marks={[PENDING_MARK[item.state]]} />
+        <Marks marks={[pendingMark(item)]} />
       </div>
       {item.message && (
         <p

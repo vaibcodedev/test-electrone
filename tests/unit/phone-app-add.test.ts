@@ -9,6 +9,7 @@ import { randomToken } from '@shared/domain/phone/encoding'
 import { deriveInboxKey } from '@shared/domain/phone/inbox-crypto'
 import { InboxIntake } from '@main/services/phone/inbox/intake'
 import { phoneOpSchema, type PhoneOpInput } from '@shared/domain/phone/ops'
+import { isEditOp } from '@shared/domain/phone/ops-edit'
 import { encodePairingCode } from '@shared/domain/phone/pairing'
 import { PHONE_SECTIONS, type PhoneSnapshot } from '@shared/domain/phone/snapshot'
 import type { PhoneSources } from '@main/services/phone/sources'
@@ -114,7 +115,8 @@ describe('phone forms', () => {
       'plan.contribute': ids.plan,
       'checklist.start': ids.template
     }
-    for (const op of Object.keys(FORMS) as OpFormType[]) {
+    // Changes of records: phone-app-edit.test.ts.
+    for (const op of (Object.keys(FORMS) as OpFormType[]).filter((o) => !isEditOp(o))) {
       const ctx: FormContext = { snapshot, target: targets[op], now: s.clock.now }
       expect(FORMS[op].unavailable?.(ctx) ?? null, op).toBeNull()
       const input = buildOp(FORMS[op], ctx, filled(op, ctx))

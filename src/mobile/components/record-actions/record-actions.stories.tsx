@@ -15,3 +15,6 @@ type Story = StoryObj<typeof meta>
 export const Template: Story = {}
 
 export const Debt: Story = { args: { actions: recordActions('debts', 'd1', SAMPLE_SNAPSHOT) } }
+
+/** Only «Редагувати»: a record nothing is added from. */
+export const Idea: Story = { args: { actions: recordActions('ideas', 'i1', SAMPLE_SNAPSHOT) } }

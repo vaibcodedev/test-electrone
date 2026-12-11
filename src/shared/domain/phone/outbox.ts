@@ -1,5 +1,5 @@
 /**
- * The phone's side of adding: a queue that works offline. A form calls `add` (checked by the same schema Vault uses,
+ * The phone's side of adding and changing: a queue that works offline. A form calls `add` (checked by the same schema Vault uses,
  * kept on the phone at once); `flush` seals and sends what waits, in order, then asks what became of what was sent.
  * Applied entries leave the queue (flush returns them, with what was made); refused ones stay with Vault's reason
  * until `dismiss`. An entry keeps its id for ever: sending it again never makes a second record (protocol.ts).
@@ -17,8 +17,10 @@ import {
   phoneOpSchema,
   type InboxItem,
   type InboxResult,
+  type PhoneOp,
   type PhoneOpInput
 } from './ops'
+import { editPatch, isEditOp } from './ops-edit'
 import { INBOX_ITEM_TEXT_MAX, INBOX_STATUS_MAX, PHONE_PROTOCOL } from './protocol'
 import {
   OUTBOX_NOT_TAKEN,
@@ -92,9 +94,12 @@ export class PhoneOutbox {
    * `phoneOpSchema.safeParse` first to avoid the throw). Works offline.
    */
   async add(input: PhoneOpInput): Promise<OutboxEntry> {
+    const op = phoneOpSchema.parse(input)
+    const joined = await this.join(op)
+    if (joined) return joined
     const entry: OutboxEntry = {
       id: toBase64Url(randomBytes(16)),
-      op: phoneOpSchema.parse(input),
+      op,
       createdAt: this.now(),
       state: 'queued',
       message: null
@@ -102,6 +107,32 @@ export class PhoneOutbox {
     this.list = [...this.list, entry]
     await this.save()
     return entry
+  }
+
+  /**
+   * A change of a record joins the change of the same record still waiting here (not sent, no flush running): its
+   * fields over the older ones (checklist items by id), the version first seen kept — Vault checks the record against
+   * what the phone saw before either change. Null — nothing to join.
+   */
+  private async join(op: PhoneOp): Promise<OutboxEntry | null> {
+    if (!isEditOp(op.type) || this.flushing) return null
+    const id = (op as { id: string }).id
+    const older = this.list.find(
+      (e) => e.state === 'queued' && e.op.type === op.type && (e.op as { id?: string }).id === id
+    )
+    if (!older) return null
+    const patch = editPatch(op)
+    const was = older.op as Record<string, unknown>
+    if (Array.isArray(patch.items) && Array.isArray(was.items)) {
+      const items = new Map<string, unknown>(
+        [...was.items, ...patch.items].map((i: { id: string }) => [i.id, i])
+      )
+      patch.items = [...items.values()]
+    }
+    const merged = { ...older, op: phoneOpSchema.parse({ ...was, ...patch }) }
+    this.list = this.list.map((e) => (e.id === older.id ? merged : e))
+    await this.save()
+    return merged
   }
 
   /**

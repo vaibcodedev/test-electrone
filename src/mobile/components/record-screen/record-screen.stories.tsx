@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { sampleEntry, sampleSection } from '../../model/story-samples'
+import { markEdited, withPhoneEdits } from '../../model/edits'
+import { sectionViews } from '../../model/sections'
+import {
+  SAMPLE_EDITS,
+  SAMPLE_SNAPSHOT,
+  sampleEntry,
+  sampleSection
+} from '../../model/story-samples'
 import { RecordScreen } from './record-screen'
 
 const meta = {
@@ -19,4 +26,14 @@ export const Checklist: Story = {
 
 export const Debt: Story = {
   args: { section: sampleSection('debts'), entry: sampleEntry('debts') }
+}
+
+const edits = { entries: SAMPLE_EDITS, recent: [] }
+const edited = markEdited(sectionViews(withPhoneEdits(SAMPLE_SNAPSHOT, edits)), edits).find(
+  (v) => v.id === 'ideas'
+)!
+
+/** A change made on the phone shows over the record, marked «Зміна чекає на Vault». */
+export const EditWaiting: Story = {
+  args: { section: edited, entry: edited.groups[0].entries[0] }
 }

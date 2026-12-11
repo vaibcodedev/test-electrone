@@ -1,12 +1,18 @@
-/** What can be added from a record on the phone: a run of a template, a repayment of a debt, money for a plan. */
-import { HandCoins, PiggyBank, Rocket, type LucideIcon } from 'lucide-react'
+/**
+ * What can be done with a record on the phone: add from it (a run of a template, a repayment of a debt, money for a
+ * plan) and «Редагувати».
+ */
+import { HandCoins, PencilLine, PiggyBank, Rocket, type LucideIcon } from 'lucide-react'
 import type { PhoneSection, PhoneSnapshot } from '@shared/domain/phone'
 import { addHref } from '../lib/route'
+import { editTarget } from './edits'
 
 export interface RecordAction {
   label: string
   href: string
   icon: LucideIcon
+  /** «Редагувати» is the quieter one: adding from the record stays the screen's accent. */
+  quiet?: boolean
 }
 
 export function recordActions(
@@ -14,6 +20,16 @@ export function recordActions(
   key: string,
   snapshot: PhoneSnapshot
 ): RecordAction[] {
+  const edit = editTarget(section, key, snapshot)
+  return [
+    ...addActions(section, key, snapshot),
+    ...(edit
+      ? [{ label: 'Редагувати', href: addHref(edit.op, edit.id), icon: PencilLine, quiet: true }]
+      : [])
+  ]
+}
+
+function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot): RecordAction[] {
   const s = snapshot.sections
   switch (section) {
     case 'checklists': {

@@ -12,9 +12,11 @@ import {
   type OutboxEntry,
   type OutboxProblem,
   type PhoneFetch,
+  type PhoneOp,
   type PhoneOpInput,
   type PhoneSnapshot
 } from '@shared/domain/phone'
+import { asEdit, editedRecord, editShown, recordName } from '../model/edits'
 import type { StartedRun } from '../model/pending'
 import { plural } from '@/lib/format/format'
 import { outboxStorage, type PhoneStorage } from './storage'
@@ -63,9 +65,15 @@ interface Recent {
 /** Longest title a notice repeats: the whole of it is on the entry's card under the notice. */
 const NOTICE_TITLE_MAX = 40
 
-/** «Нова ідея «Плагін для Shopify: швидкі…»»: a long title is cut at a word with «…». */
-export const nameOf = (op: PhoneOpInput): string => {
-  const title = phoneOpTitle(op).replace(/\s+/g, ' ').trim()
+/**
+ * «Нова ідея «Плагін для Shopify: швидкі…»»: a long title is cut at a word with «…». A change is named by its record
+ * (`snapshot`), its new title when it has one.
+ */
+export const nameOf = (op: PhoneOpInput, snapshot?: PhoneSnapshot | null): string => {
+  const edit = snapshot ? asEdit(op as PhoneOp) : null
+  const own =
+    phoneOpTitle(op) || (edit && snapshot ? recordName(editedRecord(snapshot.sections, edit)) : '')
+  const title = own.replace(/\s+/g, ' ').trim()
   if (!title) return PHONE_OP_LABEL[op.type]
   let short = title
   if ([...title].length > NOTICE_TITLE_MAX) {
@@ -186,7 +194,8 @@ export class OutboxController {
     if (result.applied.length) {
       // A record already in the snapshot on screen (published before the answer was read) is simply there.
       const ids = snapshot ? idsOf(snapshot) : new Set<string>()
-      const fresh = result.applied.filter((a) => !a.ref || !ids.has(a.ref.id))
+      // A change is of a record already there: it stays until a newer snapshot shows it (seen).
+      const fresh = result.applied.filter((a) => asEdit(a.entry.op) || !a.ref || !ids.has(a.ref.id))
       this.recent = [...this.recent, ...fresh.map((applied) => ({ applied, seen: 0 }))]
       const runs = { ...this.view.runs }
       for (const a of result.applied)
@@ -195,11 +204,12 @@ export class OutboxController {
       this.patch({ recent: this.recent.map((r) => r.applied), runs })
       const shown = result.applied.filter((a) => a.entry.op.type !== 'checklist.tick')
       const [first] = shown
+      const verb = shown.every((a) => asEdit(a.entry.op)) ? 'Збережено' : 'Додано'
       if (first)
         this.say(
           shown.length > 1
-            ? `Додано у Vault: ${shown.length} ${plural(shown.length, RECORDS)}`
-            : `Додано у Vault: ${nameOf(first.entry.op)}${first.message ? `. ${first.message}` : ''}`
+            ? `${verb} у Vault: ${shown.length} ${plural(shown.length, RECORDS)}`
+            : `${verb} у Vault: ${nameOf(first.entry.op, snapshot)}${first.message ? `. ${first.message}` : ''}`
         )
       this.hooks.applied()
     }
@@ -208,7 +218,7 @@ export class OutboxController {
       this.say(
         refused > 1
           ? `Vault не додав ${refused} ${plural(refused, RECORDS)} — причини в їхніх розділах`
-          : `Vault не додав: ${nameOf(result.rejected[0].op)} — причина в розділі`,
+          : `Vault не ${asEdit(result.rejected[0].op) ? 'зберіг' : 'додав'}: ${nameOf(result.rejected[0].op, snapshot)} — причина в розділі`,
         true
       )
     this.patch({ problem: result.problem })
@@ -216,7 +226,8 @@ export class OutboxController {
 
   /**
    * A newer snapshot is on screen: what Vault applied leaves the «just added» list once its record is there (ticks and
-   * records without a ref — with the first newer snapshot, a record not found — with the second).
+   * records without a ref — with the first newer snapshot, a record not found — with the second; a change — once its
+   * record is a newer version, or with the first newer snapshot when that can't be told).
    */
   seen(snapshot: PhoneSnapshot): void {
     if (!this.recent.length) return
@@ -225,6 +236,8 @@ export class OutboxController {
       .map((r) => ({ ...r, seen: r.seen + 1 }))
       .filter((r) => {
         const ref = r.applied.ref
+        const edit = asEdit(r.applied.entry.op)
+        if (edit) return editShown(snapshot, edit) === false && r.seen < 2
         if (!ref || r.applied.entry.op.type === 'checklist.tick') return false
         return !ids.has(ref.id) && r.seen < 2
       })

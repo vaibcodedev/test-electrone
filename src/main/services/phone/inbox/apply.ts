@@ -1,5 +1,5 @@
 /**
- * One operation from the phone → the module that owns it. Refused (UserError with a reason for the phone) when its
+ * One operation from the phone → the module that owns it (adding — apply-*.ts, changing — apply-edit*.ts). Refused (UserError with a reason for the phone) when its
  * section is not sent to the phone: what the person switched off there can't be written from there either.
  */
 import type { EntityType } from '@shared/entity-types'
@@ -28,6 +28,20 @@ import {
   createTemplate,
   createWord
 } from './apply-records'
+import {
+  editBookmark,
+  editChecklist,
+  editClaude,
+  editClient,
+  editIdea,
+  editLibrary,
+  editNote,
+  editProject,
+  editQuestion,
+  editTemplate,
+  editWord
+} from './apply-edit'
+import { editDebt, editExpense, editIncome, editPlan } from './apply-edit-finance'
 import type { Applied, ApplyContext } from './types'
 
 /** What the windows reload after an operation (the same types the app's own writes announce). */
@@ -52,7 +66,22 @@ export const CHANGED: Record<PhoneOpType, EntityType[]> = {
   'library.create': ['library'],
   'bookmark.create': ['bookmark'],
   'word.create': ['word'],
-  'question.create': ['question']
+  'question.create': ['question'],
+  'checklist.update': ['checklist'],
+  'template.update': ['template'],
+  'client.update': ['client'],
+  'project.update': ['project'],
+  'income.update': ['project'],
+  'expense.update': ['project'],
+  'debt.update': ['debt'],
+  'plan.update': ['finplan'],
+  'idea.update': ['idea'],
+  'note.update': ['note'],
+  'claude.update': ['claude'],
+  'library.update': ['library'],
+  'bookmark.update': ['bookmark'],
+  'word.update': ['word'],
+  'question.update': ['question']
 }
 
 export const sectionOff = (section: PhoneSection): string =>
@@ -107,5 +136,35 @@ export async function applyOp(
       return createWord(ctx, op)
     case 'question.create':
       return createQuestion(ctx, op)
+    case 'checklist.update':
+      return editChecklist(ctx, op)
+    case 'template.update':
+      return editTemplate(ctx, op)
+    case 'client.update':
+      return editClient(ctx, op)
+    case 'project.update':
+      return editProject(ctx, op)
+    case 'income.update':
+      return editIncome(ctx, op)
+    case 'expense.update':
+      return editExpense(ctx, op)
+    case 'debt.update':
+      return editDebt(ctx, op)
+    case 'plan.update':
+      return editPlan(ctx, op)
+    case 'idea.update':
+      return editIdea(ctx, op)
+    case 'note.update':
+      return editNote(ctx, op)
+    case 'claude.update':
+      return editClaude(ctx, op)
+    case 'library.update':
+      return editLibrary(ctx, op)
+    case 'bookmark.update':
+      return editBookmark(ctx, op)
+    case 'word.update':
+      return editWord(ctx, op)
+    case 'question.update':
+      return editQuestion(ctx, op)
   }
 }

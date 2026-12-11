@@ -4,6 +4,8 @@
  * fields and ranges come from the operation's schema — the same as the desktop's.
  */
 import type {
+  OutboxApplied,
+  OutboxEntry,
   PhoneOpInput,
   PhoneOpType,
   PhoneSnapshot,
@@ -16,9 +18,11 @@ export type Draft = Record<string, DraftValue>
 
 export interface FormContext {
   snapshot: PhoneSnapshot
-  /** The record the form is for (a debt to repay, a plan, a checklist template); undefined — a new record. */
+  /** The record the form is for (a debt to repay, a plan, the record changed); undefined — a new record. */
   target?: string
   now: number
+  /** What waits for Vault and what it has just applied: a change waiting there holds the next one back. */
+  outbox?: { entries: readonly OutboxEntry[]; recent: readonly OutboxApplied[] }
 }
 
 export interface Option {
@@ -52,6 +56,8 @@ export type FieldSpec = FieldBase &
         placeholder?: string
         /** An English word or a command: no capital letter, no autocorrect, the right dictionary. */
         lang?: string
+        /** The longest text, where the schema can't say it by the field's name (a checklist item). */
+        max?: number
       }
     | { kind: 'area'; placeholder?: string; lang?: string }
     | {
@@ -99,6 +105,13 @@ export interface FormSpec {
   subtitle?: (ctx: FormContext) => string | null
   /** The form can't be filled (no template to start, a closed debt): why. */
   unavailable?: (ctx: FormContext) => string | null
+  /**
+   * A change of a record (`initial` — its values now): only the fields that differ from them are sent, and nothing
+   * changed is nothing to send.
+   */
+  edit?: boolean
+  /** The operation from the fields sent (checklist items by id into one list). */
+  toOp?: (out: Record<string, unknown>) => Record<string, unknown>
 }
 
 export type BuiltOp = PhoneOpInput

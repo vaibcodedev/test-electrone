@@ -38,7 +38,7 @@ const text = Object.fromEntries(
     'title description kind situation purpose trigger note bodyName body name company email phone messenger ' +
     'website country status currency notes howToCommunicate billing repoUrl stagingUrl prodUrl folder summary ' +
     'content url npmUrl githubUrl docsUrl installCmd term translation transcription example exampleTranslation ' +
-    'context stage category topic question answer lang direction ratePeriod projectTitle period deadline startMonth'
+    'context stage category topic question answer lang direction ratePeriod projectTitle period deadline startMonth debtOrder'
   )
     .split(' ')
     .map((k) => [k, ''])
@@ -73,6 +73,7 @@ const filler = {
   closedAt: null,
   payDay: null,
   minPayment: null,
+  cushionMonths: null,
   required: null,
   nextDueAt: null
 }

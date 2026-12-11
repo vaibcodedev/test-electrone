@@ -1,7 +1,7 @@
 /**
  * What the phone may add outside Фінанси: one strict schema per operation, cut from the desktop's own create schema
- * (`.pick`), so the limits and the defaults are the desktop's. Only new records — the phone never edits or deletes
- * (ticking checklist items is the one change it makes). No tags, files or pictures; links are http(s) only.
+ * (`.pick`), so the limits and the defaults are the desktop's. New records here; changes of existing ones —
+ * ops-edit.ts (the phone never deletes). No tags, files or pictures; links are http(s) only.
  */
 import { z } from 'zod'
 import { bookmarkInputSchema } from '../bookmarks'
