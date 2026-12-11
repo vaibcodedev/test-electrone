@@ -1,25 +1,34 @@
-/** What applying the phone's operations needs: the app's own API (create paths only) and the ledger. */
+/** What applying the phone's operations needs: the app's own API (create and update paths only) and the ledger. */
 import type { Api } from '@shared/api'
+import type { PhoneSection } from '@shared/domain/phone/snapshot'
 import type { EntityType } from '@shared/entity-types'
 
 /** The modules an operation may reach — through their public API, as the app's pages do. */
 export type InboxApi = {
-  checklists: Pick<Api['checklists'], 'get' | 'instantiate' | 'updateItem' | 'importTemplate'>
-  templates: Pick<Api['templates'], 'create'>
-  clients: Pick<Api['clients'], 'get' | 'create'>
-  projects: Pick<Api['projects'], 'get' | 'create'>
+  checklists: Pick<
+    Api['checklists'],
+    'get' | 'instantiate' | 'updateItem' | 'importTemplate' | 'update'
+  >
+  templates: Pick<Api['templates'], 'get' | 'create' | 'update'>
+  clients: Pick<Api['clients'], 'get' | 'create' | 'update'>
+  projects: Pick<Api['projects'], 'get' | 'create' | 'update'>
   platforms: Pick<Api['platforms'], 'get'>
-  finance: Pick<Api['finance'], 'createIncome' | 'createExpense'>
-  debts: Pick<Api['debts'], 'get' | 'history' | 'create' | 'addEntry'>
-  plans: Pick<Api['plans'], 'get' | 'create' | 'contribute'>
-  ideas: Pick<Api['ideas'], 'create'>
-  notes: Pick<Api['notes'], 'create'>
-  claude: Pick<Api['claude'], 'create'>
-  libraries: Pick<Api['libraries'], 'create'>
-  bookmarks: Pick<Api['bookmarks'], 'createFromUrl'>
-  english: Pick<Api['english'], 'create'>
-  jobs: Pick<Api['jobs'], 'createQuestion'>
+  finance: Pick<
+    Api['finance'],
+    'createIncome' | 'createExpense' | 'incomes' | 'expenses' | 'updateIncome' | 'updateExpense'
+  >
+  debts: Pick<Api['debts'], 'get' | 'history' | 'create' | 'addEntry' | 'update'>
+  plans: Pick<Api['plans'], 'get' | 'create' | 'contribute' | 'update'>
+  ideas: Pick<Api['ideas'], 'get' | 'create' | 'update'>
+  notes: Pick<Api['notes'], 'get' | 'create' | 'update'>
+  claude: Pick<Api['claude'], 'get' | 'create' | 'update'>
+  libraries: Pick<Api['libraries'], 'get' | 'create' | 'update'>
+  bookmarks: Pick<Api['bookmarks'], 'get' | 'createFromUrl' | 'update'>
+  english: Pick<Api['english'], 'get' | 'create' | 'update'>
+  jobs: Pick<Api['jobs'], 'question' | 'createQuestion' | 'updateQuestion'>
   timer: Pick<Api['timer'], 'list' | 'create'>
+  /** Whether the records a text links to are live: what the phone saw of a link (safe-text.ts). */
+  mentions: Pick<Api['mentions'], 'resolve'>
 }
 
 export interface RecordRef {
@@ -45,6 +54,8 @@ export interface ApplyContext {
   /** What an earlier inbox item made (a run started on the phone); null — not applied (unknown, refused, pending). */
   madeBy: (itemId: string) => RecordRef | null
   now: () => number
+  /** The sections sent to the phone now: which links its copy hid (an edit keeps them). */
+  sections: readonly PhoneSection[]
 }
 
 /** The operation's fields without its `type`: what the module's create takes. */

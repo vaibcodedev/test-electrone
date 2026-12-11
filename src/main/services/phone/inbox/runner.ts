@@ -74,7 +74,7 @@ export class InboxRunner {
       : []
     // In the fixed order: equal settings give equal JSON (and the same hash).
     const accepts = PHONE_SECTIONS.filter((x) => sections.includes(x))
-    return { key: await deriveInboxKey(keys.key), sections: accepts, platforms }
+    return { key: await deriveInboxKey(keys.key), sections: accepts, platforms, edits: true }
   }
 
   status(): PhoneInboxStatus {

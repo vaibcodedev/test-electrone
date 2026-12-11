@@ -1,7 +1,8 @@
 /**
  * What the phone sends to Vault through the inbox: an InboxItem (sealed by inbox-crypto.ts) carrying one operation.
  * Vault checks it with these same schemas (the phone is untrusted there), applies it through the module's own create
- * path and answers with an InboxResult. Operations only add (and tick checklist items) — never edit or delete.
+ * or update path and answers with an InboxResult. Operations add, change records the phone was sent (ops-edit.ts) and
+ * tick checklist items — never delete.
  *
  * A newer phone app may send an operation an older Vault doesn't know: Vault refuses it with a reason («оновіть Vault»)
  * instead of failing the whole inbox.
@@ -31,6 +32,23 @@ import {
   templateCreateOp,
   wordCreateOp
 } from './ops-records'
+import {
+  bookmarkUpdateOp,
+  checklistUpdateOp,
+  claudeUpdateOp,
+  clientUpdateOp,
+  debtUpdateOp,
+  expenseUpdateOp,
+  ideaUpdateOp,
+  incomeUpdateOp,
+  libraryUpdateOp,
+  noteUpdateOp,
+  planUpdateOp,
+  projectUpdateOp,
+  questionUpdateOp,
+  templateUpdateOp,
+  wordUpdateOp
+} from './ops-edit'
 import { checklistTimeOp, projectTimeOp } from './ops-time'
 import { PHONE_PROTOCOL } from './protocol'
 import type { PhoneSection } from './snapshot'
@@ -56,7 +74,22 @@ export const phoneOpSchema = z.discriminatedUnion('type', [
   libraryCreateOp,
   bookmarkCreateOp,
   wordCreateOp,
-  questionCreateOp
+  questionCreateOp,
+  checklistUpdateOp,
+  templateUpdateOp,
+  clientUpdateOp,
+  projectUpdateOp,
+  incomeUpdateOp,
+  expenseUpdateOp,
+  debtUpdateOp,
+  planUpdateOp,
+  ideaUpdateOp,
+  noteUpdateOp,
+  claudeUpdateOp,
+  libraryUpdateOp,
+  bookmarkUpdateOp,
+  wordUpdateOp,
+  questionUpdateOp
 ])
 
 /** An operation as the forms fill it (defaults may be left out). */
@@ -88,7 +121,22 @@ export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
   'library.create': 'libraries',
   'bookmark.create': 'bookmarks',
   'word.create': 'english',
-  'question.create': 'questions'
+  'question.create': 'questions',
+  'checklist.update': 'checklists',
+  'template.update': 'templates',
+  'client.update': 'clients',
+  'project.update': 'clients',
+  'income.update': 'income',
+  'expense.update': 'expenses',
+  'debt.update': 'debts',
+  'plan.update': 'plans',
+  'idea.update': 'ideas',
+  'note.update': 'notes',
+  'claude.update': 'claude',
+  'library.update': 'libraries',
+  'bookmark.update': 'bookmarks',
+  'word.update': 'english',
+  'question.update': 'questions'
 }
 
 /** How the phone names a waiting or refused operation. */
@@ -113,7 +161,22 @@ export const PHONE_OP_LABEL: Record<PhoneOpType, string> = {
   'library.create': 'Нова бібліотека',
   'bookmark.create': 'Нова закладка',
   'word.create': 'Нове слово',
-  'question.create': 'Нове питання'
+  'question.create': 'Нове питання',
+  'checklist.update': 'Зміна шаблону чек-листа',
+  'template.update': 'Зміна шаблону',
+  'client.update': 'Зміна клієнта',
+  'project.update': 'Зміна проєкту',
+  'income.update': 'Зміна доходу',
+  'expense.update': 'Зміна витрати',
+  'debt.update': 'Зміна боргу',
+  'plan.update': 'Зміна фінплану',
+  'idea.update': 'Зміна ідеї',
+  'note.update': 'Зміна нотатки',
+  'claude.update': 'Зміна запису ШІ-бази',
+  'library.update': 'Зміна бібліотеки',
+  'bookmark.update': 'Зміна закладки',
+  'word.update': 'Зміна слова',
+  'question.update': 'Зміна питання'
 }
 
 /** A line that says which record it is (titles, names, a link), or '' — the label alone. */
@@ -122,12 +185,31 @@ export function phoneOpTitle(op: PhoneOpInput): string {
     case 'client.create':
     case 'library.create':
       return op.name
+    case 'client.update':
+    case 'library.update':
+      return op.name ?? ''
     case 'word.create':
       return op.term
+    case 'word.update':
+      return op.term ?? ''
     case 'question.create':
       return op.question
+    case 'question.update':
+      return op.question ?? ''
     case 'bookmark.create':
       return op.title || op.url
+    case 'checklist.update':
+    case 'template.update':
+    case 'project.update':
+    case 'income.update':
+    case 'expense.update':
+    case 'debt.update':
+    case 'plan.update':
+    case 'idea.update':
+    case 'note.update':
+    case 'claude.update':
+    case 'bookmark.update':
+      return op.title ?? ''
     case 'checklist.tick':
     case 'checklist.time':
     case 'project.time':

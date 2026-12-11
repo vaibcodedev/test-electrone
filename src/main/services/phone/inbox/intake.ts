@@ -1,7 +1,7 @@
 /**
  * Taking what the phone added: answers the Worker hasn't got yet go first, then pull → open → check → apply → answer,
  * a batch at a time. Everything from the phone is untrusted here: sealed with the inbox key (else refused), checked by
- * the shared schemas, applied only through the modules' create paths. Each item is applied at most once (ledger.ts).
+ * the shared schemas, applied only through the modules' create and update paths. Each item is applied at most once (ledger.ts).
  */
 import { ZodError } from 'zod'
 import type { EntityType } from '@shared/entity-types'
@@ -131,8 +131,9 @@ export class InboxIntake {
     if (!ledger.claim(item.id, op.type, now())) return
     let done: Applied
     try {
-      const ctx = { api: this.deps.api(), now, madeBy: (id: string) => this.madeBy(id) }
-      done = await applyOp(ctx, op, this.deps.sections())
+      const sections = this.deps.sections()
+      const ctx = { api: this.deps.api(), now, madeBy: (id: string) => this.madeBy(id), sections }
+      done = await applyOp(ctx, op, sections)
     } catch (e) {
       if (!(e instanceof UserError || e instanceof NotFoundError || e instanceof ZodError))
         log.warn('[phone] inbox item failed', op.type, e instanceof Error ? e.name : typeof e)

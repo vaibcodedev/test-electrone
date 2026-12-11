@@ -149,7 +149,12 @@ export async function debtsSection(src: S): Promise<SectionData<'debts'>> {
     nextDueAt: d.nextDueAt,
     overdue: d.overdue,
     charged: d.charged,
-    note: d.note
+    note: d.note,
+    minPercent: d.minPercent,
+    graceUntil: d.graceUntil,
+    paymentsLeft: d.paymentsLeft,
+    monthlyFee: d.monthlyFee,
+    feeStopsEarly: d.feeStopsEarly
   }))
   return {
     summary: {
@@ -205,7 +210,14 @@ export async function plansSection(src: S): Promise<SectionData<'plans'>> {
       monthly: r?.monthly ?? 0,
       shortfall: r?.shortfall ?? 0,
       reachedAt: r?.reachedAt ?? null,
-      month: r?.month ?? null
+      month: r?.month ?? null,
+      own: {
+        amount: p.amount,
+        cushionMonths: p.cushionMonths,
+        currency: p.currency,
+        startMonth: p.startMonth,
+        debtOrder: p.debtOrder
+      }
     }
   })
   return { base, deficit, items }

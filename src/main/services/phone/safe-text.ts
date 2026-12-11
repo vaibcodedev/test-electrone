@@ -30,6 +30,13 @@ export function hiddenTypes(chosen: readonly PhoneSection[]): Set<EntityType> {
 const isHidden = (ref: EntityRef, hidden: HiddenLinks): boolean =>
   hidden.types.has(ref.type) || !!hidden.refs?.has(refKey(ref))
 
+/** The links of `text` the phone shows only as PHONE_HIDDEN_LINK, in order, as Vault keeps them. */
+export function hiddenLinksIn(text: string, hidden: HiddenLinks): string[] {
+  return findWikiLinks(text)
+    .filter((m) => isHidden(m.ref, hidden))
+    .map((m) => text.slice(m.start, m.end))
+}
+
 export function phoneSafeText(text: string, hidden: HiddenLinks): string {
   return replaceWikiLinks(text, (m) =>
     isHidden(m.ref, hidden) ? PHONE_HIDDEN_LINK : text.slice(m.start, m.end)
