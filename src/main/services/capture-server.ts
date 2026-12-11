@@ -36,6 +36,7 @@ import {
   TOO_LARGE,
   TooLargeError
 } from './capture-http'
+import { noteExtension } from './extension-seen'
 
 configureZod()
 
@@ -60,6 +61,8 @@ export class CaptureServer extends CaptureHttp {
     // `app` + `pair`: a popup without a key learns that Vault is here and can pair; old popups read `error` only.
     if (!this.authorized(req))
       return this.json(res, 401, { ok: false, error: BAD_KEY, app: 'vault', pair: PAIR_PROTOCOL })
+    const ping = req.method === 'GET' && path === '/ping'
+    noteExtension(this.config, req.headers, this.folder.version, ping, this.onExtensionSeen)
     try {
       if (req.method === 'GET' && req.url === '/ping')
         // `targets`: what this Vault saves — a newer popup asks for an update instead of a refusal; old ones ignore it.

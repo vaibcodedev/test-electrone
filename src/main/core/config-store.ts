@@ -2,24 +2,17 @@ import { copyFileSync, readFileSync, renameSync, writeFileSync } from 'fs'
 import { settingsSchema, type Settings, type SettingsPatch } from '@shared/domain/system'
 import {
   aiSettingsSchema,
-  aiUsageSchema,
-  aiMonthsSchema,
-  DEFAULT_AI_SETTINGS,
   type AiSettings,
   type AiUsage,
   type AiMonthUsage
 } from '@shared/domain/ai'
 import { log } from './logger'
+import { OWNED_SECTIONS, type OwnedSection } from './config-sections'
+import { parseConfig } from './config-parse'
 import { retryBusy } from './util'
 import {
   DEFAULTS,
   backupFolderSchema,
-  isStoredClient,
-  readBackupFolder,
-  readSection,
-  readSettings,
-  readTelegram,
-  readPhone,
   phoneConfigSchema,
   telegramConfigSchema,
   type BackupFolderState,
@@ -43,6 +36,8 @@ export class ConfigStore {
   /** The file exists but can't be read (antivirus lock, no access): never write over it, or the encrypted
    * keys and the seed ledger in it are lost. Changes live until the app closes. */
   private readOnly = false
+  /** No config.json on this start: a new installation (or a new data folder) — nothing was updated. */
+  private missing = false
 
   constructor(private readonly file: string) {
     this.data = this.read()
@@ -53,7 +48,8 @@ export class ConfigStore {
     try {
       text = retryBusy(() => readFileSync(this.file, 'utf8'), 2)
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') this.missing = true
+      else {
         this.readOnly = true
         log.error(`[config] ${this.file} cannot be read, starting from defaults without saving`, e)
       }
@@ -71,30 +67,7 @@ export class ConfigStore {
       this.keepBroken(new Error('config is not an object'))
       return structuredClone(DEFAULTS)
     }
-    const raw = parsed as Partial<ConfigShape>
-    return {
-      settings: readSettings(raw.settings),
-      window: { ...DEFAULTS.window, ...raw.window },
-      lastBackupAt: typeof raw.lastBackupAt === 'number' ? raw.lastBackupAt : null,
-      backupFolder: readBackupFolder(raw.backupFolder),
-      secrets: raw.secrets && typeof raw.secrets === 'object' ? raw.secrets : {},
-      lastWeeklyReview: typeof raw.lastWeeklyReview === 'string' ? raw.lastWeeklyReview : null,
-      lastJobNudge: typeof raw.lastJobNudge === 'string' ? raw.lastJobNudge : null,
-      lastCardNudge: typeof raw.lastCardNudge === 'string' ? raw.lastCardNudge : null,
-      lastFinanceNudge: typeof raw.lastFinanceNudge === 'string' ? raw.lastFinanceNudge : null,
-      seeded: Array.isArray(raw.seeded)
-        ? raw.seeded.filter((x): x is string => typeof x === 'string')
-        : [],
-      ai: readSection('AI setting', aiSettingsSchema, DEFAULT_AI_SETTINGS, raw.ai),
-      aiUsage: aiUsageSchema.safeParse(raw.aiUsage).data ?? structuredClone(DEFAULTS.aiUsage),
-      aiMonths: aiMonthsSchema.safeParse(raw.aiMonths).data ?? [],
-      captureClients: Array.isArray(raw.captureClients)
-        ? raw.captureClients.filter(isStoredClient).slice(0, 20)
-        : [],
-      timerAliveAt: typeof raw.timerAliveAt === 'number' ? raw.timerAliveAt : null,
-      telegram: readTelegram(raw.telegram),
-      phone: readPhone(raw.phone)
-    }
+    return parseConfig(parsed as Partial<ConfigShape>)
   }
 
   /** A broken file holds the encrypted keys and the seed ledger: keep a copy before the next write replaces it. */
@@ -120,6 +93,22 @@ export class ConfigStore {
     const tmp = `${this.file}.tmp`
     writeFileSync(tmp, JSON.stringify(this.data, null, 2))
     renameSync(tmp, this.file)
+  }
+
+  /** The file did not exist when Vault started: a fresh installation. */
+  get fresh(): boolean {
+    return this.missing
+  }
+
+  /** A section one service owns (config-sections.ts): a copy to read. */
+  section<K extends OwnedSection>(key: K): ConfigShape[K] {
+    return structuredClone(this.data[key])
+  }
+
+  /** Replaces that section whole, checked by its schema. */
+  setSection<K extends OwnedSection>(key: K, value: ConfigShape[K]): void {
+    this.data[key] = OWNED_SECTIONS[key].parse(value) as ConfigShape[K]
+    this.scheduleWrite()
   }
 
   get settings(): Settings {

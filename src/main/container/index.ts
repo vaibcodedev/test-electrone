@@ -34,6 +34,8 @@ import type { TelegramService } from '../services/telegram'
 import { createPhone } from './phone'
 import type { PhoneService } from '../services/phone'
 import { startIdleWatch } from './idle'
+import { createWhatsNew } from './whats-new'
+import type { WhatsNewService } from '../services/whats-new'
 
 export class Container extends ContainerDomains {
   /** Built in the constructor: it needs the profile (no copies to an outside folder from the sandbox). */
@@ -53,6 +55,8 @@ export class Container extends ContainerDomains {
   readonly telegram: TelegramService
   /** «Телефон»: the encrypted copy on the person's Cloudflare Worker, published while Vault runs (init starts it). */
   readonly phone: PhoneService
+  /** «Що нового» after an update and the steps it brings (init notices the update). */
+  readonly whatsNew: WhatsNewService
   readonly api: Api
   /** «Вас не було N хв»: started by init() (powerMonitor needs app ready); off in automated runs. */
   private stopIdle: () => void = () => undefined
@@ -180,6 +184,7 @@ export class Container extends ContainerDomains {
     })
     this.telegram = createTelegram(this)
     this.phone = createPhone(this)
+    this.whatsNew = createWhatsNew(this)
     this.api = buildApi(this)
     this.capture = new CaptureServer(
       this.config,
@@ -187,7 +192,7 @@ export class Container extends ContainerDomains {
       this.bus,
       (route) => this.windows.showMain(route),
       iconPath,
-      { folder: this.extensionFolder }
+      { folder: this.extensionFolder, onExtensionSeen: () => void this.whatsNew.changed() }
     )
     // «Під’єднати до Vault» in the extension: the window comes up with the question; the dialog follows changes.
     this.capture.onPairChange((pending) => {
@@ -279,6 +284,8 @@ export class Container extends ContainerDomains {
     housekeep('design file sizes', () => this.media.backfillImageBytes())
     registerCalendarFeeds(this)
     housekeep('telegram', () => void this.telegram.start())
+    // Before the phone starts: the update is noticed while the storage still needs it.
+    housekeep('whats new', () => this.whatsNew.start())
     housekeep('phone', () => this.phone.start())
     housekeep('trash purge', () => this.trash.purgeExpired())
     housekeep('stale drafts', () => this.trash.purgeStaleDrafts())

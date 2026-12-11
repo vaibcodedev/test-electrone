@@ -58,6 +58,8 @@ import type {
   UpdatesApi
 } from './system'
 import type { PhoneApi } from './phone'
+import type { WhatsNewApi } from './whats-new'
+import type { WhatsNewState } from '../domain/whats-new'
 import type { TelegramApi } from './telegram'
 import type { TimerApi } from './time'
 import type { BoardsApi, CardsApi, ChecklistsApi, EventsApi, IdeasApi, NotesApi } from './workspace'
@@ -121,6 +123,7 @@ export interface Api {
   storage: StorageApi
   settings: SettingsApi
   updates: UpdatesApi
+  whatsNew: WhatsNewApi
   app: AppApi
   textMenu: TextMenuApi
   importer: ImporterApi
@@ -156,6 +159,8 @@ export interface MainEvents {
   'telegram:status': TelegramStatus
   /** «Телефон»: publishing started, finished or failed, settings changed. */
   'phone:status': PhoneStatus
+  /** «Що нового»: a step after the update changed (the extension reported itself), or the dialog was closed. */
+  'whats-new:changed': WhatsNewState
 }
 
 export type MainEventName = keyof MainEvents
@@ -175,7 +180,8 @@ export const MAIN_EVENTS: MainEventName[] = [
   'timer:changed',
   'timer:idle',
   'telegram:status',
-  'phone:status'
+  'phone:status',
+  'whats-new:changed'
 ]
 
 /** Shape of the RPC envelope; errors are serialised explicitly to keep messages intact. */
@@ -238,5 +244,6 @@ export type {
 } from './system'
 export type { TelegramApi } from './telegram'
 export type { PhoneApi } from './phone'
+export type { WhatsNewApi } from './whats-new'
 export type { TimerApi } from './time'
 export type { IdeasApi, BoardsApi, CardsApi, ChecklistsApi, EventsApi, NotesApi } from './workspace'

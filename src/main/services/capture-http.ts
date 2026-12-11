@@ -37,6 +37,9 @@ const PAIR_GONE = 'Запит уже не дійсний. Натисніть «�
 /** Pairing protocol version in /ping and in the 401 reply: a popup that sees it offers «Під’єднати до Vault». */
 export const PAIR_PROTOCOL = 1
 
+/** What the extension may send (CORS): its key, and its version for «Завершіть оновлення» (extension-seen.ts). */
+const ALLOW_HEADERS = 'Content-Type, X-Vault-Key, X-Vault-Extension, X-Vault-Extension-Reloaded'
+
 /** Paired extensions remembered for Settings (Chrome, Edge, a second profile…). */
 const CLIENTS_MAX = 10
 
@@ -60,6 +63,8 @@ export interface ExtensionFolderInfo {
 export interface CaptureServerOptions {
   pairing?: PairingBroker
   folder?: ExtensionFolderInfo
+  /** The extension reported another version about itself («Завершіть оновлення» follows it). */
+  onExtensionSeen?: () => void
 }
 
 /** The server itself: key, pairing, listening, CORS, reading a request. */
@@ -68,9 +73,10 @@ export abstract class CaptureHttp {
   private listening = false
   private readonly pairing: PairingBroker
   protected readonly folder: ExtensionFolderInfo
+  protected readonly onExtensionSeen: () => void
 
   constructor(
-    private readonly config: ConfigStore,
+    protected readonly config: ConfigStore,
     protected readonly api: () => Api,
     protected readonly bus: EventBus,
     protected readonly openRoute: (route: string) => void,
@@ -78,6 +84,7 @@ export abstract class CaptureHttp {
     opts: CaptureServerOptions = {}
   ) {
     this.pairing = opts.pairing ?? new PairingBroker()
+    this.onExtensionSeen = opts.onExtensionSeen ?? ((): void => undefined)
     // Lazily: the bundled path asks Electron, which a unit test without a folder does not have.
     this.folder = opts.folder ?? {
       get dir() {
@@ -210,7 +217,7 @@ export abstract class CaptureHttp {
     const origin = req.headers.origin ?? ''
     if (origin.startsWith('chrome-extension://') || origin.startsWith('moz-extension://')) {
       res.setHeader('Access-Control-Allow-Origin', origin)
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Vault-Key')
+      res.setHeader('Access-Control-Allow-Headers', ALLOW_HEADERS)
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
       res.setHeader('Vary', 'Origin')
     }
