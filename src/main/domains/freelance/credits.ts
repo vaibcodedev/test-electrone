@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, lte, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { CreditsApi } from '@shared/api'
 import type { Currency } from '@shared/domain/crm'
@@ -29,19 +29,15 @@ export class Credits {
     const txs = this.db.select().from(creditTxs).where(eq(creditTxs.platformId, platformId)).all()
     const sum = (kind: CreditKind, f: 'amount' | 'cost' = 'amount'): number =>
       txs.filter((t) => t.kind === kind).reduce((s, t) => s + t[f], 0)
+    // Credits sent with a proposal are gone whatever happens to it: one in the trash still spent them (deleted for good —
+    // `keepSpent` leaves an «adjust» in their place). Contracts count live proposals only.
     const spentRow = this.db
       .select({
         spent: sql<number>`coalesce(sum(${proposals.credits} + ${proposals.boostCredits}), 0)`,
-        hired: sql<number>`coalesce(sum(CASE WHEN ${proposals.status} = 'hired' OR ${proposals.hiredAt} IS NOT NULL THEN 1 ELSE 0 END), 0)`
+        hired: sql<number>`coalesce(sum(CASE WHEN ${proposals.deletedAt} IS NULL AND (${proposals.status} = 'hired' OR ${proposals.hiredAt} IS NOT NULL) THEN 1 ELSE 0 END), 0)`
       })
       .from(proposals)
-      .where(
-        and(
-          eq(proposals.platformId, platformId),
-          isNull(proposals.deletedAt),
-          sql`${proposals.status} != 'draft'`
-        )
-      )
+      .where(and(eq(proposals.platformId, platformId), sql`${proposals.status} != 'draft'`))
       .get()
     const purchased = sum('purchase')
     const moneySpent = sum('purchase', 'cost')
@@ -97,6 +93,34 @@ export class Credits {
       },
       summary: async (args) => this.summary(z.object({ platformId: idArg }).parse(args).platformId)
     }
+  }
+
+  /**
+   * A proposal deleted for good (inside the purge's transaction): the credits it spent stay spent — an «adjust» takes
+   * their place in the ledger, so the balance doesn't grow back.
+   */
+  keepSpent(row: {
+    platformId: string
+    status: string
+    credits: number
+    boostCredits: number
+  }): void {
+    const spent = row.credits + row.boostCredits
+    if (row.status === 'draft' || spent <= 0) return
+    const ts = now()
+    this.db
+      .insert(creditTxs)
+      .values({
+        id: newId(),
+        platformId: row.platformId,
+        kind: 'adjust',
+        amount: -spent,
+        cost: 0,
+        at: ts,
+        note: 'Витрачено на відгук, видалений назавжди',
+        createdAt: ts
+      })
+      .run()
   }
 
   /** Purchases in range grouped by platform currency (finance report). */
