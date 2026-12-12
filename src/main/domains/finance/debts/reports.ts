@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import type { Currency } from '@shared/domain/crm'
 import type { Expense, MoneyByCurrency } from '@shared/domain/finance'
 import {
@@ -61,15 +61,12 @@ export abstract class DebtsReports extends DebtsStore {
   }
 
   /**
-   * Interest and fees of live «Я винен» debts dated in [from, to], as read-only expense rows (category «interest»).
-   * The month totals, the year chart, the weekly review and the «Витрати» list read them through `expensesIn`.
+   * Interest and fees of «Я винен» debts dated in [from, to], as read-only expense rows (category «interest»).
+   * The month totals, the year chart, the weekly review and the «Витрати» list read them through `expensesIn`. A debt
+   * in the trash still counts until it is deleted for good: the money was paid, past months must not change.
    */
   chargesIn(from: number, to: number): Expense[] {
-    const rows = this.db
-      .select()
-      .from(debts)
-      .where(and(isNull(debts.deletedAt), eq(debts.direction, 'owe')))
-      .all()
+    const rows = this.db.select().from(debts).where(eq(debts.direction, 'owe')).all()
     const entries = this.entriesOf(rows.map((r) => r.id))
     const created = new Map<string, number>()
     for (const list of entries.values()) for (const e of list) created.set(e.id, e.createdAt)
@@ -133,15 +130,11 @@ export abstract class DebtsReports extends DebtsStore {
   }
 
   /**
-   * Principal repaid on live «Я винен» debts in [from, to], per currency — the weekly review. Never an expense: only the
-   * interest part of a payment is (`chargesIn`).
+   * Principal repaid on «Я винен» debts in [from, to], per currency — the weekly review. Never an expense: only the
+   * interest part of a payment is (`chargesIn`). A debt in the trash counts until it is deleted for good.
    */
   repaidIn(from: number, to: number): MoneyByCurrency {
-    const rows = this.db
-      .select()
-      .from(debts)
-      .where(and(isNull(debts.deletedAt), eq(debts.direction, 'owe')))
-      .all()
+    const rows = this.db.select().from(debts).where(eq(debts.direction, 'owe')).all()
     const entries = this.entriesOf(rows.map((r) => r.id))
     const out: MoneyByCurrency = {}
     for (const r of rows)

@@ -148,17 +148,21 @@ describe('debts: money rules', () => {
     expect(await api.get(d.id)).toMatchObject({ status: 'overpaid', balance: -50 })
   })
 
-  it('the trash takes the history along: its interest leaves the totals, a restore brings it back', async () => {
+  it('the trash keeps past months: its interest and repayments count until it is deleted for good', async () => {
     const { api, d } = await card()
     await api.addEntry({ debtId: d.id, kind: 'interest', at: day(3, 31), amount: 250 })
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 20), amount: 1000 })
     await api.remove(d.id)
-    expect((await fin.api().month({ month: '2026-03' })).expenses).toEqual({})
+    // The money was paid: a debt in the trash leaves the open list, never the past months.
+    expect((await fin.api().month({ month: '2026-03' })).expenses).toEqual({ UAH: 250 })
+    expect(fin.debts.repaidIn(day(3, 1), day(3, 31))).toEqual({ UAH: 1000 })
     expect((await api.summary()).count).toBe(0)
     v.trash.restore({ type: 'debt', id: d.id })
     expect((await fin.api().month({ month: '2026-03' })).expenses).toEqual({ UAH: 250 })
     await api.remove(d.id)
     v.trash.purge({ type: 'debt', id: d.id })
     expect(v.db.orm.select().from(debtEntries).all()).toEqual([])
+    expect((await fin.api().month({ month: '2026-03' })).expenses).toEqual({})
   })
 
   it('summary: per currency, what is left this month, the nearest payment', async () => {
