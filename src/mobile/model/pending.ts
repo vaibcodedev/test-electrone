@@ -17,6 +17,7 @@ import {
 } from '@shared/domain/phone'
 import { asEdit, editedRecord, recordName } from './edits'
 import { checklistEntry, type Checklist } from './records'
+import { markCard } from './regular-marks'
 import type { Entry, Mark } from './types'
 
 export type PendingState = 'waiting' | 'rejected' | 'added'
@@ -189,6 +190,9 @@ function describe(
       return { title: op.title, hint: label, aside: fmtMoney(op.amount, op.currency) }
     case 'debt.create':
       return { title: op.title, hint: label, aside: fmtMoney(op.startBalance, op.currency) }
+    case 'regular-income.receive':
+    case 'subscription.pay':
+      return markCard(op, snapshot) ?? { title: label, hint: '' }
     case 'project.time':
     case 'checklist.time': {
       const title =

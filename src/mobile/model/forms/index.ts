@@ -7,6 +7,7 @@ import { limitsOf, rangesOf, requiredOf, type NumberRange } from '@/lib/form/lim
 import { bookmarkInputSchema } from '@shared/domain/bookmarks'
 import { checklistInputSchema } from '@shared/domain/checklists'
 import { debtInputSchema } from '@shared/domain/debts'
+import { regularIncomeInputSchema } from '@shared/domain/finance'
 import { planInputSchema } from '@shared/domain/plans'
 import {
   bookmarkCreateOp,
@@ -26,6 +27,9 @@ import {
   planCreateOp,
   projectCreateOp,
   questionCreateOp,
+  regularIncomeCreateOp,
+  regularIncomeReceiveOp,
+  subscriptionPayOp,
   templateCreateOp,
   webUrl,
   wordCreateOp,
@@ -35,6 +39,7 @@ import {
 import { checklistCreate, checklistStart, client, project } from './clients'
 import { debt, debtRepay } from './debts'
 import { expense, income, plan, planContribute } from './finance'
+import { regularIncome, regularIncomeEdit, regularIncomeReceive, subscriptionPay } from './regular'
 import { bookmark, claude, idea, library, note, question, template, word } from './records'
 import { expenseEdit, debtEdit, incomeEdit, planEdit } from './edit-finance'
 import {
@@ -69,7 +74,10 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'client.create': client,
   'project.create': project,
   'income.create': income,
+  'regular-income.create': regularIncome,
+  'regular-income.receive': regularIncomeReceive,
   'expense.create': expense,
+  'subscription.pay': subscriptionPay,
   'debt.create': debt,
   'debt.repay': debtRepay,
   'plan.create': plan,
@@ -86,6 +94,7 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'client.update': clientEdit,
   'project.update': projectEdit,
   'income.update': incomeEdit,
+  'regular-income.update': regularIncomeEdit,
   'expense.update': expenseEdit,
   'debt.update': debtEdit,
   'plan.update': planEdit,
@@ -98,12 +107,12 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'question.update': questionEdit
 }
 
-/** What a section's «+» offers (repayments and contributions start from their debt or plan). */
+/** What a section's «+» offers (repayments, contributions and marks start from their record). */
 export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   checklists: ['checklist.create', 'checklist.start'],
   templates: ['template.create'],
   clients: ['client.create', 'project.create'],
-  income: ['income.create'],
+  income: ['income.create', 'regular-income.create'],
   expenses: ['expense.create'],
   debts: ['debt.create'],
   plans: ['plan.create'],
@@ -121,7 +130,9 @@ export const FORM_SHORT: Partial<Record<OpFormType, string>> = {
   'checklist.create': 'Шаблон',
   'checklist.start': 'Прогін',
   'client.create': 'Клієнт',
-  'project.create': 'Проєкт'
+  'project.create': 'Проєкт',
+  'income.create': 'Разовий',
+  'regular-income.create': 'Регулярний'
 }
 
 const SCHEMA: Record<OpFormType, z.ZodObject> = {
@@ -131,7 +142,10 @@ const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'client.create': clientCreateOp,
   'project.create': projectCreateOp,
   'income.create': incomeCreateOp,
+  'regular-income.create': regularIncomeCreateOp,
+  'regular-income.receive': regularIncomeReceiveOp,
   'expense.create': expenseCreateOp,
+  'subscription.pay': subscriptionPayOp,
   'debt.create': debtCreateOp,
   'debt.repay': debtRepayOp,
   'plan.create': planCreateOp,
@@ -149,6 +163,7 @@ const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'client.update': clientCreateOp,
   'project.update': projectCreateOp,
   'income.update': incomeCreateOp,
+  'regular-income.update': regularIncomeInputSchema,
   'expense.update': expenseCreateOp,
   'debt.update': debtInputSchema,
   'plan.update': planInputSchema,

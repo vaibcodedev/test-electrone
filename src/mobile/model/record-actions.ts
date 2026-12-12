@@ -1,11 +1,20 @@
 /**
  * What can be done with a record on the phone: add from it (a run of a template, a repayment of a debt, money for a
- * plan) and «Редагувати».
+ * plan, «Отримано» for a regular income of a month, «Оплачено» for a regular payment) and «Редагувати».
  */
-import { HandCoins, PencilLine, PiggyBank, Rocket, type LucideIcon } from 'lucide-react'
+import {
+  BadgeCheck,
+  HandCoins,
+  PencilLine,
+  PiggyBank,
+  Rocket,
+  WalletCards,
+  type LucideIcon
+} from 'lucide-react'
 import type { PhoneSection, PhoneSnapshot } from '@shared/domain/phone'
 import { addHref } from '../lib/route'
 import { editTarget } from './edits'
+import { INCOME_PREFIX, parseKey, PAYMENT_PREFIX, unpaidOf, waitingOf } from './regular'
 
 export interface RecordAction {
   label: string
@@ -48,6 +57,18 @@ function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot)
       const p = s.plans?.items.find((x) => x.id === key)
       return p && p.kind !== 'payoff'
         ? [{ label: 'Відкласти', href: addHref('plan.contribute', key), icon: PiggyBank }]
+        : []
+    }
+    case 'income': {
+      const r = parseKey(INCOME_PREFIX, key)
+      return r?.month && waitingOf(s.income, r.id, r.month).length
+        ? [{ label: 'Отримано', href: addHref('regular-income.receive', key), icon: BadgeCheck }]
+        : []
+    }
+    case 'expenses': {
+      const p = parseKey(PAYMENT_PREFIX, key)
+      return p?.month && unpaidOf(s.expenses, p.id, p.month)
+        ? [{ label: 'Оплачено', href: addHref('subscription.pay', key), icon: WalletCards }]
         : []
     }
     default:

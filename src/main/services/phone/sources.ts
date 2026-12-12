@@ -32,7 +32,14 @@ export interface PhoneSources {
   projects: Pick<ProjectsApi, 'list'>
   finance: Pick<
     FinanceApi,
-    'month' | 'incomes' | 'income' | 'expenses' | 'subscriptions' | 'subscriptionMonth'
+    | 'month'
+    | 'incomes'
+    | 'income'
+    | 'regularIncomes'
+    | 'regularIncomeMonth'
+    | 'expenses'
+    | 'subscriptions'
+    | 'subscriptionMonth'
   >
   debts: Pick<DebtsApi, 'list' | 'summary'>
   plans: Pick<PlansApi, 'list' | 'context'>

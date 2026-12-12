@@ -7,7 +7,7 @@ import {
 } from '@shared/domain/phone'
 import { clientGroups } from './clients'
 import { debtGroups, planGroups } from './debts-plans'
-import { expenseGroups, incomeGroups, type SectionParts } from './finance'
+import { expenseGroups, incomeGroups, MONTH_RECORDS, type SectionParts } from './finance'
 import {
   bookmarkGroups,
   checklistGroups,
@@ -41,8 +41,11 @@ const BUILD: {
   questions: questionGroups
 }
 
-/** Month totals are not records: they don't count. */
-const NOT_RECORDS = new Set(['months'])
+/** Month totals are not records: they don't count; the records of each month are the same records again. */
+const NOT_RECORDS = new Set(['months', MONTH_RECORDS])
+
+/** Groups only for opening a record (finance.ts): never listed or searched. */
+const listed = (g: Group): boolean => g.id !== MONTH_RECORDS
 
 /** One section of the snapshot as the screens draw it; null — the snapshot has no such section. */
 export function sectionView<S extends PhoneSection>(
@@ -84,10 +87,12 @@ const entryRow = (section: PhoneSection, entry: Entry): Row => ({
 })
 
 export const sectionRows = (section: SectionView): Row[] =>
-  section.groups.flatMap((g) => [
-    ...(g.title ? [header(`${section.id}:${g.id}`, g.title)] : []),
-    ...g.entries.map((e) => entryRow(section.id, e))
-  ])
+  section.groups
+    .filter(listed)
+    .flatMap((g) => [
+      ...(g.title ? [header(`${section.id}:${g.id}`, g.title)] : []),
+      ...g.entries.map((e) => entryRow(section.id, e))
+    ])
 
 /** What was added on this phone, over the section's records; a run started here opens like a run. */
 export const pendingRows = (items: PendingItem[]): Row[] =>
@@ -108,6 +113,7 @@ export function searchRows(sections: SectionView[], query: string): Row[] {
   if (!words.length) return []
   return sections.flatMap((s) => {
     const found = s.groups
+      .filter(listed)
       .flatMap((g) => g.entries)
       .filter((e) => words.every((w) => e.search.includes(w)))
     return found.length

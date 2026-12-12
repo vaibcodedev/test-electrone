@@ -47,7 +47,7 @@ afterEach(() => s.close())
 /** What a form's choice lists and targets come from: Vault's own snapshot of the test database. */
 async function seeded(): Promise<{
   snapshot: PhoneSnapshot
-  ids: { template: string; debt: string; plan: string }
+  ids: { template: string; debt: string; plan: string; regular: string; payment: string }
 }> {
   const t = await s.v.api.checklists.importTemplate({
     title: 'Деплой',
@@ -69,6 +69,10 @@ async function seeded(): Promise<{
     deadline: '2027-10',
     startMonth: '2026-12'
   })
+  const regular = await s.fin
+    .api()
+    .createRegularIncome({ title: 'Зарплата', amount: 1000, period: 'week', weekday: 1 })
+  const payment = await s.fin.api().createSubscription({ title: 'Хостинг', amount: 10 })
   const platforms = (await s.v.api.platforms.list()).map((p) => ({ id: p.id, name: p.name }))
   const snapshot = await buildSnapshot(
     { ...s.api, pins: { refs: async () => [] } } as unknown as PhoneSources,
@@ -77,7 +81,16 @@ async function seeded(): Promise<{
     't',
     { key: s.key, sections: [...PHONE_SECTIONS], platforms }
   )
-  return { snapshot, ids: { template: t.id, debt: debt.id, plan: plan.id } }
+  return {
+    snapshot,
+    ids: {
+      template: t.id,
+      debt: debt.id,
+      plan: plan.id,
+      regular: `ri-${regular.id}@2026-12`,
+      payment: `r-${payment.id}@2026-12`
+    }
+  }
 }
 
 /** A form filled as a person would: the required fields, and a choice in every list. */
@@ -113,7 +126,9 @@ describe('phone forms', () => {
     const targets: Partial<Record<OpFormType, string>> = {
       'debt.repay': ids.debt,
       'plan.contribute': ids.plan,
-      'checklist.start': ids.template
+      'checklist.start': ids.template,
+      'regular-income.receive': ids.regular,
+      'subscription.pay': ids.payment
     }
     // Changes of records: phone-app-edit.test.ts.
     for (const op of (Object.keys(FORMS) as OpFormType[]).filter((o) => !isEditOp(o))) {

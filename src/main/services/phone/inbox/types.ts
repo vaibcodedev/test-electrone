@@ -15,7 +15,20 @@ export type InboxApi = {
   platforms: Pick<Api['platforms'], 'get'>
   finance: Pick<
     Api['finance'],
-    'createIncome' | 'createExpense' | 'incomes' | 'expenses' | 'updateIncome' | 'updateExpense'
+    | 'createIncome'
+    | 'createExpense'
+    | 'incomes'
+    | 'expenses'
+    | 'updateIncome'
+    | 'updateExpense'
+    | 'regularIncomes'
+    | 'regularIncomeMonth'
+    | 'createRegularIncome'
+    | 'updateRegularIncome'
+    | 'setRegularIncomeReceived'
+    | 'subscriptions'
+    | 'subscriptionMonth'
+    | 'setSubscriptionPaid'
   >
   debts: Pick<Api['debts'], 'get' | 'history' | 'create' | 'addEntry' | 'update'>
   plans: Pick<Api['plans'], 'get' | 'create' | 'contribute' | 'update'>
@@ -35,6 +48,7 @@ export interface RecordRef {
   type:
     | EntityType
     | 'income'
+    | 'regularIncome'
     | 'expense'
     | 'debtEntry'
     | 'contribution'

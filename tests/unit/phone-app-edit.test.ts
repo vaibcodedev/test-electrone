@@ -54,6 +54,9 @@ async function seeded(): Promise<{
     'client.update': client.id,
     'project.update': (await s.v.api.projects.create({ title: 'Магазин', clientId: client.id })).id,
     'income.update': (await s.fin.api().createIncome({ title: 'Продаж', amount: 5, at })).id,
+    'regular-income.update': (
+      await s.fin.api().createRegularIncome({ title: 'Зарплата', amount: 1000 })
+    ).id,
     'expense.update': (await s.fin.api().createExpense({ title: 'Кава', amount: 3, at })).id,
     'debt.update': (
       await s.fin.debts.api().create({ title: 'Кредитка', startBalance: 1000, startAt: at - 1 })

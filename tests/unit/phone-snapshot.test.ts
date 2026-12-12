@@ -140,6 +140,29 @@ function stubSources(): PhoneSources {
         net: 9,
         ...leaky
       }),
+      regularIncomes: listOf({
+        ...base,
+        title: 'Зарплата',
+        amount: 1000,
+        currency: 'UAH',
+        kind: 'salary',
+        period: 'week',
+        day: 1,
+        weekday: 5,
+        everyWeeks: 2,
+        weekdaysOnly: false,
+        startedAt: null
+      }),
+      regularIncomeMonth: listOf({
+        ...base,
+        title: 'Зарплата',
+        key: '2026-12-04',
+        dueAt: NOW,
+        incomeId: 'i1',
+        receivedAmount: 900,
+        receivedCurrency: 'UAH',
+        receivedAt: NOW
+      }),
       expenses: listOf({ ...base, title: 'Кава', subscriptionId: null, debtId: 'd' }),
       subscriptions: listOf({ ...base, title: 'Хостинг', url: `https://${SECRET}.example` }),
       subscriptionMonth: listOf({
