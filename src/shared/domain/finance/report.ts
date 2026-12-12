@@ -88,8 +88,13 @@ export interface MonthReport {
   profit: MoneyByCurrency
   expensesByCategory: { category: ExpenseCategory; amount: number; currency: Currency }[]
   income: IncomeRow[]
+  /**
+   * Marked plus still to mark: an unmarked one counts only once its day has come (and, for a payment, only one I pay),
+   * so `due − paid` is «N платежів не позначено» without what is still ahead.
+   */
   subscriptionsDue: number
   subscriptionsPaid: number
+  /** The same for regular incomes: `due − received` is «N доходів ще не позначено». */
   regularIncomeDue: number
   regularIncomeReceived: number
 }

@@ -17,6 +17,7 @@ export function MoneyCard({ money }: { money: WeekSnapshot['money'] }): ReactEle
       />
       <StatTile
         label="Витрати"
+        hint="з конектами й комісіями за виведення"
         value={<MoneyLines value={money.expenses} compact emptyLabel="ще немає витрат" />}
       />
       <StatTile
