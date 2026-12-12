@@ -176,7 +176,7 @@ export function CalculatorPage(): ReactElement {
                 <div className="w-32">
                   <NumberField
                     id="rc-fixed"
-                    label="Оцінка"
+                    label="Оцінка часу"
                     unit="год"
                     value={shown(fixedHours)}
                     onCommit={(n) => setFixedHours(n ?? 1)}

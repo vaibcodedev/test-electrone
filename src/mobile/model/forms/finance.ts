@@ -134,7 +134,7 @@ export const plan: FormSpec = {
     },
     {
       name: 'startMonth',
-      label: 'Починаю з',
+      label: 'Починаючи з',
       kind: 'month',
       min: (ctx) => monthOf(ctx.now),
       max: (ctx) => monthOf(ctx.now, PLAN_HORIZON - 1),

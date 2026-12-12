@@ -154,7 +154,7 @@ export function PlanFields({
 
       {v.kind === 'payoff' && <DebtPicker value={v} onChange={onChange} />}
 
-      <Field label="Починаю з" hint={start === now ? CURRENT_MONTH_HINT : undefined}>
+      <Field label="Починаючи з" hint={start === now ? CURRENT_MONTH_HINT : undefined}>
         <Segmented
           className="w-fit data-[variant=segment]:flex-wrap"
           size="xs"
