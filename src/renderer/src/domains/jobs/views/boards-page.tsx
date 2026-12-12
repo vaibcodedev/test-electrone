@@ -41,7 +41,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { WEEKDAYS } from '../model/labels'
 import { BOARD_L, BOARD_R } from '../model/limits'
-import { BOARD_COLORS, nextBoardColor } from '../model/constants'
+import { BOARD_COLORS, nextBoardColor, SITE_CARD } from '../model/constants'
 import { BoardDot } from '../components/board-label'
 import { SORTABLE_LIST, SORTABLE_TRANSITION } from '@/lib/motion/motion'
 
@@ -265,7 +265,7 @@ export function JobBoardsPage(): ReactElement {
             <Delayed delay={150}>
               <div className="flex flex-col gap-3">
                 {[0, 1, 2].map((i) => (
-                  <CardSkeleton key={i} height={220} />
+                  <CardSkeleton key={i} height={SITE_CARD} />
                 ))}
               </div>
             </Delayed>
@@ -289,7 +289,7 @@ export function JobBoardsPage(): ReactElement {
               </SortableContext>
             </DndContext>
           )}
-          <p className="text-caption text-muted-foreground">
+          <p hidden={isLoading} className="text-caption text-muted-foreground">
             Норма 0 — просто зайти й перевірити. Вимкнений сайт зникає з огляду, але його історія й
             статистика зберігаються. Сайт із відгуками не видаляється — вимкніть його.
           </p>

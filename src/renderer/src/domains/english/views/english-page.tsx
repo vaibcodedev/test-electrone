@@ -22,6 +22,7 @@ import { WordRow } from '../components/word-row'
 import { ImportWordsDialog } from '../components/import-words-dialog'
 import { RuleDialog } from '../components/rule-dialog'
 import { TodayPanel } from '../components/today/today-panel'
+import { TodayPanelSkeleton } from '../components/today/today-panel-skeleton'
 import { TrainingSettings } from '../components/training-settings'
 import { ImportMenu } from '../components/list/import-menu'
 import { WordFilters } from '../components/list/word-filters'
@@ -97,8 +98,8 @@ export function EnglishPage(): ReactElement {
         }
       >
         {/* One low row: today's goal, streak, totals, «Графік» and «Тренуватися»; an empty dictionary has nothing
-            to train yet. */}
-        {stats && hasWords && <TodayPanel stats={stats} />}
+            to train yet. While the stats load — its stub: the row arriving later pushed the form and the list down. */}
+        {!stats ? <TodayPanelSkeleton /> : hasWords && <TodayPanel stats={stats} />}
         {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
         <AddWordForm onAdded={filters.reset} />
         {/* No row of filters over an empty dictionary (it stays while the stats load: nothing jumps). */}

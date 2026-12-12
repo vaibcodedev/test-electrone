@@ -17,6 +17,8 @@ export const OVERVIEW_SKELETON: SkeletonShape = {
       { span: 1, height: 167 },
       { span: 1, height: 167 }
     ],
+    // «Потребує уваги» heading, then its card.
+    [{ span: 1, height: 26 }],
     [{ span: 1, height: 72 }]
   ]
 }

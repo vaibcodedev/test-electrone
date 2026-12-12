@@ -1,8 +1,6 @@
 import type { SkeletonShape } from '@/components/common/feedback/page-skeleton/page-skeleton-model'
-
-/** A debt row and a plan row (VirtualList `estimateSize`, `gap`; the plans keep the list's own gap). */
-export const DEBT_ROWS = { height: 90, gap: 8 } as const
-export const PLAN_ROWS = { height: 71 } as const
+import { DEBT_ROWS } from '../debts/model/skeleton'
+import { PLAN_ROWS } from '../plans/model/skeleton'
 
 /** Shapes of the finance tabs for their skeletons (route handles): the tab row, no subtitle. */
 const HUB = { hub: 'finance' } as const

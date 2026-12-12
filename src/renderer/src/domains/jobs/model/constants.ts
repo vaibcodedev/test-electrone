@@ -20,3 +20,6 @@ export const INTERVIEW_WINDOW_FROM = 10
 
 /** About one row of «Співбесіди» (a stage, a vacancy without a date) until it is measured. */
 export const INTERVIEW_ROW_ESTIMATE = 72
+
+/** A job-site card (its norm, today's count and the history strip): its skeletons are this tall. */
+export const SITE_CARD = 224

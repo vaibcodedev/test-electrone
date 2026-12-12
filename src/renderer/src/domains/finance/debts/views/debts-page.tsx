@@ -21,7 +21,7 @@ import { DebtDialog } from '../components/debt-dialog'
 import { DebtDetail } from '../components/debt-detail'
 import { DebtRow } from '../components/debt-row'
 import { DebtsSummary } from '../components/debts-summary'
-import { DEBT_ROWS } from '../../model/skeleton'
+import { DEBT_ROWS } from '../model/skeleton'
 import { DIRECTION_LABEL } from '../model/labels'
 
 type StatusFilter = 'open' | 'closed'

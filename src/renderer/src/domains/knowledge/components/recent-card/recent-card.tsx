@@ -8,6 +8,7 @@ import { ListCard } from '@/components/common/data/list-card'
 import { Button } from '@/components/ui/button'
 import type { ListQuery } from '../../model/sections'
 import { NoRows } from '../no-rows'
+import { RECENT_MAX } from '../../model/sections'
 
 /**
  * Last changed records of the knowledge sections. `onNewNote` — offered while the whole base is empty;
@@ -42,7 +43,7 @@ export function RecentCard({
           ))}
         </div>
       ) : (
-        <NoRows query={query} stubs="entity">
+        <NoRows query={query} stubs="entity" count={RECENT_MAX}>
           <div className="flex flex-col items-start gap-3">
             <CardEmptyText>
               Тут з’являться останні змінені записи з усіх розділів бази знань.

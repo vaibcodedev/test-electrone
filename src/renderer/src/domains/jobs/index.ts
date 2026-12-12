@@ -1,5 +1,6 @@
 import { defineDomain } from '@/registry/types'
 import {
+  BOARDS_SKELETON,
   COMPANIES_SKELETON,
   OVERVIEW_SKELETON,
   QUESTIONS_SKELETON,
@@ -52,17 +53,7 @@ export const manifest = defineDomain({
     {
       path: 'jobs/boards',
       page: () => import('./views').then((m) => m.JobBoardsPage),
-      handle: {
-        skeleton: 'overview',
-        header: { actions: 1 },
-        // Site cards in a column of 896 px.
-        blocks: [
-          [
-            { span: 896, height: 224, then: [224, 224] },
-            { span: 229, height: 0 }
-          ]
-        ]
-      }
+      handle: { skeleton: 'overview', ...BOARDS_SKELETON }
     },
     {
       path: 'jobs/stats',

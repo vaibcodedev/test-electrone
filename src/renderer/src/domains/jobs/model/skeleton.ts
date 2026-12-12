@@ -1,4 +1,5 @@
 import type { SkeletonShape } from '@/components/common/feedback/page-skeleton/page-skeleton-model'
+import { SITE_CARD } from './constants'
 
 /** A question row (VirtualList `estimateSize`). */
 export const QUESTION_ROW = 69
@@ -30,6 +31,16 @@ export const COMPANIES_SKELETON: SkeletonShape = {
   filters: { chips: 0 },
   // «Нова компанія…» over the list: InputGroup `h-11`.
   list: { rows: { height: COMPANY_ROW }, lead: 44 }
+}
+/** «Сайти вакансій»: site cards in a column of 896 px (max-w-4xl). */
+export const BOARDS_SKELETON: SkeletonShape = {
+  header: { actions: 1 },
+  blocks: [
+    [
+      { span: 896, height: SITE_CARD, then: [SITE_CARD, SITE_CARD] },
+      { span: 229, height: 0 }
+    ]
+  ]
 }
 export const STATS_SKELETON: SkeletonShape = {
   header: { actions: 1 },

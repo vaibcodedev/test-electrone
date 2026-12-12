@@ -12,7 +12,16 @@ export const manifest = defineDomain({
     {
       path: 'components/:id',
       page: () => import('./views').then((m) => m.ComponentPage),
-      handle: { skeleton: 'detail' }
+      handle: {
+        skeleton: 'detail',
+        // The code and the live preview side by side.
+        blocks: [
+          [
+            { span: 1, height: 760 },
+            { span: 1, height: 760 }
+          ]
+        ]
+      }
     }
   ]
 })

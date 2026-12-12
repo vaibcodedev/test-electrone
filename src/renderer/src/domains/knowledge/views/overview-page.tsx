@@ -8,7 +8,7 @@ import { LoadError } from '@/components/common/feedback/load-error'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { PageGrid, gridRow } from '@/components/layouts/page-grid'
 import { Skeleton } from '@/components/ui/skeleton'
-import { KNOWLEDGE_TYPES, SECTIONS } from '../model/sections'
+import { KNOWLEDGE_TYPES, SECTIONS, OPEN_FIXES_MAX, RECENT_MAX } from '../model/sections'
 import { useCopyItem } from '../hooks/use-copy-item'
 import { SectionCards } from '../components/section-cards'
 import { RecentCard } from '../components/recent-card'
@@ -21,12 +21,14 @@ export function KnowledgeOverviewPage(): ReactElement {
   const dash = useApi('app', 'dashboard')
   const recentQuery = useApi('search', 'recent', 50)
   const top = useApi('knowledge', 'mostCopied', 7)
-  const fixes = useApi('fixes', 'list', { resolved: false, limit: 6 })
+  const fixes = useApi('fixes', 'list', { resolved: false, limit: OPEN_FIXES_MAX })
   const fixCounts = useApi('fixes', 'counts')
   const libs = useApi('libraries', 'list', { status: 'want', limit: 12 })
   const createNote = useApiMutation('notes', 'create')
   const copy = useCopyItem()
-  const recent = (recentQuery.data ?? []).filter((r) => KNOWLEDGE_TYPES.has(r.type)).slice(0, 8)
+  const recent = (recentQuery.data ?? [])
+    .filter((r) => KNOWLEDGE_TYPES.has(r.type))
+    .slice(0, RECENT_MAX)
   const counts = dash.data?.counts
   const total = SECTIONS.reduce((s, x) => s + (counts?.[x.type] ?? 0), 0)
   const allResolved = !!fixCounts.data && fixCounts.data.open === 0 && fixCounts.data.resolved > 0

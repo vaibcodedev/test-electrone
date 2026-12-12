@@ -55,18 +55,21 @@ export interface SkeletonCollection {
 /**
  * One card of a page made of cards (`overview`, `form`): `span` — its share of the row (`fr`), `height` — its height
  * in the usual state at 1440 px (cards follow their content, there is no token for it; 0 — empty room, as beside a
- * narrow column), `then` — the heights of cards stacked under it in the same column.
+ * narrow column), `then` — the heights of cards stacked under it in the same column, `space` — the room above its row
+ * when it is not the usual 12px (sections of a record page: given by the first block of the row).
  */
 export interface SkeletonBlock {
   span: number
   height: number
   then?: readonly number[]
+  space?: number
 }
 
 /**
  * The shape a route promises before its page arrives (route `handle`), drawn by the route skeleton and by the page's
  * own PageSkeleton alike: the stub of its header, the hub tab row (`hub`), the filter row (`filters`; none without
- * it), the list region (`list`) or the rows of cards under the header (`blocks`, 12px apart like PageGrid).
+ * it), the list region (`list`) or the rows of cards under the header (`blocks`, 12px apart like PageGrid; on a
+ * record page — its body under the actions row).
  */
 export interface SkeletonShape {
   filters?: SkeletonFilters

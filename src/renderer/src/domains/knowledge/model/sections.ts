@@ -81,3 +81,7 @@ export interface ListQuery {
   isError: boolean
   refetch: () => unknown
 }
+
+/** At most this many rows in «Нещодавнє» and in the open fixes card (their skeletons draw as many). */
+export const RECENT_MAX = 8
+export const OPEN_FIXES_MAX = 6

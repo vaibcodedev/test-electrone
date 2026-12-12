@@ -16,13 +16,15 @@ const ROW_STUBS = (
 )
 
 /** EntityRow lists (recent, open fixes): the rows' own Item, in the card's `-mx-2.5` column. */
-const ENTITY_STUBS = (
-  <div className="-mx-2.5 flex flex-col">
-    {[0, 1, 2].map((i) => (
-      <EntityRowSkeleton key={i} />
-    ))}
-  </div>
-)
+function entityStubs(count: number): ReactElement {
+  return (
+    <div className="-mx-2.5 flex flex-col">
+      {Array.from({ length: count }, (_, i) => (
+        <EntityRowSkeleton key={i} />
+      ))}
+    </div>
+  )
+}
 
 const CHIP_STUBS = (
   <div className="flex flex-wrap gap-2">
@@ -35,19 +37,22 @@ const CHIP_STUBS = (
 /**
  * A list card with no rows to show: stubs while the query loads, an error with «Повторити», and only then
  * the empty phrase — otherwise the card claimed there was nothing while the data was still on its way.
- * `stubs`: rows for a list, `entity` for a list of EntityRow, chips for a row of buttons.
+ * `stubs`: rows for a list, `entity` for a list of EntityRow (`count` — as many as the card shows at most: the usual
+ * card is full, and the cards of a row share its height), chips for a row of buttons.
  */
 export function NoRows({
   query,
   stubs = 'rows',
+  count = 3,
   children
 }: {
   query: ListQuery
   stubs?: 'rows' | 'entity' | 'chips'
+  count?: number
   children: ReactNode
 }): ReactElement {
   if (query.isLoading)
-    return stubs === 'chips' ? CHIP_STUBS : stubs === 'entity' ? ENTITY_STUBS : ROW_STUBS
+    return stubs === 'chips' ? CHIP_STUBS : stubs === 'entity' ? entityStubs(count) : ROW_STUBS
   if (query.isError)
     return (
       <div className="flex flex-wrap items-center gap-3">
