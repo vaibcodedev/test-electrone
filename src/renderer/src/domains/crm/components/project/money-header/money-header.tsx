@@ -85,6 +85,8 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
   const budget = fmtHours(p.budgetHours * 60)
   const hours =
     p.trackedMinutes > 0 ? fmtHours(p.trackedMinutes) : <EmptyValue>{NOT_TRACKED}</EmptyValue>
+  // A fixed project in progress: its rate is from what was paid so far (summaries.ts), not from the whole price.
+  const inProgressFixed = p.billing === 'fixed' && p.status !== 'done'
   // summaries.ts gives no rate under 30 minutes or without earned money: each reason gets its own phrase.
   // A retainer that hasn't started has its amount, just nothing billed yet — not «суму не вказано».
   const rateCell = (
@@ -99,13 +101,21 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
           <EmptyValue>
             {p.billing === 'retainer' ? 'рахується від суми' : 'рахується від вартості'}
           </EmptyValue>
+        ) : inProgressFixed && p.paidAmount === 0 ? (
+          <EmptyValue>ще немає оплат</EmptyValue>
         ) : p.earnedAmount === 0 ? (
           <EmptyValue>ще не нараховано</EmptyValue>
         ) : (
           <EmptyValue>замало часу</EmptyValue>
         )
       }
-      hint={p.trackedMinutes > 0 ? `за ${fmtHours(p.trackedMinutes)}` : undefined}
+      hint={
+        p.trackedMinutes === 0
+          ? undefined
+          : inProgressFixed
+            ? `з оплаченого за ${fmtHours(p.trackedMinutes)}`
+            : `за ${fmtHours(p.trackedMinutes)}`
+      }
     />
   )
   // Every currency the client paid in, one line each and never converted (summaries.ts → `paid`).
