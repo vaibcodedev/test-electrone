@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte } from 'drizzle-orm'
+import { and, asc, count, eq, gte, isNull, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import type { GoalsApi } from '@shared/api'
 import { afterFee, type Currency } from '@shared/domain/crm'
@@ -10,7 +10,7 @@ import {
   type GoalPeriod,
   type GoalProgress
 } from '@shared/domain/freelance'
-import { goals, payments, platforms, projects } from '../../db/schema'
+import { goals, payments, platforms, projects, proposals } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { addDays, newId, now, NotFoundError, startOfMonth, startOfWeek } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
@@ -69,18 +69,37 @@ export class Goals {
     return Math.round(sum * 100) / 100
   }
 
+  /** Proposals whose reply (`repliedAt`) or contract (`hiredAt`) came in [from, to], whenever they were sent. */
+  private stampedIn(
+    column: typeof proposals.repliedAt | typeof proposals.hiredAt,
+    from: number,
+    to: number,
+    platformId: string | null
+  ): number {
+    return (
+      this.db
+        .select({ n: count() })
+        .from(proposals)
+        .where(
+          and(
+            isNull(proposals.deletedAt),
+            gte(column, from),
+            lte(column, to),
+            platformId ? eq(proposals.platformId, platformId) : undefined
+          )
+        )
+        .get()?.n ?? 0
+    )
+  }
+
   private metricValue(g: Goal, from: number, to: number): number {
     const { metric, platformId } = g
     if (metric === 'net_income') return this.netIncome(from, to, platformId, g.currency)
+    // A reply or a contract counts in the week it came, not in the week the proposal was sent.
+    if (metric === 'replies') return this.stampedIn(proposals.repliedAt, from, to, platformId)
+    if (metric === 'contracts') return this.stampedIn(proposals.hiredAt, from, to, platformId)
     const f = this.proposalStats.stats({ from, to, platformId: platformId ?? undefined }).totals
-    const value = {
-      proposals: f.sent,
-      replies: f.replied,
-      contracts: f.hired,
-      reply_rate: f.replyRate,
-      hire_rate: f.hireRate
-    }[metric]
-    return value
+    return { proposals: f.sent, reply_rate: f.replyRate, hire_rate: f.hireRate }[metric]
   }
 
   api(): GoalsApi {
