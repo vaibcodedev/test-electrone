@@ -223,7 +223,7 @@ describe('checklists', () => {
         items: [{ id: 'AAAAAAAAAAAAAAAAAAAAAA', text: 'x' }]
       })
     ).toEqual({ state: 'rejected', message: ITEM_NOT_IN })
-    const run1 = await s.v.api.checklists.instantiate({ templateId: tpl.id, title: 'Прогін' })
+    const run1 = await s.v.api.checklists.instantiate({ templateId: tpl.id, title: 'Запуск' })
     const r = (await s.v.api.checklists.get(run1.id))!
     expect(
       await run({ type: 'checklist.update', id: r.id, baseUpdatedAt: r.updatedAt, title: 'x' })

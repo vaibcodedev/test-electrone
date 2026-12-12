@@ -39,7 +39,7 @@ function LaunchDialogForm({
   const [title, setTitle] = useState(() => (template ? runTitle(template.title) : ''))
   const [projectId, setProjectId] = useState<string | null>(null)
   const instantiate = useApiMutation('checklists', 'instantiate', {
-    successMessage: 'Прогін створено',
+    successMessage: 'Запуск створено',
     onSuccess: (run) => {
       onOpenChange(false)
       navigate(`/checklists/${run.id}`)
@@ -50,7 +50,7 @@ function LaunchDialogForm({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Запустити прогін"
+      title="Запустити"
       description="Створюється копія шаблону, у якій можна позначати пункти. Шаблон не змінюється."
       submitLabel="Запустити"
       invalid={!template}
@@ -61,7 +61,7 @@ function LaunchDialogForm({
       }}
       className="sm:max-w-120"
     >
-      <Field label="Назва прогону" htmlFor="run-title" required={REQUIRED.title}>
+      <Field label="Назва запуску" htmlFor="run-title" required={REQUIRED.title}>
         <Input
           id="run-title"
           autoFocus

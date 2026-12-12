@@ -29,7 +29,7 @@ export interface ChoiceGroup {
 }
 
 export type Control =
-  /** `Segmented`: one option is always chosen (Шаблони / Прогони). */
+  /** `Segmented`: one option is always chosen (Шаблони / Запуски). */
   | { kind: 'segment'; id: string; label?: string; value: string; options: Choice[] }
   /** `FilterChips`: `allLabel` adds «Усі»; the chosen chip again turns it off. */
   | {

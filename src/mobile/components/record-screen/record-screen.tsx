@@ -18,7 +18,7 @@ export function RecordScreen({
 }: {
   section: Pick<SectionView, 'id' | 'label'>
   entry: Entry
-  /** Under the heading: what can be added from the record («Запустити прогін», «Погашення»). */
+  /** Under the heading: what can be added from the record («Запустити», «Погашення»). */
   children?: ReactNode
 }): ReactElement {
   return (

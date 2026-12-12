@@ -279,7 +279,7 @@ describe('local projects and checklist runs', () => {
 
   it('a checklist run takes the timer, its template refuses it', async () => {
     const tpl = await v.api.checklists.create({ title: 'Реліз', kind: 'template' })
-    await expect(v.api.timer.start({ type: 'checklist', id: tpl.id })).rejects.toThrow(/прогоні/)
+    await expect(v.api.timer.start({ type: 'checklist', id: tpl.id })).rejects.toThrow(/запуску/)
     const run = await v.api.checklists.instantiate({ templateId: tpl.id, title: 'Реліз 1.0' })
     expect(await v.api.timer.start({ type: 'checklist', id: run.id })).toMatchObject({
       title: 'Реліз 1.0'

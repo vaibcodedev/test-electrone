@@ -12,7 +12,7 @@ import { CLIENT_GONE, PLATFORM_GONE } from './apply-records'
 import { guardTexts, NOTHING_CHANGED, sameVersion } from './edit-guard'
 import type { Applied, ApplyContext, RecordRef } from './types'
 
-export const NOT_TEMPLATE = 'Змінювати з телефона можна лише шаблон чек-листа, не прогін'
+export const NOT_TEMPLATE = 'Змінювати з телефона можна лише шаблон чек-листа, не запуск'
 export const ITEM_NOT_IN = 'Такого пункту в шаблоні вже немає — оновіть копію на телефоні'
 
 const done = (type: RecordRef['type'], id: string): Applied => ({

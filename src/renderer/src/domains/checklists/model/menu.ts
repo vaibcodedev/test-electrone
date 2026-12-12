@@ -9,7 +9,7 @@ import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/r
 import { useTimerMenuItem } from '@/components/common/record/timer'
 import { checklistJson } from './checklist'
 /**
- * A checklist's right click and «⋯» (template and run cards). `onLaunch` — a template's «Запустити прогін»; a run
+ * A checklist's right click and «⋯» (template and run cards). `onLaunch` — a template's «Запустити»; a run
  * has the timer.
  */
 export const checklistMenu = defineRecordMenu<Checklist, { onLaunch?: () => void }>({
@@ -25,8 +25,7 @@ export const checklistMenu = defineRecordMenu<Checklist, { onLaunch?: () => void
       open: [
         useOpenItem(ref, () => navigate(`/checklists/${c.id}`)),
         timer,
-        c.kind === 'template' &&
-          !!onLaunch && { label: 'Запустити прогін', icon: Rocket, run: onLaunch }
+        c.kind === 'template' && !!onLaunch && { label: 'Запустити', icon: Rocket, run: onLaunch }
       ],
       state: [useTagsSubmenu(c.tags, (tagIds) => save({ tagIds }))],
       share: [

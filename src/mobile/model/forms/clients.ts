@@ -155,7 +155,7 @@ export const checklistCreate: FormSpec = {
   title: 'Новий шаблон чек-листа',
   submit: 'Додати шаблон',
   initial: () => ({ title: '', items: '', description: '' }),
-  subtitle: () => 'Пункти — по одному в рядок. Запустити прогін можна зі сторінки шаблону.',
+  subtitle: () => 'Пункти — по одному в рядок. Запустити можна зі сторінки шаблону.',
   fields: () => [
     { name: 'title', label: 'Назва', kind: 'text' },
     {
@@ -171,7 +171,7 @@ export const checklistCreate: FormSpec = {
 
 export const checklistStart: FormSpec = {
   op: 'checklist.start',
-  title: 'Запустити прогін',
+  title: 'Запустити',
   submit: 'Запустити',
   initial: (ctx) => {
     const t = templates(ctx).find((x) => x.id === ctx.target)
@@ -189,7 +189,7 @@ export const checklistStart: FormSpec = {
   unavailable: (ctx) =>
     templates(ctx).length
       ? null
-      : 'Шаблонів із пунктами поки немає. Створіть шаблон у Vault на комп’ютері — тут з’явиться «Запустити прогін».',
+      : 'Шаблонів із пунктами поки немає. Створіть шаблон у Vault на комп’ютері — тут з’явиться «Запустити».',
   subtitle: () => 'Копія шаблону, у якій можна позначати пункти. Шаблон не змінюється.',
   fields: (ctx) => [
     ...(ctx.target
@@ -203,7 +203,7 @@ export const checklistStart: FormSpec = {
             required: () => true
           }
         ]),
-    { name: 'title', label: 'Назва прогону', kind: 'text' },
+    { name: 'title', label: 'Назва запуску', kind: 'text' },
     ...(ctx.snapshot.sections.clients?.projects.length
       ? [
           {

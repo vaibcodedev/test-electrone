@@ -23,7 +23,7 @@ export function EmptyChecklist({
         <p className="text-body text-muted-foreground">
           {isRun
             ? 'Пунктів поки немає.'
-            : 'Додайте кроки, які повторюєте щоразу, — потім запускайте прогін.'}
+            : 'Додайте кроки, які повторюєте щоразу, — потім запускайте шаблон.'}
         </p>
       )}
       {!editing && (

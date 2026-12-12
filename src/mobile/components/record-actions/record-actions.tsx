@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
 import type { RecordAction } from '../../model/record-actions'
 
-/** Under a record's heading: what can be done with it on the phone («Запустити прогін», «Погашення», «Редагувати»). */
+/** Under a record's heading: what can be done with it on the phone («Запустити», «Погашення», «Редагувати»). */
 export function RecordActions({ actions }: { actions: RecordAction[] }): ReactElement | null {
   if (!actions.length) return null
   return (

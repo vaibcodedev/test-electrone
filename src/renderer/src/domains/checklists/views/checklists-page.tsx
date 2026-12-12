@@ -46,7 +46,7 @@ export function ChecklistsPage(): ReactElement {
     <Page>
       <PageHeader
         title="Чек-листи"
-        subtitle="Шаблони для повторюваних процесів: запуск магазину, деплой, SEO. Кожен запуск — окремий прогін."
+        subtitle="Шаблони для повторюваних процесів: запуск магазину, деплой, SEO. Кожен запуск — окремий запис з галочками."
         actions={
           <>
             <ImportButton
@@ -68,7 +68,7 @@ export function ChecklistsPage(): ReactElement {
             <Segmented<ChecklistTab>
               options={[
                 { value: 'template', label: <TabLabel label="Шаблони" count={counts?.template} /> },
-                { value: 'run', label: <TabLabel label="Прогони" count={counts?.run} /> }
+                { value: 'run', label: <TabLabel label="Запуски" count={counts?.run} /> }
               ]}
               value={tab}
               onChange={(v) => setParams(v === 'run' ? { tab: 'runs' } : {}, { replace: true })}
@@ -129,8 +129,8 @@ export function ChecklistsPage(): ReactElement {
             ) : (
               <EmptyState
                 illustration="tick"
-                title="Прогонів поки немає"
-                hint="Відкрийте шаблон і натисніть «Запустити» — з’явиться прогін, у якому можна ставити галочки."
+                title="Запусків поки немає"
+                hint="Відкрийте шаблон і натисніть «Запустити» — з’явиться запуск, у якому можна ставити галочки."
                 cta={{ label: 'До шаблонів', onClick: () => setParams({}, { replace: true }) }}
               />
             ))
