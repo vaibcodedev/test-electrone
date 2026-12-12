@@ -17,6 +17,16 @@ import {
   type ConfigShape
 } from './config-shape'
 
+/**
+ * Top-level keys this version does not know — written by a newer Vault («Попередні версії» brings an older one back):
+ * kept as they are and written back, so returning to the newer version finds them.
+ */
+export function unknownKeys(raw: Record<string, unknown>, known: object): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(raw).filter(([k]) => !Object.hasOwn(known, k) && k !== '__proto__')
+  )
+}
+
 export function parseConfig(raw: Partial<ConfigShape>): ConfigShape {
   return {
     settings: readSettings(raw.settings),

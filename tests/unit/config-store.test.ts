@@ -68,6 +68,20 @@ describe('persisted between launches', () => {
     expect(b.lastCardNudge).toBe('2026-11-24')
     expect(b.isSeeded('freelance')).toBe(true)
   })
+
+  it('sections of a newer Vault survive a write by this one («Попередні версії» and back)', () => {
+    const path = file()
+    const newer = { cloud: { worker: 'w', keys: [1, 2] }, futureFlag: true }
+    writeFileSync(path, JSON.stringify({ settings: { backupKeep: 7 }, ...newer }))
+    const a = new ConfigStore(path)
+    a.lastJobNudge = '2026-12-01'
+    a.flush()
+    const written = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
+    expect(written).toMatchObject(newer)
+    // What this version knows is its own: the read-back value wins, never the stale copy.
+    expect(written.lastJobNudge).toBe('2026-12-01')
+    expect(new ConfigStore(path).settings.backupKeep).toBe(7)
+  })
 })
 
 describe('a damaged config file', () => {
