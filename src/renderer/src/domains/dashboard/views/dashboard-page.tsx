@@ -76,6 +76,7 @@ export function DashboardPage(): ReactElement {
                 <TodayCard
                   cards={data.today.cards}
                   overdue={data.today.overdue}
+                  overdueTotal={data.today.overdueTotal}
                   className={className}
                 />
               )

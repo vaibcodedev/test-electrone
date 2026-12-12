@@ -150,6 +150,10 @@ export abstract class BoardsCards extends BoardsStore {
       .all()
   }
 
+  /**
+   * Cards due in the range. An archived board is put aside: its deadlines leave the calendar, reminders, the home
+   * page and the weekly review — unless that very board is asked for (`boardId`).
+   */
   due(range: { from: number; to: number; boardId?: string }): DueCard[] {
     const rows = this.db
       .select({
@@ -167,7 +171,7 @@ export abstract class BoardsCards extends BoardsStore {
           isNull(boards.deletedAt),
           gte(cards.dueAt, range.from),
           lte(cards.dueAt, range.to),
-          range.boardId ? eq(cards.boardId, range.boardId) : undefined
+          range.boardId ? eq(cards.boardId, range.boardId) : eq(boards.archived, false)
         )
       )
       .orderBy(asc(cards.dueAt))

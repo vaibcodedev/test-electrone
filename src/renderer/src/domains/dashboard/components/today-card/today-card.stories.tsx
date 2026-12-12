@@ -20,6 +20,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+/** More missed deadlines than the server lists: the rest is counted in the totals and «Ще N». */
+export const ManyOverdue: Story = { args: { overdueTotal: OVERDUE_CARDS.length + 14 } }
 export const NoOverdue: Story = { args: { overdue: [] } }
 export const AllDone: Story = {
   args: { cards: TODAY_CARDS.filter((c) => c.columnIsDone), overdue: [] }
