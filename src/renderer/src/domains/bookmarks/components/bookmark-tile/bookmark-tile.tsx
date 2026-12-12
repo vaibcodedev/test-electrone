@@ -14,11 +14,12 @@ import { siteLabel } from '../../model/site'
 import { AddLinkButton } from '../add-link-button'
 import { LinkPreview } from '../link-preview'
 import { SiteIcon } from '../site-icon'
+import { TILES } from '../../model/skeleton'
 
 /**
  * A bookmark in the grid. With a picture (the site's or the person's) it is a media tile: the picture on top. Without
- * one it is a compact text tile — the site's icon or letter, the title, what the site says — with no empty picture
- * area. The bottom line is the same in both: the host on the left, «Читаю»-type status (reading ones only) and «↗»
+ * one it is a text tile — the site's icon or letter, the title, what the site says — with no empty picture area, as
+ * tall as a media tile (TILES.rowHeight). The bottom line is the same in both: the host on the left, «Читаю»-type status (reading ones only) and «↗»
  * on the right; a bookmark without an address gets «Додати посилання» there. A thin progress line only for reading
  * ones. A click on the tile opens the record beside the grid.
  */
@@ -56,6 +57,9 @@ export function BookmarkTile({
       menu={menu}
       data-bookmark-tile
       data-tile-kind={withImage ? 'media' : 'text'}
+      // As tall as a tile with a picture: a row of text tiles is not shorter than the grid's (and its skeleton's)
+      // row, so the page doesn't move when the bookmarks come; the host line stays on the bottom edge.
+      style={withImage ? undefined : { minHeight: TILES.rowHeight }}
     >
       <RecordCard.Media>
         {withImage ? (

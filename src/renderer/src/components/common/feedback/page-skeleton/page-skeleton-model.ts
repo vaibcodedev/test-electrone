@@ -39,8 +39,11 @@ export interface SkeletonHeader {
   actions?: number
   /** A row of low summary tiles under the title (StatTileRow of `compact` tiles: «Клієнти й проєкти», «Борги»). */
   stats?: 2 | 3 | 4
-  /** Rows of `h-8` controls between the title and the filter row (the collections strip of «Галерея»). */
-  bands?: number
+  /**
+   * Rows between the title and the filter row: a count of `h-8` controls (the collections strip of «Галерея») or
+   * their heights (the day's panel and the add-word field of «Англійська»).
+   */
+  bands?: number | readonly number[]
 }
 
 /**
@@ -81,6 +84,8 @@ export interface SkeletonShape {
   hub?: string
   list?: SkeletonCollection
   blocks?: readonly (readonly SkeletonBlock[])[]
+  /** The room between the cards of `blocks` when it is not PageGrid's 12px (`gap-4` of a two-column form: 16). */
+  gap?: number
   /** Kanban columns (`board`): their width, and `fill` — they reach the page's bottom instead of their cards'. */
   columns?: { width: number; fill?: boolean }
   /**
@@ -110,6 +115,7 @@ export function emptyBaseShape({ empty, ...shape }: SkeletonShape): SkeletonShap
     hub: shape.hub,
     filters: shape.filters && { ...shape.filters, hidden: true },
     list: shape.list?.lead === undefined ? undefined : { lead: shape.list.lead },
+    gap: shape.gap,
     ...empty
   }
 }

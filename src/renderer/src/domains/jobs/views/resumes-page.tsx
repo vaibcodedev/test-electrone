@@ -2,7 +2,8 @@ import { useState, type ReactElement } from 'react'
 import { Upload } from 'lucide-react'
 import type { FileSource } from '@shared/domain/designs'
 import { type Resume } from '@shared/domain/jobs'
-import { useApi, useInPlaceApi } from '@/api/query'
+import { emptyBaseOptions, useApi, useInPlaceApi } from '@/api/query'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
@@ -22,7 +23,8 @@ import { NewVersionDialog } from '../components/resumes/new-version-dialog'
 
 /** Resume versions: files, what changed, where each version is uploaded, which one gets replies. */
 export function ResumesPage(): ReactElement {
-  const query = useInPlaceApi('jobs', 'resumes')
+  // No résumés yet (the menu's counts): the empty state at once, no skeleton.
+  const query = useInPlaceApi('jobs', 'resumes', undefined, emptyBaseOptions(useRouteBaseEmpty()))
   const { data: resumes = [], isLoading } = query
   const { data: boards = [] } = useApi('jobs', 'boards')
   const [pending, setPending] = useState<FileSource | null>(null)

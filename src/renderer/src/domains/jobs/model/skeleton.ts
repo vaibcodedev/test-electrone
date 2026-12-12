@@ -45,6 +45,7 @@ export const BOARDS_SKELETON: SkeletonShape = {
   ]
 }
 export const STATS_SKELETON: SkeletonShape = {
+  base: 'application',
   header: { actions: 1 },
   blocks: [307, 176, 176].map((height) => [
     { span: 1, height },

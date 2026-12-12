@@ -18,6 +18,7 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { CaseTile } from '../components/portfolio/case-tile'
 import { CaseRow } from '../components/portfolio/case-row'
 import { CaseDetail } from '../components/portfolio/case-detail'
+import { CASE_ROWS, CASE_TILES } from '../model/skeleton'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function PortfolioPage(): React.ReactElement {
@@ -58,26 +59,25 @@ export function PortfolioPage(): React.ReactElement {
           </Button>
         }
       >
-        {/* Nothing to filter or search on an empty base: the row comes with the first case. */}
-        {(sample.length > 0 || search || niche) && (
-          <FilterBar
-            chips={
-              niches.length > 0 && (
-                <ValueFilter
-                  value={niche}
-                  onChange={setNiche}
-                  options={niches.map((n) => ({ value: n, label: n }))}
-                  allLabel="Усі типи"
-                  searchPlaceholder="Знайти тип…"
-                  resetLabel="Скинути тип"
-                />
-              )
-            }
-            trailing={
-              <SearchInput value={search} onChange={setSearch} placeholder="Шукати в кейсах" />
-            }
-          />
-        )}
+        {/* Nothing to filter or search on an empty base: the row keeps its place unseen. */}
+        <FilterBar
+          emptyBase={!search && !niche && list.showEmpty && !list.items.length}
+          chips={
+            niches.length > 0 && (
+              <ValueFilter
+                value={niche}
+                onChange={setNiche}
+                options={niches.map((n) => ({ value: n, label: n }))}
+                allLabel="Усі типи"
+                searchPlaceholder="Знайти тип…"
+                resetLabel="Скинути тип"
+              />
+            )
+          }
+          trailing={
+            <SearchInput value={search} onChange={setSearch} placeholder="Шукати в кейсах" />
+          }
+        />
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
@@ -109,15 +109,14 @@ export function PortfolioPage(): React.ReactElement {
                 ))
               }
               tiles={{
-                minColumnWidth: 220,
-                rowHeight: 230,
+                ...CASE_TILES,
                 render: (c) => (
                   <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
                 )
               }}
               rows={{
-                estimateSize: 96,
-                gap: 8,
+                estimateSize: CASE_ROWS.height,
+                gap: CASE_ROWS.gap,
                 render: (c) => <CaseRow c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
               }}
             />

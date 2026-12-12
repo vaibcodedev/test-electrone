@@ -14,6 +14,10 @@ const STAT_COLS: Record<NonNullable<SkeletonHeader['stats']>, string> = {
   4: '@sm:grid-cols-2 @3xl:grid-cols-4'
 }
 
+/** `bands` as heights: a count means rows of `h-8` controls. */
+const bandHeights = (bands: SkeletonHeader['bands']): readonly number[] =>
+  typeof bands === 'number' ? Array.from({ length: bands }, () => 32) : (bands ?? [])
+
 /**
  * The page's PageHeader before the page arrives: the real header (paddings, title row, subtitle line, gaps) with
  * stubs in it — bars sit inline in the title and subtitle, so each line is exactly as tall as its text will be —
@@ -48,8 +52,12 @@ export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
           ))}
         </StatTileRow>
       )}
-      {Array.from({ length: header?.bands ?? 0 }, (_, i) => (
-        <Skeleton key={i} className="h-8 rounded-full" />
+      {bandHeights(header?.bands).map((height, i) => (
+        <Skeleton
+          key={i}
+          className={cn(height > 40 ? 'rounded-3xl' : 'rounded-full')}
+          style={{ height }}
+        />
       ))}
       {filters && (
         // FilterBar's row: chips on the left, TagFilter and SearchInput (h-8 w-72) on the right.

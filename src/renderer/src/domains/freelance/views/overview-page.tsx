@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { format, startOfDay, subDays } from 'date-fns'
 import { ArrowRight, Plus } from 'lucide-react'
 import type { Currency } from '@shared/domain/crm'
-import { useApi, useApiMutation } from '@/api/query'
+import { emptyBaseOptions, useBaseEmpty, useApi, useApiMutation } from '@/api/query'
 import { fmtReplyTime, plural } from '@/lib/format/format'
 import { scrollBehavior } from '@/lib/platform/dom'
 import { Button } from '@/components/ui/button'
@@ -43,8 +43,16 @@ export function FreelanceOverviewPage(): React.ReactElement {
         ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }, [hash, archived.length])
   const { data: goals = [] } = useApi('goals', 'progress')
-  const { data: stats, isLoading: statsLoading } = useApi('freelance', 'stats', { from })
-  const { data: stale = [], isLoading: staleLoading } = useApi('proposals', 'stale', { days: 3 })
+  // No proposals yet (the menu's counts): the funnel and the follow-ups say so at once, without stubs.
+  const none = useBaseEmpty('proposal')
+  const { data: stats, isLoading } = useApi('freelance', 'stats', { from })
+  const statsLoading = isLoading && !none
+  const { data: stale = [], isLoading: staleLoading } = useApi(
+    'proposals',
+    'stale',
+    { days: 3 },
+    emptyBaseOptions(none)
+  )
   const { data: active = [] } = useApi('projects', 'list', { status: 'active' })
   const { data: month } = useApi('finance', 'month', { month: monthKey })
   const [now] = useState(() => Date.now())

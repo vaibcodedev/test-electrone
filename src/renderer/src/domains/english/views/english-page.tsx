@@ -114,8 +114,9 @@ export function EnglishPage(): ReactElement {
           : hasWords && <TodayPanel stats={stats} />}
         {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
         <AddWordForm onAdded={filters.reset} />
-        {/* No row of filters over an empty dictionary (it stays while the stats load: nothing jumps). */}
-        {(!stats || hasWords || filtered) && (
+        {/* No row of filters over an empty dictionary (known at once from the menu's counts; otherwise it stays while
+            the stats load: nothing jumps). */}
+        {(stats ? hasWords || filtered : !baseEmpty) && (
           <WordFilters filters={filters} byStage={stats?.byStage ?? {}} />
         )}
       </PageHeader>

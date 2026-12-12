@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { Withdrawal } from '@shared/domain/finance'
-import { KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
+import { emptyBaseOptions, KEEP_PERIOD, useApi, useApiMutation, useInPlaceApi } from '@/api/query'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { TitleCount } from '@/components/common/data/title-count'
@@ -22,7 +23,14 @@ import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 export function WithdrawalsPage(): ReactElement {
   const [month, setMonth] = useMonth()
   const [from, to] = monthRange(month)
-  const query = useInPlaceApi('finance', 'withdrawals', { from, to }, KEEP_PERIOD)
+  // No withdrawals at all (the menu's counts): the month's empty state at once, no skeleton.
+  const none = useRouteBaseEmpty()
+  const query = useInPlaceApi(
+    'finance',
+    'withdrawals',
+    { from, to },
+    none ? emptyBaseOptions(true) : KEEP_PERIOD
+  )
   const { data: rows } = query
   const { data: platformList = [] } = useApi('platforms', 'list', { includeArchived: true })
   const remove = useApiMutation('finance', 'removeWithdrawal', {

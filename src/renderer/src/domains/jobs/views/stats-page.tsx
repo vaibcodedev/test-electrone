@@ -7,7 +7,7 @@ import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Segmented } from '@/components/common/form/segmented'
-import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
+import { BodySkeleton, useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { WithRate } from '@/components/common/data/funnel'
 import { type FunnelColumn } from '@/components/common/data/funnel'
 import { fmtReplyTime, LOCALE } from '@/lib/format/format'
@@ -55,6 +55,8 @@ export function JobStatsPage(): ReactElement {
   const from = startOfDay(subDays(new Date(), Number(range))).getTime()
   const query = useInPlaceApi('jobs', 'stats', { from })
   const { data } = query
+  // No vacancies at all (the menu's counts): the empty state at once, no skeleton.
+  const none = useRouteBaseEmpty()
   const weekly = (data?.weekly ?? []).map((w) => ({
     ...w,
     label: format(parseISO(w.week), 'd MMM', { locale: LOCALE })
@@ -76,16 +78,16 @@ export function JobStatsPage(): ReactElement {
       <PageBody>
         {query.failed ? (
           <LoadError title="Не вдалося завантажити статистику" onRetry={query.retry} />
-        ) : !data ? (
-          // The route's cards (STATS_SKELETON): the same as while the page chunk loaded.
-          <BodySkeleton kind="overview" />
-        ) : data.totals.applied === 0 ? (
+        ) : none || data?.totals.applied === 0 ? (
           <EmptyState
             illustration="chart"
             title="За період відгуків немає"
             hint="Додавайте вакансії зі статусом «Надіслано» — тут з’явиться воронка."
             cta={{ label: 'До вакансій', onClick: () => navigate('/jobs/applications') }}
           />
+        ) : !data ? (
+          // The route's cards (STATS_SKELETON): the same as while the page chunk loaded.
+          <BodySkeleton kind="overview" />
         ) : (
           <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-2">
             <Card>

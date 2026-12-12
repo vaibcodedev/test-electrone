@@ -158,7 +158,8 @@ function PlanRow({
  */
 export function PlansPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
-  const list = useInfiniteApi('plans', 'list', {}, { empty: useBaseEmpty('finplan') })
+  const none = useBaseEmpty('finplan')
+  const list = useInfiniteApi('plans', 'list', {}, { empty: none })
   const fc = useForecast()
   const dialog = useEditDialog<true>()
   const [balances, setBalances] = useState(false)
@@ -183,14 +184,13 @@ export function PlansPage(): ReactElement {
     open,
     result?.status === 'short' || result?.status === 'past'
   )
-  const emptyBase = !!ctx && ctx.plans.length === 0
+  const emptyBase = none || (!!ctx && ctx.plans.length === 0)
 
   return (
     <Page>
       <PageHeader
         title="Фінплани"
-        // Only over the empty base, as on every tab of the hub: a line on some tabs and not on others made the tabs jump.
-        // With plans, «≈» is explained by «Як пораховано» of the open plan.
+        // Only over the empty base, as on every tab of the hub (with plans «Як пораховано» explains «≈»).
         subtitle={
           emptyBase
             ? 'Чи встигаєте відкласти суму чи закрити борги — і що змінити, якщо ні. Рахує застосунок з ваших доходів, платежів і боргів, приблизно (≈).'

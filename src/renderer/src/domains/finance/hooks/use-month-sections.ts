@@ -27,3 +27,20 @@ export function useMonthSectionsReady(tab: 'expenses' | 'income', month: string)
   ]
   return queries.every((q) => q.fetchStatus === 'idle' || q.data !== undefined || q.isError)
 }
+
+/**
+ * The same for «Огляд»: the month's report, the year (chart and balances), the month's regular payments and the rows
+ * that appear only with debts or plans — the page shows its skeleton until all its cards can take their real height.
+ */
+export function useOverviewReady(month: string): boolean {
+  const queries = [
+    useApi('finance', 'month', { month }, { ...KEEP_PERIOD, meta: IN_PLACE }),
+    useApi('finance', 'overview'),
+    useApi('finance', 'subscriptionMonth', { month }, KEEP_PERIOD),
+    useApi('finance', 'subscriptions'),
+    useApi('debts', 'summary'),
+    useApi('plans', 'context', undefined, { meta: IN_PLACE }),
+    useApi('finance', 'living', { month }, KEEP_PERIOD)
+  ]
+  return queries.every((q) => q.data !== undefined || q.isError)
+}

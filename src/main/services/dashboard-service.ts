@@ -9,9 +9,16 @@ import {
   applicationStages,
   applications,
   cards,
+  creditTxs,
+  expenses,
   goals,
   ideas,
+  incomes,
+  livingLimits,
+  payments,
+  regularIncomes,
   resumes,
+  subscriptions,
   tags,
   withdrawals
 } from '../db/schema'
@@ -94,7 +101,19 @@ export class DashboardService {
         this.size(applications, and(liveApp, inArray(applications.status, ['interview', 'test']))),
       resume: this.size(resumes),
       tag: this.size(tags),
-      trash: this.mods.trash.count()
+      trash: this.mods.trash.count(),
+      money: [
+        payments,
+        incomes,
+        regularIncomes,
+        expenses,
+        subscriptions,
+        withdrawals,
+        livingLimits,
+        creditTxs
+      ]
+        .map((t) => this.size(t))
+        .reduce((a, b) => a + b, 0)
     }
     return { ...out, ...sizes }
   }

@@ -1,7 +1,8 @@
 import { useState, type ReactElement } from 'react'
 import { useSearchParams } from 'react-router'
 import { Plus, Tags, Trash2 } from 'lucide-react'
-import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { emptyBaseOptions, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -74,7 +75,8 @@ function TaggedRecords({ tagId, tagName }: { tagId: string; tagName: string }): 
 export function TagsPage(): ReactElement {
   const [params, setParams] = useSearchParams()
   const selected = params.get('tag')
-  const query = useInPlaceApi('tags', 'list')
+  // No tags yet (the menu's counts): the empty state at once, no skeleton.
+  const query = useInPlaceApi('tags', 'list', undefined, emptyBaseOptions(useRouteBaseEmpty()))
   const { data: tags = [], isLoading } = query
   const noTags = !isLoading && tags.length === 0
   const create = useApiMutation('tags', 'create', { openInEdit: false })

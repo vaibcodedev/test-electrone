@@ -12,6 +12,7 @@ import { useCollectionView } from '@/hooks/ui/use-collection-view'
 import { useBaseEmpty } from '@/api/query'
 import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { RowSkeleton } from '../row-skeleton'
+import { CalendarStub } from './calendar-stub'
 import { HeaderStub } from './header-stub'
 import { SkeletonBlocks } from './skeleton-blocks'
 import { useShownSkeleton } from './skeleton-handoff'
@@ -125,18 +126,6 @@ function BoardLayout(props: LayoutProps): ReactElement {
   )
 }
 
-function CalendarLayout(props: LayoutProps): ReactElement {
-  return (
-    <Frame shape={{ header: { actions: 3 }, ...props.shape }} header={props.header}>
-      <div className="grid grid-cols-7 gap-1.5">
-        {Array.from({ length: 35 }, (_, i) => (
-          <Skeleton key={i} className="h-23 rounded-2xl" />
-        ))}
-      </div>
-    </Frame>
-  )
-}
-
 function DashboardLayout(): ReactElement {
   const [today, agenda] = gridRow([7, 5])
   const [quick, timer, english] = gridRow([6, 3, 3])
@@ -174,7 +163,7 @@ const OVERVIEW_BLOCKS: readonly (readonly SkeletonBlock[])[] = [
 function OverviewLayout(props: LayoutProps): ReactElement {
   return (
     <Frame {...props}>
-      <SkeletonBlocks rows={props.shape?.blocks ?? OVERVIEW_BLOCKS} />
+      <SkeletonBlocks rows={props.shape?.blocks ?? OVERVIEW_BLOCKS} gap={props.shape?.gap} />
     </Frame>
   )
 }
@@ -273,7 +262,7 @@ const LAYOUTS: Record<SkeletonKind, (props: LayoutProps) => ReactNode> = {
   list: ListLayout,
   grid: GridLayout,
   board: BoardLayout,
-  calendar: CalendarLayout,
+  calendar: CalendarStub,
   dashboard: DashboardLayout,
   overview: OverviewLayout,
   form: FormLayout,

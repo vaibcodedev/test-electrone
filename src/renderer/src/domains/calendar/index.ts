@@ -7,7 +7,8 @@ export const manifest = defineDomain({
     {
       path: 'calendar',
       page: () => import('./views').then((m) => m.CalendarPage),
-      handle: { skeleton: 'calendar', header: { subtitle: false, actions: 6 } }
+      // Its own header and MonthGrid's frame (CalendarStub).
+      handle: { skeleton: 'calendar' }
     }
   ],
   provides: { 'calendar.itemMenu': calendarItemMenu }

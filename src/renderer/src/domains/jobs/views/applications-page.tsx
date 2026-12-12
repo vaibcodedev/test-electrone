@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react'
 import { FileUser, Kanban, List } from 'lucide-react'
 import { naturalCompare } from '@shared/natural-sort'
-import { useApi, useInfiniteApi } from '@/api/query'
+import { emptyBaseOptions, useApi, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
 import { Page, PageHeader } from '@/components/layouts/page'
@@ -48,10 +48,13 @@ export function ApplicationsPage(): ReactElement {
     boardId,
     favorite: favorite || undefined
   }
-  // Kanban needs every card of the filter; the list view pages through the server. Both filter on the server.
-  const kanban = useApi('jobs', 'list', base, { enabled: view === 'kanban' })
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
+  // Kanban needs every card of the filter; the list view pages through the server. Both filter on the server.
+  const kanban = useApi('jobs', 'list', base, {
+    enabled: view === 'kanban',
+    ...emptyBaseOptions(baseEmpty)
+  })
   const paged = useInfiniteApi('jobs', 'list', base, { empty: baseEmpty })
   // The whole history: the default 90 days made old boards vanish from the filter.
   const { data: stats } = useApi('jobs', 'stats', { from: 0 })

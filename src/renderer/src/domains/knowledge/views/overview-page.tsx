@@ -2,7 +2,8 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { ENTITY_META } from '@shared/entity-types'
-import { useApi, useApiMutation } from '@/api/query'
+import { emptyBaseOptions, useApi, useApiMutation } from '@/api/query'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { plural } from '@/lib/format/format'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
@@ -16,14 +17,22 @@ import { MostCopiedCard } from '../components/most-copied-card'
 import { OpenFixesCard } from '../components/open-fixes-card'
 import { WantLibrariesCard } from '../components/want-libraries-card'
 
+/** The open / resolved count of an empty base. */
+const NO_FIXES = { open: 0, resolved: 0 }
+
 export function KnowledgeOverviewPage(): ReactElement {
   const navigate = useNavigate()
   const dash = useApi('app', 'dashboard')
-  const recentQuery = useApi('search', 'recent', 50)
-  const top = useApi('knowledge', 'mostCopied', 7)
-  const fixes = useApi('fixes', 'list', { resolved: false, limit: OPEN_FIXES_MAX })
-  const fixCounts = useApi('fixes', 'counts')
-  const libs = useApi('libraries', 'list', { status: 'want', limit: 12 })
+  // An empty base (the menu's counts): every card says so in a line at once, no stubs that would shrink to it.
+  const none = useRouteBaseEmpty()
+  const blank = emptyBaseOptions(none)
+  const recentQuery = useApi('search', 'recent', 50, blank)
+  const top = useApi('knowledge', 'mostCopied', 7, blank)
+  const fixes = useApi('fixes', 'list', { resolved: false, limit: OPEN_FIXES_MAX }, blank)
+  const fixCounts = useApi('fixes', 'counts', undefined, {
+    placeholderData: none ? NO_FIXES : undefined
+  })
+  const libs = useApi('libraries', 'list', { status: 'want', limit: 12 }, blank)
   const createNote = useApiMutation('notes', 'create')
   const copy = useCopyItem()
   const recent = (recentQuery.data ?? [])

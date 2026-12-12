@@ -1,4 +1,5 @@
 import { defineDomain } from '@/registry/types'
+import { SKELETON } from './model/skeleton'
 
 export const manifest = defineDomain({
   id: 'knowledge',
@@ -6,19 +7,7 @@ export const manifest = defineDomain({
     {
       path: 'knowledge',
       page: () => import('./views').then((m) => m.KnowledgeOverviewPage),
-      handle: {
-        skeleton: 'overview',
-        header: { actions: 0 },
-        // Eight section tiles, then the two lists.
-        blocks: [
-          [1, 1, 1, 1].map(() => ({ span: 1, height: 124 })),
-          [1, 1, 1, 1].map(() => ({ span: 1, height: 124 })),
-          [
-            { span: 1, height: 534 },
-            { span: 1, height: 534 }
-          ]
-        ]
-      }
+      handle: { skeleton: 'overview', ...SKELETON }
     }
   ]
 })

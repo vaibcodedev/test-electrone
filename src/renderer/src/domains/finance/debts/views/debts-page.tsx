@@ -54,7 +54,7 @@ export function DebtsPage(): ReactElement {
   const current = openRecord.data
   const dialog = useEditDialog<true>()
   const filtered = !!direction || !!status || !!search.trim()
-  const emptyBase = !!summary && summary.count + summary.closedCount === 0
+  const emptyBase = baseEmpty || (!!summary && summary.count + summary.closedCount === 0)
   const n = list.items.length
   // The count stands beside the title (one line less above the list); an empty base gets the section's purpose.
   const title =

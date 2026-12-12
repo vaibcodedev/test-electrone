@@ -15,10 +15,19 @@ import type { PinnedEntity } from './records'
 
 /**
  * Collections counted beside the entity types (`DashboardData.counts`) that are not entities of their own: goals,
- * withdrawals, interview stages, résumés, tags and the trash. A page whose collection counts 0 shows its empty
+ * withdrawals, interview stages, résumés, tags, the trash and `money` (every payment, income, expense, regular payment,
+ * withdrawal, living limit and credit purchase: the finance pages). A page whose collection counts 0 shows its empty
  * state at once instead of a skeleton (docs/design-system.md §11).
  */
-export const COLLECTION_KEYS = ['goal', 'withdrawal', 'stage', 'resume', 'tag', 'trash'] as const
+export const COLLECTION_KEYS = [
+  'goal',
+  'withdrawal',
+  'stage',
+  'resume',
+  'tag',
+  'trash',
+  'money'
+] as const
 export type CollectionKey = (typeof COLLECTION_KEYS)[number]
 export type CountKey = EntityType | CollectionKey
 
