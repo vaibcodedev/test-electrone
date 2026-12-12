@@ -31,7 +31,7 @@ export function Repetition({ word }: { word: Word }): ReactElement {
             hint="Скільки днів між повтореннями зараз. Згадали — інтервал росте, забули — знову короткий."
           />
           <StatCell
-            label="Поспіль"
+            label="Серія"
             value={String(word.repetitions)}
             hint="Скільки разів поспіль ви згадали слово без помилки."
           />
@@ -41,7 +41,7 @@ export function Repetition({ word }: { word: Word }): ReactElement {
             hint="Скільки разів слово забулося й повернулося на початок."
           />
           <StatCell
-            label="Дається"
+            label="Легкість"
             value={easeLabel(word.ease)}
             hint="Наскільки легко дається слово за вашими відповідями. Що важче, то частіше воно трапляється."
           />

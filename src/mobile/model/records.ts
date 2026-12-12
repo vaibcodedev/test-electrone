@@ -173,7 +173,7 @@ export const claudeGroups = (data: SectionData<'claude'>): Group[] =>
         updatedAt: c.updatedAt,
         blocks: [
           ...prose(c.summary, 'Про що це'),
-          ...markdown(c.content, c.kind === 'prompt' ? 'Текст промту' : 'Вміст', true),
+          ...markdown(c.content, c.kind === 'prompt' ? 'Текст промту' : 'Текст', true),
           ...facts([link('Посилання', c.url)])
         ]
       })
@@ -257,7 +257,7 @@ export const wordGroups = (data: SectionData<'english'>): Group[] =>
           ]),
           ...plain(w.example, 'Приклади'),
           ...plain(w.exampleTranslation, 'Переклад прикладів'),
-          ...prose(w.context, 'Джерело'),
+          ...prose(w.context, 'Де трапилось'),
           ...prose(w.notes, 'Нотатки')
         ]
       })

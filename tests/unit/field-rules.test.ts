@@ -177,7 +177,7 @@ describe('client rating: 1–5, one decimal (the user’s table)', () => {
 })
 
 describe('hire rate and spent', () => {
-  it('«Найм» is a whole percent 0–100', () => {
+  it('«Частка найму» is a whole percent 0–100', () => {
     expect(R.clientHireRate).toEqual({ min: 0, max: 100, integer: true })
     expect(typeKeys('424242424', hire)).toBe('42')
     expect(typeKeys('100', hire)).toBe('100')

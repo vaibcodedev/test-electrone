@@ -1,7 +1,7 @@
 export type CredentialOwner = { projectId: string } | { clientId: string }
 
 /**
- * The client page: an access belongs to the whole client or to one of its projects («Для»). Each is stored once,
+ * The client page: an access belongs to the whole client or to one of its projects («Належить до»). Each is stored once,
  * with its owner, and can move between them.
  */
 export interface OwnerChoice {

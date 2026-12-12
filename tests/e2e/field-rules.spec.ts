@@ -58,8 +58,8 @@ test.describe('number fields take only what fits', () => {
     await rating.press('Tab')
     await expect.poll(async () => (await vault.rpc('proposals.get', id)).clientRating).toBe(4.8)
 
-    // «Найм» is a whole percent up to 100.
-    const hire = sheet.getByLabel('Найм', { exact: true })
+    // «Частка найму» is a whole percent up to 100.
+    const hire = sheet.getByLabel('Частка найму', { exact: true })
     await hire.click()
     await hire.pressSequentially('42,4')
     // «,» is refused in a whole-number field, «424» is past 100.

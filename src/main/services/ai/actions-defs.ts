@@ -138,7 +138,7 @@ export const DEFS: { [K in AiActionType]: ActionDef<K> } = {
     }
   },
   create_fix: {
-    prepare: (a) => ({ fields: fact('Де', a.context) }),
+    prepare: (a) => ({ fields: fact('Де сталося', a.context) }),
     apply: async (a, { deps }) => {
       const r = await deps.api.fixes.create({
         title: a.title,

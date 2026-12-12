@@ -520,7 +520,7 @@ describe('accesses on the client page', () => {
       ofProject.id
     ])
 
-    // «Для»: to the whole client and back; never to nobody.
+    // «Належить до»: to the whole client and back; never to nobody.
     const moved = await api().update({
       id: ofProject.id,
       patch: { kind: 'server', clientId: client.id, projectId: null }

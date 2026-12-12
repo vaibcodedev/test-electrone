@@ -72,7 +72,7 @@ export function ProposalClientSection({
           unit={platform.currency}
         />
         <NumberField
-          label="Найм"
+          label="Частка найму"
           value={p.clientHireRate}
           {...R.clientHireRate}
           onCommit={(clientHireRate) => patch({ clientHireRate })}

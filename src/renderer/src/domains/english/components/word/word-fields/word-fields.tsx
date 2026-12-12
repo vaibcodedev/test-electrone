@@ -75,7 +75,7 @@ export function WordFields({
           />
         </Field>
       </ExampleGrid>
-      <Field label="Джерело" htmlFor={`${id}-context`}>
+      <Field label="Де трапилось" htmlFor={`${id}-context`}>
         <Textarea
           id={`${id}-context`}
           rows={1}

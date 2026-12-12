@@ -115,7 +115,7 @@ export const ACTION_BODIES: { [K in AiActionType]: BodyRenderer<K> } = {
   ),
   create_claude: (action) => (
     <>
-      <PlainPart label="Коротко" text={action.summary} />
+      <PlainPart label="Про що це" text={action.summary} />
       <MdPart label="Текст" text={action.content} />
     </>
   ),
@@ -167,13 +167,13 @@ export const ACTION_BODIES: { [K in AiActionType]: BodyRenderer<K> } = {
   },
   create_redflag: (action) => (
     <>
-      <PlainPart label="Ознаки" text={action.signs} />
+      <PlainPart label="Як розпізнати" text={action.signs} />
       <PlainPart label="Що робити" text={action.action} />
     </>
   ),
   create_case: (action) => (
     <>
-      <PlainPart label="Задача" text={action.problem} />
+      <PlainPart label="Завдання клієнта" text={action.problem} />
       <PlainPart label="Що зроблено" text={action.whatDone} />
       <PlainPart label="Результат" text={action.result} />
       <PlainPart label="Текст для платформи" text={action.textEn} />

@@ -133,7 +133,7 @@ export function ClaudeDetail({
           maxLength={LIMITS.url}
         />
         <AutoMarkdown
-          label={isPrompt ? 'Текст промту' : 'Вміст'}
+          label={isPrompt ? 'Текст промту' : 'Текст'}
           value={item.content}
           onSave={(content) => save({ content })}
           placeholder={

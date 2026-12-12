@@ -69,6 +69,7 @@ export function ProposalBidSection({
             />
             <NumberField
               label="Буст"
+              hint={`Скільки «${platform.creditsName}» додатково витрачено, щоб підняти відгук у списку.`}
               integer
               value={p.boostCredits || null}
               {...R.boostCredits}

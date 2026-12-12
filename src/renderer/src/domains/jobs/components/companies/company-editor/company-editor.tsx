@@ -89,7 +89,7 @@ export function CompanyEditor({
           <Field label="Сайт">
             <LinkInput value={c.website} onSave={(website) => patch({ website })} />
           </Field>
-          <Field label="Думки працівників">
+          <Field label="Відгуки працівників">
             <LinkInput
               value={c.reviewsUrl}
               onSave={(reviewsUrl) => patch({ reviewsUrl })}
@@ -115,7 +115,7 @@ export function CompanyEditor({
             onChange={(size) => patch({ size })}
           />
           <TextField
-            label="Де"
+            label="Локація"
             value={c.location}
             onSave={(location) => patch({ location })}
             placeholder="Напр.: Київ, віддалено"

@@ -96,7 +96,7 @@ export const KIND_FORM: Record<CredentialKind, FormField[]> = {
       mono: true,
       placeholder: '~/.ssh/id_ed25519'
     },
-    { key: 'passphrase', label: 'Passphrase ключа', type: 'secret' },
+    { key: 'passphrase', label: 'Пароль до ключа', type: 'secret' },
     { key: 'privateKey', label: 'Приватний SSH-ключ', type: 'secret', multiline: true, wide: true },
     { key: 'url', label: 'Панель провайдера', type: 'url', placeholder: 'https://', wide: true }
   ],
