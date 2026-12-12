@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'fs'
 import { join } from 'path'
 import { log } from '../core/logger'
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
@@ -7,6 +7,36 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import * as schema from './schema'
 
 export type Orm = BetterSQLite3Database<typeof schema>
+
+/** How many safety copies before an update stay in the backups folder. */
+export const KEEP_SAFETY_COPIES = 5
+
+const isSafetyCopy = (name: string): boolean =>
+  name.startsWith('pre-update-') && name.endsWith('.db')
+
+/** `pre-update-<version>-<YYYY-MM-DDTHH-MM-SS>.db` → the UTC time in the name (null — no time there). */
+function stampOf(name: string): number | null {
+  const m = /(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})\.db$/.exec(name)
+  if (!m) return null
+  const [, y, mo, d, h, mi, s] = m.map(Number)
+  return Date.UTC(y, mo - 1, d, h, mi, s)
+}
+
+/**
+ * Safety copies past the newest `keep`, by when they were made (the time in the name, else the file time) — never by
+ * name: «beta.77» sorted above «beta.103» and the release «0.1.0-…» below every beta. Only `pre-update-*.db` files.
+ */
+export function staleSafetyCopies(
+  files: readonly { name: string; mtimeMs: number }[],
+  keep: number
+): string[] {
+  return files
+    .filter((f) => isSafetyCopy(f.name))
+    .map((f) => ({ name: f.name, at: stampOf(f.name) ?? f.mtimeMs }))
+    .sort((a, b) => b.at - a.at || b.name.localeCompare(a.name))
+    .slice(keep)
+    .map((f) => f.name)
+}
 
 /**
  * Owns the SQLite connection. Services always go through `ctx.orm` / `ctx.sqlite`
@@ -57,11 +87,17 @@ export class DbContext {
     const target = join(this.backupDir, `pre-update-${this.appVersion || 'dev'}-${stamp}.db`)
     sqlite.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`)
     log.info(`[db] ${pending} new migration(s): safety copy saved to ${target}`)
-    const old = readdirSync(this.backupDir)
-      .filter((f) => f.startsWith('pre-update-') && f.endsWith('.db'))
-      .sort()
-      .reverse()
-    for (const f of old.slice(5)) rmSync(join(this.backupDir, f), { force: true })
+    // Rotation never blocks the update: a copy that cannot be read or removed simply stays.
+    try {
+      const dir = this.backupDir
+      const copies = readdirSync(dir)
+        .filter(isSafetyCopy)
+        .map((name) => ({ name, mtimeMs: statSync(join(dir, name)).mtimeMs }))
+      for (const f of staleSafetyCopies(copies, KEEP_SAFETY_COPIES))
+        rmSync(join(dir, f), { force: true })
+    } catch (e) {
+      log.warn('[db] cannot rotate safety copies', e)
+    }
   }
 
   open(): void {
