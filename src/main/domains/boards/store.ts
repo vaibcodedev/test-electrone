@@ -63,6 +63,7 @@ export abstract class BoardsStore {
       aliveWhere: CARD_ON_LIVE_BOARD,
       parentHint: 'Спершу відновіть дошку, до якої належить ця картка',
       onRestore: (r) => this.reattachCard(r as CardRow),
+      exportBody: (r) => this.cardExportBody(r.id),
       // «Скасувати» after a move into «Готово» brings the card back, but the next card of its series stays made:
       // keeping the mark means moving it into «Готово» again creates no second one.
       systemFields: ['repeatNextId']
@@ -256,6 +257,18 @@ export abstract class BoardsStore {
   /** The board a column belongs to; a board in the trash takes no new cards from outside. */
   boardIdOfColumn(columnId: string): string {
     return this.boardRepo.rowOrThrow(this.column(columnId).boardId).id
+  }
+
+  /** Markdown export of a card: its subtasks as a task list. */
+  private cardExportBody(cardId: string): string[] {
+    const items = this.db
+      .select({ text: cardChecklist.text, done: cardChecklist.done })
+      .from(cardChecklist)
+      .where(eq(cardChecklist.cardId, cardId))
+      .orderBy(asc(cardChecklist.position))
+      .all()
+    if (!items.length) return []
+    return ['## Підзадачі', '', ...items.map((i) => `- [${i.done ? 'x' : ' '}] ${i.text}`), '']
   }
 
   /** Markdown export: the board's columns with their cards as a task list. */

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
 import type { ComponentsApi } from '@shared/api'
 import {
@@ -101,7 +101,8 @@ export abstract class MediaComponents {
       summary: (r) => ({
         title: r.title,
         subtitle: r.description ? r.description.slice(0, 80) : undefined
-      })
+      }),
+      exportBody: (r) => this.moodboardExportBody(r.id)
     }
     this.descriptors = [component, design, moodboard]
     this.componentRepo = new SoftRepository(m.repo, component, (r, tags) => ({
@@ -120,6 +121,21 @@ export abstract class MediaComponents {
 
   protected get db(): Orm {
     return this.m.db.orm
+  }
+
+  /** Markdown export of a collection: its live designs in order, each with its site when it has one. */
+  private moodboardExportBody(id: string): string[] {
+    const rows = this.db
+      .select({ design: designs })
+      .from(moodboardItems)
+      .innerJoin(designs, eq(designs.id, moodboardItems.designId))
+      .where(and(eq(moodboardItems.moodboardId, id), isNull(designs.deletedAt)))
+      .orderBy(asc(moodboardItems.position))
+      .all()
+    if (!rows.length) return []
+    const line = (d: DesignRow): string =>
+      `- ${designTitleOf(d)}${d.sourceUrl ? ` — ${d.sourceUrl}` : ''}`
+    return ['## Дизайни', '', ...rows.map((r) => line(r.design)), '']
   }
 
   /* ───────── components ───────── */
