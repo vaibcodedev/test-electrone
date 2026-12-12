@@ -1,8 +1,8 @@
 /** Forms of Клієнти й проєкти and of Чек-листи (a run started from a template). */
-import { CLIENT_STATUS_LABEL } from '@/domains/crm/model/labels'
+import { BILLING_AMOUNT_LABEL, CLIENT_STATUS_LABEL } from '@/domains/crm/model/labels'
 import { fmtDayFull } from '@/lib/format/format'
 import { checklistInputSchema } from '@shared/domain/checklists'
-import { BILLING_LABEL, PROJECT_STATUS_LABEL } from '@shared/domain/crm'
+import { BILLING_LABEL, PROJECT_STATUS_LABEL, type BillingType } from '@shared/domain/crm'
 import type { FormContext, FormSpec, Option } from './types'
 import { CURRENCY_OPTIONS, optionsOf } from './options'
 
@@ -32,7 +32,14 @@ export const client: FormSpec = {
     { name: 'company', label: 'Компанія', kind: 'text', folded: true },
     { name: 'email', label: 'Email', kind: 'text', type: 'email', folded: true },
     { name: 'phone', label: 'Телефон', kind: 'text', type: 'tel', folded: true },
-    { name: 'messenger', label: 'Месенджер', kind: 'text', capitalize: 'none', folded: true },
+    {
+      name: 'messenger',
+      label: 'Месенджер',
+      kind: 'text',
+      capitalize: 'none',
+      placeholder: 'Telegram @нік, WhatsApp…',
+      folded: true
+    },
     { name: 'website', label: 'Сайт', kind: 'text', type: 'url', folded: true },
     { name: 'country', label: 'Країна', kind: 'text', folded: true },
     {
@@ -111,6 +118,7 @@ export const project: FormSpec = {
       label: 'Ставка або ціна',
       kind: 'number',
       unit: (d) => String(d.currency ?? ''),
+      hint: (d) => BILLING_AMOUNT_LABEL[d.billing as BillingType] ?? undefined,
       show: (d) => d.billing !== null && d.billing !== 'none',
       folded: true
     },

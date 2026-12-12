@@ -18,6 +18,7 @@ import {
 } from '@shared/domain/phone'
 import { asEdit, editedRecord, editShown, recordName } from '../model/edits'
 import type { StartedRun } from '../model/pending'
+import { snapshotIds } from '../model/pending-money'
 import { plural } from '@/lib/format/format'
 import { outboxStorage, type PhoneStorage } from './storage'
 
@@ -82,20 +83,6 @@ export const nameOf = (op: PhoneOpInput, snapshot?: PhoneSnapshot | null): strin
     short = `${(space > NOTICE_TITLE_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s,.:;—–-]+$/, '')}…`
   }
   return `${PHONE_OP_LABEL[op.type]} «${short}»`
-}
-
-/** Every record id in a snapshot (any `id` string inside its sections). */
-function idsOf(snapshot: PhoneSnapshot): Set<string> {
-  const out = new Set<string>()
-  const walk = (v: unknown): void => {
-    if (Array.isArray(v)) for (const x of v) walk(x)
-    else if (v && typeof v === 'object')
-      for (const [k, x] of Object.entries(v))
-        if (k === 'id' && typeof x === 'string') out.add(x)
-        else walk(x)
-  }
-  walk(snapshot.sections)
-  return out
 }
 
 export class OutboxController {
@@ -193,7 +180,7 @@ export class OutboxController {
     if (result.problem === 'disconnected') return this.hooks.disconnected()
     if (result.applied.length) {
       // A record already in the snapshot on screen (published before the answer was read) is simply there.
-      const ids = snapshot ? idsOf(snapshot) : new Set<string>()
+      const ids = snapshot ? snapshotIds(snapshot) : new Set<string>()
       // A change is of a record already there: it stays until a newer snapshot shows it (seen).
       const fresh = result.applied.filter((a) => asEdit(a.entry.op) || !a.ref || !ids.has(a.ref.id))
       this.recent = [...this.recent, ...fresh.map((applied) => ({ applied, seen: 0 }))]
@@ -231,7 +218,7 @@ export class OutboxController {
    */
   seen(snapshot: PhoneSnapshot): void {
     if (!this.recent.length) return
-    const ids = idsOf(snapshot)
+    const ids = snapshotIds(snapshot)
     this.recent = this.recent
       .map((r) => ({ ...r, seen: r.seen + 1 }))
       .filter((r) => {

@@ -85,7 +85,12 @@ export function withAnswers(
     const result = results.get(s.id) ?? null
     if (s.state === 'applied') {
       next = next.filter((e) => e.id !== s.id)
-      out.applied.push({ entry, message: result?.message ?? null, ref: result?.ref ?? null })
+      out.applied.push({
+        entry,
+        message: result?.message ?? null,
+        ref: result?.ref ?? null,
+        at: result?.at
+      })
     } else {
       const refused = { ...entry, state: 'rejected' as const, message: result?.message ?? null }
       next = next.map((e) => (e.id === s.id ? refused : e))

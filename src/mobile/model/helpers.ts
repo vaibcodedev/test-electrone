@@ -47,6 +47,19 @@ export const tileSums = (m: Record<string, number>): string =>
 
 export const day = (ts: number | null): string => fmtDayFull(ts)
 
+/** On a card whose numbers count entries made on the phone that Vault hasn't sent back yet (pending-money.ts). */
+export const PHONE_MARK: Mark = { text: 'З телефона', tone: 'info' }
+
+/**
+ * Under a number with the phone's entries in it: «Враховано з телефона: 2»; `changed` — something it can't count yet
+ * waits for Vault. Short: it fits two lines of a tile half the phone wide. Nothing from the phone — undefined.
+ */
+export function fromPhone(count: number, changed = false): string | undefined {
+  if (count > 0)
+    return changed ? `З телефона: ${count}, решта — після Vault` : `Враховано з телефона: ${count}`
+  return changed ? 'Зміни з телефона — після Vault' : undefined
+}
+
 /** «Грудень 2026» — a month on its own (yyyy-mm, a longer date is cut to its month). */
 export function monthName(month: string): string {
   const [y, m] = month.split('-').map(Number)

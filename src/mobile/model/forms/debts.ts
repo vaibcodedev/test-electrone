@@ -1,5 +1,5 @@
 /** Forms of Борги: a new debt and a repayment of one. */
-import { DIRECTION_LABEL, RATE_PERIOD_LABEL } from '@/domains/finance/debts/model/labels'
+import { DIRECTION_LABEL, KIND_HINT, RATE_PERIOD_LABEL } from '@/domains/finance/debts/model/labels'
 import { fmtMoney } from '@/lib/format/format'
 import {
   DEBT_KIND_FIELDS,
@@ -10,6 +10,14 @@ import {
 } from '@shared/domain/debts'
 import { CURRENCY_OPTIONS, currencyUnit, dayOf, optionsOf } from './options'
 import type { Draft, FormContext, FormSpec } from './types'
+
+/** What the monthly payment of each kind is. */
+const PAYMENT_HINT: Record<DebtKind, string> = {
+  plain: 'Скільки віддаватимете щомісяця — не обов’язково.',
+  card: 'Мінімальний платіж за карткою.',
+  installment: 'Щомісячний платіж разом із комісією.',
+  other: 'Мінімальний платіж на місяць.'
+}
 
 /** A field of the debt's kind (DEBT_KIND_FIELDS): hidden for other kinds — and then not sent. */
 const ofKind = (field: string) => (d: Draft) =>
@@ -45,8 +53,8 @@ export const debt: FormSpec = {
     !(OWED_KINDS as readonly string[]).includes(String(d.kind))
       ? { ...d, kind: 'plain' }
       : d,
+  // Who owes whom first: the name, the kind and the terms below depend on it.
   fields: () => [
-    { name: 'title', label: 'Кому / від кого', kind: 'text', placeholder: 'Банк і картка, друг…' },
     {
       name: 'direction',
       label: 'Хто кому',
@@ -54,9 +62,7 @@ export const debt: FormSpec = {
       options: optionsOf(DIRECTION_LABEL),
       segment: true
     },
-    { name: 'startBalance', label: 'Поточний залишок', kind: 'number', unit: currencyUnit() },
-    { name: 'currency', label: 'Валюта', kind: 'choice', options: CURRENCY_OPTIONS, segment: true },
-    { name: 'startAt', label: 'Станом на', kind: 'date' },
+    { name: 'title', label: 'Кому / від кого', kind: 'text', placeholder: 'Банк і картка, друг…' },
     {
       name: 'kind',
       label: 'Вид',
@@ -66,7 +72,21 @@ export const debt: FormSpec = {
           value: k,
           label: DEBT_KIND_LABEL[k]
         })),
-      folded: true
+      hint: (d) => KIND_HINT[d.kind as DebtKind]
+    },
+    {
+      name: 'startBalance',
+      label: 'Поточний залишок',
+      kind: 'number',
+      unit: currencyUnit(),
+      hint: 'Скільки винні зараз — без минулих платежів.'
+    },
+    { name: 'currency', label: 'Валюта', kind: 'choice', options: CURRENCY_OPTIONS, segment: true },
+    {
+      name: 'startAt',
+      label: 'Станом на',
+      kind: 'date',
+      hint: 'День, на який правильний залишок. Погашення до нього не додаються.'
     },
     {
       name: 'dueAt',
@@ -82,6 +102,7 @@ export const debt: FormSpec = {
       kind: 'number',
       unit: currencyUnit(),
       nullable: true,
+      hint: (d) => PAYMENT_HINT[d.kind as DebtKind],
       show: ofKind('minPayment'),
       folded: true
     },
@@ -91,6 +112,7 @@ export const debt: FormSpec = {
       kind: 'number',
       unit: () => '%',
       nullable: true,
+      hint: 'Якщо банк рахує мінімум як % боргу: береться більше з двох.',
       show: ofKind('minPercent'),
       folded: true
     },
@@ -100,6 +122,7 @@ export const debt: FormSpec = {
       kind: 'number',
       integer: true,
       nullable: true,
+      hint: 'Число місяця, до якого треба заплатити.',
       show: ofKind('payDay'),
       folded: true
     },
@@ -126,15 +149,17 @@ export const debt: FormSpec = {
       label: 'Пільговий період до',
       kind: 'date',
       nullable: true,
+      hint: 'Погасите весь борг до цього дня — без відсотків.',
       show: ofKind('graceUntil'),
       folded: true
     },
     {
       name: 'paymentsLeft',
-      label: 'Платежів залишилось',
+      label: 'Залишилось платежів',
       kind: 'number',
       integer: true,
       nullable: true,
+      hint: 'На дату «Станом на».',
       show: ofKind('paymentsLeft'),
       folded: true
     },
@@ -144,6 +169,7 @@ export const debt: FormSpec = {
       kind: 'number',
       unit: currencyUnit(),
       nullable: true,
+      hint: 'Частина щомісячного платежу; у витрати місяця йде лише вона.',
       show: ofKind('monthlyFee'),
       folded: true
     },
@@ -154,7 +180,14 @@ export const debt: FormSpec = {
       show: ofKind('feeStopsEarly'),
       folded: true
     },
-    { name: 'startPaid', label: 'Платіж цього місяця вже зроблено', kind: 'switch', folded: true },
+    {
+      name: 'startPaid',
+      label: 'Платіж цього місяця вже зроблено',
+      kind: 'switch',
+      hint: 'Залишок уже без нього — Vault не чекатиме платежу цього місяця.',
+      show: (d) => d.direction !== 'owed',
+      folded: true
+    },
     { name: 'note', label: 'Нотатка', kind: 'area', folded: true }
   ]
 }
@@ -182,12 +215,23 @@ export const debtRepay: FormSpec = {
     const d = debtOf(ctx)
     const currency = d?.currency ?? ''
     return [
-      { name: 'amount', label: 'Сума', kind: 'number', unit: () => currency },
-      { name: 'at', label: 'Дата', kind: 'date' },
+      {
+        name: 'amount',
+        label: d?.direction === 'owed' ? 'Скільки повернули' : 'Сума платежу',
+        kind: 'number',
+        unit: () => currency
+      },
+      {
+        name: 'at',
+        label: 'Дата',
+        kind: 'date',
+        hint: 'Не пізніше сьогодні й не раніше дати «Станом на» боргу.'
+      },
       {
         name: 'overpay',
         label: 'Зарахувати більше за залишок як переплату',
         kind: 'switch',
+        hint: 'Без цього Vault не прийме суму, більшу за залишок.',
         show: (draft) => !!d && typeof draft.amount === 'number' && draft.amount > d.balance
       },
       { name: 'note', label: 'Нотатка', kind: 'area', folded: true }

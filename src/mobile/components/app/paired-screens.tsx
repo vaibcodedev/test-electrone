@@ -7,6 +7,7 @@ import { clearSectionFilters } from '../../lib/section-filters'
 import { TagColorsContext } from '../../lib/tag-colors'
 import { markEdited, withPhoneEdits } from '../../model/edits'
 import { PENDING_KEY, pendingItems, waitingCount, withPhoneTicks } from '../../model/pending'
+import { withPendingMoney } from '../../model/pending-money'
 import { recordActions } from '../../model/record-actions'
 import { withPhoneMarks } from '../../model/regular-marks'
 import { findEntry, sectionViews, tagColors } from '../../model/sections'
@@ -31,11 +32,18 @@ export function PairedScreens({
   const route = useRoute()
   const [query, setQuery] = useState('')
   const outbox = useSyncExternalStore(state.outbox.subscribe, state.outbox.getView)
-  // Ticks, marks and changes made here show at once, before Vault sends them back.
+  // Ticks, marks, money and changes made here show at once, before Vault sends them back. Money goes first: it reads
+  // the marks as Vault sent them («Отримано» already there on the computer adds nothing).
   const snapshot = useMemo(
     () =>
       state.snapshot
-        ? withPhoneEdits(withPhoneMarks(withPhoneTicks(state.snapshot, outbox), outbox), outbox)
+        ? withPhoneEdits(
+            withPhoneMarks(
+              withPendingMoney(withPhoneTicks(state.snapshot, outbox), outbox),
+              outbox
+            ),
+            outbox
+          )
         : null,
     [state.snapshot, outbox]
   )

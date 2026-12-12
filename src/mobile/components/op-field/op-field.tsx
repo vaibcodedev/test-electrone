@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FieldDescription } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { Combobox } from '@/components/common/form/combobox'
@@ -9,6 +10,7 @@ import { Field } from '@/components/common/form/field'
 import { NumberField } from '@/components/common/form/number-field'
 import { Segmented } from '@/components/common/form/segmented'
 import {
+  hintOf,
   optionList,
   type Draft,
   type DraftValue,
@@ -56,6 +58,7 @@ export function OpField({
   const value = draft[f.name] ?? null
   const set = (v: DraftValue): void => onChange(f.name, v)
   const required = !!rules.required[f.name] || !!f.required?.(draft)
+  const hint = hintOf(f, draft)
   switch (f.kind) {
     case 'number': {
       const range = rules.ranges[f.name] ?? {}
@@ -63,7 +66,7 @@ export function OpField({
         <NumberField
           id={id}
           label={f.label}
-          hint={f.hint}
+          hint={hint}
           value={typeof value === 'number' ? value : null}
           onCommit={set}
           {...range}
@@ -79,16 +82,24 @@ export function OpField({
     }
     case 'switch':
       return (
-        <div className="flex min-h-11 items-center justify-between gap-4">
-          <Label htmlFor={id} className="text-body font-normal">
-            {f.label}
-          </Label>
-          <Switch id={id} checked={value === true} onCheckedChange={(v) => set(v)} />
+        <div className="flex flex-col gap-1">
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <Label htmlFor={id} className="text-body font-normal">
+              {f.label}
+            </Label>
+            <Switch
+              id={id}
+              checked={value === true}
+              onCheckedChange={(v) => set(v)}
+              aria-describedby={hint ? `${id}-hint` : undefined}
+            />
+          </div>
+          {hint && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
         </div>
       )
     default:
       return (
-        <Field label={f.label} htmlFor={id} required={required} error={error} hint={f.hint}>
+        <Field label={f.label} htmlFor={id} required={required} error={error} hint={hint}>
           {control(f, id, value, set, draft, ctx, rules)}
         </Field>
       )

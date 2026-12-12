@@ -203,6 +203,10 @@ export const optionList = (
   d: Draft
 ): Option[] => (typeof f.options === 'function' ? f.options(ctx, d) : f.options)
 
+/** The line under a field for the form's values now. */
+export const hintOf = (f: FieldSpec, d: Draft): string | undefined =>
+  typeof f.hint === 'function' ? f.hint(d) : f.hint
+
 /** The fields shown now (a debt shows those of its kind). */
 export const visibleFields = (spec: FormSpec, ctx: FormContext, draft: Draft): FieldSpec[] =>
   spec.fields(ctx).filter((f) => !f.show || f.show(draft))

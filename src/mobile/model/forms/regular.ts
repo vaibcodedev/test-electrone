@@ -50,7 +50,13 @@ const regularFields = (): FieldSpec[] => [
     kind: 'text',
     placeholder: 'Зарплата, аванс, стипендія…'
   },
-  { name: 'amount', label: 'Сума виплати', kind: 'number', unit: currencyUnit() },
+  {
+    name: 'amount',
+    label: 'Сума виплати',
+    kind: 'number',
+    unit: currencyUnit(),
+    hint: 'Скільки приходить зазвичай. Іншу суму вкажете, коли позначатимете «Отримано».'
+  },
   { name: 'currency', label: 'Валюта', kind: 'choice', options: CURRENCY_OPTIONS, segment: true },
   {
     name: 'day',
@@ -183,7 +189,13 @@ export const regularIncomeReceive: FormSpec = {
           label: o.key.length > 7 ? occurrenceDay(o.dueAt) : monthName(o.key)
         }))
     },
-    { name: 'amount', label: 'Скільки надійшло', kind: 'number', unit: currencyUnit() }
+    {
+      name: 'amount',
+      label: 'Скільки надійшло',
+      kind: 'number',
+      unit: currencyUnit(),
+      hint: 'Піде в доходи місяця цієї виплати.'
+    }
   ],
   initial: (ctx) => {
     const t = incomeTarget(ctx)
@@ -225,7 +237,13 @@ export const subscriptionPay: FormSpec = {
     return t.paid ? `За ${monthName(t.month)} уже позначено оплаченим.` : null
   },
   fields: () => [
-    { name: 'amount', label: 'Скільки сплачено', kind: 'number', unit: currencyUnit() }
+    {
+      name: 'amount',
+      label: 'Скільки сплачено',
+      kind: 'number',
+      unit: currencyUnit(),
+      hint: 'Піде у витрати цього місяця.'
+    }
   ],
   initial: (ctx) => {
     const t = paymentTarget(ctx)

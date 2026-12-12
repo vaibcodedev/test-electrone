@@ -144,3 +144,71 @@ export const SAMPLE_MARK: OutboxEntry = {
   state: 'queued',
   message: null
 }
+
+/** A coffee added on the phone, waiting for Vault: it is in the month's «Витрати» before Vault has it. */
+export const SAMPLE_EXPENSE: OutboxEntry = {
+  id: 'm2',
+  op: {
+    type: 'expense.create',
+    title: 'Кава з колегами',
+    amount: 240,
+    currency: 'UAH',
+    category: 'fun',
+    at: at(10),
+    note: ''
+  },
+  createdAt: at(10),
+  state: 'queued',
+  message: null
+}
+
+/** A repayment of the sample card made on the phone, waiting for Vault. */
+export const SAMPLE_REPAYMENT: OutboxEntry = {
+  id: 'm3',
+  op: { type: 'debt.repay', debtId: 'd1', amount: 1_000, at: at(10), note: '', overpay: false },
+  createdAt: at(10),
+  state: 'sent',
+  message: null
+}
+
+/** A saving plan, and money put aside for it on the phone. */
+export const SAMPLE_PLANS: SectionData<'plans'> = {
+  base: 'UAH',
+  deficit: null,
+  items: [
+    {
+      id: 'pl1',
+      updatedAt: at(1),
+      title: 'Ноутбук',
+      kind: 'save',
+      note: '',
+      currency: 'UAH',
+      start: '2026-12',
+      deadline: '2027-06',
+      status: 'fits',
+      problem: null,
+      target: 60_000,
+      saved: 10_000,
+      need: 50_000,
+      monthly: 8_400,
+      shortfall: 0,
+      reachedAt: '2027-06',
+      month: { month: '2026-12', plan: 8_400, done: 0, rest: 8_400, behind: 0 }
+    }
+  ]
+}
+
+export const SAMPLE_CONTRIBUTION: OutboxEntry = {
+  id: 'm4',
+  op: {
+    type: 'plan.contribute',
+    planId: 'pl1',
+    amount: 2_000,
+    currency: 'UAH',
+    at: at(10),
+    note: ''
+  },
+  createdAt: at(10),
+  state: 'queued',
+  message: null
+}
