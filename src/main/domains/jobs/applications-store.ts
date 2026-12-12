@@ -1,4 +1,5 @@
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { hostOf, linkKey } from '@shared/url'
 import type {
   Application,
   ApplicationStatus,
@@ -95,6 +96,22 @@ export abstract class ApplicationsStore {
 
   protected one(id: string): Application {
     return this.enrich([this.apps.getOrThrow(id)])[0]
+  }
+
+  /** A live vacancy with the same page as `url` (`linkKey`: scheme, «www.», tracking parameters aside). */
+  protected findByLink(url: string): ReturnType<AppRepo['listWhere']>[number] | null {
+    const key = linkKey(url)
+    const host = hostOf(url)
+    if (!key || !host) return null
+    return (
+      this.apps
+        .listWhere(
+          [sql`instr(ulower(${applications.url}), ${host.toLocaleLowerCase('uk')}) > 0`],
+          [desc(applications.createdAt)],
+          200
+        )
+        .find((a) => linkKey(a.url) === key) ?? null
+    )
   }
 
   /** Open applications whose follow-up date passed or with no answer for 7+ days. */

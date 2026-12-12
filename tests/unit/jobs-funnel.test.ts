@@ -1,4 +1,7 @@
-/** Job search status and funnel on a real database: stages move a vacancy forward only, an offer stays counted. */
+/**
+ * Job search on a real database: stages move a vacancy forward only, an offer stays counted, a page is found by its
+ * link (the extension saves it once).
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openVault, type Vault } from './support/vault'
 import { HOUR } from './support/jobs'
@@ -74,5 +77,17 @@ describe('the job search funnel', () => {
     await v.api.jobs.update({ id: app.id, patch: { status: 'interview' } })
     expect((await v.api.jobs.get(app.id))!.offerAt).toBeNull()
     expect((await v.api.jobs.stats()).totals.offer).toBe(0)
+  })
+})
+
+describe('a vacancy is found by its page', () => {
+  it('the same link without tracking or «www.»; not one in the trash', async () => {
+    const a = await v.api.jobs.create({ title: 'Frontend', url: 'https://www.jobs.dev/vacancy/42' })
+    expect(
+      (await v.api.jobs.findByUrl('https://jobs.dev/vacancy/42?utm_source=telegram'))?.id
+    ).toBe(a.id)
+    expect(await v.api.jobs.findByUrl('https://jobs.dev/vacancy/43')).toBeNull()
+    await v.api.jobs.remove(a.id)
+    expect(await v.api.jobs.findByUrl('https://jobs.dev/vacancy/42')).toBeNull()
   })
 })

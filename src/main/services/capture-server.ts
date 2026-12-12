@@ -173,6 +173,18 @@ export class CaptureServer extends CaptureHttp {
           warning: 'Ця сторінка вже є в закладках — нову не створено.'
         }
     }
+    // The same vacancy page saved again (a second click, a reload): the one already in «Вакансії», not a duplicate.
+    if (input.target === 'application') {
+      const saved = await api.jobs.findByUrl(input.url)
+      if (saved)
+        return {
+          type: 'application',
+          id: saved.id,
+          title: saved.title,
+          existing: true,
+          warning: 'Ця вакансія вже є у Vault — нову не створено.'
+        }
+    }
     // Refusals come before the tags are created: a rejected capture leaves no orphan tags.
     if (input.target === 'design' && !shot) throw new UserError('Для дизайну потрібен скриншот')
     if (input.target === 'snippet') snippetFrom(input, [])

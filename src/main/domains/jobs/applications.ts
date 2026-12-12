@@ -25,6 +25,7 @@ type ApplicationsApi = Pick<
   | 'update'
   | 'remove'
   | 'followUps'
+  | 'findByUrl'
   | 'addStage'
   | 'updateStage'
   | 'removeStage'
@@ -116,6 +117,10 @@ export class Applications extends ApplicationsStore {
       // Stage events stay as they are: hidden while the vacancy is in the trash (STAGE_EVENTS_ALIVE).
       remove: async (id) => apps.softDelete(idArg.parse(id)),
       followUps: async () => this.followUps(),
+      findByUrl: async (url) => {
+        const found = this.findByLink(z.string().max(2048).parse(url))
+        return found ? this.enrich([found])[0] : null
+      },
 
       addStage: async (input) => {
         const data = stageInputSchema.parse(input)

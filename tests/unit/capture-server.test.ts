@@ -537,6 +537,35 @@ describe('CaptureServer: the new targets over HTTP', () => {
     expect(createFromUrl).toHaveBeenCalledTimes(1)
     expect(api.tags.create).not.toHaveBeenCalled()
   })
+
+  it('a vacancy page saved again is the one already there, with no new tags', async () => {
+    const saved = new Map<string, { id: string; title: string }>()
+    const create = vi.fn(async (i: { url: string; title: string }) => {
+      const a = { id: `a${saved.size + 1}`, title: i.title }
+      saved.set(i.url, a)
+      return a
+    })
+    Object.assign(api, {
+      jobs: {
+        boards: vi.fn(async () => []),
+        create,
+        findByUrl: vi.fn(async (url: string) => saved.get(url) ?? null)
+      }
+    })
+    const page = {
+      target: 'application',
+      url: 'https://jobs.dev/1',
+      title: 'Frontend',
+      tags: ['js']
+    }
+    expect((await post(page)).json).toMatchObject({ ok: true, type: 'application', id: 'a1' })
+    api.tags.create.mockClear()
+    const again = await post(page)
+    expect(again.json).toMatchObject({ ok: true, id: 'a1', existing: true })
+    expect(again.json.warning).toMatch(/вже є у Vault/)
+    expect(create).toHaveBeenCalledTimes(1)
+    expect(api.tags.create).not.toHaveBeenCalled()
+  })
 })
 
 describe('extension: language and target hints', () => {
