@@ -86,9 +86,11 @@ export class IdeasModule {
       remove: async (id) => this.repo.softDelete(idArg.parse(id)),
       convertToBoard: async (id) => {
         const idea = this.repo.getOrThrow(idArg.parse(id))
-        if (idea.boardId && this.boards.boardRepo.row(idea.boardId)) {
-          throw new UserError('У цієї ідеї вже є дошка')
-        }
+        // A board in the trash is still the idea's: a second one would leave two once it is restored.
+        const own = idea.boardId ? this.boards.boardRepo.row(idea.boardId, true) : undefined
+        if (own?.deletedAt != null)
+          throw new UserError('Дошка цієї ідеї в кошику — відновіть її там, щоб продовжити')
+        if (own) throw new UserError('У цієї ідеї вже є дошка')
         return this.m.db.tx(() => {
           const board = this.boards.createBoard(
             {
