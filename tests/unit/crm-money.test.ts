@@ -188,8 +188,8 @@ describe('a finished project owes only what is still due', () => {
     const later = new Date(2026, 8, 1).getTime()
     expect(monthsBilled(start, null, 'done', later, changed)).toBe(3)
     expect(monthsBilled(start, null, 'cancelled', later, changed)).toBe(3)
-    // Paused and active go on to today (paused is the user's call: «На розгляд»).
-    expect(monthsBilled(start, null, 'paused', later, changed)).toBe(8)
+    // Active goes on to today; paused without a stored moment of pausing stops at its last change.
+    expect(monthsBilled(start, null, 'paused', later, changed)).toBe(3)
     expect(monthsBilled(start, null, 'active', later, changed)).toBe(8)
   })
 

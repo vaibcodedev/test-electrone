@@ -51,7 +51,11 @@ export const projects = sqliteTable(
     platformId: text(),
     /** Platform service fee % for this contract; null = platform default. */
     feePercent: real(),
-    proposalId: text()
+    proposalId: text(),
+    /** When the project went «На паузі» (null when it isn't paused): a retainer is not billed from then on. */
+    pausedAt: integer(),
+    /** Whole calendar days of the retainer's earlier pauses (between start and end): never billed. */
+    pausedDays: integer().notNull().default(0)
   },
   (t) => [index('projects_client_idx').on(t.clientId)]
 )

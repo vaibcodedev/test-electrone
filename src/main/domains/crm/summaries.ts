@@ -84,7 +84,7 @@ export class CrmSummaries {
         .reduce((s, x) => s + x.amount, 0)
       const retainerMonths =
         p.billing === 'retainer'
-          ? monthsBilled(p.startAt ?? p.createdAt, p.dueAt, p.status, Date.now(), p.updatedAt)
+          ? monthsBilled(p.startAt ?? p.createdAt, p.dueAt, p.status, Date.now(), p.updatedAt, p)
           : 0
       const earnedAmount = round2(
         p.billing === 'hourly'

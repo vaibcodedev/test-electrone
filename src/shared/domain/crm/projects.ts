@@ -90,6 +90,10 @@ export interface Project extends EntityBase, WithTags {
   platformId: string | null
   feePercent: number | null
   proposalId: string | null
+  /** Set by main when the project goes «На паузі», cleared when it leaves it: a retainer is not billed meanwhile. */
+  pausedAt: number | null
+  /** Whole days of the retainer's earlier pauses — not billed (main keeps it, the forms never send it). */
+  pausedDays: number
 }
 
 export interface ProjectSummary extends Project {

@@ -139,6 +139,8 @@ export const PROJECT: ProjectSummary = {
   platformId: 'pl1',
   feePercent: 10,
   proposalId: null,
+  pausedAt: null,
+  pausedDays: 0,
   clientName: 'Northwind Studio',
   credentialCount: 0,
   platformName: 'Upwork',
