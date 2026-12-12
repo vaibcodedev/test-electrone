@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react'
-import { Square } from 'lucide-react'
+import { useState, type ReactElement } from 'react'
+import { Square, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { recordHref } from '../../lib/route'
 import { useNow } from '../../lib/use-now'
@@ -7,21 +7,30 @@ import { elapsed, FORGOTTEN_MS, type PhoneTimer } from '../../model/timer'
 
 /**
  * The phone's running timer, pinned to the bottom of every screen: what it runs on (opens the record), the counter
- * and «Стоп». The counter is now minus the start, so it is right after the app was closed or offline.
+ * and «Стоп». The counter is now minus the start, so it is right after the app was closed or offline. A timer running
+ * 12 hours or more was most likely forgotten: «Стоп» asks first — record all of it, or stop without recording.
  */
 export function TimerBar({
   timer,
   onStop,
-  now: fixedNow
+  onDiscard,
+  now: fixedNow,
+  confirm = false
 }: {
   timer: PhoneTimer
   onStop: () => void
+  /** Stops a forgotten timer without sending its time. */
+  onDiscard: () => void
   /** Stories and screenshots: a frozen clock. */
   now?: number
+  /** Stories: the question about a forgotten timer already asked. */
+  confirm?: boolean
 }): ReactElement {
   const live = useNow()
   const now = fixedNow ?? live
+  const [asking, setAsking] = useState(confirm)
   const forgotten = now - timer.startedAt >= FORGOTTEN_MS
+  const confirming = asking && forgotten
   return (
     <section
       aria-label="Таймер"
@@ -42,12 +51,27 @@ export function TimerBar({
           {elapsed(now - timer.startedAt)}
         </p>
         {forgotten && (
-          <p className="text-caption text-ink-muted">Іде понад 12 год — можливо, забули зупинити</p>
+          <p role={confirming ? 'alert' : undefined} className="text-caption text-ink-muted">
+            {confirming
+              ? 'Записати весь цей час у Vault?'
+              : 'Іде понад 12 год — можливо, забули зупинити'}
+          </p>
         )}
       </div>
-      <Button variant="lime" size="lg" onClick={onStop}>
-        <Square /> Стоп
-      </Button>
+      {confirming ? (
+        <div className="flex shrink-0 flex-col gap-2">
+          <Button variant="lime" size="lg" onClick={onStop}>
+            <Square /> Записати
+          </Button>
+          <Button variant="code" size="lg" onClick={onDiscard}>
+            <X /> Не записувати
+          </Button>
+        </div>
+      ) : (
+        <Button variant="lime" size="lg" onClick={forgotten ? () => setAsking(true) : onStop}>
+          <Square /> Стоп
+        </Button>
+      )}
     </section>
   )
 }

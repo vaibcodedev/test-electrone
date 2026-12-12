@@ -6,9 +6,9 @@ import { LostGroup } from '../lost-group'
 
 /**
  * What was added on this phone and never got Vault's answer: after the phone was disconnected (on the pairing screen),
- * or kept by another version of the app that this one can't send (`paired`). Sent ones are told apart — Vault most
- * likely added them already, and adding them again would make a second record. Kept, with their text to copy, until
- * the person lets them go (or pairs again). Nothing is dropped unseen.
+ * or kept by another version of the app that this one can't send (`paired`). Sent ones are told apart — they reached the
+ * storage, but whether Vault took them is unknown, and adding one that is there would make a second record. Kept, with
+ * their text to copy, until the person lets them go (or pairs again). Nothing is dropped unseen.
  */
 export function LostEntries({
   entries,
@@ -46,8 +46,8 @@ export function LostEntries({
       />
       <LostGroup
         id="lost-sent"
-        title="Ймовірно, вже у Vault"
-        hint="Телефон устиг їх надіслати, і Vault, мабуть, уже додав. Перевірте на комп’ютері, перш ніж додавати, — інакше запис буде двічі."
+        title="Невідомо, чи дійшли до Vault"
+        hint="Телефон устиг їх надіслати, але Vault не відповів, чи додав їх. Знайдіть кожен на комп’ютері: якщо його немає — додайте, якщо є — не додавайте вдруге."
         entries={sent}
       />
       {confirming ? (

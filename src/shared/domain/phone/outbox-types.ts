@@ -55,6 +55,11 @@ export interface OutboxStorage {
    * to copy («lost»), never dropped unseen. Called before they leave the queue.
    */
   setAside(entries: OutboxEntry[]): Promise<void>
+  /**
+   * Runs `fn` while no other copy of the app open on this phone changes the queue (the phone app: Web Locks). Absent —
+   * one copy only (tests, stories).
+   */
+  exclusive?<T>(fn: () => Promise<T>): Promise<T>
 }
 
 /**

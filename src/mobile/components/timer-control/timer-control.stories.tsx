@@ -12,7 +12,13 @@ const target = {
 const meta = {
   title: 'Mobile/TimerControl',
   component: TimerControl,
-  args: { target, timer: null, onStart: () => undefined, onStop: () => undefined }
+  args: {
+    target,
+    timer: null,
+    onStart: () => undefined,
+    onStop: () => undefined,
+    onDiscard: () => undefined
+  }
 } satisfies Meta<typeof TimerControl>
 
 export default meta
@@ -35,4 +41,9 @@ export const RunningElsewhere: Story = {
       startedAt: Date.now() - 60_000
     }
   }
+}
+
+/** Running here for 13 hours: «Стоп» asks before sending it all. */
+export const ForgottenHere: Story = {
+  args: { timer: { ...target, startedAt: Date.now() - 13 * 3600_000 } }
 }

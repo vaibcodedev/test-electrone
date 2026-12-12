@@ -103,6 +103,7 @@ export function PairedScreens({
                 timer={state.timer}
                 onStart={() => void controller.startTimer(timer)}
                 onStop={() => void controller.stopTimer()}
+                onDiscard={() => void controller.discardTimer()}
               />
             )
           )}
@@ -151,7 +152,11 @@ export function PairedScreens({
           <>
             {/* Room under the content: the pinned bar must not cover the last row. */}
             <div aria-hidden className="h-28" />
-            <TimerBar timer={state.timer} onStop={() => void controller.stopTimer()} />
+            <TimerBar
+              timer={state.timer}
+              onStop={() => void controller.stopTimer()}
+              onDiscard={() => void controller.discardTimer()}
+            />
           </>
         )}
       </AddContext>

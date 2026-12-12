@@ -9,6 +9,7 @@ const meta = {
   args: {
     now: NOW,
     onStop: () => undefined,
+    onDiscard: () => undefined,
     timer: {
       op: 'project.time',
       id: 'p1',
@@ -36,4 +37,9 @@ export const Forgotten: Story = {
       startedAt: NOW - 13 * 3600_000
     }
   }
+}
+
+/** «Стоп» of a forgotten timer asks first: record all of it, or stop without recording. */
+export const ForgottenAsked: Story = {
+  args: { ...Forgotten.args, confirm: true }
 }
