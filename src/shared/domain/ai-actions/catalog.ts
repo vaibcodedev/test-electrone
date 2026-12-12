@@ -91,7 +91,7 @@ export const AI_ACTIONS: Record<AiActionType, AiActionMeta> = {
   create_claude: {
     entity: 'claude',
     fields: '{kind: note|prompt|skill|guide|plugin|branch, title, summary?, content: markdown}',
-    edit: [TITLE, f('summary', 'Коротко', 'text'), f('content', 'Текст', 'markdown')],
+    edit: [TITLE, f('summary', 'Про що це', 'text'), f('content', 'Текст', 'markdown')],
     titleKey: 'title'
   },
   create_fix: {

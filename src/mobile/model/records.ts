@@ -172,7 +172,7 @@ export const claudeGroups = (data: SectionData<'claude'>): Group[] =>
         tags: c.tags,
         updatedAt: c.updatedAt,
         blocks: [
-          ...prose(c.summary, 'Коротко'),
+          ...prose(c.summary, 'Про що це'),
           ...markdown(c.content, c.kind === 'prompt' ? 'Текст промту' : 'Вміст', true),
           ...facts([link('Посилання', c.url)])
         ]

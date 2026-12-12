@@ -120,11 +120,11 @@ export function ClaudeDetail({
           maxLength={LIMITS.title}
         />
         <TextareaBlock
-          label="Коротко"
+          label="Про що це"
           value={item.summary}
           onSave={(summary) => save({ summary })}
           maxLength={LIMITS.summary}
-          placeholder="Про що це й коли знадобиться"
+          placeholder="Одним реченням: про що це й коли знадобиться"
         />
         <LinkInput
           label="Посилання"

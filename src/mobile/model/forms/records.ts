@@ -60,8 +60,20 @@ export const claude: FormSpec = {
   fields: () => [
     { name: 'kind', label: 'Тип', kind: 'choice', options: optionsOf(CLAUDE_KIND_LABEL) },
     { name: 'title', label: 'Назва', kind: 'text' },
-    { name: 'summary', label: 'Коротко', kind: 'area', folded: true },
-    { name: 'content', label: 'Текст', kind: 'area', folded: true },
+    {
+      name: 'content',
+      label: 'Текст',
+      kind: 'area',
+      placeholder: 'Сам промт, відповідь чи нотатка — Markdown теж можна',
+      hint: 'Для промту — сам промт, для решти — вміст запису'
+    },
+    {
+      name: 'summary',
+      label: 'Про що це',
+      kind: 'area',
+      placeholder: 'Одним реченням: про що це й коли знадобиться',
+      folded: true
+    },
     { name: 'url', label: 'Посилання', kind: 'text', type: 'url', folded: true },
     { name: 'works', label: 'Працює', kind: 'switch', folded: true }
   ]
