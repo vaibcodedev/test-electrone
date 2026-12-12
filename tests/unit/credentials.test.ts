@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { join } from 'path'
 import type { AppPaths } from '@main/core/paths'
-import { credentials } from '@main/db/schema'
+import { credentials, expenses } from '@main/db/schema'
 import { ExportService } from '@main/services/export-service'
 import { SecretClipboard } from '@main/services/secret-clipboard'
 import { Credentials } from '@main/domains/crm/credentials'
@@ -419,6 +419,32 @@ describe('a subscription the client pays', () => {
     // Deleting it takes its marks along: they never turn into my expenses.
     await api2.removeSubscription(theirs.id)
     expect((await api2.month({ month })).expenses).toEqual({ USD: 20 })
+  })
+
+  it('whose money a mark is stays as it was marked: the switch never rewrites past months', async () => {
+    const fin = finance()
+    const api2 = fin.api()
+    const sub = await api2.createSubscription({ title: 'Хостинг', amount: 30, billingDay: 5 })
+    const prev = monthKey(
+      new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).getTime()
+    )
+    const month = monthKey(Date.now())
+    // Mine last month; then the client takes it over, and this month is theirs.
+    await api2.setSubscriptionPaid({ id: sub.id, month: prev, paid: true })
+    await api2.updateSubscription({ id: sub.id, patch: { ownExpense: false } })
+    await api2.setSubscriptionPaid({ id: sub.id, month, paid: true })
+    expect((await api2.month({ month: prev })).expenses).toEqual({ USD: 30 })
+    expect((await api2.month({ month })).expenses).toEqual({})
+    // Switching back does not turn the client's month into mine either.
+    await api2.updateSubscription({ id: sub.id, patch: { ownExpense: true } })
+    expect((await api2.month({ month: prev })).expenses).toEqual({ USD: 30 })
+    expect((await api2.month({ month })).expenses).toEqual({})
+    // Deleting the payment keeps my expense of last month (as the dialog says) and drops only the client's mark.
+    await api2.removeSubscription(sub.id)
+    expect((await api2.month({ month: prev })).expenses).toEqual({ USD: 30 })
+    expect((await api2.month({ month })).expenses).toEqual({})
+    const left = v.db.orm.select().from(expenses).all()
+    expect(left.map((e) => e.regularMonth)).toEqual([prev])
   })
 
   function finance(): FinanceModule {

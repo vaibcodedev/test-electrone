@@ -75,10 +75,12 @@ export class FinanceModule extends FinanceReports {
         const row = this.db.select().from(subscriptions).where(eq(subscriptions.id, subId)).get()
         if (!row) return
         this.m.db.tx(() => {
-          // Past expenses stay (history); only the template goes. A client-paid one never had expenses of mine:
-          // its «оплачено» marks go with it, or they would turn into my expenses once the template is gone.
-          if (!row.ownExpense)
-            this.db.delete(expenses).where(eq(expenses.subscriptionId, subId)).run()
+          // My past expenses stay (history), whatever the payment is now — it may have been mine before «Платить
+          // клієнт» was switched on. Only the client's marks go: they were never expenses of mine.
+          this.db
+            .delete(expenses)
+            .where(and(eq(expenses.subscriptionId, subId), eq(expenses.clientPaid, true)))
+            .run()
           // An access it paid for keeps living without the payment line.
           this.db
             .update(credentials)
@@ -133,6 +135,8 @@ export class FinanceModule extends FinanceReports {
             at: row?.dueAt ?? monthRange(month)[0],
             subscriptionId: id,
             regularMonth: month,
+            // Whose money it is, as of this mark: switching the payment later leaves this month as it is.
+            clientPaid: !sub.ownExpense,
             note: '',
             createdAt: now()
           })
@@ -151,6 +155,7 @@ export class FinanceModule extends FinanceReports {
               ...data,
               // Linked to a regular payment by hand: it pays the month of its date, and stays that month's.
               regularMonth: data.subscriptionId ? monthKey(data.at) : null,
+              clientPaid: this.paidByClient(data.subscriptionId),
               id: newId(),
               createdAt: now()
             })
@@ -170,9 +175,12 @@ export class FinanceModule extends FinanceReports {
             ? monthKey(patch.at ?? cur.at)
             : null
           : cur.regularMonth
+        const clientPaid = relinked
+          ? this.paidByClient(patch.subscriptionId ?? null)
+          : cur.clientPaid
         const row = this.db
           .update(expenses)
-          .set({ ...patch, regularMonth })
+          .set({ ...patch, regularMonth, clientPaid })
           .where(eq(expenses.id, id))
           .returning()
           .get()

@@ -101,7 +101,12 @@ export const expenses = sqliteTable(
     note: text().notNull().default(''),
     createdAt: integer().notNull(),
     /** yyyy-mm a regular payment was marked paid for (its date may be moved to another month); null — not one. */
-    regularMonth: text()
+    regularMonth: text(),
+    /**
+     * The mark of a payment a client paid (its «Враховувати в моїх витратах» was off when marked): never my expense.
+     * Kept on the row, so switching the payment later never rewrites past months.
+     */
+    clientPaid: integer({ mode: 'boolean' }).notNull().default(false)
   },
   (t) => [index('expenses_at_idx').on(t.at)]
 )
