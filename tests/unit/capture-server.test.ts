@@ -564,32 +564,6 @@ describe('CaptureServer: the new targets over HTTP', () => {
     expect(create).toHaveBeenCalledTimes(1)
     expect(api.tags.create).not.toHaveBeenCalled()
   })
-})
-
-describe('savedLibrary', () => {
-  type Lib = { id: string; npmUrl: string; githubUrl: string; docsUrl: string }
-  const lib = (id: string, f: Partial<Lib>): Lib => ({
-    id,
-    npmUrl: '',
-    githubUrl: '',
-    docsUrl: '',
-    ...f
-  })
-  const saved = [
-    lib('npm', { npmUrl: 'https://www.npmjs.com/package/@tanstack/react-query' }),
-    lib('gh', { githubUrl: 'https://github.com/pmndrs/zustand' }),
-    lib('docs', { docsUrl: 'https://day.js.org/docs/' })
-  ]
-  it('matches by the npm package, the GitHub repo or the docs address', () => {
-    expect(
-      savedLibrary(saved, 'https://npmjs.com/package/@tanstack/react-query?activeTab=readme', 'x')
-        ?.id
-    ).toBe('npm')
-    expect(savedLibrary(saved, 'https://github.com/pmndrs/zustand/tree/main', 'x')?.id).toBe('gh')
-    expect(savedLibrary(saved, 'http://www.day.js.org/docs', 'x')?.id).toBe('docs')
-    expect(savedLibrary(saved, 'https://github.com/pmndrs/jotai', 'x')).toBeNull()
-    expect(savedLibrary(saved, 'https://react.dev/', 'x')).toBeNull()
-  })
 
   it('a vacancy page saved again is the one already there, with no new tags', async () => {
     const saved = new Map<string, { id: string; title: string }>()
@@ -618,6 +592,32 @@ describe('savedLibrary', () => {
     expect(again.json.warning).toMatch(/вже є у Vault/)
     expect(create).toHaveBeenCalledTimes(1)
     expect(api.tags.create).not.toHaveBeenCalled()
+  })
+})
+
+describe('savedLibrary', () => {
+  type Lib = { id: string; npmUrl: string; githubUrl: string; docsUrl: string }
+  const lib = (id: string, f: Partial<Lib>): Lib => ({
+    id,
+    npmUrl: '',
+    githubUrl: '',
+    docsUrl: '',
+    ...f
+  })
+  const saved = [
+    lib('npm', { npmUrl: 'https://www.npmjs.com/package/@tanstack/react-query' }),
+    lib('gh', { githubUrl: 'https://github.com/pmndrs/zustand' }),
+    lib('docs', { docsUrl: 'https://day.js.org/docs/' })
+  ]
+  it('matches by the npm package, the GitHub repo or the docs address', () => {
+    expect(
+      savedLibrary(saved, 'https://npmjs.com/package/@tanstack/react-query?activeTab=readme', 'x')
+        ?.id
+    ).toBe('npm')
+    expect(savedLibrary(saved, 'https://github.com/pmndrs/zustand/tree/main', 'x')?.id).toBe('gh')
+    expect(savedLibrary(saved, 'http://www.day.js.org/docs', 'x')?.id).toBe('docs')
+    expect(savedLibrary(saved, 'https://github.com/pmndrs/jotai', 'x')).toBeNull()
+    expect(savedLibrary(saved, 'https://react.dev/', 'x')).toBeNull()
   })
 })
 
