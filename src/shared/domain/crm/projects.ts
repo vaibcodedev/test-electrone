@@ -94,6 +94,8 @@ export interface Project extends EntityBase, WithTags {
 
 export interface ProjectSummary extends Project {
   clientName: string | null
+  /** Accesses of the project itself: they go with it for good (secrets too) when it leaves the trash. */
+  credentialCount: number
   platformName: string | null
   /** Fee actually applied: contract value or platform default. */
   effectiveFeePercent: number

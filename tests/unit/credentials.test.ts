@@ -16,6 +16,7 @@ import { hotp, totp } from '@main/core/totp'
 import { addDays, dayKey } from '@main/core/util'
 import { requiredOf } from '@/lib/form/limits'
 import { clientDeleteText } from '@/domains/crm/model/client-delete'
+import { projectDeleteText } from '@/domains/crm/model/project-delete'
 import {
   connectionString,
   credentialInputSchema,
@@ -469,6 +470,20 @@ describe('deleting a client', () => {
     expect(clientDeleteText(summary)).toContain('Його 3 доступи разом із паролями й ключами')
     expect(clientDeleteText({ credentialCount: 1 })).toContain('Його 1 доступ ')
     expect(clientDeleteText({ credentialCount: 5 })).toContain('Його 5 доступів ')
+  })
+})
+
+describe('deleting a project', () => {
+  it('the confirmation names how many of its accesses go with it for good', async () => {
+    const project = await v.api.projects.create({ title: 'Сайт' })
+    expect(projectDeleteText((await v.api.projects.get(project.id))!)).toBe(
+      'Проєкт піде в кошик на 30 днів разом із годинами й оплатами.'
+    )
+    await api().create({ kind: 'account', projectId: project.id, label: 'Адмінка' })
+    await api().create({ kind: 'account', projectId: project.id, label: 'FTP' })
+    const summary = (await v.api.projects.get(project.id))!
+    expect(summary.credentialCount).toBe(2)
+    expect(projectDeleteText(summary)).toContain('Його 2 доступи разом із паролями й ключами')
   })
 })
 

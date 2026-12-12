@@ -47,6 +47,15 @@ export class CrmSummaries {
       .from(platforms)
       .all()
     const platformById = new Map(platformRows.map((x) => [x.id, x]))
+    const ownCredentials = new Map(
+      this.db
+        .select({ projectId: credentials.projectId, n: count() })
+        .from(credentials)
+        .where(inArray(credentials.projectId, ids))
+        .groupBy(credentials.projectId)
+        .all()
+        .map((r) => [r.projectId, r.n])
+    )
     return list.map((p) => {
       const platform = p.platformId ? platformById.get(p.platformId) : undefined
       const effectiveFeePercent = p.feePercent ?? platform?.fee ?? 0
@@ -101,6 +110,7 @@ export class CrmSummaries {
       return {
         ...p,
         clientName: p.clientId ? (clientNames.get(p.clientId) ?? null) : null,
+        credentialCount: ownCredentials.get(p.id) ?? 0,
         platformName: platform?.name ?? null,
         effectiveFeePercent,
         netPaid,

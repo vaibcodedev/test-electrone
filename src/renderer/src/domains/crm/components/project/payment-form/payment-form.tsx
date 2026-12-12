@@ -83,6 +83,7 @@ export function PaymentForm({
         (initial && initial.currency === currency && initial.status !== 'cancelled'
           ? initial.amount
           : 0)
+  const fixedCurrency = stage && remaining !== undefined
   const limited = stage && left !== undefined && cur === currency
   // Nothing left to allocate: a range «Від 0 до 0» would reject any amount, and main refuses a new stage —
   // the button is off and the field says how to fix it.
@@ -148,8 +149,18 @@ export function PaymentForm({
             }}
             onValidityChange={setAmountBad}
           />
-          <Field label="Валюта" htmlFor={`${uid}-currency`}>
-            <CurrencySelect id={`${uid}-currency`} value={cur} onChange={setCur} />
+          {/* A stage of a fixed price is in the project's currency (main refuses another one). */}
+          <Field
+            label="Валюта"
+            htmlFor={`${uid}-currency`}
+            hint={fixedCurrency ? 'Як у проєкту' : undefined}
+          >
+            <CurrencySelect
+              id={`${uid}-currency`}
+              value={cur}
+              onChange={setCur}
+              allowed={fixedCurrency ? [currency] : undefined}
+            />
           </Field>
           <Field label="Статус" htmlFor={`${uid}-status`}>
             <Choice

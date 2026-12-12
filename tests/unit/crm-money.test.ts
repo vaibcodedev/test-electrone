@@ -537,3 +537,49 @@ describe('what a project owes and how it reads', () => {
     expect((await v.api.projects.get(p.id))!.effectiveRate).toBe(100)
   })
 })
+
+describe('a fixed price and its stages share one currency', () => {
+  it('the project currency cannot move away from its live stages', async () => {
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      billing: 'fixed',
+      fixedPrice: 1000,
+      currency: 'USD'
+    })
+    const stage = await v.crm
+      .paymentsApi()
+      .create({ projectId: p.id, amount: 500, currency: 'USD' })
+    await expect(v.api.projects.update({ id: p.id, patch: { currency: 'EUR' } })).rejects.toThrow(
+      /етапи в USD/
+    )
+    expect((await v.api.projects.get(p.id))!.currency).toBe('USD')
+    // A cancelled stage no longer holds it.
+    await v.crm.paymentsApi().update({ id: stage.id, patch: { status: 'cancelled' } })
+    await v.api.projects.update({ id: p.id, patch: { currency: 'EUR' } })
+    expect((await v.api.projects.get(p.id))!.currency).toBe('EUR')
+  })
+})
+
+describe('a retainer’s end date in the calendar', () => {
+  it('reads «Ретейнер до», not «Дедлайн»', async () => {
+    const due = new Date(2026, 5, 30, 12).getTime()
+    const r = await v.api.projects.create({
+      title: 'Підтримка',
+      billing: 'retainer',
+      fixedPrice: 500,
+      currency: 'USD',
+      dueAt: due
+    })
+    const f = await v.api.projects.create({ title: 'Лендинг', billing: 'fixed', dueAt: due })
+    const titles = v.crm
+      .calendarFeed(due - DAY, due + DAY)
+      .filter((i) => i.source === 'project')
+      .map((i) => [i.ref.id, i.title])
+    expect(titles).toEqual(
+      expect.arrayContaining([
+        [r.id, 'Ретейнер до: Підтримка'],
+        [f.id, 'Дедлайн: Лендинг']
+      ])
+    )
+  })
+})
