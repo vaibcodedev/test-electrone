@@ -25,7 +25,7 @@ import { Label } from '@/components/ui/label'
 import { IncomeKindSelect } from '../../income-kind-select'
 import { PERIOD_OPTIONS } from '../../../model/options'
 import { RegularScheduleFields, type RegularScheduleValue } from '../regular-schedule-fields'
-import { defaultDayIn, monthRange } from '@/lib/format/month'
+import { currentMonth, defaultDayIn, monthRange } from '@/lib/format/month'
 
 const INC_L = limitsOf(incomeInputSchema)
 const INC_R = rangesOf(incomeInputSchema)
@@ -75,13 +75,19 @@ export function IncomeDialog({
   const [kind, setKind] = useState<IncomeKind>(editing?.kind ?? DEFAULT_KIND[mode])
   const [kindTouched, setKindTouched] = useState(!!editing)
   const [at, setAt] = useState<number | null>(income?.at ?? defaultDayIn(month))
+  // A new monthly one starts with the shown month (a payday earlier this month is still expected); a weekly or daily one
+  // added this month starts today — otherwise every day already gone would be «не позначено» at once.
+  const defaultStart = (period: RegularPeriod): number => {
+    if (period === 'month' || month !== currentMonth()) return monthRange(month)[0]
+    const d = new Date()
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  }
   const [schedule, setSchedule] = useState<RegularScheduleValue>(() => ({
     period: regular?.period ?? 'month',
     day: regular?.day ?? new Date(defaultDayIn(month)).getDate(),
     weekday: regular?.weekday ?? new Date(defaultDayIn(month)).getDay(),
     everyWeeks: regular?.everyWeeks ?? 1,
     weekdaysOnly: regular?.weekdaysOnly ?? false,
-    // From the start of the shown month, as a new regular payment: a payday earlier this month is still expected.
     startedAt: regular ? regular.startedAt : monthRange(month)[0]
   }))
   const { day, ...when } = schedule
@@ -114,7 +120,14 @@ export function IncomeDialog({
   const switchMode = (next: 'once' | RegularPeriod): void => {
     const nextMode: IncomeMode = next === 'once' ? 'once' : 'regular'
     setMode(nextMode)
-    if (next !== 'once') setSchedule((s) => ({ ...s, period: next }))
+    // The start follows the period until the person picks one.
+    if (next !== 'once')
+      setSchedule((s) => ({
+        ...s,
+        period: next,
+        startedAt:
+          !regular && s.startedAt === defaultStart(s.period) ? defaultStart(next) : s.startedAt
+      }))
     // A kind picked by hand stays; the default follows the switch (salary is what usually comes regularly).
     if (!kindTouched) setKind(DEFAULT_KIND[nextMode])
   }
@@ -237,7 +250,6 @@ export function IncomeDialog({
           id={id}
           value={schedule}
           onChange={(patch) => setSchedule((s) => ({ ...s, ...patch }))}
-          onDayValidity={fields.report('day')}
         />
       )}
       <Field

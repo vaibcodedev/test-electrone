@@ -1,15 +1,12 @@
 import type { ReactElement } from 'react'
-import { regularIncomeInputSchema, WEEKDAYS, type RegularPeriod } from '@shared/domain/finance'
-import { rangesOf } from '@/lib/form/limits'
+import { WEEKDAYS, type RegularPeriod } from '@shared/domain/finance'
 import { Field } from '@/components/common/form/field'
-import { NumberField } from '@/components/common/form/number-field'
+import { DayOfMonthField } from '@/components/common/form/day-of-month-field'
 import { Choice } from '@/components/common/form/choice'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { EVERY_WEEKS_OPTIONS, WEEKDAY_OPTIONS } from '../../../model/options'
-
-const REG_R = rangesOf(regularIncomeInputSchema)
 
 export interface RegularScheduleValue {
   period: RegularPeriod
@@ -27,13 +24,11 @@ export interface RegularScheduleValue {
 export function RegularScheduleFields({
   id,
   value: v,
-  onChange,
-  onDayValidity
+  onChange
 }: {
   id: string
   value: RegularScheduleValue
   onChange: (patch: Partial<RegularScheduleValue>) => void
-  onDayValidity: (valid: boolean) => void
 }): ReactElement {
   const weekday = WEEKDAYS.find((w) => w.value === v.weekday)?.label.toLowerCase() ?? ''
   const start = (
@@ -57,17 +52,18 @@ export function RegularScheduleFields({
   if (v.period === 'month')
     return (
       <div className="grid grid-cols-2 items-start gap-3">
-        <NumberField
-          id={`${id}-day`}
+        <Field
           label="День надходження"
-          integer
-          live
-          {...REG_R.day}
-          value={v.day}
-          onCommit={(day) => onChange({ day })}
-          onValidityChange={onDayValidity}
+          htmlFor={`${id}-day`}
           error={v.day === null ? 'Вкажіть день місяця' : undefined}
-        />
+        >
+          <DayOfMonthField
+            id={`${id}-day`}
+            value={v.day}
+            onChange={(day) => onChange({ day })}
+            invalid={v.day === null}
+          />
+        </Field>
         {start}
       </div>
     )

@@ -19,7 +19,6 @@ function Stateful({ initial }: { initial: RegularScheduleValue }): ReactElement 
         id="sched"
         value={value}
         onChange={(patch) => setValue((v) => ({ ...v, ...patch }))}
-        onDayValidity={() => undefined}
       />
     </div>
   )
