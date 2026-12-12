@@ -9,7 +9,6 @@ import { type IncomingMessage, type ServerResponse } from 'http'
 import { CAPTURE_TARGETS, captureSchema } from '@shared/domain/dev'
 import { type FileSource } from '@shared/domain/designs'
 import { ENTITY_META, type EntityType } from '@shared/entity-types'
-import { hostOf } from '@shared/url'
 import {
   BOOKMARK_NOTES_MAX,
   COMPONENT_DESC_MAX,
@@ -38,7 +37,7 @@ import {
   TooLargeError
 } from './capture-http'
 import { noteExtension } from './extension-seen'
-import { existingVacancy } from './capture-vacancy'
+import { boardOfPage, existingVacancy } from './capture-vacancy'
 
 configureZod()
 
@@ -251,11 +250,7 @@ export class CaptureServer extends CaptureHttp {
         return { type: 'component', id: c.id, title: c.title, warning }
       }
       case 'application': {
-        // No host, no board: two unparsable addresses must not «match» each other.
-        const host = hostOf(input.url)
-        const board = host
-          ? (await api.jobs.boards()).find((b) => b.url && hostOf(b.url) === host)
-          : undefined
+        const board = await boardOfPage(() => api.jobs.boards(), input.url)
         const a = await api.jobs.create({
           title,
           url: input.url,
