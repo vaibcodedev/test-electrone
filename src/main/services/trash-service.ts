@@ -134,19 +134,22 @@ export class TrashService {
     }
   }
 
-  /** Permanently deletes an entity, its dependents and every polymorphic trace (time, tags, links, pins, files, index). */
-  purge(ref: EntityRef): void {
+  /**
+   * Permanently deletes an entity, its dependents and every polymorphic trace (time, tags, links, pins, files, index).
+   * true — the record was there and is gone now (false: already gone, e.g. with its parent a moment ago).
+   */
+  purge(ref: EntityRef): boolean {
     const d = this.registry.get(ref.type)
     const row = this.registry.findRow(ref, { withDeleted: true })
-    if (!row) return
+    if (!row) return false
     const dependents = d.dependents?.(ref.id) ?? []
     // Files are deleted only after the DB transaction commits (FileStorage.afterCommit).
-    this.cleaners.files.afterCommit(() =>
+    return this.cleaners.files.afterCommit(() =>
       this.ctx.tx(() => {
         for (const dep of dependents) this.clearTraces(dep)
         this.clearTraces(ref)
         d.onPurge?.(row)
-        this.ctx.orm.delete(d.table).where(eq(d.table.id, ref.id)).run()
+        return this.ctx.orm.delete(d.table).where(eq(d.table.id, ref.id)).run().changes > 0
       })
     )
   }
@@ -162,15 +165,15 @@ export class TrashService {
 
   /**
    * «Очистити кошик»: a record whose purge is refused for a reason (UserError — e.g. a finance plan needs a rate first)
-   * stays in the trash, the rest still go; the reason is said once at the end.
+   * stays in the trash, the rest still go; the reason is said once at the end. Counts only records really deleted:
+   * cards that went with their board a moment ago are not counted twice.
    */
   empty(): number {
     let count = 0
     let kept: UserError | null = null
     for (const item of this.list()) {
       try {
-        this.purge(item)
-        count++
+        if (this.purge(item)) count++
       } catch (e) {
         if (!(e instanceof UserError)) throw e
         kept ??= e
@@ -250,8 +253,7 @@ export class TrashService {
   /** Background cleanup: one record that fails to purge is logged and skipped, the rest still go. */
   private purgeQuietly(type: EntityType, id: string): boolean {
     try {
-      this.purge({ type, id })
-      return true
+      return this.purge({ type, id })
     } catch (e) {
       log.warn('[trash] purge failed', type, id, e)
       return false
