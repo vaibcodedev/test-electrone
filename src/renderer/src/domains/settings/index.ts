@@ -6,7 +6,15 @@ export const manifest = defineDomain({
     {
       path: 'settings',
       page: () => import('./views/settings-page').then((m) => m.SettingsPage),
-      handle: { skeleton: 'form' }
+      handle: {
+        skeleton: 'form',
+        header: { actions: 0 },
+        // Cards in a column of 896 px (max-w-4xl).
+        blocks: [146, 190, 787].map((height) => [
+          { span: 896, height },
+          { span: 229, height: 0 }
+        ])
+      }
     }
   ],
   settingsCards: [

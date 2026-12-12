@@ -1,4 +1,5 @@
 import { defineDomain } from '@/registry/types'
+import { SKELETON } from './model/skeleton'
 
 export const manifest = defineDomain({
   id: 'english',
@@ -6,7 +7,7 @@ export const manifest = defineDomain({
     {
       path: 'english',
       page: () => import('./views').then((m) => m.EnglishPage),
-      handle: { skeleton: 'grid', filters: { chips: 5, tags: true } }
+      handle: { skeleton: 'grid', ...SKELETON }
     },
     {
       path: 'english/review',

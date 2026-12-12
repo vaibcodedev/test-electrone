@@ -33,6 +33,7 @@ import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
+import { FLAG_ROWS } from '../model/skeleton'
 import { SEVERITY_LABEL } from '../model/labels'
 import { NO_SIGNS } from '../model/constants'
 import { ImportButton } from '@/components/common/data/import-dialog'
@@ -232,7 +233,7 @@ export function RedFlagsPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(f) => f.id}
-              estimateSize={76}
+              estimateSize={FLAG_ROWS.height}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}

@@ -18,3 +18,17 @@ export const Row: Story = {
     </div>
   )
 }
+
+/** `inline`: a bar inside a line of text keeps the line as tall as the text will be. */
+export const Inline: Story = {
+  render: (): ReactElement => (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-title">
+        <Skeleton inline className="h-7 w-56 rounded-2xl" />
+      </h2>
+      <p className="text-body text-muted-foreground">
+        <Skeleton inline className="h-3.5 w-80 rounded-full" />
+      </p>
+    </div>
+  )
+}

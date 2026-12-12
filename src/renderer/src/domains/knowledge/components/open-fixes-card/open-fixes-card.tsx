@@ -52,7 +52,7 @@ export function OpenFixesCard({
         </div>
       ) : (
         // The phrase depends on the counts too: «Усе вирішено» flashed while the list was still loading.
-        <NoRows query={query}>
+        <NoRows query={query} stubs="entity">
           <CardEmptyText>
             {allResolved
               ? 'Усе вирішено. Щоб повернутися до проблеми пізніше, зніміть у записі позначку «Вирішено».'

@@ -9,6 +9,7 @@ import {
 import { useApi, useApiMutation } from '@/api/query'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 import { SettingsSection } from '@/components/common/form/settings-section'
 import { EditableSetting } from '../components/editable-setting'
 import { ThemePicker } from '../components/theme-picker'
@@ -39,7 +40,14 @@ export function SettingsPage(): ReactElement {
     <Page>
       <PageHeader
         title="Налаштування"
-        subtitle={info ? `Vault ${info.version}${isSandbox ? ' · тестовий режим' : ''}` : undefined}
+        // The line is there from the first frame: the version arriving a moment later no longer pushes the page down.
+        subtitle={
+          info ? (
+            `Vault ${info.version}${isSandbox ? ' · тестовий режим' : ''}`
+          ) : (
+            <Skeleton inline className="h-3.5 w-40 rounded-full" />
+          )
+        }
       />
       <PageBody>
         <div className="flex max-w-4xl flex-col gap-3">

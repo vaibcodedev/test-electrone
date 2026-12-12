@@ -9,8 +9,10 @@ import {
 } from '@/components/common/data/virtual-list'
 import { LANE_HANG } from '@/components/common/data/virtual-list/virtual-list-model'
 import { useCollectionView } from '@/hooks/ui/use-collection-view'
+import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { RowSkeleton } from '../row-skeleton'
 import { HeaderStub } from './header-stub'
+import { useShownSkeleton } from './skeleton-handoff'
 import type {
   SkeletonBlock,
   SkeletonCollection,
@@ -87,23 +89,39 @@ function Blocks({ rows }: { rows: readonly (readonly SkeletonBlock[])[] }): Reac
           className="grid items-start gap-3"
           style={{ gridTemplateColumns: row.map((b) => `minmax(0, ${b.span}fr)`).join(' ') }}
         >
-          {row.map((b, j) => (
-            <Skeleton key={j} className="rounded-3xl" style={{ height: b.height }} />
-          ))}
+          {row.map((b, j) =>
+            b.height ? (
+              <div key={j} className="flex flex-col gap-3">
+                {[b.height, ...(b.then ?? [])].map((height, k) => (
+                  <Skeleton key={k} className="rounded-3xl" style={{ height }} />
+                ))}
+              </div>
+            ) : (
+              <div key={j} />
+            )
+          )}
         </div>
       ))}
     </div>
   )
 }
 
+/** Kanban columns (`shape.columns`): cards in each, or columns down to the page's bottom (`fill`). */
 function BoardLayout(props: LayoutProps): ReactElement {
+  const { width, fill } = props.shape?.columns ?? { width: 288 }
   return (
-    <Frame shape={{ header: { actions: 2 }, ...props.shape }} header={props.header}>
-      <div className="flex gap-3 overflow-hidden">
-        {[4, 2, 3, 1].map((cards, i) => (
+    <Frame
+      shape={{ header: { actions: 2 }, ...props.shape }}
+      header={props.header}
+      className="flex min-h-0 flex-1 flex-col gap-3"
+    >
+      {props.shape?.blocks && <Blocks rows={props.shape.blocks} />}
+      <div className={cn('flex gap-3 overflow-hidden', fill ? 'min-h-0 flex-1' : 'items-start')}>
+        {[4, 2, 3, 1, 2].map((cards, i) => (
           <div
             key={i}
-            className="flex w-[288px] shrink-0 flex-col gap-2 rounded-3xl bg-surface p-2"
+            className="flex shrink-0 flex-col gap-2 rounded-3xl bg-surface p-2"
+            style={{ width, alignSelf: fill ? 'stretch' : 'flex-start' }}
           >
             <Skeleton className="m-2 h-4 w-24 rounded-full" />
             {Array.from({ length: cards }, (_, j) => (
@@ -195,27 +213,41 @@ function FormLayout(props: LayoutProps): ReactElement {
   )
 }
 
+/** A record's own page (RECORD_PAGE): actions row, title, the summary card and sections; the aside on the right. */
 function DetailLayout(): ReactElement {
   return (
-    <div className="flex min-h-0 flex-1 gap-6 overflow-hidden px-8 pt-7 pb-8">
-      <div className="flex min-w-0 flex-1 flex-col gap-5">
-        <Skeleton className="h-4 w-40 rounded-full" />
-        <Skeleton className="h-10 w-80 max-w-full rounded-2xl" />
-        <Skeleton className="h-28 rounded-3xl" />
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 4 }, (_, i) => (
-            <RowSkeleton key={i} height={52} />
-          ))}
-        </div>
-        <Skeleton className="h-40 rounded-3xl" />
-      </div>
-      <div className="flex w-64 shrink-0 flex-col gap-4">
-        {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-2">
-            <Skeleton className="h-3 w-20 rounded-full" />
-            <Skeleton className="h-9 rounded-xl" />
+    <div className={cn(RECORD_PAGE.container, 'overflow-hidden')}>
+      <div className={RECORD_PAGE.row}>
+        <div className={RECORD_PAGE.body}>
+          <div className="mb-4 flex h-8 items-center justify-between gap-2">
+            <Skeleton className="h-4 w-24 rounded-full" />
+            <Skeleton className="h-8 w-32 rounded-full" />
           </div>
-        ))}
+          <div className="font-display text-title">
+            <Skeleton inline className="h-9 w-80 max-w-full rounded-2xl align-top" />
+          </div>
+          <Skeleton className="mt-5 h-28 rounded-3xl" />
+          <div className="mt-8 flex flex-col gap-10">
+            {[3, 2].map((rows, i) => (
+              <div key={i} className="flex flex-col gap-3">
+                <Skeleton className="h-6 w-32 rounded-full" />
+                {Array.from({ length: rows }, (_, j) => (
+                  <RowSkeleton key={j} height={52} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className={RECORD_PAGE.aside}>
+          <div className="flex flex-col gap-6">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="flex flex-col gap-2">
+                <Skeleton className="h-3 w-20 rounded-full" />
+                <Skeleton className="h-5 w-40 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -257,6 +289,7 @@ export function SkeletonLayout({
   kind,
   ...props
 }: LayoutProps & { kind: SkeletonKind }): ReactNode {
+  useShownSkeleton()
   const Layout = LAYOUTS[kind] ?? ListLayout
   return <Layout {...props} />
 }

@@ -42,7 +42,7 @@ export function RecentCard({
           ))}
         </div>
       ) : (
-        <NoRows query={query}>
+        <NoRows query={query} stubs="entity">
           <div className="flex flex-col items-start gap-3">
             <CardEmptyText>
               Тут з’являться останні змінені записи з усіх розділів бази знань.

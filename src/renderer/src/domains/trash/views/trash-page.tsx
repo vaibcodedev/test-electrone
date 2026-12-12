@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/item'
 import type { TrashItem } from '@shared/domain/system'
 import { RecordMenu } from '@/components/common/record-menu'
+import { ROWS } from '../model/skeleton'
 import { trashMenu } from '@/components/common/record-menu'
 
 const rowKey = (item: { type: string; id: string }): string => `${item.type}:${item.id}`
@@ -132,8 +133,8 @@ export function TrashPage(): ReactElement {
           items={items}
           loading={isLoading}
           getKey={rowKey}
-          estimateSize={60}
-          gap={8}
+          estimateSize={ROWS.height}
+          gap={ROWS.gap}
           hasMore={page.hasMore}
           loadingMore={page.loadingMore}
           onLoadMore={page.loadMore}

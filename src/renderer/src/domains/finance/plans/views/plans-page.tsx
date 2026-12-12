@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { BalancesDialog } from '../components/balances-dialog'
+import { PLAN_ROWS } from '../../model/skeleton'
 import { KIND_LABEL, money, monthText, startsLater, STATUS } from '../model/labels'
 import { planMenu } from '../model/menu'
 import { PlanDetail } from '../components/plan-detail'
@@ -222,7 +223,7 @@ export function PlansPage(): ReactElement {
                   items={list.items}
                   loading={list.isLoading}
                   getKey={(p) => p.id}
-                  estimateSize={72}
+                  estimateSize={PLAN_ROWS.height}
                   hasMore={list.hasMore}
                   loadingMore={list.loadingMore}
                   onLoadMore={list.loadMore}

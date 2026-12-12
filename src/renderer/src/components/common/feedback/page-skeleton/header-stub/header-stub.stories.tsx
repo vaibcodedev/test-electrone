@@ -20,3 +20,8 @@ export const TitleOnly: Story = { args: { shape: { header: { subtitle: false, ac
 export const SearchOnly: Story = {
   args: { shape: { header: { actions: 2 }, filters: { chips: 0 } } }
 }
+
+/** Summary tiles over the list (Клієнти й проєкти): title, two buttons, four tiles, the filter row. */
+export const WithStats: Story = {
+  args: { shape: { header: { subtitle: false, actions: 2, stats: 4 }, filters: { chips: 2 } } }
+}

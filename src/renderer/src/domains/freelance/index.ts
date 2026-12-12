@@ -1,4 +1,11 @@
 import { defineDomain } from '@/registry/types'
+import {
+  CALCULATOR_SKELETON,
+  FLAGS_SKELETON,
+  OVERVIEW_SKELETON,
+  PLATFORM_SKELETON,
+  TEMPLATES_SKELETON
+} from './model/skeleton'
 
 export const manifest = defineDomain({
   id: 'freelance',
@@ -6,42 +13,42 @@ export const manifest = defineDomain({
     {
       path: 'freelance',
       page: () => import('./views').then((m) => m.FreelanceOverviewPage),
-      handle: { skeleton: 'overview' }
+      handle: { skeleton: 'overview', ...OVERVIEW_SKELETON }
     },
     {
       path: 'freelance/p/:platformId',
       page: () => import('./views').then((m) => m.PlatformPage),
-      handle: { skeleton: 'board' }
+      handle: { skeleton: 'board', ...PLATFORM_SKELETON }
     },
     {
       path: 'freelance/proposal/:id',
       page: () => import('./views').then((m) => m.ProposalRedirect),
-      handle: { skeleton: 'board' }
+      handle: { skeleton: 'board', ...PLATFORM_SKELETON }
     },
     {
       path: 'freelance/templates',
       page: () => import('./views').then((m) => m.TemplatesPage),
-      handle: { skeleton: 'list', filters: { chips: 5 } }
+      handle: { skeleton: 'list', ...TEMPLATES_SKELETON }
     },
     {
       path: 'freelance/portfolio',
       page: () => import('./views').then((m) => m.PortfolioPage),
-      handle: { skeleton: 'grid', filters: { chips: 1 } }
+      handle: { skeleton: 'grid', header: { actions: 1 } }
     },
     {
       path: 'freelance/flags',
       page: () => import('./views').then((m) => m.RedFlagsPage),
-      handle: { skeleton: 'list', filters: { chips: 0 } }
+      handle: { skeleton: 'list', ...FLAGS_SKELETON }
     },
     {
       path: 'freelance/goals',
       page: () => import('./views').then((m) => m.GoalsPage),
-      handle: { skeleton: 'grid' }
+      handle: { skeleton: 'grid', header: { actions: 1 } }
     },
     {
       path: 'freelance/calculator',
       page: () => import('./views').then((m) => m.CalculatorPage),
-      handle: { skeleton: 'form' }
+      handle: { skeleton: 'form', ...CALCULATOR_SKELETON }
     }
   ],
   overlays: [

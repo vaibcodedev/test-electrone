@@ -2,6 +2,8 @@ import type { ReactElement } from 'react'
 import { Delayed } from '../delayed'
 import { SkeletonLayout } from './skeleton-layouts'
 import { useRouteShape } from './route-shape'
+import { useHandoffDelay } from './skeleton-handoff'
+import { cn } from '@/lib/utils'
 import { SKELETON_DELAY, type SkeletonKind, type SkeletonShape } from './page-skeleton-model'
 
 /**
@@ -20,11 +22,16 @@ export function PageSkeleton({
   shape?: SkeletonShape
 }): ReactElement {
   const routeShape = useRouteShape()
+  // Taking over from the route skeleton: at once and without the entrance, as if it simply stayed.
+  const wait = useHandoffDelay(delay)
   return (
-    <Delayed delay={delay}>
+    <Delayed delay={wait}>
       {/* The page's own column (Page): the header stub is a real PageHeader, the body takes the rest. */}
       <div
-        className="flex h-full min-h-0 animate-page flex-col overflow-hidden"
+        className={cn(
+          'flex h-full min-h-0 flex-col overflow-hidden',
+          wait === delay && 'animate-page'
+        )}
         aria-busy="true"
         aria-label="Завантаження сторінки"
       >

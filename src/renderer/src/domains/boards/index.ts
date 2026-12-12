@@ -1,4 +1,5 @@
 import { defineDomain } from '@/registry/types'
+import { SKELETON } from './model/skeleton'
 
 export const manifest = defineDomain({
   id: 'boards',
@@ -6,17 +7,17 @@ export const manifest = defineDomain({
     {
       path: 'boards',
       page: () => import('./views').then((m) => m.BoardsPage),
-      handle: { skeleton: 'grid' }
+      handle: { skeleton: 'grid', ...SKELETON }
     },
     {
       path: 'boards/:id',
       page: () => import('./views').then((m) => m.BoardPage),
-      handle: { skeleton: 'board' }
+      handle: { skeleton: 'board', header: { subtitle: false, actions: 3 } }
     },
     {
       path: 'cards/:id',
       page: () => import('./views').then((m) => m.CardRedirect),
-      handle: { skeleton: 'board' }
+      handle: { skeleton: 'board', header: { subtitle: false, actions: 3 } }
     }
   ],
   provides: {

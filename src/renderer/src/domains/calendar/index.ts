@@ -7,7 +7,7 @@ export const manifest = defineDomain({
     {
       path: 'calendar',
       page: () => import('./views').then((m) => m.CalendarPage),
-      handle: { skeleton: 'calendar' }
+      handle: { skeleton: 'calendar', header: { subtitle: false, actions: 6 } }
     }
   ],
   provides: { 'calendar.itemMenu': calendarItemMenu }

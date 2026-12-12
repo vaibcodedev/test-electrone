@@ -4,6 +4,8 @@ import { ArrowRight, Plus } from 'lucide-react'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { HubTabs } from '@/components/layouts/hub-tabs'
+import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
+import { useMonthSectionsReady } from '../hooks/use-month-sections'
 import { MonthSwitcher } from '../components/month-switcher'
 import { useMonth } from '@/hooks/nav/use-month-param'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
@@ -22,6 +24,7 @@ export function IncomePage(): ReactElement {
   const navigate = useNavigate()
   const dialog = useEditDialog<IncomeEdit>()
   const edit = dialog.editing
+  const ready = useMonthSectionsReady('income', month)
 
   return (
     <Page>
@@ -46,11 +49,16 @@ export function IncomePage(): ReactElement {
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">
-        <div className="flex flex-col gap-3">
-          <RegularIncomeSection month={month} onEdit={dialog.openWith} />
-          <OtherIncomeSection month={month} onEdit={dialog.openWith} />
-          <ContractIncomeSection month={month} />
-        </div>
+        {/* The cards come together, at their real heights: one loading after another pushed the next ones down. */}
+        {ready ? (
+          <div className="flex flex-col gap-3">
+            <RegularIncomeSection month={month} onEdit={dialog.openWith} />
+            <OtherIncomeSection month={month} onEdit={dialog.openWith} />
+            <ContractIncomeSection month={month} />
+          </div>
+        ) : (
+          <BodySkeleton kind="overview" />
+        )}
       </PageBody>
       <IncomeDialog
         key={dialog.key}

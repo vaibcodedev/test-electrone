@@ -14,6 +14,7 @@ import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { Button } from '@/components/ui/button'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { bindMenu } from '@/components/common/record-menu'
+import { TILES } from '../model/skeleton'
 import { componentMenu } from '../model/menu'
 import { ComponentTile } from '../components/component-tile'
 
@@ -85,9 +86,9 @@ export function ComponentsPage(): ReactElement {
           items={list.items}
           loading={list.isLoading}
           getKey={(c) => c.id}
-          minColumnWidth={260}
-          rowHeight={290}
-          gap={12}
+          minColumnWidth={TILES.minColumnWidth}
+          rowHeight={TILES.rowHeight}
+          gap={TILES.gap}
           hasMore={list.hasMore}
           loadingMore={list.loadingMore}
           onLoadMore={list.loadMore}

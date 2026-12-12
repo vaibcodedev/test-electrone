@@ -6,7 +6,7 @@ export const manifest = defineDomain({
     {
       path: 'dev',
       page: () => import('./views').then((m) => m.DevProjectsPage),
-      handle: { skeleton: 'grid', filters: { chips: 3 } }
+      handle: { skeleton: 'grid', header: { actions: 1 }, filters: { chips: 3 } }
     },
     {
       path: 'dev/github',

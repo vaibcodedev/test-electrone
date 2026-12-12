@@ -3,23 +3,31 @@ import type { NavHubId } from '@shared/domain/system'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layouts/page'
 import { HubTabs } from '@/components/layouts/hub-tabs'
+import { StatTileRow, StatTileSkeleton } from '@/components/common/data/stat-tile'
 import { cn } from '@/lib/utils'
-import type { SkeletonShape } from '../page-skeleton-model'
+import type { SkeletonHeader, SkeletonShape } from '../page-skeleton-model'
+
+/** The summary row's columns as the pages lay it out (one row at full width). */
+const STAT_COLS: Record<NonNullable<SkeletonHeader['stats']>, string> = {
+  2: '@sm:grid-cols-2',
+  3: '@sm:grid-cols-2 @2xl:grid-cols-3',
+  4: '@sm:grid-cols-2 @3xl:grid-cols-4'
+}
 
 /**
  * The page's PageHeader before the page arrives: the real header (paddings, title row, subtitle line, gaps) with
  * stubs in it — bars sit inline in the title and subtitle, so each line is exactly as tall as its text will be —
- * then the real hub tab row (it needs no data) and the filter row stub. The page replaces it without a jump.
+ * then the real hub tab row (it needs no data), the summary tiles and the filter row stub. The page replaces it without a jump.
  */
 export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
   const { header, hub, filters } = shape ?? {}
   const actions = header?.actions ?? 1
   return (
     <PageHeader
-      title={<Skeleton className="inline-block h-7 w-56 rounded-2xl align-middle" />}
+      title={<Skeleton inline className="h-9 w-56 rounded-2xl align-top" />}
       subtitle={
         (header?.subtitle ?? true) && (
-          <Skeleton className="inline-block h-3.5 w-104 max-w-full rounded-full align-middle" />
+          <Skeleton inline className="h-3.5 w-104 max-w-full rounded-full" />
         )
       }
       actions={
@@ -33,6 +41,16 @@ export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
       }
     >
       {hub && <HubTabs hub={hub as NavHubId} />}
+      {header?.stats && (
+        <StatTileRow className={STAT_COLS[header.stats]}>
+          {Array.from({ length: header.stats }, (_, i) => (
+            <StatTileSkeleton key={i} />
+          ))}
+        </StatTileRow>
+      )}
+      {Array.from({ length: header?.bands ?? 0 }, (_, i) => (
+        <Skeleton key={i} className="h-8 rounded-full" />
+      ))}
       {filters && (
         // FilterBar's row: chips on the left, TagFilter and SearchInput (h-8 w-72) on the right.
         <div className="flex items-start gap-2">

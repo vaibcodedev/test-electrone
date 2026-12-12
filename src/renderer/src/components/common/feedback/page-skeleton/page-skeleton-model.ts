@@ -27,11 +27,16 @@ export interface SkeletonFilters {
 
 /**
  * What the page's PageHeader holds besides the title, so its stub has the same height: `subtitle` — the line under
- * the title (false on the finance hub, where no tab has one), `actions` — buttons on the right of the title row.
+ * the title (false on the finance hub, where no tab has one), `actions` — buttons on the right of the title row,
+ * `stats` — the summary tiles.
  */
 export interface SkeletonHeader {
   subtitle?: boolean
   actions?: number
+  /** A row of low summary tiles under the title (StatTileRow of `compact` tiles: «Клієнти й проєкти», «Борги»). */
+  stats?: 2 | 3 | 4
+  /** Rows of `h-8` controls between the title and the filter row (the collections strip of «Галерея»). */
+  bands?: number
 }
 
 /**
@@ -48,12 +53,14 @@ export interface SkeletonCollection {
 }
 
 /**
- * One card of a page made of cards (`overview`, `form`, `detail`): `span` — its share of the row (`fr`), `height` —
- * its height in the usual state at 1440 px (cards follow their content, there is no token for it).
+ * One card of a page made of cards (`overview`, `form`): `span` — its share of the row (`fr`), `height` — its height
+ * in the usual state at 1440 px (cards follow their content, there is no token for it; 0 — empty room, as beside a
+ * narrow column), `then` — the heights of cards stacked under it in the same column.
  */
 export interface SkeletonBlock {
   span: number
   height: number
+  then?: readonly number[]
 }
 
 /**
@@ -67,6 +74,8 @@ export interface SkeletonShape {
   hub?: string
   list?: SkeletonCollection
   blocks?: readonly (readonly SkeletonBlock[])[]
+  /** Kanban columns (`board`): their width, and `fill` — they reach the page's bottom instead of their cards'. */
+  columns?: { width: number; fill?: boolean }
 }
 
 /** `blocks` of `n` equal cards `height` px high in one row (tiles of a summary row). */

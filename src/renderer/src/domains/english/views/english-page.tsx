@@ -15,6 +15,7 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { Button } from '@/components/ui/button'
 import { ImportDialog } from '@/components/common/data/import-dialog'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
+import { TILES } from '../model/skeleton'
 import { AddWordForm } from '../components/add-word-form'
 import { WordDetail } from '../components/word/word-detail'
 import { WordRow } from '../components/word-row'
@@ -114,10 +115,10 @@ export function EnglishPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(w) => w.id}
-              minColumnWidth={260}
+              minColumnWidth={TILES.minColumnWidth}
               stackBesideDetail
-              rowHeight={96}
-              gap={6}
+              rowHeight={TILES.rowHeight}
+              gap={TILES.gap}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}

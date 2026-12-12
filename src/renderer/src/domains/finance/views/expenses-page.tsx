@@ -4,6 +4,8 @@ import type { Expense } from '@shared/domain/finance'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
 import { HubTabs } from '@/components/layouts/hub-tabs'
+import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
+import { useMonthSectionsReady } from '../hooks/use-month-sections'
 import { MonthSwitcher } from '../components/month-switcher'
 import { ExpenseDialog } from '../components/dialogs/expense-dialog'
 import { SubscriptionsSection } from '../components/subscriptions/subscriptions-section'
@@ -17,6 +19,7 @@ export function ExpensesPage(): ReactElement {
   const [month, setMonth] = useMonth()
   const expense = useEditDialog<Expense>()
   const { openWith } = expense
+  const ready = useMonthSectionsReady('expenses', month)
   // Stable: the memoised table doesn't re-render when the dialog opens or closes.
   const addExpense = useCallback(() => openWith(null), [openWith])
   return (
@@ -38,11 +41,16 @@ export function ExpensesPage(): ReactElement {
       </PageHeader>
       {/* Tabs of the finance hub share the shell key (handle.hub), so only the body fades in on a tab switch. */}
       <PageBody className="animate-page">
-        <div className="flex flex-col gap-3">
-          <SubscriptionsSection month={month} />
-          <LivingSection month={month} />
-          <ExpensesSection month={month} onAdd={addExpense} onEdit={expense.openWith} />
-        </div>
+        {/* The cards come together, at their real heights: one loading after another pushed the next ones down. */}
+        {ready ? (
+          <div className="flex flex-col gap-3">
+            <SubscriptionsSection month={month} />
+            <LivingSection month={month} />
+            <ExpensesSection month={month} onAdd={addExpense} onEdit={expense.openWith} />
+          </div>
+        ) : (
+          <BodySkeleton kind="overview" />
+        )}
       </PageBody>
       <ExpenseDialog
         key={expense.key}

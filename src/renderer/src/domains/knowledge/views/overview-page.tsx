@@ -7,6 +7,7 @@ import { plural } from '@/lib/format/format'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { PageGrid, gridRow } from '@/components/layouts/page-grid'
+import { Skeleton } from '@/components/ui/skeleton'
 import { KNOWLEDGE_TYPES, SECTIONS } from '../model/sections'
 import { useCopyItem } from '../hooks/use-copy-item'
 import { SectionCards } from '../components/section-cards'
@@ -50,11 +51,14 @@ export function KnowledgeOverviewPage(): ReactElement {
       <PageHeader
         title="База знань"
         subtitle={
-          !counts
-            ? undefined
-            : total
-              ? `${total} ${plural(total, ['запис', 'записи', 'записів'])} — нотатки, код, фікси й матеріали в одному місці.`
-              : 'Нотатки, код, фікси й матеріали в одному місці.'
+          // A stub until the counts come: the line is there from the first frame, nothing moves.
+          !counts ? (
+            <Skeleton inline className="h-3.5 w-104 max-w-full rounded-full" />
+          ) : total ? (
+            `${total} ${plural(total, ['запис', 'записи', 'записів'])} — нотатки, код, фікси й матеріали в одному місці.`
+          ) : (
+            'Нотатки, код, фікси й матеріали в одному місці.'
+          )
         }
       />
       <PageBody>

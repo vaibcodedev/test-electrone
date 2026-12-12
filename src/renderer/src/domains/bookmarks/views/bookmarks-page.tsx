@@ -35,6 +35,7 @@ import { useOpenSite } from '../hooks/use-open-site'
 import { STATUS_LABEL } from '../model/labels'
 import { bookmarkMenu } from '../model/menu'
 import { VIEW_KEY, type ReadingFilter } from '../model/view'
+import { ROW_HEIGHT, TILES } from '../model/skeleton'
 
 export function BookmarksPage(): ReactElement | null {
   const [reading, setReading] = useState<ReadingFilter | undefined>()
@@ -155,8 +156,8 @@ export function BookmarksPage(): ReactElement | null {
                 activeKey={openId}
                 empty={list.showEmpty && empty}
                 tiles={{
-                  minColumnWidth: 256,
-                  rowHeight: 268,
+                  minColumnWidth: TILES.minColumnWidth,
+                  rowHeight: TILES.rowHeight,
                   render: (b) => (
                     <BookmarkTile
                       bookmark={b}
@@ -168,7 +169,7 @@ export function BookmarksPage(): ReactElement | null {
                   )
                 }}
                 rows={{
-                  estimateSize: 84,
+                  estimateSize: ROW_HEIGHT,
                   gap: 8,
                   render: (b) => (
                     <BookmarkRow

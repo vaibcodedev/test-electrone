@@ -11,7 +11,7 @@ export function StatTileSkeleton(): ReactElement {
     <StatTile
       size="compact"
       label={<Skeleton className="h-3.5 w-32" />}
-      value={<Skeleton className="inline-block h-5.5 w-24 align-top" />}
+      value={<Skeleton inline className="h-5.5 w-24 align-top" />}
       hint={<Skeleton className="h-3.5 w-24" />}
     />
   )

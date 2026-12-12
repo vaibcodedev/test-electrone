@@ -22,6 +22,7 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { bindMenu } from '@/components/common/record-menu'
+import { TILES } from '../model/skeleton'
 import { snippetMenu } from '../model/menu'
 import { SnippetCard } from '../components/snippet-card'
 import { SnippetDetail } from '../components/snippet-detail'
@@ -126,11 +127,11 @@ export function SnippetsPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(s) => s.id}
-              minColumnWidth={380}
+              minColumnWidth={TILES.minColumnWidth}
               stackBesideDetail
               // Estimates only (rows are measured): compact card with a description line, full card.
-              rowHeight={openId ? 112 : 290}
-              gap={8}
+              rowHeight={openId ? 112 : TILES.rowHeight}
+              gap={TILES.gap}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}
