@@ -222,6 +222,12 @@ export const HUBS: NavHub[] = [
 export const ALWAYS_SHOWN: readonly string[] = ['/', GUIDE.path, '/tags', '/trash', '/settings']
 
 /**
+ * The most visited sections after Головна (which is in the entry chunk): their page chunks load in idle time after
+ * the start (useRoutePreload), so the first visit has no route skeleton.
+ */
+export const WARM_PATHS: readonly string[] = ['/finance', '/clients', '/boards']
+
+/**
  * Flat list for the command palette and Alt+1…9, in sidebar order: Головна, the top items, each hub (overview,
  * then sections), and the guide last — in the sidebar it is a footer icon, so Alt+3 must not open it.
  * Takes the hubs that are shown (useNavVisibility), so the numbers follow the menu the user sees.
