@@ -16,7 +16,7 @@ import type { EventBus } from '../../core/event-bus'
 import { log } from '../../core/logger'
 import { minutesBetween, now, NotFoundError, UserError } from '../../core/util'
 import { toRecord, type TimeRow } from './time-records'
-import { assertNoClash, ownerOf } from './time-clash'
+import { assertNoClash, ownerOf, slideToFree } from './time-clash'
 import { TimeReads } from './time-reads'
 import { TimerTargets, type TimerOwners } from './timer-targets'
 
@@ -159,12 +159,13 @@ export class TimerService extends TimeReads {
     const target = { type: input.type, id: input.id }
     this.requireLive(target)
     if (input.endedAt < input.startedAt) throw new UserError(BAD_RANGE)
-    assertNoClash(this.rows, target, input.startedAt, input.endedAt, null)
+    const { startedAt, endedAt } = input.fit ? slideToFree(this.rows, target, input) : input
+    assertNoClash(this.rows, target, startedAt, endedAt, null)
     const row = this.rows.insert({
       target,
       description: input.description,
-      startedAt: input.startedAt,
-      endedAt: input.endedAt,
+      startedAt,
+      endedAt,
       billable: input.billable,
       source: 'manual'
     })

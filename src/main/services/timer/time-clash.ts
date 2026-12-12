@@ -27,3 +27,19 @@ export function assertNoClash(
       : `Цей час перетинається з іншим записом (${fmtDateTime(other.startedAt)} – ${fmtDateTime(other.endedAt)}) — змініть початок чи кінець.`
   )
 }
+
+/** A bare duration ending now lies over what was recorded a moment ago: it moves back past each record it meets, keeping its length. */
+export function slideToFree(
+  rows: TimeRecordRepo,
+  target: { type: string; id: string },
+  { startedAt, endedAt }: { startedAt: number; endedAt: number }
+): { startedAt: number; endedAt: number } {
+  const length = endedAt - startedAt
+  let end = endedAt
+  for (let i = 0; i < 50; i++) {
+    const other = rows.clashWith(target, end - length, end, null, now())
+    if (!other) break
+    end = other.startedAt
+  }
+  return { startedAt: end - length, endedAt: end }
+}
