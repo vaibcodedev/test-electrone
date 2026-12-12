@@ -27,6 +27,19 @@ export const Hourly: Story = { args: { p: PROJECT_HOURLY } }
 export const Retainer: Story = {
   args: { p: { ...PROJECT, billing: 'retainer', fixedPrice: 800, retainerMonths: 3 } }
 }
+/** Paused: the months stop at the pause, the caption says since when. */
+export const RetainerPaused: Story = {
+  args: {
+    p: {
+      ...PROJECT,
+      billing: 'retainer',
+      fixedPrice: 800,
+      retainerMonths: 3,
+      status: 'paused',
+      pausedAt: new Date(2026, 2, 10).getTime()
+    }
+  }
+}
 export const FreeProject: Story = {
   args: {
     p: { ...PROJECT, billing: 'none', fixedPrice: 0, paidAmount: 0, paid: {}, outstandingAmount: 0 }

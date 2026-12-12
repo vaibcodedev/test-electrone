@@ -1,4 +1,4 @@
-import { fmtMoney, fmtMoneyCompact, fmtPercent, plural } from '@/lib/format/format'
+import { fmtDayFull, fmtMoney, fmtMoneyCompact, fmtPercent, plural } from '@/lib/format/format'
 import { moneyEntries } from '@/lib/format/money'
 import type { StatusTone } from '@/lib/ui/status-tone'
 import type {
@@ -97,4 +97,11 @@ export function billingTerms(p: ProjectSummary): string {
 /** «нараховано за 3 місяці» — retainer months billed so far. */
 export function retainerMonthsLabel(n: number): string {
   return `нараховано за ${n} ${plural(n, ['місяць', 'місяці', 'місяців'])}`
+}
+
+/** «На паузі: нарахування зупинено з 10 березня» — a paused retainer (main stamps the moment of pausing). */
+export function retainerPausedLabel(p: Pick<ProjectSummary, 'status' | 'pausedAt'>): string | null {
+  return p.status === 'paused' && p.pausedAt !== null
+    ? `На паузі: нарахування зупинено з ${fmtDayFull(p.pausedAt)}`
+    : null
 }

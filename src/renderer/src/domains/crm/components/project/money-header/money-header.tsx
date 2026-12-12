@@ -14,7 +14,8 @@ import {
   paidShareLabel,
   PRICE_MISSING,
   RETAINER_MISSING,
-  retainerMonthsLabel
+  retainerMonthsLabel,
+  retainerPausedLabel
 } from '../../../model/labels'
 import { EmptyValue } from '@/components/common/data/empty-value'
 import { PROJECT_AMOUNT_ID } from '../../../model/constants'
@@ -236,7 +237,8 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
         )
       }
       break
-    case 'retainer':
+    case 'retainer': {
+      const paused = retainerPausedLabel(p)
       cells = (
         <>
           <Money
@@ -249,11 +251,14 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
               )
             }
             hint={
-              p.fixedPrice > 0
-                ? p.retainerMonths > 0
-                  ? retainerMonthsLabel(p.retainerMonths)
-                  : 'ще не почався'
-                : fill('Вказати суму')
+              p.fixedPrice > 0 ? (
+                <>
+                  {p.retainerMonths > 0 ? retainerMonthsLabel(p.retainerMonths) : 'ще не почався'}
+                  {paused && <span className="block">{paused}</span>}
+                </>
+              ) : (
+                fill('Вказати суму')
+              )
             }
           />
           {paid}
@@ -262,6 +267,7 @@ export function MoneyHeader({ p, overdue }: { p: ProjectSummary; overdue: boolea
         </>
       )
       break
+    }
   }
   return (
     <Card className="@container mt-6 gap-5 p-6">
