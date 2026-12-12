@@ -464,3 +464,18 @@ describe('debts: this month’s payment in the calendar and the overview', () =>
     expect((await api.summary()).next).toMatchObject({ at: day(4, 25), amount: 1000 })
   })
 })
+
+describe('debts: a repayment is money already paid', () => {
+  it('is refused when dated after today; today itself is fine', async () => {
+    const { api, d } = await card()
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    await expect(
+      api.addEntry({ debtId: d.id, kind: 'repay', at: tomorrow.getTime(), amount: 100 })
+    ).rejects.toThrow(/не пізніше сьогодні/)
+    const e = await api.addEntry({ debtId: d.id, kind: 'repay', at: Date.now(), amount: 100 })
+    await expect(api.updateEntry({ id: e.id, patch: { at: tomorrow.getTime() } })).rejects.toThrow(
+      /не пізніше сьогодні/
+    )
+  })
+})
