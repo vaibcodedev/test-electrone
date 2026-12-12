@@ -567,7 +567,8 @@ describe('CaptureServer: the new targets over HTTP', () => {
 })
 
 describe('savedLibrary', () => {
-  const lib = (id: string, f: Partial<{ npmUrl: string; githubUrl: string; docsUrl: string }>) => ({
+  type Lib = { id: string; npmUrl: string; githubUrl: string; docsUrl: string }
+  const lib = (id: string, f: Partial<Lib>): Lib => ({
     id,
     npmUrl: '',
     githubUrl: '',
