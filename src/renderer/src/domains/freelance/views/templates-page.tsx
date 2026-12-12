@@ -29,6 +29,7 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { bindMenu } from '@/components/common/record-menu'
+import { TEMPLATE_ROWS } from '../model/skeleton'
 import { templateMenu } from '../model/template-menu'
 import { PURPOSE_COLOR } from '../model/purpose-colors'
 import { directionOptions } from '../model/direction-options'
@@ -68,7 +69,7 @@ export function TemplatesPage(): React.ReactElement {
   const [search, setSearch] = useState('')
   const term = useDebounced(search.trim())
   // Full list feeds the counters and the open template; the column pages from the server.
-  const { data: all = [] } = useApi('templates', 'list', {})
+  const { data: all = [], isLoading: allLoading } = useApi('templates', 'list', {})
   const list = useInfiniteApi('templates', 'list', {
     situation,
     purpose: direction,
@@ -138,8 +139,9 @@ export function TemplatesPage(): React.ReactElement {
           </>
         }
       >
-        {/* Nothing to filter or search on an empty base: the row comes with the first template. */}
-        {(all.length > 0 || search || situation || direction) && (
+        {/* Nothing to filter or search on an empty base: the row comes with the first template. While the list loads
+            the row stays (the skeleton has it): drawing it only after the load pushed the list down. */}
+        {(allLoading || all.length > 0 || search || situation || direction) && (
           <FilterBar
             // Two steps in one row: first for what, then the situation of that direction.
             chips={
@@ -188,8 +190,8 @@ export function TemplatesPage(): React.ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(t) => t.id}
-              estimateSize={84}
-              gap={8}
+              estimateSize={TEMPLATE_ROWS.height}
+              gap={TEMPLATE_ROWS.gap}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}

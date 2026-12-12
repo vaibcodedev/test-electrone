@@ -11,6 +11,7 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { Button } from '@/components/ui/button'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
+import { TILES } from '../model/skeleton'
 import { DesignDialog } from '../components/design-dialog'
 import { DropOverlay } from '../components/drop-overlay'
 import { PickImagesButton } from '../components/pick-images-button'
@@ -61,9 +62,9 @@ export function DesignsPage(): ReactElement | null {
       loading={list.isLoading}
       getKey={(d) => d.id}
       // The design opens in a dialog over the gallery, so the grid keeps its full width.
-      minColumnWidth={220}
-      rowHeight={230}
-      gap={12}
+      minColumnWidth={TILES.minColumnWidth}
+      rowHeight={TILES.rowHeight}
+      gap={TILES.gap}
       hasMore={list.hasMore}
       loadingMore={list.loadingMore}
       onLoadMore={list.loadMore}

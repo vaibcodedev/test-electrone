@@ -15,12 +15,14 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { Button } from '@/components/ui/button'
 import { ImportDialog } from '@/components/common/data/import-dialog'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
+import { TILES } from '../model/skeleton'
 import { AddWordForm } from '../components/add-word-form'
 import { WordDetail } from '../components/word/word-detail'
 import { WordRow } from '../components/word-row'
 import { ImportWordsDialog } from '../components/import-words-dialog'
 import { RuleDialog } from '../components/rule-dialog'
 import { TodayPanel } from '../components/today/today-panel'
+import { TodayPanelSkeleton } from '../components/today/today-panel-skeleton'
 import { TrainingSettings } from '../components/training-settings'
 import { ImportMenu } from '../components/list/import-menu'
 import { WordFilters } from '../components/list/word-filters'
@@ -34,6 +36,8 @@ export function EnglishPage(): ReactElement {
   const { search, stage, kind, tagId, favorite, filtered } = filters
 
   const { data: stats, dataUpdatedAt: statsUpdatedAt } = useApi('english', 'stats')
+  // The dashboard (loaded with the window) already knows if there are words: an empty dictionary gets no stub.
+  const { data: dash } = useApi('app', 'dashboard')
   const q = useDebounced(search.trim())
   const list = useInfiniteApi('english', 'list', {
     search: q || undefined,
@@ -96,8 +100,10 @@ export function EnglishPage(): ReactElement {
         }
       >
         {/* One low row: today's goal, streak, totals, «Графік» and «Тренуватися»; an empty dictionary has nothing
-            to train yet. */}
-        {stats && hasWords && <TodayPanel stats={stats} />}
+            to train yet. While the stats load — its stub: the row arriving later pushed the form and the list down. */}
+        {!stats
+          ? dash?.english.total !== 0 && <TodayPanelSkeleton />
+          : hasWords && <TodayPanel stats={stats} />}
         {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
         <AddWordForm onAdded={filters.reset} />
         {/* No row of filters over an empty dictionary (it stays while the stats load: nothing jumps). */}
@@ -114,10 +120,10 @@ export function EnglishPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(w) => w.id}
-              minColumnWidth={260}
+              minColumnWidth={TILES.minColumnWidth}
               stackBesideDetail
-              rowHeight={96}
-              gap={6}
+              rowHeight={TILES.rowHeight}
+              gap={TILES.gap}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}

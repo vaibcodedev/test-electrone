@@ -7,8 +7,7 @@ import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Segmented } from '@/components/common/form/segmented'
-import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
 import { WithRate } from '@/components/common/data/funnel'
 import { type FunnelColumn } from '@/components/common/data/funnel'
 import { fmtReplyTime, LOCALE } from '@/lib/format/format'
@@ -78,13 +77,8 @@ export function JobStatsPage(): ReactElement {
         {query.failed ? (
           <LoadError title="Не вдалося завантажити статистику" onRetry={query.retry} />
         ) : !data ? (
-          <Delayed delay={150}>
-            <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-2">
-              {Array.from({ length: 6 }, (_, i) => (
-                <CardSkeleton key={i} height={280} />
-              ))}
-            </div>
-          </Delayed>
+          // The route's cards (STATS_SKELETON): the same as while the page chunk loaded.
+          <BodySkeleton kind="overview" />
         ) : data.totals.applied === 0 ? (
           <EmptyState
             illustration="chart"

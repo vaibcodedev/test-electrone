@@ -2,6 +2,8 @@ import type { ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 import { Delayed } from '../../delayed'
 import { SkeletonLayout } from '../skeleton-layouts'
+import { useRouteShape } from '../route-shape'
+import { useHandoffDelay } from '../skeleton-handoff'
 import { SKELETON_DELAY, type SkeletonKind } from '../page-skeleton-model'
 
 /**
@@ -17,10 +19,16 @@ export function BodySkeleton({
   delay?: number
   className?: string
 }): ReactElement {
+  const shape = useRouteShape()
+  const wait = useHandoffDelay(delay)
   return (
-    <Delayed delay={delay}>
-      <div className={cn('animate-page', className)} aria-busy="true" aria-label="Завантаження">
-        <SkeletonLayout kind={kind} header={false} />
+    <Delayed delay={wait}>
+      <div
+        className={cn(wait === delay && 'animate-page', className)}
+        aria-busy="true"
+        aria-label="Завантаження"
+      >
+        <SkeletonLayout kind={kind} shape={shape} header={false} />
       </div>
     </Delayed>
   )

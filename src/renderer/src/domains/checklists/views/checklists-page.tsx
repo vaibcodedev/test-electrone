@@ -15,6 +15,7 @@ import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { Button } from '@/components/ui/button'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
+import { TILES } from '../model/skeleton'
 import { LaunchDialog } from '../components/launch-dialog'
 import type { ChecklistTab } from '../model/types'
 import { TabLabel } from '../components/list/tab-label'
@@ -91,8 +92,8 @@ export function ChecklistsPage(): ReactElement {
           items={page.items}
           loading={page.isLoading}
           getKey={(c) => c.id}
-          minColumnWidth={260}
-          rowHeight={tab === 'template' ? 200 : 160}
+          minColumnWidth={TILES.minColumnWidth}
+          rowHeight={tab === 'template' ? 200 : TILES.rowHeight}
           hasMore={page.hasMore}
           loadingMore={page.loadingMore}
           onLoadMore={page.loadMore}

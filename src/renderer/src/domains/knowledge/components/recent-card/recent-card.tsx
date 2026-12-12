@@ -8,6 +8,7 @@ import { ListCard } from '@/components/common/data/list-card'
 import { Button } from '@/components/ui/button'
 import type { ListQuery } from '../../model/sections'
 import { NoRows } from '../no-rows'
+import { RECENT_MAX } from '../../model/sections'
 
 /**
  * Last changed records of the knowledge sections. `onNewNote` — offered while the whole base is empty;
@@ -18,12 +19,15 @@ export function RecentCard({
   query,
   onNewNote,
   creating,
+  expected = RECENT_MAX,
   className
 }: {
   items: EntitySummary[]
   query: ListQuery
   onNewNote?: () => void
   creating: boolean
+  /** How many rows to expect (the base's size, when known): as many stubs, so the card doesn't shrink after. */
+  expected?: number
   /** Place on the page grid (gridRow). */
   className?: string
 }): ReactElement {
@@ -42,7 +46,7 @@ export function RecentCard({
           ))}
         </div>
       ) : (
-        <NoRows query={query}>
+        <NoRows query={query} stubs="entity" count={Math.max(1, Math.min(RECENT_MAX, expected))}>
           <div className="flex flex-col items-start gap-3">
             <CardEmptyText>
               Тут з’являться останні змінені записи з усіх розділів бази знань.

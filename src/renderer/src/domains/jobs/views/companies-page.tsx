@@ -24,6 +24,7 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { bindMenu } from '@/components/common/record-menu'
+import { COMPANY_ROW } from '../model/skeleton'
 import { companyMenu } from '../model/menu'
 import { COMPANY_L } from '../model/limits'
 import { CompanyEditor } from '../components/companies/company-editor'
@@ -115,7 +116,7 @@ export function CompaniesPage(): ReactElement {
         items={list.items}
         loading={list.isLoading}
         getKey={(c) => c.id}
-        estimateSize={64}
+        estimateSize={COMPANY_ROW}
         hasMore={list.hasMore}
         loadingMore={list.loadingMore}
         onLoadMore={list.loadMore}

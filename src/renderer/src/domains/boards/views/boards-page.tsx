@@ -7,6 +7,7 @@ import { VirtualGrid } from '@/components/common/data/virtual-list'
 import { TitleCount } from '@/components/common/data/title-count'
 import { Button } from '@/components/ui/button'
 import { bindMenu } from '@/components/common/record-menu'
+import { TILES } from '../model/skeleton'
 import { boardMenu } from '../model/board-menu'
 import { BoardTile } from '../components/board-tile'
 import { CreateBoardDialog } from '../components/create-board-dialog'
@@ -41,8 +42,8 @@ export function BoardsPage(): ReactElement {
           items={page.items}
           loading={page.isLoading}
           getKey={(b) => b.id}
-          minColumnWidth={260}
-          rowHeight={200}
+          minColumnWidth={TILES.minColumnWidth}
+          rowHeight={TILES.rowHeight}
           hasMore={page.hasMore}
           loadingMore={page.loadingMore}
           onLoadMore={page.loadMore}

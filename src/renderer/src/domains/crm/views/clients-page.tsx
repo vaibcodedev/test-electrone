@@ -14,6 +14,7 @@ import { Segmented } from '@/components/common/form/segmented'
 import { TitleCount } from '@/components/common/data/title-count'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { Button } from '@/components/ui/button'
+import { TILES } from '../model/skeleton'
 import { NO_PLATFORM } from '../model/labels'
 import { ClientDialog } from '../components/dialogs/client-dialog'
 import { ProjectDialog } from '../components/dialogs/project-dialog'
@@ -196,8 +197,8 @@ export function ClientsPage(): ReactElement {
             loading={clientList.isLoading}
             getKey={(c) => c.id}
             // Wide enough for the two money windows side by side (RecordCard.Figures stacks them below 16rem).
-            minColumnWidth={300}
-            rowHeight={176}
+            minColumnWidth={TILES.minColumnWidth}
+            rowHeight={TILES.rowHeight}
             hasMore={clientList.hasMore}
             loadingMore={clientList.loadingMore}
             onLoadMore={clientList.loadMore}

@@ -34,5 +34,4 @@ export const NEW_TITLE: Record<ClaudeKind, string> = {
 
 /** The tile of a record without summary and text: said in words, not an empty hole. */
 export const NO_TEXT = 'Тексту ще немає'
-/** «Плитки / Список» of the page in the UI store. */
-export const VIEW_KEY = 'claude'
+export { VIEW_KEY } from './skeleton'

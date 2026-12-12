@@ -10,7 +10,7 @@ import { fmtMoney, fmtPercent } from '@/lib/format/format'
 import { moneyEntries } from '@/lib/format/money'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
+import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Table,
@@ -173,16 +173,8 @@ export function PlatformPage(): React.ReactElement {
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити платформу" onRetry={record.retry} />
-  if (isLoading) {
-    return (
-      <Page>
-        <div className="flex flex-col gap-4 p-8">
-          <Skeleton className="h-12 w-72 rounded-2xl" />
-          <Skeleton className="h-96 rounded-3xl" />
-        </div>
-      </Page>
-    )
-  }
+  // The route's shape (header, tab row, the board): the same as while the page chunk loaded.
+  if (isLoading) return <PageSkeleton kind="board" />
   if (!platform)
     return (
       <EmptyState

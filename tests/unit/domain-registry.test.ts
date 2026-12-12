@@ -8,8 +8,16 @@ import { ALWAYS_SHOWN, GUIDE, HUBS, TOP_ITEMS } from '@/app/navigation'
 
 /**
  * The route table of app/router.tsx before the registry (stage 4, L2), copied literally: path, the domain whose
- * `views` exported the page, the page export, the handle and KeyedById. The registry must reproduce it.
+ * `views` exported the page, the page export, the handle and KeyedById. The registry must reproduce it. Of the handle
+ * only the skeleton kind and the hub count here: the rest of a route's shape (header, filters, list, cards) is the
+ * skeleton's geometry, checked by `scripts/audit-cls.mjs`. Kinds changed since: the finance month tabs, «Сайти
+ * вакансій» and «Мітки» are pages of cards (`overview`), «Клієнти й проєкти» opens on the client grid.
  */
+/** What of a handle the table compares. */
+const kindOf = (h: RouteHandle): RouteHandle => ({
+  skeleton: h.skeleton,
+  ...(h.hub ? { hub: h.hub } : {})
+})
 type Old = [path: string, domain: string, page: string, handle: RouteHandle, keyedById?: true]
 const OLD_ROUTES: Old[] = [
   ['ideas', 'ideas', 'IdeasPage', { skeleton: 'list', filters: { chips: 5, tags: true } }],
@@ -33,7 +41,7 @@ const OLD_ROUTES: Old[] = [
   ['designs', 'designs', 'DesignsPage', { skeleton: 'grid', filters: { chips: 5, tags: true } }],
   ['designs/boards/:id', 'designs', 'MoodboardPage', { skeleton: 'grid' }],
   ['snippets', 'snippets', 'SnippetsPage', { skeleton: 'grid', filters: { chips: 4, tags: true } }],
-  ['clients', 'crm', 'ClientsPage', { skeleton: 'list', filters: { chips: 4 } }],
+  ['clients', 'crm', 'ClientsPage', { skeleton: 'grid' }],
   ['clients/:id', 'crm', 'ClientPage', { skeleton: 'detail' }, true],
   ['projects/:id', 'crm', 'ProjectPage', { skeleton: 'detail' }, true],
   [
@@ -72,24 +80,9 @@ const OLD_ROUTES: Old[] = [
   ['freelance/goals', 'freelance', 'GoalsPage', { skeleton: 'grid' }],
   ['freelance/calculator', 'freelance', 'CalculatorPage', { skeleton: 'form' }],
   ['finance', 'finance', 'FinanceOverviewPage', { skeleton: 'overview', hub: 'finance' }],
-  [
-    'finance/income',
-    'finance',
-    'IncomePage',
-    { skeleton: 'list', filters: { chips: 4 }, hub: 'finance' }
-  ],
-  [
-    'finance/expenses',
-    'finance',
-    'ExpensesPage',
-    { skeleton: 'list', filters: { chips: 4 }, hub: 'finance' }
-  ],
-  [
-    'finance/withdrawals',
-    'finance',
-    'WithdrawalsPage',
-    { skeleton: 'list', filters: { chips: 4 }, hub: 'finance' }
-  ],
+  ['finance/income', 'finance', 'IncomePage', { skeleton: 'overview', hub: 'finance' }],
+  ['finance/expenses', 'finance', 'ExpensesPage', { skeleton: 'overview', hub: 'finance' }],
+  ['finance/withdrawals', 'finance', 'WithdrawalsPage', { skeleton: 'overview', hub: 'finance' }],
   [
     'finance/debts',
     'finance',
@@ -111,13 +104,13 @@ const OLD_ROUTES: Old[] = [
     { skeleton: 'list', filters: { chips: 3, tags: true } }
   ],
   ['jobs/questions/practice', 'jobs', 'PracticePage', { skeleton: 'focus' }],
-  ['jobs/boards', 'jobs', 'JobBoardsPage', { skeleton: 'list' }],
+  ['jobs/boards', 'jobs', 'JobBoardsPage', { skeleton: 'overview' }],
   ['jobs/stats', 'jobs', 'JobStatsPage', { skeleton: 'overview' }],
   ['dev', 'dev', 'DevProjectsPage', { skeleton: 'grid', filters: { chips: 3 } }],
   ['dev/github', 'dev', 'GithubPage', { skeleton: 'list' }],
   ['review', 'review', 'ReviewPage', { skeleton: 'overview' }],
   ['guide', 'guide', 'GuidePage', { skeleton: 'form' }],
-  ['tags', 'tags', 'TagsPage', { skeleton: 'list' }],
+  ['tags', 'tags', 'TagsPage', { skeleton: 'overview' }],
   ['trash', 'trash', 'TrashPage', { skeleton: 'list' }],
   ['settings', 'settings', 'SettingsPage', { skeleton: 'form' }]
 ]
@@ -130,7 +123,7 @@ function newTable(): Old[] {
   return domains().flatMap((d) =>
     (d.routes ?? []).map((r): Old => {
       const page = /\.then\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*\1\.(\w+)\s*\)/.exec(String(r.page))?.[2]
-      const row: Old = [r.path, d.id, page ?? '?', r.handle]
+      const row: Old = [r.path, d.id, page ?? '?', kindOf(r.handle)]
       if (r.keyedById) row.push(true)
       return row
     })
@@ -150,7 +143,14 @@ describe('domain registry', () => {
 
   it('reproduces the old route table: paths, owner domain, page export, handle, KeyedById', () => {
     const sort = (t: Old[]): Old[] => [...t].sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    expect(sort(newTable())).toEqual(sort(OLD_ROUTES))
+    const old = OLD_ROUTES.map(([path, domain, page, handle, ...rest]): Old => [
+      path,
+      domain,
+      page,
+      kindOf(handle),
+      ...rest
+    ])
+    expect(sort(newTable())).toEqual(sort(old))
     expect(allRoutes()).toHaveLength(OLD_ROUTES.length)
   })
 

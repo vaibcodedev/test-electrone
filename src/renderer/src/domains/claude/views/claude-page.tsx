@@ -22,6 +22,7 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { claudeMenu } from '../model/menu'
 import { KIND_LABEL, NEW_TITLE, VIEW_KEY } from '../model/constants'
+import { ROW_HEIGHT } from '../model/skeleton'
 import { ClaudeDetail } from '../components/claude-detail'
 import { ClaudeRow } from '../components/claude-row'
 import { ClaudeTile } from '../components/claude-tile'
@@ -142,7 +143,7 @@ export function ClaudePage(): ReactElement {
                 )
               }}
               rows={{
-                estimateSize: 76,
+                estimateSize: ROW_HEIGHT,
                 render: (i) => (
                   <ClaudeRow
                     item={i}

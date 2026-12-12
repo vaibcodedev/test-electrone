@@ -21,6 +21,7 @@ import { DebtDialog } from '../components/debt-dialog'
 import { DebtDetail } from '../components/debt-detail'
 import { DebtRow } from '../components/debt-row'
 import { DebtsSummary } from '../components/debts-summary'
+import { DEBT_ROWS } from '../model/skeleton'
 import { DIRECTION_LABEL } from '../model/labels'
 
 type StatusFilter = 'open' | 'closed'
@@ -119,8 +120,8 @@ export function DebtsPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(d) => d.id}
-              estimateSize={88}
-              gap={8}
+              estimateSize={DEBT_ROWS.height}
+              gap={DEBT_ROWS.gap}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}

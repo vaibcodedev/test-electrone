@@ -27,6 +27,7 @@ import {
   VIEW_KEY,
   type ResolvedFilter
 } from '../model/constants'
+import { ROW_HEIGHT } from '../model/skeleton'
 import { FixDetail } from '../components/fix-detail'
 import { FixRow } from '../components/fix-row'
 import { FixTile } from '../components/fix-tile'
@@ -155,7 +156,7 @@ export function FixesPage(): ReactElement {
                 )
               }}
               rows={{
-                estimateSize: 76,
+                estimateSize: ROW_HEIGHT,
                 render: (f) => (
                   <FixRow
                     fix={f}

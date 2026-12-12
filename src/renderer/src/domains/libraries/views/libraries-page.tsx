@@ -23,6 +23,7 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { bindMenu } from '@/components/common/record-menu'
+import { TILES } from '../model/skeleton'
 import { libraryMenu } from '../model/menu'
 import { LibraryCard } from '../components/library-card'
 import { LibraryDetail } from '../components/library-detail'
@@ -109,10 +110,10 @@ export function LibrariesPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(l) => l.id}
-              minColumnWidth={300}
+              minColumnWidth={TILES.minColumnWidth}
               stackBesideDetail
-              rowHeight={openId ? 52 : 200}
-              gap={8}
+              rowHeight={openId ? 52 : TILES.rowHeight}
+              gap={TILES.gap}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}

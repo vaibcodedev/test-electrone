@@ -12,7 +12,11 @@ import { toast } from 'sonner'
 import type { MainEvents } from '@shared/api'
 import { CloseConfirmHost } from '@/components/common/feedback/close-confirm-host'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
-import { SKELETON_KINDS, type SkeletonKind } from '@/components/common/feedback/page-skeleton'
+import {
+  RouteShapeContext,
+  SKELETON_KINDS,
+  type SkeletonKind
+} from '@/components/common/feedback/page-skeleton'
 import type { RouteHandle } from '@/registry/types'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -179,9 +183,12 @@ export function AppShell({ Frame = NoFrame, titleBarEnd, overlays }: AppShellPro
               key={handle?.hub ?? pathname}
               className="flex min-h-0 flex-1 animate-page flex-col"
             >
-              <Suspense fallback={<PageSkeleton kind={skeleton} filters={handle?.filters} />}>
-                <Outlet />
-              </Suspense>
+              {/* The route's shape for the fallback and for the page's own PageSkeleton alike. */}
+              <RouteShapeContext.Provider value={handle}>
+                <Suspense fallback={<PageSkeleton kind={skeleton} />}>
+                  <Outlet />
+                </Suspense>
+              </RouteShapeContext.Provider>
             </div>
           </main>
         </Frame>

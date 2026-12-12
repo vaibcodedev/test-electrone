@@ -24,6 +24,7 @@ import { ImportButton } from '@/components/common/data/import-dialog'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { QUESTION_ROW } from '../model/skeleton'
 import { LANG_LABEL, QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../model/labels'
 import { QuestionCategoryFilter } from '../components/questions/question-category'
 import { bindMenu } from '@/components/common/record-menu'
@@ -190,7 +191,7 @@ export function QuestionsPage(): ReactElement {
               items={list.items}
               loading={list.isLoading}
               getKey={(q) => q.id}
-              estimateSize={72}
+              estimateSize={QUESTION_ROW}
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}

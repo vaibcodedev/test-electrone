@@ -6,7 +6,17 @@ export const manifest = defineDomain({
     {
       path: 'guide',
       page: () => import('./views').then((m) => m.GuidePage),
-      handle: { skeleton: 'form' }
+      handle: {
+        skeleton: 'form',
+        header: { actions: 2 },
+        // The contents on the left, the section on the right.
+        blocks: [
+          [
+            { span: 224, height: 737 },
+            { span: 861, height: 904 }
+          ]
+        ]
+      }
     }
   ],
   overlays: [

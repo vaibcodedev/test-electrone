@@ -7,6 +7,7 @@ import { ListCard } from '@/components/common/data/list-card'
 import { Badge } from '@/components/ui/badge'
 import type { ListQuery } from '../../model/sections'
 import { NoRows } from '../no-rows'
+import { OPEN_FIXES_MAX } from '../../model/sections'
 
 /** Errors without a solution yet. `allResolved` — there are errors and every one is solved. */
 export function OpenFixesCard({
@@ -52,7 +53,7 @@ export function OpenFixesCard({
         </div>
       ) : (
         // The phrase depends on the counts too: «Усе вирішено» flashed while the list was still loading.
-        <NoRows query={query}>
+        <NoRows query={query} stubs="entity" count={OPEN_FIXES_MAX}>
           <CardEmptyText>
             {allResolved
               ? 'Усе вирішено. Щоб повернутися до проблеми пізніше, зніміть у записі позначку «Вирішено».'

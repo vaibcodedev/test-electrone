@@ -5,8 +5,8 @@ import type { Subscription } from '@shared/domain/finance'
 import type { Idea } from '@shared/domain/ideas'
 import type { RecordMenuDef } from '@/components/common/record-menu/model'
 import type {
-  SkeletonFilters,
-  SkeletonKind
+  SkeletonKind,
+  SkeletonShape
 } from '@/components/common/feedback/page-skeleton/page-skeleton-model'
 import type { UiState } from '@/stores/ui-store'
 
@@ -17,14 +17,12 @@ import type { UiState } from '@/stores/ui-store'
  */
 
 /**
- * What a route tells the shell before its chunk arrives: the skeleton kind, the filter row of a list/grid page
- * (chip stubs, TagFilter) so the fallback has the page's shape, and `hub` — tabs of one section (FinanceNav)
- * share it, so switching a tab doesn't replay the page entrance over the same header.
+ * What a route tells the shell before its chunk arrives: the skeleton kind and the page's shape (SkeletonShape: its
+ * header, filter row and body), so the fallback has the page's geometry. `hub` — tabs of one section (finance) share
+ * it: switching a tab doesn't replay the page entrance over the same header, and the stub draws the real tab row.
  */
-export interface RouteHandle {
+export interface RouteHandle extends SkeletonShape {
   skeleton: SkeletonKind
-  filters?: SkeletonFilters
-  hub?: string
 }
 
 /** A component loaded on first use (`React.lazy` takes it as is). */

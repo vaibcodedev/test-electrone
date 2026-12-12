@@ -3,6 +3,7 @@ import { Award, Kanban, List, Plus } from 'lucide-react'
 import { type Platform } from '@shared/domain/freelance'
 import { naturalCompare } from '@shared/natural-sort'
 import { useApi, useInfiniteApi } from '@/api/query'
+import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
 import { capitalize } from '@/lib/format/format'
@@ -39,6 +40,10 @@ export function ProposalsTab({
   const base = { platformId: platform.id, search: term || undefined }
   // Kanban needs every card (and the niche chips count them); the list view pages through the server.
   const { data: all = [], isLoading } = useApi('proposals', 'list', base)
+  // The banner over the board (StaleBanner, the same query): the board waits for it, so the banner arriving later
+  // no longer pushes the columns down.
+  const stale = useApi('proposals', 'stale', { platformId: platform.id })
+  const settling = isLoading || stale.isLoading
   const paged = useInfiniteApi('proposals', 'list', {
     ...base,
     niche,
@@ -117,10 +122,12 @@ export function ProposalsTab({
           )
         }
       />
-      <StaleBanner platformId={platform.id} onOpen={setOpenId} />
+      {!settling && <StaleBanner platformId={platform.id} onOpen={setOpenId} />}
 
       <div className="flex min-h-0 flex-1 flex-col">
-        {emptyBase ? (
+        {settling ? (
+          <BodySkeleton kind="board" className="flex min-h-0 flex-1 flex-col" />
+        ) : emptyBase ? (
           <EmptyState
             illustration="mail"
             title="Відгуків поки немає"
