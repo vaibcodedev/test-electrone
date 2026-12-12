@@ -40,8 +40,12 @@ export interface PhoneSources {
     | 'expenses'
     | 'subscriptions'
     | 'subscriptionMonth'
+    | 'withdrawals'
+    | 'overview'
+    | 'livingLimits'
+    | 'living'
   >
-  debts: Pick<DebtsApi, 'list' | 'summary'>
+  debts: Pick<DebtsApi, 'list' | 'summary' | 'history'>
   plans: Pick<PlansApi, 'list' | 'context'>
   ideas: Pick<IdeasApi, 'list'>
   notes: Pick<NotesApi, 'list'>

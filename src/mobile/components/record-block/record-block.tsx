@@ -6,6 +6,7 @@ import { CopyButton } from '../copy-button'
 import { FactList } from '../fact-list'
 import { FigureTiles } from '../figure-tiles'
 import { HeroCard } from '../hero-card'
+import { LedgerList } from '../ledger-list'
 import { ProgressTile } from '../progress-tile'
 import { SafeMarkdown } from '../safe-markdown'
 import { TemplateFill } from '../template-fill'
@@ -51,6 +52,8 @@ export function RecordBlock({ block }: { block: Block }): ReactElement {
       return <FigureTiles items={block.items} label={block.label} />
     case 'progress':
       return <ProgressTile progress={block.progress} />
+    case 'ledger':
+      return <LedgerList label={block.label} rows={block.rows} note={block.note} />
     case 'markdown':
       return (
         <section className="flex flex-col gap-2">

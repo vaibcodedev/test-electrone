@@ -58,6 +58,9 @@ async function seeded(): Promise<{
       await s.fin.api().createRegularIncome({ title: 'Зарплата', amount: 1000 })
     ).id,
     'expense.update': (await s.fin.api().createExpense({ title: 'Кава', amount: 3, at })).id,
+    'subscription.update': (
+      await s.fin.api().createSubscription({ title: 'Хостинг', amount: 10, startedAt: at })
+    ).id,
     'debt.update': (
       await s.fin.debts.api().create({ title: 'Кредитка', startBalance: 1000, startAt: at - 1 })
     ).id,

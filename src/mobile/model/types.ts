@@ -74,8 +74,25 @@ export type Block =
   | { type: 'figures'; label?: string; items: Figure[] }
   /** A checklist's «4/10» tile with its segments. */
   | { type: 'progress'; progress: Progress }
+  /** A history, newest first (a debt's); `note` — under it (only the newest are here). */
+  | { type: 'ledger'; label: string; rows: LedgerRow[]; note?: string }
 
 export type TickTarget = { run: string } | { startOp: string }
+
+/** One line of a history (a debt's): what happened and when, then what it did to the balance and what is left. */
+export interface LedgerRow {
+  key: string
+  title: string
+  date: string
+  /** A line under it: interest in a payment, a note. */
+  detail?: string
+  /** The change, signed («−1 000 ₴», «+250 ₴»). */
+  change: string
+  /** The change lowers what is owed (drawn in success). */
+  down?: boolean
+  /** «залишок 9 000 ₴». */
+  after: string
+}
 
 export interface Entry {
   /** Unique within its section (the address of the record). */

@@ -18,6 +18,7 @@ import type {
 import { monthOf } from '@shared/domain/plans/months'
 import { asEdit, editShown } from './edits'
 import { withPendingDebts, withPendingPlans } from './pending-debts'
+import { moreEffect, withPendingLiving, withPendingPlatforms } from './pending-more'
 import type { OutboxSnapshotView } from './pending'
 
 /** Operations that move a total. */
@@ -28,6 +29,8 @@ const MONEY_OPS = new Set<PhoneOpType>([
   'subscription.pay',
   'debt.create',
   'debt.repay',
+  'debt.entry',
+  'withdrawal.create',
   'plan.contribute',
   'income.update',
   'expense.update',
@@ -89,10 +92,13 @@ export function pendingMoney(snapshot: PhoneSnapshot, view: OutboxSnapshotView):
 
 type Month = SectionData<'income'>['months'][number]
 
-/** One sum a phone entry adds to a month: income or an expense (of a category). */
-interface MonthEffect {
+/**
+ * One sum a phone entry adds to a month: income, an expense (of a category), or a withdrawal's fee — in the profit
+ * only, as Vault's month report counts it (its «Витрати» are the expense records).
+ */
+export interface MonthEffect {
   month: string
-  side: 'income' | 'expenses'
+  side: 'income' | 'expenses' | 'fee'
   amount: number
   currency: string
   category?: string
@@ -154,6 +160,9 @@ function monthEffect(
           }
         : { changed: [op.month] }
     }
+    case 'withdrawal.create':
+    case 'debt.entry':
+      return moreEffect(p, op, s)
     case 'income.update':
     case 'expense.update':
       return { changed: editMonths(op) }
@@ -192,6 +201,12 @@ function applyEffect(m: Month, e: MonthEffect): Month {
       otherIncome: plus(m.otherIncome, e.currency, e.amount),
       profit: plus(m.profit, e.currency, e.amount),
       pending: { ...pending, income: pending.income + 1 }
+    }
+  if (e.side === 'fee')
+    return {
+      ...m,
+      profit: plus(m.profit, e.currency, -e.amount),
+      pending: { ...pending, expenses: pending.expenses + 1 }
     }
   const category = e.category ?? 'other'
   const has = m.expensesByCategory.some((c) => c.category === category && c.currency === e.currency)
@@ -249,10 +264,15 @@ export function withPendingMoney(snapshot: PhoneSnapshot, view: OutboxSnapshotVi
   const s = snapshot.sections
   const sections: SnapshotSections = {
     ...s,
-    income: s.income && { ...s.income, months: withPendingMonths(s.income.months, s, list) },
+    income: s.income && {
+      ...s.income,
+      months: withPendingMonths(s.income.months, s, list),
+      platforms: s.income.platforms && withPendingPlatforms(s.income.platforms, list)
+    },
     expenses: s.expenses && {
       ...s.expenses,
-      months: withPendingMonths(s.expenses.months, s, list)
+      months: withPendingMonths(s.expenses.months, s, list),
+      living: s.expenses.living && withPendingLiving(s.expenses.living, list)
     },
     debts: s.debts && withPendingDebts(s.debts, list, snapshot.createdAt),
     plans: s.plans && withPendingPlans(s.plans, list)

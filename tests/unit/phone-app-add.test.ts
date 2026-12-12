@@ -125,6 +125,7 @@ describe('phone forms', () => {
     const { snapshot, ids } = await seeded()
     const targets: Partial<Record<OpFormType, string>> = {
       'debt.repay': ids.debt,
+      'debt.entry': ids.debt,
       'plan.contribute': ids.plan,
       'checklist.start': ids.template,
       'regular-income.receive': ids.regular,

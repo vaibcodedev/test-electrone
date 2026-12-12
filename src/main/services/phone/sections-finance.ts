@@ -8,6 +8,7 @@ import type { SectionData } from '@shared/domain/phone/snapshot'
 import { forecastPlans, type PlanResult } from '@shared/domain/plan-engine'
 import { addMonths, monthEnd, monthOf } from '@shared/domain/plans/months'
 import { log } from '../../core/logger'
+import { debtHistory, livingMonths, platformBalances, withdrawalsIn } from './sections-money'
 import { pageAll, type PhoneSources } from './sources'
 
 type S = PhoneSources
@@ -105,7 +106,15 @@ export async function incomeSection(
         currency: r.receivedCurrency
       }))
     })
-  return { months, other, contracts, regular, regularMonths }
+  return {
+    months,
+    other,
+    contracts,
+    regular,
+    regularMonths,
+    withdrawals: await withdrawalsIn(src, range),
+    platforms: await platformBalances(src)
+  }
 }
 
 /** `debtNames` — the Борги section goes too; otherwise interest rows don't carry the debt's name («Відсотки: Банк»). */
@@ -139,7 +148,9 @@ export async function expensesSection(
     active: s.active,
     essential: s.essential,
     ownExpense: s.ownExpense,
-    note: s.note
+    note: s.note,
+    updatedAt: s.updatedAt,
+    startedAt: s.startedAt
   }))
   // The page's «Регулярні платежі на <місяць>» for every month the phone can switch to.
   const regularMonths: NonNullable<SectionData<'expenses'>['regularMonths']> = []
@@ -153,39 +164,43 @@ export async function expensesSection(
         paidAmount: r.paidAmount
       }))
     })
-  return { months, items, regular, regularMonths }
+  return { months, items, regular, regularMonths, living: await livingMonths(src, months) }
 }
 
 export async function debtsSection(src: S): Promise<SectionData<'debts'>> {
   const s = await src.debts.summary()
-  const items = (await pageAll((q) => src.debts.list({ ...q, status: 'all' }))).map((d) => ({
-    id: d.id,
-    updatedAt: d.updatedAt,
-    title: d.title,
-    direction: d.direction,
-    kind: d.kind,
-    currency: d.currency,
-    balance: d.balance,
-    startBalance: d.startBalance,
-    status: d.status,
-    closedAt: d.closedAt,
-    dueAt: d.dueAt,
-    payDay: d.payDay,
-    rate: d.rate,
-    ratePeriod: d.ratePeriod,
-    minPayment: d.minPayment,
-    required: d.required,
-    paidThisMonth: d.paidThisMonth,
-    nextDueAt: d.nextDueAt,
-    overdue: d.overdue,
-    charged: d.charged,
-    note: d.note,
-    minPercent: d.minPercent,
-    graceUntil: d.graceUntil,
-    paymentsLeft: d.paymentsLeft,
-    monthlyFee: d.monthlyFee,
-    feeStopsEarly: d.feeStopsEarly
-  }))
+  const debts = await pageAll((q) => src.debts.list({ ...q, status: 'all' }))
+  const items: SectionData<'debts'>['items'] = []
+  for (const d of debts)
+    items.push({
+      id: d.id,
+      updatedAt: d.updatedAt,
+      title: d.title,
+      direction: d.direction,
+      kind: d.kind,
+      currency: d.currency,
+      balance: d.balance,
+      startBalance: d.startBalance,
+      status: d.status,
+      closedAt: d.closedAt,
+      dueAt: d.dueAt,
+      payDay: d.payDay,
+      rate: d.rate,
+      ratePeriod: d.ratePeriod,
+      minPayment: d.minPayment,
+      required: d.required,
+      paidThisMonth: d.paidThisMonth,
+      nextDueAt: d.nextDueAt,
+      overdue: d.overdue,
+      charged: d.charged,
+      note: d.note,
+      minPercent: d.minPercent,
+      graceUntil: d.graceUntil,
+      paymentsLeft: d.paymentsLeft,
+      monthlyFee: d.monthlyFee,
+      feeStopsEarly: d.feeStopsEarly,
+      history: await debtHistory(src, d.id)
+    })
   return {
     summary: {
       count: s.count,

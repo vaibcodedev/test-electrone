@@ -4,9 +4,11 @@
  */
 import {
   BadgeCheck,
+  BanknoteArrowDown,
   HandCoins,
   PencilLine,
   PiggyBank,
+  Plus,
   Rocket,
   WalletCards,
   type LucideIcon
@@ -14,6 +16,7 @@ import {
 import type { PhoneSection, PhoneSnapshot } from '@shared/domain/phone'
 import { addHref } from '../lib/route'
 import { editTarget } from './edits'
+import { BALANCE_PREFIX } from './money'
 import { INCOME_PREFIX, parseKey, PAYMENT_PREFIX, unpaidOf, waitingOf } from './regular'
 
 export interface RecordAction {
@@ -49,9 +52,17 @@ function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot)
     }
     case 'debts': {
       const d = s.debts?.items.find((x) => x.id === key)
-      return d && d.status !== 'closed'
-        ? [{ label: 'Погашення', href: addHref('debt.repay', key), icon: HandCoins }]
-        : []
+      if (!d) return []
+      // «Ще позичив» / «Нараховано відсотки» — the quieter one, also on a closed debt (as on the computer).
+      const more = {
+        label: 'Додати до боргу',
+        href: addHref('debt.entry', key),
+        icon: Plus,
+        quiet: true
+      }
+      return d.status !== 'closed'
+        ? [{ label: 'Погашення', href: addHref('debt.repay', key), icon: HandCoins }, more]
+        : [more]
     }
     case 'plans': {
       const p = s.plans?.items.find((x) => x.id === key)
@@ -60,6 +71,10 @@ function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot)
         : []
     }
     case 'income': {
+      if (key.startsWith(BALANCE_PREFIX))
+        return [
+          { label: 'Виплата', href: addHref('withdrawal.create', key), icon: BanknoteArrowDown }
+        ]
       const r = parseKey(INCOME_PREFIX, key)
       return r?.month && waitingOf(s.income, r.id, r.month).length
         ? [{ label: 'Отримано', href: addHref('regular-income.receive', key), icon: BadgeCheck }]

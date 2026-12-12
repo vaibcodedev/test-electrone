@@ -181,6 +181,24 @@ function describe(
         aside: debt ? fmtMoney(op.amount, debt.currency) : String(op.amount)
       }
     }
+    case 'debt.entry': {
+      const debt = snapshot.sections.debts?.items.find((d) => d.id === op.debtId)
+      return {
+        title: debt?.title ?? label,
+        hint: op.kind === 'interest' ? 'Нараховано відсотки' : 'Ще позичено',
+        aside: debt ? fmtMoney(op.amount, debt.currency) : String(op.amount)
+      }
+    }
+    case 'withdrawal.create': {
+      const from = snapshot.sections.income?.platforms?.find((p) => p.platformId === op.platformId)
+      return {
+        title: from?.name ?? (op.platformId ? label : 'Інше'),
+        hint: label,
+        aside: fmtMoney(op.amount, op.currency)
+      }
+    }
+    case 'subscription.create':
+      return { title: op.title, hint: label, aside: fmtMoney(op.amount, op.currency) }
     case 'plan.contribute': {
       const plan = snapshot.sections.plans?.items.find((p) => p.id === op.planId)
       return { title: plan?.title ?? label, hint: label, aside: fmtMoney(op.amount, op.currency) }

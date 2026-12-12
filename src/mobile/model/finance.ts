@@ -24,11 +24,13 @@ import {
   regularIncomeMonthEntry,
   type RegularPayment
 } from './regular'
+import { balanceEntry, livingEntries, showsBalance, withdrawalEntry } from './money'
 import type { Entry, Figure, Group, Mark } from './types'
 
 /**
- * The records of each month («Регулярні доходи на <місяць>»), kept for opening a record of a month the list was
- * switched to: never listed, counted or searched (sections.ts).
+ * The records of each month («Регулярні доходи на <місяць>», «На життя») and «Гроші на платформах», kept for opening a
+ * card of a month the list was switched to: never listed, counted or searched (sections.ts); a month's view shows its
+ * own (filters/money.ts).
  */
 export const MONTH_RECORDS = 'regular-months'
 
@@ -151,13 +153,19 @@ export function incomeGroups(data: SectionData<'income'>): SectionParts {
   const byMonth = (data.regularMonths ?? []).flatMap((m) =>
     incomesIn(data, m.month).map((r) => regularIncomeMonthEntry(r, m.month))
   )
+  const balances = (data.platforms ?? []).filter(showsBalance).map(balanceEntry)
   return {
     summary: monthTiles(latest(data.months)),
     groups: [
       { id: 'regular', title: 'Регулярні доходи', entries: ofMonth },
       { id: 'regular-templates', title: 'Регулярні доходи', entries: templates },
-      { id: MONTH_RECORDS, title: '', entries: byMonth },
+      { id: MONTH_RECORDS, title: '', entries: [...byMonth, ...balances] },
       { id: 'contracts', title: 'Оплати за проєктами', entries: contracts },
+      {
+        id: 'withdrawals',
+        title: 'Виплати з платформ',
+        entries: (data.withdrawals ?? []).map(withdrawalEntry)
+      },
       { id: 'other', title: 'Інші доходи', entries: other },
       {
         id: 'months',
@@ -185,7 +193,9 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
       ]
     })
   )
-  const regular = data.regular.map((s) => paymentEntry(s))
+  // A month's list: the month's rows, then the others, to be found and changed (filters/month.ts).
+  const regular = data.regular.filter((s) => !s.offMonth).map(paymentEntry)
+  const others = data.regular.filter((s) => s.offMonth).map(paymentEntry)
   const byMonth = (data.regularMonths ?? []).flatMap((m) =>
     paymentsIn(data, m.month).map((s) => paymentEntry(s))
   )
@@ -193,7 +203,8 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
     summary: monthTiles(latest(data.months)),
     groups: [
       { id: 'regular', title: 'Регулярні платежі', entries: regular },
-      { id: MONTH_RECORDS, title: '', entries: byMonth },
+      { id: 'regular-templates', title: 'Інші регулярні платежі', entries: others },
+      { id: MONTH_RECORDS, title: '', entries: [...byMonth, ...livingEntries(data.living ?? [])] },
       { id: 'items', title: 'Витрати', entries: items },
       {
         id: 'months',

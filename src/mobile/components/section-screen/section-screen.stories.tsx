@@ -13,6 +13,12 @@ import {
   SAMPLE_PLANS,
   SAMPLE_REPAYMENT
 } from '../../model/story-samples-money'
+import {
+  SAMPLE_GROCERIES,
+  SAMPLE_INTEREST,
+  SAMPLE_MORE_SNAPSHOT,
+  SAMPLE_WITHDRAWAL
+} from '../../model/story-samples-more'
 import type { SectionView } from '../../model/types'
 import { SectionScreen } from './section-screen'
 
@@ -104,5 +110,31 @@ export const ContributionFromPhone: Story = {
     section: sectionView('plans', withSaved.sections)!,
     canAdd: true,
     pending: pendingItems('plans', withSaved, saved)
+  }
+}
+
+const more = {
+  entries: [SAMPLE_WITHDRAWAL, SAMPLE_GROCERIES, SAMPLE_INTEREST],
+  recent: []
+}
+const withMore = withPendingMoney(SAMPLE_MORE_SNAPSHOT, more)
+const monthMore = (id: 'income' | 'expenses'): SectionView =>
+  filterSection(id, sectionView(id, withMore.sections)!, withMore.sections, NO_FILTERS)!.view
+
+/** Доходи of a month with «Виплати з платформ» and «Гроші на платформах»; a withdrawal made here waits. */
+export const IncomeWithdrawals: Story = {
+  args: {
+    section: monthMore('income'),
+    canAdd: true,
+    pending: pendingItems('income', withMore, more)
+  }
+}
+
+/** Витрати of a month: «На життя» with groceries bought here counted, and the payments of other months. */
+export const ExpensesLiving: Story = {
+  args: {
+    section: monthMore('expenses'),
+    canAdd: true,
+    pending: pendingItems('expenses', withMore, more)
   }
 }

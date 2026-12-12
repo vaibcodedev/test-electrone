@@ -13,21 +13,25 @@ const FIRST_SHORT_MONTH_RISK = 29
 /**
  * Day of the month (1–31) as a grid in a popover: one tap instead of typing a number. Arrow keys move between the
  * days. 29–31 say what happens in a shorter month, as the month list places it (`billingDayIn`: the last day).
- * `id` goes to the trigger so `Field htmlFor` names it.
+ * `id` goes to the trigger so `Field htmlFor` names it. `touch` — the phone app: 44px trigger and days (7 × 44 fits a
+ * 390px screen).
  */
 export function DayOfMonthField({
   id,
   value,
   onChange,
   invalid,
-  className
+  className,
+  size = 'default'
 }: {
   id?: string
   value: number | null
   onChange: (day: number) => void
   invalid?: boolean
   className?: string
+  size?: 'default' | 'touch'
 }): ReactElement {
+  const touch = size === 'touch'
   const [open, setOpen] = useState(false)
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -37,7 +41,12 @@ export function DayOfMonthField({
           type="button"
           variant="field"
           aria-invalid={invalid || undefined}
-          className={cn('w-full', value === null && 'text-muted-foreground', className)}
+          className={cn(
+            'w-full',
+            touch && 'h-11',
+            value === null && 'text-muted-foreground',
+            className
+          )}
         >
           <CalendarDays />
           {value === null ? 'Оберіть день' : `${value}-го числа`}
@@ -47,7 +56,7 @@ export function DayOfMonthField({
         <ToggleGroup
           type="single"
           variant="chip-neutral"
-          size="sm"
+          size={touch ? 'touch' : 'sm'}
           spacing={1}
           aria-label="День місяця"
           value={value === null ? '' : String(value)}
@@ -64,7 +73,7 @@ export function DayOfMonthField({
               key={d}
               value={String(d)}
               aria-label={`${d}-го числа`}
-              className="px-0"
+              className={touch ? 'w-11 px-0' : 'px-0'}
             >
               {d}
             </ToggleGroupItem>
