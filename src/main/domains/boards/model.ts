@@ -22,5 +22,23 @@ export const PRIORITY_LABEL: Record<string, string> = {
   urgent: 'терміново'
 }
 
+/**
+ * The one rule for a card's completion when it lands in a column by the person's move (or a restore): into «Готово»
+ * from an open column it is closed now, between two «Готово» columns it keeps its date, into an open column it is
+ * reopened. Always its own close or reopen, never «closed by the column» — that mark is set only when a column is made
+ * «Готово» (`updateColumn`), and only such cards are reopened when it is unmade.
+ */
+export function completionOnMove(
+  completedAt: number | null,
+  fromDone: boolean,
+  toDone: boolean,
+  at: number
+): { completedAt: number | null; completedByColumn: false } {
+  return {
+    completedAt: toDone ? (fromDone ? (completedAt ?? at) : at) : null,
+    completedByColumn: false
+  }
+}
+
 /** A card counts only while its board isn't in the trash (cards keep deletedAt = null when the board goes). */
 export const CARD_ON_LIVE_BOARD = sql`${cards.boardId} IN (SELECT ${boards.id} FROM ${boards} WHERE ${boards.deletedAt} IS NULL)`

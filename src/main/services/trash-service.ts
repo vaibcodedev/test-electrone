@@ -16,6 +16,7 @@ import type { AttachmentService } from './attachment-service'
 import type { SearchIndex } from './search-index'
 import type { FileStorage } from './file-storage'
 import type { EventBus } from '../core/event-bus'
+import { trashCredentialCount, withCredentials } from './trash-credentials'
 
 export const TRASH_TTL_MS = 30 * DAY_MS
 
@@ -57,7 +58,7 @@ export class TrashService {
    * (id, deletedAt) pairs via SQL; full rows are loaded only for the requested page.
    */
   page(limit?: number, offset = 0): TrashItem[] {
-    if (!limit) return this.list().slice(offset)
+    if (!limit) return withCredentials(this.registry, this.list().slice(offset))
     const want = offset + limit
     const keys: { d: EntityDescriptor; id: string; deletedAt: number }[] = []
     for (const d of this.registry.all()) {
@@ -84,7 +85,12 @@ export class TrashService {
         purgeAt: row.deletedAt! + TRASH_TTL_MS
       })
     }
-    return items
+    return withCredentials(this.registry, items)
+  }
+
+  /** Accesses «Очистити кошик» deletes for good with the clients and projects in it (trash-credentials.ts). */
+  credentialCount(): number {
+    return trashCredentialCount(this.ctx.orm, this.registry)
   }
 
   list(): TrashItem[] {
@@ -267,6 +273,7 @@ export class TrashService {
         return this.page(p.limit, p.offset)
       },
       count: async () => this.count(),
+      credentialCount: async () => this.credentialCount(),
       restore: async (ref) => {
         this.restore(entityRefSchema.parse(ref))
         bus.dataChanged('all')

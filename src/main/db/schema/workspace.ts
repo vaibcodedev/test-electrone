@@ -63,6 +63,11 @@ export const cards = sqliteTable(
     dueAt: integer(),
     position: real().notNull(),
     completedAt: integer(),
+    /**
+     * Closed only because its column was made «Готово»: unmaking it reopens just these cards. Any other close or
+     * reopen (a move, a restore, a new card) clears the mark, so a card closed by the person keeps its date.
+     */
+    completedByColumn: integer({ mode: 'boolean' }).notNull().default(false),
     /** Repeat rule (CardRepeat); null — the card doesn't repeat. */
     repeat: text({ mode: 'json' }).$type<CardRepeat>(),
     /** The next card of the series, created when this one reached «Готово» — at most one per card. */

@@ -96,6 +96,82 @@ describe('«Готово» column flag', () => {
     expect(row(trashed.id)?.completedAt).not.toBeNull()
   })
 
+  it('unmaking «Готово» reopens only the cards it closed; cards closed by the person keep their date', async () => {
+    const board = await v.api.boards.create({ title: 'Дошка' })
+    const cols = v.boards.columns(board.id)
+    const col = cols[1]
+    const row = (id: string): typeof cards.$inferSelect | undefined =>
+      v.db.orm.select().from(cards).where(eq(cards.id, id)).get()
+    const open = await v.api.cards.create({
+      boardId: board.id,
+      columnId: col.id,
+      title: 'Відкрита'
+    })
+    await v.api.boards.updateColumn({ id: col.id, patch: { isDone: true } })
+    expect(row(open.id)).toMatchObject({ completedByColumn: true })
+    // Closed by the person: moved here, created here — the flip had nothing to close.
+    const moved = await v.api.cards.create({
+      boardId: board.id,
+      columnId: cols[0].id,
+      title: 'Моя'
+    })
+    await v.api.cards.move({ cardId: moved.id, columnId: col.id, index: 0 })
+    const made = await v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Одразу' })
+    v.db.orm.update(cards).set({ completedAt: 1000 }).where(eq(cards.id, moved.id)).run()
+    const madeAt = row(made.id)!.completedAt
+
+    await v.api.boards.updateColumn({ id: col.id, patch: { isDone: false } })
+    expect(row(open.id)).toMatchObject({ completedAt: null, completedByColumn: false })
+    expect(row(moved.id)).toMatchObject({ completedAt: 1000, completedByColumn: false })
+    expect(row(made.id)?.completedAt).toBe(madeAt)
+
+    // Made «Готово» again: the person's dates stay, the reopened card is closed by the column once more.
+    await v.api.boards.updateColumn({ id: col.id, patch: { isDone: true } })
+    expect(row(moved.id)).toMatchObject({ completedAt: 1000, completedByColumn: false })
+    expect(row(open.id)?.completedByColumn).toBe(true)
+    // A move of the person's own clears the mark: unmaking no longer reopens it.
+    await v.api.cards.move({ cardId: open.id, columnId: cols[3].id, index: 0 })
+    await v.api.cards.move({ cardId: open.id, columnId: col.id, index: 0 })
+    expect(row(open.id)?.completedByColumn).toBe(false)
+    await v.api.boards.updateColumn({ id: col.id, patch: { isDone: false } })
+    expect(row(open.id)?.completedAt).not.toBeNull()
+  })
+
+  it('a card left closed in an open column gets a new date when moved into «Готово» again', async () => {
+    const board = await v.api.boards.create({ title: 'Дошка' })
+    const cols = v.boards.columns(board.id)
+    const row = (id: string): typeof cards.$inferSelect | undefined =>
+      v.db.orm.select().from(cards).where(eq(cards.id, id)).get()
+    const card = await v.api.cards.create({ boardId: board.id, columnId: cols[1].id, title: 'Ок' })
+    await v.api.cards.move({ cardId: card.id, columnId: cols[3].id, index: 0 })
+    v.db.orm.update(cards).set({ completedAt: 1000 }).where(eq(cards.id, card.id)).run()
+    await v.api.boards.updateColumn({ id: cols[3].id, patch: { isDone: false } })
+    expect(row(card.id)?.completedAt).toBe(1000)
+    await v.api.boards.updateColumn({ id: cols[1].id, patch: { isDone: true } })
+    await v.api.cards.move({ cardId: card.id, columnId: cols[1].id, index: 0 })
+    expect(row(card.id)?.completedAt).toBeGreaterThan(1000)
+  })
+
+  it('a restore matches the card to its column the way the flip did', async () => {
+    const board = await v.api.boards.create({ title: 'Дошка' })
+    const cols = v.boards.columns(board.id)
+    const done = cols[3]
+    const row = (id: string): typeof cards.$inferSelect | undefined =>
+      v.db.orm.select().from(cards).where(eq(cards.id, id)).get()
+    const byFlip = await v.api.cards.create({ boardId: board.id, columnId: cols[1].id, title: 'А' })
+    await v.api.boards.updateColumn({ id: cols[1].id, patch: { isDone: true } })
+    const mine = await v.api.cards.create({ boardId: board.id, columnId: done.id, title: 'Б' })
+    await v.api.cards.remove(byFlip.id)
+    await v.api.cards.remove(mine.id)
+    await v.api.boards.updateColumn({ id: cols[1].id, patch: { isDone: false } })
+    await v.api.boards.updateColumn({ id: done.id, patch: { isDone: false } })
+
+    v.trash.restore({ type: 'card', id: byFlip.id })
+    v.trash.restore({ type: 'card', id: mine.id })
+    expect(row(byFlip.id)).toMatchObject({ completedAt: null, completedByColumn: false })
+    expect(row(mine.id)?.completedAt).not.toBeNull()
+  })
+
   it('moving a closed card to another «Готово» column, or with its column deleted, keeps the date', async () => {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const done = v.boards.columns(board.id).find((c) => c.isDone)!

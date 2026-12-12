@@ -78,13 +78,23 @@ export class BoardsModule extends BoardsTemplates {
             const closing = patch.isDone
               ? this.db.select().from(cards).where(live).orderBy(asc(cards.position)).all()
               : []
-            this.db
-              .update(cards)
-              .set({
-                completedAt: patch.isDone ? sql`coalesce(${cards.completedAt}, ${now()})` : null
-              })
-              .where(live)
-              .run()
+            // Closing marks only the cards it closes; unmaking reopens only those — a card closed by the person
+            // (moved here, created here) keeps its date. SQLite reads every SET value from the row before the update.
+            if (patch.isDone)
+              this.db
+                .update(cards)
+                .set({
+                  completedAt: sql`coalesce(${cards.completedAt}, ${now()})`,
+                  completedByColumn: sql`${cards.completedByColumn} OR ${cards.completedAt} IS NULL`
+                })
+                .where(live)
+                .run()
+            else
+              this.db
+                .update(cards)
+                .set({ completedAt: null, completedByColumn: false })
+                .where(and(live, eq(cards.completedByColumn, true)))
+                .run()
             // The column became «Готово»: its cards are closed as by a move there, a repeating one gets its next.
             const out: CardRepeatOutcome = {}
             for (const card of closing) this.spawnNext(card, col.boardId, out)
@@ -114,7 +124,13 @@ export class BoardsModule extends BoardsTemplates {
               .update(cards)
               .set({
                 columnId: target.id,
-                completedAt: target.isDone ? sql`coalesce(${cards.completedAt}, ${now()})` : null
+                // As a move of each card (completionOnMove): from «Готово» into «Готово» the date stays.
+                completedAt: !target.isDone
+                  ? null
+                  : col.isDone
+                    ? sql`coalesce(${cards.completedAt}, ${now()})`
+                    : now(),
+                completedByColumn: false
               })
               .where(eq(cards.columnId, id))
               .run()

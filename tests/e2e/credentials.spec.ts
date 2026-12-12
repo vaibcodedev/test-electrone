@@ -118,4 +118,31 @@ test.describe('доступи: видалення клієнта', () => {
     await expect(ask).toHaveCount(0)
     expect((await rpc('clients.get', client.id))?.name).toBe(`Клієнт ${token}`)
   })
+
+  test('у кошику «Видалити назавжди?» і «Очистити кошик?» кажуть, скільки доступів зникне', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = uid()
+    const client = await rpc('clients.create', { name: `Клієнт ${token}` })
+    for (const label of ['Хостинг', 'Пошта'])
+      await rpc('credentials.create', { kind: 'account', clientId: client.id, label })
+    await rpc('clients.remove', client.id)
+
+    await go('/trash')
+    const row = win.locator('[data-slot="item"]').filter({ hasText: `Клієнт ${token}` })
+    await row.getByRole('button', { name: 'Видалити назавжди' }).click()
+    const ask = win.getByRole('alertdialog', { name: 'Видалити назавжди?' })
+    await expect(ask).toContainText('назавжди зникнуть його 2 доступи з паролями й ключами')
+    await ask.getByRole('button', { name: 'Скасувати' }).click()
+    await expect(ask).toHaveCount(0)
+
+    await win.getByRole('button', { name: 'Очистити', exact: true }).click()
+    const empty = win.getByRole('alertdialog', { name: 'Очистити кошик?' })
+    // Other tests may leave clients in the trash too: at least these two.
+    await expect(empty).toContainText(/зникнуть їхні \d+ доступ\S* з паролями й ключами/)
+    await empty.getByRole('button', { name: 'Скасувати' }).click()
+    await expect(empty).toHaveCount(0)
+    expect(await rpc('trash.credentialCount')).toBeGreaterThanOrEqual(2)
+  })
 })

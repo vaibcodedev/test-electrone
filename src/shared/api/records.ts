@@ -82,6 +82,8 @@ export interface RecordsApi {
 export interface TrashApi {
   list(args?: PageQuery): Promise<TrashItem[]>
   count(): Promise<number>
+  /** Accesses (with passwords and keys) «Очистити кошик» deletes along with the clients and projects in it. */
+  credentialCount(): Promise<number>
   restore(ref: EntityRef): Promise<void>
   purge(ref: EntityRef): Promise<void>
   empty(): Promise<number>

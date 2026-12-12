@@ -75,6 +75,8 @@ export interface TrashItem extends EntitySummary {
   deletedAt: number
   /** Timestamp when it will be purged automatically. */
   purgeAt: number
+  /** A client / project: its own accesses (passwords, keys) that go with it for good. Absent — none. */
+  credentialCount?: number
 }
 
 /* ───────────── Files ───────────── */
