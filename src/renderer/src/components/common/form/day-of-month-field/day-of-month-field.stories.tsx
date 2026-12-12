@@ -11,11 +11,11 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-function Demo({ start }: { start: number | null }): ReactElement {
+function Demo({ start, size }: { start: number | null; size?: 'default' | 'touch' }): ReactElement {
   const [day, setDay] = useState<number | null>(start)
   return (
-    <div className="w-56">
-      <DayOfMonthField value={day} onChange={setDay} />
+    <div className={size === 'touch' ? 'w-80' : 'w-56'}>
+      <DayOfMonthField value={day} onChange={setDay} size={size} />
     </div>
   )
 }
@@ -23,3 +23,5 @@ function Demo({ start }: { start: number | null }): ReactElement {
 export const Default: Story = { render: () => <Demo start={5} /> }
 export const Empty: Story = { render: () => <Demo start={null} /> }
 export const EndOfMonth: Story = { render: () => <Demo start={31} /> }
+/** The phone app: 44px trigger and days. */
+export const Touch: Story = { render: () => <Demo start={20} size="touch" /> }

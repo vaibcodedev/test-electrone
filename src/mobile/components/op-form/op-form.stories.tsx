@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FORMS } from '../../model/forms'
 import { SAMPLE_SNAPSHOT } from '../../model/story-samples'
 import { SAMPLE_MONEY_SNAPSHOT } from '../../model/story-samples-money'
+import { SAMPLE_MORE_SNAPSHOT } from '../../model/story-samples-more'
 import { OpForm } from './op-form'
 
 const ctx = { snapshot: SAMPLE_SNAPSHOT, now: Date.now() }
@@ -74,4 +75,32 @@ export const Received: Story = {
 /** «Оплачено» for a regular payment of the month. */
 export const Paid: Story = {
   args: { spec: FORMS['subscription.pay'], ctx: { ...moneyCtx, target: 'r-s2@2026-12' } }
+}
+
+const moreCtx = { snapshot: SAMPLE_MORE_SNAPSHOT, now: new Date(2026, 11, 10, 18).getTime() }
+
+/** A new regular payment: the day of month from a grid; a day gone this month says the first payment is next month. */
+export const Subscription: Story = {
+  args: {
+    spec: {
+      ...FORMS['subscription.create'],
+      initial: (c) => ({ ...FORMS['subscription.create'].initial(c), billingDay: 5 })
+    },
+    ctx: moreCtx
+  }
+}
+
+/** «Редагувати» a regular payment: «Активний» instead of the link. */
+export const EditSubscription: Story = {
+  args: { spec: FORMS['subscription.update'], ctx: { ...moreCtx, target: 's2' } }
+}
+
+/** A withdrawal from the platform with the most money: the rate between two currencies, what will come. */
+export const Withdrawal: Story = {
+  args: { spec: FORMS['withdrawal.create'], ctx: moreCtx }
+}
+
+/** «Додати до боргу»: more borrowed or interest charged. */
+export const DebtEntry: Story = {
+  args: { spec: FORMS['debt.entry'], ctx: { ...moreCtx, target: 'd1' } }
 }

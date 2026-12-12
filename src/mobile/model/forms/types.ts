@@ -68,6 +68,8 @@ export type FieldSpec = FieldBase &
         unit?: (draft: Draft) => string
       }
     | { kind: 'date' }
+    /** A day of the month (1–31) from a grid, as the desktop's: one tap, no keyboard. */
+    | { kind: 'day' }
     | {
         kind: 'month'
         min: (ctx: FormContext) => string

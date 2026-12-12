@@ -41,8 +41,16 @@ const BUILD: {
   questions: questionGroups
 }
 
-/** Month totals are not records: they don't count; the records of each month are the same records again. */
-const NOT_RECORDS = new Set(['months', MONTH_RECORDS])
+/**
+ * Month totals are not records: they don't count; the records of each month are the same records again; nor do a
+ * month's limits and the platforms' balances (filters/month.ts).
+ */
+export const NOT_RECORDS: ReadonlySet<string> = new Set([
+  'months',
+  MONTH_RECORDS,
+  'living',
+  'balances'
+])
 
 /** Groups only for opening a record (finance.ts): never listed or searched. */
 const listed = (g: Group): boolean => g.id !== MONTH_RECORDS

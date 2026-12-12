@@ -16,6 +16,7 @@ import {
   claudeCreateOp,
   clientCreateOp,
   debtCreateOp,
+  debtEntryOp,
   debtRepayOp,
   expenseCreateOp,
   ideaCreateOp,
@@ -29,9 +30,11 @@ import {
   questionCreateOp,
   regularIncomeCreateOp,
   regularIncomeReceiveOp,
+  subscriptionCreateOp,
   subscriptionPayOp,
   templateCreateOp,
   webUrl,
+  withdrawalCreateOp,
   wordCreateOp,
   type PhoneOpInput,
   type PhoneSection
@@ -40,6 +43,8 @@ import { checklistCreate, checklistStart, client, project } from './clients'
 import { debt, debtRepay } from './debts'
 import { expense, income, plan, planContribute } from './finance'
 import { regularIncome, regularIncomeEdit, regularIncomeReceive, subscriptionPay } from './regular'
+import { debtEntry, withdrawal } from './money'
+import { subscription, subscriptionEdit } from './subscription'
 import { bookmark, claude, idea, library, note, question, template, word } from './records'
 import { expenseEdit, debtEdit, incomeEdit, planEdit } from './edit-finance'
 import {
@@ -78,8 +83,11 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'regular-income.receive': regularIncomeReceive,
   'expense.create': expense,
   'subscription.pay': subscriptionPay,
+  'subscription.create': subscription,
+  'withdrawal.create': withdrawal,
   'debt.create': debt,
   'debt.repay': debtRepay,
+  'debt.entry': debtEntry,
   'plan.create': plan,
   'plan.contribute': planContribute,
   'idea.create': idea,
@@ -96,6 +104,7 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'income.update': incomeEdit,
   'regular-income.update': regularIncomeEdit,
   'expense.update': expenseEdit,
+  'subscription.update': subscriptionEdit,
   'debt.update': debtEdit,
   'plan.update': planEdit,
   'idea.update': ideaEdit,
@@ -112,8 +121,8 @@ export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   checklists: ['checklist.create', 'checklist.start'],
   templates: ['template.create'],
   clients: ['client.create', 'project.create'],
-  income: ['income.create', 'regular-income.create'],
-  expenses: ['expense.create'],
+  income: ['income.create', 'regular-income.create', 'withdrawal.create'],
+  expenses: ['expense.create', 'subscription.create'],
   debts: ['debt.create'],
   plans: ['plan.create'],
   ideas: ['idea.create'],
@@ -132,7 +141,10 @@ export const FORM_SHORT: Partial<Record<OpFormType, string>> = {
   'client.create': 'Клієнт',
   'project.create': 'Проєкт',
   'income.create': 'Разовий',
-  'regular-income.create': 'Регулярний'
+  'regular-income.create': 'Регулярний',
+  'withdrawal.create': 'Виплата',
+  'expense.create': 'Разова',
+  'subscription.create': 'Регулярний'
 }
 
 const SCHEMA: Record<OpFormType, z.ZodObject> = {
@@ -146,8 +158,11 @@ const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'regular-income.receive': regularIncomeReceiveOp,
   'expense.create': expenseCreateOp,
   'subscription.pay': subscriptionPayOp,
+  'subscription.create': subscriptionCreateOp,
+  'withdrawal.create': withdrawalCreateOp,
   'debt.create': debtCreateOp,
   'debt.repay': debtRepayOp,
+  'debt.entry': debtEntryOp,
   'plan.create': planCreateOp,
   'plan.contribute': planContributeOp,
   'idea.create': ideaCreateOp,
@@ -165,6 +180,7 @@ const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'income.update': incomeCreateOp,
   'regular-income.update': regularIncomeInputSchema,
   'expense.update': expenseCreateOp,
+  'subscription.update': subscriptionCreateOp,
   'debt.update': debtInputSchema,
   'plan.update': planInputSchema,
   'idea.update': ideaCreateOp,

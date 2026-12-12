@@ -31,6 +31,7 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'income.update': ['income', 'other'],
   'regular-income.update': ['income', 'regular'],
   'expense.update': ['expenses', 'items'],
+  'subscription.update': ['expenses', 'regular'],
   'debt.update': ['debts', 'items'],
   'plan.update': ['plans', 'items'],
   'idea.update': ['ideas'],
@@ -61,7 +62,8 @@ const KEY_PREFIX: Partial<Record<PhoneEditOpType, string>> = {
   'project.update': 'p-',
   'income.update': 'o-',
   'regular-income.update': 'ri-',
-  'expense.update': 'e-'
+  'expense.update': 'e-',
+  'subscription.update': 'r-'
 }
 
 /** The record's address in its section. */
@@ -93,12 +95,14 @@ export function editTarget(
     if (PHONE_OP_SECTION[op] !== section) continue
     const prefix = KEY_PREFIX[op] ?? ''
     if (prefix && !key.startsWith(prefix)) continue
-    // A regular income of a month (`ri-<id>@<yyyy-mm>`) changes as its template does.
+    // A regular income or payment of a month (`ri-<id>@<yyyy-mm>`) changes as its template does.
     const id = key.slice(prefix.length).split('@')[0]
     const rec = listOf(snapshot.sections, op)?.find((r) => r.id === id)
     if (!rec) continue
     if (op === 'checklist.update' && rec.kind !== 'template') return null
     if (op === 'expense.update' && (rec.regular || rec.debt)) return null
+    // An older Vault's copy has no version of it to check a change against.
+    if (op === 'subscription.update' && rec.updatedAt === undefined) return null
     return { op, id }
   }
   return null

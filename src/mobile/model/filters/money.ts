@@ -1,12 +1,8 @@
-/** Filter rows of Клієнти й проєкти, Борги, Доходи and Витрати, as their pages in Vault have them. */
+/** Filter rows of Клієнти й проєкти and Борги, as their pages in Vault have them (Доходи, Витрати — month.ts). */
 import { DIRECTION_LABEL } from '@/domains/finance/debts/model/labels'
 import { NO_PLATFORM } from '@/domains/crm/model/labels'
-import { monthName } from '@/lib/format/month'
 import { PROJECT_STATUS_LABEL, PROJECT_STATUSES } from '@shared/domain/crm'
 import type { SectionData } from '@shared/domain/phone'
-import { monthOf } from '@shared/domain/plans/months'
-import { incomesIn, incomesOff, paymentsIn } from '../regular'
-import type { SectionView } from '../types'
 import { contains, valueOf } from './helpers'
 import type { Control, FilterState, SectionFilter } from './types'
 
@@ -185,92 +181,4 @@ export const debtsFilter: SectionFilter<'debts'> = {
       .sort((a, b) => (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0))
     return { ...view, groups: entries.length ? [{ id: 'debts', title: '', entries }] : [] }
   }
-}
-
-/* ───────── Доходи й витрати: the month ───────── */
-
-const MONTH = 'month'
-
-/** The months the snapshot has totals for, newest first. */
-const monthsOf = (data: { months: { month: string }[] }): string[] =>
-  [...new Set(data.months.map((m) => m.month))].sort().reverse()
-
-/** The chosen month while the snapshot has it; otherwise its newest. */
-function monthIn(data: { months: { month: string }[] }, state: FilterState): string {
-  const months = monthsOf(data)
-  const chosen = valueOf(state, MONTH)
-  return chosen && months.includes(chosen) ? chosen : (months[0] ?? '')
-}
-
-const monthControl = (data: { months: { month: string }[] }, state: FilterState): Control[] => {
-  const months = monthsOf(data)
-  return months.length ? [{ kind: 'month', id: MONTH, value: monthIn(data, state), months }] : []
-}
-
-/** The page's cards of the month, in its order; the first tile needs no month — the switch over it names it. */
-const titled = (
-  view: SectionView,
-  titles: Record<string, string>,
-  order: string[]
-): SectionView => ({
-  ...view,
-  summary: view.summary?.map((f, i) => (i === 0 ? { ...f, label: 'Дохід' } : f)),
-  groups: order.flatMap((id) =>
-    view.groups.filter((g) => g.id === id).map((g) => ({ ...g, title: titles[id] ?? g.title }))
-  )
-})
-
-export const incomeFilter: SectionFilter<'income'> = {
-  controls: monthControl,
-  apply: (data, state) => {
-    const month = monthIn(data, state)
-    return {
-      months: data.months.filter((m) => m.month === month),
-      other: data.other.filter((i) => monthOf(i.at) === month),
-      contracts: data.contracts.filter((c) => monthOf(c.paidAt) === month),
-      // The month's regular incomes (with their occurrences), then the switched-off ones, to be found and changed.
-      regular: [...incomesIn(data, month), ...incomesOff(data, month)]
-    }
-  },
-  // The page's cards for the month: regular income, other income, then contract payments; the month's totals last.
-  shape: (view, state, data) => {
-    const month = monthName(monthIn(data, state))
-    return titled(
-      view,
-      {
-        regular: `Регулярні доходи на ${month}`,
-        'regular-templates': 'Вимкнені регулярні доходи',
-        other: `Інші доходи за ${month}`,
-        contracts: 'Оплати за контрактами',
-        months: 'Підсумки місяця'
-      },
-      ['regular', 'other', 'contracts', 'regular-templates', 'months']
-    )
-  },
-  ownSummary: true
-}
-
-export const expensesFilter: SectionFilter<'expenses'> = {
-  controls: monthControl,
-  apply: (data, state) => {
-    const month = monthIn(data, state)
-    return {
-      months: data.months.filter((m) => m.month === month),
-      items: data.items.filter((e) => monthOf(e.at) === month),
-      regular: paymentsIn(data, month)
-    }
-  },
-  shape: (view, state, data) => {
-    const month = monthName(monthIn(data, state))
-    return titled(
-      view,
-      {
-        regular: `Регулярні платежі на ${month}`,
-        items: `Витрати за ${month}`,
-        months: 'Підсумки місяця'
-      },
-      ['regular', 'items', 'months']
-    )
-  },
-  ownSummary: true
 }

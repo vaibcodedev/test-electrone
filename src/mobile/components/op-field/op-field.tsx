@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { Combobox } from '@/components/common/form/combobox'
 import { DatePicker } from '@/components/common/form/date-picker'
+import { DayOfMonthField } from '@/components/common/form/day-of-month-field'
 import { Field } from '@/components/common/form/field'
 import { NumberField } from '@/components/common/form/number-field'
 import { Segmented } from '@/components/common/form/segmented'
@@ -159,6 +160,15 @@ function control(
           onChange={set}
           clearable={!!f.nullable}
           className="[&_button]:h-11"
+        />
+      )
+    case 'day':
+      return (
+        <DayOfMonthField
+          id={id}
+          size="touch"
+          value={typeof value === 'number' ? value : null}
+          onChange={set}
         />
       )
     case 'month':

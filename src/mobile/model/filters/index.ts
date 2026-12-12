@@ -3,10 +3,11 @@
  * have no filters in Vault and none here.
  */
 import type { PhoneSection, SectionData, SnapshotSections } from '@shared/domain/phone'
-import { sectionView } from '../sections'
+import { NOT_RECORDS, sectionView } from '../sections'
 import type { SectionView } from '../types'
 import { bookmarksFilter, englishFilter, questionsFilter } from './knowledge'
-import { clientsFilter, debtsFilter, expensesFilter, incomeFilter } from './money'
+import { clientsFilter, debtsFilter } from './money'
+import { expensesFilter, incomeFilter } from './month'
 import {
   checklistsFilter,
   claudeFilter,
@@ -52,9 +53,9 @@ export interface FilteredSection {
   filtered: boolean
 }
 
-/** Month totals are not records: they don't count. */
+/** Month totals, limits and balances are not records: they don't count. */
 const counted = (view: SectionView): number =>
-  view.groups.filter((g) => g.id !== 'months').reduce((n, g) => n + g.entries.length, 0)
+  view.groups.filter((g) => !NOT_RECORDS.has(g.id)).reduce((n, g) => n + g.entries.length, 0)
 
 /** `full` — the whole section (its totals and warning stay); null — the section has no filters. */
 export function filterSection<S extends PhoneSection>(

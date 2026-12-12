@@ -172,10 +172,66 @@ function stubSources(): PhoneSources {
         dueAt: NOW,
         expenseId: 'e1',
         paidAmount: 90
-      })
+      }),
+      withdrawals: listOf({
+        ...base,
+        platformId: 'pl',
+        amount: 100,
+        currency: 'USD',
+        fee: 2,
+        rate: 41,
+        receivedCurrency: 'UAH',
+        received: 4018,
+        method: 'Payoneer',
+        at: NOW,
+        note: ''
+      }),
+      overview: async () =>
+        ({
+          months: [],
+          monthlySubscriptions: {},
+          platformBalances: [
+            { platformId: 'pl', name: 'Upwork', currency: 'USD', balance: 250, ...leaky }
+          ],
+          ...leaky
+        }) as never,
+      livingLimits: listOf({ ...base, category: 'groceries', currency: 'UAH', amount: 8000 }),
+      living: async ({ month: m }) =>
+        ({
+          month: m,
+          rows: [
+            {
+              limitId: 'l1',
+              category: 'groceries',
+              currency: 'UAH',
+              limit: 8000,
+              spent: 2500,
+              otherCurrencies: {},
+              ...leaky
+            }
+          ],
+          budget: { UAH: 8000 },
+          spent: { UAH: 2500 },
+          ...leaky
+        }) as never
     },
     debts: {
       list: listOf({ ...base, title: 'Кредитка', balance: 500, overdue: null }),
+      history: listOf({
+        ...base,
+        debtId: 'd',
+        kind: 'repay',
+        at: NOW,
+        amount: 100,
+        charge: null,
+        spent: null,
+        spentCurrency: null,
+        forMonth: null,
+        note: 'Див. [Відпустка](vault:finplan/f1)',
+        delta: -100,
+        balanceAfter: 400,
+        charged: 0
+      }),
       summary: async () =>
         ({
           count: 1,
@@ -237,6 +293,21 @@ describe('phone snapshot: stand-in sources', () => {
     // The plan engine could not count this context: the plan still goes, without numbers.
     expect(snap.sections.plans?.items[0]).toMatchObject({ title: 'Відпустка', status: 'unknown' })
     expect(snap.sections.income?.months).toHaveLength(12)
+    // «Виплати з платформ», «Гроші на платформах», «На життя» of every month, a debt's history: their fields only.
+    expect(snap.sections.income?.withdrawals?.[0]).toMatchObject({
+      amount: 100,
+      fee: 2,
+      received: 4018
+    })
+    expect(snap.sections.income?.platforms).toEqual([
+      { platformId: 'pl', name: 'Upwork', currency: 'USD', balance: 250 }
+    ])
+    expect(snap.sections.expenses?.living).toHaveLength(12)
+    expect(snap.sections.expenses?.living?.[0].rows[0]).toMatchObject({ limit: 8000, spent: 2500 })
+    expect(snap.sections.debts?.items[0].history?.[0]).toMatchObject({
+      delta: -100,
+      balanceAfter: 400
+    })
     expect(snapshotSchema.safeParse(JSON.parse(json)).success).toBe(true)
   })
 
@@ -295,6 +366,11 @@ describe('phone snapshot: names of records the phone never shows', () => {
       debtId: 'd1'
     })
     const off = JSON.stringify(await buildSnapshot(src, ['notes', 'expenses'], NOW, 't'))
+    // A debt's history goes with Борги only; its links to plans hide while Фінплани is off.
+    expect(off).not.toContain('balanceAfter')
+    const debtsOnly = JSON.stringify(await buildSnapshot(src, ['debts'], NOW, 't'))
+    expect(debtsOnly).toContain('balanceAfter')
+    expect(debtsOnly).not.toContain('finplan/f1')
     for (const name of ['Клієнтський сервер', 'Монобанк', 'Відпустка', 'devProject/p1', 'debt/d1'])
       expect(off).not.toContain(name)
     expect(off).toContain('[Ідея](vault:idea/i1)')

@@ -3,6 +3,7 @@ import { markEdited, withPhoneEdits } from '../../model/edits'
 import { recordActions } from '../../model/record-actions'
 import { findEntry, sectionViews } from '../../model/sections'
 import { SAMPLE_MONEY_SNAPSHOT } from '../../model/story-samples-money'
+import { SAMPLE_MORE_SNAPSHOT } from '../../model/story-samples-more'
 import { RecordActions } from '../record-actions'
 import {
   SAMPLE_EDITS,
@@ -51,4 +52,33 @@ export const RegularIncomeMonth: Story = {
     entry: findEntry(money, weeklyKey)!,
     children: <RecordActions actions={recordActions('income', weeklyKey, SAMPLE_MONEY_SNAPSHOT)} />
   }
+}
+
+const debts = sectionViews(SAMPLE_MORE_SNAPSHOT).find((v) => v.id === 'debts')!
+
+/** A debt with its history, «Погашення», «Додати до боргу» and «Редагувати». */
+export const DebtHistory: Story = {
+  args: {
+    section: debts,
+    entry: findEntry(debts, 'd1')!,
+    children: <RecordActions actions={recordActions('debts', 'd1', SAMPLE_MORE_SNAPSHOT)} />
+  }
+}
+
+const income = sectionViews(SAMPLE_MORE_SNAPSHOT).find((v) => v.id === 'income')!
+
+/** «Гроші на платформах»: the balance of one platform, «Виплата» from it. */
+export const PlatformBalance: Story = {
+  args: {
+    section: income,
+    entry: findEntry(income, 'pb-pl1')!,
+    children: <RecordActions actions={recordActions('income', 'pb-pl1', SAMPLE_MORE_SNAPSHOT)} />
+  }
+}
+
+const expenses = sectionViews(SAMPLE_MORE_SNAPSHOT).find((v) => v.id === 'expenses')!
+
+/** A limit of «На життя» in the month. */
+export const LivingLimit: Story = {
+  args: { section: expenses, entry: findEntry(expenses, 'l-l1@2026-12')! }
 }

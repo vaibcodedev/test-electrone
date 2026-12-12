@@ -3,6 +3,7 @@ import { STATUS as PLAN_STATUS } from '@/domains/finance/plans/model/labels'
 import { DEBT_KIND_LABEL } from '@shared/domain/debts'
 import type { SectionData } from '@shared/domain/phone'
 import { PLAN_KIND_LABEL } from '@shared/domain/plans'
+import { historyBlock } from './debt-history'
 import type { SectionParts } from './finance'
 import {
   day,
@@ -97,7 +98,8 @@ const debtEntry = (d: Debt): Entry => {
         { label: 'Мінімальний платіж', value: money(d.minPayment) },
         { label: 'Закрито', value: day(d.closedAt) }
       ]),
-      ...markdown(d.note, 'Нотатка')
+      ...markdown(d.note, 'Нотатка'),
+      ...historyBlock(d)
     ]
   })
 }

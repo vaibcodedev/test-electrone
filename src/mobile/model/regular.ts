@@ -215,6 +215,16 @@ export function paymentsIn(data: Expenses, month: string): RegularPayment[] {
   })
 }
 
+/**
+ * The payments not in `month`'s list (another month's yearly ones, switched off, starting later): only to be found and
+ * changed. None in an older copy — it has no month rows to tell them apart.
+ */
+export function paymentsOff(data: Expenses, month: string): RegularPayment[] {
+  if (!data.regularMonths) return []
+  const shown = new Set(paymentsIn(data, month).map((s) => s.id))
+  return data.regular.filter((s) => !shown.has(s.id)).map((s) => ({ ...s, offMonth: true }))
+}
+
 /** A payment of a month not paid yet, as the copy has it; undefined — paid, or not due then. */
 export function unpaidOf(
   data: Expenses | undefined,
