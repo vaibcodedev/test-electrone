@@ -144,12 +144,19 @@ export function buildApi(c: Container): Api {
     return { created: 1, firstId: c.id }
   })
   importer.register('question', createEach(modulesApi.jobs.createQuestion))
-  importer.register('word', createEach(modulesApi.english.create))
+  // The same word or link already in Vault (or twice in the file) is skipped, as «Імпорт слів» and pasting a link do.
+  importer.register(
+    'word',
+    createEach(modulesApi.english.create, () => c.english.duplicateTerms())
+  )
   importer.register('snippet', createEach(modulesApi.snippets.create))
   importer.register('template', createEach(modulesApi.templates.create))
   importer.register('redflag', createEach(modulesApi.redflags.create))
   importer.register('idea', createEach(modulesApi.ideas.create))
-  importer.register('bookmark', createEach(modulesApi.bookmarks.create))
+  importer.register(
+    'bookmark',
+    createEach(modulesApi.bookmarks.create, () => c.knowledge.bookmarkLinks.duplicateLinks())
+  )
   importer.register('library', createEach(modulesApi.libraries.create))
   const appApi = new AppApiFactory({
     paths: c.paths,

@@ -75,7 +75,8 @@ export function useImportDialog({
     try {
       const res = await api.importer.run({ kind, payload: parsed.data })
       invalidateAll()
-      toast.success(`Імпортовано ${res.created} ${plural(res.created, def.forms)}`)
+      const skipped = res.skipped ? `. Пропущено дублікатів: ${res.skipped}` : ''
+      toast.success(`Імпортовано ${res.created} ${plural(res.created, def.forms)}${skipped}`)
       close()
       onImported?.(res.firstId)
     } catch (e) {

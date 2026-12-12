@@ -44,15 +44,27 @@ export class ImportService {
   }
 }
 
-/** Handler for array kinds: creates each item through the module's own `create` (same validation as the UI). */
-export function createEach<T>(create: (input: T) => Promise<{ id: string }>): ImportHandler {
+/**
+ * Handler for array kinds: creates each item through the module's own `create` (same validation as the UI).
+ * `duplicate` (made once per run) says an item is already in Vault — it is skipped and counted. It may remember
+ * what it let through, so a repeat inside the file is skipped as well.
+ */
+export function createEach<T>(
+  create: (input: T) => Promise<{ id: string }>,
+  duplicate?: () => (item: T) => boolean
+): ImportHandler {
   return async (data) => {
     const items = data as T[]
+    const isDuplicate = duplicate?.()
     let firstId: string | undefined
+    let created = 0
     for (const item of items) {
-      const created = await create(item)
-      firstId ??= created.id
+      if (isDuplicate?.(item)) continue
+      const record = await create(item)
+      firstId ??= record.id
+      created++
     }
-    return { created: items.length, firstId }
+    const skipped = items.length - created
+    return { created, firstId, ...(skipped ? { skipped } : {}) }
   }
 }

@@ -68,12 +68,25 @@ export class BookmarkLinks extends BookmarkMetaStore {
     const key = linkKey(url)
     const host = hostOf(url)
     if (!key || !host) return null
-    const candidates = this.repo.listWhere(
-      [sql`instr(ulower(${bookmarks.url}), ${host.toLocaleLowerCase('uk')}) > 0`],
-      [desc(bookmarks.createdAt)],
-      200
-    )
-    return candidates.find((b) => linkKey(b.url) === key) ?? null
+    // Every live bookmark of the host is checked (a popular host may hold hundreds): only id and url are read.
+    const hit = this.m.db.orm
+      .select({ id: bookmarks.id, url: bookmarks.url })
+      .from(bookmarks)
+      .where(
+        and(
+          isNull(bookmarks.deletedAt),
+          sql`instr(ulower(${bookmarks.url}), ${host.toLocaleLowerCase('uk')}) > 0`
+        )
+      )
+      .orderBy(desc(bookmarks.createdAt))
+      .all()
+      .find((b) => linkKey(b.url) === key)
+    return hit ? this.repo.get(hit.id) : null
+  }
+
+  /** JSON import: true for a link already saved (earlier items of the file included — they are saved by then). */
+  duplicateLinks(): (b: { url?: string }) => boolean {
+    return (b) => !!b.url && !!this.findByLink(b.url)
   }
 
   /** Empty «Без посилання» stubs (see isEmptyStub); a pinned, ★, linked or attached one is never among them. */

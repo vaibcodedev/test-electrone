@@ -26,4 +26,6 @@ export interface ImportResult {
   created: number
   /** First created record (to open it right away). */
   firstId?: string
+  /** Items left out as already in Vault (or repeated in the file): the same link, the same word. */
+  skipped?: number
 }
