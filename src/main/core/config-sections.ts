@@ -42,7 +42,7 @@ const EXTENSION_VERSION = z.string().regex(EXTENSION_VERSION_RE).nullable()
  * `legacyPings` — /ping of such an old popup while the folder held `target`: a second one means its reload did not
  * pick the new files up (Chrome loads it from another folder).
  */
-export const extensionSeenSchema = z.object({
+const extensionReportSchema = z.object({
   version: EXTENSION_VERSION,
   reloadedFor: EXTENSION_VERSION,
   target: EXTENSION_VERSION,
@@ -50,6 +50,25 @@ export const extensionSeenSchema = z.object({
   at: z.number()
 })
 
+/** One copy of the extension's id for itself (`X-Vault-Extension-Instance`). */
+export const EXTENSION_INSTANCE_RE = /^[A-Za-z0-9_-]{8,64}$/
+
+/** Copies of the extension kept apart at most (the oldest report goes first). */
+export const EXTENSION_INSTANCES_MAX = 8
+
+/**
+ * `instances` — each copy that names itself (Chrome and Edge, a second profile: the same extension id, one folder) with
+ * its own last report, so they never take turns over one record. The fields above stay the last report of any copy
+ * (what an older Vault reads). Added later: absent in older configs.
+ */
+export const extensionSeenSchema = extensionReportSchema.extend({
+  instances: z
+    .record(z.string().regex(EXTENSION_INSTANCE_RE), extensionReportSchema)
+    .refine((r) => Object.keys(r).length <= EXTENSION_INSTANCES_MAX)
+    .optional()
+})
+
+export type ExtensionReport = z.infer<typeof extensionReportSchema>
 export type ExtensionSeen = z.infer<typeof extensionSeenSchema>
 
 export const OWNED_SECTIONS = {

@@ -15,8 +15,10 @@ export interface StoredPairing {
 export interface StoredCopy {
   id: string
   chunks: string[]
-  /** `createdAt` of the snapshot inside: an older one from the server is refused. */
+  /** `createdAt` of the snapshot inside (the computer's clock). */
   createdAt: number
+  /** When the Worker committed it (its clock): an older one from the server is refused. Absent — kept by an older app. */
+  committedAt?: number
 }
 
 export interface PhoneStorage {
@@ -36,6 +38,15 @@ export interface PhoneStorage {
   wipe(): Promise<void>
 }
 
+/**
+ * `fn` alone among the copies of the app open on this phone (a tab and the installed app share the storage): Web Locks,
+ * held until `fn` settles. Without them (an old browser) — as it is: one copy is the usual case.
+ */
+export async function exclusive<T>(name: string, fn: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+  return locks ? await locks.request(name, fn) : fn()
+}
+
 /** The outbox's port over the phone's storage; `live` false — the pairing is gone, nothing is written any more. */
 export const outboxStorage = (storage: PhoneStorage, live: () => boolean): OutboxStorage => ({
   load: () => storage.outbox(),
@@ -44,7 +55,8 @@ export const outboxStorage = (storage: PhoneStorage, live: () => boolean): Outbo
   },
   setAside: async (entries) => {
     if (live()) await storage.saveLost([...(await storage.lost()), ...entries])
-  }
+  },
+  exclusive: (fn) => exclusive('vault-phone-outbox', fn)
 })
 
 const DB = 'vault-phone'

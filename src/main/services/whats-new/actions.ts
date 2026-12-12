@@ -4,7 +4,8 @@
  */
 import type { PhoneCloudStatus } from '@shared/domain/phone/cloud'
 import type { AfterUpdateAction } from '@shared/domain/whats-new'
-import type { ExtensionSeen } from '../../core/config-sections'
+import type { ExtensionReport, ExtensionSeen } from '../../core/config-sections'
+import { extensionReports } from '../extension-seen'
 
 /** «0.3.10» > «0.3.9»: manifest versions are 1–4 dot-separated integers (extension/shared.js isNewerVersion). */
 export function newerManifest(candidate: string, current: string): boolean {
@@ -60,6 +61,13 @@ export function phoneAction(cloud: PhoneCloudStatus): AfterUpdateAction | null {
         text: 'Токенові бракує дозволів. Створіть новий кнопкою «Створити токен» у картці «Телефон» і вставте його.',
         button: open
       }
+    case 'newer':
+      return {
+        ...base,
+        state: 'action',
+        text: 'Сховище вже оновила новіша копія Vault, тож ця сама його не змінює. Якщо телефон працює, нічого робити не треба; щоб поставити версію цієї копії, натисніть у картці «Телефон» «Оновити сховище».',
+        button: open
+      }
     case 'missing':
       return {
         ...base,
@@ -77,10 +85,18 @@ export function phoneAction(cloud: PhoneCloudStatus): AfterUpdateAction | null {
   }
 }
 
+/** One copy of the extension against the folder's version: updated, stuck on another folder, or not opened yet. */
+function copyStep(target: string, r: ExtensionReport): 'done' | 'stale' | 'waiting' {
+  if (r.version && !newerManifest(target, r.version)) return 'done'
+  const stale = r.version ? r.reloadedFor === target : r.target === target && r.legacyPings >= 2
+  return stale ? 'stale' : 'waiting'
+}
+
 /**
  * The paired extension against the version in Vault's folder (`target`). An old popup reloads itself into the new
  * files the moment it is opened; one Chrome loads from another folder cannot, and says so: it reported reloading for
- * `target` and is still older, or — a popup too old to report itself — pinged again after its reload.
+ * `target` and is still older, or — a popup too old to report itself — pinged again after its reload. Several copies
+ * (Chrome and Edge, two profiles) are judged together: one stuck — the step asks; all updated — done.
  */
 export function extensionAction(
   target: string | null,
@@ -88,26 +104,35 @@ export function extensionAction(
 ): AfterUpdateAction | null {
   if (!target) return null
   const base = { id: 'extension', title: EXTENSION_TITLE } as const
-  if (seen?.version && !newerManifest(target, seen.version))
-    return { ...base, state: 'done', text: `Оновлено до версії ${seen.version}.` }
-  const stale = seen?.version
-    ? seen.reloadedFor === target
-    : !!seen && seen.target === target && seen.legacyPings >= 2
-  if (stale)
+  const reports = extensionReports(seen)
+  const steps = reports.map((r) => copyStep(target, r))
+  if (steps.includes('stale'))
     return {
       ...base,
       state: 'action',
-      text: 'Chrome завантажує розширення з іншої папки, тому нова версія до нього не доходить. Встановіть його заново з папки Vault.',
+      text:
+        reports.length > 1
+          ? 'В одному з браузерів (чи профілів) розширення завантажується з іншої папки, тому нова версія до нього не доходить. Встановіть його там заново з папки Vault.'
+          : 'Chrome завантажує розширення з іншої папки, тому нова версія до нього не доходить. Встановіть його заново з папки Vault.',
       button: { label: 'Встановити розширення', route: '/settings#extension' }
     }
+  if (steps.length && steps.every((x) => x === 'done')) {
+    // The oldest of them: every copy has at least this one.
+    const versions = reports.map((r) => r.version ?? target)
+    const oldest = versions.reduce((a, b) => (newerManifest(a, b) ? b : a))
+    return { ...base, state: 'done', text: `Оновлено до версії ${oldest}.` }
+  }
   return {
     ...base,
     state: 'waiting',
-    text: 'Розширення оновиться, коли ви відкриєте його в Chrome.'
+    text:
+      reports.length > 1
+        ? 'Розширення оновиться в кожному браузері, щойно ви відкриєте його там.'
+        : 'Розширення оновиться, коли ви відкриєте його в Chrome.'
   }
 }
 
-/** At the update: the extension is in use (paired, or heard from lately) and older than the one Vault ships. */
+/** At the update: the extension is in use (paired, or heard from lately) and some copy is older than the one Vault ships. */
 export function extensionNeedsUpdate(
   shipped: string | null,
   seen: ExtensionSeen | null,
@@ -115,6 +140,9 @@ export function extensionNeedsUpdate(
   now: number
 ): boolean {
   if (!shipped) return false
-  const used = paired > 0 || (!!seen && now - seen.at < EXTENSION_IN_USE_MS)
-  return used && (!seen?.version || newerManifest(shipped, seen.version))
+  const reports = extensionReports(seen)
+  const used = paired > 0 || reports.some((r) => now - r.at < EXTENSION_IN_USE_MS)
+  const old =
+    !reports.length || reports.some((r) => !r.version || newerManifest(shipped, r.version))
+  return used && old
 }

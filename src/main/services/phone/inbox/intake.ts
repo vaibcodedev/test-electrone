@@ -15,6 +15,7 @@ import {
 } from '@shared/domain/phone/ops'
 import {
   INBOX_ID_RE,
+  INBOX_PENDING_MAX,
   INBOX_PULL_MAX,
   INBOX_RESULT_TEXT_MAX,
   type InboxAck,
@@ -42,6 +43,8 @@ const refused = (e: unknown): boolean =>
 
 /** Pulls per cycle at most: a long queue is taken over the next cycles, the main thread is not held. */
 const ROUNDS = 8
+/** Pulls to empty the inbox before a wipe: the Worker holds INBOX_PENDING_MAX items at most, with room to spare. */
+export const DRAIN_ROUNDS = Math.ceil(INBOX_PENDING_MAX / INBOX_PULL_MAX) + 4
 
 export interface IntakeDeps {
   ledger: InboxLedger
@@ -55,6 +58,8 @@ export interface IntakeOutcome {
   applied: number
   rejected: number
   changed: EntityType[]
+  /** The cycle stopped with items still waiting in the Worker (taken by the next one). */
+  more?: boolean
 }
 
 const reasonOf = (e: unknown): string => {
@@ -90,14 +95,17 @@ export class InboxIntake {
   async cycle(
     writer: PhoneWriter,
     inboxKey: string,
-    out: IntakeOutcome = { applied: 0, rejected: 0, changed: [] }
+    out: IntakeOutcome = { applied: 0, rejected: 0, changed: [] },
+    rounds = ROUNDS
   ): Promise<IntakeOutcome> {
     await this.answer(writer, inboxKey)
-    for (let round = 0; round < ROUNDS; round++) {
+    out.more = false
+    for (let round = 0; round < rounds; round++) {
       const { items, more } = await writer.pullInbox()
       for (const item of Array.isArray(items) ? items : []) await this.take(item, inboxKey, out)
       await this.answer(writer, inboxKey)
-      if (!more || !Array.isArray(items) || !items.length) break
+      out.more = !!more && Array.isArray(items) && items.length > 0
+      if (!out.more) break
     }
     return out
   }

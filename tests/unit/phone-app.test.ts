@@ -46,10 +46,13 @@ interface Setup {
   writer: PhoneWriter
   offline: { on: boolean }
   fetch: PhoneFetch
+  /** The Worker's clock (when it commits a snapshot). */
+  workerClock: { now: number }
 }
 
 async function setup(): Promise<Setup> {
-  const cloud = fakeCloud()
+  const workerClock = { now: Date.now() }
+  const cloud = fakeCloud(() => workerClock.now)
   const writer = new PhoneWriter(cloud.fetch, ORIGIN, cloud.owner, 'AAAAAAAAAAAAAAAAAAAAAA')
   const key = newDataKey()
   const read = randomToken()
@@ -67,6 +70,7 @@ async function setup(): Promise<Setup> {
     writer,
     offline,
     fetch,
+    workerClock,
     app: new PhoneController(storage, fetch, ORIGIN),
     code: encodePairingCode({ v: 1, url: ORIGIN, read, key, caps: ['read'] }),
     publish: async (createdAt, title) =>
@@ -119,16 +123,36 @@ describe('phone app: pairing and refresh', () => {
     expect(s.storage.paired).toBeNull()
   })
 
-  it('never goes back to an older snapshot', async () => {
+  it('never goes back to a snapshot the Worker committed earlier', async () => {
     const s = await setup()
-    await s.publish(20, 'Новіша')
+    await s.publish(10, 'Новіша')
     await s.app.pair(s.code)
     await s.app.refresh()
-    await s.publish(10, 'Старіша')
+    s.workerClock.now -= 60_000
+    await s.publish(20, 'Старіша')
     await s.app.refresh()
     expect(title(s.app)).toBe('Новіша')
     expect(ready(s.app).error).toBe(STALE)
-    expect(s.storage.cached?.createdAt).toBe(20)
+    expect(s.storage.cached?.createdAt).toBe(10)
+  })
+
+  it('a computer clock set back does not stop new snapshots (the Worker’s order counts)', async () => {
+    const s = await setup()
+    await s.publish(20, 'Перша')
+    await s.app.pair(s.code)
+    await s.app.refresh()
+    s.workerClock.now += 60_000
+    await s.publish(10, 'Після переведення годинника')
+    await s.app.refresh()
+    expect(title(s.app)).toBe('Після переведення годинника')
+    expect(ready(s.app).error).toBeNull()
+    // After a restart too: the order is kept with the copy.
+    s.workerClock.now -= 120_000
+    await s.publish(30, 'Стара з іншого боку')
+    const again = new PhoneController(s.storage, s.fetch, ORIGIN)
+    await again.start()
+    expect(title(again)).toBe('Після переведення годинника')
+    expect(ready(again).error).toBe(STALE)
   })
 
   it('401 — disconnected in Vault: everything on the phone is wiped', async () => {
@@ -222,8 +246,8 @@ describe('phone app: what never got Vault’s answer', () => {
       )
     )
     expect(html).toContain('Могли не дійти до Vault: 2')
-    expect(html).toContain('Ймовірно, вже у Vault: 1')
-    const sent = html.slice(html.indexOf('Ймовірно, вже у Vault'))
+    expect(html).toContain('Невідомо, чи дійшли до Vault: 1')
+    const sent = html.slice(html.indexOf('Невідомо, чи дійшли до Vault'))
     expect(sent).toContain('Надіслана')
     expect(sent).not.toContain('Не надіслана')
   })

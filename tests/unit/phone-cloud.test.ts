@@ -527,9 +527,10 @@ describe('«Телефон» on Cloudflare: the update after an update of Vault'
       const newer = await outdated(true, by)
       await newer.phone.autoUpdateCloud()
       expect(newer.cf.log).toEqual([])
+      // Told as one this Vault won't do by itself (not «Vault оновлює його сам»).
       expect(newer.phone.status().cloud).toMatchObject({
         updateAvailable: true,
-        auto: { state: 'idle' }
+        auto: { state: 'failed', reason: 'newer' }
       })
       // «Оновити сховище» by hand still puts this Vault's there.
       await newer.phone.updateCloud()

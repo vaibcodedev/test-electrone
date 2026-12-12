@@ -72,6 +72,25 @@ describe('updater', () => {
   })
 })
 
+describe('updater: a downloaded update', () => {
+  it('a later check never takes «Перезапустити й оновити» away (offline would make it an error)', async () => {
+    const check = vi.fn(async () => {
+      throw new Error('net::ERR_INTERNET_DISCONNECTED')
+    })
+    Object.assign(h.updater, { checkForUpdates: check })
+    h.app.isPackaged = false
+    process.env.VAULT_SNAP_UPDATE = JSON.stringify({ state: 'ready', version: '9.9.9' })
+    try {
+      const u = new Updater(bus, config, 'main')
+      expect(await u.check()).toEqual({ state: 'ready', version: '9.9.9' })
+      expect(check).not.toHaveBeenCalled()
+    } finally {
+      delete process.env.VAULT_SNAP_UPDATE
+      h.app.isPackaged = true
+    }
+  })
+})
+
 describe('notify', () => {
   it('префікс «Тест · » у заголовку', () => {
     setNotificationPrefix('Тест · ')

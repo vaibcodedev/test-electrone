@@ -1,47 +1,21 @@
 /**
- * The publishing half of «Телефон»: state, scheduling (scheduler.ts), one publish at a time (publish-once.ts) and the
- * wipe left over from an offline «Від’єднати» (retried whether publishing is on or off). PhoneService adds the
- * settings actions on top.
+ * The publishing half of «Телефон»: state, scheduling (scheduler.ts), one publish at a time (publish-once.ts), taking
+ * what the phone added (inbox/runner.ts — also with publishing off) and the wipe left over from an offline
+ * «Від’єднати» (retried whether publishing is on or off). PhoneService adds the settings actions on top.
  */
-import { PhoneNetworkError, type PhoneFetch } from '@shared/domain/phone/client'
+import { PhoneNetworkError } from '@shared/domain/phone/client'
 import type { PhoneCloudAuto, PhoneCloudStatus, PhoneCloudStep } from '@shared/domain/phone/cloud'
 import type { PhoneState, PhoneStatus } from '@shared/domain/phone/status'
 import { log } from '../../core/logger'
 import { now as clock, UserError } from '../../core/util'
-import type { BundleSource } from './cloudflare/bundle'
-import type { CloudflareFetch } from './cloudflare/client'
 import { workerUrl } from './cloudflare/deploy'
 import { describeFailure, logLine } from './errors'
-import { InboxRunner, PULL_MS, type PhoneInboxDeps } from './inbox/runner'
-import { FOREIGN_MACHINE, PhoneKeyring, type Cipher, type PhoneKeys } from './keys'
+import type { PhoneDeps } from './deps'
+import { InboxRunner, PULL_MS } from './inbox/runner'
+import { FOREIGN_MACHINE, PhoneKeyring, type PhoneKeys } from './keys'
 import { publishOnce, wipeAt, writerFor, type PhoneStore, type WipeResult } from './publish-once'
 import { PublishScheduler, RETRY_MS, START_DELAY_MS } from './scheduler'
 import { NOT_SET_UP, UNAVAILABLE_IN_SANDBOX } from './setup'
-import type { PhoneSources } from './sources'
-
-export interface PhoneDeps {
-  store: PhoneStore
-  cipher: Cipher
-  fetch: PhoneFetch
-  /** The Cloudflare API (setting the storage up from Vault): Electron's net, or the fake one in automated runs. */
-  cloudflare: CloudflareFetch
-  /** The phone app and the Worker shipped with this build. */
-  bundle: BundleSource
-  mode: 'live' | 'quiet' | 'off'
-  /** After an update of Vault the storage updates itself (PhoneCloudActions.autoUpdateCloud); absent — off. */
-  autoUpdate?: boolean
-  /** The app's API (only read methods are used). */
-  sources: () => PhoneSources
-  appVersion: string
-  emit: (status: PhoneStatus) => void
-  /** A cheap mark of the base (SQLite `total_changes()`): unchanged, with the same day and sections — nothing is built. */
-  fingerprint?: () => string
-  /** Adding from the phone (absent — Vault takes nothing from it: unit tests of publishing). */
-  inbox?: PhoneInboxDeps
-  /** Copies a secret and clears the clipboard later (SecretClipboard). */
-  copySecret?: (text: string) => Promise<void>
-  now?: () => number
-}
 
 export class PhonePublisher {
   protected readonly keys: PhoneKeyring
@@ -164,18 +138,27 @@ export class PhonePublisher {
     this.pulling = null
   }
 
-  /** Between publishes: what the phone added; new records go out at once. */
+  /**
+   * The phone may be sending: its reader is registered (since the keys last changed), nothing is being wiped and no
+   * other copy of Vault writes there. Publishing on or off: what the phone sent with the last snapshot is taken anyway.
+   */
+  private takesFromPhone(): boolean {
+    const { url, readerSent, wipePending } = this.store.phone
+    const on = this.deps.mode !== 'off' && url !== null && readerSent && !wipePending
+    return on && !this.quitting && !this.conflict
+  }
+
+  /** Between publishes: what the phone added; new records go out at once (when publishing is on). */
   protected async pull(): Promise<void> {
     const keys = this.keys.get()
-    if (!this.inbox || !keys || this.quitting || !this.active() || this.store.phone.wipePending)
-      return
+    if (!this.inbox || !keys || !this.takesFromPhone()) return
     const before = this.inbox.supported
     const added = await this.inbox.take(
       writerFor(this.deps.fetch, this.store.phone, keys.owner),
       keys
     )
     // New records, or the Worker has just got the inbox («Оновити сховище»): the phone needs a new snapshot.
-    if (added || (before !== true && this.inbox.supported)) {
+    if (this.active() && (added || (before !== true && this.inbox.supported))) {
       this.seen = null
       this.when.soon()
     }
@@ -203,21 +186,34 @@ export class PhonePublisher {
 
   protected warn = (what: string, e: unknown): void => log.warn(`[phone] ${what}`, logLine(e))
 
-  /** Before a wipe (disconnect, forget, a new address): what the phone added is taken first, not wiped. */
-  protected async takeBeforeWipe(keys: PhoneKeys): Promise<void> {
-    const { url, installId, wipePending } = this.store.phone
-    if (!this.inbox || this.quitting || !url || !installId || wipePending || this.conflict) return
-    await this.inbox.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
+  /**
+   * Before a wipe (disconnect, forget, a new address): everything the phone sent is taken first — a wipe never takes
+   * the phone's records with it. False — it could not be (offline): the wipe waits.
+   */
+  protected async drainBeforeWipe(keys: PhoneKeys): Promise<boolean> {
+    const { url, installId } = this.store.phone
+    if (!this.inbox || !url || !installId || this.conflict) return true
+    return this.inbox.drain(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
   }
 
-  /** Wipes the copy at the saved address (the wipe «Від’єднати» could not do); `failed` — still pending. */
+  /**
+   * «Від’єднати» (now, or left over from an offline one): what the phone sent is taken, the copy at the saved address
+   * wiped, and only then the read token and the data key are new — until then the phone may still send, and its
+   * records are still opened with these keys. `failed` — still pending (`wipePending`), the keys as they were.
+   */
   protected async wipeSaved(keys: PhoneKeys): Promise<WipeResult> {
     const { url, installId } = this.store.phone
     if (!url || !installId) return 'wiped'
-    const result = await wipeAt(this.deps.fetch, { url, owner: keys.owner, installId }, this.warn)
-    this.store.updatePhone(
-      result === 'failed' ? { wipePending: true } : { wipePending: false, readerSent: false }
-    )
+    const drained = await this.drainBeforeWipe(keys)
+    const result = drained
+      ? await wipeAt(this.deps.fetch, { url, owner: keys.owner, installId }, this.warn)
+      : 'failed'
+    if (result === 'failed') {
+      this.store.updatePhone({ wipePending: true })
+      return result
+    }
+    this.keys.rotate()
+    this.store.updatePhone({ wipePending: false, readerSent: false })
     return result
   }
 
@@ -229,7 +225,7 @@ export class PhonePublisher {
   }
 
   protected async run(force: boolean): Promise<void> {
-    const keys = this.keys.get()
+    let keys = this.keys.get()
     if (!keys || this.deps.mode === 'off') return
     if (!force && !this.active()) {
       // Publishing is off, but a copy that «Від’єднати» could not wipe is still in the cloud.
@@ -248,16 +244,20 @@ export class PhonePublisher {
     this.when.taken()
     this.setState('publishing', null)
     try {
-      if (this.store.phone.wipePending && (await this.wipeSaved(keys)) === 'failed')
-        throw new PhoneNetworkError('wipe failed')
+      if (this.store.phone.wipePending) {
+        if ((await this.wipeSaved(keys)) === 'failed') throw new PhoneNetworkError('wipe failed')
+        // The wipe made new keys: the snapshot is sealed with those.
+        keys = this.keys.get()
+        if (!keys) return this.setState('idle', null)
+      }
       // What the phone added goes out in this same snapshot.
       const inbox = this.quitting ? null : this.inbox
       await inbox?.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
       await this.publish(keys, force)
-      // The first publish claims the address: only now may the inbox be asked (then the phone learns it can add).
+      // The first publish claims the address: only now may the inbox be asked. None there — again without the key.
       if (inbox && inbox.supported === null) {
         await inbox.take(writerFor(this.deps.fetch, this.store.phone, keys.owner), keys)
-        if (inbox.supported) await this.publish(keys, false)
+        if (inbox.supported === false) await this.publish(keys, false)
       }
       this.seen = print === null ? null : { print, hash: this.store.phone.lastHash }
       this.conflict = false

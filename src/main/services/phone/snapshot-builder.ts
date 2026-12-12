@@ -78,7 +78,7 @@ export async function buildSections(
         out.debts = await debtsSection(src)
         break
       case 'plans':
-        out.plans = await plansSection(src)
+        out.plans = await plansSection(src, want.has('debts'))
         break
       case 'ideas':
         out.ideas = await ideasSection(src, tags, await fav())

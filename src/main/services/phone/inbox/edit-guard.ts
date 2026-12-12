@@ -6,6 +6,8 @@
  * Hidden links: the phone's copy shows a link to a record it never gets (a debt with Борги off, a record in the trash)
  * as PHONE_HIDDEN_LINK. A changed text keeps the placeholders where the person left them: they turn back into the
  * links, in order. All of them removed — the person removed the links. Some removed — which ones is unknown: refused.
+ * A placeholder where Vault hides nothing any more (Борги switched on, a record back from the trash) — which link it
+ * stood for is unknown too: refused, never saved as text.
  */
 import { UserError } from '../../../core/util'
 import {
@@ -24,6 +26,8 @@ export const EDITED_LATER =
 export const HIDDEN_LINKS =
   'У тексті є посилання на записи, яких телефон не показує, і частину з них прибрано — змініть цей текст на комп’ютері'
 export const NOTHING_CHANGED = 'Правка нічого не змінює'
+export const HIDDEN_LINKS_SHOWN =
+  'Телефон бачив тут «[прихований запис]», а Vault уже показує це посилання — оновіть копію на телефоні й повторіть правку'
 
 /** The record as Vault has it, if it is the version the phone saw. */
 export function sameVersion<T extends { updatedAt: number }>(
@@ -41,16 +45,19 @@ async function hiddenOf(ctx: ApplyContext, text: string): Promise<HiddenLinks> {
   return { types, refs: await goneLinks(text, types, ctx.api.mentions) }
 }
 
-/** `next` with the hidden links of `current` back in place of their placeholders; null — can't tell which went. */
+/**
+ * `next` with the hidden links of `current` back in place of their placeholders; null — can't tell which went. Throws
+ * when `next` has placeholders and `current` hides nothing now.
+ */
 export async function keepHiddenLinks(
   ctx: ApplyContext,
   next: string,
   current: string
 ): Promise<string | null> {
   const links = hiddenLinksIn(current, await hiddenOf(ctx, current))
-  if (!links.length) return next
   const parts = next.split(PHONE_HIDDEN_LINK)
   if (parts.length === 1) return next
+  if (!links.length) throw new UserError(HIDDEN_LINKS_SHOWN)
   if (parts.length - 1 !== links.length) return null
   return parts.reduce((out, part, i) => out + links[i - 1] + part)
 }

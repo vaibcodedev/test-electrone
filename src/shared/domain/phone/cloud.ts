@@ -77,11 +77,13 @@ export interface PhoneCloudStatus {
 /**
  * «Оновити сховище» done by Vault itself, with the saved token, after an update of Vault: `running`; `retry` — no
  * network or Cloudflare busy, tried again later; `done`; `failed` — only the person can fix it (`reason`: no token or a
- * refused one, the token lacks a permission, a part of the storage is gone, anything else); `idle` — nothing to do.
+ * refused one, the token lacks a permission, a part of the storage is gone, anything else; `newer` — the storage was
+ * updated by a newer copy of Vault (or one of the same version), and this one never puts its own over it by itself:
+ * only «Оновити сховище» does); `idle` — nothing to do.
  */
 export interface PhoneCloudAuto {
   state: 'idle' | 'running' | 'retry' | 'done' | 'failed'
-  reason: 'token' | 'permission' | 'missing' | 'other' | null
+  reason: 'token' | 'permission' | 'missing' | 'newer' | 'other' | null
 }
 
 /** `accounts` — the token sees several accounts and none was chosen yet: the card asks which one. */

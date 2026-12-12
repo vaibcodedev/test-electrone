@@ -5,6 +5,7 @@
  * `off` — «Тестовий режим». One operation at a time (`serial`): a publish never meets a half-rotated key.
  */
 import type { PhoneApi } from '@shared/api'
+import { sha256 } from '@shared/domain/phone/crypto'
 import {
   phoneEnabledSchema,
   phoneForgetSchema,
@@ -16,17 +17,17 @@ import { NO_PHONE } from '../../core/config-shape'
 import { log } from '../../core/logger'
 import { UserError } from '../../core/util'
 import { phoneApi } from './api'
-import { PhoneCloudActions } from './cloud-actions'
+import { PhoneCloudAutoUpdate } from './cloud-auto'
 import { describeFailure, logLine } from './errors'
 import { RETRY_MS } from './scheduler'
 import { writerFor } from './publish-once'
-import { FORGET_NOT_WIPED, pairingCode } from './setup'
+import { FORGET_NOT_WIPED, pairingCode, WIPE_PENDING } from './setup'
 
 export type { PhoneStore } from './publish-once'
-export type { PhoneDeps } from './publisher'
+export type { PhoneDeps } from './deps'
 export { UNAVAILABLE_IN_SANDBOX } from './setup'
 
-export class PhoneService extends PhoneCloudActions {
+export class PhoneService extends PhoneCloudAutoUpdate {
   async setEnabled(input: unknown): Promise<PhoneStatus> {
     const { enabled } = phoneEnabledSchema.parse(input)
     if (enabled) this.configured()
@@ -64,12 +65,16 @@ export class PhoneService extends PhoneCloudActions {
       const { keys } = this.configured()
       try {
         // The other copy's data goes, its inbox too: sealed for that copy's phone, this one could not open it.
-        await writerFor(this.deps.fetch, this.store.phone, keys.owner).claim(true)
+        const writer = writerFor(this.deps.fetch, this.store.phone, keys.owner)
+        await writer.claim(true)
+        // The claim wiped the reader too: this Vault's phone reads again at once, not after the next publish.
+        this.store.updatePhone({ readerSent: false, lastHash: null })
+        await writer.setReader(await sha256(keys.read))
+        this.store.updatePhone({ readerSent: true })
       } catch (e) {
         log.warn('[phone] takeover', logLine(e))
         throw new UserError(describeFailure(e).message)
       }
-      this.store.updatePhone({ readerSent: false, lastHash: null })
       this.conflict = false
       this.setState('idle', null)
       this.when.soon()
@@ -80,6 +85,8 @@ export class PhoneService extends PhoneCloudActions {
   /** The pairing code (QR / text) for the phone: the address, the read token and the data key. */
   async pairing(): Promise<PhonePairing> {
     const { url, keys } = this.configured()
+    // Its keys change once the old copy is wiped: a code shown now would stop working then.
+    if (this.store.phone.wipePending) throw new UserError(WIPE_PENDING)
     return { code: pairingCode(url, keys) }
   }
 
@@ -98,16 +105,16 @@ export class PhoneService extends PhoneCloudActions {
   }
 
   /**
-   * «Від’єднати телефон»: the cloud copy is wiped, the read token and the data key are new, publishing stops. Offline,
-   * the owner key stays and the wipe is retried by itself (`wipePending`), publishing on or off.
+   * «Від’єднати телефон»: what the phone sent is taken, the cloud copy is wiped, the read token and the data key are
+   * new, publishing stops. Offline, publishing stops at once and the rest waits (`wipePending`): it is retried by
+   * itself, publishing on or off — the keys change only after the wipe, so the phone's records sent meanwhile are
+   * still taken first.
    */
   async disconnect(): Promise<PhoneStatus> {
     const { keys } = this.configured()
     return this.serial(async () => {
       this.when.cancel()
-      await this.takeBeforeWipe(keys)
       const result = await this.wipeSaved(keys)
-      this.keys.rotate()
       this.store.updatePhone({
         enabled: false,
         readerSent: false,
@@ -133,7 +140,6 @@ export class PhoneService extends PhoneCloudActions {
     return this.serial(async () => {
       this.when.cancel()
       const keys = this.keys.get()
-      if (keys) await this.takeBeforeWipe(keys)
       if (keys && (await this.wipeSaved(keys)) === 'failed' && !force) {
         this.when.at(RETRY_MS)
         this.setState('error', FORGET_NOT_WIPED)

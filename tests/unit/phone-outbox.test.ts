@@ -42,6 +42,16 @@ afterEach(() => s.close())
 const ideas = (): number =>
   (s.v.db.sqlite.prepare('SELECT COUNT(*) AS n FROM ideas').get() as { n: number }).n
 
+/** The phone app's storage with Web Locks: one change at a time across the copies of the app. */
+class LockedStorage extends MemoryOutboxStorage {
+  private chain: Promise<unknown> = Promise.resolve()
+  exclusive<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.chain.then(fn)
+    this.chain = next.catch(() => undefined)
+    return next
+  }
+}
+
 describe('the outbox', () => {
   it('an entry this version no longer takes is set aside for the person, never sent nor dropped', async () => {
     const good = await box.add({ type: 'idea.create', title: 'Добра' })
@@ -141,6 +151,51 @@ describe('the outbox', () => {
     s.cloud.env.DB.db.prepare("DELETE FROM meta WHERE key = 'reader'").run()
     expect((await box.flush(s.key)).problem).toBe('disconnected')
     expect(box.entries()).toMatchObject([{ state: 'queued' }])
+  })
+
+  it('no key: «unsupported» only while something waits, not for refused entries alone', async () => {
+    const empty = new MemoryOutboxStorage()
+    empty.entries = [
+      {
+        id: newItemId(),
+        op: { type: 'note.create', title: 'N' } as never,
+        createdAt: 1,
+        state: 'rejected',
+        message: 'Не додано'
+      }
+    ]
+    const refusedOnly = new PhoneOutbox(empty, s.cloud.fetch, { url: ORIGIN, read: 'x' })
+    await refusedOnly.load()
+    expect((await refusedOnly.flush(undefined)).problem).toBeNull()
+  })
+
+  it('two copies of the app on one phone never write over each other’s entries', async () => {
+    const shared = new LockedStorage()
+    const read = (s.phone as unknown as { pairing: { read: string } }).pairing.read
+    const copy = (): PhoneOutbox =>
+      new PhoneOutbox(shared, s.cloud.fetch, { url: ORIGIN, read }, () => s.clock.now)
+    const tab = copy()
+    const app = copy()
+    await Promise.all([tab.load(), app.load()])
+    await Promise.all([
+      tab.add({ type: 'idea.create', title: 'З вкладки' }),
+      app.add({ type: 'idea.create', title: 'Із застосунку' })
+    ])
+    const titles = (): string[] =>
+      shared.entries.map((e) => (e.op as { title: string }).title).sort()
+    expect(titles()).toEqual(['З вкладки', 'Із застосунку'].sort())
+    // One copy sends both; the other one, still showing them queued, sends nothing twice and learns the answers.
+    expect((await app.flush(s.key)).sent).toBe(2)
+    await tab.add({ type: 'idea.create', title: 'Ще одна' })
+    expect(titles()).toEqual(['З вкладки', 'Із застосунку', 'Ще одна'].sort())
+    await s.take()
+    const out = await tab.flush(s.key)
+    expect(out.sent).toBe(1)
+    expect(out.applied).toHaveLength(2)
+    await s.take()
+    await app.flush(s.key)
+    expect(ideas()).toBe(3)
+    expect(shared.entries).toEqual([])
   })
 
   it('keeps entries across restarts; drops kept ones that no longer pass the schema', async () => {

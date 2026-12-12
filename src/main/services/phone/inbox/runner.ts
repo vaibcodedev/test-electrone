@@ -12,7 +12,7 @@ import { log } from '../../../core/logger'
 import { logLine } from '../errors'
 import type { PhoneKeys } from '../keys'
 import type { PhoneSources } from '../sources'
-import { InboxIntake, type IntakeOutcome } from './intake'
+import { DRAIN_ROUNDS, InboxIntake, type IntakeOutcome } from './intake'
 import type { InboxLedger } from './ledger'
 import type { InboxApi } from './types'
 
@@ -47,28 +47,53 @@ export class InboxRunner {
    * another writer (409: the publish says so) and offline are left for the publish to report.
    */
   async take(writer: PhoneWriter, keys: PhoneKeys): Promise<boolean> {
+    return (await this.run(writer, keys)).applied > 0
+  }
+
+  /**
+   * Before a wipe: everything that waits is taken, until the Worker has nothing more. False — offline, or a queue that
+   * would not empty: the wipe has to wait, or what the phone sent would go with it. A Worker without the inbox (404)
+   * or another writer's (409) has nothing of this Vault's to take.
+   */
+  async drain(writer: PhoneWriter, keys: PhoneKeys): Promise<boolean> {
+    return (await this.run(writer, keys, DRAIN_ROUNDS)).done
+  }
+
+  private async run(
+    writer: PhoneWriter,
+    keys: PhoneKeys,
+    rounds?: number
+  ): Promise<{ applied: number; done: boolean }> {
     const out: IntakeOutcome = { applied: 0, rejected: 0, changed: [] }
+    let done = true
     try {
-      await this.intake.cycle(writer, await deriveInboxKey(keys.key), out)
+      await this.intake.cycle(writer, await deriveInboxKey(keys.key), out, rounds)
       this.supported = true
+      done = !out.more
     } catch (e) {
       if (e instanceof PhoneHttpError && e.status === 404 && e.code === 'not-found')
         this.supported = false
-      else if (!(e instanceof PhoneHttpError && e.code === 'other-writer'))
+      else if (!(e instanceof PhoneHttpError && e.code === 'other-writer')) {
         log.warn('[phone] inbox', logLine(e))
+        done = false
+      }
     }
     if (out.changed.length) this.deps.changed(out.changed)
     if (out.applied) this.deps.arrived(out.applied)
-    return out.applied > 0
+    return { applied: out.applied, done }
   }
 
-  /** The snapshot's `inbox`: only while the Worker takes additions. */
+  /**
+   * The snapshot's `inbox`: unless the Worker is known to have none. Not asked yet (or a pull failed for a moment) —
+   * offered: a Worker without it tells the phone itself («Оновити сховище»), and a passing failure never takes adding
+   * away from the phone.
+   */
   async info(
     keys: PhoneKeys,
     sources: PhoneSources,
     sections: readonly PhoneSection[]
   ): Promise<InboxInfo | undefined> {
-    if (!this.supported) return undefined
+    if (this.supported === false) return undefined
     const platforms = sections.includes('clients')
       ? (await sources.platforms.list()).map((p) => ({ id: p.id, name: p.name }))
       : []

@@ -206,9 +206,14 @@ export async function debtsSection(src: S): Promise<SectionData<'debts'>> {
   }
 }
 
-/** Plans with the forecast Фінплани shows (status, saved, monthly…), counted here by the shared engine. */
-export async function plansSection(src: S): Promise<SectionData<'plans'>> {
-  const plans = await pageAll((q) => src.plans.list(q))
+/**
+ * Plans with the forecast Фінплани shows (status, saved, monthly…), counted here by the shared engine. `debts` off — no
+ * debt payoff plan: its target and monthly sum are the debts' (phoneSafe hides the debts themselves).
+ */
+export async function plansSection(src: S, debts = true): Promise<SectionData<'plans'>> {
+  const plans = (await pageAll((q) => src.plans.list(q))).filter(
+    (p) => debts || p.kind !== 'payoff'
+  )
   let results = new Map<string, PlanResult>()
   let base = 'UAH'
   let deficit: SectionData<'plans'>['deficit'] = null
