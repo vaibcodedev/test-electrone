@@ -21,6 +21,7 @@ import {
   useTrashItem
 } from '@/components/common/record-menu'
 import { CLIENT_STATUS_LABEL } from './labels'
+import { clientDeleteText } from './client-delete'
 
 /** A client card's right click and «⋯»: a new project, write, copy the phone, the status. The trash asks (as on its page). */
 export const clientMenu = defineRecordMenu<ClientSummary>({
@@ -64,7 +65,7 @@ export const clientMenu = defineRecordMenu<ClientSummary>({
           ...trash,
           confirm: {
             title: 'Видалити клієнта?',
-            description: 'Клієнт піде в кошик на 30 днів. Проєкти залишаться без клієнта.',
+            description: clientDeleteText(c),
             confirmLabel: 'У кошик'
           }
         }

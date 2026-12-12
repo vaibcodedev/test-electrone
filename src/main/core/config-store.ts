@@ -8,7 +8,7 @@ import {
 } from '@shared/domain/ai'
 import { log } from './logger'
 import { OWNED_SECTIONS, type OwnedSection } from './config-sections'
-import { parseConfig } from './config-parse'
+import { parseConfig, unknownKeys } from './config-parse'
 import { retryBusy } from './util'
 import {
   DEFAULTS,
@@ -38,6 +38,8 @@ export class ConfigStore {
   private readOnly = false
   /** No config.json on this start: a new installation (or a new data folder) — nothing was updated. */
   private missing = false
+  /** Sections of a newer Vault this one does not know: written back untouched (unknownKeys). */
+  private unknown: Record<string, unknown> = {}
 
   constructor(private readonly file: string) {
     this.data = this.read()
@@ -67,7 +69,9 @@ export class ConfigStore {
       this.keepBroken(new Error('config is not an object'))
       return structuredClone(DEFAULTS)
     }
-    return parseConfig(parsed as Partial<ConfigShape>)
+    const config = parseConfig(parsed as Partial<ConfigShape>)
+    this.unknown = unknownKeys(parsed as Record<string, unknown>, config)
+    return config
   }
 
   /** A broken file holds the encrypted keys and the seed ledger: keep a copy before the next write replaces it. */
@@ -91,7 +95,7 @@ export class ConfigStore {
     this.writeTimer = null
     if (this.readOnly) return
     const tmp = `${this.file}.tmp`
-    writeFileSync(tmp, JSON.stringify(this.data, null, 2))
+    writeFileSync(tmp, JSON.stringify({ ...this.unknown, ...this.data }, null, 2))
     renameSync(tmp, this.file)
   }
 

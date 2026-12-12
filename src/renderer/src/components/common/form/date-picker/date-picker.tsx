@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
-import { format, startOfDay } from 'date-fns'
+import { endOfDay, format, startOfDay } from 'date-fns'
 import { uk } from 'date-fns/locale'
 import { CalendarDays, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -65,6 +65,7 @@ export function DatePicker({
   className,
   size = 'default',
   min,
+  max,
   invalid
 }: {
   /** Ties a Field label (htmlFor) to the trigger. */
@@ -78,6 +79,8 @@ export function DatePicker({
   size?: 'default' | 'sm'
   /** Days before this moment can't be picked (e.g. an end date before the start). */
   min?: number | null
+  /** Days after this moment can't be picked (e.g. a payment received in the future). */
+  max?: number | null
   invalid?: boolean
 }): ReactElement {
   const viewMode = useReadOnly()
@@ -142,8 +145,11 @@ export function DatePicker({
             mode="single"
             selected={date}
             onSelect={setDay}
-            defaultMonth={date ?? (min ? new Date(min) : undefined)}
-            disabled={min ? { before: startOfDay(new Date(min)) } : undefined}
+            defaultMonth={date ?? (min ? new Date(min) : max ? new Date(max) : undefined)}
+            disabled={[
+              ...(min ? [{ before: startOfDay(new Date(min)) }] : []),
+              ...(max ? [{ after: endOfDay(new Date(max)) }] : [])
+            ]}
             locale={uk}
             weekStartsOn={1}
           />

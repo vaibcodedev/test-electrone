@@ -32,6 +32,7 @@ import { ContactsView } from '../components/client/contacts-view'
 import { SourceEdit } from '../components/client/source-edit'
 import { SourceView } from '../components/client/source-view'
 import { usePlatformPresence } from '../hooks/use-platform-presence'
+import { clientDeleteText } from '../model/client-delete'
 
 const CLIENT_L = limitsOf(clientInputSchema)
 
@@ -89,7 +90,7 @@ export function ClientPage(): ReactElement {
               onDelete={() => remove.mutate(id)}
               deleteConfirm={{
                 title: 'Видалити клієнта?',
-                description: 'Клієнт піде в кошик на 30 днів. Проєкти залишаться без клієнта.'
+                description: clientDeleteText(c)
               }}
             />
 

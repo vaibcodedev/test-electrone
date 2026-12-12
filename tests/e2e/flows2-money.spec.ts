@@ -161,3 +161,59 @@ test.describe('фінанси: виведення', () => {
     await expect.poll(() => balanceOf(rich.platformId)).toBeCloseTo(before, 2)
   })
 })
+
+test.describe('CRM: дата оплати етапу', () => {
+  test('«Оплачено» питає дату (без майбутніх днів); зміна статусу туди й назад її не губить', async ({
+    vault
+  }) => {
+    test.setTimeout(90_000)
+    const { win, rpc, go } = vault
+    const note = `Оплата ${uid()}`
+    const project = await rpc('projects.create', { title: `Проєкт ${uid()}`, billing: 'hourly' })
+    const created = await rpc('payments.create', { projectId: project.id, amount: 100, note })
+    const stored = async (): Promise<{ status: string; paidAt: number | null }> =>
+      (await rpc('payments.list', { projectId: project.id })).find(
+        (p: { id: string }) => p.id === created.id
+      )
+
+    await go(`/projects/${project.id}`)
+    const row = win.getByRole('row').filter({ hasText: note })
+    await row.click({ button: 'right' })
+    await win.getByRole('menuitem', { name: 'Змінити', exact: true }).click()
+    const form = win.locator('form').filter({ has: win.getByPlaceholder('Напр.: за листопад') })
+    await expect(form.getByLabel('Дата оплати')).toHaveCount(0)
+    await form.getByRole('combobox', { name: 'Статус' }).click()
+    await win.getByRole('option', { name: 'Оплачено', exact: true }).click()
+    // Today by default; the calendar has no days after today.
+    const date = form.getByLabel('Дата оплати')
+    await expect(date).toBeVisible()
+    await date.click()
+    const today = new Date()
+    const iso = (d: Date): string =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+    if (tomorrow.getMonth() === today.getMonth())
+      await expect(win.locator(`[data-day="${iso(tomorrow)}"]`)).toHaveAttribute(
+        'data-disabled',
+        'true'
+      )
+    // The first of the month (or today on the 1st): the money counts in that month.
+    const first = new Date(today.getFullYear(), today.getMonth(), 1)
+    await win.locator(`[data-day="${iso(first)}"] button`).click()
+    await form.getByRole('button', { name: 'Зберегти', exact: true }).click()
+    await expect(win.getByText('Оплату оновлено').first()).toBeVisible()
+    await expect.poll(async () => (await stored()).status).toBe('paid')
+    const paidAt = (await stored()).paidAt!
+    expect(iso(new Date(paidAt))).toBe(iso(first))
+
+    // A mis-click in the row's status and back: the date stays the one typed, not today.
+    const status = row.getByRole('combobox', { name: 'Статус оплати' })
+    await status.click()
+    await win.getByRole('option', { name: 'Очікується', exact: true }).click()
+    await expect.poll(async () => (await stored()).status).toBe('expected')
+    await status.click()
+    await win.getByRole('option', { name: 'Оплачено', exact: true }).click()
+    await expect.poll(async () => (await stored()).status).toBe('paid')
+    expect((await stored()).paidAt).toBe(paidAt)
+  })
+})

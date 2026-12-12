@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FreelanceModule } from '@main/domains/freelance'
 import { monthsBilled } from '@main/domains/crm/shared'
+import { payments } from '@main/db/schema'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -231,14 +232,86 @@ describe('«Оплачено цього місяця» in the CRM overview', () 
       status: 'paid',
       paidAt: Date.now()
     })
-    await pay.create({
+    // A paid date ahead is refused now; one already in the base (older versions took it) still waits for its month.
+    await expect(
+      pay.create({
+        projectId: p.id,
+        amount: 200,
+        currency: 'USD',
+        status: 'paid',
+        paidAt: nextMonth.getTime()
+      })
+    ).rejects.toThrow('Дата оплати не може бути в майбутньому')
+    v.db.orm
+      .insert(payments)
+      .values({
+        id: 'ahead',
+        projectId: p.id,
+        amount: 200,
+        currency: 'USD',
+        status: 'paid',
+        paidAt: nextMonth.getTime(),
+        createdAt: Date.now()
+      })
+      .run()
+    expect((await v.api.projects.overview()).paidThisMonth).toEqual({ USD: 300 })
+  })
+})
+
+describe('the date a stage was paid', () => {
+  it('is the one the person typed; leaving «Оплачено» keeps it for coming back', async () => {
+    const p = await v.api.projects.create({ title: 'Сайт', currency: 'USD' })
+    const pay = v.crm.paymentsApi()
+    const lastWeek = Date.now() - 7 * DAY
+    const stage = await pay.create({
       projectId: p.id,
-      amount: 200,
+      amount: 100,
       currency: 'USD',
       status: 'paid',
-      paidAt: nextMonth.getTime()
+      paidAt: lastWeek
     })
-    expect((await v.api.projects.overview()).paidThisMonth).toEqual({ USD: 300 })
+    expect(stage.paidAt).toBe(lastWeek)
+    // A mis-click to «Очікується» and back: the date is still last week's, not today.
+    const expected = await pay.update({ id: stage.id, patch: { status: 'expected' } })
+    expect(expected.paidAt).toBe(lastWeek)
+    const back = await pay.update({ id: stage.id, patch: { status: 'paid' } })
+    expect(back.paidAt).toBe(lastWeek)
+    // A new date counts the money in its month.
+    const twoDays = Date.now() - 2 * DAY
+    expect((await pay.update({ id: stage.id, patch: { paidAt: twoDays } })).paidAt).toBe(twoDays)
+    await expect(
+      pay.update({ id: stage.id, patch: { paidAt: Date.now() + 2 * DAY } })
+    ).rejects.toThrow('Дата оплати не може бути в майбутньому')
+  })
+
+  it('a stage marked paid without a date gets today; a paid one never loses its date', async () => {
+    const p = await v.api.projects.create({ title: 'Сайт', currency: 'USD' })
+    const pay = v.crm.paymentsApi()
+    const stage = await pay.create({ projectId: p.id, amount: 100, currency: 'USD' })
+    expect(stage.paidAt).toBeNull()
+    const paid = await pay.update({ id: stage.id, patch: { status: 'paid' } })
+    expect(paid.paidAt).toBeGreaterThan(Date.now() - DAY)
+    const cleared = await pay.update({ id: stage.id, patch: { paidAt: null } })
+    expect(cleared.paidAt).not.toBeNull()
+  })
+
+  it('a stage that is not paid never counts, whatever date it keeps', async () => {
+    const { FinanceModule, monthKey } = await import('@main/domains/finance')
+    const fin = new FinanceModule(v.m, new FreelanceModule(v.m, v.crm))
+    const p = await v.api.projects.create({ title: 'Сайт', currency: 'USD' })
+    const pay = v.crm.paymentsApi()
+    const stage = await pay.create({
+      projectId: p.id,
+      amount: 100,
+      currency: 'USD',
+      status: 'paid',
+      paidAt: Date.now()
+    })
+    const month = monthKey(Date.now())
+    expect((await fin.api().month({ month })).gross).toEqual({ USD: 100 })
+    await pay.update({ id: stage.id, patch: { status: 'invoiced' } })
+    expect((await fin.api().month({ month })).gross).toEqual({})
+    expect((await v.api.projects.overview()).paidThisMonth).toEqual({})
   })
 })
 

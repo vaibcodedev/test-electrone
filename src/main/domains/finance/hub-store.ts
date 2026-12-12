@@ -159,41 +159,49 @@ export abstract class FinanceStore {
     return out
   }
 
-  /** Subscriptions a client pays (`ownExpense = false`): their «оплачено» marks are no expenses of mine. */
-  private clientPaid(): Set<string> {
-    return new Set(
-      this.db
-        .select({ id: subscriptions.id })
-        .from(subscriptions)
-        .where(eq(subscriptions.ownExpense, false))
-        .all()
-        .map((r) => r.id)
-    )
+  /**
+   * Whether an expense linked to `subscriptionId` is a client's mark: its payment is «Платить клієнт» at the moment
+   * the mark is made. Stored on the expense (`clientPaid`) — switching the payment later never rewrites past months.
+   */
+  protected paidByClient(subscriptionId: string | null): boolean {
+    if (!subscriptionId) return false
+    const s = this.db
+      .select({ own: subscriptions.ownExpense })
+      .from(subscriptions)
+      .where(eq(subscriptions.id, subscriptionId))
+      .get()
+    return s ? !s.own : false
   }
 
   /**
-   * My expenses in [from, to]: everything but the paid marks of client-paid subscriptions, plus interest and fees of
-   * my debts (derived from their history, read-only here). Every sum of expenses (month report, chart, weekly review,
-   * the «Витрати» list) reads this, so such a subscription is never counted and a debt's interest is counted once.
+   * My expenses in [from, to]: everything but the paid marks a client paid (`clientPaid`, fixed when marked), plus
+   * interest and fees of my debts (derived from their history, read-only here). Every sum of expenses (month report,
+   * chart, weekly review, «На життя», the «Витрати» list) reads this, so a client's mark is never counted and a debt's
+   * interest is counted once.
    */
   expensesIn(from: number, to: number): Expense[] {
-    const notMine = this.clientPaid()
     const own = this.db
       .select()
       .from(expenses)
-      .where(and(gte(expenses.at, from), lte(expenses.at, to)))
+      .where(and(gte(expenses.at, from), lte(expenses.at, to), eq(expenses.clientPaid, false)))
       .all()
-      .filter((e) => !e.subscriptionId || !notMine.has(e.subscriptionId))
       .map((e) => this.toExpense(e))
     return [...own, ...this.debts.chargesIn(from, to)].sort((a, b) => b.at - a.at)
   }
 
   protected toExpense(r: typeof expenses.$inferSelect): Expense {
     return {
-      ...r,
+      id: r.id,
+      title: r.title,
+      amount: r.amount,
       currency: r.currency as Currency,
       category: r.category as ExpenseCategory,
-      debtId: null
+      at: r.at,
+      subscriptionId: r.subscriptionId,
+      regularMonth: r.regularMonth,
+      debtId: null,
+      note: r.note,
+      createdAt: r.createdAt
     }
   }
 

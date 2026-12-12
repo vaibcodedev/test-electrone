@@ -1,4 +1,4 @@
-import { inArray } from 'drizzle-orm'
+import { count, inArray } from 'drizzle-orm'
 import {
   afterFee,
   type Client,
@@ -7,7 +7,7 @@ import {
   type Project,
   type ProjectSummary
 } from '@shared/domain/crm'
-import { clients, payments, platforms, projects } from '../../db/schema'
+import { clients, credentials, payments, platforms, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
 import { addMoney, monthsBilled, round2, toPayment, type Money, type ProjectRepo } from './shared'
@@ -116,13 +116,16 @@ export class CrmSummaries {
 
   clients(list: Client[]): ClientSummary[] {
     if (!list.length) return []
-    const projectsOf = this.projects(
-      this.projectRepo.listWhere([
-        inArray(
-          projects.clientId,
-          list.map((c) => c.id)
-        )
-      ])
+    const ids = list.map((c) => c.id)
+    const projectsOf = this.projects(this.projectRepo.listWhere([inArray(projects.clientId, ids)]))
+    const ownCredentials = new Map(
+      this.db
+        .select({ clientId: credentials.clientId, n: count() })
+        .from(credentials)
+        .where(inArray(credentials.clientId, ids))
+        .groupBy(credentials.clientId)
+        .all()
+        .map((r) => [r.clientId, r.n])
     )
     return list.map((c) => {
       const mine = projectsOf.filter((p) => p.clientId === c.id)
@@ -145,7 +148,8 @@ export class CrmSummaries {
         paid,
         outstanding,
         overduePayments: mine.reduce((s, p) => s + p.overduePayments, 0),
-        overdue
+        overdue,
+        credentialCount: ownCredentials.get(c.id) ?? 0
       }
     })
   }
