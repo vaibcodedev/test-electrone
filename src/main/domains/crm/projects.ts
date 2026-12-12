@@ -20,6 +20,7 @@ import type { CrmSummaries } from './summaries'
 import type { TimeTracker } from './time'
 import {
   FINISHED_STATUSES,
+  pauseChange,
   toPayment,
   type ClientRepo,
   type ProjectRepo,
@@ -124,7 +125,13 @@ export class Projects {
                 currency: data.currency
               })
           }
-          return repo.insert({ ...data, proposalId: null }, tagIds).id
+          const start = data.startAt ?? now()
+          const pause = {
+            pausedAt: null,
+            pausedDays: 0,
+            ...pauseChange(null, { status: data.status, start, dueAt: data.dueAt })
+          }
+          return repo.insert({ ...data, ...pause, proposalId: null }, tagIds).id
         })
         return one(id)
       },
@@ -133,7 +140,14 @@ export class Projects {
         const [data, tagIds] = splitTags(patch)
         const row = repo.rowOrThrow(id)
         this.assertStagesKeepCurrency(row, data)
-        repo.patch(id, { ...data, ...this.retainerEnd(row, data) }, tagIds)
+        const end = this.retainerEnd(row, data)
+        const next = { ...row, ...data, ...end }
+        const pause = pauseChange(row, {
+          status: next.status,
+          start: next.startAt ?? row.createdAt,
+          dueAt: next.dueAt
+        })
+        repo.patch(id, { ...data, ...end, ...pause }, tagIds)
         return one(id)
       },
       remove: async (id) => {

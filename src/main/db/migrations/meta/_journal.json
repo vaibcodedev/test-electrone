@@ -218,6 +218,13 @@
       "when": 1797065543930,
       "tag": "0030_fixed_fee_goal_currency_offer",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797074732223,
+      "tag": "0031_retainer_pause",
+      "breakpoints": true
     }
   ]
 }

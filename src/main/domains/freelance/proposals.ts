@@ -197,7 +197,9 @@ export class Proposals {
             adminUrl: p.jobUrl,
             platformId: p.platformId,
             feePercent: data.feePercent,
-            proposalId: p.id
+            proposalId: p.id,
+            pausedAt: null,
+            pausedDays: 0
           })
           repo.patch(p.id, {
             status: 'hired',
