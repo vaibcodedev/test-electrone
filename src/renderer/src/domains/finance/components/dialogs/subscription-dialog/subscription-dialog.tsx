@@ -111,17 +111,13 @@ export function SubscriptionDialog({
     startsThisMonth &&
     billingDay !== null &&
     billingDay < new Date().getDate()
-  // A yearly one whose day of this year is already behind its start: the first payment is a year away — say so, or it
-  // just vanishes from the list until then.
+  // A yearly one whose day this year is behind its start is a year away: say so, or it just vanishes from the list.
   const yearlyKey = `${new Date(startedAt).getFullYear()}-${String(Number(billingMonth) + 1).padStart(2, '0')}`
   const firstNextYear =
     !s &&
     period === 'yearly' &&
     billingDay !== null &&
-    billingDayIn(
-      { period, billingDay, billingMonth: Number(billingMonth), startedAt },
-      yearlyKey
-    ) === null
+    !billingDayIn({ ...payload, startedAt }, yearlyKey)
   const titleMissing = titleTouched && !payload.title
 
   const categoryField = (

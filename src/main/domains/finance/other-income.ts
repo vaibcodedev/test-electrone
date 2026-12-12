@@ -26,7 +26,8 @@ import {
 } from '@shared/domain/finance'
 import { incomes, regularIncomes } from '../../db/schema'
 import type { Orm } from '../../db/client'
-import { newId, now, NotFoundError, startOfDay, UserError } from '../../core/util'
+import { newId, now, NotFoundError, UserError } from '../../core/util'
+import { switchedOn } from './switched-on'
 import { idArg, updateArgs, type ModuleContext } from '../context'
 import { add, MONTH_RE } from './money'
 
@@ -43,20 +44,6 @@ export type OtherIncomeApi = Pick<
   | 'removeRegularIncome'
   | 'setRegularIncomeReceived'
 >
-
-/**
- * Switching a regular payment or income back on starts it today (if it started earlier): the months it was off stay as
- * they were instead of filling with «не позначено» again.
- */
-export function switchedOn(
-  cur: { active: boolean; startedAt: number | null },
-  patch: { active?: boolean; startedAt?: number | null }
-): { startedAt?: number } {
-  if (patch.active !== true || cur.active) return {}
-  const today = startOfDay(now())
-  const start = patch.startedAt !== undefined ? patch.startedAt : cur.startedAt
-  return start === null || start < today ? { startedAt: today } : {}
-}
 
 export class OtherIncome {
   constructor(private readonly m: ModuleContext) {}

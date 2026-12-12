@@ -23,7 +23,7 @@ import { newId, now, NotFoundError } from '../../core/util'
 import { idArg, updateArgs } from '../context'
 import { monthKey, monthRange, r2 } from './money'
 import { FinanceReports } from './hub-reports'
-import { switchedOn } from './other-income'
+import { switchedOn } from './switched-on'
 
 export { monthKey, monthRange } from './money'
 

@@ -98,7 +98,7 @@ export class TimeRecordRepo {
    * timer (any owner) whose time so far it covers. `exceptId` — the record being edited. Touching ends are no overlap.
    */
   clashWith(
-    target: TimerTarget,
+    target: { type: string; id: string },
     from: number,
     to: number,
     exceptId: string | null,

@@ -37,6 +37,7 @@ import {
   TooLargeError
 } from './capture-http'
 import { noteExtension } from './extension-seen'
+import { existingVacancy } from './capture-vacancy'
 
 configureZod()
 
@@ -174,17 +175,8 @@ export class CaptureServer extends CaptureHttp {
         }
     }
     // The same vacancy page saved again (a second click, a reload): the one already in «Вакансії», not a duplicate.
-    if (input.target === 'application') {
-      const saved = await api.jobs.findByUrl(input.url)
-      if (saved)
-        return {
-          type: 'application',
-          id: saved.id,
-          title: saved.title,
-          existing: true,
-          warning: 'Ця вакансія вже є у Vault — нову не створено.'
-        }
-    }
+    const vacancy = input.target === 'application' ? await api.jobs.findByUrl(input.url) : null
+    if (vacancy) return existingVacancy(vacancy)
     // Refusals come before the tags are created: a rejected capture leaves no orphan tags.
     if (input.target === 'design' && !shot) throw new UserError('Для дизайну потрібен скриншот')
     if (input.target === 'snippet') snippetFrom(input, [])
