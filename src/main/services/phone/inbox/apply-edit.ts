@@ -3,6 +3,7 @@
  * computer), after edit-guard.ts: the version the phone saw, hidden links kept. Only the fields the person changed
  * arrive; ids they name are checked first, as when adding.
  */
+import { checklistItemPatchSchema, checklistPatchSchema } from '@shared/domain/checklists'
 import type { BillingType } from '@shared/domain/crm/billing'
 import type { PhoneOpOf } from '@shared/domain/phone/ops'
 import { editPatch } from '@shared/domain/phone/ops-edit'
@@ -187,7 +188,10 @@ export async function editQuestion(
   return done('question', op.id)
 }
 
-/** A template's name and description, and the texts of the items named (each must still be in it). */
+/**
+ * A template's name and description, and the texts of the items named (each must still be in it). Two updates, so all
+ * of it is checked first (the modules' own schemas): a refusal never leaves half of the change applied.
+ */
 export async function editChecklist(
   ctx: ApplyContext,
   op: PhoneOpOf<'checklist.update'>
@@ -206,6 +210,8 @@ export async function editChecklist(
   }
   const patch = Object.keys(fields).length ? await guardTexts(ctx, fields, current) : null
   if (!patch && !texts.length) throw new UserError(NOTHING_CHANGED)
+  if (patch) checklistPatchSchema.parse(patch)
+  for (const t of texts) checklistItemPatchSchema.parse({ text: t.text })
   if (patch) await a.update({ id: op.id, patch })
   for (const t of texts) await a.updateItem({ id: t.id, patch: { text: t.text } })
   return done('checklist', op.id)

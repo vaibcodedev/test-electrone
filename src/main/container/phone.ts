@@ -69,9 +69,9 @@ export function createPhone(c: Container): PhoneService {
       ledger: new InboxLedger(c.db),
       api: () => c.api,
       changed: (types) => c.bus.dataChanged(types),
-      // No titles or sums: finance records come this way too.
+      // No titles or sums: finance records come this way too. Changes, marks and time count as well as new records.
       arrived: (count) =>
-        showNotification({ title: 'Vault', body: `З телефона додано записів: ${count}` })
+        showNotification({ title: 'Vault', body: `З телефона надійшло змін: ${count}` })
     },
     emit: (status) => c.bus.emit('phone:status', status)
   })

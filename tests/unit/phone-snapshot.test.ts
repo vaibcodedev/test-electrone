@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PhoneSources } from '@main/services/phone/sources'
 import { MentionService } from '@main/services/mention-service'
 import { PinService } from '@main/services/pin-service'
-import { PHONE_SECTIONS, snapshotSchema } from '@shared/domain/phone/snapshot'
+import { PHONE_SECTIONS, snapshotSchema, type PhoneSection } from '@shared/domain/phone/snapshot'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -254,6 +254,19 @@ describe('phone snapshot: stand-in sources', () => {
     expect(JSON.stringify(snap)).not.toContain(SECRET)
     // A snapshot of an older Vault has no colours and still reads.
     expect(snapshotSchema.safeParse({ ...snap, tagColors: undefined }).success).toBe(true)
+  })
+
+  it('Фінплани without Борги: no debt payoff plan (its sums are the debts’)', async () => {
+    const src = stubSources()
+    src.plans.list = async () =>
+      [
+        { ...base, id: 's', title: 'Відпустка', kind: 'save', amount: 1000, saved: 100 },
+        { ...base, id: 'p', title: 'Закрити борги', kind: 'payoff', amount: null, saved: 0 }
+      ] as never
+    const titles = async (sections: PhoneSection[]): Promise<string[] | undefined> =>
+      (await buildSnapshot(src, sections, NOW, 't')).sections.plans?.items.map((p) => p.title)
+    expect(await titles(['plans'])).toEqual(['Відпустка'])
+    expect(await titles(['plans', 'debts'])).toEqual(['Відпустка', 'Закрити борги'])
   })
 
   it('sections that were not chosen are neither read nor sent', async () => {

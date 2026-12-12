@@ -7,6 +7,7 @@ import {
   ALREADY_RECORDED,
   CLOCK_AHEAD,
   NOT_A_RUN,
+  PARTLY_RECORDED,
   PROJECT_GONE
 } from '@main/services/phone/inbox/apply-time'
 import { phoneOpSchema } from '@shared/domain/phone/ops'
@@ -49,6 +50,22 @@ describe('time from the phone', () => {
       endedAt: end + 30_000
     })
     expect(s.ledger.get(again)).toMatchObject({ state: 'rejected', message: ALREADY_RECORDED })
+    expect(await s.v.api.timer.list({ type: 'project', id: project.id })).toHaveLength(1)
+  })
+
+  it('a stretch the computer covered only in part is refused as such, nothing recorded', async () => {
+    const project = await s.v.api.projects.create({ title: 'Сайт' })
+    const end = s.clock.now - MIN
+    // The computer's timer ran 10:00–11:00, the phone's 10:30–12:00.
+    const computer = { startedAt: end - 120 * MIN, endedAt: end - 60 * MIN }
+    await s.v.api.timer.create({ type: 'project', id: project.id, ...computer, billable: true })
+    const phone = await take({
+      type: 'project.time',
+      id: project.id,
+      startedAt: end - 90 * MIN,
+      endedAt: end
+    })
+    expect(s.ledger.get(phone)).toMatchObject({ state: 'rejected', message: PARTLY_RECORDED })
     expect(await s.v.api.timer.list({ type: 'project', id: project.id })).toHaveLength(1)
   })
 

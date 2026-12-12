@@ -4,7 +4,12 @@
  * back; income and expenses are checked by the fields the phone saw.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EDITED_LATER, HIDDEN_LINKS, RECORD_GONE } from '@main/services/phone/inbox/edit-guard'
+import {
+  EDITED_LATER,
+  HIDDEN_LINKS,
+  HIDDEN_LINKS_SHOWN,
+  RECORD_GONE
+} from '@main/services/phone/inbox/edit-guard'
 import { DEBT_ROW, MONEY_CHANGED } from '@main/services/phone/inbox/apply-edit-finance'
 import { ITEM_NOT_IN, NOT_TEMPLATE } from '@main/services/phone/inbox/apply-edit'
 import { PHONE_HIDDEN_LINK } from '@main/services/phone/safe-text'
@@ -171,6 +176,23 @@ describe('records', () => {
     })
     expect((await notes.get(note.id))?.body).toBe('без посилань')
   })
+
+  it('a placeholder where nothing is hidden any more (Борги switched on) is refused, not saved', async () => {
+    const debt = await s.fin.debts.api().create({ title: 'Банк', startBalance: 100, startAt: 1 })
+    const link = `[Банк](vault:debt/${debt.id})`
+    const notes = s.knowledge.notesApi()
+    const note = await notes.create({ title: 'Н', body: `до ${link}` })
+    // The phone saw it with Борги off; they are on now.
+    expect(
+      await run({
+        type: 'note.update',
+        id: note.id,
+        baseUpdatedAt: note.updatedAt,
+        body: `до ${PHONE_HIDDEN_LINK} і ще`
+      })
+    ).toEqual({ state: 'rejected', message: HIDDEN_LINKS_SHOWN })
+    expect((await notes.get(note.id))?.body).toBe(`до ${link}`)
+  })
 })
 
 describe('checklists', () => {
@@ -206,6 +228,28 @@ describe('checklists', () => {
     expect(
       await run({ type: 'checklist.update', id: r.id, baseUpdatedAt: r.updatedAt, title: 'x' })
     ).toEqual({ state: 'rejected', message: NOT_TEMPLATE })
+  })
+
+  it('an item the module refuses refuses the whole change: the name stays as it was', async () => {
+    s.sections.splice(s.sections.indexOf('debts'), 1)
+    const debt = await s.fin.debts.api().create({ title: 'Банк', startBalance: 100, startAt: 1 })
+    const tpl = await s.v.api.checklists.importTemplate({
+      title: 'Деплой',
+      sections: [{ items: [`Сплатити [Банк](vault:debt/${debt.id})`] }]
+    })
+    const full = (await s.v.api.checklists.get(tpl.id))!
+    // Fits the phone's limit with the placeholder; with the link back it is over the module's.
+    const text = `${'я'.repeat(1000 - PHONE_HIDDEN_LINK.length)}${PHONE_HIDDEN_LINK}`
+    expect(
+      await run({
+        type: 'checklist.update',
+        id: tpl.id,
+        baseUpdatedAt: full.updatedAt,
+        title: 'Реліз',
+        items: [{ id: full.items[0].id, text }]
+      })
+    ).toMatchObject({ state: 'rejected' })
+    expect((await s.v.api.checklists.get(tpl.id))?.title).toBe('Деплой')
   })
 })
 
