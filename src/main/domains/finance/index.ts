@@ -23,6 +23,7 @@ import { newId, now, NotFoundError } from '../../core/util'
 import { idArg, updateArgs } from '../context'
 import { monthKey, monthRange, r2 } from './money'
 import { FinanceReports } from './hub-reports'
+import { switchedOn } from './switched-on'
 
 export { monthKey, monthRange } from './money'
 
@@ -61,9 +62,11 @@ export class FinanceModule extends FinanceReports {
       },
       updateSubscription: async (args) => {
         const { id, patch } = updateArgs(subscriptionPatchSchema).parse(args)
+        const cur = this.db.select().from(subscriptions).where(eq(subscriptions.id, id)).get()
+        if (!cur) throw new NotFoundError('Регулярний платіж', id)
         const row = this.db
           .update(subscriptions)
-          .set({ ...patch, updatedAt: now() })
+          .set({ ...patch, ...switchedOn(cur, patch), updatedAt: now() })
           .where(eq(subscriptions.id, id))
           .returning()
           .get()

@@ -68,14 +68,14 @@ export function howCountedFacts(
   }
 }
 
-/** «Регулярні платежі»: each one a month, the yearly ones by 1/12. */
+/** «Регулярні платежі»: each one a month; a yearly one is paid whole in its own month. */
 export function regularText(f: PlanForecast): string {
   if (!f.regular.length) return 'Регулярних платежів немає.'
   const yearly = f.regular.some((s) => s.period === 'yearly')
   const list = joinMoney(
     f.regular.map((s) => ({ title: s.title, amount: s.monthly, currency: s.currency }))
   )
-  return `${list}.${yearly ? ' Річні — по 1/12 щомісяця: гроші відкладаються, і в місяць оплати їх не бракує.' : ''}`
+  return `${list}.${yearly ? ' Річні тут — частка на місяць; сплачуються вони повною сумою у свій місяць, і нестачу тоді розрахунок відкладає заздалегідь.' : ''}`
 }
 
 export const livingText = (living: HowCountedFacts['living']): string =>

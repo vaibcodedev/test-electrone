@@ -52,6 +52,8 @@ export interface JobsApi {
   remove(id: string): Promise<void>
   /** Open applications whose follow-up date passed or with no answer for 7+ days. */
   followUps(): Promise<Application[]>
+  /** A live vacancy with the same page (`linkKey`): the extension saves a page once. */
+  findByUrl(url: string): Promise<Application | null>
 
   /** Adding a stage moves the application to «Собеседование»/«Тестовое» and creates calendar events. */
   addStage(input: StageInput): Promise<Stage>

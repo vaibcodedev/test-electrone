@@ -59,8 +59,15 @@ describe('debtOverdue: the monthly payment', () => {
     const d = card({ payDay: 25 })
     expect(debtOverdue(d, NONE, today)).toEqual({ at: at(11, 25), what: 'payment' })
     expect(debtOverdue(d, new Set(['2026-11']), today)).toBeNull()
-    // This month paid early: nothing is marked.
-    expect(debtOverdue({ ...d, paidThisMonth: 900 }, NONE, today)).toBeNull()
+    // This month paid early does not pay last month: its missed payment stays overdue…
+    expect(debtOverdue({ ...d, paidThisMonth: 900 }, NONE, today)).toEqual({
+      at: at(11, 25),
+      what: 'payment'
+    })
+    // …until something is repaid for it.
+    expect(
+      debtOverdue({ ...d, paidThisMonth: 900 }, new Set(['2026-11', '2026-12']), today)
+    ).toBeNull()
   })
 
   it('a payment day before the debt was entered, or paid inside its start, is no term', () => {

@@ -74,6 +74,7 @@ export const APPLICATION: Application = {
   followUpAt: null,
   notes: 'Питати про релокацію та бюджет на навчання.',
   repliedAt: NOW - 5 * DAY,
+  offerAt: null,
   closedAt: null,
   company: 'Northwind Studio',
   nextStage: { id: 's1', kind: 'technical', at: NOW + DAY },

@@ -71,7 +71,9 @@ export class FreelanceModule {
       summary: (r) => ({
         title: r.jobTitle,
         subtitle: PROPOSAL_STATUS_LABEL[r.status as ProposalStatus]
-      })
+      }),
+      // The credits it spent stay spent (the ledger's balance never grows back).
+      onPurge: (r) => this.credits.keepSpent(r as typeof proposals.$inferSelect)
     }
     const template: EntityDescriptor = {
       type: 'template',

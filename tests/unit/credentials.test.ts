@@ -16,6 +16,7 @@ import { hotp, totp } from '@main/core/totp'
 import { addDays, dayKey } from '@main/core/util'
 import { requiredOf } from '@/lib/form/limits'
 import { clientDeleteText } from '@/domains/crm/model/client-delete'
+import { projectDeleteText } from '@/domains/crm/model/project-delete'
 import {
   connectionString,
   credentialInputSchema,
@@ -472,6 +473,20 @@ describe('deleting a client', () => {
   })
 })
 
+describe('deleting a project', () => {
+  it('the confirmation names how many of its accesses go with it for good', async () => {
+    const project = await v.api.projects.create({ title: 'Сайт' })
+    expect(projectDeleteText((await v.api.projects.get(project.id))!)).toBe(
+      'Проєкт піде в кошик на 30 днів разом із годинами й оплатами.'
+    )
+    await api().create({ kind: 'account', projectId: project.id, label: 'Адмінка' })
+    await api().create({ kind: 'account', projectId: project.id, label: 'FTP' })
+    const summary = (await v.api.projects.get(project.id))!
+    expect(summary.credentialCount).toBe(2)
+    expect(projectDeleteText(summary)).toContain('Його 2 доступи разом із паролями й ключами')
+  })
+})
+
 describe('credentials table', () => {
   it('a new access stores the kind and its non-secret fields as JSON', async () => {
     const p = await v.api.projects.create({ title: 'Сайт' })
@@ -545,5 +560,32 @@ describe('search after the update', () => {
     v.crm.reindexCredentialOwners()
     expect(v.search.query({ text: 'cloudflare' }).map((h) => h.id)).toEqual([p.id])
     expect(v.search.query({ text: 's3cret' })).toEqual([])
+  })
+})
+
+describe('changing an access’s kind', () => {
+  it('drops the old kind’s fields and secrets; the password stays where the new kind has one', async () => {
+    const p = await v.api.projects.create({ title: 'Сайт' })
+    const c = await api().create({
+      kind: 'server',
+      projectId: p.id,
+      label: 'VPS',
+      host: '1.2.3.4',
+      login: 'root',
+      secret: 'pa55',
+      privateKey: '-----BEGIN KEY-----',
+      passphrase: 'phrase'
+    })
+    expect(c.secretsSet.sort()).toEqual(['passphrase', 'privateKey'])
+    const account = await api().update({ id: c.id, patch: { kind: 'account' } })
+    expect(account.secretsSet).toEqual([])
+    expect(account.fields).not.toHaveProperty('host')
+    expect(account.hasSecret).toBe(true)
+    const row = v.db.orm.select().from(credentials).all()[0]
+    expect(row.secrets).toBe('')
+    expect(JSON.parse(row.fields)).not.toHaveProperty('host')
+    // «Інше» has no password: nothing of it stays hidden in the record.
+    const other = await api().update({ id: c.id, patch: { kind: 'other' } })
+    expect(other.hasSecret).toBe(false)
   })
 })

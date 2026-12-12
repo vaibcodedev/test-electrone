@@ -36,6 +36,7 @@ import { Terms } from '../components/project/project-terms'
 import { NetPaid } from '../components/platform/net-paid'
 import { PlatformBadge } from '../components/platform/platform-badge'
 import { ProjectBoardButton } from '../components/project/project-board-button'
+import { projectDeleteText } from '../model/project-delete'
 
 const PROJECT_L = limitsOf(projectInputSchema)
 
@@ -119,7 +120,7 @@ export function ProjectPage(): ReactElement {
               onDelete={() => remove.mutate(id)}
               deleteConfirm={{
                 title: 'Видалити проєкт?',
-                description: 'Проєкт піде в кошик на 30 днів разом із годинами й оплатами.'
+                description: projectDeleteText(p)
               }}
             />
 

@@ -11,6 +11,7 @@ export const PAYMENTS: Payment[] = [
     status: 'paid',
     dueAt: NOW - 20 * DAY,
     paidAt: NOW - 18 * DAY,
+    feePercent: 10,
     note: 'Передоплата 50%',
     createdAt: NOW - 40 * DAY,
     overdue: false
@@ -23,6 +24,7 @@ export const PAYMENTS: Payment[] = [
     status: 'invoiced',
     dueAt: NOW - 3 * DAY,
     paidAt: null,
+    feePercent: null,
     note: 'Етап 2',
     createdAt: NOW - 10 * DAY,
     overdue: true
@@ -35,6 +37,7 @@ export const PAYMENTS: Payment[] = [
     status: 'expected',
     dueAt: NOW + 20 * DAY,
     paidAt: null,
+    feePercent: null,
     note: '',
     createdAt: NOW - 10 * DAY,
     overdue: false

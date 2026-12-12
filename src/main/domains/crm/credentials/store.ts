@@ -5,6 +5,7 @@ import {
   credentialSearchText,
   isColumnKey,
   kindFieldKeys,
+  kindHas,
   kindSecretKeys,
   type Credential,
   type CredentialFields,
@@ -155,7 +156,8 @@ export abstract class CredentialsStore {
   /**
    * Splits a parsed input / patch of `kind` into columns, `fields` and `secrets`, on top of what is stored (`row`).
    * Extra secrets: undefined — unchanged, '' — removed. A secret «Інше» pair with an empty value keeps the stored
-   * one of that name.
+   * one of that name. A changed kind keeps only what the new kind has: the old kind's fields and secrets (a 2FA key,
+   * an SSH key, the password of a kind without one) are dropped, never left hidden in the record.
    */
   protected write(
     kind: CredentialKind,
@@ -163,11 +165,21 @@ export abstract class CredentialsStore {
     row?: CredentialRow
   ): Partial<typeof credentials.$inferInsert> {
     const values: Record<string, unknown> = { kind }
+    const kindChanged = !!row && row.kind !== kind
     const fields: StoredFields = row ? readJson(row.fields) : {}
     const secretKeys = kindSecretKeys(kind)
     const pairsChange = kind === 'other' && Array.isArray(data.pairs)
-    const touchesSecrets = pairsChange || secretKeys.some((k) => data[k] !== undefined)
+    const touchesSecrets =
+      kindChanged || pairsChange || secretKeys.some((k) => data[k] !== undefined)
     const stored: StoredSecrets = row && touchesSecrets ? this.secretsOf(row) : {}
+    if (kindChanged) {
+      const keep = new Set<string>(kindFieldKeys(kind))
+      for (const key of Object.keys(fields)) if (!keep.has(key)) delete fields[key]
+      for (const key of Object.keys(stored) as (keyof StoredSecrets)[])
+        if (key === 'pairs' ? kind !== 'other' : !(secretKeys as string[]).includes(key))
+          delete stored[key]
+      if (!kindHas(kind, 'secret')) values.secret = ''
+    }
     for (const [key, value] of Object.entries(data)) {
       if (value === undefined || key === 'kind' || key === 'pairs') continue
       if (key === 'secret') values.secret = this.m.secrets.encrypt(String(value))

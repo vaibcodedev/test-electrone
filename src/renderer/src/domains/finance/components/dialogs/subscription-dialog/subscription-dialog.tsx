@@ -1,6 +1,7 @@
 import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import {
+  billingDayIn,
   subscriptionInputSchema,
   type ExpenseInputCategory,
   type Subscription,
@@ -28,7 +29,7 @@ import { CurrencySelect } from '@/components/common/form/currency-select'
 import { CategorySelect } from '../../category-select'
 import { SubscriptionSwitches } from '../subscription-switches'
 import { DayOfMonthField } from '@/components/common/form/day-of-month-field'
-import { currentMonth, MONTH_NAMES, monthRange } from '@/lib/format/month'
+import { currentMonth, inMonth, MONTH_NAMES, monthRange } from '@/lib/format/month'
 
 const SUB_L = limitsOf(subscriptionInputSchema)
 const SUB_R = rangesOf(subscriptionInputSchema)
@@ -110,6 +111,13 @@ export function SubscriptionDialog({
     startsThisMonth &&
     billingDay !== null &&
     billingDay < new Date().getDate()
+  // A yearly one whose day this year is behind its start is a year away: say so, or it just vanishes from the list.
+  const yearlyKey = `${new Date(startedAt).getFullYear()}-${String(Number(billingMonth) + 1).padStart(2, '0')}`
+  const firstNextYear =
+    !s &&
+    period === 'yearly' &&
+    billingDay !== null &&
+    !billingDayIn({ ...payload, startedAt }, yearlyKey)
   const titleMissing = titleTouched && !payload.title
 
   const categoryField = (
@@ -215,7 +223,9 @@ export function SubscriptionDialog({
           hint={
             firstNextMonth
               ? 'Цей день уже минув: перший платіж буде в наступному місяці.'
-              : undefined
+              : firstNextYear
+                ? `Цей день уже минув: перший платіж буде ${inMonth(yearlyKey)} наступного року.`
+                : undefined
           }
         >
           <DayOfMonthField

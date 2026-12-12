@@ -6,7 +6,7 @@
  *  - «Повернути до» (`dueAt`, both directions): the day passed and the debt is still open;
  *  - the monthly payment of «Я винен» (`payDay` + a required payment): this month's payment day passed and the month's
  *    payment isn't paid in full (`dueLeft`); before this month's day — the previous month's payment day, if nothing was
- *    repaid for that month. A month paid already (or paid inside «Станом на») is never overdue; a payment day before the
+ *    repaid for that month (even when this month's payment is already paid early). A month paid already (or paid inside «Станом на») is never overdue; a payment day before the
  *    debt was entered, or after an installment's last scheduled payment, is no term at all.
  */
 import { CENT, dayStart, dueLeft, kindField, type Debt, type DebtEntry } from './debts'
@@ -58,7 +58,7 @@ export function debtOverdue(
 
   const payDay = kindField(d, 'payDay')
   const left = dueLeft(d)
-  if (d.direction === 'owe' && payDay !== null && left !== null && left > CENT) {
+  if (d.direction === 'owe' && payDay !== null && left !== null) {
     const now = new Date(at)
     const started = dayStart(d.startAt)
     const lastPay =
@@ -69,8 +69,9 @@ export function debtOverdue(
       dayStart(day) > started && (lastPay === null || dayStart(day) <= dayStart(lastPay))
     const thisDay = paymentDate(payDay, new Date(now.getFullYear(), now.getMonth(), 1).getTime(), 0)
     if (missed(thisDay, at)) {
-      if (scheduled(thisDay)) found.push({ at: thisDay, what: 'payment' })
+      if (left > CENT && scheduled(thisDay)) found.push({ at: thisDay, what: 'payment' })
     } else {
+      // Before this month's day: the previous month's payment, whatever is already paid for this one.
       const prevDay = paymentDate(
         payDay,
         new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime(),

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNotNull, isNull, lte } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm'
 import { afterFee, type Currency } from '@shared/domain/crm'
 import type {
   Expense,
@@ -70,6 +70,11 @@ export abstract class FinanceStore {
 
   /* ───────── income ───────── */
 
+  /**
+   * Contract income paid in [from, to]: each stage net of the fee fixed when it was paid (`payments.feePercent`; an
+   * older stage without one — the project's or platform's fee now). A project in the trash still counts until it is
+   * deleted for good: the money came, past months and «Гроші на платформах» must not change.
+   */
   income(from: number, to: number): IncomeRow[] {
     return this.db
       .select({
@@ -85,18 +90,11 @@ export abstract class FinanceStore {
       .innerJoin(projects, eq(projects.id, payments.projectId))
       .leftJoin(platforms, eq(platforms.id, projects.platformId))
       .leftJoin(clients, eq(clients.id, projects.clientId))
-      .where(
-        and(
-          isNull(projects.deletedAt),
-          eq(payments.status, 'paid'),
-          gte(payments.paidAt, from),
-          lte(payments.paidAt, to)
-        )
-      )
+      .where(and(eq(payments.status, 'paid'), gte(payments.paidAt, from), lte(payments.paidAt, to)))
       .orderBy(desc(payments.paidAt))
       .all()
       .map((r) => {
-        const feePercent = r.feePercent ?? r.platformFee ?? 0
+        const feePercent = r.pay.feePercent ?? r.feePercent ?? r.platformFee ?? 0
         const { fee, net } = afterFee(r.pay.amount, feePercent)
         return {
           paymentId: r.pay.id,

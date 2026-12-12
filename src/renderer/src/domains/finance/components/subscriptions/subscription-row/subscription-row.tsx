@@ -61,6 +61,10 @@ export function SubscriptionRow({
   const navigate = useNavigate()
   const paid = !!r.expenseId
   const owner = r.credential?.owner
+  // The paid expense may have been edited to another currency: its own, as in «Регулярні доходи».
+  const paidCurrency = r.paidCurrency ?? r.currency
+  const differs =
+    r.paidAmount !== null && (r.paidAmount !== r.amount || paidCurrency !== r.currency)
   // Beside the amount (wide card) or under it (narrow): one element, drawn where the card has room for it.
   const actions = (
     <div className="flex justify-end">
@@ -82,7 +86,7 @@ export function SubscriptionRow({
         icon={<HandCoins />}
         fieldLabel={`Скільки списали за ${monthName(month)}`}
         submitLabel="Позначити оплаченим"
-        currency={r.currency}
+        currency={paidCurrency}
         initial={r.paidAmount ?? r.amount}
         range={AMOUNT_RANGE}
         onSubmit={(amount) => setPaidAmount.mutateAsync({ id: r.id, month, paid: true, amount })}
@@ -159,9 +163,9 @@ export function SubscriptionRow({
           <span className="@lg:hidden">
             <MoneyValue amount={r.amount} currency={r.currency} />
           </span>
-          {r.paidAmount !== null && r.paidAmount !== r.amount && (
+          {differs && (
             <div className="text-caption text-muted-foreground">
-              сплачено {fmtMoney(r.paidAmount, r.currency)}
+              сплачено {fmtMoney(r.paidAmount ?? 0, paidCurrency)}
             </div>
           )}
           {/* Narrow card: the actions under the amount instead of a column the name had to give way to. */}

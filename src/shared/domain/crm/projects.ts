@@ -94,6 +94,8 @@ export interface Project extends EntityBase, WithTags {
 
 export interface ProjectSummary extends Project {
   clientName: string | null
+  /** Accesses of the project itself: they go with it for good (secrets too) when it leaves the trash. */
+  credentialCount: number
   platformName: string | null
   /** Fee actually applied: contract value or platform default. */
   effectiveFeePercent: number
@@ -102,7 +104,7 @@ export interface ProjectSummary extends Project {
   trackedMinutes: number
   /** Value of the work so far: hours × rate (hourly), price (fixed), fee × months (retainer), 0 (none). */
   earnedAmount: number
-  /** Earned / tracked hours — the real hourly rate for fixed and retainer work. */
+  /** Earned / tracked hours — the real hourly rate for fixed and retainer work; a fixed one not done yet — paid / hours. */
   effectiveRate: number | null
   /** Retainer only: number of billed months so far. */
   retainerMonths: number

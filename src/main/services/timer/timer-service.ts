@@ -16,6 +16,7 @@ import type { EventBus } from '../../core/event-bus'
 import { log } from '../../core/logger'
 import { minutesBetween, now, NotFoundError, UserError } from '../../core/util'
 import { toRecord, type TimeRow } from './time-records'
+import { assertNoClash, ownerOf } from './time-clash'
 import { TimeReads } from './time-reads'
 import { TimerTargets, type TimerOwners } from './timer-targets'
 
@@ -158,6 +159,7 @@ export class TimerService extends TimeReads {
     const target = { type: input.type, id: input.id }
     this.requireLive(target)
     if (input.endedAt < input.startedAt) throw new UserError(BAD_RANGE)
+    assertNoClash(this.rows, target, input.startedAt, input.endedAt, null)
     const row = this.rows.insert({
       target,
       description: input.description,
@@ -176,6 +178,8 @@ export class TimerService extends TimeReads {
     const startedAt = patch.startedAt ?? cur.startedAt
     const endedAt = patch.endedAt ?? cur.endedAt
     if (endedAt !== null && endedAt < startedAt) throw new UserError(BAD_RANGE)
+    if (patch.startedAt !== undefined || patch.endedAt !== undefined)
+      assertNoClash(this.rows, ownerOf(cur), startedAt, endedAt ?? now(), id)
     const row = this.rows.patch(id, {
       ...patch,
       minutes: endedAt === null ? 0 : minutesBetween(startedAt, endedAt)

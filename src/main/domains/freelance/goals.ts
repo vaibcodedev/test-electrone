@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, isNull, lte } from 'drizzle-orm'
+import { and, asc, count, eq, gte, isNull, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import type { GoalsApi } from '@shared/api'
 import { afterFee, type Currency } from '@shared/domain/crm'
@@ -10,7 +10,7 @@ import {
   type GoalPeriod,
   type GoalProgress
 } from '@shared/domain/freelance'
-import { goals, payments, platforms, projects } from '../../db/schema'
+import { goals, payments, platforms, projects, proposals } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { addDays, newId, now, NotFoundError, startOfMonth, startOfWeek } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
@@ -35,19 +35,19 @@ export class Goals {
   }
 
   /**
-   * Net paid (after platform fee) in range. Amounts in different currencies are never added up:
-   * a platform goal counts only payments in the platform's currency; a goal over all platforms
-   * counts the currency with the largest net income in the period (USD when nothing was paid).
+   * Net paid (after the fee fixed when each stage was paid) in range, in the goal's own currency only: amounts in other
+   * currencies are never converted or added. Like Фінанси, a project in the trash counts until it is deleted for good.
    */
   private netIncome(
     from: number,
     to: number,
-    platformId: string | null
-  ): { value: number; currency: Currency } {
+    platformId: string | null,
+    currency: Currency
+  ): number {
     const rows = this.db
       .select({
         amount: payments.amount,
-        currency: payments.currency,
+        paidFee: payments.feePercent,
         fee: projects.feePercent,
         platformFee: platforms.defaultFeePercent
       })
@@ -56,55 +56,58 @@ export class Goals {
       .leftJoin(platforms, eq(platforms.id, projects.platformId))
       .where(
         and(
-          isNull(projects.deletedAt),
           eq(payments.status, 'paid'),
+          eq(payments.currency, currency),
           gte(payments.paidAt, from),
           lte(payments.paidAt, to),
           platformId ? eq(projects.platformId, platformId) : undefined
         )
       )
       .all()
-    const byCurrency = new Map<string, number>()
-    for (const r of rows) {
-      const { net } = afterFee(r.amount, r.fee ?? r.platformFee ?? 0)
-      byCurrency.set(r.currency, Math.round(((byCurrency.get(r.currency) ?? 0) + net) * 100) / 100)
-    }
-    const platformCurrency = platformId
-      ? this.db
-          .select({ currency: platforms.currency })
-          .from(platforms)
-          .where(eq(platforms.id, platformId))
-          .get()?.currency
-      : undefined
-    const currency = (platformCurrency ??
-      [...byCurrency.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ??
-      'USD') as Currency
-    return { value: Math.round((byCurrency.get(currency) ?? 0) * 100) / 100, currency }
+    let sum = 0
+    for (const r of rows) sum += afterFee(r.amount, r.paidFee ?? r.fee ?? r.platformFee ?? 0).net
+    return Math.round(sum * 100) / 100
   }
 
-  private metricValue(
-    metric: GoalMetric,
+  /** Proposals whose reply (`repliedAt`) or contract (`hiredAt`) came in [from, to], whenever they were sent. */
+  private stampedIn(
+    column: typeof proposals.repliedAt | typeof proposals.hiredAt,
     from: number,
     to: number,
     platformId: string | null
-  ): { value: number; currency: Currency | null } {
-    if (metric === 'net_income') return this.netIncome(from, to, platformId)
+  ): number {
+    return (
+      this.db
+        .select({ n: count() })
+        .from(proposals)
+        .where(
+          and(
+            isNull(proposals.deletedAt),
+            gte(column, from),
+            lte(column, to),
+            platformId ? eq(proposals.platformId, platformId) : undefined
+          )
+        )
+        .get()?.n ?? 0
+    )
+  }
+
+  private metricValue(g: Goal, from: number, to: number): number {
+    const { metric, platformId } = g
+    if (metric === 'net_income') return this.netIncome(from, to, platformId, g.currency)
+    // A reply or a contract counts in the week it came, not in the week the proposal was sent.
+    if (metric === 'replies') return this.stampedIn(proposals.repliedAt, from, to, platformId)
+    if (metric === 'contracts') return this.stampedIn(proposals.hiredAt, from, to, platformId)
     const f = this.proposalStats.stats({ from, to, platformId: platformId ?? undefined }).totals
-    const value = {
-      proposals: f.sent,
-      replies: f.replied,
-      contracts: f.hired,
-      reply_rate: f.replyRate,
-      hire_rate: f.hireRate
-    }[metric]
-    return { value, currency: null }
+    return { proposals: f.sent, reply_rate: f.replyRate, hire_rate: f.hireRate }[metric]
   }
 
   api(): GoalsApi {
     const toGoal = (r: typeof goals.$inferSelect): Goal => ({
       ...r,
       metric: r.metric as GoalMetric,
-      period: r.period as GoalPeriod
+      period: r.period as GoalPeriod,
+      currency: r.currency as Currency
     })
     return {
       list: async () =>
@@ -120,16 +123,10 @@ export class Goals {
           .filter((g) => !platformId || g.platformId === null || g.platformId === platformId)
           .map((g): GoalProgress => {
             const [periodStart, periodEnd] = this.periodRange(g.period)
-            const { value: current, currency } = this.metricValue(
-              g.metric,
-              periodStart,
-              periodEnd,
-              g.platformId
-            )
+            const current = this.metricValue(g, periodStart, periodEnd)
             return {
               ...g,
               current,
-              currency,
               ratio: g.target ? Math.min(1, current / g.target) : 0,
               periodStart,
               periodEnd

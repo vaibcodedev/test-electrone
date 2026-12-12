@@ -112,6 +112,8 @@ export const payments = sqliteTable(
     status: text().notNull().default('expected'),
     dueAt: integer(),
     paidAt: integer(),
+    /** The platform fee (%) fixed when the stage was marked paid: a later change of the fee never rewrites it. */
+    feePercent: real(),
     note: text().notNull().default(''),
     createdAt: integer().notNull()
   },

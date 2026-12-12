@@ -59,6 +59,7 @@ type Api = Pick<
   | 'english'
   | 'platforms'
   | 'proposals'
+  | 'credits'
   | 'clients'
   | 'templates'
   | 'checklists'
@@ -197,6 +198,7 @@ export class Vault {
       english: english.api(),
       platforms: freelance.platformsApi(),
       proposals: freelance.proposalsApi(),
+      credits: freelance.creditsApi(),
       clients: this.crm.clientsApi(),
       templates: freelance.templatesApi(),
       checklists: checklists.api(),

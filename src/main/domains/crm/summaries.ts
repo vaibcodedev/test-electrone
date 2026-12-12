@@ -1,4 +1,4 @@
-import { count, inArray } from 'drizzle-orm'
+import { and, count, inArray, isNull } from 'drizzle-orm'
 import {
   afterFee,
   type Client,
@@ -36,7 +36,8 @@ export class CrmSummaries {
         ? this.db
             .select({ id: clients.id, name: clients.name })
             .from(clients)
-            .where(inArray(clients.id, clientIds))
+            // A client in the trash is gone from the project too (as from the client list).
+            .where(and(inArray(clients.id, clientIds), isNull(clients.deletedAt)))
             .all()
             .map((c) => [c.id, c.name])
         : []
@@ -46,6 +47,15 @@ export class CrmSummaries {
       .from(platforms)
       .all()
     const platformById = new Map(platformRows.map((x) => [x.id, x]))
+    const ownCredentials = new Map(
+      this.db
+        .select({ projectId: credentials.projectId, n: count() })
+        .from(credentials)
+        .where(inArray(credentials.projectId, ids))
+        .groupBy(credentials.projectId)
+        .all()
+        .map((r) => [r.projectId, r.n])
+    )
     return list.map((p) => {
       const platform = p.platformId ? platformById.get(p.platformId) : undefined
       const effectiveFeePercent = p.feePercent ?? platform?.fee ?? 0
@@ -63,7 +73,8 @@ export class CrmSummaries {
       for (const x of allPays) {
         if (x.status === 'paid') {
           addMoney(paid, x.currency, x.amount)
-          addMoney(netPaid, x.currency, afterFee(x.amount, effectiveFeePercent).net)
+          // The fee fixed when it was paid; an older stage without one — the fee now.
+          addMoney(netPaid, x.currency, afterFee(x.amount, x.feePercent ?? effectiveFeePercent).net)
         }
         if (x.overdue) addMoney(overdueBy, x.currency, x.amount)
       }
@@ -84,20 +95,22 @@ export class CrmSummaries {
               ? p.fixedPrice * retainerMonths
               : 0
       )
-      // A cancelled fixed project won't get the rest of its price: only its open stages are still awaited.
+      // A cancelled fixed project won't get the rest of its price, and a potential one («lead») owes nothing yet: only
+      // their open stages are still awaited.
       const outstandingAmount =
         p.billing === 'none'
           ? 0
-          : p.billing === 'fixed' && p.status === 'cancelled'
+          : p.status === 'lead' || (p.billing === 'fixed' && p.status === 'cancelled')
             ? round2(openAmount)
             : Math.max(0, round2(earnedAmount - paidAmount), round2(openAmount))
+      // A fixed project in progress: its price is not earned yet (more hours will come) — the rate is from what was paid.
+      const rateBase = p.billing === 'fixed' && p.status !== 'done' ? paidAmount : earnedAmount
       const effectiveRate =
-        trackedMinutes >= 30 && earnedAmount > 0
-          ? round2(earnedAmount / (trackedMinutes / 60))
-          : null
+        trackedMinutes >= 30 && rateBase > 0 ? round2(rateBase / (trackedMinutes / 60)) : null
       return {
         ...p,
         clientName: p.clientId ? (clientNames.get(p.clientId) ?? null) : null,
+        credentialCount: ownCredentials.get(p.id) ?? 0,
         platformName: platform?.name ?? null,
         effectiveFeePercent,
         netPaid,

@@ -137,7 +137,8 @@ export class CrmModule {
         id: projects.id,
         title: projects.title,
         dueAt: projects.dueAt,
-        status: projects.status
+        status: projects.status,
+        billing: projects.billing
       })
       .from(projects)
       .where(and(isNull(projects.deletedAt), gte(projects.dueAt, from), lte(projects.dueAt, to)))
@@ -147,7 +148,8 @@ export class CrmModule {
         key: `project:${p.id}`,
         source: 'project',
         ref: { type: 'project', id: p.id },
-        title: `Дедлайн: ${p.title}`,
+        // A retainer's date is its end («Ретейнер до», often set by finishing it), not a deadline of work.
+        title: `${p.billing === 'retainer' ? 'Ретейнер до' : 'Дедлайн'}: ${p.title}`,
         startAt: p.dueAt!,
         endAt: null,
         allDay: true,

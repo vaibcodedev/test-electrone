@@ -27,6 +27,7 @@ import {
 import { incomes, regularIncomes } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { newId, now, NotFoundError, UserError } from '../../core/util'
+import { switchedOn } from './switched-on'
 import { idArg, updateArgs, type ModuleContext } from '../context'
 import { add, MONTH_RE } from './money'
 
@@ -253,9 +254,11 @@ export class OtherIncome {
       },
       updateRegularIncome: async (args) => {
         const { id, patch } = updateArgs(regularIncomePatchSchema).parse(args)
+        const cur = this.db.select().from(regularIncomes).where(eq(regularIncomes.id, id)).get()
+        if (!cur) throw new NotFoundError('Регулярний дохід', id)
         const row = this.db
           .update(regularIncomes)
-          .set({ ...patch, updatedAt: now() })
+          .set({ ...patch, ...switchedOn(cur, patch), updatedAt: now() })
           .where(eq(regularIncomes.id, id))
           .returning()
           .get()

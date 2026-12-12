@@ -79,7 +79,15 @@ export abstract class FinanceReports extends FinanceStore {
         billingDayIn(s, month) ?? (e ? billingDayIn({ ...s, startedAt: null }, month) : null)
       return dueAt === null
         ? []
-        : [{ ...s, dueAt, expenseId: e?.id ?? null, paidAmount: e?.amount ?? null }]
+        : [
+            {
+              ...s,
+              dueAt,
+              expenseId: e?.id ?? null,
+              paidAmount: e?.amount ?? null,
+              paidCurrency: e ? (e.currency as Currency) : null
+            }
+          ]
     })
   }
 
@@ -134,14 +142,17 @@ export abstract class FinanceReports extends FinanceStore {
       add(withdrawalFees, w.currency as Currency, w.fee)
       add(received, w.receivedCurrency as Currency, w.received)
     }
-    const subs = this.subscriptionMonth(month)
     const otherIncome = this.otherIncome.totalIn(from, to)
     const allIncome = plus(net, otherIncome)
-    // A weekly or daily income counts only the days up to today: a month of them is no list of «не позначено».
+    // «Не позначено» is only what has come: a payment or income whose day is still ahead is no reminder, and a
+    // payment the client pays is not mine to mark. What is already marked counts whatever its day.
     const endToday = endOfDay(now())
+    const subs = this.subscriptionMonth(month).filter(
+      (s) => s.expenseId || (s.ownExpense && s.dueAt <= endToday)
+    )
     const regular = this.otherIncome
       .regularMonth(month)
-      .filter((r) => r.period === 'month' || r.dueAt <= endToday)
+      .filter((r) => r.incomeId || r.dueAt <= endToday)
     return {
       month,
       from,
@@ -190,8 +201,11 @@ export abstract class FinanceReports extends FinanceStore {
         expenses: minus(r.expenses, {}),
         profit: r.profit
       })
-      for (const [c, v] of Object.entries(r.creditPurchases))
-        add(months[months.length - 1].expenses, c as Currency, v ?? 0)
+      // «Витрати» are one rule everywhere (the month tile, this chart, «Підсумки тижня»): expenses, bid credits bought
+      // and withdrawal fees — so income − expenses is the profit.
+      for (const extra of [r.creditPurchases, r.withdrawalFees])
+        for (const [c, v] of Object.entries(extra))
+          add(months[months.length - 1].expenses, c as Currency, v ?? 0)
     }
     const allIncome = this.income(0, now())
     const plats = this.db.select().from(platforms).where(eq(platforms.archived, false)).all()

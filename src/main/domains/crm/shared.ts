@@ -2,7 +2,7 @@
 import type { Client, Currency, Payment, PaymentStatus, Project } from '@shared/domain/crm'
 import { clients, credentials, payments, projects } from '../../db/schema'
 import type { SoftRepository } from '../../core/soft-repository'
-import { now } from '../../core/util'
+import { now, startOfDay } from '../../core/util'
 
 export type ClientRow = typeof clients.$inferSelect
 export type ProjectRow = typeof projects.$inferSelect
@@ -24,7 +24,8 @@ export function addMoney(map: Money, currency: Currency, amount: number): void {
 export const FINISHED_STATUSES: readonly string[] = ['done', 'cancelled']
 
 /**
- * Months a retainer has been billed: every started calendar month from start until due/now. A finished retainer
+ * Months a retainer has been billed: every started month counted from its start day (started 31 January — the second
+ * month begins on 28/29 February, not on 1 February) until due/now. A finished retainer
  * without an end date (finished before the end date was filled in on finishing) stops at its last change
  * (`changedAt`): the moment of finishing isn't stored, and it is no later than that.
  */
@@ -40,7 +41,13 @@ export function monthsBilled(
   if (end < start) return 0
   const a = new Date(start)
   const b = new Date(end)
-  return (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + 1
+  const months = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth())
+  // The start day in the end's month (a shorter month — its last day): before it, that month has not begun yet.
+  const anniversary = Math.min(
+    a.getDate(),
+    new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate()
+  )
+  return months + (b.getDate() < anniversary ? 0 : 1)
 }
 
 export function toPayment(r: PaymentRow): Payment {
@@ -49,6 +56,7 @@ export function toPayment(r: PaymentRow): Payment {
     ...r,
     currency: r.currency as Currency,
     status: r.status as PaymentStatus,
-    overdue: open && r.dueAt !== null && r.dueAt < now()
+    // A term is a day: the due day itself is still on time, overdue from the next one (the date picker gives 00:00).
+    overdue: open && r.dueAt !== null && r.dueAt < startOfDay(now())
   }
 }

@@ -178,7 +178,8 @@ describe('a finished project owes only what is still due', () => {
     await v.api.projects.update({ id: p.id, patch: { status: 'active' } })
     expect((await v.api.projects.get(p.id))!.retainerMonths).toBe(3)
     await v.api.projects.update({ id: p.id, patch: { dueAt: null } })
-    expect((await v.api.projects.get(p.id))!.retainerMonths).toBe(9)
+    // Started on the 5th: on 1 September the ninth month has not begun yet.
+    expect((await v.api.projects.get(p.id))!.retainerMonths).toBe(8)
   })
 
   it('one finished before the rule, without an end date, is billed up to its last change', () => {
@@ -188,8 +189,20 @@ describe('a finished project owes only what is still due', () => {
     expect(monthsBilled(start, null, 'done', later, changed)).toBe(3)
     expect(monthsBilled(start, null, 'cancelled', later, changed)).toBe(3)
     // Paused and active go on to today (paused is the user's call: «На розгляд»).
-    expect(monthsBilled(start, null, 'paused', later, changed)).toBe(9)
-    expect(monthsBilled(start, null, 'active', later, changed)).toBe(9)
+    expect(monthsBilled(start, null, 'paused', later, changed)).toBe(8)
+    expect(monthsBilled(start, null, 'active', later, changed)).toBe(8)
+  })
+
+  it('a retainer month is counted from its start day, not from the 1st', () => {
+    const jan31 = new Date(2026, 0, 31).getTime()
+    expect(monthsBilled(jan31, null, 'active', new Date(2026, 1, 1).getTime())).toBe(1)
+    expect(monthsBilled(jan31, null, 'active', new Date(2026, 1, 27).getTime())).toBe(1)
+    // February has no 31st: its last day starts the second month.
+    expect(monthsBilled(jan31, null, 'active', new Date(2026, 1, 28).getTime())).toBe(2)
+    expect(monthsBilled(jan31, null, 'active', new Date(2026, 2, 30).getTime())).toBe(2)
+    expect(monthsBilled(jan31, null, 'active', new Date(2026, 2, 31).getTime())).toBe(3)
+    // The start day itself is the first month.
+    expect(monthsBilled(jan31, null, 'active', jan31)).toBe(1)
   })
 
   it('a cancelled fixed project waits only for its open stages, not the rest of the price', async () => {
@@ -370,5 +383,203 @@ describe('«На руки» after the fee is one number everywhere', () => {
     await goals.create({ metric: 'net_income', target: 1000, platformId: platform.id })
     const [g] = await goals.progress()
     expect(g).toMatchObject({ current: 0.24, currency: 'USD' })
+  })
+})
+
+describe('the fee of a paid stage is fixed when it is paid', () => {
+  it('a later change of the platform or project fee never rewrites past months or the platform balance', async () => {
+    const { FinanceModule } = await import('@main/domains/finance')
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const fin = new FinanceModule(v.m, freelance).api()
+    const platform = await v.api.platforms.create({ name: 'Upwork', defaultFeePercent: 10 })
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      platformId: platform.id,
+      billing: 'hourly',
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    const first = await pay.create({
+      projectId: p.id,
+      amount: 100,
+      currency: 'USD',
+      status: 'paid',
+      paidAt: Date.now()
+    })
+    expect(first.feePercent).toBe(10)
+    const key = (): string => {
+      const d = new Date()
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    }
+    await v.api.platforms.update({ id: platform.id, patch: { defaultFeePercent: 20 } })
+    await v.api.projects.update({ id: p.id, patch: { feePercent: 30 } })
+    expect((await fin.month({ month: key() })).net).toEqual({ USD: 90 })
+    expect((await v.api.projects.get(p.id))!.netPaid).toEqual({ USD: 90 })
+    // A stage paid after the change takes the fee of that moment (the project's own 30 %).
+    const later = await pay.create({ projectId: p.id, amount: 100, currency: 'USD' })
+    await pay.update({ id: later.id, patch: { status: 'paid' } })
+    expect((await fin.month({ month: key() })).net).toEqual({ USD: 160 })
+    const balance = (await fin.overview()).platformBalances.find(
+      (b) => b.platformId === platform.id
+    )
+    expect(balance?.balance).toBe(160)
+  })
+
+  it('a project in the trash keeps its income in the month and on the platform until deleted for good', async () => {
+    const { FinanceModule } = await import('@main/domains/finance')
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const fin = new FinanceModule(v.m, freelance).api()
+    const platform = await v.api.platforms.create({ name: 'Upwork', defaultFeePercent: 10 })
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      platformId: platform.id,
+      billing: 'hourly',
+      currency: 'USD'
+    })
+    await v.crm
+      .paymentsApi()
+      .create({ projectId: p.id, amount: 100, currency: 'USD', status: 'paid', paidAt: Date.now() })
+    await fin.createWithdrawal({
+      platformId: platform.id,
+      amount: 90,
+      currency: 'USD',
+      at: Date.now()
+    })
+    const balance = async (): Promise<number | undefined> =>
+      (await fin.overview()).platformBalances.find((b) => b.platformId === platform.id)?.balance
+    expect(await balance()).toBe(0)
+    await v.api.projects.remove(p.id)
+    // Never below zero: the money withdrawn came from this project.
+    expect(await balance()).toBe(0)
+    v.trash.purge({ type: 'project', id: p.id })
+    expect(await balance()).toBe(-90)
+  })
+})
+
+describe('a «Чистий дохід» goal counts only its own currency', () => {
+  it('over all platforms: EUR stays EUR even when most money came in USD', async () => {
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const p = await v.api.projects.create({ title: 'Сайт', billing: 'hourly', currency: 'USD' })
+    const pay = v.crm.paymentsApi()
+    await pay.create({ projectId: p.id, amount: 500, currency: 'USD', status: 'paid' })
+    await pay.create({ projectId: p.id, amount: 40, currency: 'EUR', status: 'paid' })
+    const goals = freelance.goalsApi()
+    await goals.create({ metric: 'net_income', target: 100, currency: 'EUR' })
+    await goals.create({ metric: 'net_income', target: 100 })
+    const list = await goals.progress()
+    expect(list.map((g) => [g.currency, g.current])).toEqual([
+      ['EUR', 40],
+      ['USD', 500]
+    ])
+  })
+})
+
+describe('what a project owes and how it reads', () => {
+  it('a potential («lead») fixed project owes nothing yet: only its open stages are awaited', async () => {
+    const p = await v.api.projects.create({
+      title: 'Може буде',
+      status: 'lead',
+      billing: 'fixed',
+      fixedPrice: 3000,
+      currency: 'USD'
+    })
+    expect((await v.api.projects.get(p.id))!.outstandingAmount).toBe(0)
+    await v.crm.paymentsApi().create({ projectId: p.id, amount: 500, currency: 'USD' })
+    expect((await v.api.projects.get(p.id))!.outstandingAmount).toBe(500)
+    await v.api.projects.update({ id: p.id, patch: { status: 'active' } })
+    expect((await v.api.projects.get(p.id))!.outstandingAmount).toBe(3000)
+  })
+
+  it('a stage is overdue only from the day after its term', async () => {
+    const p = await v.api.projects.create({ title: 'Сайт', billing: 'hourly', currency: 'USD' })
+    const today = new Date()
+    const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
+    const pay = v.crm.paymentsApi()
+    const due = await pay.create({ projectId: p.id, amount: 10, currency: 'USD', dueAt: midnight })
+    expect(due.overdue).toBe(false)
+    const yesterday = await pay.create({
+      projectId: p.id,
+      amount: 10,
+      currency: 'USD',
+      dueAt: midnight - DAY
+    })
+    expect(yesterday.overdue).toBe(true)
+  })
+
+  it('a project of a client in the trash shows no client name', async () => {
+    const c = await v.api.clients.create({ name: 'Acme' })
+    const p = await v.api.projects.create({ title: 'Сайт', clientId: c.id, currency: 'USD' })
+    expect((await v.api.projects.get(p.id))!.clientName).toBe('Acme')
+    await v.api.clients.remove(c.id)
+    expect((await v.api.projects.get(p.id))!.clientName).toBeNull()
+  })
+
+  it('a fixed project in progress rates from what was paid; a done one from its price', async () => {
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      status: 'active',
+      billing: 'fixed',
+      fixedPrice: 1000,
+      currency: 'USD'
+    })
+    v.db.sqlite
+      .prepare(
+        `INSERT INTO time_records (id, entity_type, entity_id, started_at, ended_at, minutes, billable, created_at)
+         VALUES ('t1', 'project', ?, 0, 36000000, 600, 1, 0)`
+      )
+      .run(p.id)
+    expect((await v.api.projects.get(p.id))!.effectiveRate).toBeNull()
+    await v.crm
+      .paymentsApi()
+      .create({ projectId: p.id, amount: 300, currency: 'USD', status: 'paid' })
+    expect((await v.api.projects.get(p.id))!.effectiveRate).toBe(30)
+    await v.api.projects.update({ id: p.id, patch: { status: 'done' } })
+    expect((await v.api.projects.get(p.id))!.effectiveRate).toBe(100)
+  })
+})
+
+describe('a fixed price and its stages share one currency', () => {
+  it('the project currency cannot move away from its live stages', async () => {
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      billing: 'fixed',
+      fixedPrice: 1000,
+      currency: 'USD'
+    })
+    const stage = await v.crm
+      .paymentsApi()
+      .create({ projectId: p.id, amount: 500, currency: 'USD' })
+    await expect(v.api.projects.update({ id: p.id, patch: { currency: 'EUR' } })).rejects.toThrow(
+      /етапи в USD/
+    )
+    expect((await v.api.projects.get(p.id))!.currency).toBe('USD')
+    // A cancelled stage no longer holds it.
+    await v.crm.paymentsApi().update({ id: stage.id, patch: { status: 'cancelled' } })
+    await v.api.projects.update({ id: p.id, patch: { currency: 'EUR' } })
+    expect((await v.api.projects.get(p.id))!.currency).toBe('EUR')
+  })
+})
+
+describe('a retainer’s end date in the calendar', () => {
+  it('reads «Ретейнер до», not «Дедлайн»', async () => {
+    const due = new Date(2026, 5, 30, 12).getTime()
+    const r = await v.api.projects.create({
+      title: 'Підтримка',
+      billing: 'retainer',
+      fixedPrice: 500,
+      currency: 'USD',
+      dueAt: due
+    })
+    const f = await v.api.projects.create({ title: 'Лендинг', billing: 'fixed', dueAt: due })
+    const titles = v.crm
+      .calendarFeed(due - DAY, due + DAY)
+      .filter((i) => i.source === 'project')
+      .map((i) => [i.ref.id, i.title])
+    expect(titles).toEqual(
+      expect.arrayContaining([
+        [r.id, 'Ретейнер до: Підтримка'],
+        [f.id, 'Дедлайн: Лендинг']
+      ])
+    )
   })
 })

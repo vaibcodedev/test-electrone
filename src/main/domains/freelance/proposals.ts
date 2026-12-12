@@ -17,7 +17,13 @@ import { DAY_MS, defined, now, UserError } from '../../core/util'
 import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
 import type { Platforms } from './platforms'
 import type { Templates } from './templates'
-import { REPLIED_STATUSES, type ProposalCrm, type ProposalRepo, type ProposalRow } from './shared'
+import {
+  RANK,
+  REPLIED_STATUSES,
+  type ProposalCrm,
+  type ProposalRepo,
+  type ProposalRow
+} from './shared'
 import { naturalCompare } from '@shared/natural-sort'
 
 const PROJECT_RATE_MAX = fieldMax(projectInputSchema.shape.rate)
@@ -38,13 +44,22 @@ export class Proposals {
     return this.m.db.orm
   }
 
-  /** Fills repliedAt/hiredAt the first time a proposal reaches those stages. */
+  /**
+   * Fills repliedAt/hiredAt the first time a proposal reaches those stages. Going back to an earlier stage of the
+   * pipeline (a status set by mistake) clears what it no longer is: «Надіслано» after «Відповіли» — no reply. A closed
+   * status («Відмова», «Без відповіді», «Відкликано») keeps them: the client did reply before declining.
+   */
   private stamps(next: ProposalStatus | undefined, current?: ProposalRow): Partial<ProposalRow> {
     if (!next) return {}
     const ts = now()
     const out: Partial<ProposalRow> = {}
     if (REPLIED_STATUSES.includes(next) && !current?.repliedAt) out.repliedAt = ts
     if (next === 'hired' && !current?.hiredAt) out.hiredAt = ts
+    const rank = next === 'draft' ? 0 : RANK[next]
+    if (rank !== undefined) {
+      if (rank < (RANK.replied ?? 3) && current?.repliedAt) out.repliedAt = null
+      if (rank < (RANK.hired ?? 6) && current?.hiredAt) out.hiredAt = null
+    }
     if (next !== 'draft' && !current?.sentAt) out.sentAt = current?.sentAt ?? ts
     return out
   }

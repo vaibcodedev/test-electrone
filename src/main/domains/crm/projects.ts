@@ -13,7 +13,7 @@ import {
 } from '@shared/domain/crm'
 import { clients, payments, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
-import { now, startOfMonth, startOfWeek } from '../../core/util'
+import { now, startOfMonth, startOfWeek, UserError } from '../../core/util'
 import { idArg, splitTags, updateArgs, type ModuleContext } from '../context'
 import type { Credentials } from './credentials'
 import type { CrmSummaries } from './summaries'
@@ -59,6 +59,25 @@ export class Projects {
       return {}
     const finishing = !FINISHED_STATUSES.includes(row.status)
     return { dueAt: Math.max(finishing ? now() : row.updatedAt, next.startAt ?? row.createdAt) }
+  }
+
+  /**
+   * A fixed price's stages are in the project's currency (Payments refuses another one): changing the currency under
+   * stages left in the old one would make them uneditable and drop them from the progress. Refused, with what to do.
+   */
+  private assertStagesKeepCurrency(row: ProjectRow, data: Partial<ProjectRow>): void {
+    const next = { ...row, ...data }
+    if (next.currency === row.currency || next.billing !== 'fixed' || next.fixedPrice <= 0) return
+    const stages = this.db
+      .select({ status: payments.status, currency: payments.currency })
+      .from(payments)
+      .where(eq(payments.projectId, row.id))
+      .all()
+      .filter((x) => x.status !== 'cancelled' && x.currency === row.currency)
+    if (stages.length)
+      throw new UserError(
+        `У проєкту є етапи в ${row.currency}: валюта фіксованої ціни й етапів однакова. Щоб змінити валюту, спершу видаліть або скасуйте ці етапи.`
+      )
   }
 
   api(): ProjectsApi {
@@ -112,7 +131,9 @@ export class Projects {
       update: async (args) => {
         const { id, patch } = updateArgs(projectPatchSchema).parse(args)
         const [data, tagIds] = splitTags(patch)
-        repo.patch(id, { ...data, ...this.retainerEnd(repo.rowOrThrow(id), data) }, tagIds)
+        const row = repo.rowOrThrow(id)
+        this.assertStagesKeepCurrency(row, data)
+        repo.patch(id, { ...data, ...this.retainerEnd(row, data) }, tagIds)
         return one(id)
       },
       remove: async (id) => {

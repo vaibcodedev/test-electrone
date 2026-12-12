@@ -4,7 +4,7 @@
  *
  * One month (starting with the current one):
  *   income   = regular incomes as they are + the forecast of the rest (median of 6 full months / last month / own sum);
- *   − regular payments (yearly ones as 1/12 every month: the money is put aside, so the billing month never runs short)
+ *   − regular payments (a yearly one whole in its billing month: a shortfall then is put aside earlier, as any known one)
  *   − living limits − other monthly spending (set by the person) − required debt payments
  *   (+ this month only: «Гроші на витрати до кінця місяця», up to what the month is short of — never more)
  *   = free money. Every currency is its own pool first: income in a currency covers what is due in the same currency

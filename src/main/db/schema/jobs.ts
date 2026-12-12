@@ -90,6 +90,8 @@ export const applications = sqliteTable(
     followUpAt: integer(),
     notes: text().notNull().default(''),
     repliedAt: integer(),
+    /** When an offer came: stays after a later «Відмова», so the funnel still counts the offer. */
+    offerAt: integer(),
     closedAt: integer()
   },
   (t) => [

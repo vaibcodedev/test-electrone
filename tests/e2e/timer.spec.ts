@@ -12,7 +12,7 @@ test('таймер картки → плашка → проєкт зупиняє
   vault
 }) => {
   test.setTimeout(90_000)
-  test.skip(new Date().getHours() < 1, 'the 30-minute record would start yesterday')
+  test.skip(new Date().getHours() < 2, 'the 30-minute record would start yesterday')
   const { win, rpc, go } = vault
   if (await rpc('timer.running')) await rpc('timer.stop')
   const tag = uid()
@@ -61,7 +61,12 @@ test('таймер картки → плашка → проєкт зупиняє
   expect(await rpc('timer.running')).toBeNull()
   expect(await rpc('timer.list', { type: 'project', id: project.id })).toHaveLength(0)
 
-  // The card: its 30 minutes, then 15 more by hand → «Усього 45 хв».
+  // The card: its 30 minutes, then 15 more by hand → «Усього 45 хв». Its 30 minutes go an hour back first: a record by
+  // hand may not lie over another one of the card (the same hours would count twice).
+  await rpc('timer.update', {
+    id: cardRecords[0].id,
+    patch: { startedAt: Date.now() - 90 * 60_000, endedAt: Date.now() - 60 * 60_000 }
+  })
   await go(`/cards/${card.id}`)
   // The card opens as a sheet over its board (which has its own «Редагувати»).
   const sheet = win.getByRole('dialog')

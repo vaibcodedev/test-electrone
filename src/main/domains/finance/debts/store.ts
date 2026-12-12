@@ -7,6 +7,7 @@ import {
   dayStart,
   BEFORE_START_ERROR,
   debtStatus,
+  dueLeft,
   kindField,
   newOverpayment,
   overpaidRepays,
@@ -25,7 +26,7 @@ import { debtEntries, debts } from '../../../db/schema'
 import type { Orm } from '../../../db/client'
 import type { EntityDescriptor } from '../../../core/registry'
 import { SoftRepository } from '../../../core/soft-repository'
-import { now, NotFoundError, UserError } from '../../../core/util'
+import { endOfDay, now, NotFoundError, UserError } from '../../../core/util'
 import type { ModuleContext } from '../../context'
 import { monthKey } from '../money'
 import {
@@ -139,7 +140,6 @@ export abstract class DebtsStore {
     // Only the fields of the debt's kind: a payment day or a due date kept from another kind doesn't count.
     const payDay = kindField(debt, 'payDay')
     const dueAt = kindField(debt, 'dueAt')
-    const nextPay = open && payDay !== null ? paymentDate(payDay, at, 0) : null
     const nextDue = open && dueAt !== null ? dueAt : null
     const derived = {
       ...debt,
@@ -150,6 +150,11 @@ export abstract class DebtsStore {
       // Entered after this month's payment, with «уже сплачено»: the payment is inside the start balance.
       paidByStart: open && !!required && row.startPaid && monthKey(row.startAt) === month
     }
+    // This month's payment already paid in full: the next one is next month's.
+    let nextPay = open && payDay !== null ? paymentDate(payDay, at, 0) : null
+    const left = dueLeft(derived)
+    if (nextPay !== null && monthKey(nextPay) === month && left !== null && left <= CENT)
+      nextPay = paymentDate(payDay, at, 1)
     // A missed payment day is in the past, so the next one alone would hide it: it goes first.
     const overdue = debtOverdue(derived, repaidMonths(rows), at)
     const terms = [overdue?.at, nextPay, nextDue].filter((x): x is number => x != null)
@@ -191,12 +196,15 @@ export abstract class DebtsStore {
   }
 
   /**
-   * One entry's own rules: sums above 0, a repayment's commission not bigger than the payment, another currency only
-   * with its name, a reconcile that raised the balance says how much of the rise is interest (0 is an answer).
+   * One entry's own rules: sums above 0, a repayment not dated ahead of today (money not paid yet would close months and
+   * plans early) and its commission not bigger than the payment, another currency only with its name, a reconcile that
+   * raised the balance says how much of the rise is interest (0 is an answer).
    */
   protected checkEntry(entry: EntryRow, explicitCharge: boolean): void {
     if (entry.kind !== 'reconcile' && !(entry.amount > 0))
       throw new UserError('Вкажіть суму більше 0')
+    if (entry.kind === 'repay' && entry.at > endOfDay(now()))
+      throw new UserError('Дата платежу — не пізніше сьогодні: внесіть його, коли гроші підуть')
     if (entry.kind === 'repay' && entry.charge !== null && entry.charge > entry.amount)
       throw new UserError('Відсотки й комісія не можуть бути більшими за весь платіж')
     if (entry.spent !== null && entry.spentCurrency === null)

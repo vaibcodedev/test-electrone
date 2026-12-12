@@ -1,4 +1,4 @@
-import { useId, type ReactElement } from 'react'
+import { useId, useState, type ReactElement } from 'react'
 import {
   debtEntryInputSchema,
   dayStart,
@@ -83,6 +83,7 @@ export function EntryDialog({
     rise,
     asksCharge
   } = useEntryDraft(debt, history, entry, kindProp)
+  const [today] = useState(() => Date.now())
   const money = (n: number): string => fmtMoney(n, debt.currency)
   const unit = CURRENCY_SIGN[debt.currency]
 
@@ -163,6 +164,8 @@ export function EntryDialog({
             id={`${id}-at`}
             value={at}
             min={dayStart(debt.startAt)}
+            // A repayment is money already paid: not later than today (main refuses it too).
+            max={repay ? today : undefined}
             clearable={false}
             onChange={(v) => {
               if (!v) return

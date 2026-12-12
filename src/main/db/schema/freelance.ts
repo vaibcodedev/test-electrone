@@ -128,6 +128,8 @@ export const goals = sqliteTable('goals', {
   period: text().notNull().default('month'),
   target: real().notNull(),
   platformId: text(),
+  /** «Чистий дохід» counts only payments in this currency (never converted). */
+  currency: text().notNull().default('USD'),
   active: integer({ mode: 'boolean' }).notNull().default(true),
   createdAt: integer().notNull()
 })

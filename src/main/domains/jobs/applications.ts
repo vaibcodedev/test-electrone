@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { JobsApi } from '@shared/api'
 import { pageSchema } from '@shared/domain/common'
 import {
+  APPLICATION_STATUSES,
   applicationInputSchema,
   applicationListQuerySchema,
   applicationPatchSchema,
@@ -24,6 +25,7 @@ type ApplicationsApi = Pick<
   | 'update'
   | 'remove'
   | 'followUps'
+  | 'findByUrl'
   | 'addStage'
   | 'updateStage'
   | 'removeStage'
@@ -90,6 +92,7 @@ export class Applications extends ApplicationsStore {
             ...data,
             appliedAt: data.appliedAt ?? (data.status === 'saved' ? null : now()),
             repliedAt: null,
+            offerAt: null,
             closedAt: null,
             ...this.stamps(data.status)
           },
@@ -114,6 +117,10 @@ export class Applications extends ApplicationsStore {
       // Stage events stay as they are: hidden while the vacancy is in the trash (STAGE_EVENTS_ALIVE).
       remove: async (id) => apps.softDelete(idArg.parse(id)),
       followUps: async () => this.followUps(),
+      findByUrl: async (url) => {
+        const found = this.findByLink(z.string().max(2048).parse(url))
+        return found ? this.enrich([found])[0] : null
+      },
 
       addStage: async (input) => {
         const data = stageInputSchema.parse(input)
@@ -134,7 +141,14 @@ export class Applications extends ApplicationsStore {
         this.sync.sync(row)
         const app = apps.rowOrThrow(data.applicationId)
         const nextStatus: ApplicationStatus = data.kind === 'test_task' ? 'test' : 'interview'
-        if (!CLOSED.includes(app.status as ApplicationStatus) && app.status !== 'offer') {
+        // A planned stage moves the vacancy forward only: a test task added after an interview keeps «Співбесіда»,
+        // and a past stage written down afterwards changes no status.
+        const forward =
+          data.status === 'planned' &&
+          !CLOSED.includes(app.status as ApplicationStatus) &&
+          APPLICATION_STATUSES.indexOf(nextStatus) >
+            APPLICATION_STATUSES.indexOf(app.status as ApplicationStatus)
+        if (forward) {
           apps.patch(app.id, { status: nextStatus, ...this.stamps(nextStatus, app) })
         } else apps.touch(app.id)
         return toStage(

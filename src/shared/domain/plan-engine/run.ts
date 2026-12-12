@@ -109,10 +109,11 @@ export function run(
       if (raw?.startedAt && raw.startedAt > monthEnd(month)) continue
       // Part of a whole month's spending all the same: a cushion started this month is N months of it.
       fullMonth += toBase(s.currency, s.monthly)
-      // A monthly one started after its day: its first payment is next month (as Фінанси and the calendar show it).
-      if (raw?.period === 'monthly' && billingDayIn(raw, month) === null) continue
+      // A monthly one started after its day: its first payment is next month (as Фінанси and the calendar show it). A
+      // yearly one is paid whole in its own month and in no other — never 1/12 a month: the money must be there then.
+      if (raw && billingDayIn(raw, month) === null) continue
       if (current && paidRegular.has(s.id)) continue
-      regular += out(s.currency, s.monthly)
+      regular += out(s.currency, s.period === 'yearly' ? s.amount : s.monthly)
     }
     for (const l of ctx.livingLimits) {
       fullMonth += toBase(l.currency, l.amount)

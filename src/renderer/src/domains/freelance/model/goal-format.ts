@@ -4,7 +4,7 @@ import type { Currency } from '@shared/domain/crm'
 import { fmtDate, fmtMoney, fmtNumber, fmtPercent, plural } from '@/lib/format/format'
 import { GOAL_METRIC_LABEL } from './labels'
 
-/** `currency` — from `GoalProgress.currency` (server picks it); USD only when nothing is known. */
+/** `currency` — the goal's own (`Goal.currency`); USD only when nothing is known. */
 export function formatGoalValue(
   metric: GoalMetric,
   value: number,

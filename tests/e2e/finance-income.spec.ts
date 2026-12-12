@@ -126,10 +126,14 @@ test.describe('фінанси: щотижневий дохід', () => {
     const month = currentMonth()
     const title = `Уроки ${uid()}`
     const [y, m] = month.split('-').map(Number)
-    const wednesdays = Array.from(
+    const days = Array.from(
       { length: new Date(y, m, 0).getDate() },
       (_, i) => new Date(y, m - 1, i + 1)
-    ).filter((d) => d.getDay() === 3).length
+    ).filter((d) => d.getDay() === 3)
+    const wednesdays = days.length
+    // Added this month, a weekly income starts today: the Wednesdays already gone are not «не позначено».
+    const today = new Date().getDate()
+    const ahead = days.filter((d) => d.getDate() >= today).length
     const otherUah = async (): Promise<number> =>
       (await rpc('finance.month', { month })).otherIncome.UAH ?? 0
     const before = await otherUah()
@@ -155,6 +159,19 @@ test.describe('фінанси: щотижневий дохід', () => {
     const rows = card(win, /^Регулярні доходи на /)
       .getByRole('row')
       .filter({ hasText: title })
+    await expect(rows).toHaveCount(ahead)
+    const created = (await rpc('finance.regularIncomes')).find(
+      (r: { title: string }) => r.title === title
+    )
+    const now = new Date()
+    expect(created.startedAt).toBe(
+      new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+    )
+    // From the 1st, as if typed into «Починаючи з»: a row for every Wednesday of the month.
+    await rpc('finance.updateRegularIncome', {
+      id: created.id,
+      patch: { startedAt: new Date(y, m - 1, 1).getTime() }
+    })
     await expect(rows).toHaveCount(wednesdays)
     await expect(rows.first()).toContainText('щотижня')
 

@@ -117,4 +117,6 @@ export interface SubscriptionMonthRow extends Subscription {
   /** Expense created when it was marked paid this month. */
   expenseId: string | null
   paidAmount: number | null
+  /** The paid expense's own currency (it may have been edited to another one); null while unpaid. */
+  paidCurrency: Currency | null
 }

@@ -26,6 +26,15 @@ import { ExpenseDialog } from '../components/dialogs/expense-dialog'
 
 type AddKind = 'subscription' | 'expense'
 
+/** What «Витрати» include beside the expenses themselves: bid credits (with their sums) and withdrawal fees. */
+function spentHint(credits: string[], withdrawalFees: boolean): string {
+  const parts = [
+    credits.length ? `конектами (${credits.join(', ')})` : null,
+    withdrawalFees ? 'комісіями за виведення' : null
+  ].filter(Boolean)
+  return parts.length ? `включно з ${parts.join(' і ')}` : 'регулярні платежі й разові'
+}
+
 /**
  * Five tiles without holes: one column on a narrow page (two cut the sums), 2 columns from 24rem (the last
  * tile spans the row), then 3 + 2 on a 6-column grid, then one row. The skeleton uses the same spans, so
@@ -52,7 +61,12 @@ export function FinanceOverviewPage(): ReactElement {
   const received = addMoney(report?.gross, report?.otherIncome)
   const hasOther = moneyEntries(report?.otherIncome).length > 0
   const credits = moneyEntries(report?.creditPurchases)
-  const spent = addMoney(report?.expenses, report?.creditPurchases)
+  const withdrawalFees = moneyEntries(report?.withdrawalFees).length > 0
+  // One rule with the year chart and «Підсумки тижня»: expenses + bid credits + withdrawal fees.
+  const spent = addMoney(
+    addMoney(report?.expenses, report?.creditPurchases),
+    report?.withdrawalFees
+  )
   // Profit exactly 0 while money moved: say «у нуль», not «no payments» next to tiles that show sums.
   const anyMoney = moneyEntries(report?.incomeTotal).length > 0 || moneyEntries(spent).length > 0
 
@@ -113,11 +127,10 @@ export function FinanceOverviewPage(): ReactElement {
                 label="Витрати"
                 value={spent}
                 empty={noneInTile(month, 'витрат')}
-                hint={
-                  credits.length
-                    ? `включно з конектами: ${credits.map(([c, v]) => fmtMoney(v, c)).join(', ')}`
-                    : 'регулярні платежі й разові'
-                }
+                hint={spentHint(
+                  credits.map(([c, v]) => fmtMoney(v, c)),
+                  withdrawalFees
+                )}
               />
               <MoneyStatTile
                 className={TILE_SPANS[4]}
@@ -129,7 +142,7 @@ export function FinanceOverviewPage(): ReactElement {
                     ? 'у нуль: доходи дорівнюють витратам'
                     : noneInTile(month, 'оплат і витрат')
                 }
-                hint="на руки − витрати − комісії за виведення"
+                hint="на руки − витрати"
                 warning={
                   subsLeft > 0 ? (
                     // Text, not a warn badge: on ink only ink-* tokens keep the contrast (dark theme).

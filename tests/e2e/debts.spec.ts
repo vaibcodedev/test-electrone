@@ -75,7 +75,7 @@ test.describe('фінанси: борги', () => {
     await expect(pane.getByText('Закрито').first()).toBeVisible()
   })
 
-  test('відсотки — витрата місяця один раз, у «Витратах» лише для читання; кошик прибирає їх', async ({
+  test('відсотки — витрата місяця один раз, у «Витратах» лише для читання; лишаються, доки борг не видалено назавжди', async ({
     vault
   }) => {
     test.setTimeout(90_000)
@@ -138,12 +138,14 @@ test.describe('фінанси: борги', () => {
     await row.getByRole('button', { name: /Відкрити борг/ }).click()
     await expect(win).toHaveURL(new RegExp(`/finance/debts\\?open=${debt.id}`))
 
-    // To the trash with its history: the interest leaves the month.
+    // To the trash with its history: the interest was paid — the month keeps it until the debt is deleted for good.
     await rpc('debts.remove', debt.id)
-    await expect.poll(uah).toBe(before)
+    await expect.poll(uah).toBe(before + 120)
     await rpc('trash.restore', { type: 'debt', id: debt.id })
     await expect.poll(uah).toBe(before + 120)
     await rpc('debts.remove', debt.id)
+    await rpc('trash.purge', { type: 'debt', id: debt.id })
+    await expect.poll(uah).toBe(before)
   })
 
   test('«У кошик» з відкритого запису — без тосту «Не вдалося завантажити дані»', async ({

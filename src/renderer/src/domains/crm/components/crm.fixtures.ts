@@ -140,6 +140,7 @@ export const PROJECT: ProjectSummary = {
   feePercent: 10,
   proposalId: null,
   clientName: 'Northwind Studio',
+  credentialCount: 0,
   platformName: 'Upwork',
   effectiveFeePercent: 10,
   netPaid: { USD: 1440 },
