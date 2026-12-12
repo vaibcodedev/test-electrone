@@ -22,9 +22,6 @@ import type { Entry, Figure, Mark, Progress, Tone } from './types'
 
 type Debt = SectionData<'debts'>['items'][number]
 
-const REPAYMENTS: [string, string, string] = ['погашенням', 'погашеннями', 'погашеннями']
-const SAVINGS: [string, string, string] = ['внеском', 'внесками', 'внесками']
-
 const debtMarks = (d: Debt): Mark[] => [
   { text: d.direction === 'owed' ? 'Мені винні' : 'Я винен', tone: 'soft' },
   { text: labelOf(DEBT_KIND_LABEL, d.kind), tone: 'outline' },
@@ -78,7 +75,7 @@ const debtEntry = (d: Debt): Entry => {
         caption:
           [
             d.charged ? `Відсотки й комісії з початку обліку: ${money(d.charged)}` : '',
-            d.pending ? fromPhone(d.pending.repaid, d.pending.changed, REPAYMENTS) : ''
+            d.pending ? fromPhone(d.pending.repaid, d.pending.changed) : ''
           ]
             .filter(Boolean)
             .join('. ') || undefined,
@@ -115,7 +112,7 @@ function debtSummary(data: SectionData<'debts'>): Figure[] {
     {
       label: 'Цього місяця',
       value: tileSums(s.dueThisMonth) || 'нічого',
-      hint: p && fromPhone(p.due, p.changed, REPAYMENTS)
+      hint: p && fromPhone(p.due, p.changed)
     }
   ]
   // Vault picks the next payment from the terms: a repayment made here may have paid it.
@@ -126,7 +123,8 @@ function debtSummary(data: SectionData<'debts'>): Figure[] {
     tiles.push({
       label: next.overdue ? 'Прострочено' : 'Найближчий платіж',
       value: next.amount === null ? next.title : tileSum(next.amount, next.currency),
-      hint: [next.title, day(next.at), repaid ? 'оновиться після Vault' : '']
+      // Its day may move too: the debt's card has it; the tile has room for two short lines only.
+      hint: [next.title, repaid ? 'уточниться після Vault' : day(next.at)]
         .filter(Boolean)
         .join(' · '),
       warn: next.overdue
@@ -195,7 +193,7 @@ function planEntry(p: Plan): Entry {
             p.reachedAt ? `Досягнете: ${monthName(p.reachedAt)}` : '',
             // The forecast (monthly sum, status) is Vault's: it counts the money put aside here once it has it.
             p.pending
-              ? `${fromPhone(p.pending.saved, false, SAVINGS) ?? 'Зміни з телефона'} — розрахунок плану оновиться після Vault`
+              ? `${fromPhone(p.pending.saved) ?? 'Є зміни з телефона'} — розрахунок плану оновиться після Vault`
               : ''
           ]
             .filter(Boolean)

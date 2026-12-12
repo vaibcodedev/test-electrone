@@ -78,7 +78,7 @@ describe('money from the phone in the totals', () => {
     const all = tiles(shown, 'expenses')
     expect(tile(all, 'Витрати')).toMatchObject({
       value: expect.stringContaining('570'),
-      hint: 'Разом із 1 записом з телефона'
+      hint: 'Враховано з телефона: 1'
     })
     expect(tile(all, 'Прибуток')?.value).toContain('30 630')
     expect(tile(all, 'Дохід')?.hint).toBeUndefined()
@@ -142,7 +142,7 @@ describe('money from the phone in the totals', () => {
     const shown = withPendingMoney(SAMPLE_MONEY_SNAPSHOT, view([], [applied(income(500), null)]))
     const first = tile(tiles(shown, 'income'), 'Дохід')
     expect(first?.value).toContain('31 200')
-    expect(first?.hint).toBe('Зміни з телефона врахуються після Vault')
+    expect(first?.hint).toBe('Зміни з телефона — після Vault')
   })
 
   it('counts waiting income in «Дохід» and never a refused one', () => {
@@ -153,7 +153,7 @@ describe('money from the phone in the totals', () => {
     const all = tiles(shown, 'income')
     expect(tile(all, 'Дохід')).toMatchObject({
       value: expect.stringContaining('32 000'),
-      hint: 'Разом із 1 записом з телефона'
+      hint: 'Враховано з телефона: 1'
     })
     expect(withPendingMoney(SAMPLE_MONEY_SNAPSHOT, view([waiting(income(5000), 'rejected')]))).toBe(
       SAMPLE_MONEY_SNAPSHOT
@@ -278,9 +278,9 @@ describe('debts from the phone', () => {
     expect(debts.summary.owe).toEqual({ UAH: 8_530, USD: 300 })
     expect(debts.summary.dueThisMonth).toEqual({ UAH: 226.5 })
     const all = tiles(shown, 'debts')
-    expect(tile(all, 'Я винен')?.hint).toBe('Разом із 1 записом з телефона')
-    expect(tile(all, 'Цього місяця')?.hint).toBe('Разом із 1 погашенням з телефона')
-    expect(tile(all, 'Найближчий платіж')?.hint).toContain('оновиться після Vault')
+    expect(tile(all, 'Я винен')?.hint).toBe('Враховано з телефона: 1')
+    expect(tile(all, 'Цього місяця')?.hint).toBe('Враховано з телефона: 1')
+    expect(tile(all, 'Найближчий платіж')?.hint).toBe('Кредитка · уточниться після Vault')
   })
 
   it('closes a debt repaid in full and takes it out of the totals', () => {

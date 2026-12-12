@@ -184,7 +184,7 @@ export const debt: FormSpec = {
       name: 'startPaid',
       label: 'Платіж цього місяця вже зроблено',
       kind: 'switch',
-      hint: 'Залишок уже без нього — нагадування про платіж цього місяця не буде.',
+      hint: 'Залишок уже без нього — Vault не чекатиме платежу цього місяця.',
       show: (d) => d.direction !== 'owed',
       folded: true
     },
