@@ -46,12 +46,20 @@ const NO_KEY = `Немає ключа. Скопіюйте його у Vault: ${S
 /**
  * Tells Vault this extension's version and the version it last reloaded itself for: Vault shows «Розширення оновиться,
  * коли ви відкриєте його в Chrome» until it hears the new one, and spots a copy Chrome loads from another folder.
- * Sent with the key only; Vaults that do not know these headers ignore them.
+ * `X-Vault-Extension-Instance` — a random id of this copy (kept in its own storage): Chrome and Edge, or two profiles,
+ * run the extension with one id, and Vault keeps each copy's report apart. Sent with the key only; Vaults that do not
+ * know these headers ignore them.
  */
 async function selfReport() {
-  const { reloadedFor } = await chrome.storage.local.get('reloadedFor')
+  const { reloadedFor, instance } = await chrome.storage.local.get(['reloadedFor', 'instance'])
+  let id = instance
+  if (typeof id !== 'string') {
+    id = crypto.randomUUID()
+    await chrome.storage.local.set({ instance: id })
+  }
   return {
     'X-Vault-Extension': chrome.runtime.getManifest().version,
+    'X-Vault-Extension-Instance': id,
     ...(typeof reloadedFor === 'string' ? { 'X-Vault-Extension-Reloaded': reloadedFor } : {})
   }
 }

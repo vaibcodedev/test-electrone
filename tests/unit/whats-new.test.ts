@@ -20,7 +20,7 @@ import {
   type WhatsNewStore
 } from '@main/services/whats-new'
 import { extensionAction, phoneAction } from '@main/services/whats-new/actions'
-import { nextExtensionSeen } from '@main/services/extension-seen'
+import { nextExtensionSeen, seenChanged } from '@main/services/extension-seen'
 
 const DAY = 24 * 3600_000
 
@@ -290,5 +290,42 @@ describe('what the extension says about itself', () => {
     expect(
       nextExtensionSeen(reported, { 'x-vault-extension': '0.3.4' }, '0.3.4', true, at + 60_000)
     ).toBeNull()
+  })
+
+  it('two copies (Chrome and Edge) keep their own reports: the step never takes turns', () => {
+    const chrome = { 'x-vault-extension-instance': 'chrome-copy-1' }
+    const edge = { 'x-vault-extension-instance': 'edge-copy-22' }
+    let seen = nextExtensionSeen(
+      null,
+      { ...chrome, 'x-vault-extension': '0.3.5' },
+      '0.3.5',
+      true,
+      at
+    )
+    expect(extensionAction('0.3.5', seen)?.state).toBe('done')
+    const old = { ...edge, 'x-vault-extension': '0.3.4' }
+    const withEdge = nextExtensionSeen(seen, old, '0.3.5', true, at + 1)
+    expect(seenChanged(seen, withEdge!)).toBe(true)
+    seen = withEdge
+    expect(extensionAction('0.3.5', seen)?.state).toBe('waiting')
+    // Chrome again: its report is the same — nothing to write, and the step stays where Edge left it.
+    expect(
+      nextExtensionSeen(seen, { ...chrome, 'x-vault-extension': '0.3.5' }, '0.3.5', true, at + 2)
+    ).toBeNull()
+    // Edge reloaded for 0.3.5 and is still older: loaded from another folder — the step asks.
+    seen = nextExtensionSeen(
+      seen,
+      { ...old, 'x-vault-extension-reloaded': '0.3.5' },
+      '0.3.5',
+      true,
+      at + 3
+    )
+    expect(extensionAction('0.3.5', seen)).toMatchObject({ state: 'action' })
+    seen = nextExtensionSeen(seen, { ...edge, 'x-vault-extension': '0.3.5' }, '0.3.5', true, at + 4)
+    expect(extensionAction('0.3.5', seen)).toMatchObject({
+      state: 'done',
+      text: 'Оновлено до версії 0.3.5.'
+    })
+    expect(Object.keys(seen?.instances ?? {}).sort()).toEqual(['chrome-copy-1', 'edge-copy-22'])
   })
 })

@@ -38,7 +38,8 @@ const PAIR_GONE = 'Запит уже не дійсний. Натисніть «�
 export const PAIR_PROTOCOL = 1
 
 /** What the extension may send (CORS): its key, and its version for «Завершіть оновлення» (extension-seen.ts). */
-const ALLOW_HEADERS = 'Content-Type, X-Vault-Key, X-Vault-Extension, X-Vault-Extension-Reloaded'
+const ALLOW_HEADERS =
+  'Content-Type, X-Vault-Key, X-Vault-Extension, X-Vault-Extension-Reloaded, X-Vault-Extension-Instance'
 
 /** Paired extensions remembered for Settings (Chrome, Edge, a second profile…). */
 const CLIENTS_MAX = 10
