@@ -160,6 +160,8 @@ export interface ConfigShape {
   lastCardNudge: string | null
   /** Day (dayKey) the morning finance reminder (debt payments, plan contributions) was last checked. */
   lastFinanceNudge: string | null
+  /** A backup from another computer was restored: its secrets cannot be opened here; shown once, then cleared. */
+  restoreSecretsNotice: boolean
   /** Seed sets already created once (checklist templates, platforms…): deleted seeds never come back. */
   seeded: string[]
   /** «Штучний інтелект»: provider, model, daily limit (keys live in `secrets`). */
@@ -226,6 +228,7 @@ export const DEFAULTS: ConfigShape = {
   lastJobNudge: null,
   lastCardNudge: null,
   lastFinanceNudge: null,
+  restoreSecretsNotice: false,
   seeded: [],
   ai: DEFAULT_AI_SETTINGS,
   aiUsage: { day: '', requests: 0, inputTokens: 0, outputTokens: 0 },

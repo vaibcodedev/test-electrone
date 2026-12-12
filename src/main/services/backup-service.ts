@@ -21,6 +21,10 @@ export class BackupService extends BackupFolderSync {
       create: async (args) => this.create(z.object({ saveAs: z.boolean() }).parse(args)),
       restore: async (args) =>
         this.restore(z.object({ path: z.string().optional() }).parse(args ?? {}).path),
+      secretsNotice: async () => this.config.restoreSecretsNotice,
+      dismissSecretsNotice: async () => {
+        this.config.restoreSecretsNotice = false
+      },
       folder: async () => this.folderInfo(),
       chooseFolder: () => this.chooseFolder(),
       resetFolder: async () => this.resetFolder(),

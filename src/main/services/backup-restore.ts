@@ -9,6 +9,7 @@ import { retryBusy, UserError } from '../core/util'
 import { MANIFEST, removeDatabaseFiles, removeSidecars } from './backup-verify'
 import { BACKUP_EXT } from './backup-folder'
 import { BackupRotation } from './backup-rotation'
+import { encryptedSamples, hasUnreadableSecrets } from './backup-secrets'
 import { LOG_HINT, compareVersions, restoreFailMessage, type Manifest } from './backup-shared'
 
 /** Restoring from a copy, with a safety copy first. */
@@ -70,9 +71,12 @@ export abstract class BackupRestore extends BackupRotation {
     const candidate = join(this.paths.tmpDir, `restore-${stamp}.db`)
     mkdirSync(this.paths.tmpDir, { recursive: true })
     writeFileSync(candidate, archive['vault.db'])
+    let foreignSecrets = false
     try {
       const probe = new Database(candidate, { readonly: true, fileMustExist: true })
       const ok = probe.pragma('quick_check', { simple: true })
+      if (ok === 'ok' && this.opts.secrets)
+        foreignSecrets = hasUnreadableSecrets(encryptedSamples(probe), this.opts.secrets)
       probe.close()
       removeSidecars(candidate)
       if (ok !== 'ok') throw new Error(String(ok))
@@ -181,6 +185,7 @@ export abstract class BackupRestore extends BackupRotation {
       throw new UserError(restoreFailMessage(e))
     }
     this.opts.fileWork?.resume()
+    if (foreignSecrets) this.config.restoreSecretsNotice = true
     this.search.rebuild()
     try {
       this.opts.afterRestore?.()

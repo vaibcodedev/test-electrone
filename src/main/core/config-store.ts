@@ -168,6 +168,15 @@ export class ConfigStore {
     this.scheduleWrite()
   }
 
+  get restoreSecretsNotice(): boolean {
+    return this.data.restoreSecretsNotice
+  }
+
+  set restoreSecretsNotice(on: boolean) {
+    this.data.restoreSecretsNotice = on
+    this.scheduleWrite()
+  }
+
   get lastCardNudge(): string | null {
     return this.data.lastCardNudge
   }

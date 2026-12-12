@@ -20,6 +20,7 @@ import type { AppPaths } from '../core/paths'
 import type { ConfigStore } from '../core/config-store'
 import type { EventBus } from '../core/event-bus'
 import type { SearchIndex } from './search-index'
+import type { SecretOpener } from './backup-secrets'
 import { now, UserError } from '../core/util'
 import {
   BackupCheckError,
@@ -70,6 +71,8 @@ export abstract class BackupArchives {
       fileWork?: { pause(): Promise<void>; resume(): void }
       /** After a successful restore, once the index is rebuilt (the PDF text backfill). */
       afterRestore?: () => void
+      /** Opens the secrets of the restored base: those it can't open came from another computer. */
+      secrets?: SecretOpener
     }
   ) {}
 
