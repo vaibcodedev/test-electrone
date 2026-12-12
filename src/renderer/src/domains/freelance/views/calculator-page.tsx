@@ -1,8 +1,9 @@
 import { type ReactElement, useEffect, useState } from 'react'
 import { NumberField } from '@/components/common/form/number-field'
-import { calculateRate, type RateCalcInput } from '@shared/domain/finance'
+import { calculateRate, RATE_PERCENT_MAX, type RateCalcInput } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
-import { fmtMoneyWrap, plural } from '@/lib/format/format'
+import type { Currency } from '@shared/domain/crm'
+import { fmtMoney, fmtMoneyWrap, plural } from '@/lib/format/format'
 import { Slider } from '@/components/ui/slider'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -12,6 +13,14 @@ import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { loadRateCalc, RATE_CALC_KEY } from '@/lib/platform/rate-calc-storage'
 
 const load = loadRateCalc
+
+/** «Регулярні платежі … USD на місяць» and what is not in it: the other currencies (never converted). */
+function subsHint(usd: string | null, other: string[]): string | undefined {
+  const notCounted = other.length ? `+ ${other.join(', ')} — не враховано (інша валюта)` : ''
+  if (usd === null)
+    return notCounted ? `Регулярні платежі в розділі «Фінанси»: ${notCounted}` : undefined
+  return `Регулярні платежі в розділі «Фінанси»: ${usd} на місяць${notCounted ? `; ${notCounted}` : ''}`
+}
 
 /** Stored numbers may come from an older version: anything broken shows as an empty field. */
 const shown = (n: number): number | null => (Number.isFinite(n) ? n : null)
@@ -28,6 +37,10 @@ export function CalculatorPage(): ReactElement {
   // only while it is empty, so a typed or saved value is never overwritten. Adjusted while rendering (not in an
   // effect): the field shows the sum in the same frame.
   const subsUsd = overview?.monthlySubscriptions.USD
+  // Payments in other currencies are never converted: the hint says they are not in the sum.
+  const subsOther = Object.entries(overview?.monthlySubscriptions ?? {})
+    .filter(([c, v]) => c !== 'USD' && (v ?? 0) > 0)
+    .map(([c, v]) => fmtMoney(Math.round(v ?? 0), c as Currency))
   // null: nothing seen yet, so the sum already in the cache on the first render counts as new.
   const [seenSubs, setSeenSubs] = useState<number | undefined | null>(null)
   if (!Object.is(subsUsd, seenSubs)) {
@@ -120,7 +133,7 @@ export function CalculatorPage(): ReactElement {
                     value={shown(input.feePercent)}
                     onCommit={(n) => set('feePercent', n ?? 0)}
                     min={0}
-                    max={100}
+                    max={RATE_PERCENT_MAX}
                   />
                   <NumberField
                     id="rc-wd"
@@ -129,7 +142,7 @@ export function CalculatorPage(): ReactElement {
                     value={shown(input.withdrawalFeePercent)}
                     onCommit={(n) => set('withdrawalFeePercent', n ?? 0)}
                     min={0}
-                    max={100}
+                    max={RATE_PERCENT_MAX}
                   />
                   <NumberField
                     id="rc-tax"
@@ -138,18 +151,14 @@ export function CalculatorPage(): ReactElement {
                     value={shown(input.taxPercent)}
                     onCommit={(n) => set('taxPercent', n ?? 0)}
                     min={0}
-                    max={100}
+                    max={RATE_PERCENT_MAX}
                   />
                 </div>
                 <NumberField
                   id="rc-exp"
                   label="Витрати на місяць"
                   unit="USD"
-                  hint={
-                    subsUsd !== undefined
-                      ? `Регулярні платежі в розділі «Фінанси»: ${usd(subsUsd)} на місяць`
-                      : undefined
-                  }
+                  hint={subsHint(subsUsd === undefined ? null : usd(subsUsd), subsOther)}
                   value={shown(input.monthlyExpenses)}
                   onCommit={(n) => set('monthlyExpenses', n ?? 0)}
                   min={0}

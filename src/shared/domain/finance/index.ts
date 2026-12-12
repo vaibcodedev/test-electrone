@@ -73,6 +73,7 @@ export {
   monthQuerySchema,
   financeOverviewQuerySchema,
   rateCalcSchema,
+  RATE_PERCENT_MAX,
   calculateRate
 } from './report'
 export type {

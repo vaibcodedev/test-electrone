@@ -128,16 +128,20 @@ export interface FinanceOverview {
 
 /* ───────────── Rate calculator ───────────── */
 
+/** A fee or tax of the calculator: under 100 %, or the rate needed is infinite. */
+export const RATE_PERCENT_MAX = 99
+
 export const rateCalcSchema = z.object({
   /** Desired money on hand per month, after everything. */
   targetNet: z.number().min(0).max(10_000_000),
   hoursPerWeek: z.number().min(1).max(100),
   /** Share of working time that is billable (rest = proposals, calls, learning). */
   billableShare: z.number().min(5).max(100),
-  feePercent: z.number().min(0).max(100),
-  withdrawalFeePercent: z.number().min(0).max(100).default(0),
+  /** Up to 99 %: at 100 % nothing is left, and no rate would ever be enough. */
+  feePercent: z.number().min(0).max(RATE_PERCENT_MAX),
+  withdrawalFeePercent: z.number().min(0).max(RATE_PERCENT_MAX).default(0),
   /** Taxes as % of what is received. */
-  taxPercent: z.number().min(0).max(100).default(0),
+  taxPercent: z.number().min(0).max(RATE_PERCENT_MAX).default(0),
   /** Monthly expenses to cover (subscriptions, connects…). */
   monthlyExpenses: z.number().min(0).max(10_000_000).default(0),
   vacationWeeks: z.number().min(0).max(30).default(4)
@@ -157,13 +161,12 @@ export interface RateCalcResult {
 export function calculateRate(i: RateCalcInput): RateCalcResult {
   const workingWeeks = Math.max(1, 52 - i.vacationWeeks)
   const billableHoursPerMonth = (i.hoursPerWeek * (i.billableShare / 100) * workingWeeks) / 12
-  const keepAfterTax = 1 - i.taxPercent / 100
-  const keepAfterWithdraw = 1 - i.withdrawalFeePercent / 100
-  const keepAfterFee = 1 - i.feePercent / 100
+  // A stored 100 % (an older version allowed it) counts as 99: never a ×100 jump from a 1 % remainder floor.
+  const keep = (p: number): number => 1 - Math.min(RATE_PERCENT_MAX, Math.max(0, p)) / 100
   const neededOnHand = i.targetNet + i.monthlyExpenses
-  const beforeTax = neededOnHand / Math.max(0.01, keepAfterTax)
-  const beforeWithdraw = beforeTax / Math.max(0.01, keepAfterWithdraw)
-  const grossNeeded = beforeWithdraw / Math.max(0.01, keepAfterFee)
+  const beforeTax = neededOnHand / keep(i.taxPercent)
+  const beforeWithdraw = beforeTax / keep(i.withdrawalFeePercent)
+  const grossNeeded = beforeWithdraw / keep(i.feePercent)
   const hourlyRate = grossNeeded / Math.max(1, billableHoursPerMonth)
   const r = (n: number): number => Math.round(n * 100) / 100
   return {
