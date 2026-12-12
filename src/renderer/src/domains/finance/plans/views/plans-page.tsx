@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ArrowRight, Plus, Wallet } from 'lucide-react'
 import type { Plan, PlanContext } from '@shared/domain/plans'
 import type { PlanForecast, PlanResult } from '@shared/domain/plan-engine'
-import { useApiMutation, useInfiniteApi } from '@/api/query'
+import { useBaseEmpty, useApiMutation, useInfiniteApi } from '@/api/query'
 import { cn } from '@/lib/utils'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -158,7 +158,7 @@ function PlanRow({
  */
 export function PlansPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
-  const list = useInfiniteApi('plans', 'list', {})
+  const list = useInfiniteApi('plans', 'list', {}, { empty: useBaseEmpty('finplan') })
   const fc = useForecast()
   const dialog = useEditDialog<true>()
   const [balances, setBalances] = useState(false)

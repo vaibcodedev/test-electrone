@@ -2,7 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { useSearchParams } from 'react-router'
 import { Briefcase, Plus, UserPlus, UserRound, type LucideIcon } from 'lucide-react'
 import { PROJECT_STATUSES, type ProjectStatus, PROJECT_STATUS_LABEL } from '@shared/domain/crm'
-import { useInfiniteApi } from '@/api/query'
+import { useBaseEmpty, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList, VirtualGrid } from '@/components/common/data/virtual-list'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -41,15 +41,21 @@ export function ClientsPage(): ReactElement {
   // Search and filters run on the server; both lists load in pages of 100 and are virtualized.
   const q = useDebounced(search.trim())
   const platform = platformId === DIRECT ? 'direct' : platformId
-  const clientList = useInfiniteApi('clients', 'list', {
-    search: q || undefined,
-    platformId: platform
-  })
-  const projectList = useInfiniteApi('projects', 'list', {
-    status,
-    search: q || undefined,
-    platformId: platform
-  })
+  // No clients or projects yet (the menu's counts): the empty state at once, no skeleton.
+  const noClients = useBaseEmpty('client')
+  const noProjects = useBaseEmpty('project')
+  const clientList = useInfiniteApi(
+    'clients',
+    'list',
+    { search: q || undefined, platformId: platform },
+    { empty: noClients }
+  )
+  const projectList = useInfiniteApi(
+    'projects',
+    'list',
+    { status, search: q || undefined, platformId: platform },
+    { empty: noProjects }
+  )
   const clients = clientList.items
   const projects = projectList.items
   const filtered = !!(search || platformId || (tab === 'projects' && status))

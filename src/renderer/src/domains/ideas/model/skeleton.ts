@@ -12,6 +12,7 @@ export const QUICK_ADD_HEIGHT = 44
 
 /** The page's shape for its skeletons (route handle): header, filter row and the list region. */
 export const SKELETON: SkeletonShape = {
+  base: 'idea',
   header: { actions: 2 },
   filters: { chips: 4, tags: true },
   list: {

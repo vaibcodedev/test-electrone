@@ -13,6 +13,15 @@ import type { PinnedEntity } from './records'
 
 /* ───────────── Dashboard ───────────── */
 
+/**
+ * Collections counted beside the entity types (`DashboardData.counts`) that are not entities of their own: goals,
+ * withdrawals, interview stages, résumés, tags and the trash. A page whose collection counts 0 shows its empty
+ * state at once instead of a skeleton (docs/design-system.md §11).
+ */
+export const COLLECTION_KEYS = ['goal', 'withdrawal', 'stage', 'resume', 'tag', 'trash'] as const
+export type CollectionKey = (typeof COLLECTION_KEYS)[number]
+export type CountKey = EntityType | CollectionKey
+
 export interface DashboardData {
   today: {
     /** Due today and not missed. */
@@ -30,7 +39,8 @@ export interface DashboardData {
   english: { due: number; total: number; wordOfDay: Word | null }
   timer: ActiveTimer | null
   weekMinutes: number
-  counts: Partial<Record<EntityType, number>>
+  /** Live records per type, and the size of each other collection (CollectionKey). */
+  counts: Partial<Record<CountKey, number>>
   /** Items completed per day for the last 14 days (cards + checklist runs). */
   activity: { day: string; count: number }[]
 }

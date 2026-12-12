@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { useBaseEmpty } from '@/api/query'
 import type { SkeletonShape } from './page-skeleton-model'
 
 /**
@@ -9,4 +10,9 @@ export const RouteShapeContext = createContext<SkeletonShape | undefined>(undefi
 
 export function useRouteShape(): SkeletonShape | undefined {
   return useContext(RouteShapeContext)
+}
+
+/** The current route's collections (`handle.base`) are known to be empty: its page opens on its empty state. */
+export function useRouteBaseEmpty(): boolean {
+  return useBaseEmpty(useRouteShape()?.base)
 }

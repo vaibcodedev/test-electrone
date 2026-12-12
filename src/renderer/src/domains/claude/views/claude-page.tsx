@@ -27,6 +27,7 @@ import { ClaudeDetail } from '../components/claude-detail'
 import { ClaudeRow } from '../components/claude-row'
 import { ClaudeTile } from '../components/claude-tile'
 import { NewRecordButton } from '../components/new-record-button'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function ClaudePage(): ReactElement {
   const [kind, setKind] = useState<ClaudeKind | undefined>()
@@ -39,7 +40,9 @@ export function ClaudePage(): ReactElement {
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
   const { data: counts = {} } = useApi('claude', 'counts', base)
-  const list = useInfiniteApi('claude', 'list', { ...base, kind })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi('claude', 'list', { ...base, kind }, { empty: baseEmpty })
   const create = useApiMutation('claude', 'create')
   const markCopied = useApiMutation('claude', 'markCopied', { silent: true })
 

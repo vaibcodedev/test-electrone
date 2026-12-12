@@ -21,6 +21,7 @@ import { ApplicationEditorSheet } from '../components/applications/application-e
 import { ScheduleStageHost } from '../components/applications/schedule-stage'
 import { NewApplicationButton } from '../components/applications/new-application-button'
 import { FollowUpBanner } from '../components/applications/follow-up-banner'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 type View = 'kanban' | 'list'
 
@@ -49,7 +50,9 @@ export function ApplicationsPage(): ReactElement {
   }
   // Kanban needs every card of the filter; the list view pages through the server. Both filter on the server.
   const kanban = useApi('jobs', 'list', base, { enabled: view === 'kanban' })
-  const paged = useInfiniteApi('jobs', 'list', base)
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const paged = useInfiniteApi('jobs', 'list', base, { empty: baseEmpty })
   // The whole history: the default 90 days made old boards vanish from the filter.
   const { data: stats } = useApi('jobs', 'stats', { from: 0 })
 

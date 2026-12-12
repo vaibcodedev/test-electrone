@@ -24,17 +24,20 @@ export const EXPENSES_SKELETON: SkeletonShape = {
   blocks: [[{ span: 1, height: 325 }], [{ span: 1, height: 273 }], [{ span: 1, height: 308 }]]
 }
 export const WITHDRAWALS_SKELETON: SkeletonShape = {
+  base: 'withdrawal',
   ...HUB,
   header: { subtitle: false, actions: 2 },
   blocks: [[{ span: 1, height: 256 }]]
 }
 export const DEBTS_SKELETON: SkeletonShape = {
+  base: 'debt',
   ...HUB,
   header: { subtitle: false, actions: 1, stats: 4 },
   filters: { chips: 3 },
   list: { rows: DEBT_ROWS }
 }
 export const PLANS_SKELETON: SkeletonShape = {
+  base: 'finplan',
   ...HUB,
   header: { subtitle: false, actions: 2 },
   list: { rows: PLAN_ROWS }

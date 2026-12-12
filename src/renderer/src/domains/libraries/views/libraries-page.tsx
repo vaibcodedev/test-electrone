@@ -27,6 +27,7 @@ import { TILES } from '../model/skeleton'
 import { libraryMenu } from '../model/menu'
 import { LibraryCard } from '../components/library-card'
 import { LibraryDetail } from '../components/library-detail'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function LibrariesPage(): ReactElement {
   const [status, setStatus] = useState<LibraryStatus | undefined>()
@@ -38,7 +39,9 @@ export function LibrariesPage(): ReactElement {
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the rendered grid is paged + virtualized.
   const { data: counts = {} } = useApi('libraries', 'counts', base)
-  const list = useInfiniteApi('libraries', 'list', { ...base, status })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi('libraries', 'list', { ...base, status }, { empty: baseEmpty })
   const openRecord = useInPlaceApi('libraries', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   const create = useApiMutation('libraries', 'create')

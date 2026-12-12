@@ -9,6 +9,7 @@ export const ROW_HEIGHT = 76
 
 /** The page's shape for its skeletons (route handle): header, filter row and the list region. */
 export const SKELETON: SkeletonShape = {
+  base: 'fix',
   header: { actions: 2 },
   filters: { chips: 3, tags: true },
   list: { tiles: TEXT_TILE, rows: { height: ROW_HEIGHT }, viewKey: VIEW_KEY }

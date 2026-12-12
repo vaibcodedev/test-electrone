@@ -9,16 +9,18 @@ import {
 } from '@/components/common/data/virtual-list'
 import { LANE_HANG } from '@/components/common/data/virtual-list/virtual-list-model'
 import { useCollectionView } from '@/hooks/ui/use-collection-view'
+import { useBaseEmpty } from '@/api/query'
 import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { RowSkeleton } from '../row-skeleton'
 import { HeaderStub } from './header-stub'
 import { SkeletonBlocks } from './skeleton-blocks'
 import { useShownSkeleton } from './skeleton-handoff'
-import type {
-  SkeletonBlock,
-  SkeletonCollection,
-  SkeletonKind,
-  SkeletonLayoutProps as LayoutProps
+import {
+  emptyBaseShape,
+  type SkeletonBlock,
+  type SkeletonCollection,
+  type SkeletonKind,
+  type SkeletonLayoutProps as LayoutProps
 } from './page-skeleton-model'
 
 /** VirtualGrid's defaults, for a grid route that doesn't say its tiles. */
@@ -70,6 +72,21 @@ function CollectionLayout({
           <CollectionSkeleton shape={collection} />
         </div>
       </div>
+    </>
+  )
+}
+
+/** A page over an empty base (`base` counts 0): header, quick-add field (`list.lead`); its empty state comes with it. */
+function EmptyBaseLayout({ shape, header = true }: LayoutProps): ReactElement {
+  const lead = shape?.list?.lead
+  return (
+    <>
+      {header && <HeaderStub shape={shape} />}
+      {lead !== undefined && (
+        <div className={cn('flex flex-col', header && 'px-8')}>
+          <Skeleton className="shrink-0 rounded-full" style={{ height: lead }} />
+        </div>
+      )}
     </>
   )
 }
@@ -267,9 +284,17 @@ const LAYOUTS: Record<SkeletonKind, (props: LayoutProps) => ReactNode> = {
 /** The stub layout of a page kind (a list for an unknown one). */
 export function SkeletonLayout({
   kind,
-  ...props
+  shape,
+  header
 }: LayoutProps & { kind: SkeletonKind }): ReactNode {
   useShownSkeleton()
+  const empty = useBaseEmpty(shape?.base)
+  if (empty && shape) {
+    // Over an empty base: its header (and cards, when the page keeps them), no list stubs.
+    const bare = emptyBaseShape(shape)
+    const Layout = bare.blocks || bare.columns ? (LAYOUTS[kind] ?? ListLayout) : EmptyBaseLayout
+    return <Layout shape={bare} header={header} />
+  }
   const Layout = LAYOUTS[kind] ?? ListLayout
-  return <Layout {...props} />
+  return <Layout shape={shape} header={header} />
 }

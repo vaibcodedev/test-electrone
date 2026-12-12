@@ -28,6 +28,7 @@ import { COMPANY_ROW } from '../model/skeleton'
 import { companyMenu } from '../model/menu'
 import { COMPANY_L } from '../model/limits'
 import { CompanyEditor } from '../components/companies/company-editor'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 /** Companies: research notes, contacts and the history of applications/interviews per company. */
 export function CompaniesPage(): ReactElement {
@@ -38,7 +39,14 @@ export function CompaniesPage(): ReactElement {
   const focusNew = (): void => nameInputRef.current?.focus()
   const debounced = useDebounced(search.trim())
   // Paged on the server (100 per page) + virtualized; search runs on the server too.
-  const list = useInfiniteApi('jobs', 'companies', { search: debounced || undefined })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'jobs',
+    'companies',
+    { search: debounced || undefined },
+    { empty: baseEmpty }
+  )
   const openRecord = useInPlaceApi('jobs', 'company', openId ?? '', { enabled: !!openId })
   const current = openRecord.data
   // Same name already exists → offer to open it instead of creating a duplicate (server dedupes too).

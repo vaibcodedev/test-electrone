@@ -25,6 +25,7 @@ import type { TrashItem } from '@shared/domain/system'
 import { RecordMenu } from '@/components/common/record-menu'
 import { ROWS } from '../model/skeleton'
 import { trashMenu } from '@/components/common/record-menu'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 const rowKey = (item: { type: string; id: string }): string => `${item.type}:${item.id}`
 const records = (n: number): string => `${n} ${plural(n, ['запис', 'записи', 'записів'])}`
@@ -38,7 +39,9 @@ function focusHeading(): void {
 
 export function TrashPage(): ReactElement {
   const navigate = useNavigate()
-  const page = useInfiniteApi('trash', 'list')
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const page = useInfiniteApi('trash', 'list', {}, { empty: baseEmpty })
   const items = page.items
   const isLoading = page.isLoading
   const { data: total = 0 } = useApi('trash', 'count')

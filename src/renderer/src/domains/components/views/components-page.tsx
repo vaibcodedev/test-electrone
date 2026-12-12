@@ -17,6 +17,7 @@ import { bindMenu } from '@/components/common/record-menu'
 import { TILES } from '../model/skeleton'
 import { componentMenu } from '../model/menu'
 import { ComponentTile } from '../components/component-tile'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function ComponentsPage(): ReactElement {
   const navigate = useNavigate()
@@ -25,11 +26,13 @@ export function ComponentsPage(): ReactElement {
   const [favorite, setFavorite] = useState(false)
   const q = useDebounced(search.trim())
   // Paged + virtualized: live-preview iframes are heavy, so only visible tiles are mounted.
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi(
     'components',
     'list',
     { search: q || undefined, tagId, favorite: favorite || undefined },
-    60
+    { pageSize: 60, empty: baseEmpty }
   )
   const create = useApiMutation('components', 'create')
 

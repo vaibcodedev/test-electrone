@@ -1,3 +1,5 @@
+import type { BaseKeys } from '@/api/query'
+
 /**
  * Page skeletons that repeat the real layout of each page type (docs/design-system.md → Загрузка и скелетоны).
  * The route declares its kind via `handle: { skeleton }` in its domain manifest (domains/<d>/index.ts);
@@ -23,6 +25,8 @@ export const SKELETON_KINDS: readonly SkeletonKind[] = [
 export interface SkeletonFilters {
   chips?: number
   tags?: boolean
+  /** The row keeps its place unseen: an empty base has nothing to filter (FilterBar `emptyBase`). */
+  hidden?: boolean
 }
 
 /**
@@ -79,11 +83,36 @@ export interface SkeletonShape {
   blocks?: readonly (readonly SkeletonBlock[])[]
   /** Kanban columns (`board`): their width, and `fill` — they reach the page's bottom instead of their cards'. */
   columns?: { width: number; fill?: boolean }
+  /**
+   * The collections the page shows (`DashboardData.counts`): when all of them count 0, the page opens on its empty
+   * state at once (useBaseEmpty + `emptyBaseOptions` / `useInfiniteApi({ empty })`), and its skeleton is `empty`.
+   */
+  base?: BaseKeys
+  /**
+   * What differs over an empty base (emptyBaseShape: by default the header, the filter row's place and the quick-add
+   * field `list.lead`, no body stubs): `blocks` of an overview whose cards show their empty lines, a header without
+   * its summary tiles.
+   */
+  empty?: Omit<SkeletonShape, 'base' | 'empty'>
 }
 
 /** `blocks` of `n` equal cards `height` px high in one row (tiles of a summary row). */
 export const blockRow = (n: number, height: number, span = 1): SkeletonBlock[] =>
   Array.from({ length: n }, () => ({ span, height }))
+
+/**
+ * The shape over an empty base: the header, the filter row's place kept unseen and the quick-add field, with
+ * `empty` laid over it (the cards of an overview, a header without its summary tiles).
+ */
+export function emptyBaseShape({ empty, ...shape }: SkeletonShape): SkeletonShape {
+  return {
+    header: shape.header,
+    hub: shape.hub,
+    filters: shape.filters && { ...shape.filters, hidden: true },
+    list: shape.list?.lead === undefined ? undefined : { lead: shape.list.lead },
+    ...empty
+  }
+}
 
 /** `header: false` — BodySkeleton: the page has already drawn its PageHeader, only the body is loading. */
 export type SkeletonLayoutProps = { shape?: SkeletonShape; header?: boolean }

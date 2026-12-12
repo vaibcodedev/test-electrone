@@ -25,6 +25,7 @@ import { ImportPreviewDialog } from '../components/import-preview-dialog'
 import { usePaletteBackfill } from '../hooks/use-palette-backfill'
 import { isMediaFile } from '../model/media'
 import { ADD_HINT } from '../model/labels'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function DesignsPage(): ReactElement | null {
   const [open, setOpen] = useOpenParam()
@@ -32,11 +33,13 @@ export function DesignsPage(): ReactElement | null {
   const { search, kind, color, tagId, favorite } = filters
 
   const q = useDebounced(search.trim())
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi(
     'designs',
     'list',
     { search: q || undefined, kind, color, tagId, favorite: favorite || undefined },
-    60
+    { pageSize: 60, empty: baseEmpty }
   )
   const { data: palette = [] } = useApi('designs', 'palette')
   // Quick delete from the tile: to the trash without a question, «Скасувати» in the toast brings it back.

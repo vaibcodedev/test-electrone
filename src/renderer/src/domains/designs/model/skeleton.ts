@@ -5,6 +5,7 @@ export const TILES = { minColumnWidth: 220, rowHeight: 287, gap: 12 } as const
 
 /** The page's shape for its skeletons (route handle): header, filter row and the grid. */
 export const SKELETON: SkeletonShape = {
+  base: 'design',
   header: { subtitle: false, actions: 2, bands: 1 },
   filters: { chips: 5, tags: true },
   list: { tiles: TILES }

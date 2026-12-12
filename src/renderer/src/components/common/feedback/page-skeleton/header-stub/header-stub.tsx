@@ -53,7 +53,7 @@ export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
       ))}
       {filters && (
         // FilterBar's row: chips on the left, TagFilter and SearchInput (h-8 w-72) on the right.
-        <div className="flex items-start gap-2">
+        <div className={cn('flex items-start gap-2', filters.hidden && 'invisible')}>
           {Array.from({ length: filters.chips ?? 0 }, (_, i) => (
             <Skeleton key={i} className={cn('h-8 rounded-full', i === 0 ? 'w-14' : 'w-24')} />
           ))}

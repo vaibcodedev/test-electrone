@@ -23,6 +23,7 @@ import { DebtRow } from '../components/debt-row'
 import { DebtsSummary } from '../components/debts-summary'
 import { DEBT_ROWS } from '../model/skeleton'
 import { DIRECTION_LABEL } from '../model/labels'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 type StatusFilter = 'open' | 'closed'
 
@@ -36,11 +37,18 @@ export function DebtsPage(): ReactElement {
   const [status, setStatus] = useState<StatusFilter | undefined>()
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim())
-  const list = useInfiniteApi('debts', 'list', {
-    direction,
-    status: status ?? 'open',
-    search: q || undefined
-  })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'debts',
+    'list',
+    {
+      direction,
+      status: status ?? 'open',
+      search: q || undefined
+    },
+    { empty: baseEmpty }
+  )
   const { data: summary } = useApi('debts', 'summary')
   const openRecord = useInPlaceApi('debts', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data

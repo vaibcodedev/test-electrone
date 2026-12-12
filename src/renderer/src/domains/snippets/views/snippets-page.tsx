@@ -26,6 +26,7 @@ import { TILES } from '../model/skeleton'
 import { snippetMenu } from '../model/menu'
 import { SnippetCard } from '../components/snippet-card'
 import { SnippetDetail } from '../components/snippet-detail'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function SnippetsPage(): ReactElement {
   const [search, setSearch] = useState('')
@@ -37,7 +38,9 @@ export function SnippetsPage(): ReactElement {
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the rendered grid is paged + virtualized.
   const { data: counts = {} } = useApi('snippets', 'counts', base)
-  const list = useInfiniteApi('snippets', 'list', { ...base, language })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi('snippets', 'list', { ...base, language }, { empty: baseEmpty })
   const openRecord = useInPlaceApi('snippets', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   const create = useApiMutation('snippets', 'create')

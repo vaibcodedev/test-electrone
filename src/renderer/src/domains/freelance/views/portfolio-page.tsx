@@ -18,6 +18,7 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { CaseTile } from '../components/portfolio/case-tile'
 import { CaseRow } from '../components/portfolio/case-row'
 import { CaseDetail } from '../components/portfolio/case-detail'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function PortfolioPage(): React.ReactElement {
   const [open, setOpen] = useOpenParam()
@@ -26,7 +27,14 @@ export function PortfolioPage(): React.ReactElement {
   // Niche chips come from a capped sample; the grid itself is paged on the server and virtualized.
   const { data: sample = [] } = useApi('cases', 'list', { limit: 500 })
   const q = useDebounced(search.trim())
-  const list = useInfiniteApi('cases', 'list', { search: q || undefined, niche })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'cases',
+    'list',
+    { search: q || undefined, niche },
+    { empty: baseEmpty }
+  )
   const create = useApiMutation('cases', 'create', { onSuccess: (c) => setOpen(c.id) })
   const openRecord = useInPlaceApi('cases', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data

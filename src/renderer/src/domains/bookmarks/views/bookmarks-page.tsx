@@ -36,6 +36,7 @@ import { STATUS_LABEL } from '../model/labels'
 import { bookmarkMenu } from '../model/menu'
 import { VIEW_KEY, type ReadingFilter } from '../model/view'
 import { ROW_HEIGHT, TILES } from '../model/skeleton'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function BookmarksPage(): ReactElement | null {
   const [reading, setReading] = useState<ReadingFilter | undefined>()
@@ -52,13 +53,20 @@ export function BookmarksPage(): ReactElement | null {
   const status: BookmarkStatus | undefined = reading === 'reading' ? undefined : reading
   // The chip counters are counted by the server: statuses among reading ones within the kind, kinds over all.
   const { data: counts } = useApi('bookmarks', 'counts', { ...base, kind })
-  const list = useInfiniteApi('bookmarks', 'list', {
-    ...base,
-    kind,
-    reading: reading ? true : undefined,
-    status,
-    sort
-  })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'bookmarks',
+    'list',
+    {
+      ...base,
+      kind,
+      reading: reading ? true : undefined,
+      status,
+      sort
+    },
+    { empty: baseEmpty }
+  )
   const openRecord = useInPlaceApi('bookmarks', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
 

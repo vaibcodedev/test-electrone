@@ -1,5 +1,12 @@
-export { QUICK_ADD_TARGETS, quickAddSchema } from './app'
-export type { DashboardData, UpdateStatus, QuickAddTarget, QuickAddInput } from './app'
+export { COLLECTION_KEYS, QUICK_ADD_TARGETS, quickAddSchema } from './app'
+export type {
+  CollectionKey,
+  CountKey,
+  DashboardData,
+  UpdateStatus,
+  QuickAddTarget,
+  QuickAddInput
+} from './app'
 export {
   tagInputSchema,
   linkInputSchema,

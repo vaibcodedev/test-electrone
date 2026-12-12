@@ -30,6 +30,7 @@ import { IdeaDetail } from '../components/idea-detail'
 import { IdeaRow } from '../components/idea-row'
 import { IdeaTile } from '../components/idea-tile'
 import { NewIdeaInput } from '../components/new-idea-input'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function IdeasPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
@@ -46,14 +47,16 @@ export function IdeasPage(): ReactElement {
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the list itself is paged + virtualized.
   const { data: counts } = useApi('ideas', 'counts', base)
-  const list = useInfiniteApi('ideas', 'list', { ...base, status })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi('ideas', 'list', { ...base, status }, { empty: baseEmpty })
 
   const statusChips = presentChips(IDEA_STATUSES, counts ?? {}, (s) => IDEA_STATUS_LABEL[s], status)
   // The debounced query, not the raw text: otherwise «Нічого не знайдено» flashed before the server answered.
   const filtered = !!(q || status || tagId || favorite)
-  // No ideas at all: nothing to search or filter, so no filter row above the empty state. Shown while the
-  // counts load, so an ordinary page doesn't jump.
-  const none = !!counts && !filtered && Object.values(counts).every((n) => !n)
+  // No ideas at all: nothing to search or filter, so the filter row keeps its place unseen above the empty state.
+  // Shown while the counts load, so an ordinary page doesn't jump; known at once from the menu's counts.
+  const none = !filtered && (baseEmpty || (!!counts && Object.values(counts).every((n) => !n)))
   const resetFilters = (): void => {
     setSearch('')
     setStatus(undefined)
@@ -73,27 +76,26 @@ export function IdeasPage(): ReactElement {
           </>
         }
       >
-        {!none && (
-          <FilterBar
-            chips={
-              statusChips.length > 0 && (
-                <FilterChips
-                  allLabel="Усі"
-                  value={status}
-                  onChange={setStatus}
-                  options={statusChips}
-                />
-              )
-            }
-            trailing={
-              <>
-                <FavoriteFilter type="idea" value={favorite} onChange={setFavorite} />
-                <TagFilter entityType="idea" value={tagId} onChange={setTagId} />
-                <SearchInput value={search} onChange={setSearch} placeholder="Пошук ідей" />
-              </>
-            }
-          />
-        )}
+        <FilterBar
+          emptyBase={none}
+          chips={
+            statusChips.length > 0 && (
+              <FilterChips
+                allLabel="Усі"
+                value={status}
+                onChange={setStatus}
+                options={statusChips}
+              />
+            )
+          }
+          trailing={
+            <>
+              <FavoriteFilter type="idea" value={favorite} onChange={setFavorite} />
+              <TagFilter entityType="idea" value={tagId} onChange={setTagId} />
+              <SearchInput value={search} onChange={setSearch} placeholder="Пошук ідей" />
+            </>
+          }
+        />
       </PageHeader>
       <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail

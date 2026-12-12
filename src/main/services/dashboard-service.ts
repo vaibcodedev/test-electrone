@@ -1,10 +1,20 @@
-import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, isNotNull, sql, type SQL } from 'drizzle-orm'
+import type { AnySQLiteTable } from 'drizzle-orm/sqlite-core'
 import type { EntityType } from '@shared/entity-types'
 import type { EntitySummary } from '@shared/domain/common'
-import type { DashboardData } from '@shared/domain/system'
+import type { CollectionKey, DashboardData } from '@shared/domain/system'
 import { isOverdue } from '@shared/due'
 import type { DbContext } from '../db/client'
-import { cards, ideas } from '../db/schema'
+import {
+  applicationStages,
+  applications,
+  cards,
+  goals,
+  ideas,
+  resumes,
+  tags,
+  withdrawals
+} from '../db/schema'
 import type { AnyRow, EntityRegistry } from '../core/registry'
 import { addDays, dayKey, endOfDay, now, startOfDay, startOfWeek } from '../core/util'
 import type { PinService } from './pin-service'
@@ -15,6 +25,7 @@ import type { IdeasModule } from '../domains/ideas'
 import type { KnowledgeModule } from '../domains/knowledge'
 import type { ChecklistsModule } from '../domains/checklists'
 import type { TimerService } from './timer/timer-service'
+import type { TrashService } from './trash-service'
 
 /** How many missed deadlines the home tile gets; the rest is only counted (`overdueTotal`). */
 const OVERDUE_LIMIT = 20
@@ -33,6 +44,7 @@ export class DashboardService {
       ideas: IdeasModule
       knowledge: KnowledgeModule
       checklists: ChecklistsModule
+      trash: Pick<TrashService, 'count'>
     }
   ) {}
 
@@ -55,17 +67,36 @@ export class DashboardService {
     return all.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)).slice(0, limit)
   }
 
-  private counts(): Partial<Record<EntityType, number>> {
-    const out: Partial<Record<EntityType, number>> = {}
-    for (const d of this.registry.all()) {
-      out[d.type] =
-        this.ctx.orm
-          .select({ c: sql<number>`count(*)` })
-          .from(d.table)
-          .where(this.registry.live(d))
-          .get()?.c ?? 0
+  /** `count(*)` of a table, under `where` if given. */
+  private size(table: AnySQLiteTable, where?: SQL): number {
+    const q = this.ctx.orm.select({ c: sql<number>`count(*)` }).from(table)
+    return (where ? q.where(where) : q).get()?.c ?? 0
+  }
+
+  /** Live records per entity type, and the collections that are not entities (a page shows «empty» from them). */
+  private counts(): DashboardData['counts'] {
+    const out: DashboardData['counts'] = {}
+    for (const d of this.registry.all()) out[d.type] = this.size(d.table, this.registry.live(d))
+    const liveApp = this.registry.live(this.registry.get('application'))
+    // «Співбесіди»: the stages of live vacancies, and vacancies at an interview or a test without one.
+    const stages =
+      this.ctx.orm
+        .select({ c: sql<number>`count(*)` })
+        .from(applicationStages)
+        .innerJoin(applications, eq(applications.id, applicationStages.applicationId))
+        .where(liveApp)
+        .get()?.c ?? 0
+    const sizes: Record<CollectionKey, number> = {
+      goal: this.size(goals),
+      withdrawal: this.size(withdrawals),
+      stage:
+        stages +
+        this.size(applications, and(liveApp, inArray(applications.status, ['interview', 'test']))),
+      resume: this.size(resumes),
+      tag: this.size(tags),
+      trash: this.mods.trash.count()
     }
-    return out
+    return { ...out, ...sizes }
   }
 
   private activity(): { day: string; count: number }[] {
@@ -105,6 +136,7 @@ export class DashboardService {
     const dueToday = due.filter((c) => c.dueAt! >= todayStart && !lateIds.has(c.id))
     // The longest-missed first (due is sorted by date): the oldest debt is what must not drop out of sight.
     const overdue = late.slice(0, OVERDUE_LIMIT)
+    const counts = this.counts()
     return {
       today: {
         cards: dueToday,
@@ -120,13 +152,13 @@ export class DashboardService {
       reading: this.mods.knowledge.bookmarkLinks.readingNow(5),
       english: {
         due: this.mods.english.dueCount(),
-        total: this.counts().word ?? 0,
+        total: counts.word ?? 0,
         wordOfDay: this.mods.english.wordOfDay()
       },
       // Any timer (a card's too) and all the week's time on live records, not only CRM projects.
       timer: this.mods.timer.running(),
       weekMinutes: this.mods.timer.minutesInRange(startOfWeek(t), t),
-      counts: this.counts(),
+      counts,
       activity: this.activity()
     }
   }
