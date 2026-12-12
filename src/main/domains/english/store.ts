@@ -169,6 +169,7 @@ export abstract class EnglishStore {
     return Math.max(0, plain + rules - inSession)
   }
 
+  /** Today's session size: reviews and new words together (the home tile says «N на сьогодні»). */
   dueCount(): number {
     return this.session().list.length
   }

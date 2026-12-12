@@ -7,12 +7,13 @@ import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-/** «Слово дня» with the review queue as a transition. */
+/** «Слово дня» with today's session (new words and reviews together) as a transition. */
 export function EnglishTile({
   due,
   word,
   className
 }: {
+  /** Cards of today's session: reviews and new words alike (EnglishStore.dueCount). */
   due: number
   word: { id: string; term: string; translation: string } | null
   className?: string
@@ -25,7 +26,7 @@ export function EnglishTile({
         {due > 0 && (
           <CardAction>
             <Button variant="subtle" size="xs" onClick={() => navigate('/english/review')}>
-              {due} на повторення <ArrowRight />
+              {due} на сьогодні <ArrowRight />
             </Button>
           </CardAction>
         )}
