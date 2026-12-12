@@ -41,7 +41,12 @@ export interface WeekSnapshot {
   pending: { title: string; items: (EntitySummary & { route?: string; kind?: string })[] }[]
   /** Finished this week (cards, checklists, contracts…). */
   done: EntitySummary[]
-  /** `allDay` is missing in snapshots frozen by older versions. */
+  /**
+   * Set when the week had ended before this snapshot was built (a past week opened later): «Висить» is the state on
+   * that day, not during the week.
+   */
+  asOf?: number
+  /** From today on only (a past week's «next week» drops what has passed). `allDay` is missing in older snapshots. */
   upcoming: { title: string; at: number; route: string; allDay?: boolean }[]
   /** «Час за дошками й проєктами», most minutes first. Missing in snapshots frozen by older versions. */
   timeBy?: TimeByEntry[]

@@ -12,7 +12,7 @@ import {
   type WeeklyReview
 } from '@shared/domain/review'
 import { weeklyReviews } from '../db/schema'
-import { addDays, dayKey, newId, now, startOfWeek, UserError } from '../core/util'
+import { addDays, dayKey, newId, now, startOfDay, startOfWeek, UserError } from '../core/util'
 import { WeeklyReviewSeries } from './weekly-review-series'
 
 /** Builds the weekly snapshot (with week-over-week comparison) and stores your notes per week. */
@@ -58,7 +58,8 @@ export class WeeklyReviewService extends WeeklyReviewSeries {
 
   /**
    * A frozen week keeps its numbers, but its lists drop records deleted since: such a row opened «не знайдено».
-   * Rows with a route of their own (a regular payment) open a page, not a record.
+   * Rows with a route of their own (a regular payment) open a page, not a record. «Наступного тижня» drops the days
+   * that have passed since.
    */
   private liveOnly(snapshot: WeekSnapshot): WeekSnapshot {
     const alive = <T extends EntitySummary & { route?: string }>(items: T[]): T[] =>
@@ -68,7 +69,8 @@ export class WeeklyReviewService extends WeeklyReviewSeries {
       pending: snapshot.pending
         .map((g) => ({ ...g, items: alive(g.items) }))
         .filter((g) => g.items.length),
-      done: alive(snapshot.done)
+      done: alive(snapshot.done),
+      upcoming: snapshot.upcoming.filter((u) => u.at >= startOfDay(now()))
     }
   }
 

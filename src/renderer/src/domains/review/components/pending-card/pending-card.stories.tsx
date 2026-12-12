@@ -21,3 +21,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const Empty: Story = { args: { pending: [] } }
+/** A past week opened after it ended: the state on that day. */
+export const AsOf: Story = { args: { asOf: new Date(2026, 10, 30).getTime() } }
+export const AsOfEmpty: Story = { args: { pending: [], asOf: new Date(2026, 10, 30).getTime() } }
