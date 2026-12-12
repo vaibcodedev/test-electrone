@@ -45,7 +45,6 @@ export function withdrawalEntry(w: Withdrawal): Entry {
     title: fromOf(w),
     hint: [day(w.at), w.method].filter(Boolean).join(' · '),
     aside: sum(w.received, w.receivedCurrency),
-    marks: [{ text: w.platformId ? 'З платформи' : OTHER_SOURCE, tone: 'outline' }],
     blocks: [
       {
         type: 'hero',

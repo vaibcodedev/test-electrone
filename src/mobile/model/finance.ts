@@ -1,4 +1,5 @@
 /** Доходи й витрати: month totals and records as Vault counted them — the phone only shows the numbers. */
+import { fmtDate } from '@/lib/format/format'
 import { EXPENSE_CATEGORY_LABEL, INCOME_KIND_LABEL } from '@shared/domain/finance'
 import type { SectionData } from '@shared/domain/phone'
 import { monthOf } from '@shared/domain/plans/months'
@@ -215,12 +216,21 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
   }
 }
 
+/** «14-го»; a yearly one with its month: «14 березня». */
+const billingText = (s: RegularPayment): string =>
+  s.period === 'yearly'
+    ? fmtDate(
+        new Date(2001, s.billingMonth, Math.min(s.billingDay, 28)).getTime(),
+        'd MMMM'
+      ).replace(/^\d+/, String(s.billingDay))
+    : `${s.billingDay}-го`
+
 /** A regular payment; of a month (`dueAt` set: the month's row) — with what was paid for it. */
 function paymentEntry(s: RegularPayment): Entry {
   return entry({
     key: monthKey(PAYMENT_PREFIX, s.id, s.dueAt === undefined ? undefined : monthOf(s.dueAt)),
     title: s.title,
-    hint: `${labelOf(PAYMENT_PERIOD, s.period)}, ${s.billingDay}-го`,
+    hint: `${labelOf(PAYMENT_PERIOD, s.period)}, ${billingText(s)}`,
     // Paid for the month: what was paid, as Vault's «Оплачено» counts it.
     aside: sum(s.paid ? (s.paidAmount ?? s.amount) : s.amount, s.currency),
     marks: [
@@ -235,7 +245,7 @@ function paymentEntry(s: RegularPayment): Entry {
         type: 'hero',
         label: labelOf(PAYMENT_PERIOD, s.period),
         value: sum(s.amount, s.currency),
-        aside: s.dueAt === undefined ? `Списання ${s.billingDay}-го` : `Списання ${day(s.dueAt)}`,
+        aside: s.dueAt === undefined ? `Списання ${billingText(s)}` : `Списання ${day(s.dueAt)}`,
         caption: s.paid
           ? `Оплачено за місяць: ${sum(s.paidAmount ?? s.amount, s.currency)}`
           : undefined

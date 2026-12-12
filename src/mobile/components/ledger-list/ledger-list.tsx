@@ -33,7 +33,9 @@ export function LedgerList({
               <ItemTitle>{r.title}</ItemTitle>
               <span className="text-caption text-muted-foreground tabular-nums">{r.date}</span>
               {r.detail && (
-                <ItemDescription className="text-caption wrap-anywhere">{r.detail}</ItemDescription>
+                <ItemDescription className="line-clamp-none text-caption wrap-anywhere">
+                  {r.detail}
+                </ItemDescription>
               )}
             </ItemContent>
             <ItemActions className="flex-col items-end gap-0.5 text-right">
