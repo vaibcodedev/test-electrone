@@ -21,6 +21,16 @@ export interface ReleaseNotes {
 
 export const RELEASE_NOTES: readonly ReleaseNotes[] = [
   {
+    version: '0.1.0-beta.103',
+    date: '2026-12-12',
+    items: [
+      {
+        title: '«Уже є на ці борги» у плані «Закрити борги»',
+        text: 'У плані «Закрити борги» поле, яке називалось «Уже відкладено», тепер називається «Уже є на ці борги» — це гроші, що вже є саме на ці борги.'
+      }
+    ]
+  },
+  {
     version: '0.1.0-beta.102',
     date: '2026-12-12',
     items: [

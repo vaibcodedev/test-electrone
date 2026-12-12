@@ -149,8 +149,8 @@ test.describe('фінанси: фінплани', () => {
     await blur(win)
     await win.keyboard.press('e')
     await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
-    // A payoff plan has «Уже відкладено» too: money for its debts.
-    await expect(pane.getByLabel('Уже відкладено')).toBeVisible()
+    // A payoff plan has the same field under another name: money already there for its debts.
+    await expect(pane.getByLabel('Уже є на ці борги')).toBeVisible()
     await pane.getByRole('radio', { name: 'Відкласти суму' }).click()
     await expect(pane.getByRole('alert')).toHaveText(/Вкажіть суму/)
     expect((await rpc('plans.get', plan.id)).kind).toBe('payoff')

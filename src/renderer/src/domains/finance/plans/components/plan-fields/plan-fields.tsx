@@ -26,6 +26,9 @@ const R = rangesOf(planInputSchema)
 export const CURRENT_MONTH_HINT =
   'З поточного місяця рахується лише те, що ще попереду: дохід, що не надійшов, неоплачені платежі, невитрачена частина лімітів. Гроші, що вже є: відкладені на цю ціль — в «Уже відкладено» чи кнопкою «Відкласти», на решту місяця — у «Гроші на витрати до кінця місяця» (у «Як пораховано»).'
 
+/** The same field for a payoff plan is money already there for the debts, not something «відкладено». */
+export const SAVED_LABEL_PAYOFF = 'Уже є на ці борги'
+
 /** «Уже відкладено» under each kind: what it is and where it goes. */
 const SAVED_HINT: Record<PlanKind, string> = {
   save: 'Скільки є саме на цю ціль зараз, з усіма внесками. Далі — кнопка «Відкласти» в плані. Залишки зі «Скільки є зараз» самі не додаються',
@@ -178,7 +181,7 @@ export function PlanFields({
       <div className="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-3">
         <NumberField
           id={`${id}-saved`}
-          label="Уже відкладено"
+          label={v.kind === 'payoff' ? SAVED_LABEL_PAYOFF : 'Уже відкладено'}
           live={live}
           {...R.saved}
           unit={CURRENCY_SIGN[savedCurrency]}
