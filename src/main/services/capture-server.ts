@@ -23,6 +23,7 @@ import {
   fixFrom,
   guessBookmarkKind,
   libraryFrom,
+  savedLibrary,
   noteFrom,
   snippetFrom,
   type Capture
@@ -162,16 +163,19 @@ export class CaptureServer extends CaptureHttp {
     const api = this.api()
     const shot = this.screenshotSource(input.screenshot, 'screenshot')
     // Before the tags are created: a page saved already leaves no orphan tags behind.
-    if (input.target === 'bookmark') {
-      const saved = await api.bookmarks.findByUrl(input.url)
-      if (saved)
-        return {
-          type: 'bookmark',
-          id: saved.id,
-          title: saved.title,
-          existing: true,
-          warning: 'Ця сторінка вже є в закладках — нову не створено.'
-        }
+    const bookmark = input.target === 'bookmark' ? await api.bookmarks.findByUrl(input.url) : null
+    if (bookmark) {
+      const { id, title } = bookmark
+      const warning = 'Ця сторінка вже є в закладках — нову не створено.'
+      return { type: 'bookmark', id, title, existing: true, warning }
+    }
+    const library =
+      input.target === 'library'
+        ? savedLibrary(await api.libraries.list({}), input.url, input.title)
+        : null
+    if (library) {
+      const warning = 'Ця бібліотека вже є в «Бібліотеках» — нову не створено.'
+      return { type: 'library', id: library.id, title: library.name, existing: true, warning }
     }
     // Refusals come before the tags are created: a rejected capture leaves no orphan tags.
     if (input.target === 'design' && !shot) throw new UserError('Для дизайну потрібен скриншот')

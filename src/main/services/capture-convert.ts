@@ -15,7 +15,7 @@ import { formatError } from '../ipc/rpc-utils'
 import { net } from 'electron'
 import { captureSchema } from '@shared/domain/dev'
 import { designInputSchema } from '@shared/domain/designs'
-import { hostOf } from '@shared/url'
+import { hostOf, linkKey } from '@shared/url'
 
 /** Popup field names: «Мітки: …» lands under the tags field; no «Запис 4 →» from the array index. */
 const CAPTURE_LABEL: Record<string, string> = {
@@ -198,6 +198,25 @@ export function parseLibraryPage(url: string, title: string): LibraryPage {
       }
   }
   return none
+}
+
+/**
+ * The library already saved for this page: the same npm package or GitHub repository, or — a documentation page —
+ * the same address (linkKey: http/https, «www.», a trailing slash are the same page).
+ */
+export function savedLibrary<T extends { npmUrl: string; githubUrl: string; docsUrl: string }>(
+  saved: T[],
+  url: string,
+  title: string
+): T | null {
+  const page = parseLibraryPage(url, title)
+  const [field, address] = page.npmUrl
+    ? (['npmUrl', page.npmUrl] as const)
+    : page.githubUrl
+      ? (['githubUrl', page.githubUrl] as const)
+      : (['docsUrl', url] as const)
+  const key = linkKey(address)
+  return key ? (saved.find((l) => l[field] && linkKey(l[field]) === key) ?? null) : null
 }
 
 /** «owner/repo» (lower case) from any package.json `repository` form: git+https, git@, github:, shorthand. */
