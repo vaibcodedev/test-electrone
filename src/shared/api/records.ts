@@ -85,8 +85,11 @@ export interface TrashApi {
   restore(ref: EntityRef): Promise<void>
   purge(ref: EntityRef): Promise<void>
   empty(): Promise<number>
-  /** Deletes the record for good if it's still an empty draft; true when it was discarded. */
-  discardDraft(ref: EntityRef): Promise<boolean>
+  /**
+   * Deletes the record for good if it's still an empty draft; true when it was discarded. `openedAt` — when the
+   * editor that leaves it opened it: a draft handed out again by «+ Створити» after that is kept.
+   */
+  discardDraft(ref: EntityRef & { openedAt?: number }): Promise<boolean>
   /** «Скасувати» on a just-created record: delete it for good (records from the last day only). */
   discardNew(ref: EntityRef): Promise<boolean>
 }
