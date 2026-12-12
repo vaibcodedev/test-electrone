@@ -96,7 +96,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
               className="mb-4"
               entity={{ type: 'checklist', id }}
               mode={mode}
-              back={<BackLink to={listPath} label={isRun ? 'Прогони' : 'Чек-листи'} />}
+              back={<BackLink to={listPath} label={isRun ? 'Запуски' : 'Чек-листи'} />}
               extra={
                 <ChecklistActions
                   isRun={isRun}
@@ -159,7 +159,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
                   target={{ type: 'checklist', id }}
                   showBillable={false}
                   withStart={false}
-                  emptyText="Часу на цьому прогоні ще немає: натисніть «Таймер» угорі або Ctrl+Shift+T."
+                  emptyText="Часу на цьому запуску ще немає: натисніть «Таймер» угорі або Ctrl+Shift+T."
                 />
               </div>
             )}

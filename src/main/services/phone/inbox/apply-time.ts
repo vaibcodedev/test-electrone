@@ -11,7 +11,7 @@ import { RUN_GONE } from './apply-checklists'
 import type { Applied, ApplyContext } from './types'
 
 export const PROJECT_GONE = 'Проєкт не знайдено — можливо, його видалено на комп’ютері'
-export const NOT_A_RUN = 'Час записується лише на прогін чек-листа, не на шаблон'
+export const NOT_A_RUN = 'Час записується лише на запуск чек-листа, не на шаблон'
 export const CLOCK_AHEAD =
   'Годинник телефона йде вперед — час не записано. Виправте час на телефоні й запишіть його вручну у Vault'
 export const ALREADY_RECORDED =

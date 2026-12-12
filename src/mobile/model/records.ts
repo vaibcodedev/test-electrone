@@ -65,7 +65,7 @@ export const checklistEntry = (
     key: extra.key ?? c.id,
     title: c.title,
     hint: preview(c.description),
-    marks: [...outline(c.kind === 'template' ? 'Шаблон' : 'Прогін'), ...(extra.marks ?? [])],
+    marks: [...outline(c.kind === 'template' ? 'Шаблон' : 'Запуск'), ...(extra.marks ?? [])],
     tags: c.tags,
     progress: c.total > 0 ? progress : undefined,
     updatedAt: c.updatedAt,
@@ -88,7 +88,7 @@ export function checklistGroups(data: SectionData<'checklists'>): Group[] {
     title,
     entries: data.filter((c) => (c.kind === 'template') === template).map((c) => checklistEntry(c))
   })
-  return [of(false, 'runs', 'Прогони'), of(true, 'templates', 'Шаблони')]
+  return [of(false, 'runs', 'Запуски'), of(true, 'templates', 'Шаблони')]
 }
 
 export const templateGroups = (data: SectionData<'templates'>): Group[] =>

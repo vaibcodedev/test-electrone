@@ -54,7 +54,7 @@ export const APP_SECTIONS: readonly AppSection[] = [
     '/checklists',
     'Чек-листи',
     'Інструменти',
-    'шаблони чек-листів (розділи, пункти) і прогони',
+    'шаблони чек-листів (розділи, пункти) і запуски',
     ['checklist'],
     'create_checklist'
   ),

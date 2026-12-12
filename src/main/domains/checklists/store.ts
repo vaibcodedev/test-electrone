@@ -49,7 +49,7 @@ export abstract class ChecklistsStore {
           .all()
         return { title: r.title, body: `${r.description}\n${items.map((i) => i.text).join('\n')}` }
       },
-      summary: (r) => ({ title: r.title, subtitle: r.kind === 'template' ? 'Шаблон' : 'Прогін' }),
+      summary: (r) => ({ title: r.title, subtitle: r.kind === 'template' ? 'Шаблон' : 'Запуск' }),
       exportBody: (r) => this.exportBody(r.id),
       // Items are added, removed, renamed and moved in the «Редагувати» mode: «Скасувати» rolls them back too.
       children: {
@@ -197,7 +197,7 @@ export abstract class ChecklistsStore {
   /** The timer runs on a run of a checklist, not on a template (a template is a plan, nobody works on it). */
   timerRefusal(id: string): string | null {
     return this.repo.row(id)?.kind === 'template'
-      ? 'Таймер запускається на прогоні чек-листа, а не на шаблоні'
+      ? 'Таймер можна вмикати лише на запуску чек-листа, а не на шаблоні'
       : null
   }
 

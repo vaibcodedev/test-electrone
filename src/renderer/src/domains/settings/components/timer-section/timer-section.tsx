@@ -23,7 +23,7 @@ export function TimerSection(): ReactElement | null {
     <SettingsSection
       id="timer"
       title="Таймер"
-      hint="Один таймер на весь Vault: картки, проєкти, прогони чек-листів і локальні проєкти. Ctrl+Shift+T — почати на відкритому записі або зупинити."
+      hint="Один таймер на весь Vault: картки, проєкти, запуски чек-листів і локальні проєкти. Ctrl+Shift+T — почати на відкритому записі або зупинити."
     >
       <SettingsRow
         label="Питати «Вас не було…»"

@@ -38,8 +38,8 @@ async function settle(win: Page, rpc: Rpc): Promise<void> {
   await win.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))))
 }
 
-test.describe('чек-лист: шаблон → прогін', () => {
-  test('«Шаблон» → пункти → «Запустити прогін» → галочки → «Готово 3 з 3» → «Скинути»', async ({
+test.describe('чек-лист: шаблон → запуск', () => {
+  test('«Шаблон» → пункти → «Запустити» → галочки → «Готово 3 з 3» → «Скинути»', async ({
     vault
   }) => {
     test.setTimeout(90_000)
@@ -59,7 +59,7 @@ test.describe('чек-лист: шаблон → прогін', () => {
     await name.fill(title)
 
     // An empty template cannot be launched yet.
-    await expect(win.getByRole('button', { name: 'Запустити прогін' })).toBeDisabled()
+    await expect(win.getByRole('button', { name: 'Запустити' })).toBeDisabled()
     const add = win.getByRole('textbox', { name: 'Додати пункт', exact: true })
     for (const s of steps) {
       await add.fill(s)
@@ -77,16 +77,16 @@ test.describe('чек-лист: шаблон → прогін', () => {
       .toEqual(steps)
 
     // Launch: the run gets a dated name, the template stays a template.
-    await win.getByRole('button', { name: 'Запустити прогін' }).click()
-    const launch = win.getByRole('dialog', { name: 'Запустити прогін' })
-    await expect(launch.getByRole('textbox', { name: 'Назва прогону' })).toHaveValue(
+    await win.getByRole('button', { name: 'Запустити' }).click()
+    const launch = win.getByRole('dialog', { name: 'Запустити' })
+    await expect(launch.getByRole('textbox', { name: 'Назва запуску' })).toHaveValue(
       new RegExp(`^${title} — `)
     )
     await launch.getByRole('button', { name: 'Запустити', exact: true }).click()
-    await expect(win.getByText('Прогін створено').first()).toBeVisible()
+    await expect(win.getByText('Запуск створено').first()).toBeVisible()
     await expect.poll(() => hashPath(win)).not.toBe(`/checklists/${templateId}`)
     const runId = (await hashPath(win)).split('/').pop()!
-    await expect(win.getByText('Прогін', { exact: true }).first()).toBeVisible()
+    await expect(win.getByText('Запуск', { exact: true }).first()).toBeVisible()
     await expect(win.getByText(/^Готово 0 з 3/)).toBeVisible()
 
     // Ticks work while reading — a run is for ticking, not for editing.
@@ -109,7 +109,7 @@ test.describe('чек-лист: шаблон → прогін', () => {
       .toBe(true)
 
     // The runs list shows it as finished.
-    await win.getByRole('link', { name: 'Прогони' }).click()
+    await win.getByRole('link', { name: 'Запуски' }).click()
     await expect.poll(() => hashPath(win)).toBe('/checklists')
     await win.locator('[data-page-search]').fill(token)
     const card = win
@@ -144,7 +144,7 @@ test.describe('чек-лист: шаблон → прогін', () => {
     const card = win.locator('[data-card="record"]').filter({ hasText: `SEO ${token}` })
     await expect(card).toBeVisible()
     await card.getByRole('button', { name: 'Запустити' }).click()
-    const launch = win.getByRole('dialog', { name: 'Запустити прогін' })
+    const launch = win.getByRole('dialog', { name: 'Запустити' })
     await expect(launch).toBeVisible()
     // Opening the dialog from the card must not also navigate into the template.
     expect(await hashPath(win)).toBe('/checklists')

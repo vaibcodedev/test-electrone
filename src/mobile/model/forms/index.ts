@@ -128,7 +128,7 @@ export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
 /** A short name of a form for a switch between the forms of one section. */
 export const FORM_SHORT: Partial<Record<OpFormType, string>> = {
   'checklist.create': 'Шаблон',
-  'checklist.start': 'Прогін',
+  'checklist.start': 'Запуск',
   'client.create': 'Клієнт',
   'project.create': 'Проєкт',
   'income.create': 'Разовий',

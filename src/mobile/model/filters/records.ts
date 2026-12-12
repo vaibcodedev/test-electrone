@@ -39,7 +39,7 @@ const labelIn =
   (v: string): string =>
     (map as Record<string, string | undefined>)[v] ?? v
 
-/** Чек-листи: «Шаблони / Прогони» (Шаблони first), then «Обране», «Мітка» and the search. */
+/** Чек-листи: «Шаблони / Запуски» (Шаблони first), then «Обране», «Мітка» and the search. */
 type Checklist = SectionData<'checklists'>[number]
 const tabOf = (state: FilterState): 'template' | 'run' =>
   valueOf(state, TAB) === 'run' ? 'run' : 'template'
@@ -56,7 +56,7 @@ export const checklistsFilter: SectionFilter<'checklists'> = {
         value: tabOf(state),
         options: [
           { value: 'template', label: 'Шаблони', count: counts.get('template') ?? 0 },
-          { value: 'run', label: 'Прогони', count: counts.get('run') ?? 0 }
+          { value: 'run', label: 'Запуски', count: counts.get('run') ?? 0 }
         ]
       },
       ...markControls(data, state)
@@ -68,7 +68,7 @@ export const checklistsFilter: SectionFilter<'checklists'> = {
         (c.kind === 'template') === (tabOf(state) === 'template') &&
         matchesBase(c, state, checklistText)
     ),
-  // One tab is one list: no «Прогони» / «Шаблони» headings over it.
+  // One tab is one list: no «Запуски» / «Шаблони» headings over it.
   shape: (view) => ({ ...view, groups: view.groups.map((g) => ({ ...g, title: '' })) })
 }
 

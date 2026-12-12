@@ -61,7 +61,7 @@ export function TimerTile({
           <>
             <CardEmptyText>
               Цього тижня час ще не засікали — таймер запускається на картці, у проєкті чи на
-              прогоні чек-листа.
+              запуску чек-листа.
             </CardEmptyText>
             <Button
               variant="subtle"

@@ -44,7 +44,7 @@ function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot)
     case 'checklists': {
       const c = s.checklists?.find((x) => x.id === key)
       return c?.kind === 'template' && c.items.length
-        ? [{ label: 'Запустити прогін', href: addHref('checklist.start', key), icon: Rocket }]
+        ? [{ label: 'Запустити', href: addHref('checklist.start', key), icon: Rocket }]
         : []
     }
     case 'debts': {

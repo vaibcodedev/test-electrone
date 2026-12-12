@@ -134,7 +134,7 @@ test('локальний проєкт: ▶ у шторці, Ctrl+Shift+T зуп�
   expect(await rpc('timer.list', { type: 'devProject', id: project.id })).toEqual([])
 })
 
-test('прогін чек-листа: таймер у шапці, у шаблона — ні; без відкритого запису Ctrl+Shift+T підказує', async ({
+test('запуск чек-листа: таймер у шапці, у шаблона — ні; без відкритого запису Ctrl+Shift+T підказує', async ({
   vault
 }) => {
   const { win, rpc, go } = vault
@@ -143,11 +143,11 @@ test('прогін чек-листа: таймер у шапці, у шабло�
   await rpc('checklists.addItem', { checklistId: template.id, text: 'Зібрати' })
   const run = await rpc('checklists.instantiate', {
     templateId: template.id,
-    title: `${template.title} — прогін`
+    title: `${template.title} — запуск`
   })
 
   await go(`/checklists/${template.id}`)
-  await expect(win.getByRole('button', { name: 'Запустити прогін' })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Запустити' })).toBeVisible()
   await expect(win.locator('[data-timer-button]')).toHaveCount(0)
 
   await go(`/checklists/${run.id}`)
@@ -159,7 +159,7 @@ test('прогін чек-листа: таймер у шапці, у шабло�
   // A page without a timed record: the key says where the timer runs instead of doing nothing.
   await go('/ideas')
   await win.keyboard.press('Control+Shift+KeyT')
-  await expect(win.getByText(/Відкрийте картку, проєкт, прогін чек-листа/)).toBeVisible()
+  await expect(win.getByText(/Відкрийте картку, проєкт, запуск чек-листа/)).toBeVisible()
   expect(await rpc('timer.running')).toBeNull()
   await rpc('checklists.remove', run.id)
   await rpc('checklists.remove', template.id)
