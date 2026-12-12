@@ -93,6 +93,34 @@ export class TimeRecordRepo {
     return this.patch(row.id, { endedAt: end, minutes: minutesBetween(row.startedAt, end) })
   }
 
+  /**
+   * A record [from, to] would count twice with: another record of the same owner over any part of it, or the running
+   * timer (any owner) whose time so far it covers. `exceptId` — the record being edited. Touching ends are no overlap.
+   */
+  clashWith(
+    target: TimerTarget,
+    from: number,
+    to: number,
+    exceptId: string | null,
+    at: number
+  ): TimeRow | undefined {
+    return this.db
+      .select()
+      .from(timeRecords)
+      .where(
+        and(
+          or(
+            and(eq(timeRecords.entityType, target.type), eq(timeRecords.entityId, target.id)),
+            isNull(timeRecords.endedAt)
+          ),
+          lte(timeRecords.startedAt, to - 1),
+          or(isNull(timeRecords.endedAt), gte(timeRecords.endedAt, from + 1))
+        )
+      )
+      .all()
+      .find((r) => r.id !== exceptId && (r.endedAt ?? at) > from)
+  }
+
   /** Records of one owner (or of every owner of the type), newest first. */
   list(q: OwnerQuery): TimeRow[] {
     return this.db

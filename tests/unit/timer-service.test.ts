@@ -82,6 +82,38 @@ describe('one running timer for the whole app', () => {
   })
 })
 
+describe('the same hours are never counted twice', () => {
+  it('a manual record over another one of its owner is refused; another owner or touching ends are fine', async () => {
+    const c = await card()
+    const t = Date.now()
+    await v.api.timer.create({ ...c, startedAt: t - 120 * MIN, endedAt: t - 60 * MIN })
+    await expect(
+      v.api.timer.create({ ...c, startedAt: t - 90 * MIN, endedAt: t - 30 * MIN })
+    ).rejects.toThrow(/перетинається з іншим записом/)
+    const next = await v.api.timer.create({ ...c, startedAt: t - 60 * MIN, endedAt: t - 30 * MIN })
+    // An edit that runs into the record before it is refused too, and changes nothing.
+    await expect(
+      v.api.timer.update({ id: next.id, patch: { startedAt: t - 100 * MIN } })
+    ).rejects.toThrow(/перетинається/)
+    expect(v.timer.find(next.id)).toMatchObject({ startedAt: t - 60 * MIN })
+    const p = await v.api.projects.create({ title: 'Сайт' })
+    await v.api.time.create({ projectId: p.id, startedAt: t - 90 * MIN, endedAt: t - 30 * MIN })
+  })
+
+  it('a manual record over the running timer is refused', async () => {
+    const c = await card()
+    const p = await v.api.projects.create({ title: 'Сайт' })
+    await v.api.time.start({ projectId: p.id })
+    later(60)
+    const t = Date.now()
+    await expect(
+      v.api.timer.create({ ...c, startedAt: t - 30 * MIN, endedAt: t - 10 * MIN })
+    ).rejects.toThrow(/запущений таймер/)
+    // Before the timer started — fine.
+    await v.api.timer.create({ ...c, startedAt: t - 120 * MIN, endedAt: t - 60 * MIN })
+  })
+})
+
 describe('reconcile on startup', () => {
   it('several running rows: the newest stays, the others end where it started', async () => {
     const c = await card()

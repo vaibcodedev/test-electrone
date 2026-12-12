@@ -15,6 +15,7 @@ import type { EntityRegistry } from '../../core/registry'
 import type { EventBus } from '../../core/event-bus'
 import { log } from '../../core/logger'
 import { minutesBetween, now, NotFoundError, UserError } from '../../core/util'
+import { fmtDateTime } from '@shared/dates'
 import { toRecord, type TimeRow } from './time-records'
 import { TimeReads } from './time-reads'
 import { TimerTargets, type TimerOwners } from './timer-targets'
@@ -99,6 +100,24 @@ export class TimerService extends TimeReads {
     for (const cb of this.listeners) cb()
   }
 
+  /** The same hours are never counted twice: a manual record may not lie over another one of its owner or the timer. */
+  private requireNoOverlap(
+    target: TimerTarget,
+    from: number,
+    to: number,
+    exceptId: string | null
+  ): void {
+    const at = now()
+    const other = this.rows.clashWith(target, from, to, exceptId, at)
+    if (!other) return
+    const running = other.endedAt === null
+    throw new UserError(
+      running
+        ? `Цей час уже рахує запущений таймер (з ${fmtDateTime(other.startedAt)}) — зупиніть його або змініть початок чи кінець.`
+        : `Цей час перетинається з іншим записом (${fmtDateTime(other.startedAt)} – ${fmtDateTime(other.endedAt!)}) — змініть початок чи кінець.`
+    )
+  }
+
   private requireLive(target: TimerTarget): void {
     if (!this.isLive(target)) throw new NotFoundError(target.type, target.id)
   }
@@ -158,6 +177,7 @@ export class TimerService extends TimeReads {
     const target = { type: input.type, id: input.id }
     this.requireLive(target)
     if (input.endedAt < input.startedAt) throw new UserError(BAD_RANGE)
+    this.requireNoOverlap(target, input.startedAt, input.endedAt, null)
     const row = this.rows.insert({
       target,
       description: input.description,
@@ -176,6 +196,13 @@ export class TimerService extends TimeReads {
     const startedAt = patch.startedAt ?? cur.startedAt
     const endedAt = patch.endedAt ?? cur.endedAt
     if (endedAt !== null && endedAt < startedAt) throw new UserError(BAD_RANGE)
+    if (patch.startedAt !== undefined || patch.endedAt !== undefined)
+      this.requireNoOverlap(
+        { type: cur.entityType as TimerType, id: cur.entityId },
+        startedAt,
+        endedAt ?? now(),
+        id
+      )
     const row = this.rows.patch(id, {
       ...patch,
       minutes: endedAt === null ? 0 : minutesBetween(startedAt, endedAt)
