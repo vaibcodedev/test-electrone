@@ -60,6 +60,13 @@ export function phoneAction(cloud: PhoneCloudStatus): AfterUpdateAction | null {
         text: 'Токенові бракує дозволів. Створіть новий кнопкою «Створити токен» у картці «Телефон» і вставте його.',
         button: open
       }
+    case 'newer':
+      return {
+        ...base,
+        state: 'action',
+        text: 'Сховище вже оновила новіша копія Vault, тож ця сама його не змінює. Якщо телефон працює, нічого робити не треба; щоб поставити версію цієї копії, натисніть у картці «Телефон» «Оновити сховище».',
+        button: open
+      }
     case 'missing':
       return {
         ...base,

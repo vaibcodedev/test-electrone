@@ -101,8 +101,13 @@ export class Updater {
     return this.status
   }
 
+  /**
+   * Downloaded already (`ready`): no check — a check would replace the state with «checking» and, offline, «error»,
+   * and «Перезапустити й оновити» would go although the update waits in the cache. A newer release is found after
+   * the restart.
+   */
   async check(): Promise<UpdateStatus> {
-    if (this.status.state === 'disabled') return this.status
+    if (this.status.state === 'disabled' || this.status.state === 'ready') return this.status
     try {
       await autoUpdater.checkForUpdates()
     } catch (e) {

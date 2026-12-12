@@ -17,7 +17,7 @@ import { NO_PHONE } from '../../core/config-shape'
 import { log } from '../../core/logger'
 import { UserError } from '../../core/util'
 import { phoneApi } from './api'
-import { PhoneCloudActions } from './cloud-actions'
+import { PhoneCloudAutoUpdate } from './cloud-auto'
 import { describeFailure, logLine } from './errors'
 import { RETRY_MS } from './scheduler'
 import { writerFor } from './publish-once'
@@ -27,7 +27,7 @@ export type { PhoneStore } from './publish-once'
 export type { PhoneDeps } from './deps'
 export { UNAVAILABLE_IN_SANDBOX } from './setup'
 
-export class PhoneService extends PhoneCloudActions {
+export class PhoneService extends PhoneCloudAutoUpdate {
   async setEnabled(input: unknown): Promise<PhoneStatus> {
     const { enabled } = phoneEnabledSchema.parse(input)
     if (enabled) this.configured()

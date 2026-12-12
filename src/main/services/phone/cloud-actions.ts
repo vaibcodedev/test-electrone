@@ -10,11 +10,9 @@
 import {
   phoneCloudSetupSchema,
   phoneCloudTokenSchema,
-  type PhoneCloudAuto,
   type PhoneCloudResult
 } from '@shared/domain/phone/cloud'
 import type { PhoneStatus } from '@shared/domain/phone/status'
-import { isNewer } from '@shared/domain/whats-new/version'
 import type { PhoneCloudConfig } from '../../core/config-shape'
 import { log } from '../../core/logger'
 import { UserError } from '../../core/util'
@@ -28,7 +26,6 @@ import {
   type DeployOptions
 } from './cloudflare/deploy'
 import {
-  autoFailure,
   cloudflareLogLine,
   cloudflareMessage,
   NEED_TOKEN,
@@ -42,13 +39,7 @@ import { PhonePublisher } from './publisher'
 import { newInstallId, OLD_NOT_WIPED, type PhoneTarget } from './setup'
 import { NO_PHONE } from '../../core/config-shape'
 
-/** The automatic update a little after the start (not in the busy first seconds); again after a failure to connect. */
-const AUTO_START_MS = 20_000
-const AUTO_RETRY_MS = 10 * 60_000
-
 export class PhoneCloudActions extends PhonePublisher {
-  private autoTimer: ReturnType<typeof setTimeout> | null = null
-
   /**
    * «Налаштувати»: with a new token (or the saved one, to continue or after choosing the account). The token sees
    * several accounts and none is chosen — `accounts` to ask from, nothing else done.
@@ -88,7 +79,7 @@ export class PhoneCloudActions extends PhonePublisher {
   }
 
   /** The Worker and the phone app of this Vault to the storage Vault created; `create: false` — nothing new is made. */
-  private redeploy(token: string | undefined, opts: DeployOptions): Promise<PhoneStatus> {
+  protected redeploy(token: string | undefined, opts: DeployOptions): Promise<PhoneStatus> {
     this.ensureBundled()
     return this.serial(() =>
       this.inCloud(token, async (ctx) => {
@@ -108,63 +99,8 @@ export class PhoneCloudActions extends PhonePublisher {
     )
   }
 
-  /**
-   * After an update of Vault: the storage Vault created takes this Vault's Worker and phone app by itself, with the
-   * saved token, a little after the start. No network or a busy Cloudflare — tried again later; what only the person
-   * can fix (no token, a refused one, a missing permission, a part deleted in the dashboard) stays `failed` with the
-   * reason, and «Оновити сховище» in the card is the way. Nothing new is ever created in Cloudflare by it.
-   */
-  async autoUpdateCloud(): Promise<void> {
-    if (!this.deps.autoUpdate || this.deps.mode === 'off') return
-    if (!this.autoUpdateDue() || this.auto.state === 'running') return
-    if (!this.keys.hasCloudToken()) return this.setAuto({ state: 'failed', reason: 'token' })
-    this.setAuto({ state: 'running', reason: null })
-    try {
-      await this.redeploy(undefined, { create: false })
-      log.info('[phone] storage updated by itself')
-      this.setAuto({ state: 'done', reason: null })
-    } catch (e) {
-      const reason = autoFailure(e)
-      if (reason === 'retry') {
-        this.setAuto({ state: 'retry', reason: null })
-        this.scheduleAutoUpdate(AUTO_RETRY_MS)
-      } else this.setAuto({ state: 'failed', reason })
-    }
-  }
-
-  /** Another bundle, shipped by a newer Vault than the one that deployed it: a downgrade waits for the button. */
-  private autoUpdateDue(): boolean {
-    const by = this.store.phone.cloud?.appVersion
-    return this.cloudStatus().updateAvailable && (!by || isNewer(this.deps.appVersion, by))
-  }
-
   private deployed(record: PhoneCloudConfig, bundle: PhoneBundle): PhoneCloudConfig {
     return { ...record, version: bundle.version, appVersion: this.deps.appVersion }
-  }
-
-  private setAuto(auto: PhoneCloudAuto): void {
-    this.auto = auto
-    this.deps.emit(this.status())
-  }
-
-  private scheduleAutoUpdate(delay: number): void {
-    if (!this.deps.autoUpdate || this.autoTimer) return
-    this.autoTimer = setTimeout(() => {
-      this.autoTimer = null
-      void this.autoUpdateCloud()
-    }, delay)
-    this.autoTimer.unref?.()
-  }
-
-  override start(): void {
-    super.start()
-    if (this.deps.autoUpdate && this.autoUpdateDue()) this.scheduleAutoUpdate(AUTO_START_MS)
-  }
-
-  override stop(): void {
-    super.stop()
-    if (this.autoTimer) clearTimeout(this.autoTimer)
-    this.autoTimer = null
   }
 
   /**

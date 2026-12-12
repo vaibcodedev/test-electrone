@@ -214,7 +214,7 @@ describe('the steps after an update', () => {
   })
 
   it('the storage: what only the person can do gets a button to the exact place', () => {
-    for (const reason of ['token', 'permission', 'missing', 'other'] as const) {
+    for (const reason of ['token', 'permission', 'missing', 'newer', 'other'] as const) {
       const a = phoneAction(cloud({ updateAvailable: true, auto: { state: 'failed', reason } }))
       expect(a).toMatchObject({ state: 'action', button: { route: '/settings#phone' } })
     }
