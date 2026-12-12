@@ -17,6 +17,7 @@ import { addDays, dayKey } from '@main/core/util'
 import { requiredOf } from '@/lib/form/limits'
 import { clientDeleteText } from '@/domains/crm/model/client-delete'
 import { projectDeleteText } from '@/domains/crm/model/project-delete'
+import { emptyText, purgeText } from '@/domains/trash/model/purge-text'
 import {
   connectionString,
   credentialInputSchema,
@@ -484,6 +485,56 @@ describe('deleting a project', () => {
     const summary = (await v.api.projects.get(project.id))!
     expect(summary.credentialCount).toBe(2)
     expect(projectDeleteText(summary)).toContain('Його 2 доступи разом із паролями й ключами')
+  })
+})
+
+describe('deleting a client or a project for good from the trash', () => {
+  it('«Видалити назавжди» and «Очистити кошик» say how many accesses go along; the cascade takes exactly those', async () => {
+    const client = await v.api.clients.create({ name: 'Марта' })
+    const project = await v.api.projects.create({ title: 'Сайт', clientId: client.id })
+    const other = await v.api.projects.create({ title: 'Живий' })
+    for (const label of ['Хостинг', 'Пошта']) {
+      await api().create({ kind: 'account', clientId: client.id, label, secret: 'pw' })
+    }
+    await api().create({ kind: 'account', projectId: project.id, label: 'Адмінка', secret: 'pw' })
+    await api().create({ kind: 'account', projectId: other.id, label: 'Не чіпати' })
+    await v.api.clients.remove(client.id)
+    await v.api.projects.remove(project.id)
+
+    const page = v.trash.page(50)
+    const of = (id: string): number | undefined => page.find((i) => i.id === id)?.credentialCount
+    expect(of(client.id)).toBe(2)
+    expect(of(project.id)).toBe(1)
+    // Only a count crosses to the renderer, never a secret.
+    expect(JSON.stringify(page)).not.toContain('pw')
+    expect(v.trash.credentialCount()).toBe(3)
+    expect(purgeText({ title: 'Марта', credentialCount: 2 })).toContain(
+      'назавжди зникнуть його 2 доступи з паролями й ключами'
+    )
+    expect(purgeText({ title: 'Нотатка' })).toBe(
+      '«Нотатка» буде видалено без можливості відновлення.'
+    )
+    expect(emptyText(2, 3)).toContain('зникнуть їхні 3 доступи з паролями й ключами')
+    expect(emptyText(1, 0)).toBe('1 запис буде видалено назавжди. Відновити не можна.')
+
+    v.trash.purge({ type: 'client', id: client.id })
+    expect(
+      v.db.orm
+        .select()
+        .from(credentials)
+        .all()
+        .map((c) => c.label)
+    ).toEqual(expect.arrayContaining(['Адмінка', 'Не чіпати']))
+    expect(v.trash.credentialCount()).toBe(1)
+    v.trash.empty()
+    expect(
+      v.db.orm
+        .select()
+        .from(credentials)
+        .all()
+        .map((c) => c.label)
+    ).toEqual(['Не чіпати'])
+    expect(v.trash.credentialCount()).toBe(0)
   })
 })
 
