@@ -14,7 +14,7 @@ export function MoodboardPage(): ReactElement {
   const { data, isLoading } = record
   if (record.failed)
     return <LoadError title="Не вдалося завантажити добірку" onRetry={record.retry} />
-  if (isLoading) return <PageSkeleton kind="grid" />
+  if (isLoading) return <PageSkeleton kind="detail" />
   if (!data)
     return (
       <EmptyState

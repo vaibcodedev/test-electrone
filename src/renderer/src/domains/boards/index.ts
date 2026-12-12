@@ -12,12 +12,12 @@ export const manifest = defineDomain({
     {
       path: 'boards/:id',
       page: () => import('./views').then((m) => m.BoardPage),
-      handle: { skeleton: 'board', header: { subtitle: false, actions: 3 } }
+      handle: { skeleton: 'board', header: { record: true } }
     },
     {
       path: 'cards/:id',
       page: () => import('./views').then((m) => m.CardRedirect),
-      handle: { skeleton: 'board', header: { subtitle: false, actions: 3 } }
+      handle: { skeleton: 'board', header: { record: true } }
     }
   ],
   provides: {

@@ -12,3 +12,16 @@ export const SKELETON: SkeletonShape = {
   filters: { chips: 5, tags: true },
   list: { tiles: TILES }
 }
+
+/**
+ * An open moodboard (a record page): the actions row, the name, then design tiles three to a row beside the links
+ * column; a board with fewer designs leaves the rest of the stubs unmatched, not moved.
+ */
+export const MOODBOARD_SKELETON: SkeletonShape = {
+  blocks: [
+    // The name starts 8px under the actions row (the board grid's `pt-2`).
+    [{ span: 1, height: 0 }],
+    [{ span: 1, height: 72, space: 8 }],
+    [1, 1, 1].map(() => ({ span: 1, height: 197, space: 12 }))
+  ]
+}

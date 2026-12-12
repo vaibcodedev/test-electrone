@@ -18,7 +18,7 @@ export const OVERVIEW_SKELETON: SkeletonShape = {
   },
   header: { subtitle: false, actions: 1 },
   blocks: [
-    [1, 1, 1, 1, 1].map(() => ({ span: 1, height: 195 })),
+    [1, 1, 1, 1, 1].map(() => ({ span: 1, height: 176 })),
     [{ span: 1, height: 370 }],
     [305, 212, 164].map((height) => ({ span: 1, height }))
   ]

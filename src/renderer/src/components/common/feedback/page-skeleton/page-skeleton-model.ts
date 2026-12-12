@@ -37,6 +37,8 @@ export interface SkeletonFilters {
 export interface SkeletonHeader {
   subtitle?: boolean
   actions?: number
+  /** The record's own header of a board (BoardHeaderStub): a name of up to two lines, its controls beside it. */
+  record?: boolean
   /** A row of low summary tiles under the title (StatTileRow of `compact` tiles: «Клієнти й проєкти», «Борги»). */
   stats?: 2 | 3 | 4
   /**
@@ -84,6 +86,8 @@ export interface SkeletonShape {
   hub?: string
   list?: SkeletonCollection
   blocks?: readonly (readonly SkeletonBlock[])[]
+  /** A record page without the usual column of fields on the right (`detail`: the component's own panel). */
+  aside?: false
   /** The room between the cards of `blocks` when it is not PageGrid's 12px (`gap-4` of a two-column form: 16). */
   gap?: number
   /** Kanban columns (`board`): their width, and `fill` — they reach the page's bottom instead of their cards'. */

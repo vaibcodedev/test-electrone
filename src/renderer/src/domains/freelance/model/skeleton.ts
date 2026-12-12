@@ -46,7 +46,8 @@ export const OVERVIEW_SKELETON: SkeletonShape = {
 export const PLATFORM_SKELETON: SkeletonShape = {
   // No proposals anywhere: the header, the tab row and the filter row's place over «Відгуків поки немає».
   base: 'proposal',
-  header: { actions: 1, bands: 1 },
+  // The tab row (TabsList, `h-9`) is the band over the filter row.
+  header: { actions: 1, bands: [36] },
   filters: { chips: 0 },
   blocks: [[{ span: 1, height: 134 }]],
   columns: { width: 260, fill: true }
