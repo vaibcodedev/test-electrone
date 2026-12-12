@@ -20,10 +20,16 @@ import { CURRENCY_OPTIONS, currencyUnit, dayOf, optionsOf } from './options'
 import type { FieldSpec, FormContext, FormSpec } from './types'
 
 /** «Пн» … «Нд», Monday first; the value is Date.getDay(). */
-const WEEKDAY_SHORT = WEEKDAYS.map((w) => ({
-  value: String(w.value),
-  label: w.label.slice(0, 2)
-}))
+const SHORT: Record<number, string> = {
+  1: 'Пн',
+  2: 'Вт',
+  3: 'Ср',
+  4: 'Чт',
+  5: 'Пт',
+  6: 'Сб',
+  0: 'Нд'
+}
+const WEEKDAY_SHORT = WEEKDAYS.map((w) => ({ value: String(w.value), label: SHORT[w.value] }))
 
 const isPeriod =
   (period: string) =>

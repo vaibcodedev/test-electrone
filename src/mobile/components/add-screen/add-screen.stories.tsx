@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { SAMPLE_SNAPSHOT } from '../../model/story-samples'
+import { SAMPLE_MONEY_SNAPSHOT } from '../../model/story-samples-money'
 import { AddScreen } from './add-screen'
 
 const meta = {
@@ -49,4 +50,9 @@ export const EditWaits: Story = {
       ]
     }
   }
+}
+
+/** Доходи: one-off or regular, switched on top; the regular one asks how often. */
+export const RegularIncome: Story = {
+  args: { section: 'income', op: 'regular-income.create', snapshot: SAMPLE_MONEY_SNAPSHOT }
 }
