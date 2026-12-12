@@ -87,6 +87,19 @@ async function service(wrap?: (f: PhoneFetch) => PhoneFetch): Promise<{
   return { phone, cloud, arrived, changed }
 }
 
+/** The phone sends a new idea, sealed with the snapshot's inbox key. */
+async function sendIdea(client: PhoneInboxClient, key: string, title: string): Promise<void> {
+  const id = newItemId()
+  const item = {
+    format: INBOX_ITEM_FORMAT,
+    protocol: 1,
+    id,
+    createdAt: 1,
+    op: { type: 'idea.create', title }
+  }
+  await client.put(id, await sealInboxItem(id, JSON.stringify(item), key))
+}
+
 describe('adding from the phone', () => {
   it('a paired phone gets the key with the snapshot; its idea arrives and goes out in the next snapshot', async () => {
     const { phone, cloud, arrived, changed } = await service()
@@ -167,6 +180,55 @@ describe('adding from the phone', () => {
     const pulls = cloud.log.filter((l) => l.endsWith('/inbox/pull')).length
     await (phone as unknown as { pull(): Promise<void> }).pull()
     expect(cloud.log.filter((l) => l.endsWith('/inbox/pull')).length).toBe(pulls)
+  })
+
+  it('«Від’єднати» offline: nothing is wiped until what the phone sent meanwhile is taken', async () => {
+    const { phone, cloud } = await service()
+    await phone.publishNow()
+    const pairing = decodePairingCode((await phone.pairing()).code)
+    if (!pairing) throw new Error('no pairing')
+    const key = (await new PhoneReader(cloud.fetch, pairing).load())?.snapshot.inbox?.key ?? ''
+    const client = new PhoneInboxClient(cloud.fetch, pairing)
+    cloud.offline = true
+    expect(await phone.disconnect()).toMatchObject({ enabled: false, wipePending: true })
+    cloud.offline = false
+    // The phone has not heard of it yet and sends with the keys it has.
+    await sendIdea(client, key, 'Поки від’єднувався')
+    // The retry (publishing off) takes it, then wipes.
+    await (phone as unknown as { run(force: boolean): Promise<void> }).run(false)
+    expect(await s.ideas.api().list()).toMatchObject([{ title: 'Поки від’єднувався' }])
+    expect(phone.status()).toMatchObject({ wipePending: false })
+    expect(cloud.env.DB.count('inbox')).toBe(0)
+    await expect(new PhoneReader(cloud.fetch, pairing).current()).rejects.toMatchObject({
+      status: 401
+    })
+  })
+
+  it('a queue longer than one cycle is taken whole before a wipe', async () => {
+    const { phone, cloud } = await service()
+    await phone.publishNow()
+    const pairing = decodePairingCode((await phone.pairing()).code)
+    if (!pairing) throw new Error('no pairing')
+    const key = (await new PhoneReader(cloud.fetch, pairing).load())?.snapshot.inbox?.key ?? ''
+    const client = new PhoneInboxClient(cloud.fetch, pairing)
+    for (let i = 0; i < 210; i++) await sendIdea(client, key, `Ідея ${i}`)
+    await phone.disconnect()
+    expect((await s.ideas.api().list({ limit: 500 })).length).toBe(210)
+    expect(phone.status()).toMatchObject({ wipePending: false })
+  })
+
+  it('publishing off: what the phone sent is still taken', async () => {
+    const { phone, cloud } = await service()
+    await phone.publishNow()
+    const pairing = decodePairingCode((await phone.pairing()).code)
+    if (!pairing) throw new Error('no pairing')
+    const key = (await new PhoneReader(cloud.fetch, pairing).load())?.snapshot.inbox?.key ?? ''
+    await phone.setEnabled({ enabled: false })
+    await sendIdea(new PhoneInboxClient(cloud.fetch, pairing), key, 'Без публікації')
+    const commits = cloud.log.filter((l) => l.endsWith('/commit')).length
+    await (phone as unknown as { pull(): Promise<void> }).pull()
+    expect(await s.ideas.api().list()).toMatchObject([{ title: 'Без публікації' }])
+    expect(cloud.log.filter((l) => l.endsWith('/commit')).length).toBe(commits)
   })
 
   it('a Worker without the inbox: nothing breaks, the snapshot offers no adding', async () => {

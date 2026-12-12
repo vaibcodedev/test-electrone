@@ -25,7 +25,7 @@ vi.mock('@main/core/logger', () => ({
 const { PhoneService, UNAVAILABLE_IN_SANDBOX } = await import('@main/services/phone')
 const { NO_PHONE, phoneConfigSchema } = await import('@main/core/config-shape')
 const { NO_KEYCHAIN } = await import('@main/services/phone/keys')
-const { FORGET_NOT_WIPED, OLD_NOT_WIPED } = await import('@main/services/phone/setup')
+const { FORGET_NOT_WIPED, OLD_NOT_WIPED, WIPE_PENDING } = await import('@main/services/phone/setup')
 const { RETRY_MS } = await import('@main/services/phone/scheduler')
 const { CONFLICT, OFFLINE } = await import('@main/services/phone/errors')
 
@@ -188,6 +188,9 @@ describe('PhoneService', () => {
     expect(await phoneReads(installed.phone, installed.cloud)).toEqual(['Перша нотатка'])
     dev.titles[0] = 'З dev'
     await dev.phone.takeover()
+    // Its phone is let in at once: nothing published yet, but no 401 («Телефон від’єднано»).
+    const pairing = decodePairingCode((await dev.phone.pairing()).code)
+    expect(await new PhoneReader(dev.cloud.fetch, pairing!).current()).toBeNull()
     await dev.phone.publishNow()
     expect(await phoneReads(dev.phone, dev.cloud)).toEqual(['З dev'])
     await installed.phone.publishNow()
@@ -237,14 +240,20 @@ describe('PhoneService: wiping and forgetting', () => {
     const { phone, cloud, connect } = setup()
     await connect()
     await phone.publishNow()
+    const old = decodePairingCode((await phone.pairing()).code)
     cloud.offline = true
     const st = await phone.disconnect()
     expect(st).toMatchObject({ enabled: false, wipePending: true })
     expect(cloud.env.DB.count('snapshots')).toBe(1)
+    // No code while it waits: the keys change only once the copy is wiped.
+    await expect(phone.pairing()).rejects.toThrow(WIPE_PENDING)
     cloud.offline = false
     await vi.advanceTimersByTimeAsync(RETRY_MS + 1000)
     await vi.waitFor(() => expect(cloud.env.DB.count('snapshots')).toBe(0))
     expect(phone.status()).toMatchObject({ wipePending: false, enabled: false })
+    const fresh = decodePairingCode((await phone.pairing()).code)
+    expect(fresh?.key).not.toBe(old?.key)
+    expect(fresh?.read).not.toBe(old?.read)
   })
 
   it("«Забути» keeps the owner key while the copy can't be wiped; «без стирання» forgets anyway", async () => {

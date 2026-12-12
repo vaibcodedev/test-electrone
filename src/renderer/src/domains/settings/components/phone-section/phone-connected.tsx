@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react'
+import { toast } from 'sonner'
 import type { PhoneStatus } from '@shared/domain/phone/status'
 import { useApiMutation } from '@/api/query'
 import { fmtDateTime } from '@/lib/format/format'
@@ -34,8 +35,14 @@ export function PhoneConnected({
   const takeover = useApiMutation('phone', 'takeover', {
     successMessage: 'Тепер публікує ця копія Vault'
   })
+  // Offline the wipe waits: the card says so (status.wipePending), the toast does not claim it is done.
   const disconnect = useApiMutation('phone', 'disconnect', {
-    successMessage: 'Телефон від’єднано, копію в сховищі стерто'
+    onSuccess: (st) =>
+      void toast.success(
+        st.wipePending
+          ? 'Публікацію зупинено. Копію в сховищі Vault зітре, щойно воно відповість'
+          : 'Телефон від’єднано, копію в сховищі стерто'
+      )
   })
   // The reason a wipe failed is in the card (status.error), not a toast.
   const forget = useApiMutation('phone', 'forget', {
@@ -150,7 +157,7 @@ export function PhoneConnected({
       {status.wipePending && (
         <SettingsRow
           label="Стара копія ще в сховищі"
-          hint="Її не вдалося стерти: немає зв’язку. Vault зітре її сам, щойно сховище відповість, — навіть із вимкненою публікацією."
+          hint="Її не вдалося стерти: немає зв’язку. Щойно сховище відповість, Vault сам забере записи, які телефон устиг надіслати, зітре копію й зробить нові ключі — навіть із вимкненою публікацією."
         >
           <Confirm
             title="Забути без стирання?"
