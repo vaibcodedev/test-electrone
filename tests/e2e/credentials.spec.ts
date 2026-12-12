@@ -97,3 +97,25 @@ test.describe('доступи: сервер → команда SSH → опла�
     await expect(win).toHaveURL(new RegExp(`/projects/${project.id}`))
   })
 })
+
+test.describe('доступи: видалення клієнта', () => {
+  test('«Видалити клієнта?» каже, скільки його доступів зникне разом із ним', async ({ vault }) => {
+    const { win, rpc, go } = vault
+    const token = uid()
+    const client = await rpc('clients.create', { name: `Клієнт ${token}` })
+    const project = await rpc('projects.create', { title: `Сайт ${token}`, clientId: client.id })
+    for (const label of ['Хостинг', 'Пошта'])
+      await rpc('credentials.create', { kind: 'account', clientId: client.id, label })
+    // A project's access stays with the project: it is not counted.
+    await rpc('credentials.create', { kind: 'account', projectId: project.id, label: 'Адмінка' })
+
+    await go(`/clients/${client.id}`)
+    await win.getByRole('button', { name: 'У кошик' }).click()
+    const ask = win.getByRole('alertdialog', { name: 'Видалити клієнта?' })
+    await expect(ask).toContainText('Його 2 доступи разом із паролями й ключами')
+    await expect(ask).toContainText('Доступи проєктів залишаться.')
+    await ask.getByRole('button', { name: 'Скасувати' }).click()
+    await expect(ask).toHaveCount(0)
+    expect((await rpc('clients.get', client.id))?.name).toBe(`Клієнт ${token}`)
+  })
+})

@@ -15,6 +15,7 @@ import { FreelanceModule } from '@main/domains/freelance'
 import { hotp, totp } from '@main/core/totp'
 import { addDays, dayKey } from '@main/core/util'
 import { requiredOf } from '@/lib/form/limits'
+import { clientDeleteText } from '@/domains/crm/model/client-delete'
 import {
   connectionString,
   credentialInputSchema,
@@ -450,6 +451,25 @@ describe('a subscription the client pays', () => {
   function finance(): FinanceModule {
     return new FinanceModule(v.m, new FreelanceModule(v.m, v.crm))
   }
+})
+
+describe('deleting a client', () => {
+  it('the confirmation names how many of its own accesses go with it (its projects’ stay)', async () => {
+    const client = await v.api.clients.create({ name: 'Марта' })
+    const project = await v.api.projects.create({ title: 'Сайт', clientId: client.id })
+    expect(clientDeleteText((await v.api.clients.get(client.id))!)).toBe(
+      'Клієнт піде в кошик на 30 днів. Проєкти залишаться без клієнта.'
+    )
+    for (const label of ['Хостинг', 'Пошта', 'Домен'])
+      await api().create({ kind: 'account', clientId: client.id, label })
+    await api().create({ kind: 'account', projectId: project.id, label: 'Адмінка' })
+    const summary = (await v.api.clients.get(client.id))!
+    expect(summary.credentialCount).toBe(3)
+    expect((await v.api.clients.list({})).find((c) => c.id === client.id)?.credentialCount).toBe(3)
+    expect(clientDeleteText(summary)).toContain('Його 3 доступи разом із паролями й ключами')
+    expect(clientDeleteText({ credentialCount: 1 })).toContain('Його 1 доступ ')
+    expect(clientDeleteText({ credentialCount: 5 })).toContain('Його 5 доступів ')
+  })
 })
 
 describe('credentials table', () => {

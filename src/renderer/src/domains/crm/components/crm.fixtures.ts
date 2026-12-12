@@ -80,7 +80,7 @@ const SUMMARY = {
   overdue: {}
 }
 
-export const CLIENT_SUMMARY: ClientSummary = { ...CLIENT, ...SUMMARY }
+export const CLIENT_SUMMARY: ClientSummary = { ...CLIENT, ...SUMMARY, credentialCount: 2 }
 export const CLIENT_BARE: ClientSummary = {
   ...CLIENT_SUMMARY,
   id: 'c2',
