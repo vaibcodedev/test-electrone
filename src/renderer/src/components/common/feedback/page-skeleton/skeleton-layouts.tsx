@@ -14,6 +14,7 @@ import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { RowSkeleton } from '../row-skeleton'
 import { BoardHeaderStub } from './board-header-stub'
 import { CalendarStub } from './calendar-stub'
+import { FocusStub } from './focus-stub'
 import { HeaderStub } from './header-stub'
 import { SkeletonBlocks } from './skeleton-blocks'
 import { useShownSkeleton } from './skeleton-handoff'
@@ -260,25 +261,6 @@ function DetailLayout({ shape }: LayoutProps): ReactElement {
   )
 }
 
-/** Trainers (flashcards, question practice): a progress bar and one centred card. */
-function FocusLayout(): ReactElement {
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-8 pt-7 pb-8">
-      <div className="flex items-center gap-4">
-        <Skeleton className="h-8 w-28 rounded-full" />
-        <Skeleton className="h-1.5 flex-1 rounded-full" />
-        <Skeleton className="h-4 w-10 rounded-full" />
-      </div>
-      <div className="flex flex-1 items-center justify-center">
-        <div className="flex w-full max-w-2xl flex-col gap-4">
-          <Skeleton className="h-85 rounded-3xl" />
-          <Skeleton className="h-16 rounded-2xl" />
-        </div>
-      </div>
-    </div>
-  )
-}
-
 const LAYOUTS: Record<SkeletonKind, (props: LayoutProps) => ReactNode> = {
   list: ListLayout,
   grid: GridLayout,
@@ -288,7 +270,7 @@ const LAYOUTS: Record<SkeletonKind, (props: LayoutProps) => ReactNode> = {
   overview: OverviewLayout,
   form: FormLayout,
   detail: DetailLayout,
-  focus: FocusLayout
+  focus: FocusStub
 }
 
 /** The stub layout of a page kind (a list for an unknown one). */
