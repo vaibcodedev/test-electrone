@@ -143,7 +143,7 @@ export const plan: FormSpec = {
     { name: 'saved', label: 'Уже відкладено', kind: 'number', unit: currencyUnit(), folded: true },
     {
       name: 'debtOrder',
-      label: 'Спершу гасити',
+      label: 'Спершу погашати борги',
       kind: 'choice',
       options: optionsOf(ORDER_LABEL),
       show: (d) => d.kind === 'payoff',

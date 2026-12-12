@@ -46,7 +46,7 @@ export const debt: FormSpec = {
       ? { ...d, kind: 'plain' }
       : d,
   fields: () => [
-    { name: 'title', label: 'Хто або що', kind: 'text', placeholder: 'Банк і картка, друг…' },
+    { name: 'title', label: 'Кому / від кого', kind: 'text', placeholder: 'Банк і картка, друг…' },
     {
       name: 'direction',
       label: 'Хто кому',
@@ -54,7 +54,7 @@ export const debt: FormSpec = {
       options: optionsOf(DIRECTION_LABEL),
       segment: true
     },
-    { name: 'startBalance', label: 'Скільки зараз', kind: 'number', unit: currencyUnit() },
+    { name: 'startBalance', label: 'Поточний залишок', kind: 'number', unit: currencyUnit() },
     { name: 'currency', label: 'Валюта', kind: 'choice', options: CURRENCY_OPTIONS, segment: true },
     { name: 'startAt', label: 'Станом на', kind: 'date' },
     {

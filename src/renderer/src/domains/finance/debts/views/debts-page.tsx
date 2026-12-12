@@ -96,7 +96,7 @@ export function DebtsPage(): ReactElement {
               {(!!summary?.closedCount || status === 'closed') && (
                 <FilterChips
                   tone="neutral"
-                  label="Стан"
+                  label="Статус"
                   options={[
                     { value: 'open' as const, label: 'Відкриті' },
                     { value: 'closed' as const, label: 'Закриті', count: summary?.closedCount }
