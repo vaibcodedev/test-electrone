@@ -22,18 +22,26 @@ import { entityMenu } from '@/components/common/record-menu'
 export function TodayCard({
   cards,
   overdue,
+  overdueTotal = overdue.length,
   className
 }: {
   cards: DueCard[]
+  /** The longest-missed deadlines; `overdueTotal` counts them all (the server sends at most 20). */
   overdue: DueCard[]
+  overdueTotal?: number
   /** Column span from the home grid (layout.ts). */
   className?: string
 }): ReactElement {
   const all = [...overdue, ...cards]
   const done = all.filter((c) => c.columnIsDone).length
   const lateOpen = overdue.filter((c) => !c.columnIsDone)
+  // Missed deadlines the server only counted: in the totals and in «Ще N», never silently gone.
+  const unlisted = Math.max(0, overdueTotal - overdue.length)
+  const lateCount = lateOpen.length + unlisted
+  const total = all.length + unlisted
   const todayOpen = cards.filter((c) => !c.columnIsDone)
   const open = [...lateOpen, ...todayOpen]
+  const more = Math.max(0, open.length - TODAY_LIMIT) + unlisted
   // One limit for both groups; the late ones come first, so today's never push them out.
   const shown = open.slice(0, TODAY_LIMIT)
   const lateIds = new Set(lateOpen.map((c) => c.id))
@@ -46,20 +54,20 @@ export function TodayCard({
     >
       <div className="flex items-center justify-between text-caption text-ink-muted">
         <span>{capitalize(format(new Date(), 'EEEE, d MMMM', { locale: LOCALE }))}</span>
-        {all.length > 0 && (
+        {total > 0 && (
           <Badge variant="soft" className="bg-ink-foreground/10 text-ink-foreground tabular-nums">
-            {done}/{all.length}
+            {done}/{total}
           </Badge>
         )}
       </div>
       <h2 className="font-display mt-3 text-title">
-        {headline(todayOpen.length, lateOpen.length, all.length)}
+        {headline(todayOpen.length, lateCount, total)}
       </h2>
       {all.length > 0 && (
         <SegmentBar
           value={done}
-          total={all.length}
-          segments={Math.min(all.length, 8)}
+          total={total}
+          segments={Math.min(total, 8)}
           className="mt-4 text-ink-foreground"
         />
       )}
@@ -75,7 +83,7 @@ export function TodayCard({
                 <h3 className="mb-1 flex items-center gap-1.5 px-2 text-caption font-semibold text-ink-muted">
                   {late && <CircleAlert aria-hidden className="size-4" />}
                   {label}
-                  <span className="tabular-nums">{late ? lateOpen.length : todayOpen.length}</span>
+                  <span className="tabular-nums">{late ? lateCount : todayOpen.length}</span>
                 </h3>
               )}
               <ItemGroup className="gap-0.5">
@@ -123,14 +131,14 @@ export function TodayCard({
           )
         })}
       </div>
-      {open.length > TODAY_LIMIT && (
+      {more > 0 && (
         <Button
           variant="subtle"
           size="xs"
           className="mt-2 self-start bg-ink-foreground/10 text-ink-foreground hover:bg-ink-foreground/15 focus-visible:outline-ink-foreground"
           onClick={() => navigate('/calendar')}
         >
-          Ще {open.length - TODAY_LIMIT} <ArrowRight />
+          Ще {more} <ArrowRight />
         </Button>
       )}
       {!all.length && (

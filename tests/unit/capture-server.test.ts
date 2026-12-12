@@ -25,6 +25,7 @@ import {
   sourceLine
 } from '@main/services/capture-server'
 import { PairingBroker } from '@main/services/extension-pairing'
+import { savedLibrary } from '@main/services/capture-convert'
 import type { ConfigStore } from '@main/core/config-store'
 import type { EventBus } from '@main/core/event-bus'
 import type { Api } from '@shared/api'
@@ -536,6 +537,58 @@ describe('CaptureServer: the new targets over HTTP', () => {
     expect(again.json.warning).toMatch(/вже є в закладках/)
     expect(createFromUrl).toHaveBeenCalledTimes(1)
     expect(api.tags.create).not.toHaveBeenCalled()
+  })
+
+  it('a library saved before (the same npm package or repo) is not doubled and makes no tags', async () => {
+    const libs: { id: string; name: string; npmUrl: string; githubUrl: string; docsUrl: string }[] =
+      []
+    const create = vi.fn(
+      async (i: { name: string; npmUrl: string; githubUrl: string; docsUrl: string }) => {
+        const l = { ...i, id: `l${libs.length + 1}` }
+        libs.push(l)
+        return l
+      }
+    )
+    Object.assign(api, { libraries: { create, list: vi.fn(async () => libs) } })
+    const page = {
+      target: 'library',
+      url: 'https://www.npmjs.com/package/zustand',
+      title: 'zustand - npm'
+    }
+    const first = await post({ ...page, tags: ['state'] })
+    expect(first.json).toMatchObject({ ok: true, type: 'library', id: 'l1' })
+    api.tags.create.mockClear()
+    const again = await post({ ...page, url: 'http://npmjs.com/package/zustand/', tags: ['state'] })
+    expect(again.json).toMatchObject({ ok: true, type: 'library', id: 'l1', existing: true })
+    expect(again.json.warning).toMatch(/вже є/)
+    expect(create).toHaveBeenCalledTimes(1)
+    expect(api.tags.create).not.toHaveBeenCalled()
+  })
+})
+
+describe('savedLibrary', () => {
+  type Lib = { id: string; npmUrl: string; githubUrl: string; docsUrl: string }
+  const lib = (id: string, f: Partial<Lib>): Lib => ({
+    id,
+    npmUrl: '',
+    githubUrl: '',
+    docsUrl: '',
+    ...f
+  })
+  const saved = [
+    lib('npm', { npmUrl: 'https://www.npmjs.com/package/@tanstack/react-query' }),
+    lib('gh', { githubUrl: 'https://github.com/pmndrs/zustand' }),
+    lib('docs', { docsUrl: 'https://day.js.org/docs/' })
+  ]
+  it('matches by the npm package, the GitHub repo or the docs address', () => {
+    expect(
+      savedLibrary(saved, 'https://npmjs.com/package/@tanstack/react-query?activeTab=readme', 'x')
+        ?.id
+    ).toBe('npm')
+    expect(savedLibrary(saved, 'https://github.com/pmndrs/zustand/tree/main', 'x')?.id).toBe('gh')
+    expect(savedLibrary(saved, 'http://www.day.js.org/docs', 'x')?.id).toBe('docs')
+    expect(savedLibrary(saved, 'https://github.com/pmndrs/jotai', 'x')).toBeNull()
+    expect(savedLibrary(saved, 'https://react.dev/', 'x')).toBeNull()
   })
 })
 

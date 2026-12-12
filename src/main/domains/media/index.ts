@@ -100,7 +100,9 @@ export class MediaModule extends MediaDesigns {
           moodboardItems,
           moodboardItems.designId,
           designIds,
-          eq(moodboardItems.moodboardId, moodboardId)
+          eq(moodboardItems.moodboardId, moodboardId),
+          // Designs in the trash are not on screen: they keep their place after the visible ones.
+          { restAfter: true }
         )
       }
     }

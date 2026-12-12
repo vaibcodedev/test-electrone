@@ -16,6 +16,9 @@ import type { KnowledgeModule } from '../domains/knowledge'
 import type { ChecklistsModule } from '../domains/checklists'
 import type { TimerService } from './timer/timer-service'
 
+/** How many missed deadlines the home tile gets; the rest is only counted (`overdueTotal`). */
+const OVERDUE_LIMIT = 20
+
 /** Read model for the home screen. Aggregates across modules; never writes. */
 export class DashboardService {
   constructor(
@@ -100,11 +103,13 @@ export class DashboardService {
     const late = due.filter((c) => isOverdue(c.dueAt, c.columnIsDone, t))
     const lateIds = new Set(late.map((c) => c.id))
     const dueToday = due.filter((c) => c.dueAt! >= todayStart && !lateIds.has(c.id))
-    const overdue = late.slice(-20)
+    // The longest-missed first (due is sorted by date): the oldest debt is what must not drop out of sight.
+    const overdue = late.slice(0, OVERDUE_LIMIT)
     return {
       today: {
         cards: dueToday,
         overdue,
+        overdueTotal: late.length,
         agenda: this.mods.calendar
           .feed(todayStart, addDays(todayEnd, 2))
           .filter((i) => i.source !== 'card')

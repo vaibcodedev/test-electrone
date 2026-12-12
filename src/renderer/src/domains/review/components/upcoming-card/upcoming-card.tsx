@@ -6,12 +6,17 @@ import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import { EventDate } from '@/components/common/data/event-date'
 
-/** «Наступного тижня»: what the calendar holds for the coming week; a row opens its page. */
+/**
+ * «Наступного тижня»: what the calendar holds for the coming week, from today on; a row opens its page. `past` — a
+ * week reviewed after it ended: the days after it may have passed already.
+ */
 export function UpcomingCard({
   upcoming,
+  past = false,
   className
 }: {
   upcoming: WeekSnapshot['upcoming']
+  past?: boolean
   /** Place on the page grid (gridRow). */
   className?: string
 }): ReactElement {
@@ -38,7 +43,11 @@ export function UpcomingCard({
           ))}
         </ItemGroup>
       ) : (
-        <CardEmptyText>У календарі на наступний тиждень порожньо.</CardEmptyText>
+        <CardEmptyText>
+          {past
+            ? 'Попереду з того тижня в календарі нічого.'
+            : 'У календарі на наступний тиждень порожньо.'}
+        </CardEmptyText>
       )}
     </ListCard>
   )

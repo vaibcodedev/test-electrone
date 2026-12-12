@@ -17,8 +17,10 @@ export interface DashboardData {
   today: {
     /** Due today and not missed. */
     cards: DueCard[]
-    /** Missed deadlines (`isOverdue`), today's passed ones among them. */
+    /** Missed deadlines (`isOverdue`), today's passed ones among them: the longest-missed first, at most 20. */
     overdue: DueCard[]
+    /** How many deadlines are missed in all (`overdue` may hold fewer). */
+    overdueTotal: number
     agenda: CalendarItem[]
   }
   pinned: PinnedEntity[]

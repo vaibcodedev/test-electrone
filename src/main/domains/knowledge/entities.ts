@@ -56,7 +56,7 @@ import { SoftRepository } from '../../core/soft-repository'
 import type { EntityDescriptor } from '../../core/registry'
 import { idArg, type ModuleContext } from '../context'
 import { createCrudApi } from '../crud'
-import { BOOKMARK_SYSTEM_FIELDS, bookmarkDraft } from './bookmark-rules'
+import { BOOKMARK_SYSTEM_FIELDS, bookmarkDraft, readAgainAfterRevert } from './bookmark-rules'
 import { BookmarkLinks, NO_LINK_META, type LinkMetaScheduler } from './bookmarks'
 
 /** Entities of the knowledge base and the APIs of the AI base, libraries, snippets and fixes. */
@@ -134,10 +134,9 @@ export abstract class KnowledgeEntities {
         m.files.remove(r.faviconPath as string | null)
         m.files.remove(r.imagePath as string | null)
       },
-      // «Скасувати» brought an older address back: its site is read again.
+      // «Скасувати» brought an older address or the fallback title back: the site is read again.
       afterRevert: (r, before) => {
-        if (r.url !== before.url && /^https?:\/\//i.test(String(r.url)))
-          linkMeta().schedule(String(r.id))
+        if (readAgainAfterRevert(r, before)) linkMeta().schedule(String(r.id))
       }
     }
     const note: EntityDescriptor = {

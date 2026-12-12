@@ -50,6 +50,7 @@ export abstract class ChecklistsStore {
         return { title: r.title, body: `${r.description}\n${items.map((i) => i.text).join('\n')}` }
       },
       summary: (r) => ({ title: r.title, subtitle: r.kind === 'template' ? 'Шаблон' : 'Прогін' }),
+      exportBody: (r) => this.exportBody(r.id),
       // Items are added, removed, renamed and moved in the «Редагувати» mode: «Скасувати» rolls them back too.
       children: {
         snapshot: (id) =>
@@ -95,6 +96,29 @@ export abstract class ChecklistsStore {
 
   protected get db(): Orm {
     return this.m.db.orm
+  }
+
+  /** Markdown export: the items as a task list, under their sections (a hint goes on the next line). */
+  private exportBody(id: string): string[] {
+    const items = this.db
+      .select()
+      .from(checklistItems)
+      .where(eq(checklistItems.checklistId, id))
+      .orderBy(asc(checklistItems.position))
+      .all()
+    if (!items.length) return []
+    const out: string[] = ['## Пункти', '']
+    let section: string | null = items[0].section ? null : ''
+    for (const item of items) {
+      if (item.section !== section) {
+        if (section !== null) out.push('')
+        section = item.section
+        out.push(`### ${section || 'Без розділу'}`, '')
+      }
+      out.push(`- [${item.done ? 'x' : ' '}] ${item.text}`)
+      if (item.hint) out.push(`  ${item.hint.replace(/\n/g, '\n  ')}`)
+    }
+    return [...out, '']
   }
 
   protected withCounts(list: Checklist[]): Checklist[] {

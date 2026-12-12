@@ -35,6 +35,22 @@ describe('SoftRepository', () => {
     expect(u2.id).toBe(u1.id)
   })
 
+  it('a draft reused by «+ Створити» survives the late discard of the editor that left it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 })
+    const a = await v.api.templates.create({ title: 'Новий шаблон', situation: 'proposal' })
+    vi.setSystemTime(1_000_100)
+    const openedAt = Date.now() // the first editor shows A
+    vi.setSystemTime(1_000_500) // Esc, then N: the same draft again
+    const b = await v.api.templates.create({ title: 'Новий шаблон', situation: 'proposal' })
+    vi.setSystemTime(1_001_300) // the first editor's discard fires
+    vi.useRealTimers()
+    expect(b.id).toBe(a.id)
+    expect(v.trash.discardDraft({ type: 'template', id: a.id }, openedAt)).toBe(false)
+    expect(await v.api.templates.get(a.id)).not.toBeNull()
+    // Left without a reuse in between, the draft still goes.
+    expect(v.trash.discardDraft({ type: 'template', id: a.id }, Date.now())).toBe(true)
+  })
+
   it('an imported checklist with the default title and items is not a draft', async () => {
     const imported = await v.api.checklists.importTemplate({
       title: 'Новий чек-лист',

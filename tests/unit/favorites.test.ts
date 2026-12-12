@@ -177,6 +177,41 @@ describe('pins.refs', () => {
   })
 })
 
+describe('manual order and the trash', () => {
+  it('a pinned record restored after a reorder comes after the reordered ones, not among them', async () => {
+    const api = knowledge.notesApi()
+    const [a, b, c] = [
+      await api.create({ title: 'A', body: 'x' }),
+      await api.create({ title: 'B', body: 'x' }),
+      await api.create({ title: 'C', body: 'x' })
+    ]
+    for (const n of [b, a, c]) pins.toggle({ type: 'note', id: n.id }, 'pin')
+    await api.remove(b.id)
+    pins.reorder('pin', [
+      { type: 'note', id: c.id },
+      { type: 'note', id: a.id }
+    ])
+    v.trash.restore({ type: 'note', id: b.id })
+    expect(pins.list('pin').map((p) => p.title)).toEqual(['C', 'A', 'B'])
+  })
+
+  it('a design restored after its collection was reordered comes after the reordered ones', async () => {
+    const designs = v.media.designsApi()
+    const [d1, d2, d3] = [
+      await designs.create({ title: 'Д1' }),
+      await designs.create({ title: 'Д2' }),
+      await designs.create({ title: 'Д3' })
+    ]
+    const mb = await v.api.moodboards.create({ title: 'Добірка' })
+    await v.api.moodboards.addDesigns({ moodboardId: mb.id, designIds: [d1.id, d2.id, d3.id] })
+    await designs.remove(d1.id)
+    await v.api.moodboards.reorder({ moodboardId: mb.id, designIds: [d3.id, d2.id] })
+    v.trash.restore({ type: 'design', id: d1.id })
+    const details = await v.api.moodboards.details(mb.id)
+    expect(details?.designs.map((d) => d.title)).toEqual(['Д3', 'Д2', 'Д1'])
+  })
+})
+
 describe('the SQL', () => {
   it('the EXISTS stays bound to the outer row', () => {
     const { sql } = v.db.orm.select().from(ideasTable).orderBy(ideas.repo.favoritesFirst()).toSQL()

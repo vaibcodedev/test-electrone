@@ -20,6 +20,32 @@ import { ADDED_ORDER, stageWhere } from './model'
 import { EnglishStore } from './store'
 
 export class EnglishModule extends EnglishStore {
+  /**
+   * JSON import: true for a term already in the dictionary or met earlier in the same file (one checker per run,
+   * the same comparison as «Імпорт слів»).
+   */
+  duplicateTerms(): (w: { term: string }) => boolean {
+    const known = this.knownTerms()
+    return (w) => {
+      const key = termKey(w.term)
+      if (known.has(key)) return true
+      known.add(key)
+      return false
+    }
+  }
+
+  /** Keys (termKey) of the live dictionary. */
+  private knownTerms(): Set<string> {
+    return new Set(
+      this.db
+        .select({ term: words.term })
+        .from(words)
+        .where(isNull(words.deletedAt))
+        .all()
+        .map((r) => termKey(r.term))
+    )
+  }
+
   api(): EnglishApi {
     const repo = this.repo
     return {
@@ -82,14 +108,7 @@ export class EnglishModule extends EnglishStore {
       stats: async () => this.stats(),
       importWords: async (input) => {
         const { rows, dryRun } = wordImportSchema.parse(input)
-        const known = new Set(
-          this.db
-            .select({ term: words.term })
-            .from(words)
-            .where(isNull(words.deletedAt))
-            .all()
-            .map((r) => termKey(r.term))
-        )
+        const known = this.knownTerms()
         const fresh: z.output<typeof wordInputSchema>[] = []
         let duplicates = 0
         let invalid = 0

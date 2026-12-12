@@ -1,4 +1,5 @@
 import { and, eq, isNotNull, isNull, lt, desc, count as sqlCount } from 'drizzle-orm'
+import { z } from 'zod'
 import type { TrashApi } from '@shared/api'
 import { entityRefSchema, pageSchema, type EntityRef } from '@shared/domain/common'
 import type { TrashItem } from '@shared/domain/system'
@@ -17,6 +18,8 @@ import type { FileStorage } from './file-storage'
 import type { EventBus } from '../core/event-bus'
 
 export const TRASH_TTL_MS = 30 * DAY_MS
+
+const discardDraftSchema = entityRefSchema.extend({ openedAt: z.number().int().optional() })
 
 /** Trash: lists soft-deleted entities, restores them, and purges them permanently (with all their traces). */
 export class TrashService {
@@ -131,19 +134,22 @@ export class TrashService {
     }
   }
 
-  /** Permanently deletes an entity, its dependents and every polymorphic trace (time, tags, links, pins, files, index). */
-  purge(ref: EntityRef): void {
+  /**
+   * Permanently deletes an entity, its dependents and every polymorphic trace (time, tags, links, pins, files, index).
+   * true — the record was there and is gone now (false: already gone, e.g. with its parent a moment ago).
+   */
+  purge(ref: EntityRef): boolean {
     const d = this.registry.get(ref.type)
     const row = this.registry.findRow(ref, { withDeleted: true })
-    if (!row) return
+    if (!row) return false
     const dependents = d.dependents?.(ref.id) ?? []
     // Files are deleted only after the DB transaction commits (FileStorage.afterCommit).
-    this.cleaners.files.afterCommit(() =>
+    return this.cleaners.files.afterCommit(() =>
       this.ctx.tx(() => {
         for (const dep of dependents) this.clearTraces(dep)
         this.clearTraces(ref)
         d.onPurge?.(row)
-        this.ctx.orm.delete(d.table).where(eq(d.table.id, ref.id)).run()
+        return this.ctx.orm.delete(d.table).where(eq(d.table.id, ref.id)).run().changes > 0
       })
     )
   }
@@ -159,15 +165,15 @@ export class TrashService {
 
   /**
    * «Очистити кошик»: a record whose purge is refused for a reason (UserError — e.g. a finance plan needs a rate first)
-   * stays in the trash, the rest still go; the reason is said once at the end.
+   * stays in the trash, the rest still go; the reason is said once at the end. Counts only records really deleted:
+   * cards that went with their board a moment ago are not counted twice.
    */
   empty(): number {
     let count = 0
     let kept: UserError | null = null
     for (const item of this.list()) {
       try {
-        this.purge(item)
-        count++
+        if (this.purge(item)) count++
       } catch (e) {
         if (!(e instanceof UserError)) throw e
         kept ??= e
@@ -181,10 +187,13 @@ export class TrashService {
    * Closing an empty draft (default title, never edited, no content) deletes it for good — no trash entry.
    * The renderer calls this a moment after the editor closes; the check runs here, so a late autosave wins.
    */
-  discardDraft(ref: EntityRef): boolean {
+  discardDraft(ref: EntityRef, openedAt?: number): boolean {
     const d = this.registry.get(ref.type)
     const row = this.registry.findRow(ref)
     if (!row || !isDraft(d, row) || hasTraces(this.ctx.orm, ref)) return false
+    // «+ Створити» right after leaving hands the same draft out again (SoftRepository.insert stamps createdAt):
+    // the late discard of the editor that left it must not delete what the new one shows.
+    if (openedAt !== undefined && row.createdAt > openedAt) return false
     this.purge(ref)
     return true
   }
@@ -244,8 +253,7 @@ export class TrashService {
   /** Background cleanup: one record that fails to purge is logged and skipped, the rest still go. */
   private purgeQuietly(type: EntityType, id: string): boolean {
     try {
-      this.purge({ type, id })
-      return true
+      return this.purge({ type, id })
     } catch (e) {
       log.warn('[trash] purge failed', type, id, e)
       return false
@@ -272,7 +280,10 @@ export class TrashService {
         this.purge(r)
       },
       empty: async () => this.empty(),
-      discardDraft: async (ref) => this.discardDraft(entityRefSchema.parse(ref)),
+      discardDraft: async (ref) => {
+        const { openedAt, ...r } = discardDraftSchema.parse(ref)
+        return this.discardDraft(r, openedAt)
+      },
       discardNew: async (ref) => this.discardNew(entityRefSchema.parse(ref))
     }
   }

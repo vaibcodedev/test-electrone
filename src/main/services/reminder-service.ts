@@ -16,8 +16,19 @@ import { addDays, DAY_MS, dayKey, now, startOfDay, startOfWeek } from '../core/u
 const TICK_MS = 30_000
 /** Reminders older than this (app was closed) are skipped instead of spamming on startup. */
 const STALE_MS = 15 * 60_000
-/** All-day card deadlines (stored as 00:00) are announced in the morning, not at midnight. */
-const CARD_DAY_NUDGE_HOUR = 9
+/** All-day card deadlines and all-day events (stored as 00:00) are announced in the morning, not at midnight. */
+const DAY_NUDGE_HOUR = 9
+
+/**
+ * What an event's reminder counts back from: its start, or 09:00 of its day for an all-day event — «У момент
+ * початку» is then the morning of the day, «За день» the morning before (not 23:45 the evening before).
+ */
+export function remindBase(start: number, allDay: boolean): number {
+  if (!allDay) return start
+  const d = new Date(start)
+  d.setHours(DAY_NUDGE_HOUR, 0, 0, 0)
+  return d.getTime()
+}
 
 /** What the morning finance reminder asks of Фінанси: counts only (no names or sums in a system notification). */
 export interface FinanceReminders {
@@ -77,7 +88,7 @@ export class ReminderService {
       for (const slot of slots) {
         if (slot.minutes === null) continue
         for (const start of occurrences(e, t - DAY_MS, t + 31 * DAY_MS)) {
-          const remindAt = start - slot.minutes * 60_000
+          const remindAt = remindBase(start, e.allDay) - slot.minutes * 60_000
           if (remindAt > t || remindAt < t - STALE_MS) continue
           if (slot.sent !== null && slot.sent >= start) continue
           this.notify(e.title, fmtWhen(start, e.allDay), ENTITY_META.event.route(e.id))
@@ -123,14 +134,19 @@ export class ReminderService {
     this.notify('Фінанси', lines.join('. '), route)
   }
 
-  /** Weekly review notification (default: Sunday 18:00), once per week. */
+  /**
+   * Weekly review notification (default: Sunday 18:00), once per week: when this week's review time has come or
+   * passed — Vault closed at that moment still says it on the next start of the same week.
+   */
   private weeklyNudge(t: number): void {
     const { weeklyReviewDay, weeklyReviewTime } = this.config.settings
     if (!weeklyReviewTime) return
-    const d = new Date(t)
     const [h, m] = weeklyReviewTime.split(':').map(Number)
-    if (d.getDay() !== weeklyReviewDay || d.getHours() * 60 + d.getMinutes() < h * 60 + m) return
-    const week = new Date(startOfWeek(t)).toDateString()
+    const monday = startOfWeek(t)
+    const reviewAt = new Date(addDays(monday, (weeklyReviewDay + 6) % 7)) // weeks start on Monday
+    reviewAt.setHours(h, m, 0, 0)
+    if (t < reviewAt.getTime()) return
+    const week = new Date(monday).toDateString()
     if (this.config.lastWeeklyReview === week) return
     this.config.lastWeeklyReview = week
     this.notify(
@@ -146,7 +162,7 @@ export class ReminderService {
    */
   private cardDayNudge(t: number): void {
     const key = dayKey(t)
-    if (this.config.lastCardNudge === key || new Date(t).getHours() < CARD_DAY_NUDGE_HOUR) return
+    if (this.config.lastCardNudge === key || new Date(t).getHours() < DAY_NUDGE_HOUR) return
     this.config.lastCardNudge = key
     const day = startOfDay(t)
     const due = this.boards

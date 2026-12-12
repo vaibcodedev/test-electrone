@@ -13,6 +13,20 @@ import { addDays, now, startOfDay, UserError } from '../core/util'
 const BOOKMARK_NOTES_MAX = fieldMax(bookmarkInputSchema.shape.notes)
 const EVENT_DESCRIPTION_MAX = fieldMax(eventInputSchema.shape.description)
 
+/** The text with the first occurrence of `cut` removed; a line left empty by it goes too. */
+function withoutFirst(text: string, cut: string): string {
+  const lines = text.split('\n')
+  const at = lines.findIndex((line) => line.includes(cut))
+  if (at < 0) return text
+  const left = lines[at]
+    .replace(cut, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim()
+  if (left) lines[at] = left
+  else lines.splice(at, 1)
+  return lines.join('\n').trim()
+}
+
 /**
  * Turns one line from the global quick-add window into an entity of the chosen module.
  * Depends only on the public Api (Dependency Inversion) — not on module internals.
@@ -71,25 +85,32 @@ export class QuickAddService {
         const isUrl = /^https?:\/\//i.test(title)
         const url = isUrl ? title : (rest.match(/https?:\/\/\S+/)?.[0] ?? '')
         if (!url) {
-          const e = await this.api.bookmarks.create({ title, url: '', notes: '' })
+          const e = await this.api.bookmarks.create({
+            title,
+            url: '',
+            notes: rest.slice(0, BOOKMARK_NOTES_MAX)
+          })
           return { type: 'bookmark', id: e.id, title: e.title }
         }
         // A pasted link on the first line: the title is the first line of what follows (else the site's own,
-        // read in the background); the text itself goes to notes. The same page saved before is not doubled.
+        // read in the background). Everything typed besides the link itself goes to notes — nothing is lost.
+        // The same page saved before is not doubled.
         const name = isUrl ? rest.split('\n')[0].trim() : title
+        const notes = isUrl ? rest : withoutFirst(rest, url)
         const { bookmark, existing } = await this.api.bookmarks.createFromUrl({
           url,
           title: name.slice(0, MAX.title),
-          notes: isUrl ? rest.slice(0, BOOKMARK_NOTES_MAX) : ''
+          notes: notes.slice(0, BOOKMARK_NOTES_MAX)
         })
         return { type: 'bookmark', id: bookmark.id, title: bookmark.title, existing }
       }
       case 'word': {
-        // "term — translation" or "term = translation" on one line also works.
+        // "term — translation" or "term = translation" on one line also works; then the rest is a note.
         const [term, translation] = title.split(/\s+[—=-]\s+/)
         const e = await this.api.english.create({
           term: term.trim().slice(0, 300),
-          translation: (translation ?? rest).trim().slice(0, 1000)
+          translation: (translation ?? rest).trim().slice(0, 1000),
+          notes: translation === undefined ? '' : rest.slice(0, MAX.note)
         })
         return { type: 'word', id: e.id, title: e.term }
       }

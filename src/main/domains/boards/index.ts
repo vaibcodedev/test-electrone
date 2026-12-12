@@ -64,23 +64,33 @@ export class BoardsModule extends BoardsTemplates {
         const before = this.column(id)
         // A «Готово» column has no WIP limit: closed cards only pile up there.
         if (patch.isDone ?? before.isDone) patch.wipLimit = null
-        const col = this.db
-          .update(boardColumns)
-          .set(patch)
-          .where(eq(boardColumns.id, id))
-          .returning()
-          .get()!
-        // Only a real flip re-stamps the cards; long-done cards keep their date (weekly review counts by it).
-        if (patch.isDone !== undefined && patch.isDone !== before.isDone) {
-          this.db
-            .update(cards)
-            .set({
-              completedAt: patch.isDone ? sql`coalesce(${cards.completedAt}, ${now()})` : null
-            })
-            .where(eq(cards.columnId, id))
-            .run()
-        }
-        return col
+        return this.m.db.tx(() => {
+          const col = this.db
+            .update(boardColumns)
+            .set(patch)
+            .where(eq(boardColumns.id, id))
+            .returning()
+            .get()!
+          // Only a real flip re-stamps the cards; long-done cards keep their date (weekly review counts by it).
+          // Cards in the trash are left alone: a restore matches them to their column (reattachCard).
+          if (patch.isDone !== undefined && patch.isDone !== before.isDone) {
+            const live = and(eq(cards.columnId, id), isNull(cards.deletedAt))
+            const closing = patch.isDone
+              ? this.db.select().from(cards).where(live).orderBy(asc(cards.position)).all()
+              : []
+            this.db
+              .update(cards)
+              .set({
+                completedAt: patch.isDone ? sql`coalesce(${cards.completedAt}, ${now()})` : null
+              })
+              .where(live)
+              .run()
+            // The column became «Готово»: its cards are closed as by a move there, a repeating one gets its next.
+            const out: CardRepeatOutcome = {}
+            for (const card of closing) this.spawnNext(card, col.boardId, out)
+          }
+          return col
+        })
       },
       removeColumn: async (args) => {
         const { id, moveCardsTo } = z

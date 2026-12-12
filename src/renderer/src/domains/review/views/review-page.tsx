@@ -121,9 +121,9 @@ export function ReviewPage(): ReactElement {
 
           {hasMoney(snapshot.money) && <MoneyCard money={snapshot.money} />}
 
-          <PendingCard pending={snapshot.pending} className={pendingCard} />
+          <PendingCard pending={snapshot.pending} asOf={snapshot.asOf} className={pendingCard} />
           <DoneCard done={snapshot.done} className={doneCard} />
-          <UpcomingCard upcoming={snapshot.upcoming} className={upcomingCard} />
+          <UpcomingCard upcoming={snapshot.upcoming} past={!isCurrent} className={upcomingCard} />
 
           <WeekNotes
             key={data.weekStart}

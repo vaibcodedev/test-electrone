@@ -72,6 +72,38 @@ describe('empty «Без посилання» stubs', () => {
   })
 })
 
+describe('the site read while the bookmark is being edited', () => {
+  it('«Скасувати» that brings the host back as the title asks the site again', async () => {
+    const api = knowledge.bookmarksApi()
+    const { bookmark } = await api.createFromUrl({ url: 'https://site.dev/post' })
+    const ref = { type: 'bookmark' as const, id: bookmark.id }
+    const snap = v.revisions.snapshot(ref) // «Редагувати»
+    knowledge.bookmarkLinks.apply(bookmark.id, bookmark.url, {
+      title: 'Пост із сайту',
+      description: 'Опис',
+      siteName: 'Site',
+      faviconPath: null,
+      imagePath: null
+    })
+    expect((await api.get(bookmark.id))?.title).toBe('Пост із сайту')
+    scheduled.length = 0
+    v.revisions.revert(ref, snap)
+    expect((await api.get(bookmark.id))?.title).toBe('site.dev')
+    expect(scheduled).toEqual([bookmark.id])
+  })
+
+  it('«Скасувати» of the person’s own edit does not read the site again', async () => {
+    const api = knowledge.bookmarksApi()
+    const { bookmark } = await api.createFromUrl({ url: 'https://site.dev/a', title: 'Своя назва' })
+    const ref = { type: 'bookmark' as const, id: bookmark.id }
+    const snap = v.revisions.snapshot(ref)
+    await api.update({ id: bookmark.id, patch: { title: 'Інша назва' } })
+    scheduled.length = 0
+    v.revisions.revert(ref, snap)
+    expect(scheduled).toEqual([])
+  })
+})
+
 describe('bookmarks.createFromUrl', () => {
   it('creates a plain link titled by its host and asks for the site; the same page again is not doubled', async () => {
     const api = knowledge.bookmarksApi()

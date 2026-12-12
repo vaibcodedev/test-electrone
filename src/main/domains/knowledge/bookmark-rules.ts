@@ -16,6 +16,23 @@ export const isFallbackTitle = (title: string, url: string): boolean => {
   return !t || t === url || t === hostOf(url) || t === 'Нова закладка'
 }
 
+/**
+ * After «Скасувати» the site is read again when the revert brought back an older address, or the app's own fallback
+ * title over the site's one: the site's data arrived while the bookmark was in «Редагувати» and was rolled back
+ * with the edit, but its `metaFetchedAt` (a system field) stayed — without a new read the host would stay forever.
+ */
+export function readAgainAfterRevert(
+  r: Record<string, unknown>,
+  before: Record<string, unknown>
+): boolean {
+  const url = String(r.url)
+  if (!/^https?:\/\//i.test(url)) return false
+  return (
+    url !== before.url ||
+    (isFallbackTitle(String(r.title), url) && !isFallbackTitle(String(before.title), url))
+  )
+}
+
 export function orderOf(sort: BookmarkListQuery['sort']): SQL[] {
   switch (sort) {
     case 'title':

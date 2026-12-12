@@ -6,8 +6,7 @@ import {
   type Board,
   type BoardColumn,
   type BoardSummary,
-  type Card,
-  type CardTemplate
+  type Card
 } from '@shared/domain/boards'
 import { z } from 'zod'
 import { isOverdue } from '@shared/due'
@@ -20,6 +19,7 @@ import { excerpt, newId, now, NotFoundError, UserError } from '../../core/util'
 import { nextPosition } from '../../core/ordering'
 import { splitTags, type ModuleContext } from '../context'
 import { parseRepeat } from '../card-repeat'
+import { boardMarkdown, cardMarkdown } from './export'
 import {
   CARD_ON_LIVE_BOARD,
   DEFAULT_COLUMNS,
@@ -48,7 +48,8 @@ export abstract class BoardsStore {
           .where(eq(cards.boardId, id))
           .all()
           .map((c) => ({ type: 'card' as const, id: c.id })),
-      exportBody: (r) => this.exportBody(r.id, parseCardTemplates(r.cardTemplates)),
+      exportBody: (r) =>
+        boardMarkdown(this.db, r.id, this.columns(r.id), parseCardTemplates(r.cardTemplates)),
       // Templates are managed from the board, not in its «Редагувати» mode: «Скасувати» there never drops
       // a template saved from a card meanwhile. The JSON export still has them; Markdown — in exportBody.
       systemFields: ['cardTemplates']
@@ -63,6 +64,7 @@ export abstract class BoardsStore {
       aliveWhere: CARD_ON_LIVE_BOARD,
       parentHint: 'Спершу відновіть дошку, до якої належить ця картка',
       onRestore: (r) => this.reattachCard(r as CardRow),
+      exportBody: (r) => cardMarkdown(this.db, r.id),
       // «Скасувати» after a move into «Готово» brings the card back, but the next card of its series stays made:
       // keeping the mark means moving it into «Готово» again creates no second one.
       systemFields: ['repeatNextId']
@@ -218,17 +220,25 @@ export abstract class BoardsStore {
 
   /**
    * A restored card whose column was deleted meanwhile («Видалити колонку разом з картками») would be
-   * invisible on its board: it goes to the end of the board's first column instead.
+   * invisible on its board: it goes to the end of the board's first column instead. In its own column it is closed
+   * or reopened to match it.
    */
   private reattachCard(card: CardRow): void {
-    if (
-      this.db
-        .select({ id: boardColumns.id })
-        .from(boardColumns)
-        .where(eq(boardColumns.id, card.columnId))
-        .get()
-    )
+    const own = this.db
+      .select({ isDone: boardColumns.isDone })
+      .from(boardColumns)
+      .where(eq(boardColumns.id, card.columnId))
+      .get()
+    if (own) {
+      // The column may have become (or stopped being) «Готово» while the card was in the trash.
+      if (own.isDone !== (card.completedAt !== null))
+        this.db
+          .update(cards)
+          .set({ completedAt: own.isDone ? now() : null })
+          .where(eq(cards.id, card.id))
+          .run()
       return
+    }
     const first = this.columns(card.boardId)[0]
     if (!first)
       throw new UserError('На дошці немає колонок — додайте колонку й відновіть картку ще раз')
@@ -256,29 +266,5 @@ export abstract class BoardsStore {
   /** The board a column belongs to; a board in the trash takes no new cards from outside. */
   boardIdOfColumn(columnId: string): string {
     return this.boardRepo.rowOrThrow(this.column(columnId).boardId).id
-  }
-
-  /** Markdown export: the board's columns with their cards as a task list. */
-  private exportBody(boardId: string, templates: CardTemplate[]): string[] {
-    const list = this.db
-      .select({ title: cards.title, columnId: cards.columnId })
-      .from(cards)
-      .where(and(eq(cards.boardId, boardId), isNull(cards.deletedAt)))
-      .orderBy(asc(cards.position))
-      .all()
-    return this.columns(boardId)
-      .flatMap((col) => [
-        `## ${col.title}`,
-        '',
-        ...list
-          .filter((c) => c.columnId === col.id)
-          .map((c) => `- [${col.isDone ? 'x' : ' '}] ${c.title}`),
-        ''
-      ])
-      .concat(
-        templates.length
-          ? ['## Шаблони карток', '', ...templates.map((t) => `- ${t.title}`), '']
-          : []
-      )
   }
 }

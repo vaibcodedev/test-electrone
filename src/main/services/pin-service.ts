@@ -96,10 +96,30 @@ export class PinService {
     }
   }
 
+  /**
+   * The marks in the given order; the kind's other marks (records in the trash are not on screen) go after them in
+   * their old order, so one restored later does not share a position with the reordered.
+   */
   reorder(kind: PinKind, refs: EntityRef[]): void {
     this.ctx.tx(() => {
       refs.forEach((ref, i) => {
         this.ctx.orm.update(pins).set({ position: i }).where(this.where(ref, kind)).run()
+      })
+      const given = new Set(refs.map((r) => `${r.type}:${r.id}`))
+      const rest = this.ctx.orm
+        .select({ type: pins.entityType, id: pins.entityId })
+        .from(pins)
+        .where(eq(pins.kind, kind))
+        .orderBy(asc(pins.position), asc(pins.createdAt))
+        .all()
+        .filter((r) => !given.has(`${r.type}:${r.id}`))
+      rest.forEach((r, i) => {
+        const ref = { type: r.type as EntityType, id: r.id }
+        this.ctx.orm
+          .update(pins)
+          .set({ position: refs.length + i })
+          .where(this.where(ref, kind))
+          .run()
       })
     })
   }

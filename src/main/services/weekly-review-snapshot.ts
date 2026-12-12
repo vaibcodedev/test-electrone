@@ -7,7 +7,7 @@ import type { TimeByEntry } from '@shared/domain/time'
 import { isOverdue } from '@shared/due'
 import { fmtMoney } from '@shared/money'
 import { boards, cards, weeklyReviews } from '../db/schema'
-import { addDays, dayKey, startOfWeek } from '../core/util'
+import { addDays, dayKey, startOfDay, startOfWeek } from '../core/util'
 import { WeeklyReviewNumbers } from './weekly-review-numbers'
 import { groupTimeBy } from './weekly-review-time'
 
@@ -130,8 +130,13 @@ export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
         kind: 'Регулярний платіж',
         route: `/finance/expenses?month=${dayKey(s.dueAt).slice(0, 7)}`
       }))
-    const upcoming = this.mods.calendar
-      .feed(to + 1, addDays(from, 14) - 1)
+    // A week reviewed after it ended: what hangs is today's state (said with the date), and its «next week»
+    // starts no earlier than today — nothing in the past is shown as coming.
+    const built = Date.now()
+    const ended = addDays(from, 7) <= built
+    const nextFrom = Math.max(to + 1, startOfDay(built))
+    const nextTo = addDays(from, 14) - 1
+    const upcoming = (nextFrom <= nextTo ? this.mods.calendar.feed(nextFrom, nextTo) : [])
       .slice(0, 12)
       .map((i) => ({
         title: i.title,
@@ -153,6 +158,7 @@ export abstract class WeeklyReviewSnapshot extends WeeklyReviewNumbers {
       ].filter((g) => g.items.length),
       done: summaries(doneCards),
       upcoming,
+      ...(ended ? { asOf: built } : {}),
       timeBy: this.timeBy(from, to)
     }
   }

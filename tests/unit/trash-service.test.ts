@@ -179,3 +179,22 @@ describe('«Видалити назавжди» from a stale trash list', () => 
     expect(v.boards.listBoards().map((x) => x.id)).toEqual([b.id])
   })
 })
+
+describe('«Очистити кошик»', () => {
+  it('counts what was really deleted: cards gone with their board are not counted again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 })
+    const board = await v.api.boards.create({ title: 'Дошка' })
+    const col = v.boards.columns(board.id)[0]
+    for (const title of ['А', 'Б']) {
+      const card = await v.api.cards.create({ boardId: board.id, columnId: col.id, title })
+      await v.api.cards.remove(card.id)
+    }
+    vi.setSystemTime(2_000_000)
+    await v.api.boards.remove(board.id)
+    vi.useRealTimers()
+    // The board is deleted first (newest in the trash), its cards go with it.
+    expect(v.trash.count()).toBe(3)
+    expect(v.trash.empty()).toBe(1)
+    expect(v.trash.count()).toBe(0)
+  })
+})
