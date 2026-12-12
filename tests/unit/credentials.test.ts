@@ -562,3 +562,30 @@ describe('search after the update', () => {
     expect(v.search.query({ text: 's3cret' })).toEqual([])
   })
 })
+
+describe('changing an access’s kind', () => {
+  it('drops the old kind’s fields and secrets; the password stays where the new kind has one', async () => {
+    const p = await v.api.projects.create({ title: 'Сайт' })
+    const c = await api().create({
+      kind: 'server',
+      projectId: p.id,
+      label: 'VPS',
+      host: '1.2.3.4',
+      login: 'root',
+      secret: 'pa55',
+      privateKey: '-----BEGIN KEY-----',
+      passphrase: 'phrase'
+    })
+    expect(c.secretsSet.sort()).toEqual(['passphrase', 'privateKey'])
+    const account = await api().update({ id: c.id, patch: { kind: 'account' } })
+    expect(account.secretsSet).toEqual([])
+    expect(account.fields).not.toHaveProperty('host')
+    expect(account.hasSecret).toBe(true)
+    const row = v.db.orm.select().from(credentials).all()[0]
+    expect(row.secrets).toBe('')
+    expect(JSON.parse(row.fields)).not.toHaveProperty('host')
+    // «Інше» has no password: nothing of it stays hidden in the record.
+    const other = await api().update({ id: c.id, patch: { kind: 'other' } })
+    expect(other.hasSecret).toBe(false)
+  })
+})
