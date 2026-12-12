@@ -79,7 +79,12 @@ export const debtEdit = editOf<Debt>({
       .fields(ctx)
       .filter((f) => !KEPT.has(f.name))
       .map((f): FieldSpec => {
-        if (f.name === 'startBalance') return { ...f, label: 'Залишок на початку' }
+        if (f.name === 'startBalance')
+          return {
+            ...f,
+            label: 'Залишок на початку',
+            hint: 'Скільки було на дату «Станом на»; погашення після неї Vault віднімає сам.'
+          }
         if (f.name === 'kind' && f.kind === 'choice')
           return {
             ...f,

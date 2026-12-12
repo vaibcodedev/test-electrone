@@ -75,7 +75,13 @@ export const claude: FormSpec = {
       folded: true
     },
     { name: 'url', label: 'Посилання', kind: 'text', type: 'url', folded: true },
-    { name: 'works', label: 'Працює', kind: 'switch', folded: true }
+    {
+      name: 'works',
+      label: 'Працює',
+      kind: 'switch',
+      hint: 'Перевірено на практиці: промт чи порада справді дає результат.',
+      folded: true
+    }
   ]
 }
 
@@ -186,7 +192,13 @@ export const word: FormSpec = {
     },
     { name: 'example', label: 'Приклад', kind: 'area', lang: 'en', folded: true },
     { name: 'exampleTranslation', label: 'Переклад прикладу', kind: 'area', folded: true },
-    { name: 'context', label: 'Де трапилось', kind: 'text', folded: true },
+    {
+      name: 'context',
+      label: 'Де трапилось',
+      kind: 'text',
+      placeholder: 'Книга, серіал, робочий лист…',
+      folded: true
+    },
     { name: 'notes', label: 'Нотатки', kind: 'area', folded: true }
   ]
 }
@@ -213,7 +225,13 @@ export const question: FormSpec = {
       options: optionsOf(QUESTION_CATEGORY_LABEL),
       folded: true
     },
-    { name: 'topic', label: 'Тема', kind: 'text', folded: true },
+    {
+      name: 'topic',
+      label: 'Тема',
+      kind: 'text',
+      placeholder: 'React, SQL, про себе…',
+      folded: true
+    },
     {
       name: 'lang',
       label: 'Мова',

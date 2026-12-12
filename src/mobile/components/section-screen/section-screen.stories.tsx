@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { pendingItems } from '../../model/pending'
+import { withPendingMoney } from '../../model/pending-money'
 import { sampleSection, SAMPLE_OUTBOX_VIEW, SAMPLE_SNAPSHOT } from '../../model/story-samples'
 import { filterSection, NO_FILTERS } from '../../model/filters'
 import { withPhoneMarks } from '../../model/regular-marks'
 import { sectionView } from '../../model/sections'
-import { SAMPLE_MARK, SAMPLE_MONEY_SNAPSHOT } from '../../model/story-samples-money'
+import {
+  SAMPLE_CONTRIBUTION,
+  SAMPLE_EXPENSE,
+  SAMPLE_MARK,
+  SAMPLE_MONEY_SNAPSHOT,
+  SAMPLE_PLANS,
+  SAMPLE_REPAYMENT
+} from '../../model/story-samples-money'
 import type { SectionView } from '../../model/types'
 import { SectionScreen } from './section-screen'
 
@@ -56,3 +64,45 @@ export const IncomeMonth: Story = {
 
 /** Витрати of a month: the regular payments, paid or not. */
 export const ExpensesMonth: Story = { args: { section: monthOf('expenses'), canAdd: true } }
+
+const spent = { entries: [SAMPLE_EXPENSE], recent: [] }
+const withSpent = withPendingMoney(SAMPLE_MONEY_SNAPSHOT, spent)
+
+/** An expense added here, waiting for Vault: already in «Витрати» and «Прибуток», with a note under them. */
+export const ExpenseFromPhone: Story = {
+  args: {
+    section: filterSection(
+      'expenses',
+      sectionView('expenses', withSpent.sections)!,
+      withSpent.sections,
+      NO_FILTERS
+    )!.view,
+    canAdd: true,
+    pending: pendingItems('expenses', withSpent, spent)
+  }
+}
+
+const repaid = { entries: [SAMPLE_REPAYMENT], recent: [] }
+const withRepaid = withPendingMoney(SAMPLE_SNAPSHOT, repaid)
+
+/** A repayment made here: the card's balance and «Я винен» are already lower. */
+export const RepaymentFromPhone: Story = {
+  args: {
+    section: sectionView('debts', withRepaid.sections)!,
+    canAdd: true,
+    pending: pendingItems('debts', withRepaid, repaid)
+  }
+}
+
+const saved = { entries: [SAMPLE_CONTRIBUTION], recent: [] }
+const plans = { ...SAMPLE_SNAPSHOT, sections: { ...SAMPLE_SNAPSHOT.sections, plans: SAMPLE_PLANS } }
+const withSaved = withPendingMoney(plans, saved)
+
+/** Money put aside here: in the plan's «Відкладено», the forecast waits for Vault. */
+export const ContributionFromPhone: Story = {
+  args: {
+    section: sectionView('plans', withSaved.sections)!,
+    canAdd: true,
+    pending: pendingItems('plans', withSaved, saved)
+  }
+}

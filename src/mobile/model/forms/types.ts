@@ -36,7 +36,8 @@ interface FieldBase {
   label: string
   /** Under «Ще поля»: everything not required, except the few a record is usually written with. */
   folded?: boolean
-  hint?: string
+  /** A line under the field: what it does, when its name alone doesn't say it (may follow the form's values). */
+  hint?: string | ((draft: Draft) => string | undefined)
   /** Shown only when this holds (a debt's fields of its kind); a hidden field is not sent — the default applies. */
   show?: (draft: Draft) => boolean
   /** Empty is sent as null (a nullable field); otherwise it is left out and the schema's default applies. */

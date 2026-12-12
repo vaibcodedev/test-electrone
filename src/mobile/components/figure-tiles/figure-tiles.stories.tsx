@@ -20,6 +20,17 @@ type Story = StoryObj<typeof meta>
 
 export const Summary: Story = {}
 
+/** Totals with entries made on the phone that Vault hasn't sent back yet. */
+export const FromPhone: Story = {
+  args: {
+    items: [
+      { label: 'Дохід · Грудень 2026', value: '31 200 грн' },
+      { label: 'Витрати', value: '690 грн · 12 USD', hint: 'Разом із 1 записом з телефона' },
+      { label: 'Прибуток', value: '30 510 грн · −12 USD', hint: 'Разом із 1 записом з телефона' }
+    ]
+  }
+}
+
 export const InARecord: Story = { args: { tone: 'record', label: 'Грудень 2026' } }
 
 export const OnACard: Story = {

@@ -54,3 +54,10 @@ export const Month: Story = {
 export const Toggle: Story = {
   render: (): ReactElement => <Demo op="claude.create" name="works" />
 }
+/** A choice whose line under it follows the value (the debt's kind). */
+export const HintOfChoice: Story = {
+  render: (): ReactElement => <Demo op="debt.create" name="kind" />
+}
+export const ToggleWithHint: Story = {
+  render: (): ReactElement => <Demo op="debt.create" name="startPaid" />
+}

@@ -183,7 +183,7 @@ describe('phone forms', () => {
       })
     )
     expect(text).toContain('Витрата')
-    expect(text).toContain('Назва: Кава')
+    expect(text).toContain('На що: Кава')
     expect(text).toContain('Сума: 85.5')
     expect(text).toContain('Категорія: Розваги')
   })
