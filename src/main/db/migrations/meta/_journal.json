@@ -225,6 +225,13 @@
       "when": 1797074732223,
       "tag": "0031_retainer_pause",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1797079571615,
+      "tag": "0032_card_completed_by_column",
+      "breakpoints": true
     }
   ]
 }

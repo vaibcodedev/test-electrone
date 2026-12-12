@@ -14,7 +14,7 @@ import { boardColumns, boards, cardChecklist, cards } from '../../db/schema'
 import { newId, now } from '../../core/util'
 import { splitTags } from '../context'
 import { nextRepeatDue, normalizeRepeat, parseRepeat } from '../card-repeat'
-import type { CardRow } from './model'
+import { completionOnMove, type CardRow } from './model'
 import { BoardsStore } from './store'
 
 /** Cards: create, repeat, move, checklist, due dates and the calendar. */
@@ -32,7 +32,7 @@ export abstract class BoardsCards extends BoardsStore {
         repeatNextId: null,
         boardId: col.boardId,
         position: this.nextCardPosition(data.columnId),
-        completedAt: col.isDone ? now() : null
+        ...completionOnMove(null, false, col.isDone, now())
       },
       tagIds
     )
@@ -73,7 +73,8 @@ export abstract class BoardsCards extends BoardsStore {
         repeat: rule,
         repeatNextId: null,
         position: this.nextCardPosition(target.id),
-        completedAt: null
+        completedAt: null,
+        completedByColumn: false
       },
       tagIds
     )
@@ -130,7 +131,7 @@ export abstract class BoardsCards extends BoardsStore {
           updatedAt: now(),
           // Between two «Готово» columns the card stays closed when it was: not «done this week» again.
           ...(movedColumn
-            ? { completedAt: target.isDone ? (card.completedAt ?? now()) : null }
+            ? completionOnMove(card.completedAt, !!from?.isDone, target.isDone, now())
             : {})
         })
         .where(eq(cards.id, cardId))
