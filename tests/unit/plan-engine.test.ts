@@ -237,13 +237,43 @@ describe('worked example: 200 000 ₴ in 8 months', () => {
         billingMonth: 0
       }
     )
-    const r = forecastPlans(c).plans[0]
-    expect(r.breakdown?.regular).toBe(15500)
+    const f = forecastPlans(c)
+    const r = f.plans[0]
+    // The breakdown is January's: the yearly domain is paid whole then.
+    expect(r.breakdown?.regular).toBe(16600)
+    expect(f.months.find((m) => m.month === '2027-02')!.regular).toBe(15400)
     expect(r.cuts.map((x) => [x.title, x.monthly])).toEqual([
       ['Netflix', 400],
       ['Домен', 100]
     ])
     expect(r.cutsTotal).toBe(500)
+  })
+
+  it('a yearly payment is spent whole in its month, not 1/12 every month', () => {
+    // A 12 000 domain paid in March, a plan until April: March must have all 12 000, the other months nothing of it.
+    const p = plan({ amount: 50000, startMonth: '2027-01', deadline: '2027-04' })
+    const c = example({ plans: [p] })
+    c.regularPayments.push({
+      id: 'dom',
+      title: 'Домен',
+      amount: 12000,
+      currency: 'UAH',
+      period: 'yearly',
+      essential: true,
+      startedAt: null,
+      billingDay: 10,
+      billingMonth: 2
+    })
+    const f = forecastPlans(c)
+    const regular = (m: string): number => f.months.find((x) => x.month === m)!.regular
+    expect(regular('2027-01')).toBe(15000)
+    expect(regular('2027-02')).toBe(15000)
+    expect(regular('2027-03')).toBe(27000)
+    expect(regular('2027-04')).toBe(15000)
+    // 18 000 free a month but March has 6 000: 72 000 − 12 000 = 60 000 by April — the 50 000 still fits.
+    expect(f.plans[0].status).toBe('fits')
+    const big = plan({ amount: 66000, startMonth: '2027-01', deadline: '2027-04' })
+    expect(forecastPlans({ ...c, plans: [big] }).plans[0].status).toBe('short')
   })
 })
 
