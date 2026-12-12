@@ -65,7 +65,7 @@ export const SubscriptionsSection = memo(function SubscriptionsSection({
   const total = sumByCurrency(mine, (r) => [r.currency, r.amount])
   const paidTotal = sumByCurrency(
     mine?.filter((r) => r.expenseId),
-    (r) => [r.currency, r.paidAmount ?? r.amount]
+    (r) => [r.paidCurrency ?? r.currency, r.paidAmount ?? r.amount]
   )
 
   return (

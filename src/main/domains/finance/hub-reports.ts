@@ -79,7 +79,15 @@ export abstract class FinanceReports extends FinanceStore {
         billingDayIn(s, month) ?? (e ? billingDayIn({ ...s, startedAt: null }, month) : null)
       return dueAt === null
         ? []
-        : [{ ...s, dueAt, expenseId: e?.id ?? null, paidAmount: e?.amount ?? null }]
+        : [
+            {
+              ...s,
+              dueAt,
+              expenseId: e?.id ?? null,
+              paidAmount: e?.amount ?? null,
+              paidCurrency: e ? (e.currency as Currency) : null
+            }
+          ]
     })
   }
 

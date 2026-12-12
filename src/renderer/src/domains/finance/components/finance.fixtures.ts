@@ -118,6 +118,7 @@ const sub = (
   dueAt: FROM + 11 * DAY,
   expenseId: paid ? `e-${id}` : null,
   paidAmount: paid ? amount : null,
+  paidCurrency: paid ? 'USD' : null,
   ...extra
 })
 
