@@ -354,3 +354,43 @@ describe('«не позначено» on the month tiles', () => {
     }
   })
 })
+
+describe('switching a regular payment or income back on', () => {
+  it('starts it today: the months it was off are not filled with «не позначено» again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(at(2026, 5, 10))
+    try {
+      const api = fin.api()
+      const start = at(2026, 1, 1)
+      const sub = await api.createSubscription({
+        title: 'Оренда',
+        amount: 100,
+        billingDay: 5,
+        startedAt: start
+      })
+      const inc = await api.createRegularIncome({
+        title: 'Зарплата',
+        amount: 1,
+        day: 5,
+        startedAt: start
+      })
+      await api.updateSubscription({ id: sub.id, patch: { active: false } })
+      await api.updateRegularIncome({ id: inc.id, patch: { active: false } })
+      expect(await api.subscriptionMonth({ month: '2026-03' })).toEqual([])
+      await api.updateSubscription({ id: sub.id, patch: { active: true } })
+      await api.updateRegularIncome({ id: inc.id, patch: { active: true } })
+      // March stays as it was while it was off; May's day (5th) is behind today — the first is in June.
+      expect(await api.subscriptionMonth({ month: '2026-03' })).toEqual([])
+      expect(await api.regularIncomeMonth({ month: '2026-03' })).toEqual([])
+      expect(await api.subscriptionMonth({ month: '2026-05' })).toEqual([])
+      expect((await api.subscriptionMonth({ month: '2026-06' })).map((s) => s.id)).toEqual([sub.id])
+      // A plain edit of an active one never moves its start.
+      await api.updateSubscription({ id: sub.id, patch: { amount: 120 } })
+      expect((await api.subscriptions()).find((s) => s.id === sub.id)!.startedAt).toBe(
+        new Date(2026, 4, 10).getTime()
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
