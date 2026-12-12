@@ -48,7 +48,7 @@ export const note: FormSpec = {
   fields: () => [
     { name: 'title', label: 'Назва', kind: 'text' },
     { name: 'body', label: 'Текст', kind: 'area' },
-    { name: 'folder', label: 'Папка', kind: 'text', folded: true }
+    { name: 'folder', label: 'Тека', kind: 'text', folded: true }
   ]
 }
 

@@ -71,7 +71,7 @@ export function useCredentialDraft(initial?: Credential, owners?: OwnerChoice): 
   const L = schema ? limitsOf(schema) : {}
   const R = schema ? rangesOf(schema) : {}
   const payload = kind ? buildPayload(kind, values, secrets, cleared, pairs) : null
-  // «Для»: a new access goes to the picked owner; an edited one moves only when the pick changed.
+  // «Належить до»: a new access goes to the picked owner; an edited one moves only when the pick changed.
   const ownerPatch: Record<string, string | null> | null = !owners
     ? null
     : initial && target === startTarget

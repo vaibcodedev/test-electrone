@@ -118,7 +118,7 @@ export function ProjectFields({
             ]}
           />
         </Field>
-        <Field label="Кнопка «Запустити»">
+        <Field label="Скрипт для «Запустити»">
           <Select
             value={p.mainScript && p.mainScript in p.scripts ? p.mainScript : AUTO}
             onValueChange={(v) => save({ mainScript: v === AUTO ? '' : v })}

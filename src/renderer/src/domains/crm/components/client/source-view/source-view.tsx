@@ -42,7 +42,7 @@ export function SourceView({
           {c.totalSpent !== null && (
             <InfoRow label="Витрачено">{fmtMoney(c.totalSpent, c.currency)}</InfoRow>
           )}
-          {c.hireRate !== null && <InfoRow label="Найм">{fmtPercent(c.hireRate)}</InfoRow>}
+          {c.hireRate !== null && <InfoRow label="Частка найму">{fmtPercent(c.hireRate)}</InfoRow>}
           {c.paymentVerified !== null && (
             <InfoRow label="Оплата">
               {c.paymentVerified ? 'верифікована' : 'не верифікована'}

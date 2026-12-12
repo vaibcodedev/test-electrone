@@ -71,7 +71,7 @@ export function ClientPlatformFields({
           onValidityChange={onInvalidChange?.('totalSpent')}
         />
         <NumberField
-          label="Найм"
+          label="Частка найму"
           value={value.hireRate}
           {...CLIENT_R.hireRate}
           placeholder="Напр.: 70"

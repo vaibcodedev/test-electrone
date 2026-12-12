@@ -38,7 +38,7 @@ export function CredentialForm({
 }: {
   initial?: Credential
   owner: CredentialOwner
-  /** On the client page: «Для» — the whole client or one of its projects. */
+  /** On the client page: «Належить до» — the whole client or one of its projects. */
   owners?: OwnerChoice
   onDone: () => void
 }): ReactElement {
@@ -84,7 +84,7 @@ export function CredentialForm({
             )}
           </div>
           {kind && owners && owners.projects.length > 0 && (
-            <Field label="Для" htmlFor={`${uid}-owner`} className="col-span-2">
+            <Field label="Належить до" htmlFor={`${uid}-owner`} className="col-span-2">
               <Choice
                 id={`${uid}-owner`}
                 className="sm:max-w-80"

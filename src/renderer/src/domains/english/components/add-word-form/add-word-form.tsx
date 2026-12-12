@@ -25,7 +25,7 @@ const REQUIRED = requiredOf(wordInputSchema)
 const MORE: { key: Exclude<keyof typeof EMPTY, 'term'>; label: string; placeholder: string }[] = [
   { key: 'translation', label: 'Переклад', placeholder: 'Напр.: викатка' },
   { key: 'example', label: 'Приклад', placeholder: "Напр.: We'll do a staged rollout" },
-  { key: 'context', label: 'Джерело', placeholder: 'Напр.: Slack, PR' }
+  { key: 'context', label: 'Де трапилось', placeholder: 'Напр.: Slack, PR' }
 ]
 
 /**

@@ -142,7 +142,7 @@ export const AI_ACTIONS: Record<AiActionType, AiActionMeta> = {
   create_redflag: {
     entity: 'redflag',
     fields: '{title, signs: how to spot it, action: what to do, severity: 1-3}',
-    edit: [TITLE, f('signs', 'Ознаки', 'text'), f('action', 'Що робити', 'text')],
+    edit: [TITLE, f('signs', 'Як розпізнати', 'text'), f('action', 'Що робити', 'text')],
     titleKey: 'title'
   },
   create_case: {
@@ -151,7 +151,7 @@ export const AI_ACTIONS: Record<AiActionType, AiActionMeta> = {
       '{title, client?, niche?, problem, whatDone, result, stack?, url?, textEn?: English text for the platform}',
     edit: [
       TITLE,
-      f('problem', 'Задача', 'text'),
+      f('problem', 'Завдання клієнта', 'text'),
       f('whatDone', 'Що зроблено', 'text'),
       f('result', 'Результат', 'text')
     ],

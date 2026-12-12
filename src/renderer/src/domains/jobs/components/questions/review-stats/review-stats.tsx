@@ -42,7 +42,7 @@ export function ReviewStats({ question }: { question: InterviewQuestion }): Reac
           />
           <div className="col-span-2 grid">
             <StatCell
-              label="Дається"
+              label="Легкість"
               value={easeLabel(question.ease)}
               hint="Наскільки легко дається питання за вашими оцінками. Чим важче, тим частіше воно трапляється."
             />
