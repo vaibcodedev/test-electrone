@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { cn } from '@/lib/utils'
 import { DetailShownContext } from '@/components/layouts/master-detail'
-import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
+import { CollectionSkeleton } from '../collection-skeleton'
 import { ListEnd } from '../list-end'
 import { listBoxClass, renderListFallback } from '../list-fallback'
 import {
@@ -156,19 +156,7 @@ export function VirtualGrid<T>({
     empty,
     // Same column rule as the real grid (auto-fill by minColumnWidth), cards of the estimated row height.
     skeleton: () => (
-      <div
-        className="grid"
-        style={{
-          gap,
-          gridTemplateColumns: stacked
-            ? 'minmax(0, 1fr)'
-            : `repeat(auto-fill, minmax(min(${minColumnWidth}px, 100%), 1fr))`
-        }}
-      >
-        {Array.from({ length: 8 }, (_, i) => (
-          <CardSkeleton key={i} height={rowHeight} />
-        ))}
-      </div>
+      <CollectionSkeleton shape={{ tiles: { minColumnWidth, rowHeight, gap, stacked } }} />
     )
   })
   if (fallback) return fallback

@@ -25,6 +25,7 @@ import { bindMenu } from '@/components/common/record-menu'
 import { IDEA_STATUS_LABEL } from '../model/labels'
 import { ideaMenu } from '../model/menu'
 import { VIEW_KEY } from '../model/constants'
+import { ROW_HEIGHT } from '../model/skeleton'
 import { IdeaDetail } from '../components/idea-detail'
 import { IdeaRow } from '../components/idea-row'
 import { IdeaTile } from '../components/idea-tile'
@@ -116,7 +117,7 @@ export function IdeasPage(): ReactElement {
                   )
                 }}
                 rows={{
-                  estimateSize: 84,
+                  estimateSize: ROW_HEIGHT,
                   render: (idea) => (
                     <IdeaRow
                       idea={idea}

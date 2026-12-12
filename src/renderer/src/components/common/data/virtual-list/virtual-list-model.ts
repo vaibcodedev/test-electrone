@@ -8,6 +8,25 @@ export const ENTER_WINDOW_MS = 600
 export const END_NOTE_FROM = 20
 /** How long the first-page skeleton waits before it shows (no one-frame flash). */
 export const LIST_SKELETON_DELAY = 150
+
+/** VirtualList's own defaults: a row's estimated height and the gap between rows. */
+export const LIST_ROW = { height: 64, gap: 6 } as const
+
+/**
+ * What a collection's first-page skeleton repeats: VirtualList rows (`estimateSize`, `gap`) or VirtualGrid tiles
+ * (`minColumnWidth`, `rowHeight`, `gap`; `stacked` — one column beside an open record).
+ */
+export type CollectionShape =
+  | { rows: { height: number; gap: number } }
+  | { tiles: { minColumnWidth: number; rowHeight: number; gap: number; stacked?: boolean } }
+
+/** Stubs of `step` px that fill the window along `axis` (one more: the box clips what doesn't fit). */
+export function stubCount(step: number, axis: 'x' | 'y' = 'y'): number {
+  const room =
+    typeof window === 'undefined' ? 900 : axis === 'y' ? window.innerHeight : window.innerWidth
+  return Math.max(1, Math.ceil(room / Math.max(1, step)) + (axis === 'y' ? 1 : 0))
+}
+
 /**
  * A list that scrolls on the page hangs its scrollbar lane (8px, globals.css) in the padding on its right: the rows
  * end where the page header ends, not 8px short of it (docs/design-system.md §4). A list in a card with its own

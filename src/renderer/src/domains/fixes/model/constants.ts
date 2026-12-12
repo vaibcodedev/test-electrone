@@ -7,8 +7,7 @@ export const LIMITS = limitsOf(fixInputSchema)
 export const NO_DETAILS = 'Текст помилки й рішення ще не додано'
 /** The row of an error without its text (it shows only the error's first line). */
 export const NO_ERROR_TEXT = 'Тексту помилки ще немає'
-/** «Плитки / Список» of the page in the UI store. */
-export const VIEW_KEY = 'fixes'
+export { VIEW_KEY } from './skeleton'
 
 export type ResolvedFilter = 'open' | 'resolved'
 

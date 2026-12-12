@@ -23,6 +23,7 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { noteMenu } from '../model/menu'
 import { NEW_TITLE, NO_FOLDER, VIEW_KEY } from '../model/constants'
+import { ROW_HEIGHT } from '../model/skeleton'
 import { NoteDetail } from '../components/note-detail'
 import { NoteRow } from '../components/note-row'
 import { NoteTile } from '../components/note-tile'
@@ -164,7 +165,7 @@ export function NotesPage(): ReactElement {
                 )
               }}
               rows={{
-                estimateSize: 84,
+                estimateSize: ROW_HEIGHT,
                 render: (n) => (
                   <NoteRow
                     note={n}

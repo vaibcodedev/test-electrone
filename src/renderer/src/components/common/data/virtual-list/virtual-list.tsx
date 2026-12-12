@@ -1,8 +1,8 @@
 import { useCallback, type ReactElement, type ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { cn } from '@/lib/utils'
-import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { ListEnd } from './list-end'
+import { CollectionSkeleton } from './collection-skeleton'
 import { listBoxClass, renderListFallback } from './list-fallback'
 import {
   useEntering,
@@ -13,7 +13,7 @@ import {
 } from './use-virtual-rows'
 import { useListScroller } from './use-list-scroller'
 import { useListPlace } from './use-list-place'
-import type { InfiniteProps } from './virtual-list-model'
+import { LIST_ROW, type InfiniteProps } from './virtual-list-model'
 
 /**
  * Virtualized vertical list (TanStack Virtual) with dynamic row heights and infinite loading.
@@ -25,8 +25,8 @@ export function VirtualList<T>({
   items,
   getKey,
   renderItem,
-  estimateSize = 64,
-  gap = 6,
+  estimateSize = LIST_ROW.height,
+  gap = LIST_ROW.gap,
   overscan = 8,
   className,
   innerClassName,
@@ -108,11 +108,10 @@ export function VirtualList<T>({
     onRetry,
     empty,
     skeleton: () => (
-      <div className={cn('flex flex-col', innerClassName)} style={{ gap }}>
-        {Array.from({ length: 8 }, (_, i) => (
-          <RowSkeleton key={i} height={estimateSize} />
-        ))}
-      </div>
+      <CollectionSkeleton
+        shape={{ rows: { height: estimateSize, gap } }}
+        className={innerClassName}
+      />
     )
   })
   if (fallback) return fallback

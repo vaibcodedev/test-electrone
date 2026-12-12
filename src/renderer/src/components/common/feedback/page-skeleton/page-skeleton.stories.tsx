@@ -22,7 +22,35 @@ type Story = StoryObj<typeof meta>
 
 export const List: Story = { args: { kind: 'list' } }
 
-export const ListWithFilters: Story = { args: { kind: 'list', filters: { chips: 4, tags: true } } }
+export const ListWithFilters: Story = {
+  args: { kind: 'list', shape: { filters: { chips: 4, tags: true } } }
+}
+
+/** Text tiles under a quick-add field (Ідеї): the list's own first-page skeleton under the header. */
+export const TilesWithLead: Story = {
+  args: {
+    kind: 'grid',
+    shape: {
+      filters: { chips: 4 },
+      list: { tiles: { minColumnWidth: 248, rowHeight: 180 }, lead: 44 }
+    }
+  }
+}
+
+/** A page of cards (`blocks`): a row of five tiles, one wide card, three cards. */
+export const Blocks: Story = {
+  args: {
+    kind: 'overview',
+    shape: {
+      header: { subtitle: false },
+      blocks: [
+        [1, 1, 1, 1, 1].map(() => ({ span: 1, height: 120 })),
+        [{ span: 1, height: 200 }],
+        [1, 1, 1].map(() => ({ span: 1, height: 160 }))
+      ]
+    }
+  }
+}
 
 export const Grid: Story = { args: { kind: 'grid' } }
 

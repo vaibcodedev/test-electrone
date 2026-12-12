@@ -25,8 +25,56 @@ export interface SkeletonFilters {
   tags?: boolean
 }
 
+/**
+ * What the page's PageHeader holds besides the title, so its stub has the same height: `subtitle` — the line under
+ * the title (false on the finance hub, where no tab has one), `actions` — buttons on the right of the title row.
+ */
+export interface SkeletonHeader {
+  subtitle?: boolean
+  actions?: number
+}
+
+/**
+ * The list region of a collection page (`list` / `grid`): what its VirtualList (`rows`: `estimateSize`, `gap`) or
+ * VirtualGrid (`tiles`: `minColumnWidth`, `rowHeight`, `gap`) draws while loading — the page passes the same
+ * constants to the list. `viewKey` — the page's «Плитки / Список» key in the UI store (tiles unless the list was
+ * chosen); `lead` — the height of a field over the list in its region (quick add «Нова ідея…»).
+ */
+export interface SkeletonCollection {
+  rows?: { height: number; gap?: number }
+  tiles?: { minColumnWidth: number; rowHeight: number; gap?: number }
+  viewKey?: string
+  lead?: number
+}
+
+/**
+ * One card of a page made of cards (`overview`, `form`, `detail`): `span` — its share of the row (`fr`), `height` —
+ * its height in the usual state at 1440 px (cards follow their content, there is no token for it).
+ */
+export interface SkeletonBlock {
+  span: number
+  height: number
+}
+
+/**
+ * The shape a route promises before its page arrives (route `handle`), drawn by the route skeleton and by the page's
+ * own PageSkeleton alike: the stub of its header, the hub tab row (`hub`), the filter row (`filters`; none without
+ * it), the list region (`list`) or the rows of cards under the header (`blocks`, 12px apart like PageGrid).
+ */
+export interface SkeletonShape {
+  filters?: SkeletonFilters
+  header?: SkeletonHeader
+  hub?: string
+  list?: SkeletonCollection
+  blocks?: readonly (readonly SkeletonBlock[])[]
+}
+
+/** `blocks` of `n` equal cards `height` px high in one row (tiles of a summary row). */
+export const blockRow = (n: number, height: number, span = 1): SkeletonBlock[] =>
+  Array.from({ length: n }, () => ({ span, height }))
+
 /** `header: false` — BodySkeleton: the page has already drawn its PageHeader, only the body is loading. */
-export type SkeletonLayoutProps = { filters?: SkeletonFilters; header?: boolean }
+export type SkeletonLayoutProps = { shape?: SkeletonShape; header?: boolean }
 
 /** How long a skeleton waits before it shows (no one-frame flash of a chunk that arrives at once). */
 export const SKELETON_DELAY = 150
