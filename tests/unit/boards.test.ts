@@ -66,6 +66,36 @@ describe('«Готово» column flag', () => {
     expect(v.db.orm.select().from(cards).where(eq(cards.id, card.id)).get()?.completedAt).toBe(1000)
   })
 
+  it('a column made «Готово» closes its live cards and continues their series; the trash is left alone', async () => {
+    const board = await v.api.boards.create({ title: 'Дошка' })
+    const cols = v.boards.columns(board.id)
+    const col = cols[1]
+    const daily = await v.api.cards.create({
+      boardId: board.id,
+      columnId: col.id,
+      title: 'Щоденне',
+      dueAt: new Date().setHours(9, 0, 0, 0),
+      repeat: { freq: 'daily' }
+    })
+    const trashed = await v.api.cards.create({
+      boardId: board.id,
+      columnId: col.id,
+      title: 'Кошик'
+    })
+    await v.api.cards.remove(trashed.id)
+    const row = (id: string): typeof cards.$inferSelect | undefined =>
+      v.db.orm.select().from(cards).where(eq(cards.id, id)).get()
+
+    await v.api.boards.updateColumn({ id: col.id, patch: { isDone: true } })
+    expect(row(daily.id)?.completedAt).not.toBeNull()
+    expect(row(daily.id)?.repeatNextId).not.toBeNull()
+    expect(row(row(daily.id)!.repeatNextId!)).toMatchObject({ title: 'Щоденне', completedAt: null })
+    expect(row(trashed.id)?.completedAt).toBeNull()
+    // Restored into a column that is «Готово» now, the card is closed like its neighbours.
+    v.trash.restore({ type: 'card', id: trashed.id })
+    expect(row(trashed.id)?.completedAt).not.toBeNull()
+  })
+
   it('moving a closed card to another «Готово» column, or with its column deleted, keeps the date', async () => {
     const board = await v.api.boards.create({ title: 'Дошка' })
     const done = v.boards.columns(board.id).find((c) => c.isDone)!
@@ -154,7 +184,8 @@ describe('repeating cards', () => {
     expect(await live(board.id)).toHaveLength(1)
   })
 
-  it('no next card: done → done, created in «Готово», «Готово» flag switched on, a card that doesn’t repeat', async () => {
+  // A column switched to «Готово» does continue the series: see «a column made «Готово» closes its live cards».
+  it('no next card: done → done, created in «Готово», a card that doesn’t repeat', async () => {
     const { board, cols, done, card } = await repeating()
     const archive = await v.api.boards.addColumn({
       boardId: board.id,
@@ -169,7 +200,6 @@ describe('repeating cards', () => {
     expect(
       (await v.api.cards.move({ cardId: inDone.id, columnId: archive.id, index: 0 }))?.spawned
     ).toBeUndefined()
-    await v.api.boards.updateColumn({ id: cols[1].id, patch: { isDone: true } })
     const plain = await v.api.cards.create({
       boardId: board.id,
       columnId: cols[0].id,

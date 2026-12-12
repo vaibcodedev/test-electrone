@@ -219,17 +219,25 @@ export abstract class BoardsStore {
 
   /**
    * A restored card whose column was deleted meanwhile («Видалити колонку разом з картками») would be
-   * invisible on its board: it goes to the end of the board's first column instead.
+   * invisible on its board: it goes to the end of the board's first column instead. In its own column it is closed
+   * or reopened to match it.
    */
   private reattachCard(card: CardRow): void {
-    if (
-      this.db
-        .select({ id: boardColumns.id })
-        .from(boardColumns)
-        .where(eq(boardColumns.id, card.columnId))
-        .get()
-    )
+    const own = this.db
+      .select({ isDone: boardColumns.isDone })
+      .from(boardColumns)
+      .where(eq(boardColumns.id, card.columnId))
+      .get()
+    if (own) {
+      // The column may have become (or stopped being) «Готово» while the card was in the trash.
+      if (own.isDone !== (card.completedAt !== null))
+        this.db
+          .update(cards)
+          .set({ completedAt: own.isDone ? now() : null })
+          .where(eq(cards.id, card.id))
+          .run()
       return
+    }
     const first = this.columns(card.boardId)[0]
     if (!first)
       throw new UserError('На дошці немає колонок — додайте колонку й відновіть картку ще раз')
