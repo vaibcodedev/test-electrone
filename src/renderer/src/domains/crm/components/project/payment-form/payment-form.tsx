@@ -58,6 +58,12 @@ export function PaymentForm({
   const [cur, setCur] = useState<Currency>(initial?.currency ?? currency)
   const [status, setStatus] = useState<PaymentStatus>(initial?.status ?? 'expected')
   const [due, setDue] = useState<number | null>(initial?.dueAt ?? null)
+  // The day the money came (counted in its month); today until the person picks another one.
+  const [now] = useState(() => Date.now())
+  const [paidAt, setPaidAt] = useState<number | null>(
+    () => initial?.paidAt ?? (initial?.status === 'paid' ? now : null)
+  )
+  const paid = status === 'paid'
   const [note, setNote] = useState(initial?.note ?? '')
   const what = stage ? 'Етап' : 'Оплату'
   const create = useApiMutation('payments', 'create', {
@@ -89,6 +95,7 @@ export function PaymentForm({
     cur === initial.currency &&
     status === initial.status &&
     due === initial.dueAt &&
+    (!paid || paidAt === initial.paidAt) &&
     note === initial.note
   // An empty sum (required) or a field showing an error: the button is off and Enter adds nothing.
   const { attach, reason: gateReason, attempted, submit } = useFormGate(true, pending)
@@ -104,7 +111,15 @@ export function PaymentForm({
           submit(e, () => {
             const value = amountRef.current
             if (amountBad || pending || blocked || unchanged || !value) return
-            const values = { amount: value, currency: cur, status, dueAt: due, note }
+            // Not paid: the date isn't sent — the stage keeps the one it had, for when it is paid again.
+            const values = {
+              amount: value,
+              currency: cur,
+              status,
+              dueAt: due,
+              note,
+              ...(paid ? { paidAt: paidAt ?? Date.now() } : {})
+            }
             if (initial) update.mutate({ id: initial.id, patch: values })
             else create.mutate({ projectId, ...values })
           })
@@ -140,17 +155,32 @@ export function PaymentForm({
             <Choice
               id={`${uid}-status`}
               value={status}
-              onChange={(v) => v && setStatus(v)}
+              onChange={(v) => {
+                if (!v) return
+                setStatus(v)
+                if (v === 'paid' && paidAt === null) setPaidAt(Date.now())
+              }}
               options={PAYMENT_STATUSES.map((s) => ({ value: s, label: PAYMENT_STATUS_LABEL[s] }))}
             />
           </Field>
           <Field label="Термін">
             <DatePicker value={due} onChange={setDue} placeholder="Без терміну" />
           </Field>
+          {paid && (
+            <Field label="Дата оплати" htmlFor={`${uid}-paid`}>
+              <DatePicker
+                id={`${uid}-paid`}
+                value={paidAt}
+                onChange={(v) => v !== null && setPaidAt(v)}
+                clearable={false}
+                max={now}
+              />
+            </Field>
+          )}
           <Field
             label={stage ? 'Етап' : 'Коментар'}
             htmlFor={`${uid}-note`}
-            className="col-span-2 @3xl:col-span-4"
+            className={paid ? '@3xl:col-span-3' : 'col-span-2 @3xl:col-span-4'}
           >
             <Input
               id={`${uid}-note`}

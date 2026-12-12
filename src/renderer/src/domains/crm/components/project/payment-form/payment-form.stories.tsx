@@ -24,3 +24,5 @@ type Story = StoryObj<typeof meta>
 export const NewStage: Story = {}
 export const NewPayment: Story = { args: { stage: false, remaining: undefined } }
 export const EditExisting: Story = { args: { initial: PAYMENTS[1] } }
+/** A paid stage: «Дата оплати» shows the day the money came (no future days in its calendar). */
+export const EditPaid: Story = { args: { initial: PAYMENTS[0] } }

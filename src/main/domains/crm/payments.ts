@@ -5,9 +5,17 @@ import { paymentInputSchema, paymentPatchSchema, type Payment } from '@shared/do
 import { fmtMoney } from '@shared/money'
 import { payments, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
-import { newId, now, NotFoundError, UserError } from '../../core/util'
+import { endOfDay, newId, now, NotFoundError, UserError } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
 import { toPayment, type ProjectRepo } from './shared'
+
+/** «Оплачено» is a day that has come: money received tomorrow is still expected. */
+function assertPaidNotAhead(paidAt: number | null | undefined): void {
+  if (paidAt != null && paidAt > endOfDay(now()))
+    throw new UserError(
+      'Дата оплати не може бути в майбутньому — вкажіть день, коли гроші прийшли.'
+    )
+}
 
 /** Payments (stages) of projects; a fixed-price project's stages never add up past its price. */
 export class Payments {
@@ -40,6 +48,7 @@ export class Payments {
       },
       create: async (input) => {
         const data = paymentInputSchema.parse(input)
+        assertPaidNotAhead(data.paidAt)
         const project = this.projectRepo.rowOrThrow(data.projectId)
         this.assertWithinPrice(project, data.amount, data.currency)
         const row = this.db
@@ -56,6 +65,7 @@ export class Payments {
       },
       update: async (args) => {
         const { id, patch } = updateArgs(paymentPatchSchema).parse(args)
+        assertPaidNotAhead(patch.paidAt)
         const cur = this.db.select().from(payments).where(eq(payments.id, id)).get()
         if (!cur) throw new NotFoundError('Оплата', id)
         // Re-check the budget when the stage counts again too: un-cancelling it can push past the price.
@@ -74,10 +84,10 @@ export class Payments {
           )
         }
         const values = { ...patch }
-        if (patch.status === 'paid' && !cur.paidAt && patch.paidAt === undefined)
-          values.paidAt = now()
-        if (patch.status && patch.status !== 'paid' && patch.paidAt === undefined)
-          values.paidAt = null
+        // The date the money came is the person's: leaving «Оплачено» keeps it (every sum reads only paid stages),
+        // so marking it paid again brings the same date back instead of today.
+        const paidAt = patch.paidAt !== undefined ? patch.paidAt : cur.paidAt
+        if (status === 'paid' && paidAt === null) values.paidAt = now()
         const row = this.db
           .update(payments)
           .set(values)
