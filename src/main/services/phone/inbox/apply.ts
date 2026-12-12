@@ -42,6 +42,12 @@ import {
   editWord
 } from './apply-edit'
 import { editDebt, editExpense, editIncome, editPlan } from './apply-edit-finance'
+import {
+  createRegularIncome,
+  editRegularIncome,
+  paySubscription,
+  receiveRegularIncome
+} from './apply-regular'
 import type { Applied, ApplyContext } from './types'
 
 /** What the windows reload after an operation (the same types the app's own writes announce). */
@@ -55,7 +61,10 @@ export const CHANGED: Record<PhoneOpType, EntityType[]> = {
   'project.create': ['project'],
   'project.time': ['project'],
   'income.create': ['project'],
+  'regular-income.create': ['project'],
+  'regular-income.receive': ['project'],
   'expense.create': ['project'],
+  'subscription.pay': ['project'],
   'debt.create': ['debt'],
   'debt.repay': ['debt'],
   'plan.create': ['finplan'],
@@ -72,6 +81,7 @@ export const CHANGED: Record<PhoneOpType, EntityType[]> = {
   'client.update': ['client'],
   'project.update': ['project'],
   'income.update': ['project'],
+  'regular-income.update': ['project'],
   'expense.update': ['project'],
   'debt.update': ['debt'],
   'plan.update': ['finplan'],
@@ -112,8 +122,14 @@ export async function applyOp(
       return createProject(ctx, op)
     case 'income.create':
       return createIncome(ctx, op)
+    case 'regular-income.create':
+      return createRegularIncome(ctx, op)
+    case 'regular-income.receive':
+      return receiveRegularIncome(ctx, op)
     case 'expense.create':
       return createExpense(ctx, op)
+    case 'subscription.pay':
+      return paySubscription(ctx, op)
     case 'debt.create':
       return createDebt(ctx, op)
     case 'debt.repay':
@@ -146,6 +162,8 @@ export async function applyOp(
       return editProject(ctx, op)
     case 'income.update':
       return editIncome(ctx, op)
+    case 'regular-income.update':
+      return editRegularIncome(ctx, op)
     case 'expense.update':
       return editExpense(ctx, op)
     case 'debt.update':

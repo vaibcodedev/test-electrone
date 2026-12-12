@@ -1,8 +1,24 @@
 /** Доходи й витрати: month totals and records as Vault counted them — the phone only shows the numbers. */
 import { EXPENSE_CATEGORY_LABEL, INCOME_KIND_LABEL } from '@shared/domain/finance'
 import type { SectionData } from '@shared/domain/phone'
+import { monthOf } from '@shared/domain/plans/months'
 import { day, entry, facts, labelOf, monthName, prose, sum, sums, tileSums } from './helpers'
+import {
+  incomesIn,
+  monthKey,
+  PAYMENT_PREFIX,
+  paymentsIn,
+  regularIncomeEntry,
+  regularIncomeMonthEntry,
+  type RegularPayment
+} from './regular'
 import type { Entry, Figure, Group, Mark } from './types'
+
+/**
+ * The records of each month («Регулярні доходи на <місяць>»), kept for opening a record of a month the list was
+ * switched to: never listed, counted or searched (sections.ts).
+ */
+export const MONTH_RECORDS = 'regular-months'
 
 type Month = SectionData<'income'>['months'][number]
 
@@ -100,9 +116,21 @@ export function incomeGroups(data: SectionData<'income'>): SectionParts {
       ]
     })
   )
+  // A month's list carries the occurrences (filters/money.ts); the whole copy — the templates, and each month aside.
+  const regular = data.regular ?? []
+  const ofMonth = regular.flatMap((r) =>
+    r.occurrences?.length ? [regularIncomeMonthEntry(r, r.occurrences[0].key.slice(0, 7))] : []
+  )
+  const templates = regular.filter((r) => !r.occurrences).map(regularIncomeEntry)
+  const byMonth = (data.regularMonths ?? []).flatMap((m) =>
+    incomesIn(data, m.month).map((r) => regularIncomeMonthEntry(r, m.month))
+  )
   return {
     summary: monthTiles(latest(data.months)),
     groups: [
+      { id: 'regular', title: 'Регулярні доходи', entries: ofMonth },
+      { id: 'regular-templates', title: 'Регулярні доходи', entries: templates },
+      { id: MONTH_RECORDS, title: '', entries: byMonth },
       { id: 'contracts', title: 'Оплати за проєктами', entries: contracts },
       { id: 'other', title: 'Інші доходи', entries: other },
       {
@@ -131,38 +159,15 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
       ]
     })
   )
-  const regular = data.regular.map((s) =>
-    entry({
-      key: `r-${s.id}`,
-      title: s.title,
-      hint: `${labelOf(PAYMENT_PERIOD, s.period)}, ${s.billingDay}-го`,
-      // Paid for the month: what was paid, as Vault's «Оплачено» counts it.
-      aside: sum(s.paid ? (s.paidAmount ?? s.amount) : s.amount, s.currency),
-      marks: [
-        ...(s.paid ? [{ text: 'Оплачено', tone: 'success' as const }] : []),
-        { text: labelOf(EXPENSE_CATEGORY_LABEL, s.category), tone: 'outline' },
-        ...(s.essential ? [{ text: 'Обов’язковий', tone: 'soft' as const }] : []),
-        ...(s.active ? [] : [{ text: 'Вимкнено', tone: 'soft' as const }]),
-        ...(s.ownExpense ? [] : [{ text: 'Платить клієнт', tone: 'info' as const }])
-      ],
-      blocks: [
-        {
-          type: 'hero',
-          label: labelOf(PAYMENT_PERIOD, s.period),
-          value: sum(s.amount, s.currency),
-          aside: s.dueAt === undefined ? `Списання ${s.billingDay}-го` : `Списання ${day(s.dueAt)}`,
-          caption: s.paid
-            ? `Оплачено за місяць: ${sum(s.paidAmount ?? s.amount, s.currency)}`
-            : undefined
-        },
-        ...prose(s.note, 'Нотатка')
-      ]
-    })
+  const regular = data.regular.map((s) => paymentEntry(s))
+  const byMonth = (data.regularMonths ?? []).flatMap((m) =>
+    paymentsIn(data, m.month).map((s) => paymentEntry(s))
   )
   return {
     summary: monthTiles(latest(data.months)),
     groups: [
       { id: 'regular', title: 'Регулярні платежі', entries: regular },
+      { id: MONTH_RECORDS, title: '', entries: byMonth },
       { id: 'items', title: 'Витрати', entries: items },
       {
         id: 'months',
@@ -171,4 +176,34 @@ export function expenseGroups(data: SectionData<'expenses'>): SectionParts {
       }
     ]
   }
+}
+
+/** A regular payment; of a month (`dueAt` set: the month's row) — with what was paid for it. */
+function paymentEntry(s: RegularPayment): Entry {
+  return entry({
+    key: monthKey(PAYMENT_PREFIX, s.id, s.dueAt === undefined ? undefined : monthOf(s.dueAt)),
+    title: s.title,
+    hint: `${labelOf(PAYMENT_PERIOD, s.period)}, ${s.billingDay}-го`,
+    // Paid for the month: what was paid, as Vault's «Оплачено» counts it.
+    aside: sum(s.paid ? (s.paidAmount ?? s.amount) : s.amount, s.currency),
+    marks: [
+      ...(s.paid ? [{ text: 'Оплачено', tone: 'success' as const }] : []),
+      { text: labelOf(EXPENSE_CATEGORY_LABEL, s.category), tone: 'outline' },
+      ...(s.essential ? [{ text: 'Обов’язковий', tone: 'soft' as const }] : []),
+      ...(s.active ? [] : [{ text: 'Вимкнено', tone: 'soft' as const }]),
+      ...(s.ownExpense ? [] : [{ text: 'Платить клієнт', tone: 'info' as const }])
+    ],
+    blocks: [
+      {
+        type: 'hero',
+        label: labelOf(PAYMENT_PERIOD, s.period),
+        value: sum(s.amount, s.currency),
+        aside: s.dueAt === undefined ? `Списання ${s.billingDay}-го` : `Списання ${day(s.dueAt)}`,
+        caption: s.paid
+          ? `Оплачено за місяць: ${sum(s.paidAmount ?? s.amount, s.currency)}`
+          : undefined
+      },
+      ...prose(s.note, 'Нотатка')
+    ]
+  })
 }

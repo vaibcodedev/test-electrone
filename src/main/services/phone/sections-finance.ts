@@ -75,7 +75,37 @@ export async function incomeSection(
     currency: r.currency,
     paidAt: r.paidAt
   }))
-  return { months, other, contracts }
+  const regular = (await src.finance.regularIncomes()).map((r) => ({
+    id: r.id,
+    updatedAt: r.updatedAt,
+    title: r.title,
+    amount: r.amount,
+    currency: r.currency,
+    kind: r.kind,
+    period: r.period,
+    day: r.day,
+    weekday: r.weekday,
+    everyWeeks: r.everyWeeks,
+    weekdaysOnly: r.weekdaysOnly,
+    active: r.active,
+    startedAt: r.startedAt,
+    note: r.note
+  }))
+  // The page's «Регулярні доходи на <місяць>» for every month the phone can switch to.
+  const regularMonths: NonNullable<SectionData<'income'>['regularMonths']> = []
+  for (const m of months)
+    regularMonths.push({
+      month: m.month,
+      rows: (await src.finance.regularIncomeMonth({ month: m.month })).map((r) => ({
+        id: r.id,
+        key: r.key,
+        dueAt: r.dueAt,
+        received: r.incomeId !== null,
+        amount: r.receivedAmount,
+        currency: r.receivedCurrency
+      }))
+    })
+  return { months, other, contracts, regular, regularMonths }
 }
 
 /** `debtNames` — the Борги section goes too; otherwise interest rows don't carry the debt's name («Відсотки: Банк»). */

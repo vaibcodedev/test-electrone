@@ -13,9 +13,10 @@ import { checklistInputSchema, checklistItemInputSchema } from '../checklists'
 import { bookmarkInputSchema } from '../bookmarks'
 import { idSchema, patchOf, timestampSchema } from '../common'
 import { debtInputSchema } from '../debts/schemas'
+import { regularIncomeInputSchema } from '../finance/income'
 import { MAX } from '../limits'
 import { planInputSchema } from '../plans/plan'
-import { expenseCreateOp, incomeCreateOp } from './ops-finance'
+import { expenseCreateOp, incomeCreateOp, regularIncomeCreateOp } from './ops-finance'
 import {
   CHECKLIST_ITEMS_MAX,
   claudeCreateOp,
@@ -140,6 +141,15 @@ export const planUpdateOp = patchOf(
   .extend({ type: z.literal('plan.update'), ...seen })
   .strict()
 
+/** A regular income's schedule and terms; switched off or on (the incomes already received stay). */
+export const regularIncomeUpdateOp = patchOf(
+  regularIncomeCreateOp
+    .omit({ type: true })
+    .extend({ active: regularIncomeInputSchema.shape.active })
+)
+  .extend({ type: z.literal('regular-income.update'), ...seen })
+  .strict()
+
 /** A field as the phone's snapshot showed it (compared, never written). */
 const shown = {
   title: z.string().max(MAX.title * 4),
@@ -173,6 +183,7 @@ export const PHONE_EDIT_OPS = [
   'client.update',
   'project.update',
   'income.update',
+  'regular-income.update',
   'expense.update',
   'debt.update',
   'plan.update',

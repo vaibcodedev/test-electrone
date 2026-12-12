@@ -16,12 +16,59 @@ export const financeMonthSchema = z.object({
   expensesByCategory: z.array(z.object({ category: str, amount: num, currency: str }))
 })
 
+/**
+ * One occurrence of a regular income in a month, as Vault's `regularIncomeMonth` has it: expected on `dueAt`, received
+ * or not (`amount` / `currency` — what the received record says; it may have been edited).
+ */
+export const regularOccurrenceSchema = z.object({
+  /** yyyy-mm (monthly) or yyyy-mm-dd (weekly, daily): what «Отримано» is marked for. */
+  key: str,
+  dueAt: ts,
+  received: z.boolean(),
+  amount: num.nullable(),
+  currency: str.nullable()
+})
+
 export const incomeSchema = z.object({
   months: z.array(financeMonthSchema),
   /** Other income (one-off and regular ones marked «Отримано»). */
   other: z.array(
     z.object({ id, title: str, amount: num, currency: str, kind: str, at: ts, note: str })
   ),
+  /** «Регулярні доходи»: when each is expected. Older snapshots have none. */
+  regular: z
+    .array(
+      z.object({
+        id,
+        updatedAt: ts,
+        title: str,
+        amount: num,
+        currency: str,
+        kind: str,
+        /** month | week | day */
+        period: str,
+        day: num,
+        weekday: num,
+        everyWeeks: num,
+        weekdaysOnly: z.boolean(),
+        active: z.boolean(),
+        startedAt: ts.nullable(),
+        note: str,
+        /** The chosen month's occurrences (the phone fills them from `regularMonths`; Vault leaves them out here). */
+        occurrences: z.array(regularOccurrenceSchema).optional()
+      })
+    )
+    .optional(),
+  /** «Регулярні доходи на <місяць>» of each month in `months`, as Vault's page counts them (`regularIncomeMonth`). */
+  regularMonths: z
+    .array(
+      z.object({
+        /** yyyy-mm */
+        month: str,
+        rows: z.array(regularOccurrenceSchema.extend({ id }))
+      })
+    )
+    .optional(),
   /** Paid contract payments with the platform fee applied. */
   contracts: z.array(
     z.object({

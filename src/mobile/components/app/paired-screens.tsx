@@ -8,6 +8,7 @@ import { TagColorsContext } from '../../lib/tag-colors'
 import { markEdited, withPhoneEdits } from '../../model/edits'
 import { PENDING_KEY, pendingItems, waitingCount, withPhoneTicks } from '../../model/pending'
 import { recordActions } from '../../model/record-actions'
+import { withPhoneMarks } from '../../model/regular-marks'
 import { findEntry, sectionViews, tagColors } from '../../model/sections'
 import { computerTimerKey, timerTarget } from '../../model/timer'
 import { ComputerTimerNote } from '../computer-timer-note'
@@ -30,9 +31,12 @@ export function PairedScreens({
   const route = useRoute()
   const [query, setQuery] = useState('')
   const outbox = useSyncExternalStore(state.outbox.subscribe, state.outbox.getView)
-  // Ticks and changes made here show at once, before Vault sends them back.
+  // Ticks, marks and changes made here show at once, before Vault sends them back.
   const snapshot = useMemo(
-    () => (state.snapshot ? withPhoneEdits(withPhoneTicks(state.snapshot, outbox), outbox) : null),
+    () =>
+      state.snapshot
+        ? withPhoneEdits(withPhoneMarks(withPhoneTicks(state.snapshot, outbox), outbox), outbox)
+        : null,
     [state.snapshot, outbox]
   )
   const sections = useMemo(

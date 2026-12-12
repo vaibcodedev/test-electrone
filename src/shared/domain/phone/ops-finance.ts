@@ -5,15 +5,56 @@
  */
 import { z } from 'zod'
 import { idSchema, monthKeySchema, timestampSchema } from '../common'
+import { CURRENCIES } from '../crm'
 import { DEBT_AMOUNT_MAX, debtInputSchema } from '../debts/schemas'
 import { expenseInputSchema } from '../finance/expenses'
-import { incomeInputSchema } from '../finance/income'
+import { incomeInputSchema, regularIncomeInputSchema } from '../finance/income'
+import { OCCURRENCE_KEY_RE } from '../finance/regular-schedule'
 import { MAX } from '../limits'
 import { planContributionInputSchema, planInputSchema } from '../plans/plan'
 
 export const incomeCreateOp = incomeInputSchema
   .pick({ title: true, amount: true, currency: true, kind: true, at: true, note: true })
   .extend({ type: z.literal('income.create') })
+
+/** A regular income (salary): monthly on a day, weekly on a weekday every N weeks, or daily (weekdays only). */
+export const regularIncomeCreateOp = regularIncomeInputSchema
+  .pick({
+    title: true,
+    amount: true,
+    currency: true,
+    kind: true,
+    period: true,
+    day: true,
+    weekday: true,
+    everyWeeks: true,
+    weekdaysOnly: true,
+    startedAt: true,
+    note: true
+  })
+  .extend({ type: z.literal('regular-income.create') })
+
+/**
+ * «Отримано» for one occurrence of a regular income: `amount` — what came, `currency` — the income's currency as the
+ * phone saw it (Vault refuses when it was changed since). Only marks: a mark is taken off on the computer (that
+ * removes the income), and one already there stays as the computer has it.
+ */
+export const regularIncomeReceiveOp = z.object({
+  type: z.literal('regular-income.receive'),
+  id: idSchema,
+  key: z.string().regex(OCCURRENCE_KEY_RE, 'Місяць або день виплати'),
+  amount: incomeInputSchema.shape.amount,
+  currency: z.enum(CURRENCIES)
+})
+
+/** «Оплачено» for a regular payment in a month: as `regular-income.receive`, an expense of the payment. */
+export const subscriptionPayOp = z.object({
+  type: z.literal('subscription.pay'),
+  id: idSchema,
+  month: monthKeySchema,
+  amount: expenseInputSchema.shape.amount,
+  currency: z.enum(CURRENCIES)
+})
 
 /** A one-off expense (regular payments are marked paid on the computer). */
 export const expenseCreateOp = expenseInputSchema

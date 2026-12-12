@@ -5,6 +5,7 @@ import { monthName } from '@/lib/format/month'
 import { PROJECT_STATUS_LABEL, PROJECT_STATUSES } from '@shared/domain/crm'
 import type { SectionData } from '@shared/domain/phone'
 import { monthOf } from '@shared/domain/plans/months'
+import { incomesIn, incomesOff, paymentsIn } from '../regular'
 import type { SectionView } from '../types'
 import { contains, valueOf } from './helpers'
 import type { Control, FilterState, SectionFilter } from './types'
@@ -226,44 +227,27 @@ export const incomeFilter: SectionFilter<'income'> = {
     return {
       months: data.months.filter((m) => m.month === month),
       other: data.other.filter((i) => monthOf(i.at) === month),
-      contracts: data.contracts.filter((c) => monthOf(c.paidAt) === month)
+      contracts: data.contracts.filter((c) => monthOf(c.paidAt) === month),
+      // The month's regular incomes (with their occurrences), then the switched-off ones, to be found and changed.
+      regular: [...incomesIn(data, month), ...incomesOff(data, month)]
     }
   },
-  // The page's cards for the month: other income, then contract payments; the month's totals last.
+  // The page's cards for the month: regular income, other income, then contract payments; the month's totals last.
   shape: (view, state, data) => {
     const month = monthName(monthIn(data, state))
     return titled(
       view,
       {
+        regular: `Регулярні доходи на ${month}`,
+        'regular-templates': 'Вимкнені регулярні доходи',
         other: `Інші доходи за ${month}`,
         contracts: 'Оплати за контрактами',
         months: 'Підсумки місяця'
       },
-      ['other', 'contracts', 'months']
+      ['regular', 'other', 'contracts', 'regular-templates', 'months']
     )
   },
   ownSummary: true
-}
-
-type Expenses = SectionData<'expenses'>
-
-/**
- * «Регулярні платежі на <місяць>» as Vault's page has them (with what was paid), in its order. A snapshot of an older
- * Vault has no month rows: due this month are then the active monthly ones and the yearly ones billed in it.
- */
-function regularIn(data: Expenses, month: string): Expenses['regular'] {
-  const rows = data.regularMonths?.find((m) => m.month === month)?.rows
-  if (!rows) {
-    const number = Number(month.slice(5))
-    return data.regular.filter(
-      (s) => s.active && (s.period !== 'yearly' || s.billingMonth === number)
-    )
-  }
-  const byId = new Map(data.regular.map((s) => [s.id, s]))
-  return rows.flatMap((r) => {
-    const s = byId.get(r.id)
-    return s ? [{ ...s, dueAt: r.dueAt, paid: r.paid, paidAmount: r.paidAmount }] : []
-  })
 }
 
 export const expensesFilter: SectionFilter<'expenses'> = {
@@ -273,7 +257,7 @@ export const expensesFilter: SectionFilter<'expenses'> = {
     return {
       months: data.months.filter((m) => m.month === month),
       items: data.items.filter((e) => monthOf(e.at) === month),
-      regular: regularIn(data, month)
+      regular: paymentsIn(data, month)
     }
   },
   shape: (view, state, data) => {

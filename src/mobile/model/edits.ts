@@ -29,6 +29,7 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'client.update': ['clients', 'clients'],
   'project.update': ['clients', 'projects'],
   'income.update': ['income', 'other'],
+  'regular-income.update': ['income', 'regular'],
   'expense.update': ['expenses', 'items'],
   'debt.update': ['debts', 'items'],
   'plan.update': ['plans', 'items'],
@@ -59,6 +60,7 @@ const KEY_PREFIX: Partial<Record<PhoneEditOpType, string>> = {
   'client.update': 'c-',
   'project.update': 'p-',
   'income.update': 'o-',
+  'regular-income.update': 'ri-',
   'expense.update': 'e-'
 }
 
@@ -91,7 +93,8 @@ export function editTarget(
     if (PHONE_OP_SECTION[op] !== section) continue
     const prefix = KEY_PREFIX[op] ?? ''
     if (prefix && !key.startsWith(prefix)) continue
-    const id = key.slice(prefix.length)
+    // A regular income of a month (`ri-<id>@<yyyy-mm>`) changes as its template does.
+    const id = key.slice(prefix.length).split('@')[0]
     const rec = listOf(snapshot.sections, op)?.find((r) => r.id === id)
     if (!rec) continue
     if (op === 'checklist.update' && rec.kind !== 'template') return null
