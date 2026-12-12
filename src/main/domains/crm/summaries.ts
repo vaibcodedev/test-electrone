@@ -63,7 +63,8 @@ export class CrmSummaries {
       for (const x of allPays) {
         if (x.status === 'paid') {
           addMoney(paid, x.currency, x.amount)
-          addMoney(netPaid, x.currency, afterFee(x.amount, effectiveFeePercent).net)
+          // The fee fixed when it was paid; an older stage without one — the fee now.
+          addMoney(netPaid, x.currency, afterFee(x.amount, x.feePercent ?? effectiveFeePercent).net)
         }
         if (x.overdue) addMoney(overdueBy, x.currency, x.amount)
       }

@@ -131,13 +131,13 @@ const GOAL: Goal = {
   period: 'week',
   target: 15,
   platformId: 'pl1',
+  currency: 'USD',
   active: true,
   createdAt: NOW
 }
 export const GOAL_PROGRESS: GoalProgress = {
   ...GOAL,
   current: 9,
-  currency: null,
   ratio: RATIO(9, 15),
   periodStart: NOW - 3 * DAY,
   periodEnd: NOW + 4 * DAY

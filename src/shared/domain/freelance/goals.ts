@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { MAX } from '../limits'
 import { idSchema, timestampSchema, patchOf } from '../common'
-import type { Currency } from '../crm'
+import { CURRENCIES, type Currency } from '../crm'
 
 /* ───────────── Goals ───────────── */
 
@@ -29,6 +29,8 @@ export const goalInputSchema = z.object({
   target: z.number().min(0).max(100_000_000),
   /** null = all platforms. */
   platformId: idSchema.nullable().default(null),
+  /** «Чистий дохід» counts only payments in this currency (never converted); other metrics ignore it. */
+  currency: z.enum(CURRENCIES).default('USD'),
   active: z.boolean().default(true)
 })
 
@@ -45,18 +47,14 @@ export interface Goal {
   period: GoalPeriod
   target: number
   platformId: string | null
+  currency: Currency
   active: boolean
   createdAt: number
 }
 
+/** `currency` (the goal's own) is what `current` / `target` of «Чистий дохід» are in; other metrics ignore it. */
 export interface GoalProgress extends Goal {
   current: number
-  /**
-   * Currency of `current` / `target` for money metrics (`net_income`), null otherwise.
-   * Only payments in this currency are summed: the platform's currency, or — for a goal over all
-   * platforms — the currency with the largest net income in the period.
-   */
-  currency: Currency | null
   /** 0..1 */
   ratio: number
   periodStart: number

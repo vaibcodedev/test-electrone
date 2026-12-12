@@ -8,6 +8,7 @@ import {
   type GoalMetric,
   type GoalPeriod
 } from '@shared/domain/freelance'
+import type { Currency } from '@shared/domain/crm'
 import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { Input } from '@/components/ui/input'
@@ -22,6 +23,7 @@ import { Field } from '@/components/common/form/field'
 import { Segmented } from '@/components/common/form/segmented'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { NumberField } from '@/components/common/form/number-field'
+import { CurrencySelect } from '@/components/common/form/currency-select'
 import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { GOAL_METRIC_LABEL, GOAL_PERIOD_LABEL } from '../../../model/labels'
 import { goalTitle } from '../../../model/goal-format'
@@ -56,7 +58,8 @@ function GoalDialogForm({
     metric: 'proposals' as GoalMetric,
     period: 'week' as GoalPeriod,
     target: 10 as number | null,
-    platformId: null as string | null
+    platformId: null as string | null,
+    currency: 'USD' as Currency
   }
   // Created anew on each opening (freshOnOpen): the goal as it is now, or a blank form.
   const [form, setForm] = useState(() =>
@@ -66,20 +69,16 @@ function GoalDialogForm({
           metric: goal.metric,
           period: goal.period,
           target: goal.target as number | null,
-          platformId: goal.platformId
+          platformId: goal.platformId,
+          currency: goal.currency
         }
       : empty
   )
 
   const rate = isRateMetric(form.metric)
-  // «Усі платформи» has no currency of its own: the server counts in the one with the most payments.
-  const anyCurrency = form.metric === 'net_income' && form.platformId === null
-  const unit =
-    form.metric === 'net_income'
-      ? platformList.find((p) => p.id === form.platformId)?.currency
-      : rate
-        ? '%'
-        : undefined
+  const money = form.metric === 'net_income'
+  // Only payments in the goal's currency count (never converted).
+  const unit = money ? form.currency : rate ? '%' : undefined
   const pending = create.isPending || update.isPending
   const noTarget = form.target === null || form.target <= 0
   const submit = (): void => {
@@ -89,7 +88,8 @@ function GoalDialogForm({
       metric: form.metric,
       period: form.period,
       target: form.target,
-      platformId: form.platformId
+      platformId: form.platformId,
+      currency: form.currency
     }
     const done = { onSuccess: () => onOpenChange(false) }
     if (goal) update.mutate({ id: goal.id, patch: input }, done)
@@ -145,13 +145,7 @@ function GoalDialogForm({
           integer={form.metric !== 'net_income' && !rate}
           unit={unit}
           value={form.target}
-          hint={
-            form.target === null
-              ? 'Вкажіть ціль'
-              : anyCurrency
-                ? 'Рахується у валюті, в якій найбільше оплат за період'
-                : undefined
-          }
+          hint={form.target === null ? 'Вкажіть ціль' : undefined}
           onCommit={(target) => setForm((f) => ({ ...f, target }))}
           live
           onValidityChange={numbers.report('target')}
@@ -160,7 +154,14 @@ function GoalDialogForm({
       <Field label="Платформа">
         <Select
           value={form.platformId ?? ALL}
-          onValueChange={(v) => setForm((f) => ({ ...f, platformId: v === ALL ? null : v }))}
+          onValueChange={(v) =>
+            setForm((f) => {
+              const platformId = v === ALL ? null : v
+              // A platform's goal starts in the platform's currency; the person may still change it.
+              const own = platformList.find((p) => p.id === platformId)?.currency
+              return { ...f, platformId, currency: own ?? f.currency }
+            })
+          }
         >
           <SelectTrigger className="w-full">
             <SelectValue />
@@ -175,6 +176,19 @@ function GoalDialogForm({
           </SelectContent>
         </Select>
       </Field>
+      {money && (
+        <Field
+          label="Валюта"
+          htmlFor="goal-currency"
+          hint="Рахуються лише оплати в цій валюті — без перерахунку інших."
+        >
+          <CurrencySelect
+            id="goal-currency"
+            value={form.currency}
+            onChange={(currency) => setForm((f) => ({ ...f, currency }))}
+          />
+        </Field>
+      )}
       {/* The generated name is a hint, not a placeholder: a placeholder read as an already typed value. */}
       <Field
         label="Назва (необов’язково)"

@@ -13,6 +13,7 @@ import type { StageCalendarSync } from './stage-calendar-sync'
 import {
   applicationTitle,
   CLOSED,
+  OFFERED,
   REPLIED,
   toStage,
   type AppRepo,
@@ -74,12 +75,18 @@ export abstract class ApplicationsStore {
     })
   }
 
-  /** Dates a status change implies: replied, closed (or reopened), applied. */
+  /**
+   * Dates a status change implies: replied, offer, closed (or reopened), applied. An offer's date stays when the vacancy
+   * is closed later (a refusal after an offer is still an offer in the funnel); going back to an open status before the
+   * offer (a status set by mistake) clears it.
+   */
   protected stamps(next: ApplicationStatus | undefined, current?: AppRow): Partial<AppRow> {
     if (!next) return {}
     const out: Partial<AppRow> = {}
     const ts = now()
     if (REPLIED.includes(next) && !current?.repliedAt) out.repliedAt = ts
+    if (OFFERED.includes(next)) out.offerAt = current?.offerAt ?? ts
+    else if (!CLOSED.includes(next) && current?.offerAt) out.offerAt = null
     if (CLOSED.includes(next)) out.closedAt = current?.closedAt ?? ts
     else if (current?.closedAt) out.closedAt = null
     if (next !== 'saved' && !current?.appliedAt) out.appliedAt = ts

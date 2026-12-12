@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { PaymentsApi } from '@shared/api'
 import { paymentInputSchema, paymentPatchSchema, type Payment } from '@shared/domain/crm'
 import { fmtMoney } from '@shared/money'
-import { payments, projects } from '../../db/schema'
+import { payments, platforms, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { endOfDay, newId, now, NotFoundError, UserError } from '../../core/util'
 import { idArg, updateArgs, type ModuleContext } from '../context'
@@ -57,6 +57,7 @@ export class Payments {
             ...data,
             id: newId(),
             paidAt: data.status === 'paid' ? (data.paidAt ?? now()) : data.paidAt,
+            feePercent: data.status === 'paid' ? this.feeNow(project) : null,
             createdAt: now()
           })
           .returning()
@@ -88,9 +89,15 @@ export class Payments {
         // so marking it paid again brings the same date back instead of today.
         const paidAt = patch.paidAt !== undefined ? patch.paidAt : cur.paidAt
         if (status === 'paid' && paidAt === null) values.paidAt = now()
+        // The fee is fixed when the money came, like its date: a later change of the platform's or the project's fee
+        // never rewrites a paid stage (and coming back to «Оплачено» keeps the fee it had).
+        const feePercent =
+          status === 'paid' && cur.feePercent === null
+            ? this.feeNow(this.projectRepo.rowOrThrow(cur.projectId))
+            : cur.feePercent
         const row = this.db
           .update(payments)
-          .set(values)
+          .set({ ...values, feePercent })
           .where(eq(payments.id, id))
           .returning()
           .get()
@@ -103,6 +110,19 @@ export class Payments {
           .run()
       }
     }
+  }
+
+  /** The fee a stage paid now is charged: the project's own, else its platform's, else none. */
+  private feeNow(project: { feePercent: number | null; platformId: string | null }): number {
+    if (project.feePercent !== null) return project.feePercent
+    if (!project.platformId) return 0
+    return (
+      this.db
+        .select({ fee: platforms.defaultFeePercent })
+        .from(platforms)
+        .where(eq(platforms.id, project.platformId))
+        .get()?.fee ?? 0
+    )
   }
 
   /**

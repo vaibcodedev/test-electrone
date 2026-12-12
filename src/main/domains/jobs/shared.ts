@@ -64,6 +64,8 @@ export const STAGE_LABEL: Record<StageKind, string> = {
 
 export const REPLIED: ApplicationStatus[] = ['replied', 'test', 'interview', 'offer', 'accepted']
 export const CLOSED: ApplicationStatus[] = ['accepted', 'rejected', 'no_reply', 'withdrawn']
+/** Statuses that mean an offer came (`offerAt`). */
+export const OFFERED: ApplicationStatus[] = ['offer', 'accepted']
 
 export function toStage(r: StageRow): Stage {
   return { ...r, kind: r.kind as StageKind, status: r.status as StageStatus }

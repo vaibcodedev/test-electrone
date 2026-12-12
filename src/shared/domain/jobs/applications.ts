@@ -115,6 +115,8 @@ export interface Application extends EntityBase, WithTags {
   followUpAt: number | null
   notes: string
   repliedAt: number | null
+  /** When an offer came: stays after a later «Відмова» (the funnel still counts it). */
+  offerAt: number | null
   closedAt: number | null
   /** Resolved display name (company card name or free text). */
   company: string

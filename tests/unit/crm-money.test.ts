@@ -372,3 +372,91 @@ describe('«На руки» after the fee is one number everywhere', () => {
     expect(g).toMatchObject({ current: 0.24, currency: 'USD' })
   })
 })
+
+describe('the fee of a paid stage is fixed when it is paid', () => {
+  it('a later change of the platform or project fee never rewrites past months or the platform balance', async () => {
+    const { FinanceModule } = await import('@main/domains/finance')
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const fin = new FinanceModule(v.m, freelance).api()
+    const platform = await v.api.platforms.create({ name: 'Upwork', defaultFeePercent: 10 })
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      platformId: platform.id,
+      billing: 'hourly',
+      currency: 'USD'
+    })
+    const pay = v.crm.paymentsApi()
+    const first = await pay.create({
+      projectId: p.id,
+      amount: 100,
+      currency: 'USD',
+      status: 'paid',
+      paidAt: Date.now()
+    })
+    expect(first.feePercent).toBe(10)
+    const key = (): string => {
+      const d = new Date()
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    }
+    await v.api.platforms.update({ id: platform.id, patch: { defaultFeePercent: 20 } })
+    await v.api.projects.update({ id: p.id, patch: { feePercent: 30 } })
+    expect((await fin.month({ month: key() })).net).toEqual({ USD: 90 })
+    expect((await v.api.projects.get(p.id))!.netPaid).toEqual({ USD: 90 })
+    // A stage paid after the change takes the fee of that moment (the project's own 30 %).
+    const later = await pay.create({ projectId: p.id, amount: 100, currency: 'USD' })
+    await pay.update({ id: later.id, patch: { status: 'paid' } })
+    expect((await fin.month({ month: key() })).net).toEqual({ USD: 160 })
+    const balance = (await fin.overview()).platformBalances.find(
+      (b) => b.platformId === platform.id
+    )
+    expect(balance?.balance).toBe(160)
+  })
+
+  it('a project in the trash keeps its income in the month and on the platform until deleted for good', async () => {
+    const { FinanceModule } = await import('@main/domains/finance')
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const fin = new FinanceModule(v.m, freelance).api()
+    const platform = await v.api.platforms.create({ name: 'Upwork', defaultFeePercent: 10 })
+    const p = await v.api.projects.create({
+      title: 'Сайт',
+      platformId: platform.id,
+      billing: 'hourly',
+      currency: 'USD'
+    })
+    await v.crm
+      .paymentsApi()
+      .create({ projectId: p.id, amount: 100, currency: 'USD', status: 'paid', paidAt: Date.now() })
+    await fin.createWithdrawal({
+      platformId: platform.id,
+      amount: 90,
+      currency: 'USD',
+      at: Date.now()
+    })
+    const balance = async (): Promise<number | undefined> =>
+      (await fin.overview()).platformBalances.find((b) => b.platformId === platform.id)?.balance
+    expect(await balance()).toBe(0)
+    await v.api.projects.remove(p.id)
+    // Never below zero: the money withdrawn came from this project.
+    expect(await balance()).toBe(0)
+    v.trash.purge({ type: 'project', id: p.id })
+    expect(await balance()).toBe(-90)
+  })
+})
+
+describe('a «Чистий дохід» goal counts only its own currency', () => {
+  it('over all platforms: EUR stays EUR even when most money came in USD', async () => {
+    const freelance = new FreelanceModule(v.m, v.crm)
+    const p = await v.api.projects.create({ title: 'Сайт', billing: 'hourly', currency: 'USD' })
+    const pay = v.crm.paymentsApi()
+    await pay.create({ projectId: p.id, amount: 500, currency: 'USD', status: 'paid' })
+    await pay.create({ projectId: p.id, amount: 40, currency: 'EUR', status: 'paid' })
+    const goals = freelance.goalsApi()
+    await goals.create({ metric: 'net_income', target: 100, currency: 'EUR' })
+    await goals.create({ metric: 'net_income', target: 100 })
+    const list = await goals.progress()
+    expect(list.map((g) => [g.currency, g.current])).toEqual([
+      ['EUR', 40],
+      ['USD', 500]
+    ])
+  })
+})

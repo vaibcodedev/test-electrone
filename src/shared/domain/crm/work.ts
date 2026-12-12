@@ -63,6 +63,8 @@ export interface Payment {
   status: PaymentStatus
   dueAt: number | null
   paidAt: number | null
+  /** The platform fee (%) fixed when it was marked paid; null — not paid yet (the project's fee applies). */
+  feePercent: number | null
   note: string
   createdAt: number
   /** Derived: expected/invoiced and dueAt in the past. */

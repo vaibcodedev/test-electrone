@@ -5,7 +5,7 @@ import type { Orm } from '../../db/client'
 import { addDays, DAY_MS, dayKey, now, pct, startOfDay, startOfWeek } from '../../core/util'
 import type { ModuleContext } from '../context'
 import type { JobBoards } from './boards'
-import { REPLIED, type AppRow } from './shared'
+import { OFFERED, REPLIED, type AppRow } from './shared'
 
 /** Job search statistics: the funnel overall and per board / resume / template, weekly activity. */
 export class JobStatistics {
@@ -26,7 +26,10 @@ export class JobStatistics {
     const interview = sent.filter(
       (r) => stageApps.has(r.id) || ['interview', 'offer', 'accepted'].includes(r.status)
     ).length
-    const offer = sent.filter((r) => r.status === 'offer' || r.status === 'accepted').length
+    // An offer stays counted after a later refusal (`offerAt`).
+    const offer = sent.filter(
+      (r) => r.offerAt !== null || OFFERED.includes(r.status as ApplicationStatus)
+    ).length
     return {
       key,
       label,
@@ -65,8 +68,10 @@ export class JobStatistics {
           )
           .all()
       : []
+    // A cancelled stage never took place: it is no interview, and no stage in the pass rates.
+    const held = stages.filter((s) => s.status !== 'cancelled')
     const interviewApps = new Set(
-      stages.filter((s) => s.kind !== 'test_task').map((s) => s.applicationId)
+      held.filter((s) => s.kind !== 'test_task').map((s) => s.applicationId)
     )
     const boardNames = new Map(this.boards.list(true).map((b) => [b.id, b.name]))
     const resumeNames = new Map(
@@ -108,7 +113,7 @@ export class JobStatistics {
       .filter((r) => r.repliedAt && r.appliedAt)
       .map((r) => (r.repliedAt! - r.appliedAt!) / DAY_MS)
     const kinds = new Map<StageKind, { total: number; passed: number }>()
-    for (const s of stages) {
+    for (const s of held) {
       const k = kinds.get(s.kind as StageKind) ?? { total: 0, passed: 0 }
       k.total++
       if (s.status === 'passed') k.passed++
