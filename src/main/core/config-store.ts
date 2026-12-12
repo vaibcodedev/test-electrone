@@ -8,7 +8,7 @@ import {
 } from '@shared/domain/ai'
 import { log } from './logger'
 import { OWNED_SECTIONS, type OwnedSection } from './config-sections'
-import { parseConfig, unknownKeys } from './config-parse'
+import { leftovers, parseConfig, withLeftovers, type Leftovers } from './config-parse'
 import { retryBusy } from './util'
 import {
   DEFAULTS,
@@ -38,8 +38,8 @@ export class ConfigStore {
   private readOnly = false
   /** No config.json on this start: a new installation (or a new data folder) — nothing was updated. */
   private missing = false
-  /** Sections of a newer Vault this one does not know: written back untouched (unknownKeys). */
-  private unknown: Record<string, unknown> = {}
+  /** What a newer Vault wrote that this one does not know — sections and fields inside known ones: written back. */
+  private unknown: Leftovers | null = null
 
   constructor(private readonly file: string) {
     this.data = this.read()
@@ -70,7 +70,7 @@ export class ConfigStore {
       return structuredClone(DEFAULTS)
     }
     const config = parseConfig(parsed as Partial<ConfigShape>)
-    this.unknown = unknownKeys(parsed as Record<string, unknown>, config)
+    this.unknown = leftovers(parsed, config)
     return config
   }
 
@@ -95,7 +95,7 @@ export class ConfigStore {
     this.writeTimer = null
     if (this.readOnly) return
     const tmp = `${this.file}.tmp`
-    writeFileSync(tmp, JSON.stringify({ ...this.unknown, ...this.data }, null, 2))
+    writeFileSync(tmp, JSON.stringify(withLeftovers(this.data, this.unknown), null, 2))
     renameSync(tmp, this.file)
   }
 

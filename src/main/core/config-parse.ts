@@ -18,13 +18,52 @@ import {
 } from './config-shape'
 
 /**
- * Top-level keys this version does not know — written by a newer Vault («Попередні версії» brings an older one back):
- * kept as they are and written back, so returning to the newer version finds them.
+ * Keys of one level this version does not know — written by a newer Vault («Попередні версії» brings an older one
+ * back): kept as they are and written back, so returning to the newer version finds them.
  */
-export function unknownKeys(raw: Record<string, unknown>, known: object): Record<string, unknown> {
+function unknownKeys(raw: Record<string, unknown>, known: object): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(raw).filter(([k]) => !Object.hasOwn(known, k) && k !== '__proto__')
   )
+}
+
+/**
+ * What a newer Vault wrote that this one does not know, at every level: `extra` — keys unknown here (top-level sections,
+ * fields inside a known section like `phone`, `phone.cloud`, `ai`, `whatsNew`), `nested` — the same for each known
+ * object inside. A known field with a bad value is not kept: its reset to the default stands (readSection).
+ */
+export interface Leftovers {
+  extra: Record<string, unknown>
+  nested: Record<string, Leftovers>
+}
+
+const isPlain = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === 'object' && !Array.isArray(v)
+
+/** The leftovers of `raw` (the file) against `parsed` (what this version read from it); null — nothing to keep. */
+export function leftovers(raw: unknown, parsed: unknown): Leftovers | null {
+  if (!isPlain(raw) || !isPlain(parsed)) return null
+  const extra = unknownKeys(raw, parsed)
+  const nested: Record<string, Leftovers> = {}
+  for (const key of Object.keys(parsed)) {
+    const inner = leftovers(raw[key], parsed[key])
+    if (inner) nested[key] = inner
+  }
+  return Object.keys(extra).length || Object.keys(nested).length ? { extra, nested } : null
+}
+
+/**
+ * `value` as written to the file: the leftovers under it, this version's own fields on top (never the stale copy).
+ * A section that is gone now (`phone.cloud` → null after «Від’єднати») takes its leftovers with it, for good.
+ */
+export function withLeftovers(value: unknown, left: Leftovers | null): unknown {
+  if (!left || !isPlain(value)) return value
+  const out: Record<string, unknown> = { ...left.extra, ...value }
+  for (const [key, inner] of Object.entries(left.nested)) {
+    if (isPlain(value[key])) out[key] = withLeftovers(value[key], inner)
+    else delete left.nested[key]
+  }
+  return out
 }
 
 export function parseConfig(raw: Partial<ConfigShape>): ConfigShape {
