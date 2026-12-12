@@ -2,7 +2,19 @@
 import { EXPENSE_CATEGORY_LABEL, INCOME_KIND_LABEL } from '@shared/domain/finance'
 import type { SectionData } from '@shared/domain/phone'
 import { monthOf } from '@shared/domain/plans/months'
-import { day, entry, facts, labelOf, monthName, prose, sum, sums, tileSums } from './helpers'
+import {
+  day,
+  entry,
+  facts,
+  fromPhone,
+  labelOf,
+  monthName,
+  PHONE_MARK,
+  prose,
+  sum,
+  sums,
+  tileSums
+} from './helpers'
 import {
   incomesIn,
   monthKey,
@@ -37,18 +49,28 @@ const none = (value: string): string => value || '0'
 /** Sums of several currencies inside a sentence. */
 const list = (m: Record<string, number>): string => none(sums(m)).replaceAll(' · ', ', ')
 
+/** The phone's entries in a month's totals (pending-money.ts): income, expenses, both. */
+const phoneNote = (m: Month, side?: 'income' | 'expenses'): string | undefined => {
+  const p = m.pending
+  if (!p) return undefined
+  return fromPhone(side ? p[side] : p.income + p.expenses, p.changed)
+}
+
 const monthEntry = (m: Month, aside: string): Entry =>
   entry({
     key: `m-${m.month}`,
     title: monthName(m.month),
     hint: `Прибуток: ${none(sums(m.profit))}`,
     aside,
+    marks: m.pending ? [PHONE_MARK] : undefined,
     blocks: [
       {
         type: 'hero',
         label: 'Прибуток',
         value: none(sums(m.profit)),
-        caption: `Дохід: ${list(m.incomeTotal)}. Витрати: ${list(m.expenses)}.`
+        caption: [`Дохід: ${list(m.incomeTotal)}. Витрати: ${list(m.expenses)}.`, phoneNote(m)]
+          .filter(Boolean)
+          .join(' ')
       },
       ...facts([
         { label: 'Оплати за проєктами', value: sums(m.contracts) },
@@ -71,9 +93,13 @@ const latest = (months: Month[]): Month | undefined =>
 
 const monthTiles = (m: Month | undefined): Figure[] | undefined =>
   m && [
-    { label: `Дохід · ${monthName(m.month)}`, value: none(tileSums(m.incomeTotal)) },
-    { label: 'Витрати', value: none(tileSums(m.expenses)) },
-    { label: 'Прибуток', value: none(tileSums(m.profit)) }
+    {
+      label: `Дохід · ${monthName(m.month)}`,
+      value: none(tileSums(m.incomeTotal)),
+      hint: phoneNote(m, 'income')
+    },
+    { label: 'Витрати', value: none(tileSums(m.expenses)), hint: phoneNote(m, 'expenses') },
+    { label: 'Прибуток', value: none(tileSums(m.profit)), hint: phoneNote(m) }
   ]
 
 const platform = (name: string | null): Mark[] => (name ? [{ text: name, tone: 'outline' }] : [])

@@ -2,6 +2,12 @@
 import { z } from 'zod'
 import { id, money, num, str, ts } from './fields'
 
+/**
+ * What was added or changed on the phone and is counted in the numbers next to it before Vault has it. Filled on the
+ * phone (src/mobile/model/pending-money.ts) over the snapshot; Vault never sends it. Counts are of phone entries.
+ */
+const changed = z.boolean()
+
 /** Totals of one month as the Фінанси pages count them (MonthReport). */
 export const financeMonthSchema = z.object({
   /** yyyy-mm */
@@ -13,7 +19,9 @@ export const financeMonthSchema = z.object({
   expenses: money,
   creditPurchases: money,
   profit: money,
-  expensesByCategory: z.array(z.object({ category: str, amount: num, currency: str }))
+  expensesByCategory: z.array(z.object({ category: str, amount: num, currency: str })),
+  /** Phone entries in the income and in the expenses above; `changed` — a change of a month's record waits. */
+  pending: z.object({ income: num, expenses: num, changed }).optional()
 })
 
 /**
@@ -148,7 +156,9 @@ export const debtsSchema = z.object({
     dueThisMonth: money,
     next: z
       .object({ title: str, at: ts, amount: num.nullable(), currency: str, overdue: z.boolean() })
-      .nullable()
+      .nullable(),
+    /** Phone entries in «Я винен», «Мені винні» and «Цього місяця» above (`changed` — a debt's terms wait). */
+    pending: z.object({ owe: num, owed: num, due: num, changed }).optional()
   }),
   items: z.array(
     z.object({
@@ -181,7 +191,9 @@ export const debtsSchema = z.object({
       graceUntil: ts.nullable().optional(),
       paymentsLeft: num.nullable().optional(),
       monthlyFee: num.nullable().optional(),
-      feeStopsEarly: z.boolean().optional()
+      feeStopsEarly: z.boolean().optional(),
+      /** Repayments made on the phone in the balance above; `changed` — one that can't be counted, or new terms. */
+      pending: z.object({ repaid: num, changed }).optional()
     })
   )
 })
@@ -223,7 +235,9 @@ export const plansSchema = z.object({
           startMonth: str,
           debtOrder: str
         })
-        .optional()
+        .optional(),
+      /** Money put aside on the phone in `saved`; `changed` — one in another currency, or a new question. */
+      pending: z.object({ saved: num, changed }).optional()
     })
   )
 })

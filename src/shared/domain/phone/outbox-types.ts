@@ -45,6 +45,11 @@ export interface OutboxApplied {
   entry: OutboxEntry
   message: string | null
   ref: InboxResult['ref']
+  /**
+   * When Vault applied it (Vault's clock, as the snapshot's `createdAt`): a snapshot made since has it. Absent — the
+   * answer couldn't be read.
+   */
+  at?: number
 }
 
 export interface OutboxStorage {

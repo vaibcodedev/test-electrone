@@ -8,10 +8,12 @@ import {
   day,
   entry,
   facts,
+  fromPhone,
   labelOf,
   markdown,
   monthName,
   monthOf,
+  PHONE_MARK,
   sum,
   tileSum,
   tileSums
@@ -20,11 +22,15 @@ import type { Entry, Figure, Mark, Progress, Tone } from './types'
 
 type Debt = SectionData<'debts'>['items'][number]
 
+const REPAYMENTS: [string, string, string] = ['погашенням', 'погашеннями', 'погашеннями']
+const SAVINGS: [string, string, string] = ['внеском', 'внесками', 'внесками']
+
 const debtMarks = (d: Debt): Mark[] => [
   { text: d.direction === 'owed' ? 'Мені винні' : 'Я винен', tone: 'soft' },
   { text: labelOf(DEBT_KIND_LABEL, d.kind), tone: 'outline' },
   ...(d.status === 'closed' ? [{ text: 'Закрито', tone: 'success' as const }] : []),
-  ...(d.overdue ? [{ text: 'Прострочено', tone: 'destructive' as const }] : [])
+  ...(d.overdue ? [{ text: 'Прострочено', tone: 'destructive' as const }] : []),
+  ...(d.pending ? [PHONE_MARK] : [])
 ]
 
 /** How much of the debt is gone (a sum: one bar). */
@@ -69,7 +75,13 @@ const debtEntry = (d: Debt): Entry => {
         label: 'Залишок боргу',
         value: sum(d.balance, d.currency),
         aside: d.nextDueAt ? `Наступний платіж ${day(d.nextDueAt)}` : undefined,
-        caption: d.charged ? `Відсотки й комісії з початку обліку: ${money(d.charged)}` : undefined,
+        caption:
+          [
+            d.charged ? `Відсотки й комісії з початку обліку: ${money(d.charged)}` : '',
+            d.pending ? fromPhone(d.pending.repaid, d.pending.changed, REPAYMENTS) : ''
+          ]
+            .filter(Boolean)
+            .join('. ') || undefined,
         progress:
           d.required && d.required > 0
             ? {
@@ -93,18 +105,30 @@ const debtEntry = (d: Debt): Entry => {
   })
 }
 
-function debtSummary(s: SectionData<'debts'>['summary']): Figure[] {
+function debtSummary(data: SectionData<'debts'>): Figure[] {
+  const s = data.summary
   const next = s.next
+  const p = s.pending
   const tiles: Figure[] = [
-    { label: 'Я винен', value: tileSums(s.owe) || '0' },
-    { label: 'Мені винні', value: tileSums(s.owed) || '0' },
-    { label: 'Цього місяця', value: tileSums(s.dueThisMonth) || 'нічого' }
+    { label: 'Я винен', value: tileSums(s.owe) || '0', hint: p && fromPhone(p.owe) },
+    { label: 'Мені винні', value: tileSums(s.owed) || '0', hint: p && fromPhone(p.owed) },
+    {
+      label: 'Цього місяця',
+      value: tileSums(s.dueThisMonth) || 'нічого',
+      hint: p && fromPhone(p.due, p.changed, REPAYMENTS)
+    }
   ]
+  // Vault picks the next payment from the terms: a repayment made here may have paid it.
+  const repaid = data.items.some(
+    (d) => d.pending && d.title === next?.title && d.nextDueAt === next.at
+  )
   if (next)
     tiles.push({
       label: next.overdue ? 'Прострочено' : 'Найближчий платіж',
       value: next.amount === null ? next.title : tileSum(next.amount, next.currency),
-      hint: [next.title, day(next.at)].filter(Boolean).join(' · '),
+      hint: [next.title, day(next.at), repaid ? 'оновиться після Vault' : '']
+        .filter(Boolean)
+        .join(' · '),
       warn: next.overdue
     })
   return tiles
@@ -121,7 +145,7 @@ export function debtGroups(data: SectionData<'debts'>): SectionParts {
     entries: data.items.filter(match).map(debtEntry)
   })
   return {
-    summary: debtSummary(data.summary),
+    summary: debtSummary(data),
     groups: [
       of('owe', 'Я винен', (d) => d.status !== 'closed' && d.direction !== 'owed'),
       of('owed', 'Мені винні', (d) => d.status !== 'closed' && d.direction === 'owed'),
@@ -155,7 +179,10 @@ function planEntry(p: Plan): Entry {
     hint: [labelOf(PLAN_KIND_LABEL, p.kind), until, p.monthly ? `${money(p.monthly)} / міс` : '']
       .filter(Boolean)
       .join(' · '),
-    marks: status ? [{ text: status.label, tone: status.variant }] : [],
+    marks: [
+      ...(status ? [{ text: status.label, tone: status.variant }] : []),
+      ...(p.pending ? [PHONE_MARK] : [])
+    ],
     progress: saved,
     updatedAt: p.updatedAt,
     blocks: [
@@ -163,7 +190,16 @@ function planEntry(p: Plan): Entry {
         type: 'hero',
         label: [status?.label, until].filter(Boolean).join(' '),
         value: p.monthly ? `${tileSum(p.monthly, p.currency)} на місяць` : money(p.target) || '—',
-        caption: p.reachedAt ? `Досягнете: ${monthName(p.reachedAt)}` : undefined,
+        caption:
+          [
+            p.reachedAt ? `Досягнете: ${monthName(p.reachedAt)}` : '',
+            // The forecast (monthly sum, status) is Vault's: it counts the money put aside here once it has it.
+            p.pending
+              ? `${fromPhone(p.pending.saved, false, SAVINGS) ?? 'Зміни з телефона'} — розрахунок плану оновиться після Vault`
+              : ''
+          ]
+            .filter(Boolean)
+            .join('. ') || undefined,
         progress: saved,
         note: p.problem ?? undefined
       },

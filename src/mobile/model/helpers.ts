@@ -1,4 +1,4 @@
-import { fmtDate, fmtDayFull, fmtMoney, mdPreview } from '@/lib/format/format'
+import { fmtDate, fmtDayFull, fmtMoney, mdPreview, plural } from '@/lib/format/format'
 import { moneyEntries } from '@/lib/format/money'
 import type { MoneyByCurrency } from '@shared/domain/finance'
 import type { Block, Entry, Fact, Mark, Tone } from './types'
@@ -46,6 +46,25 @@ export const tileSums = (m: Record<string, number>): string =>
     .join(' · ')
 
 export const day = (ts: number | null): string => fmtDayFull(ts)
+
+/** On a card whose numbers count entries made on the phone that Vault hasn't sent back yet (pending-money.ts). */
+export const PHONE_MARK: Mark = { text: 'З телефона', tone: 'info' }
+
+const ENTRIES: [string, string, string] = ['записом', 'записами', 'записами']
+
+/**
+ * Under a number with the phone's entries in it: «Разом із 2 записами з телефона»; `changed` — something it can't
+ * count yet waits for Vault. Nothing from the phone — undefined.
+ */
+export function fromPhone(count: number, changed = false, forms = ENTRIES): string | undefined {
+  const parts = [
+    ...(count > 0 ? [`Разом із ${count} ${plural(count, forms)} з телефона`] : []),
+    ...(changed
+      ? [count > 0 ? 'інші зміни — після Vault' : 'Зміни з телефона врахуються після Vault']
+      : [])
+  ]
+  return parts.length ? parts.join('; ') : undefined
+}
 
 /** «Грудень 2026» — a month on its own (yyyy-mm, a longer date is cut to its month). */
 export function monthName(month: string): string {
