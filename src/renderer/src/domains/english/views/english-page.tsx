@@ -36,6 +36,8 @@ export function EnglishPage(): ReactElement {
   const { search, stage, kind, tagId, favorite, filtered } = filters
 
   const { data: stats, dataUpdatedAt: statsUpdatedAt } = useApi('english', 'stats')
+  // The dashboard (loaded with the window) already knows if there are words: an empty dictionary gets no stub.
+  const { data: dash } = useApi('app', 'dashboard')
   const q = useDebounced(search.trim())
   const list = useInfiniteApi('english', 'list', {
     search: q || undefined,
@@ -99,7 +101,9 @@ export function EnglishPage(): ReactElement {
       >
         {/* One low row: today's goal, streak, totals, «Графік» and «Тренуватися»; an empty dictionary has nothing
             to train yet. While the stats load — its stub: the row arriving later pushed the form and the list down. */}
-        {!stats ? <TodayPanelSkeleton /> : hasWords && <TodayPanel stats={stats} />}
+        {!stats
+          ? dash?.english.total !== 0 && <TodayPanelSkeleton />
+          : hasWords && <TodayPanel stats={stats} />}
         {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
         <AddWordForm onAdded={filters.reset} />
         {/* No row of filters over an empty dictionary (it stays while the stats load: nothing jumps). */}

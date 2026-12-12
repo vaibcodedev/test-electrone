@@ -69,6 +69,7 @@ export function KnowledgeOverviewPage(): ReactElement {
           <RecentCard
             className={lists[0]}
             items={recent}
+            expected={counts ? total : undefined}
             query={recentQuery}
             onNewNote={counts && total === 0 ? newNote : undefined}
             creating={createNote.isPending}
