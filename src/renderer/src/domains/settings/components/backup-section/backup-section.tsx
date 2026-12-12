@@ -98,6 +98,10 @@ export function BackupSection({
           <RotateCcw /> Відновити з файлу
         </Button>
       </div>
+      <p className="text-caption text-muted-foreground">
+        Бекап з іншого комп’ютера відновить усе, крім паролів, ключів і токенів — їх треба ввести
+        заново.
+      </p>
       {backups.length > 0 && (
         <Table className="mt-1 text-caption">
           <TableHeader>

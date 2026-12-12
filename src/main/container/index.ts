@@ -71,13 +71,13 @@ export class Container extends ContainerDomains {
     this.backup = new BackupService(this.db, this.paths, this.config, this.search, this.bus, {
       folderCopies: profile.kind === 'main',
       outside: this.outside,
-      // No PDF is held open while the files folder is renamed (EPERM on Windows); the restored base may hold
-      // PDFs whose text was never read (a copy from before this version).
+      // No PDF is held open while the files folder is renamed (EPERM on Windows); a restored base may hold unread PDFs.
       fileWork: {
         pause: () => this.fileTextIndexer.pause(),
         resume: () => this.fileTextIndexer.resume()
       },
-      afterRestore: () => this.fileTextIndexer.backfill()
+      afterRestore: () => this.fileTextIndexer.backfill(),
+      secrets: this.secrets
     })
     this.storage = new StorageService({
       layout: storageLayout(this.paths, {

@@ -67,6 +67,10 @@ export interface BackupApi {
   create(args: { saveAs: boolean }): Promise<BackupEntry | null>
   /** Asks for a backup file (or uses `path`) and restores it. The app reloads afterwards. */
   restore(args: { path?: string }): Promise<boolean>
+  /** A backup from another computer was restored: its secrets (passwords, keys, tokens) can't be opened here. */
+  secretsNotice(): Promise<boolean>
+  /** The notice was shown: it doesn't come back. */
+  dismissSecretsNotice(): Promise<void>
   /** «Папка для копій»: where the second copy goes and how the last attempt went. */
   folder(): Promise<BackupFolderInfo>
   /** Picks the folder in a main-process dialog (never a path from the renderer); null — cancelled. */

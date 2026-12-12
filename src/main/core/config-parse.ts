@@ -38,6 +38,7 @@ export function parseConfig(raw: Partial<ConfigShape>): ConfigShape {
     lastJobNudge: typeof raw.lastJobNudge === 'string' ? raw.lastJobNudge : null,
     lastCardNudge: typeof raw.lastCardNudge === 'string' ? raw.lastCardNudge : null,
     lastFinanceNudge: typeof raw.lastFinanceNudge === 'string' ? raw.lastFinanceNudge : null,
+    restoreSecretsNotice: raw.restoreSecretsNotice === true,
     seeded: Array.isArray(raw.seeded)
       ? raw.seeded.filter((x): x is string => typeof x === 'string')
       : [],

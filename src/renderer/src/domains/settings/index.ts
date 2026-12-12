@@ -9,6 +9,16 @@ export const manifest = defineDomain({
       handle: { skeleton: 'form' }
     }
   ],
+  overlays: [
+    {
+      // Always mounted (lazily, after the start): it asks main whether a backup from another computer was just restored.
+      id: 'restore-secrets',
+      load: () =>
+        import('./components/restore-secrets-dialog').then((m) => ({
+          default: m.RestoreSecretsDialog
+        }))
+    }
+  ],
   settingsCards: [
     {
       // The app-wide timer has no section of its own: its one setting lives with the app's settings.
