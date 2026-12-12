@@ -415,3 +415,52 @@ describe('«Скасувати» of a debt edit checks the history as every writ
     expect((await api.get(d.id))!.balance).toBe(2000)
   })
 })
+
+describe('debts: this month’s payment in the calendar and the overview', () => {
+  const loan = async (startAt: number, payDay: number): Promise<{ api: DebtsApi; d: Debt }> => {
+    const api = fin.debts.api()
+    const d = await api.create({
+      title: 'Кредит',
+      kind: 'other',
+      currency: 'UAH',
+      startBalance: 10000,
+      startAt,
+      minPayment: 1000,
+      payDay
+    })
+    return { api, d }
+  }
+  const payments = (from: number, to: number): { startAt: number; done: boolean }[] =>
+    fin.debts
+      .calendarFeed(from, to)
+      .filter((i) => i.key.startsWith('debt-pay:'))
+      .map((i) => ({ startAt: i.startAt, done: !!i.done }))
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(day(3, 10))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('no payment day before the debt was entered', async () => {
+    await loan(day(3, 6), 5)
+    expect(payments(day(3, 1), day(4, 30))).toEqual([{ startAt: day(4, 5), done: false }])
+  })
+
+  it('this month is done only once its payment is paid in full', async () => {
+    const { api, d } = await loan(day(2, 1), 20)
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 8), amount: 300 })
+    expect(payments(day(3, 1), day(3, 31))).toEqual([{ startAt: day(3, 20), done: false }])
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 9), amount: 700 })
+    expect(payments(day(3, 1), day(3, 31))).toEqual([{ startAt: day(3, 20), done: true }])
+  })
+
+  it('the nearest payment skips a month already paid and shows what is left of a partly paid one', async () => {
+    // Entered after February’s payment day: no missed month before this one.
+    const { api, d } = await loan(day(2, 26), 25)
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 8), amount: 400 })
+    expect((await api.summary()).next).toMatchObject({ at: day(3, 25), amount: 600 })
+    await api.addEntry({ debtId: d.id, kind: 'repay', at: day(3, 9), amount: 600 })
+    expect((await api.summary()).next).toMatchObject({ at: day(4, 25), amount: 1000 })
+  })
+})

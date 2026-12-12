@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   debtLedger,
+  dueLeft,
   newOverpayment,
   overpaidRepays,
   r2,
@@ -54,7 +55,8 @@ export function useEntryDraft(
   const owe = debt.direction === 'owe'
   const [at, setAt] = useState<number>(entry?.at ?? noonToday())
   const [amount, setAmount] = useState<number | null>(
-    entry?.amount ?? (repay && debt.required ? debt.required : kind === 'reconcile' ? null : null)
+    // What is still left of this month's payment; nothing once it is paid in full.
+    entry?.amount ?? (repay ? dueLeft(debt) || null : null)
   )
   // An installment's commission is pre-filled once a month: an extra (early) payment of the same month would book it twice.
   const feeTaken = history.some(

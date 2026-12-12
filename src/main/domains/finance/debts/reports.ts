@@ -145,8 +145,9 @@ export abstract class DebtsReports extends DebtsStore {
   }
 
   /**
-   * Calendar: the monthly payment day of an open «Я винен» debt (done once that month's payment is recorded, or is inside
-   * the start balance) and the due date of any open debt. Months before the debt was entered have no payment.
+   * Calendar: the monthly payment day of an open «Я винен» debt (done once that month's payment is recorded — this
+   * month's in full — or is inside the start balance) and the due date of any open debt. Days up to the one the debt was
+   * entered have no payment.
    */
   calendarFeed(from: number, to: number): CalendarItem[] {
     const items: CalendarItem[] = []
@@ -173,6 +174,7 @@ export abstract class DebtsReports extends DebtsStore {
       const payDay = kindField(d, 'payDay')
       if (d.direction !== 'owe' || d.required === null || payDay === null) continue
       const startMonth = monthKey(d.startAt)
+      const started = dayStart(d.startAt)
       const lastPay =
         d.kind === 'installment' && d.paymentsLeft !== null
           ? paymentDate(payDay, scheduleStart(d), d.paymentsLeft - 1)
@@ -191,9 +193,19 @@ export abstract class DebtsReports extends DebtsStore {
           12
         ).getTime()
         if (day > to) break
-        if (day < from || m < startMonth || (lastPay !== null && day > addDays(lastPay, 1)))
+        // No payment day before the debt was entered (nor on that day): the same rule as «Прострочено».
+        if (
+          day < from ||
+          dayStart(day) <= started ||
+          (lastPay !== null && day > addDays(lastPay, 1))
+        )
           continue
-        const paid = paidMonths.has(m) || (m === startMonth && d.startPaid)
+        // This month: done once its payment is paid in full, as the debt's page and «Прострочено» say; another
+        // month — once anything was repaid for it.
+        const paid =
+          m === current
+            ? (dueLeft(d) ?? 0) <= CENT
+            : paidMonths.has(m) || (m === startMonth && d.startPaid)
         items.push({
           key: `debt-pay:${d.id}:${m}`,
           source: 'finance',
@@ -252,11 +264,13 @@ export abstract class DebtsReports extends DebtsStore {
       if (d.nextDueAt !== null && (!next || d.nextDueAt < next.at)) {
         const dueAt = kindField(d, 'dueAt')
         const byDate = dueAt !== null && d.nextDueAt === dueAt && d.required === null
+        // This month's payment: what is still left of it, not the whole one.
+        const thisMonth = monthKey(d.nextDueAt) === monthKey(now())
         next = {
           id: d.id,
           title: d.title,
           at: d.nextDueAt,
-          amount: byDate ? d.balance : d.required,
+          amount: byDate ? d.balance : thisMonth ? (dueLeft(d) ?? d.required) : d.required,
           currency: d.currency,
           overdue: d.overdue !== null && d.overdue.at === d.nextDueAt
         }

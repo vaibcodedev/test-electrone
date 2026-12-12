@@ -7,6 +7,7 @@ import {
   dayStart,
   BEFORE_START_ERROR,
   debtStatus,
+  dueLeft,
   kindField,
   newOverpayment,
   overpaidRepays,
@@ -139,7 +140,6 @@ export abstract class DebtsStore {
     // Only the fields of the debt's kind: a payment day or a due date kept from another kind doesn't count.
     const payDay = kindField(debt, 'payDay')
     const dueAt = kindField(debt, 'dueAt')
-    const nextPay = open && payDay !== null ? paymentDate(payDay, at, 0) : null
     const nextDue = open && dueAt !== null ? dueAt : null
     const derived = {
       ...debt,
@@ -150,6 +150,11 @@ export abstract class DebtsStore {
       // Entered after this month's payment, with «уже сплачено»: the payment is inside the start balance.
       paidByStart: open && !!required && row.startPaid && monthKey(row.startAt) === month
     }
+    // This month's payment already paid in full: the next one is next month's.
+    let nextPay = open && payDay !== null ? paymentDate(payDay, at, 0) : null
+    const left = dueLeft(derived)
+    if (nextPay !== null && monthKey(nextPay) === month && left !== null && left <= CENT)
+      nextPay = paymentDate(payDay, at, 1)
     // A missed payment day is in the past, so the next one alone would hide it: it goes first.
     const overdue = debtOverdue(derived, repaidMonths(rows), at)
     const terms = [overdue?.at, nextPay, nextDue].filter((x): x is number => x != null)
