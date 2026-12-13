@@ -39,7 +39,7 @@ const OLD_ROUTES: Old[] = [
   ],
   ['components/:id', 'components', 'ComponentPage', { skeleton: 'detail' }],
   ['designs', 'designs', 'DesignsPage', { skeleton: 'grid', filters: { chips: 5, tags: true } }],
-  ['designs/boards/:id', 'designs', 'MoodboardPage', { skeleton: 'grid' }],
+  ['designs/boards/:id', 'designs', 'MoodboardPage', { skeleton: 'detail' }],
   ['snippets', 'snippets', 'SnippetsPage', { skeleton: 'grid', filters: { chips: 4, tags: true } }],
   ['clients', 'crm', 'ClientsPage', { skeleton: 'grid' }],
   ['clients/:id', 'crm', 'ClientPage', { skeleton: 'detail' }, true],
