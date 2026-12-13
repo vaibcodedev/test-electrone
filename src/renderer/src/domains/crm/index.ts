@@ -33,11 +33,11 @@ export const manifest = defineDomain({
         // Title, the status row, the money card, «Етапи оплати» with its table, «Облік часу».
         blocks: [
           [{ span: 1, height: 31 }],
-          [{ span: 1, height: 36, space: 10 }],
-          [{ span: 1, height: 127, space: 26 }],
+          [{ span: 1, height: 36, space: 12 }],
+          [{ span: 1, height: 127, space: 24 }],
           [{ span: 1, height: 24, space: 32 }],
-          [{ span: 1, height: 150, space: 5 }],
-          [{ span: 1, height: 22, space: 50 }]
+          [{ span: 1, height: 155, space: 10 }],
+          [{ span: 1, height: 22, space: 40 }]
         ]
       },
       keyedById: true
