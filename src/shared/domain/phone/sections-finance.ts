@@ -1,6 +1,12 @@
 /** Фінанси in a phone snapshot: month totals, records and the derived numbers Vault counted. */
 import { z } from 'zod'
 import { id, money, num, str, ts } from './fields'
+import {
+  debtEntrySchema,
+  livingMonthSchema,
+  platformBalanceSchema,
+  withdrawalSchema
+} from './sections-money'
 
 /**
  * What was added or changed on the phone and is counted in the numbers next to it before Vault has it. Filled on the
@@ -90,7 +96,11 @@ export const incomeSchema = z.object({
       currency: str,
       paidAt: ts
     })
-  )
+  ),
+  /** «Виплати з платформ» of the record months, newest first. Older snapshots have none. */
+  withdrawals: z.array(withdrawalSchema).optional(),
+  /** «Гроші на платформах» (platforms of the CRM, not archived, not direct orders). Older snapshots have none. */
+  platforms: z.array(platformBalanceSchema).optional()
 })
 
 export const expensesSchema = z.object({
@@ -127,10 +137,15 @@ export const expensesSchema = z.object({
       /** false — «Платить клієнт»: counted in no total. */
       ownExpense: z.boolean(),
       note: str,
+      /** For «Редагувати» on the phone; older snapshots have none (no editing then). */
+      updatedAt: ts.optional(),
+      startedAt: ts.nullable().optional(),
       /** The chosen month's row (the phone fills these from `regularMonths`; Vault leaves them out here). */
       dueAt: ts.optional(),
       paid: z.boolean().optional(),
-      paidAmount: num.nullable().optional()
+      paidAmount: num.nullable().optional(),
+      /** Not in the chosen month's list (the phone sets it there, to find and change it; Vault never sends it). */
+      offMonth: z.boolean().optional()
     })
   ),
   /**
@@ -145,7 +160,9 @@ export const expensesSchema = z.object({
         rows: z.array(z.object({ id, dueAt: ts, paid: z.boolean(), paidAmount: num.nullable() }))
       })
     )
-    .optional()
+    .optional(),
+  /** «На життя» of each month in `months` (Vault's `finance.living`). Older snapshots have none. */
+  living: z.array(livingMonthSchema).optional()
 })
 
 export const debtsSchema = z.object({
@@ -192,6 +209,8 @@ export const debtsSchema = z.object({
       paymentsLeft: num.nullable().optional(),
       monthlyFee: num.nullable().optional(),
       feeStopsEarly: z.boolean().optional(),
+      /** The history, newest first (DEBT_HISTORY_MAX at most). Older snapshots have none. */
+      history: z.array(debtEntrySchema).optional(),
       /** Repayments made on the phone in the balance above; `changed` — one that can't be counted, or new terms. */
       pending: z.object({ repaid: num, changed }).optional()
     })

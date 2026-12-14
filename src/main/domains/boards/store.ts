@@ -22,6 +22,7 @@ import { parseRepeat } from '../card-repeat'
 import { boardMarkdown, cardMarkdown } from './export'
 import {
   CARD_ON_LIVE_BOARD,
+  completionOnMove,
   DEFAULT_COLUMNS,
   PRIORITY_LABEL,
   type BoardRow,
@@ -66,8 +67,9 @@ export abstract class BoardsStore {
       onRestore: (r) => this.reattachCard(r as CardRow),
       exportBody: (r) => cardMarkdown(this.db, r.id),
       // «Скасувати» after a move into «Готово» brings the card back, but the next card of its series stays made:
-      // keeping the mark means moving it into «Готово» again creates no second one.
-      systemFields: ['repeatNextId']
+      // keeping the mark means moving it into «Готово» again creates no second one. completedByColumn is bookkeeping
+      // of the column flag (updateColumn), not the person's edit.
+      systemFields: ['repeatNextId', 'completedByColumn']
     }
     this.descriptors = [boardDescriptor, cardDescriptor]
     this.boardRepo = new SoftRepository<BoardRow, Board>(m.repo, boardDescriptor, (r, tags) => ({
@@ -230,13 +232,15 @@ export abstract class BoardsStore {
       .where(eq(boardColumns.id, card.columnId))
       .get()
     if (own) {
-      // The column may have become (or stopped being) «Готово» while the card was in the trash.
-      if (own.isDone !== (card.completedAt !== null))
-        this.db
-          .update(cards)
-          .set({ completedAt: own.isDone ? now() : null })
-          .where(eq(cards.id, card.id))
-          .run()
+      // The column may have become (or stopped being) «Готово» while the card was in the trash: matched as its
+      // neighbours were by that flip — closed «by the column», or reopened only if the column had closed it.
+      const set =
+        own.isDone && card.completedAt === null
+          ? { completedAt: now(), completedByColumn: true }
+          : !own.isDone && card.completedByColumn
+            ? { completedAt: null, completedByColumn: false }
+            : null
+      if (set) this.db.update(cards).set(set).where(eq(cards.id, card.id)).run()
       return
     }
     const first = this.columns(card.boardId)[0]
@@ -247,7 +251,8 @@ export abstract class BoardsStore {
       .set({
         columnId: first.id,
         position: this.nextCardPosition(first.id),
-        completedAt: first.isDone ? (card.completedAt ?? now()) : null
+        // Its own column is gone: as if moved from it — a closed card stays closed in a «Готово» one.
+        ...completionOnMove(card.completedAt, card.completedAt !== null, first.isDone, now())
       })
       .where(eq(cards.id, card.id))
       .run()

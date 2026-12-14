@@ -14,9 +14,15 @@ import { bookmarkInputSchema } from '../bookmarks'
 import { idSchema, patchOf, timestampSchema } from '../common'
 import { debtInputSchema } from '../debts/schemas'
 import { regularIncomeInputSchema } from '../finance/income'
+import { subscriptionInputSchema } from '../finance/subscriptions'
 import { MAX } from '../limits'
 import { planInputSchema } from '../plans/plan'
-import { expenseCreateOp, incomeCreateOp, regularIncomeCreateOp } from './ops-finance'
+import {
+  expenseCreateOp,
+  incomeCreateOp,
+  regularIncomeCreateOp,
+  subscriptionFields
+} from './ops-finance'
 import {
   CHECKLIST_ITEMS_MAX,
   claudeCreateOp,
@@ -150,6 +156,22 @@ export const regularIncomeUpdateOp = patchOf(
   .extend({ type: z.literal('regular-income.update'), ...seen })
   .strict()
 
+/**
+ * A regular payment's terms; switched off or on (Vault starts one switched on again from today, as on the computer).
+ * Its link and start stay as they are: the phone's copy has neither.
+ */
+export const subscriptionUpdateOp = patchOf(
+  subscriptionFields
+    .omit({ startedAt: true, url: true })
+    .extend({ active: subscriptionInputSchema.shape.active })
+)
+  .extend({ type: z.literal('subscription.update'), ...seen })
+  .strict()
+  .refine((p) => p.amount === undefined || p.amount > 0, {
+    error: 'Вкажіть суму більше 0',
+    path: ['amount']
+  })
+
 /** A field as the phone's snapshot showed it (compared, never written). */
 const shown = {
   title: z.string().max(MAX.title * 4),
@@ -185,6 +207,7 @@ export const PHONE_EDIT_OPS = [
   'income.update',
   'regular-income.update',
   'expense.update',
+  'subscription.update',
   'debt.update',
   'plan.update',
   'idea.update',

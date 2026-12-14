@@ -61,9 +61,8 @@ const regularFields = (): FieldSpec[] => [
   {
     name: 'day',
     label: 'День надходження',
-    kind: 'number',
-    integer: true,
-    hint: 'Число місяця; у коротшому місяці — його останній день.',
+    kind: 'day',
+    hint: 'У коротшому місяці — його останній день.',
     show: isPeriod('month'),
     required: isPeriod('month')
   },

@@ -47,6 +47,11 @@ export interface EntityDescriptor {
   aliveWhere?: SQL
   /** Why a restore from the trash stays hidden by aliveWhere: what to restore first. */
   parentHint?: string
+  /**
+   * Accesses (with their passwords and keys) a permanent deletion of these records takes along (FK cascade): record
+   * id → access ids. The trash says how many in «Видалити назавжди» / «Очистити кошик»; never a secret itself.
+   */
+  credentialsOnPurge?(ids: string[]): Map<string, string[]>
   /** Extra cleanup on permanent deletion (files on disk…). */
   onPurge?(row: AnyRow): void
   /** After a restore from the trash, inside its transaction (re-attach dependents, fix references). Throwing rolls the restore back. */

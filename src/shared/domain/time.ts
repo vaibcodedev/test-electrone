@@ -56,7 +56,9 @@ export const timeRecordInputSchema = z.object({
   description: z.string().max(MAX.short).default(''),
   startedAt: timestampSchema,
   endedAt: timestampSchema,
-  billable: z.boolean().default(true)
+  billable: z.boolean().default(true),
+  /** A bare duration («30 хв», no from–to): the record slides back to the nearest free stretch instead of being refused. */
+  fit: z.boolean().default(false)
 })
 export type TimeRecordInput = z.input<typeof timeRecordInputSchema>
 export type TimeRecordData = z.output<typeof timeRecordInputSchema>

@@ -1,7 +1,8 @@
 /**
  * Debts and plans with the phone's entries counted (pending-money.ts): a repayment lowers the debt's balance by its sum
  * as Vault's history does (a phone repayment has no commission part), this month's one also what is left to pay this
- * month; a new debt joins the totals; money put aside in the plan's currency joins what is saved. Everything Vault
+ * month; more borrowed or interest raises it; a new debt joins the totals; money put aside in the plan's currency joins
+ * what is saved. Everything Vault
  * works out from terms (a new debt's monthly payment, a plan's forecast) waits for Vault: marked, not guessed.
  */
 import { CENT, debtStatus, r2 } from '@shared/domain/debts'
@@ -76,6 +77,26 @@ function repay(d: Debt, op: PhoneOp & { type: 'debt.repay' }, asOf: number): Deb
   }
 }
 
+/**
+ * «Ще позичив» / «Нараховано відсотки» raise the balance by the sum (interest also what was charged); a closed debt
+ * opens again. A monthly payment worked out from the balance (a card's minimum) Vault says.
+ */
+function addTo(d: Debt, op: PhoneOp & { type: 'debt.entry' }): Debt {
+  const balance = r2(d.balance + op.amount)
+  const status = debtStatus(balance)
+  return {
+    ...d,
+    balance,
+    status,
+    closedAt: status === 'open' ? null : d.closedAt,
+    charged: op.kind === 'interest' ? r2(d.charged + op.amount) : d.charged,
+    pending: {
+      repaid: counted(d).repaid + 1,
+      changed: counted(d).changed || d.required !== null || d.status !== status
+    }
+  }
+}
+
 const markDebt = (d: Debt): Debt => ({ ...d, pending: { ...counted(d), changed: true } })
 
 const markSummary = (sum: Summary): Summary => ({
@@ -105,6 +126,14 @@ export function withPendingDebts(data: Debts, list: PendingOp[], asOf: number): 
   for (const { op, sure } of list) {
     if (op.type === 'debt.create') {
       summary = sure ? addDebt(summary, op) : markSummary(summary)
+      continue
+    }
+    if (op.type === 'debt.entry') {
+      const d = items.get(op.debtId)
+      if (!d) continue
+      const after = sure ? addTo(d, op) : markDebt(d)
+      items.set(op.debtId, after)
+      summary = sure ? moveTotals(summary, d, after) : markSummary(summary)
       continue
     }
     if (op.type !== 'debt.repay' && op.type !== 'debt.update') continue

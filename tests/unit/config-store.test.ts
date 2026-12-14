@@ -82,6 +82,60 @@ describe('persisted between launches', () => {
     expect(written.lastJobNudge).toBe('2026-12-01')
     expect(new ConfigStore(path).settings.backupKeep).toBe(7)
   })
+
+  it('fields of a newer Vault inside known sections survive this one’s writes to them', () => {
+    const path = file()
+    const cloud = {
+      accountId: '0123456789abcdef0123456789abcdef',
+      scriptName: 'vault-phone-abcd1234',
+      databaseName: 'vault-phone-abcd1234',
+      databaseId: null,
+      subdomain: null,
+      uploaded: true,
+      version: '1',
+      region: 'weur'
+    }
+    writeFileSync(
+      path,
+      JSON.stringify({
+        settings: { backupKeep: 7, newSetting: 'x', capturePort: -1 },
+        phone: { enabled: true, newPhoneField: 3, cloud },
+        ai: { future: { deep: [1] } },
+        whatsNew: { seen: '1.0.0', badge: true }
+      })
+    )
+    const a = new ConfigStore(path)
+    a.updatePhone({ lastSize: 10 })
+    a.setSection('whatsNew', { ...a.section('whatsNew'), seen: '1.0.1' })
+    a.updateSettings({ backupKeep: 8 })
+    a.flush()
+    const written = JSON.parse(readFileSync(path, 'utf8')) as Record<
+      string,
+      Record<string, unknown>
+    >
+    expect(written.phone).toMatchObject({
+      newPhoneField: 3,
+      lastSize: 10,
+      cloud: { region: 'weur' }
+    })
+    expect(written.ai).toMatchObject({ future: { deep: [1] } })
+    expect(written.whatsNew).toMatchObject({ seen: '1.0.1', badge: true })
+    // A known field with a bad value stays reset; only unknown ones are kept.
+    expect(written.settings).toMatchObject({ backupKeep: 8, newSetting: 'x' })
+    expect(written.settings.capturePort).toBe(DEFAULT_SETTINGS.capturePort)
+    // What this version reads never includes them.
+    expect(a.phone).not.toHaveProperty('newPhoneField')
+
+    // «Від’єднати»: the gone storage takes its unknown fields along, a new one starts clean.
+    const b = new ConfigStore(path)
+    b.updatePhone({ cloud: null })
+    b.flush()
+    b.updatePhone({ cloud: { ...cloud, accountId: 'f'.repeat(32) } })
+    b.flush()
+    const again = JSON.parse(readFileSync(path, 'utf8')) as Record<string, Record<string, unknown>>
+    expect(again.phone.cloud).not.toHaveProperty('region')
+    expect(again.phone).toMatchObject({ newPhoneField: 3 })
+  })
 })
 
 describe('a damaged config file', () => {

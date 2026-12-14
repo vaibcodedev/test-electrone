@@ -4,7 +4,7 @@ import { RotateCcw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ENTITY_META } from '@shared/entity-types'
 import { invalidateAll, useApi, useApiMutation, useInfiniteApi } from '@/api/query'
-import { fmtDay, fmtRelative, plural } from '@/lib/format/format'
+import { fmtDay, fmtRelative } from '@/lib/format/format'
 import { ENTITY_ICON } from '@/app/navigation'
 import { shortTitle } from '@/lib/format/short-title'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
@@ -26,9 +26,9 @@ import { RecordMenu } from '@/components/common/record-menu'
 import { ROWS } from '../model/skeleton'
 import { trashMenu } from '@/components/common/record-menu'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
+import { emptyText, purgeText, records } from '../model/purge-text'
 
 const rowKey = (item: { type: string; id: string }): string => `${item.type}:${item.id}`
-const records = (n: number): string => `${n} ${plural(n, ['запис', 'записи', 'записів'])}`
 
 /** The PageHeader h1 has tabIndex -1: focusable from code, never a Tab stop. */
 function focusHeading(): void {
@@ -45,6 +45,8 @@ export function TrashPage(): ReactElement {
   const items = page.items
   const isLoading = page.isLoading
   const { data: total = 0 } = useApi('trash', 'count')
+  // Accesses of the clients and projects in the trash: «Очистити кошик» deletes them too, secrets included.
+  const { data: credentials = 0 } = useApi('trash', 'credentialCount')
   const restore = useApiMutation('trash', 'restore')
   const purge = useApiMutation('trash', 'purge', { successMessage: 'Видалено назавжди' })
   // Partly done when one record is refused: the rest are gone, so the list is re-read either way.
@@ -113,7 +115,7 @@ export function TrashPage(): ReactElement {
           total > 0 && (
             <Confirm
               title="Очистити кошик?"
-              description={`${records(total)} буде видалено назавжди. Відновити не можна.`}
+              description={emptyText(total, credentials)}
               confirmLabel="Очистити кошик"
               onConfirm={() => {
                 emptied.current = true
@@ -161,7 +163,7 @@ export function TrashPage(): ReactElement {
                 asChild
                 def={trashMenu}
                 record={item}
-                ctx={{ restore: doRestore, purge: doPurge }}
+                ctx={{ restore: doRestore, purge: doPurge, purgeText }}
               >
                 <Item variant="muted" size="sm" data-trash-row={key}>
                   <ItemMedia variant="icon" className="size-9 bg-card">
@@ -188,7 +190,7 @@ export function TrashPage(): ReactElement {
                     </Button>
                     <Confirm
                       title="Видалити назавжди?"
-                      description={`«${shortTitle(item.title)}» буде видалено без можливості відновлення.`}
+                      description={purgeText(item)}
                       confirmLabel="Видалити назавжди"
                       onConfirm={() => doPurge(item)}
                     >

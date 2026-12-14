@@ -61,7 +61,9 @@ export class CrmModule {
         // Credentials' labels and hosts: found by Ctrl+K, never sent to an AI provider with the record.
         indexOnly: this.credentials.searchText({ clientId: r.id })
       }),
-      summary: (r) => ({ title: r.name, subtitle: r.company || undefined })
+      summary: (r) => ({ title: r.name, subtitle: r.company || undefined }),
+      // Its own accesses go with it for good (the projects stay, so do theirs).
+      credentialsOnPurge: (ids) => this.credentials.idsByOwner('clientId', ids)
     }
     const project: EntityDescriptor = {
       type: 'project',
@@ -74,7 +76,8 @@ export class CrmModule {
       summary: (r) => ({
         title: r.title,
         subtitle: PROJECT_STATUS_LABEL[r.status as ProjectStatus]
-      })
+      }),
+      credentialsOnPurge: (ids) => this.credentials.idsByOwner('projectId', ids)
     }
     this.descriptors = [client, project]
     this.clientRepo = new SoftRepository(m.repo, client, (r, tags) => ({

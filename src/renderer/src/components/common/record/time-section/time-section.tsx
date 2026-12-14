@@ -89,7 +89,13 @@ export function TimeSection({
           onSubmit={(d) => {
             const r = toRange(d)
             if (r && !create.isPending)
-              create.mutate({ ...target, ...r, description: d.description, billable: d.billable })
+              create.mutate({
+                ...target,
+                ...r,
+                description: d.description,
+                billable: d.billable,
+                fit: !d.from && !d.to
+              })
           }}
         />
       )}

@@ -129,7 +129,8 @@ export class TimeTracker {
           description: data.description,
           startedAt: data.startedAt,
           endedAt: data.endedAt ?? data.startedAt,
-          billable: data.billable
+          billable: data.billable,
+          fit: false
         })
         return toEntry(rec)
       },

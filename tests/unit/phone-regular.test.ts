@@ -287,7 +287,10 @@ describe('the phone’s month', () => {
 
     // «Оплачено» for the payment of the month.
     const payKey = `r-${sub.id}@${DEC}`
-    expect(recordActions('expenses', payKey, snapshot).map((a) => a.label)).toEqual(['Оплачено'])
+    expect(recordActions('expenses', payKey, snapshot).map((a) => a.label)).toEqual([
+      'Оплачено',
+      'Редагувати'
+    ])
     const payCtx: FormContext = { snapshot, target: payKey, now: s.clock.now }
     const pay = buildOp(
       FORMS['subscription.pay'],

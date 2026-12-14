@@ -29,6 +29,9 @@ export type InboxApi = {
     | 'subscriptions'
     | 'subscriptionMonth'
     | 'setSubscriptionPaid'
+    | 'createSubscription'
+    | 'updateSubscription'
+    | 'createWithdrawal'
   >
   debts: Pick<Api['debts'], 'get' | 'history' | 'create' | 'addEntry' | 'update'>
   plans: Pick<Api['plans'], 'get' | 'create' | 'contribute' | 'update'>
@@ -50,6 +53,8 @@ export interface RecordRef {
     | 'income'
     | 'regularIncome'
     | 'expense'
+    | 'subscription'
+    | 'withdrawal'
     | 'debtEntry'
     | 'contribution'
     | 'checklistItem'

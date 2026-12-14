@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { idSchema, timestampSchema } from '../common'
 import {
   debtCreateOp,
+  debtEntryOp,
   debtRepayOp,
   expenseCreateOp,
   incomeCreateOp,
@@ -18,7 +19,9 @@ import {
   planCreateOp,
   regularIncomeCreateOp,
   regularIncomeReceiveOp,
-  subscriptionPayOp
+  subscriptionCreateOp,
+  subscriptionPayOp,
+  withdrawalCreateOp
 } from './ops-finance'
 import {
   bookmarkCreateOp,
@@ -50,6 +53,7 @@ import {
   projectUpdateOp,
   questionUpdateOp,
   regularIncomeUpdateOp,
+  subscriptionUpdateOp,
   templateUpdateOp,
   wordUpdateOp
 } from './ops-edit'
@@ -71,8 +75,11 @@ export const phoneOpSchema = z.discriminatedUnion('type', [
   regularIncomeReceiveOp,
   expenseCreateOp,
   subscriptionPayOp,
+  subscriptionCreateOp,
+  withdrawalCreateOp,
   debtCreateOp,
   debtRepayOp,
+  debtEntryOp,
   planCreateOp,
   planContributeOp,
   ideaCreateOp,
@@ -89,6 +96,7 @@ export const phoneOpSchema = z.discriminatedUnion('type', [
   incomeUpdateOp,
   regularIncomeUpdateOp,
   expenseUpdateOp,
+  subscriptionUpdateOp,
   debtUpdateOp,
   planUpdateOp,
   ideaUpdateOp,
@@ -122,8 +130,11 @@ export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
   'regular-income.receive': 'income',
   'expense.create': 'expenses',
   'subscription.pay': 'expenses',
+  'subscription.create': 'expenses',
+  'withdrawal.create': 'income',
   'debt.create': 'debts',
   'debt.repay': 'debts',
+  'debt.entry': 'debts',
   'plan.create': 'plans',
   'plan.contribute': 'plans',
   'idea.create': 'ideas',
@@ -140,6 +151,7 @@ export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
   'income.update': 'income',
   'regular-income.update': 'income',
   'expense.update': 'expenses',
+  'subscription.update': 'expenses',
   'debt.update': 'debts',
   'plan.update': 'plans',
   'idea.update': 'ideas',
@@ -166,8 +178,11 @@ export const PHONE_OP_LABEL: Record<PhoneOpType, string> = {
   'regular-income.receive': 'Позначка «Отримано»',
   'expense.create': 'Витрата',
   'subscription.pay': 'Позначка «Оплачено»',
+  'subscription.create': 'Новий регулярний платіж',
+  'withdrawal.create': 'Виплата з платформи',
   'debt.create': 'Новий борг',
   'debt.repay': 'Погашення боргу',
+  'debt.entry': 'Запис в історії боргу',
   'plan.create': 'Новий фінплан',
   'plan.contribute': 'Відкладено на фінплан',
   'idea.create': 'Нова ідея',
@@ -184,6 +199,7 @@ export const PHONE_OP_LABEL: Record<PhoneOpType, string> = {
   'income.update': 'Зміна доходу',
   'regular-income.update': 'Зміна регулярного доходу',
   'expense.update': 'Зміна витрати',
+  'subscription.update': 'Зміна регулярного платежу',
   'debt.update': 'Зміна боргу',
   'plan.update': 'Зміна фінплану',
   'idea.update': 'Зміна ідеї',
@@ -220,6 +236,7 @@ export function phoneOpTitle(op: PhoneOpInput): string {
     case 'income.update':
     case 'regular-income.update':
     case 'expense.update':
+    case 'subscription.update':
     case 'debt.update':
     case 'plan.update':
     case 'idea.update':
@@ -231,6 +248,8 @@ export function phoneOpTitle(op: PhoneOpInput): string {
     case 'checklist.time':
     case 'project.time':
     case 'debt.repay':
+    case 'debt.entry':
+    case 'withdrawal.create':
     case 'plan.contribute':
     case 'regular-income.receive':
     case 'subscription.pay':
