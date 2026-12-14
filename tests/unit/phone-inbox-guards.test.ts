@@ -4,9 +4,11 @@
  * «Не вдалося додати»); the same item taken again changes the database once.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PHONE_OP_SECTION, type PhoneOpInput } from '@shared/domain/phone/ops'
+import { sealInboxItem } from '@shared/domain/phone/inbox-crypto'
+import { INBOX_ITEM_FORMAT, PHONE_OP_SECTION, type PhoneOpInput } from '@shared/domain/phone/ops'
+import { PHONE_PROTOCOL } from '@shared/domain/phone/protocol'
 import { PHONE_SECTION_LABEL } from '@shared/domain/phone/snapshot'
-import { INTERNAL, INTERRUPTED } from '@main/services/phone/inbox/intake'
+import { INTERNAL, INTERRUPTED, NEWER_PHONE } from '@main/services/phone/inbox/intake'
 import { inboxSetup, newItemId, type InboxSetup } from './support/phone-inbox'
 import { OP_SAMPLES, OP_TYPES } from './support/phone-op-samples'
 
@@ -99,5 +101,23 @@ describe('the same item twice', () => {
     expect(rows() - before).toBe(made)
     expect((await s.answer(id))?.state).toBe('applied')
     expect(s.ledger.get(id)?.message).not.toBe(INTERRUPTED)
+  })
+})
+
+describe('an item of a newer protocol', () => {
+  it('is refused with «оновіть Vault», not as a broken record', async () => {
+    const id = newItemId()
+    const item = {
+      format: INBOX_ITEM_FORMAT,
+      protocol: PHONE_PROTOCOL + 1,
+      id,
+      createdAt: s.clock.now,
+      op: OP_SAMPLES['idea.create']
+    }
+    await s.phone.put(id, await sealInboxItem(id, JSON.stringify(item), s.key))
+    const before = rows()
+    await s.take()
+    expect(s.ledger.get(id)).toMatchObject({ state: 'rejected', message: NEWER_PHONE })
+    expect(rows()).toBe(before)
   })
 })
