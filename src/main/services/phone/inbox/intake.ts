@@ -18,6 +18,7 @@ import {
   INBOX_PENDING_MAX,
   INBOX_PULL_MAX,
   INBOX_RESULT_TEXT_MAX,
+  PHONE_PROTOCOL,
   type InboxAck,
   type InboxPulledItem
 } from '@shared/domain/phone/protocol'
@@ -81,6 +82,10 @@ function parse(id: string, json: string): { op: PhoneOp } | { reason: string; ty
   const type = (raw as { op?: { type?: unknown } } | null)?.op?.type
   const name = typeof type === 'string' ? type.slice(0, 40) : 'unknown'
   if (typeof type === 'string' && !Object.hasOwn(PHONE_OP_SECTION, type))
+    return { reason: NEWER_PHONE, type: name }
+  // A phone app of a newer protocol: the person needs a newer Vault, not a list of fields.
+  const protocol = (raw as { protocol?: unknown } | null)?.protocol
+  if (typeof protocol === 'number' && protocol > PHONE_PROTOCOL)
     return { reason: NEWER_PHONE, type: name }
   return { reason: parsed.success ? INTERNAL : reasonOf(parsed.error), type: name }
 }
