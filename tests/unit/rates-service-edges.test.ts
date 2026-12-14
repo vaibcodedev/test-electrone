@@ -3,12 +3,13 @@
  * request at a time, the schedule with fresh rates, the records' day rates run along, and the plans' order of rates
  * for a base other than the hryvnia. Every transport is a fake; time is a fake clock.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { pairRate, ratesIn, type ExchangeRate } from '@shared/domain/exchange-rates'
 import { rateMissing, resolveRates } from '@shared/domain/plan-engine/rates'
 import { DEFAULT_PLAN_SETTINGS, type PlanContext, type PlanSettings } from '@shared/domain/plans'
 import { parseMonobank, parseNbu } from '@main/services/rates/sources'
 import { FIRST_TICK_MS, MIN_GAP_MS, RatesService, STALE_MS, TICK_MS } from '@main/services/rates'
+import type { DayRatesService } from '@main/services/rates/days'
 import type { ExchangeRateStore } from '@main/services/rates/store'
 import type { RatesTransport } from '@main/services/rates/transport'
 
@@ -131,16 +132,12 @@ describe('RatesService: the edges', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  const days = (): {
-    start: ReturnType<typeof vi.fn>
-    stop: ReturnType<typeof vi.fn>
-    fill: ReturnType<typeof vi.fn>
-    afterChange: ReturnType<typeof vi.fn>
-  } => ({
-    start: vi.fn(),
-    stop: vi.fn(),
-    fill: vi.fn(async () => 0),
-    afterChange: vi.fn()
+  type Days = Pick<DayRatesService, 'start' | 'stop' | 'fill' | 'afterChange'>
+  const days = (): { [K in keyof Days]: Mock<Days[K]> } => ({
+    start: vi.fn<Days['start']>(),
+    stop: vi.fn<Days['stop']>(),
+    fill: vi.fn<Days['fill']>(async () => 0),
+    afterChange: vi.fn<Days['afterChange']>()
   })
 
   const make = (
