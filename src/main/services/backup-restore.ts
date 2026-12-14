@@ -72,15 +72,19 @@ export abstract class BackupRestore extends BackupRotation {
     mkdirSync(this.paths.tmpDir, { recursive: true })
     writeFileSync(candidate, archive['vault.db'])
     let foreignSecrets = false
+    let probe: Database.Database | null = null
     try {
-      const probe = new Database(candidate, { readonly: true, fileMustExist: true })
+      probe = new Database(candidate, { readonly: true, fileMustExist: true })
       const ok = probe.pragma('quick_check', { simple: true })
       if (ok === 'ok' && this.opts.secrets)
         foreignSecrets = hasUnreadableSecrets(encryptedSamples(probe), this.opts.secrets)
       probe.close()
+      probe = null
       removeSidecars(candidate)
       if (ok !== 'ok') throw new Error(String(ok))
     } catch (e) {
+      // An open handle would keep the file locked on Windows: the user would see EPERM instead of the reason.
+      probe?.close()
       removeDatabaseFiles(candidate)
       log.warn('[backup] the database in the backup failed the check', file, e)
       throw new UserError('База в бекапі пошкоджена — відновити з нього не вийде')
