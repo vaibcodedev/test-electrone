@@ -73,7 +73,7 @@ export function DayOfMonthField({
               key={d}
               value={String(d)}
               aria-label={`${d}-го числа`}
-              className={touch ? 'w-11 px-0' : 'px-0'}
+              className={touch ? 'w-11 px-0' : 'w-8 px-0'}
             >
               {d}
             </ToggleGroupItem>

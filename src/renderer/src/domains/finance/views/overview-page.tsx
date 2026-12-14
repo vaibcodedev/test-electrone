@@ -154,9 +154,9 @@ export function FinanceOverviewPage(): ReactElement {
                 />
               </div>
               <YearChart month={month} />
-              {/* Cards as tall as their lists (a one-row list next to a long one is not stretched into an empty
-              card). Two across, the third one takes the whole second row instead of leaving half of it empty. */}
-              <div className="grid grid-cols-1 items-start gap-3 @2xl:grid-cols-2 @4xl:grid-cols-3">
+              {/* Cards of a row are as tall as the tallest one (uneven empty cards read as a broken row). Two across,
+              the third one takes the whole second row instead of leaving half of it empty. */}
+              <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @4xl:grid-cols-3">
                 <UnpaidSubscriptions month={month} onAdd={() => add.openWith('subscription')} />
                 <PlatformBalances month={month} />
                 <ExpensesByCategory
