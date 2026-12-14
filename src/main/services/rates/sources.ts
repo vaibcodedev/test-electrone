@@ -14,6 +14,16 @@ export const RATES_URL: Record<RateSource, string> = {
   nbu: 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json'
 }
 
+/**
+ * The NBU's official rates of one past date (yyyy-mm-dd): the same host and list, the date as its only parameter
+ * (bank.gov.ua/ua/open-data/api-dev). Anything but a date is refused — nothing else ever goes into the address.
+ */
+export function nbuDayUrl(day: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)
+  if (!m) throw new Error('not a day')
+  return `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${m[1]}${m[2]}${m[3]}&json`
+}
+
 /** A rate read from a source, against UAH, from the person's side. */
 export interface SourceRate {
   currency: Currency

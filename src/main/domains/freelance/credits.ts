@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, lte, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { CreditsApi } from '@shared/api'
 import type { Currency } from '@shared/domain/crm'
@@ -124,13 +124,19 @@ export class Credits {
   }
 
   /** Purchases in range grouped by platform currency (finance report). */
-  purchases(from: number, to: number): { currency: Currency; cost: number }[] {
+  purchases(from: number, to: number): { currency: Currency; cost: number; at: number }[] {
     return this.db
-      .select({ currency: platforms.currency, cost: sql<number>`sum(${creditTxs.cost})` })
+      .select({ currency: platforms.currency, cost: creditTxs.cost, at: creditTxs.at })
       .from(creditTxs)
       .innerJoin(platforms, eq(platforms.id, creditTxs.platformId))
-      .where(and(eq(creditTxs.kind, 'purchase'), gte(creditTxs.at, from), lte(creditTxs.at, to)))
-      .groupBy(platforms.currency)
-      .all() as { currency: Currency; cost: number }[]
+      .where(
+        and(
+          eq(creditTxs.kind, 'purchase'),
+          gte(creditTxs.at, from),
+          lte(creditTxs.at, to),
+          ne(creditTxs.cost, 0)
+        )
+      )
+      .all() as { currency: Currency; cost: number; at: number }[]
   }
 }

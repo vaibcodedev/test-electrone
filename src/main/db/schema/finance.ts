@@ -48,7 +48,13 @@ export const incomes = sqliteTable(
     regularKey: text(),
     note: text().notNull().default(''),
     createdAt: integer().notNull(),
-    updatedAt: integer().notNull()
+    updatedAt: integer().notNull(),
+    /**
+     * 1 unit of `currency` in `rateBase` on the record's day (convert.ts): fixed when written, or filled in later by
+     * the rates service. null — not known yet; a trigger clears both when the currency or the date changes.
+     */
+    rateToBase: real(),
+    rateBase: text()
   },
   (t) => [index('incomes_at_idx').on(t.at), index('incomes_regular_idx').on(t.regularId)]
 )
@@ -106,7 +112,13 @@ export const expenses = sqliteTable(
      * The mark of a payment a client paid (its «Враховувати в моїх витратах» was off when marked): never my expense.
      * Kept on the row, so switching the payment later never rewrites past months.
      */
-    clientPaid: integer({ mode: 'boolean' }).notNull().default(false)
+    clientPaid: integer({ mode: 'boolean' }).notNull().default(false),
+    /**
+     * 1 unit of `currency` in `rateBase` on the record's day (convert.ts): fixed when written, or filled in later by
+     * the rates service. null — not known yet; a trigger clears both when the currency or the date changes.
+     */
+    rateToBase: real(),
+    rateBase: text()
   },
   (t) => [index('expenses_at_idx').on(t.at)]
 )
