@@ -9,10 +9,11 @@ import { Button } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { LOW_CREDITS } from '../../../model/constants'
+import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
 export function CreditsRow({ platform }: { platform: Platform }): ReactElement {
   const navigate = useNavigate()
-  const { data: s } = useApi('credits', 'summary', { platformId: platform.id })
+  const s = useDelayedData(useApi('credits', 'summary', { platformId: platform.id }).data)
   // Same height as the row: the balance card doesn't jump when the numbers arrive.
   if (!s) return <RowSkeleton height={60} className="bg-card" />
   // A platform that never had credits isn't «running low» — it just hasn't started.

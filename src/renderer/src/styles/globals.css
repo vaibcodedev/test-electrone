@@ -116,6 +116,11 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-enter: fade-up 0.22s var(--ease-soft) backwards;
   --animate-page: page 0.18s var(--ease-soft) backwards;
+  /* A skeleton that waited out its delay comes in softly (lib/motion/skeleton-timing.ts); a lone bar's pulse
+     starts after the fade, or the pulse would override it (both animate opacity). */
+  --animate-skeleton-in: page 0.14s var(--ease-soft) backwards;
+  --animate-skeleton-pulse-in:
+    page 0.14s var(--ease-soft) backwards, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 0.14s infinite;
   --animate-pane: pane 0.22s var(--ease-soft) backwards;
   /* Closing the record pane (Esc, ✕): the reverse of `pane`, a little faster; forwards keeps it hidden until unmount. */
   --animate-pane-out: pane-out 0.16s var(--ease-soft) forwards;

@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
 import { ListError } from './list-error'
-import { LANE_HANG, LIST_SKELETON_DELAY } from './virtual-list-model'
+import { LANE_HANG } from './virtual-list-model'
 
 /** The box a VirtualList or VirtualGrid scrolls its rows in. */
 export function listBoxClass(ownScroll: boolean | undefined, className?: string): string {
@@ -12,7 +12,7 @@ export function listBoxClass(ownScroll: boolean | undefined, className?: string)
 
 /**
  * What a VirtualList or VirtualGrid shows instead of its rows, or null while it has rows: the first page's skeleton
- * (after a short delay — no one-frame flash), else, with nothing more to load, the failed request or the empty state.
+ * (SkeletonReveal: unseen for a moment, no blink — the list gates it with useDelayedSkeleton), else, with nothing more to load, the failed request or the empty state.
  * A plain function, not a component: the box stays the same `div` as the list's own, so React keeps it (and the
  * scroll and page-fill refs on it) when the rows arrive.
  */
@@ -53,7 +53,7 @@ export function renderListFallback({
         )}
         aria-busy="true"
       >
-        <Delayed delay={LIST_SKELETON_DELAY}>{skeleton()}</Delayed>
+        <SkeletonReveal>{skeleton()}</SkeletonReveal>
       </div>
     )
   if (!count && !hasMore)

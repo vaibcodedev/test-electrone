@@ -22,6 +22,7 @@ import { PendingCard } from '../components/pending-card'
 import { DoneCard } from '../components/done-card'
 import { UpcomingCard } from '../components/upcoming-card'
 import { TimeByCard } from '../components/time-by-card'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 export function ReviewPage(): ReactElement {
   const { week, isCurrent, setWeek, shift } = useReviewWeek()
@@ -49,10 +50,11 @@ export function ReviewPage(): ReactElement {
   const wide = wideSections(filled)
   const quiet = !!snapshot && filled.length === 0
   const previousWeek = dayKey(addDays(parseKey(currentWeekKey()), -7))
+  const skeleton = useDelayedSkeleton(isLoading || !data || !snapshot)
   if (review.failed)
     return <LoadError title="Не вдалося завантажити підсумки" onRetry={review.retry} />
   // The route's own skeleton, delayed: a fast load doesn't flash. Switching weeks keeps the old one (KEEP_PERIOD).
-  if (isLoading || !data || !snapshot) return <PageSkeleton kind="overview" />
+  if (skeleton || isLoading || !data || !snapshot) return <PageSkeleton kind="overview" />
   const [pendingCard, doneCard, upcomingCard] = gridRow([5, 3, 4])
 
   return (

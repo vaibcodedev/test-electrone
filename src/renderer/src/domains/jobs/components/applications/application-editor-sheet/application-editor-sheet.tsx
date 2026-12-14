@@ -2,7 +2,7 @@ import { type ReactElement } from 'react'
 import { useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
 import { guardSheet, useModeRef } from '@/components/common/record/detail-pane'
 import { ApplicationEditor } from '../application-editor'
 import { EditorSkeleton } from '../editor-skeleton'
@@ -44,9 +44,9 @@ export function ApplicationEditorSheet({
             {record.failed ? (
               <RecordLoadError onRetry={record.retry} onClose={onClose} />
             ) : isLoading ? (
-              <Delayed delay={150}>
+              <SkeletonReveal>
                 <EditorSkeleton />
-              </Delayed>
+              </SkeletonReveal>
             ) : (
               <MissingApplication onClose={onClose} />
             )}

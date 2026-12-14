@@ -31,6 +31,7 @@ import { useChecklistOrder } from '../hooks/use-checklist-order'
 import { useDraftSections } from '../hooks/use-draft-sections'
 import { useAddItems } from '../hooks/use-add-items'
 import { checklistJson } from '../model/checklist'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 const LIMITS = limitsOf(checklistInputSchema)
 
@@ -39,6 +40,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
   const navigate = useNavigate()
   const record = useInPlaceApi('checklists', 'get', id)
   const { data, isLoading } = record
+  const skeleton = useDelayedSkeleton(isLoading)
   const update = useApiMutation('checklists', 'update')
   const reset = useApiMutation('checklists', 'reset', { successMessage: 'Позначки знято' })
   const listPath = data?.kind === 'run' ? '/checklists?tab=runs' : '/checklists'
@@ -70,7 +72,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити чек-лист" onRetry={record.retry} />
-  if (isLoading) return <PageSkeleton kind="detail" />
+  if (skeleton) return <PageSkeleton kind="detail" />
   if (!data) {
     return (
       <EmptyState

@@ -1,5 +1,6 @@
 import { KEEP_PERIOD, useApi } from '@/api/query'
 import { monthRange } from '@/lib/format/month'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** What useInPlaceApi marks its queries with (the cards' own failures show in place). */
 const IN_PLACE = { inPlaceError: true } as const
@@ -25,7 +26,10 @@ export function useMonthSectionsReady(tab: 'expenses' | 'income', month: string)
     useApi('finance', 'income', { from, to }, { ...KEEP_PERIOD, ...inc, meta: IN_PLACE }),
     useApi('finance', 'incomes', { from, to }, { ...KEEP_PERIOD, ...inc, meta: IN_PLACE })
   ]
-  return queries.every((q) => q.fetchStatus === 'idle' || q.data !== undefined || q.isError)
+  // Once its skeleton was seen it stays its minimum (no blink): the cards wait for it.
+  return !useDelayedSkeleton(
+    !queries.every((q) => q.fetchStatus === 'idle' || q.data !== undefined || q.isError)
+  )
 }
 
 /**
@@ -42,5 +46,5 @@ export function useOverviewReady(month: string): boolean {
     useApi('plans', 'context', undefined, { meta: IN_PLACE }),
     useApi('finance', 'living', { month }, KEEP_PERIOD)
   ]
-  return queries.every((q) => q.data !== undefined || q.isError)
+  return !useDelayedSkeleton(!queries.every((q) => q.data !== undefined || q.isError))
 }

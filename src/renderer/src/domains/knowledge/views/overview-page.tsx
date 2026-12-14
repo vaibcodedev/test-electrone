@@ -16,6 +16,7 @@ import { RecentCard } from '../components/recent-card'
 import { MostCopiedCard } from '../components/most-copied-card'
 import { OpenFixesCard } from '../components/open-fixes-card'
 import { WantLibrariesCard } from '../components/want-libraries-card'
+import { useDelayedData, useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** The open / resolved count of an empty base. */
 const NO_FIXES = { open: 0, resolved: 0 }
@@ -37,12 +38,13 @@ export function KnowledgeOverviewPage(): ReactElement {
   const ready = [dash, recentQuery, top, fixes, fixCounts, libs].every(
     (q) => q.data !== undefined || q.isError
   )
+  const skeleton = useDelayedSkeleton(!ready)
   const createNote = useApiMutation('notes', 'create')
   const copy = useCopyItem()
   const recent = (recentQuery.data ?? [])
     .filter((r) => KNOWLEDGE_TYPES.has(r.type))
     .slice(0, RECENT_MAX)
-  const counts = dash.data?.counts
+  const counts = useDelayedData(dash.data?.counts)
   const total = SECTIONS.reduce((s, x) => s + (counts?.[x.type] ?? 0), 0)
   const allResolved = !!fixCounts.data && fixCounts.data.open === 0 && fixCounts.data.resolved > 0
   // Two a row on a page from 36rem, one when narrow (PageGrid).
@@ -77,7 +79,7 @@ export function KnowledgeOverviewPage(): ReactElement {
         }
       />
       <PageBody>
-        {!ready ? (
+        {skeleton ? (
           <BodySkeleton kind="overview" />
         ) : (
           <PageGrid className="stagger">

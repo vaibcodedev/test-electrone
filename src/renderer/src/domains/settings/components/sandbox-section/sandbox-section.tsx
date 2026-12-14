@@ -9,6 +9,7 @@ import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { Button } from '@/components/ui/button'
 import { SettingsRow, SettingsSection } from '@/components/common/form/settings-section'
 import { SeedSetRow } from '../seed-set-row'
+import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
 const DEV_ENTER =
   'Перезапуск не працює, коли electron-vite запущено не через npm run dev: закрийте Vault і запустіть npm run dev -- -- --vault-sandbox'
@@ -21,7 +22,7 @@ const DEV_EXIT =
  */
 export function SandboxSection(): ReactElement {
   const s = useSandbox()
-  const info = s.info.data
+  const info = useDelayedData(s.info.data)
   const confirm = switchConfirmText(info)
 
   let body: ReactElement

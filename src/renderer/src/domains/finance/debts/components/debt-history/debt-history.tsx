@@ -12,6 +12,7 @@ import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { EntryDialog } from '../entry-dialog'
 import { entryTitle } from '../../model/labels'
 import { HistoryRow } from '../history-row'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 const NO_ROWS: DebtEntryRow[] = []
 
@@ -28,6 +29,7 @@ const ACTIONS: { kind: DebtEntryKind; icon: typeof Pencil }[] = [
 /** The history with its actions: they work in view mode too (EditableScope) — they are entries, not record fields. */
 export function History({ debt }: { debt: Debt }): ReactElement {
   const query = useInPlaceApi('debts', 'history', debt.id)
+  const stub = useDelayedSkeleton(!query.data)
   const rows = query.data ?? NO_ROWS
   const fold = useFold(rows, HISTORY_FIRST)
   const dialog = useEditDialog<{ kind: DebtEntryKind; entry: DebtEntryRow | null }>()
@@ -56,7 +58,7 @@ export function History({ debt }: { debt: Debt }): ReactElement {
             Повторити
           </Button>
         </div>
-      ) : !query.data ? (
+      ) : stub ? (
         <Skeleton className="h-16 rounded-2xl" />
       ) : rows.length === 0 ? (
         <p className="text-body leading-relaxed text-muted-foreground">

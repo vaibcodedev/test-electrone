@@ -1,4 +1,4 @@
-import { lazy, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { createHashRouter, type RouteObject } from 'react-router'
 import { Shell } from './shell'
 import { QuickAddWindow } from '@/domains/quick-add/views/quick-add-window'
@@ -8,17 +8,14 @@ import { RouteError } from '@/components/common/feedback/route-error'
 import { allRoutes } from '@/registry'
 import type { DomainRoute, RouteHandle } from '@/registry/types'
 import { KeyedById } from './keyed-by-id'
+import { RoutePage } from './route-page'
+import { lazyPage } from './lazy-page'
 
 /** A domain route as a router entry: its page is a lazy chunk (one per domain `views`). */
 function toRoute(r: DomainRoute): RouteObject {
-  const Page = lazy(async () => ({ default: await r.page() }))
-  const element: ReactElement = r.keyedById ? (
-    <KeyedById>
-      <Page />
-    </KeyedById>
-  ) : (
-    <Page />
-  )
+  // Keyed by the route: routes render at the same place, and RoutePage picks its page once per mount.
+  const page = <RoutePage key={r.path} route={r} Lazy={lazyPage(r)} />
+  const element: ReactElement = r.keyedById ? <KeyedById>{page}</KeyedById> : page
   return { path: r.path, element, handle: r.handle }
 }
 

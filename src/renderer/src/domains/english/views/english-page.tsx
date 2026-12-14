@@ -29,6 +29,7 @@ import { WordFilters } from '../components/list/word-filters'
 import { useWordFilters } from '../hooks/use-word-filters'
 import { toWordForm } from '../model/word-form'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
+import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
 export function EnglishPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
@@ -37,6 +38,7 @@ export function EnglishPage(): ReactElement {
   const { search, stage, kind, tagId, favorite, filtered } = filters
 
   const { data: stats, dataUpdatedAt: statsUpdatedAt } = useApi('english', 'stats')
+  const shownStats = useDelayedData(stats)
   // The dashboard (loaded with the window) already knows if there are words: an empty dictionary gets no stub.
   const { data: dash } = useApi('app', 'dashboard')
   const q = useDebounced(search.trim())
@@ -109,9 +111,9 @@ export function EnglishPage(): ReactElement {
       >
         {/* One low row: today's goal, streak, totals, «Графік» and «Тренуватися»; an empty dictionary has nothing
             to train yet. While the stats load — its stub: the row arriving later pushed the form and the list down. */}
-        {!stats
+        {!shownStats
           ? dash?.english.total !== 0 && <TodayPanelSkeleton />
-          : hasWords && <TodayPanel stats={stats} />}
+          : hasWords && <TodayPanel stats={shownStats} />}
         {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
         <AddWordForm onAdded={filters.reset} />
         {/* No row of filters over an empty dictionary (known at once from the menu's counts; otherwise it stays while

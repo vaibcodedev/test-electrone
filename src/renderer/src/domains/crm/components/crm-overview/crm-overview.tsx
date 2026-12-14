@@ -5,6 +5,7 @@ import { useApi } from '@/api/query'
 import { fmtHours, fmtMinutes, plural } from '@/lib/format/format'
 import { StatTile, StatTileRow, StatTileSkeleton } from '@/components/common/data/stat-tile'
 import { EmptyValue } from '@/components/common/data/empty-value'
+import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
 const GRID = '@sm:grid-cols-2 @3xl:grid-cols-4'
 
@@ -13,7 +14,7 @@ const GRID = '@sm:grid-cols-2 @3xl:grid-cols-4'
  * hourly). Every tile is «label / one figure / one hint line» (StatTile compact); empty tiles say so in words.
  */
 export function CrmOverview(): ReactElement {
-  const { data } = useApi('projects', 'overview')
+  const data = useDelayedData(useApi('projects', 'overview').data)
   // The skeleton is the tiles themselves: same height with a hint, so the row below doesn't jump.
   if (!data)
     return (

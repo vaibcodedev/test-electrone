@@ -19,6 +19,7 @@ import { defaultDayIn, monthRange } from '@/lib/format/month'
 import { useMonth } from '@/hooks/nav/use-month-param'
 import { noneInMonth } from '../model/month-texts'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
+import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
 export function WithdrawalsPage(): ReactElement {
   const [month, setMonth] = useMonth()
@@ -31,7 +32,7 @@ export function WithdrawalsPage(): ReactElement {
     { from, to },
     none ? emptyBaseOptions(true) : KEEP_PERIOD
   )
-  const { data: rows } = query
+  const rows = useDelayedData(query.data)
   const { data: platformList = [] } = useApi('platforms', 'list', { includeArchived: true })
   const remove = useApiMutation('finance', 'removeWithdrawal', {
     successMessage: 'Виплату видалено'

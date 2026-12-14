@@ -33,6 +33,7 @@ import { SourceEdit } from '../components/client/source-edit'
 import { SourceView } from '../components/client/source-view'
 import { usePlatformPresence } from '../hooks/use-platform-presence'
 import { clientDeleteText } from '../model/client-delete'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 const CLIENT_L = limitsOf(clientInputSchema)
 
@@ -41,6 +42,7 @@ export function ClientPage(): ReactElement {
   const navigate = useNavigate()
   const record = useInPlaceApi('clients', 'details', id)
   const { data, isLoading } = record
+  const skeleton = useDelayedSkeleton(isLoading)
   const update = useApiMutation('clients', 'update')
   // Back to the list after the request: not if the person has gone elsewhere meanwhile.
   const stillHere = useStillCurrent(id)
@@ -64,7 +66,7 @@ export function ClientPage(): ReactElement {
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити клієнта" onRetry={record.retry} />
-  if (isLoading) return <PageSkeleton kind="detail" />
+  if (skeleton) return <PageSkeleton kind="detail" />
   if (!data || !c) {
     return (
       <EmptyState

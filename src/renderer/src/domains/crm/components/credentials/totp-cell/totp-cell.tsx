@@ -4,6 +4,7 @@ import { copyText } from '@/components/common/actions/copy-text'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CopyAction } from '../copy-action'
 import { ValueCell } from '../value-cell'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /**
  * The current 2FA code with its countdown; main computes it, the key never leaves main. Asked for only while the
@@ -15,6 +16,7 @@ export function TotpCell({ id }: { id: string }): ReactElement {
     gcTime: 0,
     refetchOnWindowFocus: false
   })
+  const skeleton = useDelayedSkeleton(isLoading)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
@@ -30,7 +32,7 @@ export function TotpCell({ id }: { id: string }): ReactElement {
     <ValueCell
       label="Код 2FA"
       value={
-        isLoading ? (
+        skeleton ? (
           <Skeleton className="h-4 w-16 rounded-full" />
         ) : (
           <span className="tabular-nums" data-totp-code>

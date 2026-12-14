@@ -22,14 +22,15 @@ import {
 } from '../use-virtual-rows'
 import { useListScroller } from '../use-list-scroller'
 import { useListPlace } from '../use-list-place'
-import type { InfiniteProps } from '../virtual-list-model'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
+import { NO_ITEMS, type InfiniteProps } from '../virtual-list-model'
 
 /**
  * Virtualized responsive grid: column count follows the container width (minColumnWidth),
  * rows are virtualized. For galleries and card grids.
  */
 export function VirtualGrid<T>({
-  items,
+  items: loaded,
   getKey,
   renderItem,
   minColumnWidth = 240,
@@ -66,6 +67,9 @@ export function VirtualGrid<T>({
   /** The collection whose rows and tiles share a reading place (useListPlace). */
   placeOwner?: object
 } & InfiniteProps): ReactElement {
+  // The first page's skeleton: none for a quick load, and once seen it stays its minimum (the rows wait for it).
+  const skeleton = useDelayedSkeleton(!!loading && !loaded.length)
+  const items: T[] = skeleton ? NO_ITEMS : loaded
   const scroll = useListScroller(ownScroll)
   const scrollBox = scroll.box
   // The scroll container appears only after the first page (a skeleton is shown before): a plain ref +
@@ -148,7 +152,7 @@ export function VirtualGrid<T>({
     box: scrollBox,
     ownScroll,
     className,
-    loading,
+    loading: skeleton,
     count: items.length,
     hasMore,
     error,

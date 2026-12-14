@@ -18,11 +18,13 @@ import { GithubGuide } from '../components/github/github-guide'
 import { ReposTab } from '../components/github/github-repos-tab'
 import { IssuesTab } from '../components/github/github-issues-tab'
 import { CommitsTab } from '../components/github/github-commits-tab'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** GitHub: repos, open issues/PRs and recent commits (read-only token). */
 export function GithubPage(): ReactElement {
   const connection = useInPlaceApi('github', 'status')
   const { data: status, isLoading } = connection
+  const skeleton = useDelayedSkeleton(isLoading)
   const [tab, setTab] = useState('repos')
   // Repo filters live here so «Оновити» refreshes exactly what the tabs show.
   const [issuesRepo, setIssuesRepo] = useState<string>()
@@ -54,7 +56,7 @@ export function GithubPage(): ReactElement {
 
   if (connection.failed)
     return <LoadError title="Не вдалося перевірити підключення GitHub" onRetry={connection.retry} />
-  if (isLoading) return <PageSkeleton kind="list" />
+  if (skeleton) return <PageSkeleton kind="list" />
 
   if (!status?.connected) {
     return (

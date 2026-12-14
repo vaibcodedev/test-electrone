@@ -37,6 +37,7 @@ import { NetPaid } from '../components/platform/net-paid'
 import { PlatformBadge } from '../components/platform/platform-badge'
 import { ProjectBoardButton } from '../components/project/project-board-button'
 import { projectDeleteText } from '../model/project-delete'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 const PROJECT_L = limitsOf(projectInputSchema)
 
@@ -45,6 +46,7 @@ export function ProjectPage(): ReactElement {
   const navigate = useNavigate()
   const record = useInPlaceApi('projects', 'details', id)
   const { data, isLoading } = record
+  const skeleton = useDelayedSkeleton(isLoading)
   const update = useApiMutation('projects', 'update')
   // Back to the list after the request: not if the person has gone elsewhere meanwhile.
   const stillHere = useStillCurrent(id)
@@ -67,7 +69,7 @@ export function ProjectPage(): ReactElement {
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити проєкт" onRetry={record.retry} />
-  if (isLoading) return <PageSkeleton kind="detail" />
+  if (skeleton) return <PageSkeleton kind="detail" />
   if (!data || !p) {
     return (
       <EmptyState

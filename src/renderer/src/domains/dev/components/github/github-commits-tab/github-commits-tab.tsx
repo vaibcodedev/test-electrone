@@ -17,6 +17,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { RepoSelect } from '../repo-select'
 import { GithubLoadError } from '../github-load-error'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** Recent commits grouped by local day. */
 export function CommitsTab({
@@ -32,6 +33,7 @@ export function CommitsTab({
     isLoading,
     refetch
   } = useApi('github', 'commits', { repo, force: false })
+  const skeleton = useDelayedSkeleton(isLoading)
   const days = useMemo(() => {
     const map = new Map<string, NonNullable<typeof commits>>()
     for (const c of commits ?? []) {
@@ -43,7 +45,7 @@ export function CommitsTab({
   return (
     <div className="flex flex-col gap-4">
       <RepoSelect value={repo} onChange={onRepoChange} allLabel="Останні активні репозиторії" />
-      {isLoading ? (
+      {skeleton ? (
         <Skeleton className="h-48 rounded-2xl" />
       ) : !commits && error ? (
         <GithubLoadError error={error} onRetry={() => void refetch()} />

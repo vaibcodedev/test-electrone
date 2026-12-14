@@ -17,7 +17,6 @@ import { CalendarStub } from './calendar-stub'
 import { FocusStub } from './focus-stub'
 import { HeaderStub } from './header-stub'
 import { SkeletonBlocks } from './skeleton-blocks'
-import { useShownSkeleton } from './skeleton-handoff'
 import {
   emptyBaseShape,
   type SkeletonBlock,
@@ -279,7 +278,6 @@ export function SkeletonLayout({
   shape,
   header
 }: LayoutProps & { kind: SkeletonKind }): ReactNode {
-  useShownSkeleton()
   const empty = useBaseEmpty(shape?.base)
   if (empty && shape) {
     // Over an empty base: its header (and cards, when the page keeps them), no list stubs.

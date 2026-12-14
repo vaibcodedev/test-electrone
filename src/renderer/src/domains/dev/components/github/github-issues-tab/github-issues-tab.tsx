@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { RepoSelect } from '../repo-select'
 import { GithubLoadError } from '../github-load-error'
 import { IssueRow } from '../issue-row'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 type IssueKind = 'issue' | 'pr'
 
@@ -26,6 +27,7 @@ export function IssuesTab({
     isLoading,
     refetch
   } = useApi('github', 'issues', { repo, force: false })
+  const skeleton = useDelayedSkeleton(isLoading)
   const list = (issues ?? []).filter((i) => !kind || (kind === 'pr') === i.isPullRequest)
   return (
     <div className="flex flex-col gap-3">
@@ -49,7 +51,7 @@ export function IssuesTab({
         />
         <RepoSelect value={repo} onChange={onRepoChange} allLabel="Усі репозиторії" />
       </div>
-      {isLoading ? (
+      {skeleton ? (
         <Skeleton className="h-48 rounded-2xl" />
       ) : !issues && error ? (
         <GithubLoadError error={error} onRetry={() => void refetch()} />

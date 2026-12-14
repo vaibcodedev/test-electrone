@@ -6,15 +6,17 @@ import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
 import { MoodboardBoard } from './moodboard-board'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 export function MoodboardPage(): ReactElement {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const record = useInPlaceApi('moodboards', 'details', id)
   const { data, isLoading } = record
+  const skeleton = useDelayedSkeleton(isLoading)
   if (record.failed)
     return <LoadError title="Не вдалося завантажити добірку" onRetry={record.retry} />
-  if (isLoading) return <PageSkeleton kind="detail" />
+  if (skeleton) return <PageSkeleton kind="detail" />
   if (!data)
     return (
       <EmptyState

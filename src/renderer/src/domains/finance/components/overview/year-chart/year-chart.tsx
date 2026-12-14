@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/chart'
 import { CardState } from '../../card-state'
 import { monthLabel, monthShort } from '@/lib/format/month'
+import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
 const COMPACT = new Intl.NumberFormat('uk-UA', { notation: 'compact', maximumFractionDigits: 1 })
 
@@ -43,7 +44,7 @@ function sumOf(m: MoneyByCurrency | undefined, c: Currency): number {
  * validator. The month picked in MonthSwitcher is the bold, foreground tick.
  */
 export function YearChart({ month }: { month: string }): ReactElement {
-  const { data } = useApi('finance', 'overview')
+  const data = useDelayedData(useApi('finance', 'overview').data)
   const currencies = useMemo(() => {
     const totals = new Map<Currency, number>()
     for (const m of data?.months ?? []) {

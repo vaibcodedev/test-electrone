@@ -12,7 +12,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 import { RowSkeleton } from '@/components/common/feedback/row-skeleton'
 import { needsSchedule } from '../model/schedule-stage'
 import { ScheduleStageHost } from '../components/applications/schedule-stage'
@@ -56,7 +57,9 @@ export function InterviewsPage(): ReactElement {
   const inInterview = interviewQ.data ?? []
   const inTest = testQ.data ?? []
   // The empty state waits for all four: otherwise it flashes while the history is still loading.
-  const loading = upcomingQ.isLoading || pastQ.isLoading || interviewQ.isLoading || testQ.isLoading
+  const loading = useDelayedSkeleton(
+    upcomingQ.isLoading || pastQ.isLoading || interviewQ.isLoading || testQ.isLoading
+  )
   const pastCut = past.length >= pastLimit
   const undated = [...inInterview, ...inTest].filter((a) => needsSchedule(a, a.status))
   const groups = groupUpcoming(upcoming, now)
@@ -76,13 +79,11 @@ export function InterviewsPage(): ReactElement {
       />
       <PageBody className="flex flex-col gap-6">
         {loading ? (
-          <Delayed delay={150}>
-            <div className="flex flex-col gap-2">
-              {[0, 1, 2, 3].map((i) => (
-                <RowSkeleton key={i} height={72} />
-              ))}
-            </div>
-          </Delayed>
+          <SkeletonReveal className="flex flex-col gap-2">
+            {[0, 1, 2, 3].map((i) => (
+              <RowSkeleton key={i} height={72} />
+            ))}
+          </SkeletonReveal>
         ) : upcoming.length === 0 && past.length === 0 && undated.length === 0 ? (
           <EmptyState
             illustration="headphone"

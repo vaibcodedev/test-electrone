@@ -10,7 +10,8 @@ import { Segmented } from '@/components/common/form/segmented'
 import { WithRate } from '@/components/common/data/funnel'
 import { type FunnelColumn } from '@/components/common/data/funnel'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 import { LOCALE, fmtReplyTime, fmtPercent } from '@/lib/format/format'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Y_AXIS } from '@/lib/ui/chart-axis'
@@ -56,20 +57,19 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
   const from = startOfDay(subDays(new Date(), Number(range))).getTime()
   const query = useInPlaceApi('freelance', 'stats', { platformId: platform.id, from })
   const { data: stats } = query
+  const skeleton = useDelayedSkeleton(!stats)
 
   if (query.failed)
     return <LoadError title="Не вдалося завантажити статистику" onRetry={query.retry} />
-  if (!stats)
+  if (skeleton || !stats)
     return (
-      <Delayed delay={150}>
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-8 w-64 rounded-full" />
-          <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-12">
-            <CardSkeleton height={280} className="@3xl/page:col-span-5" />
-            <CardSkeleton height={280} className="@3xl/page:col-span-7" />
-          </div>
+      <SkeletonReveal className="flex flex-col gap-4">
+        <Skeleton className="h-8 w-64 rounded-full" />
+        <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-12">
+          <CardSkeleton height={280} className="@3xl/page:col-span-5" />
+          <CardSkeleton height={280} className="@3xl/page:col-span-7" />
         </div>
-      </Delayed>
+      </SkeletonReveal>
     )
   const t = stats.totals
   const cols = columns(platform.creditsName)
