@@ -49,7 +49,7 @@ export interface PhoneSources {
   debts: Pick<DebtsApi, 'list' | 'summary' | 'history'>
   plans: Pick<PlansApi, 'list' | 'context'>
   /** The bank's latest rates for the withdrawal form (optional: a test may have none). */
-  rates?: Pick<RatesApi, 'list'>
+  rates?: Pick<RatesApi, 'state'>
   ideas: Pick<IdeasApi, 'list'>
   notes: Pick<NotesApi, 'list'>
   claude: Pick<ClaudeApi, 'list'>

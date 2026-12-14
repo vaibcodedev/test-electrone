@@ -21,7 +21,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const withState = (state: ExchangeRatesState): Story => ({
-  decorators: [seeded([[['rates', 'list', null], state]])]
+  decorators: [seeded([[['rates', 'state', null], state]])]
 })
 
 /** monobank answered: four currencies with the source and the time. */

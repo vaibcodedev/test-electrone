@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { rateSourceLine } from '../../model/rates'
+import { rateSourceLine } from '../../plans/model/bank-rates'
 
 /** The bank's latest rates against the hryvnia: selling and buying, where from and when. */
 export function RatesTable({ rates }: { rates: ExchangeRate[] }): ReactElement {

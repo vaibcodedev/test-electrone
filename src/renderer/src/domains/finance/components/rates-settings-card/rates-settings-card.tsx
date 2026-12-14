@@ -10,7 +10,7 @@ import { RefreshRatesButton } from '../refresh-rates-button'
  * «Оновити зараз». Off — no request at all, and no bank rate is offered in plans or the withdrawal form.
  */
 export function RatesSettingsCard(): ReactElement | null {
-  const { data: state } = useApi('rates', 'list')
+  const { data: state } = useApi('rates', 'state')
   const save = useApiMutation('settings', 'update')
   if (!state) return null
   const on = state.enabled
@@ -18,7 +18,7 @@ export function RatesSettingsCard(): ReactElement | null {
     <SettingsSection
       id="rates"
       title="Курси валют"
-      hint="Vault сам бере курси купівлі й продажу з monobank (коли він не відповідає — офіційний курс НБУ) раз на кілька годин і підставляє їх у фінплани та у форму виплати. Банку йде лише запит списку курсів — без ваших даних. Курс, який ви вказали самі, завжди головніший."
+      hint="Vault сам бере курси купівлі й продажу з monobank (якщо він не відповідає — офіційний курс НБУ) кожні 6 годин і підставляє їх у фінплани й форму виплати. Банк отримує лише запит списку курсів, без ваших даних. Ваш власний курс завжди головніший."
     >
       <SettingsRow
         label="Підтягувати курси автоматично"
@@ -41,7 +41,9 @@ export function RatesSettingsCard(): ReactElement | null {
             : !on
               ? 'Увімкніть, щоб бачити курси банку'
               : (state.error ??
-                (state.rates.length ? 'Оновлюються самі кожні 6 годин' : 'Ще не завантажені'))
+                (state.rates.length
+                  ? 'Оновлюються самі кожні 6 годин'
+                  : 'Курсів ще немає — натисніть «Оновити зараз»'))
         }
       >
         <RefreshRatesButton

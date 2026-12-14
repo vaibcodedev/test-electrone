@@ -106,7 +106,7 @@ export async function incomeSection(
         currency: r.receivedCurrency
       }))
     })
-  const rates = ((await src.rates?.list())?.rates ?? []).map((r) => ({
+  const rates = ((await src.rates?.state())?.rates ?? []).map((r) => ({
     currency: r.currency,
     sell: r.sell,
     buy: r.buy

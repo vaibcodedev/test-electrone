@@ -9,7 +9,7 @@ import { EditableScope } from '@/components/common/record/editable-scope'
 import { Button } from '@/components/ui/button'
 import { fmtRate, CURRENCY_SIGN } from '@/lib/format/money'
 import { approx, money } from '../../../model/labels'
-import { rateSourceLine, RATES_SETTINGS_ROUTE } from '../../../../model/rates'
+import { rateSourceLine, RATES_SETTINGS_ROUTE } from '../../../model/bank-rates'
 import { useSetAssumptions } from '../../../hooks/use-set-assumptions'
 
 /** Where the selling rate comes from, under its field. */
@@ -148,7 +148,7 @@ export function Rates({
             Усі перерахунки — приблизні (≈). Діють для всіх планів.
           </p>
           <Button variant="subtle" size="xs" onClick={() => navigate(RATES_SETTINGS_ROUTE)}>
-            Курси з банку
+            Налаштування курсів
           </Button>
         </div>
       </div>

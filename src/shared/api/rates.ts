@@ -4,7 +4,7 @@ import type { ExchangeRatesState, RatesRefreshResult } from '../domain/exchange-
 
 export interface RatesApi {
   /** The switch, the latest rates (against UAH) and the last failure. */
-  list(): Promise<ExchangeRatesState>
+  state(): Promise<ExchangeRatesState>
   /** «Оновити зараз»: asks the bank (never sooner than it renews its list); the answer says why it could not. */
   refresh(): Promise<RatesRefreshResult>
 }

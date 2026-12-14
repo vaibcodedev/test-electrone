@@ -70,7 +70,7 @@ export class RatesService {
 
   api(): RatesApi {
     return {
-      list: async () => this.state(),
+      state: async () => this.state(),
       refresh: () => this.refresh()
     }
   }

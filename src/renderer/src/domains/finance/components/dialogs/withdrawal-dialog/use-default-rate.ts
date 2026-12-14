@@ -12,7 +12,7 @@ export function useDefaultRate(
   receivedCurrency: Currency
 ): { rate: number | null; hint: string | undefined } {
   const { data: history = [] } = useApi('finance', 'withdrawals')
-  const { data: bank } = useApi('rates', 'list')
+  const { data: bank } = useApi('rates', 'state')
   if (currency === receivedCurrency) return { rate: null, hint: undefined }
   const last = history.find(
     (x) =>
