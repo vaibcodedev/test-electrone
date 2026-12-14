@@ -13,7 +13,8 @@ import { lazyPage } from './lazy-page'
 
 /** A domain route as a router entry: its page is a lazy chunk (one per domain `views`). */
 function toRoute(r: DomainRoute): RouteObject {
-  const page = <RoutePage route={r} Lazy={lazyPage(r)} />
+  // Keyed by the route: routes render at the same place, and RoutePage picks its page once per mount.
+  const page = <RoutePage key={r.path} route={r} Lazy={lazyPage(r)} />
   const element: ReactElement = r.keyedById ? <KeyedById>{page}</KeyedById> : page
   return { path: r.path, element, handle: r.handle }
 }

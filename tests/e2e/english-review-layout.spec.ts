@@ -20,6 +20,22 @@ async function onlyThese(rpc: Rpc, keep: string[]): Promise<void> {
 
 const top = async (card: Locator): Promise<number> => (await card.boundingBox())!.y
 
+/**
+ * Waits until the card stops moving: two reads in a row at the same place. The card may mount mid-entrance (fade-up),
+ * when the skeleton before it was seen and held its minimum, so a place read once could be a frame of the motion.
+ */
+async function settled(card: Locator): Promise<void> {
+  let last = Number.NaN
+  await expect
+    .poll(async () => {
+      const y = Math.round(await top(card))
+      const still = y === last
+      last = y
+      return still
+    })
+    .toBe(true)
+}
+
 test.describe('тренажер English: картка не зсувається', () => {
   test('слово: «Показати відповідь» не рухає картку', async ({ vault }) => {
     test.setTimeout(90_000)
@@ -36,7 +52,7 @@ test.describe('тренажер English: картка не зсувається'
     const card = win.locator('main [data-slot="card"]').filter({ hasText: term })
     await expect(card).toBeVisible()
     // The entrance motion (fade-up, 0.22s) is over once the card stops moving.
-    await expect.poll(() => top(card).then((y) => Math.round(y))).toBe(Math.round(await top(card)))
+    await settled(card)
     await win.waitForTimeout(400)
     const before = await top(card)
     await card.getByRole('button', { name: 'Показати відповідь' }).click()
