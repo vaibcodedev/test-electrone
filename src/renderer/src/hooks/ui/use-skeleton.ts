@@ -54,10 +54,10 @@ export interface SkeletonRevealProps {
 /**
  * A skeleton taking its place unseen and coming in after `delay` with a short fade, or at once when it continues a
  * skeleton on screen. While seen it counts in the run (markSkeletonShown); when it leaves, the content in its box
- * fades in. `nested` — inside another SkeletonReveal: shown with it, no timer of its own. `track: false` — a single bar
- * (Skeleton) that neither starts a run nor fades its box.
+ * fades in. `nested` — inside another SkeletonReveal: shown with it, no timer of its own. `fadeBox: false` — a single bar
+ * (Skeleton): it counts in the run, but its box (a line of text, a tile) is not faded.
  */
-export function useSkeletonReveal(delay = SKELETON_DELAY, track = true): SkeletonRevealProps {
+export function useSkeletonReveal(delay = SKELETON_DELAY, fadeBox = true): SkeletonRevealProps {
   const nested = useContext(SkeletonRevealContext)
   const [state, setState] = useState<RevealState>(() => (nested ? 'shown' : initialReveal(delay)))
   const box = useRef<HTMLElement | null>(null)
@@ -71,14 +71,14 @@ export function useSkeletonReveal(delay = SKELETON_DELAY, track = true): Skeleto
 
   // A layout effect: the run is counted in the same commit as the skeleton it takes over from leaves.
   useLayoutEffect(() => {
-    if (!seen || nested || !track) return
-    const parent = box.current
+    if (!seen || nested) return
+    const parent = fadeBox ? box.current : null
     const done = markSkeletonShown()
     return () => {
       done()
       if (parent) revealContent(parent)
     }
-  }, [seen, nested, track])
+  }, [seen, nested, fadeBox])
 
   const ref = useCallback((el: HTMLElement | null) => {
     if (el) box.current = el.parentElement

@@ -13,7 +13,9 @@ function Skeleton({
   inline,
   ...props
 }: React.ComponentProps<'div'> & { inline?: boolean }) {
-  const { state } = useSkeletonReveal(undefined, false)
+  const { state, nested } = useSkeletonReveal(undefined, false)
+  // How a lone bar comes in (audit-flicker reads it); inside a SkeletonReveal the box says it.
+  const reveal = nested ? undefined : state
   const classes = cn(
     'rounded-md bg-accent',
     state === 'hidden' && 'invisible',
@@ -23,9 +25,14 @@ function Skeleton({
   )
   if (inline)
     return (
-      <span data-slot="skeleton" className={classes} {...(props as React.ComponentProps<'span'>)} />
+      <span
+        data-slot="skeleton"
+        data-skeleton={reveal}
+        className={classes}
+        {...(props as React.ComponentProps<'span'>)}
+      />
     )
-  return <div data-slot="skeleton" className={classes} {...props} />
+  return <div data-slot="skeleton" data-skeleton={reveal} className={classes} {...props} />
 }
 
 export { Skeleton }
