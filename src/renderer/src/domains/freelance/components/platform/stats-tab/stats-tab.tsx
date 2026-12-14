@@ -1,7 +1,6 @@
 import { cn } from '@/lib/utils'
 import { useState, type ReactElement } from 'react'
-import { format, parseISO, startOfDay, subDays } from 'date-fns'
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { startOfDay, subDays } from 'date-fns'
 import type { FunnelRow, Platform } from '@shared/domain/freelance'
 import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -12,18 +11,10 @@ import { type FunnelColumn } from '@/components/common/data/funnel'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
 import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
-import { LOCALE, fmtReplyTime, fmtPercent } from '@/lib/format/format'
+import { fmtReplyTime, fmtPercent } from '@/lib/format/format'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Y_AXIS } from '@/lib/ui/chart-axis'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig
-} from '@/components/ui/chart'
+import { WeeklyChart } from '@/components/common/data/weekly-chart'
 import { Funnel, FunnelTable } from '@/components/common/data/funnel'
 
 const RANGES = [
@@ -34,10 +25,11 @@ const RANGES = [
 type Range = (typeof RANGES)[number]['value']
 
 /** Chart tokens only (design-system → Графики): chart-1/chart-2 are the validated pair in both themes. */
-const weeklyConfig = {
+const WEEKLY_CONFIG = {
   sent: { label: 'Надіслано', color: 'var(--chart-1)' },
   replied: { label: 'Відповіли', color: 'var(--chart-2)' }
-} satisfies ChartConfig
+}
+const WEEKLY_KEYS = ['sent', 'replied'] as const
 
 /** Group table columns; the credits column only for platforms that have credits (Connects). */
 function columns(creditsName: string): FunnelColumn<FunnelRow>[] {
@@ -66,17 +58,14 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
       <SkeletonReveal className="flex flex-col gap-4">
         <Skeleton className="h-8 w-64 rounded-full" />
         <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-12">
-          <CardSkeleton height={280} className="@3xl/page:col-span-5" />
-          <CardSkeleton height={280} className="@3xl/page:col-span-7" />
+          {/* The funnel and the weekly chart (ChartCard sm + legend) at their usual 1440 height. */}
+          <CardSkeleton height={319} className="@3xl/page:col-span-5" />
+          <CardSkeleton height={319} className="@3xl/page:col-span-7" />
         </div>
       </SkeletonReveal>
     )
   const t = stats.totals
   const cols = columns(platform.creditsName)
-  const weekly = stats.weekly.map((w) => ({
-    ...w,
-    label: format(parseISO(w.week), 'd MMM', { locale: LOCALE }).replace('.', '')
-  }))
 
   // min-h-full without data: the empty state is centred under the period switch.
   return (
@@ -124,35 +113,14 @@ export function StatsTab({ platform }: { platform: Platform }): ReactElement {
                 />
               </CardContent>
             </Card>
-            <Card className="@3xl/page:col-span-7">
-              <CardHeader>
-                <CardTitle>За тижнями</CardTitle>
-                <CardDescription>Скільки відгуків надіслано й на скільки відповіли</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ChartContainer config={weeklyConfig} className="aspect-auto h-52 w-full">
-                  <BarChart
-                    data={weekly}
-                    margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
-                    barGap={2}
-                  >
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      tickLine={false}
-                      axisLine={false}
-                      tickMargin={8}
-                      minTickGap={16}
-                    />
-                    <YAxis allowDecimals={false} {...Y_AXIS} />
-                    <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                    <ChartLegend content={<ChartLegendContent />} />
-                    <Bar dataKey="sent" fill="var(--color-sent)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="replied" fill="var(--color-replied)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
+            <WeeklyChart
+              className="@3xl/page:col-span-7"
+              title="За тижнями"
+              meta="Скільки відгуків надіслано й на скільки відповіли"
+              config={WEEKLY_CONFIG}
+              keys={WEEKLY_KEYS}
+              weeks={stats.weekly}
+            />
           </div>
           <div className="grid grid-cols-1 gap-3 @3xl/page:grid-cols-2">
             <FunnelTable

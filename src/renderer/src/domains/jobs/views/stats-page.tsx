@@ -1,7 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { format, parseISO, startOfDay, subDays } from 'date-fns'
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { startOfDay, subDays } from 'date-fns'
 import type { JobFunnelRow } from '@shared/domain/jobs'
 import { useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -10,19 +9,11 @@ import { Segmented } from '@/components/common/form/segmented'
 import { BodySkeleton, useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { WithRate } from '@/components/common/data/funnel'
 import { type FunnelColumn } from '@/components/common/data/funnel'
-import { fmtReplyTime, LOCALE } from '@/lib/format/format'
+import { fmtReplyTime } from '@/lib/format/format'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
-import { Y_AXIS } from '@/lib/ui/chart-axis'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig
-} from '@/components/ui/chart'
+import { WeeklyChart } from '@/components/common/data/weekly-chart'
 import { Funnel, FunnelTable } from '@/components/common/data/funnel'
 import { STAGE_KIND_LABEL } from '../model/labels'
 import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
@@ -35,10 +26,11 @@ const RANGES = [
 type Range = (typeof RANGES)[number]['value']
 
 /** Two series → the chart-1 / chart-2 pair, as in freelance stats (validated by dataviz in both themes). */
-const weeklyConfig = {
+const WEEKLY_CONFIG = {
   applied: { label: 'Відгуки', color: 'var(--chart-1)' },
   replied: { label: 'Відповіли', color: 'var(--chart-2)' }
-} satisfies ChartConfig
+}
+const WEEKLY_KEYS = ['applied', 'replied'] as const
 
 const COLUMNS: FunnelColumn<JobFunnelRow>[] = [
   { header: 'Відгуки', cell: (r) => r.applied },
@@ -59,10 +51,6 @@ export function JobStatsPage(): ReactElement {
   // No vacancies at all (the menu's counts): the empty state at once, no skeleton.
   const none = useRouteBaseEmpty()
   const skeleton = useDelayedSkeleton(!data)
-  const weekly = (data?.weekly ?? []).map((w) => ({
-    ...w,
-    label: format(parseISO(w.week), 'd MMM', { locale: LOCALE })
-  }))
 
   return (
     <Page>
@@ -112,35 +100,13 @@ export function JobStatsPage(): ReactElement {
                 />
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>За тижнями</CardTitle>
-                <CardDescription>Скільки відгуків надіслано і на скільки відповіли</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ChartContainer config={weeklyConfig} className="aspect-auto h-52 w-full">
-                  <BarChart
-                    data={weekly}
-                    margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
-                    barGap={2}
-                  >
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="label"
-                      tickLine={false}
-                      axisLine={false}
-                      tickMargin={8}
-                      minTickGap={16}
-                    />
-                    <YAxis allowDecimals={false} {...Y_AXIS} />
-                    <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                    <ChartLegend content={<ChartLegendContent />} />
-                    <Bar dataKey="applied" fill="var(--color-applied)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="replied" fill="var(--color-replied)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
+            <WeeklyChart
+              title="За тижнями"
+              meta="Скільки відгуків надіслано і на скільки відповіли"
+              config={WEEKLY_CONFIG}
+              keys={WEEKLY_KEYS}
+              weeks={data.weekly}
+            />
             <FunnelTable
               title="За сайтами"
               description="Де відгукуватися вигідніше"
