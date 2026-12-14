@@ -11,6 +11,7 @@ import { PinButtons } from '@/components/common/record/pin-buttons'
 import { EditToggle } from '@/components/common/record/detail-mode'
 import { useRecordMode } from '@/components/common/record/use-record-mode'
 import { Confirm } from '@/components/common/feedback/confirm'
+import { trashQuestion, useDeleteQuestion } from '@/hooks/record/use-delete-question'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -44,7 +45,8 @@ export function BoardHeader({
   const setView = useUi((s) => s.setView)
   const [infoOpen, setInfoOpen] = useState(false)
   // Asked outside the ⋯ menu: an item that kept the menu open (preventDefault) left it standing under the question.
-  const [asking, setAsking] = useState(false)
+  // Asks when cards go along (the same question as the board tile's menu).
+  const question = useDeleteQuestion()
   const [title, setTitle] = useAutosave(board.title, (t) => t.trim() && actions.rename(t.trim()))
   // Only the title follows view/edit: the kanban and the view switch work in any mode.
   const mode = useRecordMode(board.id, 'board')
@@ -127,19 +129,17 @@ export function BoardHeader({
               </span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={() => setAsking(true)}>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() =>
+                question.ask(trashQuestion({ type: 'board', id: board.id }), actions.remove)
+              }
+            >
               <Trash2 /> Видалити дошку
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Confirm
-          open={asking}
-          onOpenChange={setAsking}
-          title={`Видалити дошку «${board.title}»?`}
-          description="Дошка та її картки підуть у кошик на 30 днів."
-          confirmLabel="У кошик"
-          onConfirm={actions.remove}
-        />
+        {question.confirm && <Confirm {...question.confirm} />}
         {/* Last, by the right edge (DS §8); cancelling a just-created board leaves its page for the list. */}
         <EditToggle mode={mode} onClose={() => navigate('/boards')} />
       </div>

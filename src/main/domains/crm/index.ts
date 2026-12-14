@@ -26,6 +26,7 @@ import { Credentials } from './credentials'
 import { Payments } from './payments'
 import { Projects } from './projects'
 import { CrmSummaries } from './summaries'
+import { clientImpact, projectImpact } from './delete-impact'
 import { TimeTracker, type CrmTimer } from './time'
 import { type ClientRepo, type ProjectRepo } from './shared'
 
@@ -62,8 +63,8 @@ export class CrmModule {
         indexOnly: this.credentials.searchText({ clientId: r.id })
       }),
       summary: (r) => ({ title: r.name, subtitle: r.company || undefined }),
-      // Its own accesses go with it for good (the projects stay, so do theirs).
-      credentialsOnPurge: (ids) => this.credentials.idsByOwner('clientId', ids)
+      // Its own accesses go with it for good; the projects stay without it (so do their accesses).
+      deleteImpact: (ids) => clientImpact(m.db.orm, ids)
     }
     const project: EntityDescriptor = {
       type: 'project',
@@ -77,7 +78,7 @@ export class CrmModule {
         title: r.title,
         subtitle: PROJECT_STATUS_LABEL[r.status as ProjectStatus]
       }),
-      credentialsOnPurge: (ids) => this.credentials.idsByOwner('projectId', ids)
+      deleteImpact: (ids) => projectImpact(m.db.orm, ids)
     }
     this.descriptors = [client, project]
     this.clientRepo = new SoftRepository(m.repo, client, (r, tags) => ({

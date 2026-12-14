@@ -21,7 +21,7 @@ import { TableCell, TableRow } from '@/components/ui/table'
 import { MarkAmountAction } from '../../mark-amount-action'
 import { monthName } from '@/lib/format/month'
 import { RecordMenu, rowMenu } from '@/components/common/record-menu'
-import { REMOVE_SUB_TEXT } from '../../../model/constants'
+import { removeSubText } from '../../../model/constants'
 import { ClientPaysBadge } from '../client-pays-badge'
 
 const AMOUNT_RANGE = rangesOf(expenseInputSchema).amount
@@ -96,7 +96,7 @@ export function SubscriptionRow({
       </IconAction>
       <Confirm
         title={`Видалити платіж «${r.title}»?`}
-        description={REMOVE_SUB_TEXT}
+        description={removeSubText(r)}
         onConfirm={onRemove}
       >
         <IconAction
@@ -118,7 +118,7 @@ export function SubscriptionRow({
         onRemove,
         removeConfirm: {
           title: `Видалити платіж «${r.title}»?`,
-          description: REMOVE_SUB_TEXT,
+          description: removeSubText(r),
           confirmLabel: 'Видалити'
         },
         paid: { on: paid, toggle: () => setPaid.mutate({ id: r.id, month, paid: !paid }) },

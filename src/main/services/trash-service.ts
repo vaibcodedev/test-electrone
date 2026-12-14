@@ -2,7 +2,7 @@ import { and, eq, isNotNull, isNull, lt, desc, count as sqlCount } from 'drizzle
 import { z } from 'zod'
 import type { TrashApi } from '@shared/api'
 import { entityRefSchema, pageSchema, type EntityRef } from '@shared/domain/common'
-import type { TrashItem } from '@shared/domain/system'
+import type { ImpactItem, TrashItem } from '@shared/domain/system'
 import type { EntityType } from '@shared/entity-types'
 import { log } from '../core/logger'
 import type { DbContext } from '../db/client'
@@ -16,7 +16,7 @@ import type { AttachmentService } from './attachment-service'
 import type { SearchIndex } from './search-index'
 import type { FileStorage } from './file-storage'
 import type { EventBus } from '../core/event-bus'
-import { trashCredentialCount, withCredentials } from './trash-credentials'
+import { impactOf } from './trash-impact'
 
 export const TRASH_TTL_MS = 30 * DAY_MS
 
@@ -58,7 +58,7 @@ export class TrashService {
    * (id, deletedAt) pairs via SQL; full rows are loaded only for the requested page.
    */
   page(limit?: number, offset = 0): TrashItem[] {
-    if (!limit) return withCredentials(this.registry, this.list().slice(offset))
+    if (!limit) return this.list().slice(offset)
     const want = offset + limit
     const keys: { d: EntityDescriptor; id: string; deletedAt: number }[] = []
     for (const d of this.registry.all()) {
@@ -85,12 +85,15 @@ export class TrashService {
         purgeAt: row.deletedAt! + TRASH_TTL_MS
       })
     }
-    return withCredentials(this.registry, items)
+    return items
   }
 
-  /** Accesses «Очистити кошик» deletes for good with the clients and projects in it (trash-credentials.ts). */
-  credentialCount(): number {
-    return trashCredentialCount(this.ctx.orm, this.registry)
+  /**
+   * What deleting the record takes along or leaves without it (trash-impact.ts); without `ref` — what «Очистити
+   * кошик» takes along with everything in the trash (what only stays without its record is left out there).
+   */
+  impact(ref?: EntityRef): ImpactItem[] {
+    return impactOf(this.ctx.orm, this.registry, ref)
   }
 
   list(): TrashItem[] {
@@ -273,7 +276,7 @@ export class TrashService {
         return this.page(p.limit, p.offset)
       },
       count: async () => this.count(),
-      credentialCount: async () => this.credentialCount(),
+      impact: async (ref) => this.impact(ref ? entityRefSchema.parse(ref) : undefined),
       restore: async (ref) => {
         this.restore(entityRefSchema.parse(ref))
         bus.dataChanged('all')

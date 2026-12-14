@@ -128,23 +128,6 @@ export abstract class CredentialsStore {
     return rows.map((r) => credentialSearchText(this.toCredential(r, new Map()))).join('\n')
   }
 
-  /**
-   * Ids of the accesses each client (`clientId`) or project (`projectId`) owns — what the FK cascade deletes with it
-   * when it leaves the trash for good (descriptor `credentialsOnPurge`). Ids only, never a secret.
-   */
-  idsByOwner(owner: 'clientId' | 'projectId', ids: string[]): Map<string, string[]> {
-    const out = new Map<string, string[]>()
-    if (!ids.length) return out
-    const column = credentials[owner]
-    const rows = this.db
-      .select({ id: credentials.id, owner: column })
-      .from(credentials)
-      .where(inArray(column, ids))
-      .all()
-    for (const r of rows) if (r.owner) out.set(r.owner, [...(out.get(r.owner) ?? []), r.id])
-    return out
-  }
-
   /** The owner's search entry follows its accesses (the descriptor's searchDoc reads searchText). */
   protected reindexOwner(r: Pick<CredentialRow, 'projectId' | 'clientId'>): void {
     const refs: { type: EntityType; id: string }[] = []

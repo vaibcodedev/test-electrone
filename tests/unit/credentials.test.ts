@@ -15,9 +15,7 @@ import { FreelanceModule } from '@main/domains/freelance'
 import { hotp, totp } from '@main/core/totp'
 import { addDays, dayKey } from '@main/core/util'
 import { requiredOf } from '@/lib/form/limits'
-import { clientDeleteText } from '@/domains/crm/model/client-delete'
-import { projectDeleteText } from '@/domains/crm/model/project-delete'
-import { emptyText, purgeText } from '@/domains/trash/model/purge-text'
+import { emptyTrashText, purgeImpactText, trashImpactText } from '@/lib/format/delete-impact'
 import {
   connectionString,
   credentialInputSchema,
@@ -459,32 +457,33 @@ describe('deleting a client', () => {
   it('the confirmation names how many of its own accesses go with it (its projects’ stay)', async () => {
     const client = await v.api.clients.create({ name: 'Марта' })
     const project = await v.api.projects.create({ title: 'Сайт', clientId: client.id })
-    expect(clientDeleteText((await v.api.clients.get(client.id))!)).toBe(
-      'Клієнт піде в кошик на 30 днів. Проєкти залишаться без клієнта.'
-    )
+    const ref = { type: 'client' as const, id: client.id }
+    expect(trashImpactText('client', v.trash.impact(ref))).toBe('1 проєкт лишиться без клієнта.')
     for (const label of ['Хостинг', 'Пошта', 'Домен'])
       await api().create({ kind: 'account', clientId: client.id, label })
     await api().create({ kind: 'account', projectId: project.id, label: 'Адмінка' })
-    const summary = (await v.api.clients.get(client.id))!
-    expect(summary.credentialCount).toBe(3)
-    expect((await v.api.clients.list({})).find((c) => c.id === client.id)?.credentialCount).toBe(3)
-    expect(clientDeleteText(summary)).toContain('Його 3 доступи разом із паролями й ключами')
-    expect(clientDeleteText({ credentialCount: 1 })).toContain('Його 1 доступ ')
-    expect(clientDeleteText({ credentialCount: 5 })).toContain('Його 5 доступів ')
+    const text = trashImpactText('client', v.trash.impact(ref))
+    expect(text).toContain('Разом із клієнтом у кошик підуть 3 доступи.')
+    expect(text).toContain('доступи з паролями й ключами зникнуть назавжди')
+    expect(trashImpactText('client', [{ kind: 'credential', count: 1 }])).toContain(
+      'піде 1 доступ.'
+    )
+    expect(trashImpactText('client', [{ kind: 'credential', count: 5 }])).toContain(
+      'підуть 5 доступів.'
+    )
   })
 })
 
 describe('deleting a project', () => {
   it('the confirmation names how many of its accesses go with it for good', async () => {
     const project = await v.api.projects.create({ title: 'Сайт' })
-    expect(projectDeleteText((await v.api.projects.get(project.id))!)).toBe(
-      'Проєкт піде в кошик на 30 днів разом із годинами й оплатами.'
-    )
+    const ref = { type: 'project' as const, id: project.id }
+    expect(trashImpactText('project', v.trash.impact(ref))).toBe('')
     await api().create({ kind: 'account', projectId: project.id, label: 'Адмінка' })
     await api().create({ kind: 'account', projectId: project.id, label: 'FTP' })
-    const summary = (await v.api.projects.get(project.id))!
-    expect(summary.credentialCount).toBe(2)
-    expect(projectDeleteText(summary)).toContain('Його 2 доступи разом із паролями й ключами')
+    expect(trashImpactText('project', v.trash.impact(ref))).toContain(
+      'Разом із проєктом у кошик підуть 2 доступи.'
+    )
   })
 })
 
@@ -501,21 +500,23 @@ describe('deleting a client or a project for good from the trash', () => {
     await v.api.clients.remove(client.id)
     await v.api.projects.remove(project.id)
 
-    const page = v.trash.page(50)
-    const of = (id: string): number | undefined => page.find((i) => i.id === id)?.credentialCount
-    expect(of(client.id)).toBe(2)
-    expect(of(project.id)).toBe(1)
+    const credentialsOf = (ref?: { type: 'client' | 'project'; id: string }): number =>
+      v.trash.impact(ref).find((i) => i.kind === 'credential')?.count ?? 0
+    expect(credentialsOf({ type: 'client', id: client.id })).toBe(2)
+    expect(credentialsOf({ type: 'project', id: project.id })).toBe(1)
     // Only a count crosses to the renderer, never a secret.
-    expect(JSON.stringify(page)).not.toContain('pw')
-    expect(v.trash.credentialCount()).toBe(3)
-    expect(purgeText({ title: 'Марта', credentialCount: 2 })).toContain(
-      'назавжди зникнуть його 2 доступи з паролями й ключами'
-    )
-    expect(purgeText({ title: 'Нотатка' })).toBe(
+    expect(JSON.stringify(v.trash.impact({ type: 'client', id: client.id }))).not.toContain('pw')
+    expect(credentialsOf()).toBe(3)
+    expect(
+      purgeImpactText('client', 'Марта', v.trash.impact({ type: 'client', id: client.id }))
+    ).toContain('Разом із клієнтом назавжди зникнуть 2 доступи. Паролі й ключі відновити не вийде.')
+    expect(purgeImpactText('note', 'Нотатка', [])).toBe(
       '«Нотатка» буде видалено без можливості відновлення.'
     )
-    expect(emptyText(2, 3)).toContain('зникнуть їхні 3 доступи з паролями й ключами')
-    expect(emptyText(1, 0)).toBe('1 запис буде видалено назавжди. Відновити не можна.')
+    expect(emptyTrashText(2, v.trash.impact())).toContain(
+      'Разом із ними зникнуть 3 доступи. Паролі й ключі відновити не вийде.'
+    )
+    expect(emptyTrashText(1, [])).toBe('1 запис буде видалено назавжди. Відновити не можна.')
 
     v.trash.purge({ type: 'client', id: client.id })
     expect(
@@ -525,7 +526,7 @@ describe('deleting a client or a project for good from the trash', () => {
         .all()
         .map((c) => c.label)
     ).toEqual(expect.arrayContaining(['Адмінка', 'Не чіпати']))
-    expect(v.trash.credentialCount()).toBe(1)
+    expect(credentialsOf()).toBe(1)
     v.trash.empty()
     expect(
       v.db.orm
@@ -534,7 +535,7 @@ describe('deleting a client or a project for good from the trash', () => {
         .all()
         .map((c) => c.label)
     ).toEqual(['Не чіпати'])
-    expect(v.trash.credentialCount()).toBe(0)
+    expect(credentialsOf()).toBe(0)
   })
 })
 

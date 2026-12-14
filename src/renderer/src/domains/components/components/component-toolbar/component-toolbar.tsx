@@ -13,6 +13,8 @@ import { InlineTitle } from '@/components/common/record/inline-title'
 import { EditToggle } from '@/components/common/record/detail-mode'
 import { PinButtons } from '@/components/common/record/pin-buttons'
 import { IconAction } from '@/components/common/actions/icon-action'
+import { Confirm } from '@/components/common/feedback/confirm'
+import { trashQuestion, useDeleteQuestion } from '@/hooks/record/use-delete-question'
 import { BackLink } from '@/components/common/record/back-link'
 import { LAYOUTS, LIMITS, type Layout } from '../../model/constants'
 
@@ -41,6 +43,7 @@ export function ComponentToolbar({
   onBack: () => void
   onDelete: () => void
 }): ReactElement {
+  const question = useDeleteQuestion()
   return (
     // items-start: with a two-line title the controls stay next to its first line. pl-3 / pr-5: the edges of the
     // editor under it (its p-3, plus the 8px scrollbar lane on the right).
@@ -84,10 +87,15 @@ export function ComponentToolbar({
           options={LAYOUTS.map((l) => ({ value: l.value, title: l.label, label: <l.icon /> }))}
         />
         <PinButtons entity={{ type: 'component', id: item.id }} />
-        {/* Like DetailPane: no question before the trash, the toast offers «Скасувати» (component-page). */}
-        <IconAction size="icon-sm" label="У кошик" onClick={onDelete}>
+        {/* Like DetailPane: a question only when files or time go along; the toast offers «Скасувати». */}
+        <IconAction
+          size="icon-sm"
+          label="У кошик"
+          onClick={() => question.ask(trashQuestion({ type: 'component', id: item.id }), onDelete)}
+        >
           <Trash2 />
         </IconAction>
+        {question.confirm && <Confirm {...question.confirm} />}
         <EditToggle mode={mode} onClose={onBack} />
       </div>
     </header>

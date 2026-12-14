@@ -80,7 +80,7 @@ const SUMMARY = {
   overdue: {}
 }
 
-export const CLIENT_SUMMARY: ClientSummary = { ...CLIENT, ...SUMMARY, credentialCount: 2 }
+export const CLIENT_SUMMARY: ClientSummary = { ...CLIENT, ...SUMMARY }
 export const CLIENT_BARE: ClientSummary = {
   ...CLIENT_SUMMARY,
   id: 'c2',
@@ -142,7 +142,6 @@ export const PROJECT: ProjectSummary = {
   pausedAt: null,
   pausedDays: 0,
   clientName: 'Northwind Studio',
-  credentialCount: 0,
   platformName: 'Upwork',
   effectiveFeePercent: 10,
   netPaid: { USD: 1440 },
