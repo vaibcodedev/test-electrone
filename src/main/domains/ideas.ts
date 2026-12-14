@@ -2,7 +2,7 @@ import { chipCountsQuerySchema, pageSchema, type ChipCountsQuery } from '@shared
 import { fieldMax, MAX } from '@shared/domain/limits'
 import { boardInputSchema, cardInputSchema, type Board, type Card } from '@shared/domain/boards'
 import type { z } from 'zod'
-import { and, asc, eq, sql, type SQL } from 'drizzle-orm'
+import { and, asc, eq, isNull, sql, type SQL } from 'drizzle-orm'
 import type { IdeasApi } from '@shared/api'
 import {
   IDEA_STATUS_LABEL,
@@ -15,6 +15,8 @@ import {
 import { boardColumns, boards, ideas } from '../db/schema'
 import { SoftRepository } from '../core/soft-repository'
 import type { EntityDescriptor } from '../core/registry'
+import { idsOwnedBy, impactParts, type ImpactPart } from '../core/delete-impact'
+import type { Orm } from '../db/client'
 import { UserError } from '../core/util'
 import { idArg, splitTags, updateArgs, type ModuleContext } from './context'
 
@@ -31,6 +33,15 @@ const BOARD_DESCRIPTION_MAX = fieldMax(boardInputSchema.shape.description)
 // An idea written before the limits were tightened may be longer than a card takes: the card gets the start.
 const CARD_DESCRIPTION_MAX = fieldMax(cardInputSchema.shape.description)
 
+/** A board made of the idea stays, without it. */
+function ideaImpact(orm: Orm, ids: string[]): ImpactPart[] {
+  return impactParts({
+    kind: 'board',
+    ids: idsOwnedBy(orm, boards, boards.ideaId, ids, isNull(boards.deletedAt)),
+    detach: true
+  })
+}
+
 export class IdeasModule {
   readonly repo: SoftRepository<IdeaRow, Idea>
   readonly descriptor: EntityDescriptor
@@ -44,7 +55,9 @@ export class IdeasModule {
       table: ideas,
       searchDoc: (r) => ({ title: r.title, body: r.body }),
       summary: (r) => ({ title: r.title, subtitle: IDEA_STATUS_LABEL[r.status as IdeaStatus] }),
-      textField: { column: 'body', max: fieldMax(ideaInputSchema.shape.body) }
+      textField: { column: 'body', max: fieldMax(ideaInputSchema.shape.body) },
+      // «Перетворити на дошку» made a board of it: the board stays, without the idea.
+      deleteImpact: (ids) => ideaImpact(m.db.orm, ids)
     }
     this.repo = new SoftRepository<IdeaRow, Idea>(m.repo, this.descriptor, (r, tags) => ({
       ...r,

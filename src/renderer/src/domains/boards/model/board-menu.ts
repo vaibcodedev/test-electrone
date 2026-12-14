@@ -5,7 +5,7 @@ import { useApiMutation } from '@/api/query'
 import { defineRecordMenu } from '@/components/common/record-menu'
 import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/record-menu'
 
-/** A board tile's right click and «⋯». A whole board goes to the trash only after a question (its cards go too). */
+/** A board tile's right click and «⋯». The trash asks when cards go along (as in the board's own menu). */
 export const boardMenu = defineRecordMenu<BoardSummary>({
   title: (b) => b.title,
   entity: (b) => ({ type: 'board', id: b.id }),
@@ -26,16 +26,7 @@ export const boardMenu = defineRecordMenu<BoardSummary>({
         },
         useTagsSubmenu(b.tags, (tagIds) => save({ tagIds }))
       ],
-      danger: [
-        {
-          ...trash,
-          confirm: {
-            title: `Видалити дошку «${b.title}»?`,
-            description: 'Дошка та її картки підуть у кошик на 30 днів.',
-            confirmLabel: 'У кошик'
-          }
-        }
-      ]
+      danger: [trash]
     }
   }
 })

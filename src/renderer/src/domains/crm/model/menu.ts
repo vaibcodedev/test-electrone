@@ -21,8 +21,6 @@ import {
   useTrashItem
 } from '@/components/common/record-menu'
 import { CLIENT_STATUS_LABEL } from './labels'
-import { clientDeleteText } from './client-delete'
-import { projectDeleteText } from './project-delete'
 
 /** A client card's right click and «⋯»: a new project, write, copy the phone, the status. The trash asks (as on its page). */
 export const clientMenu = defineRecordMenu<ClientSummary>({
@@ -61,21 +59,12 @@ export const clientMenu = defineRecordMenu<ClientSummary>({
         ),
         useTagsSubmenu(c.tags, (tagIds) => save({ tagIds }))
       ],
-      danger: [
-        {
-          ...trash,
-          confirm: {
-            title: 'Видалити клієнта?',
-            description: clientDeleteText(c),
-            confirmLabel: 'У кошик'
-          }
-        }
-      ]
+      danger: [trash]
     }
   }
 })
 
-/** A project row's right click and «⋯»: the timer, the status. The trash asks (its hours and payments go too). */
+/** A project row's right click and «⋯»: the timer, the status. The trash asks (as on its page). */
 export const projectMenu = defineRecordMenu<ProjectSummary>({
   title: (p) => p.title,
   entity: (p) => ({ type: 'project', id: p.id }),
@@ -99,16 +88,7 @@ export const projectMenu = defineRecordMenu<ProjectSummary>({
         ),
         useTagsSubmenu(p.tags, (tagIds) => save({ tagIds }))
       ],
-      danger: [
-        {
-          ...trash,
-          confirm: {
-            title: 'Видалити проєкт?',
-            description: projectDeleteText(p),
-            confirmLabel: 'У кошик'
-          }
-        }
-      ]
+      danger: [trash]
     }
   }
 })

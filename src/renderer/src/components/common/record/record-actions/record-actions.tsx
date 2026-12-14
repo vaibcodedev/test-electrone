@@ -9,6 +9,7 @@ import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { BackFitContext } from '../back-link'
 import { useHeaderFit } from './use-header-fit'
+import { trashQuestion, useDeleteQuestion } from '@/hooks/record/use-delete-question'
 
 /**
  * Record header actions in one fixed order (DetailPane, record sheets, record pages): back (a page of its own) →
@@ -24,7 +25,6 @@ export function RecordActions({
   back,
   extra,
   onDelete,
-  deleteConfirm,
   onClose,
   className,
   extrasClassName
@@ -35,9 +35,8 @@ export function RecordActions({
   back?: ReactNode
   /** Module actions: a status Select, buttons, a short label (truncate). */
   extra?: ReactNode
+  /** «У кошик». Asks first when something goes along or stays without the record (`trashQuestion`). */
   onDelete?: () => void
-  /** Ask before the trash (a cascade, a whole board): the module's own question and button text. */
-  deleteConfirm?: { title: string; description?: ReactNode; confirmLabel?: string }
   onClose?: () => void
   className?: string
   /** The second row of extras, when the header is wider than the body under it (DetailPane: px-4 over px-6). */
@@ -47,8 +46,13 @@ export function RecordActions({
   const hasBack = back != null && back !== false
   const [fit, rowRef, leadRef, backRef, extrasRef, endRef] = useHeaderFit(hasExtra, hasBack)
   const { below } = fit
+  const question = useDeleteQuestion()
   const trash = onDelete && (
-    <IconAction size="icon-sm" label="У кошик" onClick={deleteConfirm ? undefined : onDelete}>
+    <IconAction
+      size="icon-sm"
+      label="У кошик"
+      onClick={() => question.ask(trashQuestion(entity), onDelete)}
+    >
       <Trash2 />
     </IconAction>
   )
@@ -102,17 +106,8 @@ export function RecordActions({
           ref={endRef}
           className={cn('flex shrink-0 items-center gap-2', below && 'col-start-3 row-start-1')}
         >
-          {onDelete && deleteConfirm ? (
-            <Confirm
-              {...deleteConfirm}
-              confirmLabel={deleteConfirm.confirmLabel ?? 'У кошик'}
-              onConfirm={onDelete}
-            >
-              {trash}
-            </Confirm>
-          ) : (
-            trash
-          )}
+          {trash}
+          {question.confirm && <Confirm {...question.confirm} />}
           {/* E edits, Esc leaves edit mode first and closes the record on the second press. */}
           <EditToggle mode={mode} onClose={onClose} />
           {onClose && (

@@ -60,10 +60,6 @@ export function ApplicationEditorHeader({
         </>
       }
       onDelete={() => remove.mutate(a.id)}
-      deleteConfirm={{
-        title: 'Видалити вакансію?',
-        description: 'Вакансія й пов’язані події календаря підуть у кошик на 30 днів.'
-      }}
       onClose={onClose}
       className="border-b border-border px-4 py-2.5"
     />

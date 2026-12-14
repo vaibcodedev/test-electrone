@@ -32,7 +32,6 @@ import { ContactsView } from '../components/client/contacts-view'
 import { SourceEdit } from '../components/client/source-edit'
 import { SourceView } from '../components/client/source-view'
 import { usePlatformPresence } from '../hooks/use-platform-presence'
-import { clientDeleteText } from '../model/client-delete'
 import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 const CLIENT_L = limitsOf(clientInputSchema)
@@ -90,10 +89,6 @@ export function ClientPage(): ReactElement {
               mode={mode}
               back={<BackLink to="/clients" label="Клієнти" />}
               onDelete={() => remove.mutate(id)}
-              deleteConfirm={{
-                title: 'Видалити клієнта?',
-                description: clientDeleteText(c)
-              }}
             />
 
             <ClientHeader c={c} name={name} onNameChange={setName} patch={patch} />

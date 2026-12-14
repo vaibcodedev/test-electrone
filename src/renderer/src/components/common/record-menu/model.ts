@@ -31,6 +31,11 @@ export interface MenuItemSpec {
    */
   on?: boolean
   confirm?: ConfirmSpec
+  /**
+   * Asked after the menu closed, when the question depends on main's answer («У кошик»: what goes along with the
+   * record, `trash.impact`): a spec opens the confirmation, null runs the action at once.
+   */
+  ask?: () => Promise<ConfirmSpec | null>
   /** Runs after the menu has closed (a dialog it opens gets focus, not the fading menu). */
   run: () => unknown
 }

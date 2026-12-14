@@ -28,6 +28,7 @@ import type { EntityDescriptor } from '../../../core/registry'
 import { SoftRepository } from '../../../core/soft-repository'
 import { endOfDay, now, NotFoundError, UserError } from '../../../core/util'
 import type { ModuleContext } from '../../context'
+import { debtImpact } from '../delete-impact'
 import { monthKey } from '../money'
 import {
   DIRECTION_LABEL,
@@ -64,6 +65,8 @@ export abstract class DebtsStore {
       // checks run here, and throwing rolls the revert back — an older start must not leave the history before it or
       // turn a repayment into a silent overpayment.
       afterRevert: (row, before) => this.checkRevert(row as DebtRow, before as DebtRow),
+      // Its history goes with it; payoff plans that chose it stay without it.
+      deleteImpact: (ids) => debtImpact(m.db.orm, ids),
       onPurge: (r) => {
         this.hooks.beforePurge?.(r.id)
         this.db.delete(debtEntries).where(eq(debtEntries.debtId, r.id)).run()

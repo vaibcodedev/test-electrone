@@ -15,6 +15,7 @@ import { boardColumns, boards, cardChecklist, cards } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import { SoftRepository } from '../../core/soft-repository'
 import type { EntityDescriptor } from '../../core/registry'
+import { idsOwnedBy, impactParts } from '../../core/delete-impact'
 import { excerpt, newId, now, NotFoundError, UserError } from '../../core/util'
 import { nextPosition } from '../../core/ordering'
 import { splitTags, type ModuleContext } from '../context'
@@ -49,6 +50,12 @@ export abstract class BoardsStore {
           .where(eq(cards.boardId, id))
           .all()
           .map((c) => ({ type: 'card' as const, id: c.id })),
+      // Its cards go with it (not those already in the trash on their own); their time and files are counted by the trash.
+      deleteImpact: (ids) =>
+        impactParts({
+          kind: 'card',
+          ids: idsOwnedBy(m.db.orm, cards, cards.boardId, ids, isNull(cards.deletedAt))
+        }),
       exportBody: (r) =>
         boardMarkdown(this.db, r.id, this.columns(r.id), parseCardTemplates(r.cardTemplates)),
       // Templates are managed from the board, not in its «Редагувати» mode: «Скасувати» there never drops

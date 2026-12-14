@@ -26,7 +26,12 @@ import { RecordMenu } from '@/components/common/record-menu'
 import { ROWS } from '../model/skeleton'
 import { trashMenu } from '@/components/common/record-menu'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
-import { emptyText, purgeText, records } from '../model/purge-text'
+import { recordsCount } from '@/lib/format/delete-impact'
+import {
+  emptyTrashQuestion,
+  purgeQuestion,
+  useDeleteQuestion
+} from '@/hooks/record/use-delete-question'
 
 const rowKey = (item: { type: string; id: string }): string => `${item.type}:${item.id}`
 
@@ -45,8 +50,8 @@ export function TrashPage(): ReactElement {
   const items = page.items
   const isLoading = page.isLoading
   const { data: total = 0 } = useApi('trash', 'count')
-  // Accesses of the clients and projects in the trash: «Очистити кошик» deletes them too, secrets included.
-  const { data: credentials = 0 } = useApi('trash', 'credentialCount')
+  // «Видалити назавжди?» and «Очистити кошик?» say what goes along (a client's accesses, a project's payment stages).
+  const question = useDeleteQuestion()
   const restore = useApiMutation('trash', 'restore')
   const purge = useApiMutation('trash', 'purge', { successMessage: 'Видалено назавжди' })
   // Partly done when one record is refused: the rest are gone, so the list is re-read either way.
@@ -108,28 +113,26 @@ export function TrashPage(): ReactElement {
         title="Кошик"
         subtitle={
           total
-            ? `${records(total)} у кошику. Через 30 днів після видалення запис зникає назавжди — разом зі зв’язками, мітками й файлами.`
+            ? `${recordsCount(total)} у кошику. Через 30 днів після видалення запис зникає назавжди — разом зі зв’язками, мітками й файлами.`
             : undefined
         }
         actions={
           total > 0 && (
-            <Confirm
-              title="Очистити кошик?"
-              description={emptyText(total, credentials)}
-              confirmLabel="Очистити кошик"
-              onConfirm={() => {
-                emptied.current = true
-                empty.mutate(undefined, {
-                  onError: () => {
-                    emptied.current = false
-                  }
+            <Button
+              variant="soft"
+              onClick={() =>
+                question.ask(emptyTrashQuestion(total), () => {
+                  emptied.current = true
+                  empty.mutate(undefined, {
+                    onError: () => {
+                      emptied.current = false
+                    }
+                  })
                 })
-              }}
+              }
             >
-              <Button variant="soft">
-                <Trash2 /> Очистити
-              </Button>
-            </Confirm>
+              <Trash2 /> Очистити
+            </Button>
           )
         }
       />
@@ -163,7 +166,7 @@ export function TrashPage(): ReactElement {
                 asChild
                 def={trashMenu}
                 record={item}
-                ctx={{ restore: doRestore, purge: doPurge, purgeText }}
+                ctx={{ restore: doRestore, purge: doPurge }}
               >
                 <Item variant="muted" size="sm" data-trash-row={key}>
                   <ItemMedia variant="icon" className="size-9 bg-card">
@@ -188,20 +191,14 @@ export function TrashPage(): ReactElement {
                     >
                       <RotateCcw /> Відновити
                     </Button>
-                    <Confirm
-                      title="Видалити назавжди?"
-                      description={purgeText(item)}
-                      confirmLabel="Видалити назавжди"
-                      onConfirm={() => doPurge(item)}
+                    <IconAction
+                      label="Видалити назавжди"
+                      size="icon-sm"
+                      className="hover:text-destructive"
+                      onClick={() => question.ask(purgeQuestion(item), () => doPurge(item))}
                     >
-                      <IconAction
-                        label="Видалити назавжди"
-                        size="icon-sm"
-                        className="hover:text-destructive"
-                      >
-                        <Trash2 />
-                      </IconAction>
-                    </Confirm>
+                      <Trash2 />
+                    </IconAction>
                   </ItemActions>
                 </Item>
               </RecordMenu>
@@ -209,6 +206,7 @@ export function TrashPage(): ReactElement {
           }}
         />
       </PageBody>
+      {question.confirm && <Confirm {...question.confirm} />}
     </Page>
   )
 }

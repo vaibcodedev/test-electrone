@@ -112,8 +112,9 @@ test.describe('доступи: видалення клієнта', () => {
     await go(`/clients/${client.id}`)
     await win.getByRole('button', { name: 'У кошик' }).click()
     const ask = win.getByRole('alertdialog', { name: 'Видалити клієнта?' })
-    await expect(ask).toContainText('Його 2 доступи разом із паролями й ключами')
-    await expect(ask).toContainText('Доступи проєктів залишаться.')
+    await expect(ask).toContainText('Разом із клієнтом у кошик підуть 2 доступи.')
+    await expect(ask).toContainText('доступи з паролями й ключами зникнуть назавжди')
+    await expect(ask).toContainText('1 проєкт лишиться без клієнта.')
     await ask.getByRole('button', { name: 'Скасувати' }).click()
     await expect(ask).toHaveCount(0)
     expect((await rpc('clients.get', client.id))?.name).toBe(`Клієнт ${token}`)
@@ -133,16 +134,61 @@ test.describe('доступи: видалення клієнта', () => {
     const row = win.locator('[data-slot="item"]').filter({ hasText: `Клієнт ${token}` })
     await row.getByRole('button', { name: 'Видалити назавжди' }).click()
     const ask = win.getByRole('alertdialog', { name: 'Видалити назавжди?' })
-    await expect(ask).toContainText('назавжди зникнуть його 2 доступи з паролями й ключами')
+    await expect(ask).toContainText('Разом із клієнтом назавжди зникнуть 2 доступи.')
+    await expect(ask).toContainText('Паролі й ключі відновити не вийде.')
     await ask.getByRole('button', { name: 'Скасувати' }).click()
     await expect(ask).toHaveCount(0)
 
     await win.getByRole('button', { name: 'Очистити', exact: true }).click()
     const empty = win.getByRole('alertdialog', { name: 'Очистити кошик?' })
     // Other tests may leave clients in the trash too: at least these two.
-    await expect(empty).toContainText(/зникнуть їхні \d+ доступ\S* з паролями й ключами/)
+    await expect(empty).toContainText(/Разом із ними зникн\S+ \d+ доступ/)
+    await expect(empty).toContainText('Паролі й ключі відновити не вийде.')
     await empty.getByRole('button', { name: 'Скасувати' }).click()
     await expect(empty).toHaveCount(0)
-    expect(await rpc('trash.credentialCount')).toBeGreaterThanOrEqual(2)
+    const all: { kind: string; count: number }[] = await rpc('trash.impact')
+    expect(all.find((i) => i.kind === 'credential')?.count ?? 0).toBeGreaterThanOrEqual(2)
+  })
+
+  test('проєкт із доступами й етапами оплати: «У кошик» і «Видалити назавжди» кажуть, що зникне', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = uid()
+    const title = `Сайт ${token}`
+    const project = await rpc('projects.create', { title })
+    for (const label of ['Хостинг', 'Адмінка'])
+      await rpc('credentials.create', { kind: 'account', projectId: project.id, label })
+    await rpc('payments.create', {
+      projectId: project.id,
+      amount: 100,
+      currency: 'USD',
+      status: 'expected'
+    })
+
+    await go(`/projects/${project.id}`)
+    await win.getByRole('button', { name: 'У кошик' }).click()
+    const ask = win.getByRole('alertdialog', { name: 'Видалити проєкт?' })
+    await expect(ask).toContainText(
+      'Разом із проєктом у кошик підуть 2 доступи і 1 етап оплати. Відновите проєкт — повернеться все.'
+    )
+    await ask.getByRole('button', { name: 'У кошик' }).click()
+    await expect
+      .poll(async () =>
+        (await rpc('trash.list', { limit: 500 })).some((t: { id: string }) => t.id === project.id)
+      )
+      .toBe(true)
+
+    await go('/trash')
+    const row = win.locator('[data-slot=item]').filter({ hasText: title })
+    await row.getByRole('button', { name: 'Видалити назавжди' }).click()
+    const purge = win.getByRole('alertdialog', { name: 'Видалити назавжди?' })
+    await expect(purge).toContainText(
+      'Разом із проєктом назавжди зникнуть 2 доступи і 1 етап оплати.'
+    )
+    await expect(purge).toContainText('Паролі й ключі відновити не вийде.')
+    await purge.getByRole('button', { name: 'Видалити назавжди', exact: true }).click()
+    await expect(row).toHaveCount(0)
+    expect(await rpc('trash.impact', { type: 'project', id: project.id })).toEqual([])
   })
 })

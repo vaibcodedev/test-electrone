@@ -21,6 +21,7 @@ import type { Orm } from '../../db/client'
 import { SoftRepository } from '../../core/soft-repository'
 import { seedOnce, type SeedLedger } from '../../core/seed-once'
 import type { EntityDescriptor } from '../../core/registry'
+import { idsOwnedBy, impactParts } from '../../core/delete-impact'
 import { SRS_FIELDS } from '../../core/srs'
 import type { ModuleContext } from '../context'
 import { Applications } from './applications'
@@ -33,6 +34,8 @@ import { JobStatistics } from './stats'
 import { type AppRepo, type CompanyRepo, type QuestionRepo, type StageCalendar } from './shared'
 
 export { STAGE_DEADLINE_SOURCE, STAGE_SOURCE } from './shared'
+
+const liveQuestion = isNull(interviewQuestions.deletedAt)
 
 export class JobsModule {
   readonly descriptors: EntityDescriptor[]
@@ -68,6 +71,26 @@ export class JobsModule {
       // Stage events live and die with the vacancy: back from the trash together, deleted for good together.
       dependents: (id) =>
         this.sync.eventIds(id).map((eid) => ({ type: 'event' as const, id: eid })),
+      // Its stages and their events go with it; questions written for it stay, without the vacancy.
+      deleteImpact: (ids) =>
+        impactParts(
+          {
+            kind: 'stage',
+            ids: idsOwnedBy(m.db.orm, applicationStages, applicationStages.applicationId, ids)
+          },
+          { kind: 'event', ids: ids.flatMap((id) => this.sync.eventIds(id)) },
+          {
+            kind: 'question',
+            ids: idsOwnedBy(
+              m.db.orm,
+              interviewQuestions,
+              interviewQuestions.applicationId,
+              ids,
+              liveQuestion
+            ),
+            detach: true
+          }
+        ),
       onRestore: (r) => this.sync.restore(r.id),
       // «Скасувати» after renaming the vacancy/company: event titles follow back.
       afterRevert: (r) => this.sync.syncAll(r.id),
@@ -80,7 +103,33 @@ export class JobsModule {
         title: r.name,
         body: `${r.stack}\n${r.location}\n${r.contacts}\n${r.notes}`
       }),
-      summary: (r) => ({ title: r.name, subtitle: r.stack || r.location || undefined })
+      summary: (r) => ({ title: r.name, subtitle: r.stack || r.location || undefined }),
+      // Its vacancies and questions stay, without the company (a vacancy keeps the company's name as text).
+      deleteImpact: (ids) =>
+        impactParts(
+          {
+            kind: 'application',
+            ids: idsOwnedBy(
+              m.db.orm,
+              applications,
+              applications.companyId,
+              ids,
+              isNull(applications.deletedAt)
+            ),
+            detach: true
+          },
+          {
+            kind: 'question',
+            ids: idsOwnedBy(
+              m.db.orm,
+              interviewQuestions,
+              interviewQuestions.companyId,
+              ids,
+              liveQuestion
+            ),
+            detach: true
+          }
+        )
     }
     const question: EntityDescriptor = {
       type: 'question',
