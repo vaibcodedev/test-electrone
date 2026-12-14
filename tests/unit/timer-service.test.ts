@@ -105,12 +105,12 @@ describe('the same hours are never counted twice', () => {
     const t = Date.now()
     await v.api.timer.create({ ...c, startedAt: t - 90 * MIN, endedAt: t })
     const r = await v.api.timer.create({ ...c, startedAt: t - 30 * MIN, endedAt: t, fit: true })
-    expect(r.endedAt - r.startedAt).toBe(30 * MIN)
+    expect(r.endedAt! - r.startedAt).toBe(30 * MIN)
     expect(r.endedAt).toBe(t - 90 * MIN)
     // Two in a row: each goes before the previous one.
     const r2 = await v.api.timer.create({ ...c, startedAt: t - 15 * MIN, endedAt: t, fit: true })
     expect(r2.endedAt).toBe(r.startedAt)
-    expect(r2.endedAt - r2.startedAt).toBe(15 * MIN)
+    expect(r2.endedAt! - r2.startedAt).toBe(15 * MIN)
   })
 
   it('a manual record over the running timer is refused', async () => {
