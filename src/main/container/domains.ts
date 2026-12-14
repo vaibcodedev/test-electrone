@@ -32,6 +32,7 @@ import { LinkMetaService, nodeTransport } from '../services/link-meta'
 import { fakeTransport } from '../services/link-meta/fake-transport'
 import { ElectronSvgRasterizer } from '../system/svg-rasterizer'
 import { ExchangeRateStore } from '../services/rates'
+import { DayRateStore } from '../services/rates/day-store'
 import { ContainerBase } from './base'
 
 /** Every module of the app and the services built on them (fields keep their order: they build in it). */
@@ -71,9 +72,13 @@ export abstract class ContainerDomains extends ContainerBase {
   readonly freelance = new FreelanceModule(this.moduleCtx, this.crm)
   /** The latest bank rates (RatesService in index.ts asks the bank and writes them). */
   readonly exchangeRates = new ExchangeRateStore(this.db)
+  /** The rates of the days records need (DayRatesService fills them in): sums in the base currency. */
+  readonly rateDays = new DayRateStore(this.db)
   readonly finance = new FinanceModule(this.moduleCtx, this.freelance, {
     // Switched off — no bank rate in the plans either (the stored ones would only grow old).
-    autoRates: () => (this.config.settings.autoRates ? this.exchangeRates.all() : [])
+    autoRates: () => (this.config.settings.autoRates ? this.exchangeRates.all() : []),
+    // Rates of past days are facts already kept: sums count with them whatever the setting.
+    days: () => this.rateDays.all()
   })
   readonly jobs = new JobsModule(this.moduleCtx, this.calendar)
   readonly git = new GitClient()

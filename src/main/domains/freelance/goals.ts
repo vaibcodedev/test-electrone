@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gte, isNull, lte } from 'drizzle-orm'
+import { and, asc, count, eq, gte, isNotNull, isNull, lte, or } from 'drizzle-orm'
 import { z } from 'zod'
 import type { GoalsApi } from '@shared/api'
 import { afterFee, type Currency } from '@shared/domain/crm'
@@ -35,8 +35,10 @@ export class Goals {
   }
 
   /**
-   * Net paid (after the fee fixed when each stage was paid) in range, in the goal's own currency only: amounts in other
-   * currencies are never converted or added. Like Фінанси, a project in the trash counts until it is deleted for good.
+   * Net paid (after the fee fixed when each stage was paid) in range, in the goal's own currency. A goal in the base
+   * currency of the sums also takes stages in other currencies at the rate fixed on each of them (the day it was paid,
+   * `rateBase` = the goal's currency); a stage whose rate is not known yet is not added. Any other goal counts its own
+   * currency only. Like Фінанси, a project in the trash counts until it is deleted for good.
    */
   private netIncome(
     from: number,
@@ -47,6 +49,8 @@ export class Goals {
     const rows = this.db
       .select({
         amount: payments.amount,
+        currency: payments.currency,
+        rateToBase: payments.rateToBase,
         paidFee: payments.feePercent,
         fee: projects.feePercent,
         platformFee: platforms.defaultFeePercent
@@ -57,7 +61,10 @@ export class Goals {
       .where(
         and(
           eq(payments.status, 'paid'),
-          eq(payments.currency, currency),
+          or(
+            eq(payments.currency, currency),
+            and(eq(payments.rateBase, currency), isNotNull(payments.rateToBase))
+          ),
           gte(payments.paidAt, from),
           lte(payments.paidAt, to),
           platformId ? eq(projects.platformId, platformId) : undefined
@@ -65,7 +72,10 @@ export class Goals {
       )
       .all()
     let sum = 0
-    for (const r of rows) sum += afterFee(r.amount, r.paidFee ?? r.fee ?? r.platformFee ?? 0).net
+    for (const r of rows)
+      sum +=
+        afterFee(r.amount, r.paidFee ?? r.fee ?? r.platformFee ?? 0).net *
+        (r.currency === currency ? 1 : (r.rateToBase ?? 0))
     return Math.round(sum * 100) / 100
   }
 

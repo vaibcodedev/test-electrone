@@ -31,6 +31,10 @@ import { noneInMonth } from '../../../model/month-texts'
 import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { MoneyValue } from '@/components/common/data/money-value'
 import { TABLE_FIRST } from '../../../model/constants'
+import { BaseMoneyValue } from '@/components/common/data/base-money'
+import { RowInBase } from '@/components/common/data/row-in-base'
+import { rowsInBase } from '@/lib/format/base-money'
+import { hasForeign } from '@shared/domain/finance'
 
 const NO_EXPENSES: Expense[] = []
 
@@ -70,6 +74,8 @@ export const ExpensesSection = memo(function ExpensesSection({
   const navigate = useNavigate()
 
   const total = sumByCurrency(rows, (e) => [e.currency, e.amount])
+  // Several currencies: one sum in the base, each expense at the rate of its day (the breakdown in its tooltip).
+  const inBase = rowsInBase(rows)
   const fold = useFold(rows ?? NO_EXPENSES, TABLE_FIRST)
 
   return (
@@ -177,6 +183,7 @@ export const ExpensesSection = memo(function ExpensesSection({
                         <span className="@lg:hidden">
                           <MoneyValue amount={e.amount} currency={e.currency} />
                         </span>
+                        <RowInBase row={e.inBase} currency={e.currency} />
                         <div className="@lg:hidden">{actions}</div>
                       </TableCell>
                       <TableCell className="hidden @lg:table-cell">{actions}</TableCell>
@@ -228,6 +235,7 @@ export const ExpensesSection = memo(function ExpensesSection({
                           <span className="@lg:hidden">
                             <MoneyValue amount={e.amount} currency={e.currency} />
                           </span>
+                          <RowInBase row={e.inBase} currency={e.currency} />
                           <div className="@lg:hidden">{actions}</div>
                         </TableCell>
                         <TableCell className="hidden @lg:table-cell">{actions}</TableCell>
@@ -242,13 +250,19 @@ export const ExpensesSection = memo(function ExpensesSection({
                   <TableCell className="hidden @lg:table-cell" />
                   <TableCell className="hidden @2xl:table-cell" />
                   <TableCell className="text-right font-semibold">
-                    <MoneyLines value={total} className="items-end @max-lg:hidden" />
-                    <MoneyLines
-                      value={total}
-                      compact
-                      emptyLabel="—"
-                      className="items-end @lg:hidden"
-                    />
+                    {inBase && hasForeign(inBase) ? (
+                      <BaseMoneyValue money={inBase} className="items-end" />
+                    ) : (
+                      <>
+                        <MoneyLines value={total} className="items-end @max-lg:hidden" />
+                        <MoneyLines
+                          value={total}
+                          compact
+                          emptyLabel="—"
+                          className="items-end @lg:hidden"
+                        />
+                      </>
+                    )}
                   </TableCell>
                   <TableCell className="hidden @lg:table-cell" />
                 </TableRow>

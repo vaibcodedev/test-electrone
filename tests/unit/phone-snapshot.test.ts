@@ -101,6 +101,13 @@ const month = {
   profit: money,
   expensesByCategory: [{ category: 'fun', amount: 1, currency: 'UAH', ...leaky }],
   income: [],
+  inBase: {
+    base: 'UAH',
+    ...leaky,
+    income: { base: 'UAH', total: 100, parts: [], pending: {}, ...leaky },
+    spent: { base: 'UAH', total: 100, parts: [], pending: { USD: 5 }, ...leaky },
+    profit: { base: 'UAH', total: 0, parts: [], pending: {}, ...leaky }
+  },
   ...leaky
 }
 

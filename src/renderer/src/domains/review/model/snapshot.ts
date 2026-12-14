@@ -10,9 +10,16 @@ export function headline(s: WeekSnapshot): string {
   const parts: string[] = []
   const cards = metric('cardsDone')
   if (cards) parts.push(`${cards} ${plural(cards, ['завдання', 'завдання', 'завдань'])}`)
-  const net = Object.entries(s.money.net).find(([, v]) => (v ?? 0) > 0)
-  // Compact like the «На руки» tile below («100 млн USD»); the exact sum is in that tile's tooltip.
-  if (net) parts.push(`${fmtMoneyCompact(net[1] ?? 0, net[0] as Currency)} на руки`)
+  // In the base currency like the «На руки» tile below (older snapshots: the first currency with money); compact
+  // («100 млн USD») — the exact sum is in that tile's tooltip.
+  const base = s.money.inBase?.income
+  const net: [string, number | undefined] | undefined = base
+    ? base.total > 0
+      ? [base.base, base.total]
+      : undefined
+    : Object.entries(s.money.net).find(([, v]) => (v ?? 0) > 0)
+  if (net)
+    parts.push(`${base ? '≈ ' : ''}${fmtMoneyCompact(net[1] ?? 0, net[0] as Currency)} на руки`)
   const interviews = metric('interviews')
   if (interviews)
     parts.push(`${interviews} ${plural(interviews, ['співбесіда', 'співбесіди', 'співбесід'])}`)

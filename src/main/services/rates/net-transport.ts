@@ -38,7 +38,8 @@ async function readCapped(res: Response): Promise<string> {
 export function netRatesTransport(fetchFn: FetchFn): RatesTransport {
   return async (source, signal, day) => {
     // A past day is asked of the NBU only (monobank keeps no history).
-    if (day !== undefined && source !== 'nbu') throw new RatesNetworkError('no history at this source')
+    if (day !== undefined && source !== 'nbu')
+      throw new RatesNetworkError('no history at this source')
     const url = day === undefined ? RATES_URL[source] : nbuDayUrl(day)
     const timeout = AbortSignal.any([signal, AbortSignal.timeout(RATES_TIMEOUT_MS)])
     let res: Response

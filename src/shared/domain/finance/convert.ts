@@ -57,14 +57,12 @@ export function dayRate(
 ): number | null {
   if (currency === base) return 1
   const of = (c: string): RatePrices | undefined => rates.find((r) => r.currency === c)
-  const value =
-    side === 'sell'
-      ? (currency === UAH ? 1 : of(currency)?.sell) // what selling it brings in UAH
-      : (currency === UAH ? 1 : of(currency)?.buy) // what buying it costs in UAH
-  const unit =
-    side === 'sell'
-      ? (base === UAH ? 1 : of(base)?.buy) // UAH that buy 1 unit of base
-      : (base === UAH ? 1 : of(base)?.sell) // UAH 1 unit of base brings
+  const inUah = (c: string, price: 'sell' | 'buy'): number | undefined =>
+    c === UAH ? 1 : of(c)?.[price]
+  // Selling: what it brings in UAH over the UAH that buy 1 unit of base; buying: what it costs in UAH over the UAH
+  // 1 unit of base brings.
+  const value = inUah(currency, side === 'sell' ? 'sell' : 'buy')
+  const unit = inUah(base, side === 'sell' ? 'buy' : 'sell')
   if (!value || !unit) return null
   return r6(value / unit)
 }

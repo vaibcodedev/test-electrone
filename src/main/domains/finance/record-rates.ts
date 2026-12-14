@@ -48,15 +48,13 @@ export class RecordRates {
     }))
   }
 
-  /** Fixes the rate of every record the book knows the day of; the number still without one. */
+  /** Fixes the rate of every record the book knows the day of; how many got one. */
   stamp(book: RateBook): number {
-    let left = 0
     const writes: { table: string; id: string; rate: number }[] = []
     for (const { t, rows } of this.unrated(book.base))
       for (const r of rows) {
         const rate = book.rate(r.currency, r.at, t.side)
-        if (rate === null) left++
-        else writes.push({ table: t.table, id: r.id, rate })
+        if (rate !== null) writes.push({ table: t.table, id: r.id, rate })
       }
     if (writes.length)
       this.db.sqlite.transaction(() => {
@@ -65,14 +63,15 @@ export class RecordRates {
             .prepare(`UPDATE ${w.table} SET rate_to_base = ?, rate_base = ? WHERE id = ?`)
             .run(w.rate, book.base, w.id)
       })()
-    return left
+    return writes.length
   }
 
   /** The days whose rates are still needed (newest first): records without a rate and derived amounts alike. */
   neededDays(book: RateBook): string[] {
     const days = new Set<string>()
     for (const { t, rows } of this.unrated(book.base))
-      for (const r of rows) if (book.rate(r.currency, r.at, t.side) === null) days.add(localDay(r.at))
+      for (const r of rows)
+        if (book.rate(r.currency, r.at, t.side) === null) days.add(localDay(r.at))
     for (const n of this.derived(book.base))
       if (book.rate(n.currency, n.at, n.side) === null) days.add(localDay(n.at))
     return [...days].sort().reverse()

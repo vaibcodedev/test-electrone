@@ -8,7 +8,8 @@ import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { MonthSwitcher } from '../components/month-switcher'
 import { MoneyStatTile } from '../components/money-stat-tile'
-import { moneyEntries, addMoney } from '@/lib/format/money'
+import { moneyEntries } from '@/lib/format/money'
+import { isEmptyBase } from '@shared/domain/finance'
 import { defaultDayIn } from '@/lib/format/month'
 import { useMonth } from '@/hooks/nav/use-month-param'
 import { noneInTile } from '../model/month-texts'
@@ -59,18 +60,15 @@ export function FinanceOverviewPage(): ReactElement {
   const add = useEditDialog<AddKind>()
   const subsLeft = report ? report.subscriptionsDue - report.subscriptionsPaid : 0
   const incomeLeft = report ? report.regularIncomeDue - report.regularIncomeReceived : 0
-  // Received: contracts before the platform fee + every other income (salary, a gift…).
-  const received = addMoney(report?.gross, report?.otherIncome)
+  // Every tile is one number in the base currency, each amount at the rate of its day (convert.ts); the breakdown
+  // by currency is in its tooltip. Received: contracts before the platform fee + every other income (salary, a gift…).
+  const inBase = report?.inBase
   const hasOther = moneyEntries(report?.otherIncome).length > 0
   const credits = moneyEntries(report?.creditPurchases)
   const withdrawalFees = moneyEntries(report?.withdrawalFees).length > 0
-  // One rule with the year chart and «Підсумки тижня»: expenses + bid credits + withdrawal fees.
-  const spent = addMoney(
-    addMoney(report?.expenses, report?.creditPurchases),
-    report?.withdrawalFees
-  )
   // Profit exactly 0 while money moved: say «у нуль», not «no payments» next to tiles that show sums.
-  const anyMoney = moneyEntries(report?.incomeTotal).length > 0 || moneyEntries(spent).length > 0
+  // «Витрати» are one rule with the year chart and «Підсумки тижня»: expenses + bid credits + withdrawal fees.
+  const anyMoney = !isEmptyBase(inBase?.income) || !isEmptyBase(inBase?.spent)
 
   return (
     <Page>
@@ -96,7 +94,7 @@ export function FinanceOverviewPage(): ReactElement {
                 <MoneyStatTile
                   className={TILE_SPANS[0]}
                   label="Отримано"
-                  value={received}
+                  base={report.inBase.received}
                   empty={noneInTile(month, 'надходжень')}
                   hint={hasOther ? 'контракти й інші доходи' : 'оплати за контрактами'}
                   warning={
@@ -111,20 +109,20 @@ export function FinanceOverviewPage(): ReactElement {
                 <MoneyStatTile
                   className={TILE_SPANS[1]}
                   label="Комісії платформ"
-                  value={report.fees}
+                  base={report.inBase.fees}
                   empty="без комісій"
                 />
                 <MoneyStatTile
                   className={TILE_SPANS[2]}
                   label="На руки"
-                  value={report.incomeTotal}
+                  base={report.inBase.income}
                   empty="нічого не надійшло"
                   hint="після комісій"
                 />
                 <MoneyStatTile
                   className={TILE_SPANS[3]}
                   label="Витрати"
-                  value={spent}
+                  base={report.inBase.spent}
                   empty={noneInTile(month, 'витрат')}
                   hint={spentHint(
                     credits.map(([c, v]) => fmtMoney(v, c)),
@@ -135,7 +133,7 @@ export function FinanceOverviewPage(): ReactElement {
                   className={TILE_SPANS[4]}
                   tone="ink"
                   label="Прибуток"
-                  value={report.profit}
+                  base={report.inBase.profit}
                   empty={
                     anyMoney
                       ? 'у нуль: доходи дорівнюють витратам'
@@ -162,7 +160,7 @@ export function FinanceOverviewPage(): ReactElement {
                 <ExpensesByCategory
                   className="@2xl:col-span-2 @4xl:col-span-1"
                   month={month}
-                  rows={report?.expensesByCategory}
+                  rows={report?.inBase.byCategory}
                   onAdd={() => add.openWith('expense')}
                 />
                 {/* Only while open debts exist; a full row. */}

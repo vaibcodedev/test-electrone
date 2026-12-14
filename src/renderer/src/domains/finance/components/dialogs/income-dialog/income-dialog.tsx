@@ -26,6 +26,7 @@ import { IncomeKindSelect } from '../../income-kind-select'
 import { PERIOD_OPTIONS } from '../../../model/options'
 import { RegularScheduleFields, type RegularScheduleValue } from '../regular-schedule-fields'
 import { currentMonth, defaultDayIn, monthRange } from '@/lib/format/month'
+import { useBaseEstimate } from '../../../hooks/use-base-estimate'
 
 const INC_L = limitsOf(incomeInputSchema)
 const INC_R = rangesOf(incomeInputSchema)
@@ -75,6 +76,8 @@ export function IncomeDialog({
   const [kind, setKind] = useState<IncomeKind>(editing?.kind ?? DEFAULT_KIND[mode])
   const [kindTouched, setKindTouched] = useState(!!editing)
   const [at, setAt] = useState<number | null>(income?.at ?? defaultDayIn(month))
+  // In a foreign currency: what it is in the base currency of the sums.
+  const estimate = useBaseEstimate(amount, currency, at, 'sell')
   // A new monthly one starts with the shown month (a payday earlier this month is still expected); a weekly or daily one
   // added this month starts today — otherwise every day already gone would be «не позначено» at once.
   const defaultStart = (period: RegularPeriod): number => {
@@ -223,6 +226,7 @@ export function IncomeDialog({
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(base.amount > 0) ? 'Вкажіть суму більше 0' : undefined}
+          hint={estimate}
         />
         <Field label="Валюта" htmlFor={`${id}-currency`}>
           <CurrencySelect id={`${id}-currency`} value={currency} onChange={setCurrency} />

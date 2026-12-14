@@ -63,7 +63,9 @@ export class OtherIncome {
       ...rest,
       currency: r.currency as Currency,
       kind: r.kind as IncomeKind,
-      ...(book && { inBase: book.row(r.amount, r.currency, r.at, 'sell', { rateToBase, rateBase }) })
+      ...(book && {
+        inBase: book.row(r.amount, r.currency, r.at, 'sell', { rateToBase, rateBase })
+      })
     }
   }
 

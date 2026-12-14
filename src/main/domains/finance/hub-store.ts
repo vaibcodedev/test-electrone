@@ -71,7 +71,11 @@ export abstract class FinanceStore {
       beforePurge: (id) => this.plans.beforeDebtPurge(id),
       entryEdited: (before, after) => this.plans.repaymentEdited(before, after)
     })
-    this.living = new Living(m, (from, to) => this.expensesIn(from, to))
+    this.living = new Living(
+      m,
+      (from, to) => this.expensesIn(from, to, this.book()),
+      () => this.plans.settings().baseCurrency
+    )
     this.plans = new Plans(m, {
       contractIncome: (from, to) => this.income(from, to),
       expensesIn: (from, to) => this.expensesIn(from, to),

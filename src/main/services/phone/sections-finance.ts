@@ -38,7 +38,14 @@ const summary = (r: MonthReport): FinanceMonths[number] => ({
     category: c.category,
     amount: c.amount,
     currency: c.currency
-  }))
+  })),
+  inBase: {
+    base: r.inBase.base,
+    income: r.inBase.income.total,
+    spent: r.inBase.spent.total,
+    profit: r.inBase.profit.total,
+    unrated: { income: r.inBase.income.pending, spent: r.inBase.spent.pending }
+  }
 })
 
 /** The month reports, newest first. */

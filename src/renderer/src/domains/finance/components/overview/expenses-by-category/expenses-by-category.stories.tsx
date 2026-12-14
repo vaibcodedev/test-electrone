@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { MONTH } from '../../finance.fixtures'
+import { inUah, MONTH } from '../../finance.fixtures'
 import { ExpensesByCategory } from './'
 
 const meta = {
@@ -10,10 +10,10 @@ const meta = {
     month: MONTH,
     onAdd: () => undefined,
     rows: [
-      { category: 'software', amount: 120, currency: 'USD' },
-      { category: 'hardware', amount: 85, currency: 'USD' },
-      { category: 'transport', amount: 1800, currency: 'UAH' },
-      { category: 'fun', amount: 6100, currency: 'UAH' }
+      { category: 'fun', money: inUah(0, 6100) },
+      { category: 'software', money: inUah(120) },
+      { category: 'hardware', money: inUah(85) },
+      { category: 'transport', money: inUah(12, 1800) }
     ]
   },
   decorators: [
