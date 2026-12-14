@@ -160,7 +160,7 @@ function AddStageDialogForm({
           />
         </Field>
       )}
-      <Field label="Нотатка (необов’язково)" count={{ length: notes.length, max: LIMITS.notes }}>
+      <Field label="Нотатка" optional count={{ length: notes.length, max: LIMITS.notes }}>
         <Textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}

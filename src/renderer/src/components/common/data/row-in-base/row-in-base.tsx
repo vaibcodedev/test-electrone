@@ -1,8 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import type { RowInBase as Row } from '@shared/domain/finance'
-import { fmtMoneyShort } from '@/lib/format/format'
-import { rowBaseText } from '@/lib/format/base-money'
+import { fmtBase, rowBaseText } from '@/lib/format/base-money'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -33,7 +32,7 @@ export function RowInBase({
             className
           )}
         >
-          {row.amount === null ? 'курс уточнюється' : `≈ ${fmtMoneyShort(row.amount, row.base)}`}
+          {row.amount === null ? 'курс уточнюється' : `≈ ${fmtBase(row.amount, row.base)}`}
         </span>
       </TooltipTrigger>
       <TooltipContent className="max-w-72">{text}</TooltipContent>

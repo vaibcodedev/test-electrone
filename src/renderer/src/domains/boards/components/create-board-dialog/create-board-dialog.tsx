@@ -51,7 +51,7 @@ function CreateBoardDialogForm({
           placeholder="Напр.: Bloom Store — редизайн"
         />
       </Field>
-      <Field label="Опис (необов’язково)">
+      <Field label="Опис" optional>
         <Textarea
           value={description}
           maxLength={BOARD_LIMITS.description}

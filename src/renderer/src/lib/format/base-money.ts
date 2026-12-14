@@ -9,6 +9,30 @@ import { CURRENCY_SIGN, fmtRate, moneyEntries } from './money'
 
 const sign = (c: string): string => (CURRENCY_SIGN as Record<string, string>)[c] ?? c
 
+/**
+ * A sum in the base currency — a total, a tile, «≈» under a foreign record, the estimate in a form: the currency
+ * sign instead of its name, kopecks kept under 100 000, thousands from 100 000 («≈ 114,5 тис. ₴», not a
+ * «≈ 114,5 тис. г…» cut at the tile's edge). One notation for every base sum, so a column never mixes «₴» and «грн»;
+ * a record's own amount keeps its code («1 200,00 грн», «540,00 USD»). `exact` — the whole sum with kopecks, for a
+ * tooltip («114 520,00 ₴»). docs/design-system.md → Числа в тексті.
+ */
+export function fmtBase(amount: number, currency: string, exact = false): string {
+  const compact = !exact && Math.abs(amount) >= 100_000
+  const whole = !exact && (compact || Number.isInteger(amount))
+  try {
+    return new Intl.NumberFormat('uk-UA', {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+      notation: compact ? 'compact' : 'standard',
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: compact ? 1 : whole ? 0 : 2
+    }).format(amount)
+  } catch {
+    return exact ? fmtMoney(amount, currency) : fmtMoneyShort(amount, currency)
+  }
+}
+
 /** «41,5 ₴/$»: 1 unit of `currency` in `base`. */
 export function rateText(rate: number, currency: string, base: string): string {
   return `${fmtRate(rate)} ${sign(base)}/${sign(currency)}`
@@ -41,7 +65,7 @@ export function breakdownLines(money: BaseMoney): string[] {
     lines.push(
       p.currency === money.base
         ? fmtMoney(p.amount, p.currency)
-        : `${fmtMoney(p.amount, p.currency)} ≈ ${fmtMoney(p.inBase, money.base)}` +
+        : `${fmtMoney(p.amount, p.currency)} ≈ ${fmtBase(p.inBase, money.base, true)}` +
             (p.amount
               ? ` (${rateText(Math.abs(p.inBase / p.amount), p.currency, money.base)})`
               : '')
@@ -63,7 +87,7 @@ export function rowBaseText(row: RowInBase | undefined, currency: Currency): str
   if (!row) return null
   if (row.amount === null || row.rate === null)
     return `Курс на ${dayText(row.day)} уточнюється — суму в ${sign(row.base)} буде пораховано, щойно Vault його отримає`
-  return `≈ ${fmtMoney(row.amount, row.base)} за курсом на ${dayText(row.day)}: ${rateText(row.rate, currency, row.base)}`
+  return `≈ ${fmtBase(row.amount, row.base, true)} за курсом на ${dayText(row.day)}: ${rateText(row.rate, currency, row.base)}`
 }
 
 /** «у гривнях»: what a sum in the base currency is counted in, inside a sentence. */

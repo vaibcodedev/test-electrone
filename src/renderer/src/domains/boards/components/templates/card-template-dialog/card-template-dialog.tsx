@@ -108,7 +108,7 @@ function CardTemplateForm({
           placeholder="Напр.: Баг"
         />
       </Field>
-      <Field label="Опис (необов’язково)" htmlFor="template-description">
+      <Field label="Опис" optional htmlFor="template-description">
         <Textarea
           id="template-description"
           value={description}

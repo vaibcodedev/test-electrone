@@ -5,6 +5,7 @@ import { fmtDay, fmtMoney, fmtMoneyCompact } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { MoneyLines } from '@/components/common/data/money-value'
 import { moneyEntries } from '@/lib/format/money'
+import { currentMonth, inMonth } from '@/lib/format/month'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -54,7 +55,7 @@ export function DebtsOverview({ className }: { className?: string }): ReactEleme
           <Cell label="Мені винні">
             <MoneyLines value={data.owed} compact emptyLabel="нічого" />
           </Cell>
-          <Cell label="До сплати цього місяця">
+          <Cell label={`До сплати ${inMonth(currentMonth())}`}>
             {moneyEntries(data.dueThisMonth).length ? (
               <MoneyLines value={data.dueThisMonth} compact emptyLabel="нічого" />
             ) : (

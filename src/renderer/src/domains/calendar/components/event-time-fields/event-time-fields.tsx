@@ -55,7 +55,8 @@ export function EventTimeFields({
           />
         </Field>
         <Field
-          label="Кінець (необов’язково)"
+          label="Кінець"
+          optional
           error={endBeforeStart ? 'Кінець раніше за початок — виправте дату' : undefined}
         >
           <DatePicker

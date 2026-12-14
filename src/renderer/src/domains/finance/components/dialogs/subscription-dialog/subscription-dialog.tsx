@@ -30,6 +30,8 @@ import { CategorySelect } from '../../category-select'
 import { SubscriptionSwitches } from '../subscription-switches'
 import { DayOfMonthField } from '@/components/common/form/day-of-month-field'
 import { currentMonth, inMonth, MONTH_NAMES, monthRange } from '@/lib/format/month'
+import { useBaseCurrency } from '../../../hooks/use-base-currency'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const SUB_L = limitsOf(subscriptionInputSchema)
 const SUB_R = rangesOf(subscriptionInputSchema)
@@ -63,7 +65,7 @@ export function SubscriptionDialog({
   const [titleTouched, setTitleTouched] = useState(false)
   const [amount, setAmount] = useState<number | null>(s?.amount ?? null)
   const [amountTouched, setAmountTouched] = useState(false)
-  const [currency, setCurrency] = useState<Currency>(s?.currency ?? 'USD')
+  const [currency, setCurrency] = useState<Currency>(useBaseCurrency(s?.currency))
   const [period, setPeriod] = useState<SubscriptionPeriod>(s?.period ?? 'monthly')
   const [billingDay, setBillingDay] = useState<number | null>(
     s?.billingDay ?? (month === currentMonth() ? new Date().getDate() : 1)
@@ -119,13 +121,11 @@ export function SubscriptionDialog({
     billingDay !== null &&
     !billingDayIn({ ...payload, startedAt }, yearlyKey)
   const titleMissing = titleTouched && !payload.title
-
   const categoryField = (
     <Field label="Категорія" htmlFor={`${id}-category`}>
       <CategorySelect id={`${id}-category`} value={category} onChange={setCategory} />
     </Field>
   )
-
   return (
     <FormDialog
       open={open}
@@ -182,16 +182,17 @@ export function SubscriptionDialog({
           aria-invalid={titleMissing || undefined}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={(e) => afterPress(() => setTitleTouched(true), e.currentTarget)}
-          placeholder="Оренда, телефон, Claude Max…"
+          placeholder="Напр.: оренда, телефон, Claude Max"
         />
       </Field>
-      <div className="grid grid-cols-[1fr_120px] items-start gap-3">
+      <FieldRow columns="money">
         <NumberField
           id={`${id}-amount`}
           label="Сума"
           required={SUB_REQ.amount}
           live
           {...SUB_R.amount}
+          currency={currency}
           value={amount}
           onCommit={(v) => {
             setAmount(v)
@@ -203,7 +204,7 @@ export function SubscriptionDialog({
         <Field label="Валюта" htmlFor={`${id}-currency`}>
           <CurrencySelect id={`${id}-currency`} value={currency} onChange={setCurrency} />
         </Field>
-      </div>
+      </FieldRow>
       <Field label="Як часто">
         <Segmented
           className="w-fit"
@@ -215,7 +216,7 @@ export function SubscriptionDialog({
           ]}
         />
       </Field>
-      <div className="grid grid-cols-2 items-start gap-3">
+      <FieldRow>
         <Field
           label="День списання"
           htmlFor={`${id}-day`}
@@ -253,10 +254,11 @@ export function SubscriptionDialog({
         ) : (
           categoryField
         )}
-      </div>
+      </FieldRow>
       {period === 'yearly' && categoryField}
       <Field
-        label="Посилання (необов’язково)"
+        label="Посилання"
+        optional
         htmlFor={`${id}-url`}
         error={isLikelyUrl(url) ? undefined : URL_ERROR}
       >
@@ -271,7 +273,8 @@ export function SubscriptionDialog({
         />
       </Field>
       <Field
-        label="Нотатка (необов’язково)"
+        label="Нотатка"
+        optional
         htmlFor={`${id}-note`}
         count={{ length: note.length, max: SUB_L.note }}
       >

@@ -36,7 +36,7 @@ function ColumnLimitForm({
       <NumberField
         id="column-wip"
         label="Скільки карток"
-        hint="Порожньо — без ліміту."
+        hint="Якщо лишити порожнім — без ліміту."
         autoFocus
         live
         {...WIP_RANGE}

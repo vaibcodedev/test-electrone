@@ -14,6 +14,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { CategorySelect } from '../../category-select'
 import { useBaseEstimate } from '../../../hooks/use-base-estimate'
+import { useBaseCurrency } from '../../../hooks/use-base-currency'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const EXP_L = limitsOf(expenseInputSchema)
 const EXP_R = rangesOf(expenseInputSchema)
@@ -37,7 +39,7 @@ export function ExpenseDialog({
   const [titleTouched, setTitleTouched] = useState(false)
   const [amount, setAmount] = useState<number | null>(e?.amount ?? null)
   const [amountTouched, setAmountTouched] = useState(false)
-  const [currency, setCurrency] = useState<Currency>(e?.currency ?? 'USD')
+  const [currency, setCurrency] = useState<Currency>(useBaseCurrency(e?.currency))
   const [category, setCategory] = useState<ExpenseInputCategory>(
     // A debt's interest row is never edited here (Борги owns it), so a stored expense has an input category.
     e && e.category !== 'interest' ? e.category : 'other'
@@ -88,16 +90,17 @@ export function ExpenseDialog({
           aria-invalid={titleMissing || undefined}
           onChange={(ev) => setTitle(ev.target.value)}
           onBlur={(e) => afterPress(() => setTitleTouched(true), e.currentTarget)}
-          placeholder="Навушники, курс, домен…"
+          placeholder="Напр.: навушники, курс, домен"
         />
       </Field>
-      <div className="grid grid-cols-[1fr_120px] items-start gap-3">
+      <FieldRow columns="money">
         <NumberField
           id={`${id}-amount`}
           label="Сума"
           required={EXP_REQ.amount}
           live
           {...EXP_R.amount}
+          currency={currency}
           value={amount}
           onCommit={(v) => {
             setAmount(v)
@@ -110,17 +113,18 @@ export function ExpenseDialog({
         <Field label="Валюта" htmlFor={`${id}-currency`}>
           <CurrencySelect id={`${id}-currency`} value={currency} onChange={setCurrency} />
         </Field>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+      </FieldRow>
+      <FieldRow>
         <Field label="Категорія" htmlFor={`${id}-category`}>
           <CategorySelect id={`${id}-category`} value={category} onChange={setCategory} />
         </Field>
         <Field label="Дата" htmlFor={`${id}-at`}>
           <DatePicker id={`${id}-at`} value={at} onChange={setAt} clearable={false} />
         </Field>
-      </div>
+      </FieldRow>
       <Field
-        label="Нотатка (необов’язково)"
+        label="Нотатка"
+        optional
         htmlFor={`${id}-note`}
         count={{ length: note.length, max: EXP_L.note }}
       >

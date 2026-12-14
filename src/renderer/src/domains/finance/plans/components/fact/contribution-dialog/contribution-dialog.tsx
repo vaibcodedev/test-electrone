@@ -11,6 +11,7 @@ import { DatePicker } from '@/components/common/form/date-picker'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { Input } from '@/components/ui/input'
 import { CURRENCY_SIGN } from '@/lib/format/money'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const L = limitsOf(planContributionInputSchema)
 
@@ -72,7 +73,7 @@ export function ContributionDialog({
         onOpenChange(false)
       }}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-3">
+      <FieldRow columns="money">
         <NumberField
           id={`${id}-amount`}
           label="Сума"
@@ -88,7 +89,7 @@ export function ContributionDialog({
         <Field label="Валюта" htmlFor={`${id}-currency`}>
           <CurrencySelect id={`${id}-currency`} value={cur} onChange={setCur} />
         </Field>
-      </div>
+      </FieldRow>
       <Field label="Дата" htmlFor={`${id}-at`}>
         <DatePicker
           id={`${id}-at`}
@@ -98,7 +99,7 @@ export function ContributionDialog({
           onChange={(v) => v && setAt(v)}
         />
       </Field>
-      <Field label="Нотатка (необов’язково)" htmlFor={`${id}-note`}>
+      <Field label="Нотатка" optional htmlFor={`${id}-note`}>
         <Input
           id={`${id}-note`}
           value={note}

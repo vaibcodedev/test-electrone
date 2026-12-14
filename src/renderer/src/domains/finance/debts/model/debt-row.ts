@@ -72,7 +72,8 @@ export function debtFigures(d: Debt): RecordCardFigure[] {
     ]
   const left = dueLeft(d)
   if (left === null) return [balance, { label: 'Платіж', value: 'немає', tone: 'muted' }]
-  if (left === 0) return [balance, { label: 'Платіж', value: 'сплачено', tone: 'muted' }]
+  if (left === 0)
+    return [balance, { label: `За ${monthName(currentMonth())}`, value: 'сплачено', tone: 'muted' }]
   const late = d.overdue?.what === 'payment'
   return [
     balance,

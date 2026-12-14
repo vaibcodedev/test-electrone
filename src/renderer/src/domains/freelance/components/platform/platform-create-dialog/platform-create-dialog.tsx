@@ -183,7 +183,7 @@ function PlatformDialogForm({ open }: { open: boolean }): ReactElement {
             value={creditsName}
             maxLength={PLATFORM_L.creditsName}
             onChange={(e) => setCreditsName(e.target.value)}
-            placeholder="Порожньо — безкоштовні"
+            placeholder="Якщо порожньо — безкоштовні"
           />
         </Field>
         <NumberField

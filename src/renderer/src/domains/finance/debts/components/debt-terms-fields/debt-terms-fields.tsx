@@ -26,6 +26,7 @@ import {
   MIN_PAYMENT_LABEL
 } from '../../model/labels'
 import { type DebtTermsValue } from '../../model/types'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const R = rangesOf(debtInputSchema)
 
@@ -125,7 +126,7 @@ export function DebtTermsFields({
           options={kinds.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
         />
       </Field>
-      <div className="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-3">
+      <FieldRow columns="money">
         {num('startBalance', isNew ? 'Залишок зараз' : 'Залишок на початку', {
           required: REQ.startBalance,
           unit,
@@ -144,7 +145,7 @@ export function DebtTermsFields({
             />
           </Field>
         )}
-      </div>
+      </FieldRow>
       <Field
         label="Станом на"
         htmlFor={`${id}-start`}
@@ -179,17 +180,17 @@ export function DebtTermsFields({
         </div>
       )}
       {/* A field alone in the grid (a loan without interest) takes the row, as the fields around it. */}
-      <div className="grid grid-cols-2 items-start gap-3 *:only:col-span-2">
+      <FieldRow>
         {shows('minPayment') &&
           num('minPayment', MIN_PAYMENT_LABEL[v.kind], {
             unit,
-            placeholder: v.kind === 'plain' ? 'не обов’язково' : undefined
+            optional: v.kind === 'plain'
           })}
         {shows('minPercent') && num('minPercent', 'Мін. платіж, % боргу', { unit: '%' })}
         {shows('payDay') && num('payDay', 'День платежу', { integer: true, placeholder: '1–31' })}
         {shows('paymentsLeft') && num('paymentsLeft', 'Залишилось платежів', { integer: true })}
         {shows('monthlyFee') && num('monthlyFee', 'Комісія на місяць', { unit })}
-      </div>
+      </FieldRow>
       {shows('graceUntil') && (
         <Field label="Пільговий період до" htmlFor={`${id}-grace`}>
           <DatePicker

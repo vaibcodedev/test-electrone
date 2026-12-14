@@ -31,8 +31,8 @@ export function FeeField({
       unit="%"
       hint={
         typical
-          ? `Порожньо — типова комісія ${platformName ?? 'платформи'}: ${fmtPercent(platformDefault)}`
-          : 'Порожньо — без комісії'
+          ? `Якщо лишити порожнім — типова комісія ${platformName ?? 'платформи'}: ${fmtPercent(platformDefault)}`
+          : 'Якщо лишити порожнім — без комісії'
       }
       onCommit={onChange}
       onValidityChange={onInvalidChange}
