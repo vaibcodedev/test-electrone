@@ -223,7 +223,9 @@
   --chart-2: #6f7ff0;
   --chart-3: #e8930c;
   --chart-4: #3d9a4f;
-  --chart-5: #8f9587;
+  /* Neutral grey of the other slots (MiniBars): #8f9587 gave 2.6:1 on surface (under the 3:1 of a mark) and sat
+     too close to chart-1 (ΔE 13 < 15) for «this week vs the rest». */
+  --chart-5: #63685d;
   --lime: #d4f542;
   --lime-foreground: #14160f;
   --lime-soft: #eef8c4;
@@ -268,7 +270,7 @@
   --chart-2: #6f7ff0;
   --chart-3: #f5a524;
   --chart-4: #5cc46f;
-  --chart-5: #8e9388;
+  --chart-5: #6d7168;
   --lime: #d8f74a;
   --lime-foreground: #14160f;
   --lime-soft: #2f3517;

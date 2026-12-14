@@ -172,6 +172,21 @@ const rows = [
     (t) => t.ink,
     3
   ],
+  // Chart marks (docs/design-system.md → Графіки): the series hues and the grey of the other slots ≥ 3:1 to the
+  // card's surface they stand on. chart-3 / chart-4 are for information: they paint dots and stars with a word beside
+  // them (warn-fill, success-fill), not chart series.
+  ...[1, 2, 5].map((n) => [
+    `Стовпчик \`chart-${n}\` до \`surface\``,
+    (t) => t[`chart-${n}`],
+    (t) => t.surface,
+    3
+  ]),
+  ...[3, 4].map((n) => [
+    `\`chart-${n}\` до \`surface\``,
+    (t) => t[`chart-${n}`],
+    (t) => t.surface,
+    0
+  ]),
   ['Межа картки в спокої (`surface` до `card`)', (t) => t.surface, (t) => t.card, 0],
   ['Рамка поля `input` до `card`', (t) => t.input, (t) => t.card, 0]
 ]
