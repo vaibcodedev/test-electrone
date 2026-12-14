@@ -165,6 +165,7 @@ export class DayRatesService {
     let written = this.deps.stamp()
     const days = this.deps.needed().filter((d) => this.askable(d))
     let kept = 0
+    const answered: string[] = []
     for (const day of days.slice(0, this.deps.mode === 'live' ? DAYS_PER_RUN : days.length)) {
       if (!this.on || this.abort.signal.aborted) break
       if (kept > 0 && this.gap) await sleep(this.gap)
@@ -185,10 +186,16 @@ export class DayRatesService {
         continue
       }
       this.deps.days.put(day, rates, 'nbu', this.now())
+      answered.push(day)
       kept++
     }
     if (kept) {
       written += this.deps.stamp()
+      // The NBU answered, but not for every currency a record of that day needs: as a day it had nothing for — not
+      // asked again sooner, or every run would ask the same day (and count every sum again) for nothing.
+      const still = new Set(this.deps.needed())
+      for (const day of answered)
+        if (still.has(day)) this.emptyUntil.set(day, this.now() + DAY_RETRY_MS)
       log.info(`[rates] kept the rates of ${kept} day(s), fixed on ${written} record(s)`)
     }
     if (kept || written) this.deps.changed()
