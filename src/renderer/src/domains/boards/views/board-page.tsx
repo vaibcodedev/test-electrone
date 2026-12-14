@@ -18,12 +18,14 @@ import { CardSheet } from '../components/card-sheet/card-sheet'
 import { CardTemplatesDialog } from '../components/templates/card-templates-dialog'
 import { CardTemplateDialog } from '../components/templates/card-template-dialog'
 import { CardTemplatesContext, type CardTemplatesValue } from '../model/card-templates'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 export function BoardPage(): ReactElement {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const record = useInPlaceApi('boards', 'details', id)
   const { data: details, isLoading } = record
+  const skeleton = useDelayedSkeleton(isLoading)
   const view = useBoardView()
   // The route's board: the same id the details were loaded by.
   const boardActions = useBoardActions(id)
@@ -43,7 +45,7 @@ export function BoardPage(): ReactElement {
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити дошку" onRetry={record.retry} />
-  if (isLoading) return <PageSkeleton kind="board" />
+  if (skeleton) return <PageSkeleton kind="board" />
   if (!details) {
     return (
       <EmptyState

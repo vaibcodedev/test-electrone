@@ -23,6 +23,7 @@ import { CreditsRow } from '../components/overview/credits-row'
 import { FunnelTable } from '../components/overview/funnel-table'
 import { StaleList } from '../components/overview/stale-list'
 import { ArchivedPlatforms } from '../components/overview/archived-platforms'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 export function FreelanceOverviewPage(): React.ReactElement {
   const navigate = useNavigate()
@@ -40,6 +41,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
   const ready = [platformsQ, allQ, goalsQ, statsQ, staleQ, activeQ, monthQ].every(
     (q) => q.data !== undefined || q.isError
   )
+  const skeleton = useDelayedSkeleton(!ready)
   const platformList = platformsQ.data ?? []
   const allPlatforms = allQ.data ?? []
   const archived = allPlatforms.filter((p) => p.archived)
@@ -85,7 +87,7 @@ export function FreelanceOverviewPage(): React.ReactElement {
         actions={<NewProposalAction platforms={platformList} />}
       />
       <PageBody>
-        {!ready ? (
+        {skeleton ? (
           <BodySkeleton kind="overview" />
         ) : (
           <PageGrid className="stagger">

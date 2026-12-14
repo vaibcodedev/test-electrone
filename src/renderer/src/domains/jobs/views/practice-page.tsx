@@ -6,7 +6,8 @@ import { useHotkey } from '@/hooks/nav/use-hotkey'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { SegmentBar } from '@/components/common/data/segment-bar'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 import { BackLink } from '@/components/common/record/back-link'
 import { Badge } from '@/components/ui/badge'
 import { QuestionCategoryFilter } from '../components/questions/question-category'
@@ -42,6 +43,7 @@ function PracticeSessionView({
   const [params] = useSearchParams()
   const { group, category } = filter
   const s = usePracticeSession({ category, group, extraFirst: params.get('extra') === '1' })
+  const skeleton = useDelayedSkeleton(s.loading)
   const filtered = !!(group || category)
   const present = useGroupPresence()
 
@@ -91,10 +93,10 @@ function PracticeSessionView({
       </div>
 
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto">
-        {s.loading ? (
-          <Delayed delay={150}>
+        {skeleton ? (
+          <SkeletonReveal>
             <CardSkeleton height={320} className="w-full max-w-3xl" />
-          </Delayed>
+          </SkeletonReveal>
         ) : s.queue?.length === 0 && s.bankEmpty ? (
           filtered ? (
             <EmptyState

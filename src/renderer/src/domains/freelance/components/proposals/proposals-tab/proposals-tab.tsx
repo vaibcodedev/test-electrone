@@ -19,6 +19,7 @@ import { ProposalBoard } from '../proposal-board'
 import { ProposalList } from '../proposal-list'
 import { ProposalEditorSheet } from '../proposal-editor-sheet'
 import { StaleBanner } from '../stale-banner'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 type View = 'kanban' | 'list'
 
@@ -46,7 +47,7 @@ export function ProposalsTab({
   // The banner over the board (StaleBanner, the same query): the board waits for it, so the banner arriving later
   // no longer pushes the columns down.
   const stale = useApi('proposals', 'stale', { platformId: platform.id }, blank)
-  const settling = isLoading || stale.isLoading
+  const settling = useDelayedSkeleton(isLoading || stale.isLoading)
   const paged = useInfiniteApi(
     'proposals',
     'list',

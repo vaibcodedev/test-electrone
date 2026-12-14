@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
 
 /**
  * TodayPanel while the stats load: the same row (ring, two text lines, three totals, the buttons) with stubs in the
@@ -7,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
  */
 export function TodayPanelSkeleton(): ReactElement {
   return (
-    <div
+    <SkeletonReveal
       aria-hidden
       className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-surface py-2.5 pr-2.5 pl-3"
     >
@@ -40,6 +41,6 @@ export function TodayPanelSkeleton(): ReactElement {
           <Skeleton className="h-9 w-36 rounded-full" />
         </div>
       </div>
-    </div>
+    </SkeletonReveal>
   )
 }

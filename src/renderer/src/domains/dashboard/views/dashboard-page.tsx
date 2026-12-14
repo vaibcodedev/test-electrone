@@ -17,6 +17,7 @@ import { EnglishTile } from '../components/english-tile'
 import { QUICK_TILES } from '../model/quick-tiles'
 import { TodayCard } from '../components/today-card'
 import { PageGrid, gridRow } from '@/components/layouts/page-grid'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** A home tile of a row: its base width on the 12-column grid and how it renders with the classes it got. */
 interface Tile {
@@ -51,10 +52,11 @@ export function DashboardPage(): ReactElement {
     refetchInterval: 60_000
   })
   const { isShown } = useNavVisibility()
+  const skeleton = useDelayedSkeleton(!data)
   if (!data && isError)
     return <LoadError title="Не вдалося завантажити головну" onRetry={() => void refetch()} />
   // Same shape as the route skeleton (handle.skeleton = 'dashboard'): no jump between the two.
-  if (!data) return <PageSkeleton kind="dashboard" />
+  if (skeleton || !data) return <PageSkeleton kind="dashboard" />
 
   const quick = QUICK_TILES.filter((q) => isShown(QUICK_ADD_PLACE[q.target]))
   // The cross-module lists always stay: three a row on a wide page.

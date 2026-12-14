@@ -30,6 +30,7 @@ import { useNewParam } from '@/hooks/nav/use-new-param'
 import { CreditsTab } from '../components/platform/credits-tab'
 import { StatsTab } from '../components/platform/stats-tab'
 import { PlatformSettingsTab } from '../components/platform/platform-settings-tab'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 type Tab = 'proposals' | 'contracts' | 'credits' | 'stats' | 'settings'
 
@@ -165,6 +166,7 @@ export function PlatformPage(): React.ReactElement {
   const [params, setParams] = useSearchParams()
   const record = useInPlaceApi('platforms', 'get', platformId, { enabled: !!platformId })
   const { data: platform, isLoading } = record
+  const skeleton = useDelayedSkeleton(isLoading)
   const update = useApiMutation('platforms', 'update', { successMessage: 'Платформа знову в меню' })
   const [, setOpenId] = useOpenParam()
   // «+ Відгук» sits in the page header (where `N` looks for it); the overview lands here with ?new=1.
@@ -174,7 +176,7 @@ export function PlatformPage(): React.ReactElement {
   if (record.failed)
     return <LoadError title="Не вдалося завантажити платформу" onRetry={record.retry} />
   // The route's shape (header, tab row, the board): the same as while the page chunk loaded.
-  if (isLoading) return <PageSkeleton kind="board" />
+  if (skeleton) return <PageSkeleton kind="board" />
   if (!platform)
     return (
       <EmptyState

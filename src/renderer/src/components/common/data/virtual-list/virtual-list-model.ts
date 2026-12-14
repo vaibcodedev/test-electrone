@@ -6,8 +6,9 @@
 export const ENTER_WINDOW_MS = 600
 /** Lists shorter than this don't need an "end of list" note. */
 export const END_NOTE_FROM = 20
-/** How long the first-page skeleton waits before it shows (no one-frame flash). */
-export const LIST_SKELETON_DELAY = 150
+
+/** No rows yet: what a list draws from while its first page's skeleton is on screen. */
+export const NO_ITEMS: never[] = []
 
 /** VirtualList's own defaults: a row's estimated height and the gap between rows. */
 export const LIST_ROW = { height: 64, gap: 6 } as const

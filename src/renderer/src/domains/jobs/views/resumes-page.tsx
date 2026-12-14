@@ -7,7 +7,8 @@ import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 import { api } from '@/api/client'
 import { fileUrl } from '@/lib/platform/files'
 import { useFileDrop, usePasteFiles } from '@/hooks/ui/use-file-drop'
@@ -26,6 +27,7 @@ export function ResumesPage(): ReactElement {
   // No résumés yet (the menu's counts): the empty state at once, no skeleton.
   const query = useInPlaceApi('jobs', 'resumes', undefined, emptyBaseOptions(useRouteBaseEmpty()))
   const { data: resumes = [], isLoading } = query
+  const skeleton = useDelayedSkeleton(isLoading)
   const { data: boards = [] } = useApi('jobs', 'boards')
   const [pending, setPending] = useState<FileSource | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -74,13 +76,11 @@ export function ResumesPage(): ReactElement {
         >
           {query.failed ? (
             <LoadError title="Не вдалося завантажити резюме" onRetry={query.retry} />
-          ) : isLoading ? (
-            <Delayed delay={150}>
-              <div className="grid grid-cols-1 gap-3 @2xl/page:grid-cols-2">
-                <CardSkeleton height={260} />
-                <CardSkeleton height={260} />
-              </div>
-            </Delayed>
+          ) : skeleton ? (
+            <SkeletonReveal className="grid grid-cols-1 gap-3 @2xl/page:grid-cols-2">
+              <CardSkeleton height={260} />
+              <CardSkeleton height={260} />
+            </SkeletonReveal>
           ) : resumes.length === 0 ? (
             <EmptyState
               illustration="file"

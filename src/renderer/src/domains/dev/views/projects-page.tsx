@@ -10,7 +10,8 @@ import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
 import { useReorderGlide } from '@/hooks/ui/use-reorder-glide'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 import { useMainEvent } from '@/api/events'
 import { useDroppedFiles } from '@/hooks/ui/use-file-drop'
 import { DropOverlay } from '@/components/common/media/drop-overlay'
@@ -40,6 +41,7 @@ export function DevProjectsPage(): ReactElement {
     ...emptyBaseOptions(useRouteBaseEmpty())
   })
   const { data: projects = [], isLoading } = query
+  const skeleton = useDelayedSkeleton(isLoading)
   const { data: runs = [] } = useApi('devProjects', 'runs')
   const [openId, setOpen] = useOpenParam()
   const [search, setSearch] = useState('')
@@ -88,15 +90,13 @@ export function DevProjectsPage(): ReactElement {
     <PageBody className="h-full">
       {query.failed ? (
         <LoadError title="Не вдалося завантажити проєкти" onRetry={query.retry} />
-      ) : isLoading ? (
+      ) : skeleton ? (
         // Cards of the real grid (the page header is already there): no blank body while loading.
-        <Delayed delay={150}>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3">
-            {Array.from({ length: 4 }, (_, i) => (
-              <CardSkeleton key={i} height={200} />
-            ))}
-          </div>
-        </Delayed>
+        <SkeletonReveal className="grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3">
+          {Array.from({ length: 4 }, (_, i) => (
+            <CardSkeleton key={i} height={200} />
+          ))}
+        </SkeletonReveal>
       ) : projects.length === 0 ? (
         // «Додати проєкт» (lime, N) is in the header: the empty state offers the other way in.
         <EmptyState

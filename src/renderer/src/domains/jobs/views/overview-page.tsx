@@ -13,6 +13,7 @@ import { HabitCard } from '../components/overview/habit-card'
 import { TodayCard } from '../components/overview/today-card'
 import { UpcomingCard } from '../components/overview/upcoming-card'
 import { PageGrid, gridRow } from '@/components/layouts/page-grid'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 function Counter({
   label,
@@ -66,10 +67,11 @@ export function JobsOverviewPage(): ReactElement {
   const navigate = useNavigate()
   const overview = useInPlaceApi('jobs', 'overview')
   const { data } = overview
+  const skeleton = useDelayedSkeleton(!data)
 
   if (overview.failed)
     return <LoadError title="Не вдалося завантажити огляд" onRetry={overview.retry} />
-  if (!data) return <PageSkeleton kind="overview" />
+  if (skeleton || !data) return <PageSkeleton kind="overview" />
   const [today, habit] = gridRow([5, 7])
   const counters = gridRow([4, 4, 4])
   const [upcoming, followUps] = gridRow([6, 6])

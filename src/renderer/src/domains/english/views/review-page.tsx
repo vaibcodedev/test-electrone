@@ -17,6 +17,7 @@ import { ReviewCard } from '../components/review/review-card'
 import { SessionSummary } from '../components/review/session-summary'
 import { usePronounce } from '../hooks/use-pronounce'
 import { useReviewSession } from '../hooks/use-review-session'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** Focused flashcard session. Words graded «Не згадали» return at the end of the same session. */
 export function ReviewPage(): ReactElement {
@@ -53,6 +54,7 @@ export function ReviewPage(): ReactElement {
   useHotkey('3', () => void s.grade(2), { enabled: s.revealed })
   useHotkey('4', () => void s.grade(3), { enabled: s.revealed })
   useHotkey('r', () => say(spoken), { enabled: canSpeak && !!spoken })
+  const skeleton = useDelayedSkeleton(s.loading || !stats)
 
   // A failed load must not leave the skeleton on forever.
   if (s.error || (statsError && !stats))
@@ -65,7 +67,7 @@ export function ReviewPage(): ReactElement {
         }}
       />
     )
-  if (s.loading || !stats) return <PageSkeleton kind="focus" />
+  if (skeleton || s.loading || !stats) return <PageSkeleton kind="focus" />
 
   const startExtra = (limit: number): void => void s.startExtra(limit)
   const more = (

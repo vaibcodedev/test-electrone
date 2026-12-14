@@ -25,15 +25,17 @@ import { isSandbox } from '@/lib/platform/profile'
 import { AiSection } from '../components/ai-section'
 import { DomainSettingsCards } from '../components/domain-settings-cards'
 import { LoadError } from '@/components/common/feedback/load-error'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 export function SettingsPage(): ReactElement {
   const { data: settings, isError, refetch } = useApi('settings', 'get')
   const { data: info } = useApi('settings', 'info')
   const save = useApiMutation('settings', 'update')
+  const skeleton = useDelayedSkeleton(!settings)
 
   if (!settings && isError)
     return <LoadError title="Не вдалося завантажити налаштування" onRetry={() => void refetch()} />
-  if (!settings) return <PageSkeleton kind="form" />
+  if (skeleton || !settings) return <PageSkeleton kind="form" />
   const set = (patch: Partial<Settings>): void => save.mutate(patch)
 
   return (

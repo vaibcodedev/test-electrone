@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import type { MainEvents } from '@shared/api'
 import { CloseConfirmHost } from '@/components/common/feedback/close-confirm-host'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
+import { ROUTE_SKELETON_DELAY } from '@/lib/motion/skeleton-timing'
 import {
   RouteShapeContext,
   SKELETON_KINDS,
@@ -185,7 +186,7 @@ export function AppShell({ Frame = NoFrame, titleBarEnd, overlays }: AppShellPro
             >
               {/* The route's shape for the fallback and for the page's own PageSkeleton alike. */}
               <RouteShapeContext.Provider value={handle}>
-                <Suspense fallback={<PageSkeleton kind={skeleton} />}>
+                <Suspense fallback={<PageSkeleton kind={skeleton} delay={ROUTE_SKELETON_DELAY} />}>
                   <Outlet />
                 </Suspense>
               </RouteShapeContext.Provider>

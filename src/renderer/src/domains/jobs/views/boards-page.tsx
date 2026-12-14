@@ -21,7 +21,8 @@ import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Field } from '@/components/common/form/field'
 import { CardSkeleton } from '@/components/common/feedback/card-skeleton'
-import { Delayed } from '@/components/common/feedback/delayed'
+import { SkeletonReveal } from '@/components/common/feedback/skeleton-reveal'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 import { LinkInput } from '@/components/common/form/link-input'
 import { fmtPercent, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
@@ -177,6 +178,7 @@ const NO_BOARDS: JobBoard[] = []
 export function JobBoardsPage(): ReactElement {
   const query = useInPlaceApi('jobs', 'boards', { includeInactive: true })
   const { data: boards = NO_BOARDS, isLoading } = query
+  const skeleton = useDelayedSkeleton(isLoading)
   // All time, the same query as the board chips on «Вакансії»: one board, one number on both screens.
   const { data: stats } = useApi('jobs', 'stats', { from: 0 })
   const [name, setName] = useState('')
@@ -261,14 +263,12 @@ export function JobBoardsPage(): ReactElement {
         <div className="flex w-full max-w-4xl flex-col gap-3">
           {query.failed ? (
             <LoadError title="Не вдалося завантажити сайти" onRetry={query.retry} />
-          ) : isLoading ? (
-            <Delayed delay={150}>
-              <div className="flex flex-col gap-3">
-                {[0, 1, 2].map((i) => (
-                  <CardSkeleton key={i} height={SITE_CARD} />
-                ))}
-              </div>
-            </Delayed>
+          ) : skeleton ? (
+            <SkeletonReveal className="flex flex-col gap-3">
+              {[0, 1, 2].map((i) => (
+                <CardSkeleton key={i} height={SITE_CARD} />
+              ))}
+            </SkeletonReveal>
           ) : boards.length === 0 ? (
             <EmptyState
               illustration="explorer"

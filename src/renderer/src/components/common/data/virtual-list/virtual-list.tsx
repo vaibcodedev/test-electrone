@@ -13,7 +13,8 @@ import {
 } from './use-virtual-rows'
 import { useListScroller } from './use-list-scroller'
 import { useListPlace } from './use-list-place'
-import { LIST_ROW, type InfiniteProps } from './virtual-list-model'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
+import { LIST_ROW, NO_ITEMS, type InfiniteProps } from './virtual-list-model'
 
 /**
  * Virtualized vertical list (TanStack Virtual) with dynamic row heights and infinite loading.
@@ -22,7 +23,7 @@ import { LIST_ROW, type InfiniteProps } from './virtual-list-model'
  * list with its own bounded height (inside a card) scrolling itself.
  */
 export function VirtualList<T>({
-  items,
+  items: loaded,
   getKey,
   renderItem,
   estimateSize = LIST_ROW.height,
@@ -56,6 +57,9 @@ export function VirtualList<T>({
   /** The collection whose rows and tiles share a reading place (useListPlace). */
   placeOwner?: object
 } & InfiniteProps): ReactElement {
+  // The first page's skeleton: none for a quick load, and once seen it stays its minimum (the rows wait for it).
+  const skeleton = useDelayedSkeleton(!!loading && !loaded.length)
+  const items: T[] = skeleton ? NO_ITEMS : loaded
   const scroll = useListScroller(ownScroll)
   const count = withEndRow(items.length, items.length, hasMore)
   const entering = useEntering(items.slice(0, 12).map((it, i) => getKey(it, i)))
@@ -101,7 +105,7 @@ export function VirtualList<T>({
     box: scroll.box,
     ownScroll,
     className,
-    loading,
+    loading: skeleton,
     count: items.length,
     hasMore,
     error,

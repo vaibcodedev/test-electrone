@@ -3,8 +3,7 @@ import type { BaseKeys } from '@/api/query'
 /**
  * Page skeletons that repeat the real layout of each page type (docs/design-system.md → Загрузка и скелетоны).
  * The route declares its kind via `handle: { skeleton }` in its domain manifest (domains/<d>/index.ts);
- * app-shell picks it for the Suspense fallback. Nothing is shown for the first 150 ms: local chunks usually arrive faster, and a skeleton that
- * flashes for one frame looks worse than none.
+ * app-shell picks it for the Suspense fallback. When it shows and how long it stays — lib/motion/skeleton-timing.ts.
  */
 export type SkeletonKind =
   'list' | 'grid' | 'board' | 'calendar' | 'dashboard' | 'overview' | 'form' | 'detail' | 'focus'
@@ -126,6 +125,3 @@ export function emptyBaseShape({ empty, ...shape }: SkeletonShape): SkeletonShap
 
 /** `header: false` — BodySkeleton: the page has already drawn its PageHeader, only the body is loading. */
 export type SkeletonLayoutProps = { shape?: SkeletonShape; header?: boolean }
-
-/** How long a skeleton waits before it shows (no one-frame flash of a chunk that arrives at once). */
-export const SKELETON_DELAY = 150

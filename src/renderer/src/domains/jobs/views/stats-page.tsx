@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/chart'
 import { Funnel, FunnelTable } from '@/components/common/data/funnel'
 import { STAGE_KIND_LABEL } from '../model/labels'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 const RANGES = [
   { value: '30', label: '30 днів' },
@@ -57,6 +58,7 @@ export function JobStatsPage(): ReactElement {
   const { data } = query
   // No vacancies at all (the menu's counts): the empty state at once, no skeleton.
   const none = useRouteBaseEmpty()
+  const skeleton = useDelayedSkeleton(!data)
   const weekly = (data?.weekly ?? []).map((w) => ({
     ...w,
     label: format(parseISO(w.week), 'd MMM', { locale: LOCALE })
@@ -85,7 +87,7 @@ export function JobStatsPage(): ReactElement {
             hint="Додавайте вакансії зі статусом «Надіслано» — тут з’явиться воронка."
             cta={{ label: 'До вакансій', onClick: () => navigate('/jobs/applications') }}
           />
-        ) : !data ? (
+        ) : skeleton || !data ? (
           // The route's cards (STATS_SKELETON): the same as while the page chunk loaded.
           <BodySkeleton kind="overview" />
         ) : (
