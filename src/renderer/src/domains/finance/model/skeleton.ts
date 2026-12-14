@@ -13,14 +13,15 @@ export const OVERVIEW_SKELETON: SkeletonShape = {
     blocks: [
       [1, 1, 1, 1, 1].map(() => ({ span: 1, height: 118 })),
       [{ span: 1, height: 307 }],
-      [222, 237, 195].map((height) => ({ span: 1, height }))
+      [243, 243, 243].map((height) => ({ span: 1, height }))
     ]
   },
   header: { subtitle: false, actions: 1 },
   blocks: [
-    [1, 1, 1, 1, 1].map(() => ({ span: 1, height: 176 })),
+    [1, 1, 1, 1, 1].map(() => ({ span: 1, height: 164 })),
     [{ span: 1, height: 351 }],
-    [305, 212, 164].map((height) => ({ span: 1, height }))
+    // The three cards of a row are one height (the grid stretches them).
+    [260, 260, 260].map((height) => ({ span: 1, height }))
   ]
 }
 export const INCOME_SKELETON: SkeletonShape = {
