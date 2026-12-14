@@ -232,6 +232,13 @@
       "when": 1797079571615,
       "tag": "0032_card_completed_by_column",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797244205201,
+      "tag": "0033_exchange_rates",
+      "breakpoints": true
     }
   ]
 }

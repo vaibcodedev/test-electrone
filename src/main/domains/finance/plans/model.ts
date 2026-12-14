@@ -1,6 +1,7 @@
 /** Plan rows and what plans read from the rest of Фінанси. */
 
 import type { Currency } from '@shared/domain/crm'
+import type { ExchangeRate } from '@shared/domain/exchange-rates'
 import type { Expense, IncomeRow, LivingLimit } from '@shared/domain/finance'
 import {
   PLAN_KIND_LABEL,
@@ -30,6 +31,8 @@ export interface PlanSources {
   debts(): { owe: PlanDebt[]; owed: PlanContext['owed'] }
   /** Repayments of «Я винен» debts recorded or dated since `since` (closed and trashed debts too). */
   repayments(since: number): PlanRepayment[]
+  /** The latest bank rates against UAH (none while «Підтягувати курси автоматично» is off). */
+  autoRates(): ExchangeRate[]
 }
 
 export function toPlan(r: PlanRow): Plan {

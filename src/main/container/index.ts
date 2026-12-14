@@ -10,7 +10,7 @@ import { BackupService } from '../services/backup-service'
 import { StorageService } from '../services/storage-service'
 import { storageLayout } from '../services/storage-usage'
 import { ReminderService } from '../services/reminder-service'
-import { bundledExtensionDir, CaptureServer } from '../services/capture-server'
+import { bundledExtensionDir, type CaptureServer } from '../services/capture-server'
 import { ExtensionFolder } from '../services/extension-folder'
 import { WindowManager } from '../system/window-manager'
 import { TextMenuController } from '../system/text-menu'
@@ -35,6 +35,8 @@ import { createPhone } from './phone'
 import type { PhoneService } from '../services/phone'
 import { startIdleWatch } from './idle'
 import { createWhatsNew } from './whats-new'
+import { createRates } from './rates'
+import { createCapture } from './capture'
 import type { WhatsNewService } from '../services/whats-new'
 
 export class Container extends ContainerDomains {
@@ -57,6 +59,8 @@ export class Container extends ContainerDomains {
   readonly phone: PhoneService
   /** «Що нового» after an update and the steps it brings (init notices the update). */
   readonly whatsNew: WhatsNewService
+  /** «Курси валют»: the latest bank rates, asked every few hours while Vault runs (init starts it). */
+  readonly rates: ReturnType<typeof createRates>
   readonly api: Api
   /** «Вас не було N хв»: started by init() (powerMonitor needs app ready); off in automated runs. */
   private stopIdle: () => void = () => undefined
@@ -185,20 +189,9 @@ export class Container extends ContainerDomains {
     this.telegram = createTelegram(this)
     this.phone = createPhone(this)
     this.whatsNew = createWhatsNew(this)
+    this.rates = createRates(this)
     this.api = buildApi(this)
-    this.capture = new CaptureServer(
-      this.config,
-      () => this.api,
-      this.bus,
-      (route) => this.windows.showMain(route),
-      iconPath,
-      { folder: this.extensionFolder, onExtensionSeen: () => void this.whatsNew.changed() }
-    )
-    // «Під’єднати до Vault» in the extension: the window comes up with the question; the dialog follows changes.
-    this.capture.onPairChange((pending) => {
-      if (pending) this.windows.showMain()
-      this.bus.emit('capture:pair', pending)
-    })
+    this.capture = createCapture(this, iconPath)
     this.config.onSettingsChange((s) => {
       applyAutostart(s.launchAtLogin, profile.kind)
       this.bus.emit('settings:changed', s)
@@ -234,6 +227,7 @@ export class Container extends ContainerDomains {
     step('capture', () => this.capture.stop())
     step('telegram', () => void this.telegram.stop())
     step('phone', () => this.phone.stop())
+    step('rates', () => this.rates.stop())
     step('backup', () => this.backup.stop())
     step('updater', () => this.updater.stop())
     step('tray', () => this.tray.destroy())
@@ -287,6 +281,7 @@ export class Container extends ContainerDomains {
     // Before the phone starts: the update is noticed while the storage still needs it.
     housekeep('whats new', () => this.whatsNew.start())
     housekeep('phone', () => this.phone.start())
+    housekeep('rates', () => this.rates.start())
     housekeep('trash purge', () => this.trash.purgeExpired())
     housekeep('stale drafts', () => this.trash.purgeStaleDrafts())
     // A newer bundled extension goes to the folder Chrome loads (async; logs and never throws).

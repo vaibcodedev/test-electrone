@@ -31,6 +31,7 @@ import { WeeklyReviewService } from '../services/weekly-review-service'
 import { LinkMetaService, nodeTransport } from '../services/link-meta'
 import { fakeTransport } from '../services/link-meta/fake-transport'
 import { ElectronSvgRasterizer } from '../system/svg-rasterizer'
+import { ExchangeRateStore } from '../services/rates'
 import { ContainerBase } from './base'
 
 /** Every module of the app and the services built on them (fields keep their order: they build in it). */
@@ -68,7 +69,12 @@ export abstract class ContainerDomains extends ContainerBase {
   }))
   readonly calendar = new CalendarModule(this.moduleCtx)
   readonly freelance = new FreelanceModule(this.moduleCtx, this.crm)
-  readonly finance = new FinanceModule(this.moduleCtx, this.freelance)
+  /** The latest bank rates (RatesService in index.ts asks the bank and writes them). */
+  readonly exchangeRates = new ExchangeRateStore(this.db)
+  readonly finance = new FinanceModule(this.moduleCtx, this.freelance, {
+    // Switched off — no bank rate in the plans either (the stored ones would only grow old).
+    autoRates: () => (this.config.settings.autoRates ? this.exchangeRates.all() : [])
+  })
   readonly jobs = new JobsModule(this.moduleCtx, this.calendar)
   readonly git = new GitClient()
   readonly scripts = new ScriptRunner(this.bus)

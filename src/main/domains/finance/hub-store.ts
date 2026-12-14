@@ -20,6 +20,7 @@ import {
   subscriptions,
   withdrawals
 } from '../../db/schema'
+import type { ExchangeRate } from '@shared/domain/exchange-rates'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
 import { OtherIncome } from './other-income'
@@ -31,6 +32,13 @@ import { Plans } from './plans'
 export interface CreditPurchases {
   creditPurchases(from: number, to: number): { currency: Currency; cost: number }[]
 }
+
+/** The latest bank rates (the composition root hands the rates service); none — the plans count without them. */
+export interface AutoRates {
+  autoRates(): ExchangeRate[]
+}
+
+const NO_AUTO_RATES: AutoRates = { autoRates: () => [] }
 
 /** Finance rows: contract income, regular payments, expenses, withdrawals. */
 export abstract class FinanceStore {
@@ -45,7 +53,8 @@ export abstract class FinanceStore {
 
   constructor(
     protected readonly m: ModuleContext,
-    protected readonly freelance: CreditPurchases
+    protected readonly freelance: CreditPurchases,
+    rates: AutoRates = NO_AUTO_RATES
   ) {
     this.otherIncome = new OtherIncome(m)
     // The plans keep money already paid from «Уже відкладено» taken when a debt's history changes for good.
@@ -60,7 +69,8 @@ export abstract class FinanceStore {
       creditPurchases: (from, to) => this.freelance.creditPurchases(from, to),
       livingLimits: () => this.living.limits(),
       debts: () => this.debts.forPlans(),
-      repayments: (since) => this.debts.repaymentsSince(since)
+      repayments: (since) => this.debts.repaymentsSince(since),
+      autoRates: () => rates.autoRates()
     })
   }
 

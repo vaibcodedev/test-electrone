@@ -106,6 +106,7 @@ export function hoursFor(
       ? 1
       : (f.rates.find((x) => x.currency === 'USD')?.sell ??
         ctx.settings.rates.find((x) => x.currency === 'USD')?.sell ??
+        ctx.autoRates?.find((x) => x.currency === 'USD')?.sell ??
         ctx.lastRates.find((x) => x.currency === 'USD')?.rate)
   if (!usd) return { kind: 'rate', hourly: r.hourlyRate }
   const perHour = r.hourlyRate * keep * usd

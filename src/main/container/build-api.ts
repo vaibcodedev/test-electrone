@@ -125,6 +125,7 @@ export function buildApi(c: Container): Api {
     finance: c.finance.api(),
     debts: c.finance.debts.api(),
     plans: c.finance.plans.api(),
+    rates: c.rates.api(),
     jobs: c.jobs.api(),
     devProjects: c.devProjects.api(),
     github: c.github.api(() => c.devProjects.repoIndex()),

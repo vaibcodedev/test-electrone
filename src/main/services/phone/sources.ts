@@ -19,6 +19,7 @@ import type {
   PlansApi,
   PlatformsApi,
   ProjectsApi,
+  RatesApi,
   TemplatesApi,
   TimerApi
 } from '@shared/api'
@@ -47,6 +48,8 @@ export interface PhoneSources {
   >
   debts: Pick<DebtsApi, 'list' | 'summary' | 'history'>
   plans: Pick<PlansApi, 'list' | 'context'>
+  /** The bank's latest rates for the withdrawal form (optional: a test may have none). */
+  rates?: Pick<RatesApi, 'list'>
   ideas: Pick<IdeasApi, 'list'>
   notes: Pick<NotesApi, 'list'>
   claude: Pick<ClaudeApi, 'list'>

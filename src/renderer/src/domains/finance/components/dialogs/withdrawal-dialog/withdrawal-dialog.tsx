@@ -1,6 +1,7 @@
 import { useId, useState, type ReactElement } from 'react'
 import type { Currency } from '@shared/domain/crm'
 import { withdrawalInputSchema, type Withdrawal } from '@shared/domain/finance'
+import { pairRate, RATE_SOURCE_LABEL } from '@shared/domain/exchange-rates'
 import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { afterPress } from '@/lib/motion/after-press'
@@ -51,6 +52,8 @@ export function WithdrawalDialog({
   const { data: overview } = useApi('finance', 'overview')
   // Without arguments: every withdrawal, newest first — the last rate of the pair is the default.
   const { data: history = [] } = useApi('finance', 'withdrawals')
+  // The bank's latest rates (empty while «Підтягувати курси автоматично» is off).
+  const { data: bank } = useApi('rates', 'list')
   // Untouched new record: «Звідки» is the platform holding the most money, its currency follows the
   // platform. A balance only shrinks by withdrawals in the platform's own currency.
   const [platformPick, setPlatformPick] = useState<string | null>(
@@ -67,8 +70,8 @@ export function WithdrawalDialog({
   const [amountTouched, setAmountTouched] = useState(false)
   const [fee, setFee] = useState<number | null>(w?.fee ?? 0)
   const [receivedCurrency, setReceivedCurrency] = useState<Currency>(w?.receivedCurrency ?? 'UAH')
-  // A new record never starts from a made-up 1: the last real rate of this pair, otherwise empty.
-  // Rate 1 between two currencies is the old default, not a rate, so it is skipped.
+  // A new record never starts from a made-up 1: the last real rate of this pair, otherwise the bank's latest one,
+  // otherwise empty. Rate 1 between two currencies is the old default, not a rate, so it is skipped.
   const lastRate = history.find(
     (x) =>
       x.currency === currency &&
@@ -77,8 +80,13 @@ export function WithdrawalDialog({
       x.rate > 0 &&
       x.rate !== 1
   )?.rate
+  const bankRate =
+    currency === receivedCurrency ? null : pairRate(bank?.rates ?? [], currency, receivedCurrency)
+  const bankSource = bank?.rates.find(
+    (r) => r.currency === (currency === 'UAH' ? receivedCurrency : currency)
+  )?.source
   const [ratePick, setRate] = useState<number | null | undefined>(w?.rate)
-  const rate = ratePick !== undefined ? ratePick : (lastRate ?? null)
+  const rate = ratePick !== undefined ? ratePick : (lastRate ?? bankRate ?? null)
   // A stored value equal to the calculation was auto → keep the field empty so edits recalculate it.
   const [received, setReceived] = useState<number | null>(
     w && w.received !== receivedOf(w.amount, w.fee, w.rate) ? w.received : null
@@ -214,7 +222,9 @@ export function WithdrawalDialog({
                 ? `Курс 1:1 для ${currency} → ${receivedCurrency} — перевірте`
                 : ratePick === undefined && lastRate !== undefined
                   ? 'Як у минулій виплаті'
-                  : undefined
+                  : ratePick === undefined && bankRate !== null && bankSource
+                    ? `Курс ${RATE_SOURCE_LABEL[bankSource]} — у вашого банку може відрізнятися`
+                    : undefined
             }
           />
         )}
