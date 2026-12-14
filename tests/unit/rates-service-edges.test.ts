@@ -57,6 +57,19 @@ describe('reading the banks: the edges', () => {
       ])
     ).toEqual([{ currency: 'USD', sell: 41.5, buy: 41.5 }])
   })
+
+  it('one broken row of a currency Vault does not use never throws away the rates it does use', () => {
+    // A past day of the NBU with nothing for one exotic currency: before, the whole day was «no rates» for good.
+    expect(
+      parseNbu([
+        { cc: 'XDR', rate: null },
+        { cc: 'USD', rate: 41.5 }
+      ])
+    ).toEqual([{ currency: 'USD', sell: 41.5, buy: 41.5 }])
+    expect(
+      parseMonobank([{ currencyCodeA: 36, currencyCodeB: 980, rateCross: null }, USD_ROW])
+    ).toEqual([{ currency: 'USD', sell: 41.2, buy: 41.6 }])
+  })
 })
 
 describe('crossing: the edges', () => {
