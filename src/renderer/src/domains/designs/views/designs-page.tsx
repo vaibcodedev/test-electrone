@@ -10,6 +10,8 @@ import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { Button } from '@/components/ui/button'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
+import { Confirm } from '@/components/common/feedback/confirm'
+import { trashQuestion, useDeleteQuestion } from '@/hooks/record/use-delete-question'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { TILES } from '../model/skeleton'
 import { DesignDialog } from '../components/design-dialog'
@@ -42,10 +44,11 @@ export function DesignsPage(): ReactElement | null {
     { pageSize: 60, empty: baseEmpty }
   )
   const { data: palette = [] } = useApi('designs', 'palette')
-  // Quick delete from the tile: to the trash without a question, «Скасувати» in the toast brings it back.
+  // Quick delete from the tile: a question only when files go along, «Скасувати» in the toast brings it back.
   const remove = useApiMutation('designs', 'remove', {
     onSuccess: (_r, id) => toastTrashed('Дизайн переміщено в кошик', { type: 'design', id })
   })
+  const question = useDeleteQuestion()
   const { importSources, busy } = useImportImages((created) => {
     if (created.length === 1) setOpen(created[0].id)
   })
@@ -75,7 +78,9 @@ export function DesignsPage(): ReactElement | null {
         <DesignTile
           design={d}
           onOpen={() => setOpen(d.id)}
-          onRemove={() => remove.mutate(d.id)}
+          onRemove={() =>
+            question.ask(trashQuestion({ type: 'design', id: d.id }), () => remove.mutate(d.id))
+          }
           removing={remove.isPending}
         />
       )}
@@ -146,6 +151,7 @@ export function DesignsPage(): ReactElement | null {
         onOpen={setOpen}
         onClose={() => setOpen(null)}
       />
+      {question.confirm && <Confirm {...question.confirm} />}
     </Page>
   )
 }
