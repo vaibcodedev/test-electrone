@@ -5,6 +5,7 @@ export const ROWS = { height: 60, gap: 8 } as const
 
 /** The page's shape for its skeletons (route handle). */
 export const SKELETON: SkeletonShape = {
+  base: 'trash',
   header: { subtitle: false, actions: 0 },
   list: { rows: ROWS }
 }

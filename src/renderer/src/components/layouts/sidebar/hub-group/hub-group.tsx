@@ -70,6 +70,7 @@ export function HubGroup({ hub, pathname, presence }: HubGroupProps): ReactEleme
                 aria-current={atOverview ? 'page' : undefined}
                 className={hubClass}
                 data-nav-hub={hub.id}
+                data-preload-route={hub.overview}
                 onClick={() => {
                   navigate(hub.overview!)
                   setHubOpen(hub.id, true)

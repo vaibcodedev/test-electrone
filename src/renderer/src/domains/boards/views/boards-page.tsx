@@ -11,9 +11,12 @@ import { TILES } from '../model/skeleton'
 import { boardMenu } from '../model/board-menu'
 import { BoardTile } from '../components/board-tile'
 import { CreateBoardDialog } from '../components/create-board-dialog'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function BoardsPage(): ReactElement {
-  const page = useInfiniteApi('boards', 'list')
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const page = useInfiniteApi('boards', 'list', {}, { empty: baseEmpty })
   const [creating, setCreating] = useState(false)
   const n = page.items.length
   // A compact header (docs/design-system.md §10): the count beside the title instead of a subtitle line; only an

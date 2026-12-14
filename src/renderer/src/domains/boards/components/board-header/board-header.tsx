@@ -63,7 +63,9 @@ export function BoardHeader({
             maxLength={BOARD_LIMITS.title}
             placeholder="Назва дошки"
             level={1}
-            className={mode.editing ? undefined : 'line-clamp-2'}
+            // Two lines kept even for a short name: the kanban starts at the same height on every board, and its
+            // skeleton (BoardHeaderStub) is not taller or shorter than the header that replaces it.
+            className={mode.editing ? undefined : 'line-clamp-2 min-h-[2lh]'}
           />
           {board.archived && (
             <Badge variant="outline" className="mt-2">

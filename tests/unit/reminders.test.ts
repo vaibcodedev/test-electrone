@@ -152,7 +152,8 @@ describe('home «Прострочено»', () => {
         english: { dueCount: () => 0, wordOfDay: () => null },
         ideas: { repo: { listWhere: () => [] } },
         knowledge: { bookmarkLinks: { readingNow: () => [] } },
-        checklists: { doneSince: () => [] }
+        checklists: { doneSince: () => [] },
+        trash: { count: () => 0 }
       } as never
     )
     const { today } = dashboard.get()

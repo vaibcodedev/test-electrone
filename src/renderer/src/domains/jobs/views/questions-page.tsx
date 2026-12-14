@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Dumbbell, MessageCircleQuestion, Plus } from 'lucide-react'
 import { QUESTION_CATEGORIES, type QuestionCategory, type QuestionGroup } from '@shared/domain/jobs'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useBaseEmpty, useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
@@ -46,14 +46,16 @@ export function QuestionsPage(): ReactElement {
   const term = useDebounced(search.trim())
   const [now] = useState(() => Date.now())
   const base = { search: term || undefined, tagId, favorite: favorite || undefined }
-  // Chip counters come from the server (GROUP BY), not from loading the whole bank.
-  const { data: rawCounts, isLoading } = useApi('jobs', 'questionCounts', base)
-  // A category with no questions is missing from the server's GROUP BY: 0, so its chip hides.
+  // Chip counters come from the server (GROUP BY), not from loading the whole bank; a category with no questions is
+  // missing there: 0, so its chip hides. An empty bank (the menu's counts) shows its empty state at once.
+  const empty = useBaseEmpty('question')
+  const blank = { placeholderData: empty ? {} : undefined }
+  const { data: rawCounts, isLoading } = useApi('jobs', 'questionCounts', base, blank)
   const counts = Object.fromEntries(
     QUESTION_CATEGORIES.map((c) => [c, rawCounts?.[c] ?? 0])
   ) as Record<QuestionCategory, number>
   const total = QUESTION_CATEGORIES.reduce((n, c) => n + counts[c], 0)
-  const list = useInfiniteApi('jobs', 'questions', { ...base, group, category, topic })
+  const list = useInfiniteApi('jobs', 'questions', { ...base, group, category, topic }, { empty })
   const { data: topics = [] } = useApi('jobs', 'topics')
   const { data: due = [] } = useApi('jobs', 'practiceQueue', { limit: 200 })
   const create = useApiMutation('jobs', 'createQuestion')

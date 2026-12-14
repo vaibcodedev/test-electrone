@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router'
 import { format } from 'date-fns'
 import { CalendarDays } from 'lucide-react'
 import type { StageWithApplication } from '@shared/domain/jobs'
-import { KEEP_PERIOD, useApi } from '@/api/query'
+import { emptyBaseOptions, KEEP_PERIOD, useApi } from '@/api/query'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LOCALE } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -36,15 +37,18 @@ export function InterviewsPage(): ReactElement {
   const navigate = useNavigate()
   const [now] = useState(() => Date.now())
   const [pastLimit, setPastLimit] = useState(PAST_STEP)
-  const upcomingQ = useApi('jobs', 'upcoming', UPCOMING_LIMIT)
-  const pastQ = useApi('jobs', 'pastStages', pastLimit, KEEP_PERIOD)
+  // No stages and no vacancy at an interview (the menu's counts): the empty state at once, no skeleton.
+  const blank = emptyBaseOptions(useRouteBaseEmpty())
+  const upcomingQ = useApi('jobs', 'upcoming', UPCOMING_LIMIT, blank)
+  const pastQ = useApi('jobs', 'pastStages', pastLimit, { ...KEEP_PERIOD, ...blank })
   // Vacancies already in «Співбесіда» / «Тестове» with nothing in the calendar — the page must show them too.
-  const interviewQ = useApi('jobs', 'list', {
-    status: 'interview',
-    limit: UPCOMING_LIMIT,
-    offset: 0
-  })
-  const testQ = useApi('jobs', 'list', { status: 'test', limit: UPCOMING_LIMIT, offset: 0 })
+  const interviewQ = useApi(
+    'jobs',
+    'list',
+    { status: 'interview', limit: UPCOMING_LIMIT, offset: 0 },
+    blank
+  )
+  const testQ = useApi('jobs', 'list', { status: 'test', limit: UPCOMING_LIMIT, offset: 0 }, blank)
   const upcoming = upcomingQ.data ?? []
   const past = pastQ.data ?? NO_PAST
   // «Показати раніші» unfolds the next 30 under the list instead of dropping them in.

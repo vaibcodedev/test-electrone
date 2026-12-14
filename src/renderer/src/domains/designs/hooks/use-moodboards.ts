@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import type { Moodboard } from '@shared/domain/designs'
-import { useApi, useApiMutation } from '@/api/query'
+import { emptyBaseOptions, useBaseEmpty, useApi, useApiMutation } from '@/api/query'
 import { useUi } from '@/stores/ui-store'
 
 /** Boards shown in the row over the gallery; the rest are behind «+N» / «Усі добірки». */
@@ -16,8 +16,10 @@ export function useMoodboardStrip(): {
   isError: boolean
   retry: () => void
 } {
-  const list = useApi('moodboards', 'list', { limit: STRIP_LIMIT })
-  const count = useApi('moodboards', 'count')
+  // No boards yet (the menu's counts): known at once, the strip doesn't stand there loading.
+  const none = useBaseEmpty('moodboard')
+  const list = useApi('moodboards', 'list', { limit: STRIP_LIMIT }, emptyBaseOptions(none))
+  const count = useApi('moodboards', 'count', undefined, { placeholderData: none ? 0 : undefined })
   return {
     boards: list.data ?? [],
     // The count can lag a list refetch by a moment: never show fewer than the tiles on screen.

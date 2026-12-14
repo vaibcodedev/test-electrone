@@ -18,8 +18,8 @@ export const manifest = defineDomain({
         blocks: [
           [{ span: 1, height: 34 }],
           [{ span: 1, height: 74, space: 17 }],
-          [{ span: 1, height: 38, space: 21 }],
-          [{ span: 1, height: 24, space: 46 }]
+          [{ span: 1, height: 46, space: 20 }],
+          [{ span: 1, height: 24, space: 39 }]
         ]
       }
     }

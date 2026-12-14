@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactElement } from 'react'
 import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-react'
-import { invalidateAll, useApi, useInPlaceApi } from '@/api/query'
+import { emptyBaseOptions, invalidateAll, useApi, useInPlaceApi } from '@/api/query'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -33,8 +34,10 @@ const ONLY_LABEL: Record<(typeof ONLY)[number], string> = {
 
 /** «Мои проекты»: local repos with editor buttons, script runner and live logs. */
 export function DevProjectsPage(): ReactElement {
+  // No projects yet (the menu's counts): the empty state at once, no skeleton.
   const query = useInPlaceApi('devProjects', 'list', undefined, {
-    refetchInterval: 30_000
+    refetchInterval: 30_000,
+    ...emptyBaseOptions(useRouteBaseEmpty())
   })
   const { data: projects = [], isLoading } = query
   const { data: runs = [] } = useApi('devProjects', 'runs')
@@ -157,24 +160,24 @@ export function DevProjectsPage(): ReactElement {
             </>
           }
         >
-          {projects.length > 0 && (
-            <FilterBar
-              chips={
-                onlyChips.length > 0 && (
-                  <FilterChips
-                    label="Показати"
-                    allLabel="Усі"
-                    value={only}
-                    onChange={setOnly}
-                    options={onlyChips}
-                  />
-                )
-              }
-              trailing={
-                <SearchInput value={search} onChange={setSearch} placeholder="Знайти проєкт" />
-              }
-            />
-          )}
+          {/* Nothing to filter on an empty base: the row keeps its place unseen (also while loading). */}
+          <FilterBar
+            emptyBase={!isLoading && !projects.length && !search && !only}
+            chips={
+              onlyChips.length > 0 && (
+                <FilterChips
+                  label="Показати"
+                  allLabel="Усі"
+                  value={only}
+                  onChange={setOnly}
+                  options={onlyChips}
+                />
+              )
+            }
+            trailing={
+              <SearchInput value={search} onChange={setSearch} placeholder="Знайти проєкт" />
+            }
+          />
         </PageHeader>
 
         {runs.length > 0 ? (

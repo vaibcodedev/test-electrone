@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Plus, RotateCcw, Sparkles } from 'lucide-react'
 import { ENTITY_META } from '@shared/entity-types'
@@ -14,7 +14,14 @@ import { HOTKEY_DIALOG_PROPS, useUi } from '@/stores/ui-store'
 import { useHotkey } from '@/hooks/nav/use-hotkey'
 import { useNavVisibility } from '@/hooks/nav/use-nav-visibility'
 import { PREFIX_HELP } from '@/lib/platform/search-prefix'
-import { QUICK_LIMITS, SEARCH_LIMITS, VALUE, paletteSections } from '../../model/palette'
+import { preloadRoute } from '@/registry/preload'
+import {
+  QUICK_LIMITS,
+  SEARCH_LIMITS,
+  VALUE,
+  paletteSections,
+  routeOfValue
+} from '../../model/palette'
 import { usePaletteSearch } from '../../hooks/use-palette-search'
 import { usePaletteActions } from '../../hooks/use-palette-actions'
 import { PlaceGroups } from '../place-groups'
@@ -74,6 +81,13 @@ export function CommandPalette(): ReactElement {
     values
   } = paletteSections({ ...search, text, ideasShown: isShown('/ideas'), nav: order, actions })
 
+  // The highlighted section or record starts loading its page: Enter then opens it, not its route skeleton.
+  const current = values.includes(selected) ? selected : (values[0] ?? '')
+  useEffect(() => {
+    const to = open && routeOfValue(current)
+    if (to) preloadRoute(to)
+  }, [open, current])
+
   const placeGroups = (
     <PlaceGroups navMatches={navMatches} actionMatches={actionMatches} query={query} go={go} />
   )
@@ -103,7 +117,7 @@ export function CommandPalette(): ReactElement {
       commandProps={{
         shouldFilter: false,
         loop: true,
-        value: values.includes(selected) ? selected : (values[0] ?? ''),
+        value: current,
         onValueChange: setSelected
       }}
     >

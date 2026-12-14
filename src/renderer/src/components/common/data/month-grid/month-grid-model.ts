@@ -1,3 +1,10 @@
+import {
+  differenceInCalendarDays,
+  endOfMonth,
+  endOfWeek,
+  startOfMonth,
+  startOfWeek
+} from 'date-fns'
 import { CALENDAR_SOURCE_LABEL, type CalendarItem } from '@shared/domain/calendar'
 import { dayKey } from '@/lib/format/format'
 import type { RecordMenuDef } from '@/components/common/record-menu/model'
@@ -10,6 +17,13 @@ export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']
  * lowest row (a low window scrolls the grid instead of laying the cells over each other).
  */
 export const CELL = { pad: 16, header: 26, line: 19, gap: 2, min: 92 }
+
+/** Weeks (grid rows) of the month of `day`, Monday first: 4–6, as MonthGrid lays them out. */
+export function monthWeeks(day: Date): number {
+  const from = startOfWeek(startOfMonth(day), { weekStartsOn: 1 })
+  const to = endOfWeek(endOfMonth(day), { weekStartsOn: 1 })
+  return Math.round((differenceInCalendarDays(to, from) + 1) / 7)
+}
 
 /** The right-click menu of an item in a cell (the calendar's own, or the one it provides to other domains). */
 export type MonthItemMenu = RecordMenuDef<CalendarItem, { onOpen: () => void }>

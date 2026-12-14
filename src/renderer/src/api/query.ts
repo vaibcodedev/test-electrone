@@ -3,21 +3,18 @@ import {
   MutationCache,
   QueryCache,
   QueryClient,
-  useInfiniteQuery,
   useMutation,
   useQuery,
-  type InfiniteData,
-  type UseInfiniteQueryResult,
   type UseMutationOptions,
   type UseMutationResult,
   type UseQueryOptions,
   type UseQueryResult
 } from '@tanstack/react-query'
-import { useMemo } from 'react'
 import { toast } from 'sonner'
 import type { ApiNamespace } from '@shared/api'
 import type { EntityRef } from '@shared/domain/common'
 import type { EntityType } from '@shared/entity-types'
+import type { CountKey } from '@shared/domain/system'
 import { ApiError, call, type ArgOf, type MethodOf, type ResultOf } from './client'
 import { useUi } from '@/stores/ui-store'
 import { reportError } from './errors'
@@ -158,6 +155,33 @@ export function useApi<N extends ApiNamespace, M extends MethodOf<N>>(
   })
 }
 
+/** One collection or several (a page showing more than one is empty when all of them are). */
+export type BaseKeys = CountKey | readonly CountKey[]
+
+/**
+ * The collections are known to be empty: the dashboard (loaded with the window — the menu shows its counts) counts 0
+ * in each. Such a page opens on its empty state at once instead of a skeleton that would only give way to it
+ * (docs/design-system.md §11). False while the counts are unknown. Never refetches on its own: the menu keeps it
+ * fresh, and every write refetches it.
+ */
+export function useBaseEmpty(keys: BaseKeys | undefined): boolean {
+  const { data } = useApi('app', 'dashboard', undefined, { refetchOnMount: false })
+  if (!keys || !data) return false
+  const list: readonly CountKey[] = typeof keys === 'string' ? [keys] : keys
+  return list.length > 0 && list.every((k) => data.counts[k] === 0)
+}
+
+/** No rows to wait for: an empty list at once (`placeholderData`), the real answer replaces it when it comes. */
+const NONE = { placeholderData: [] as never[] }
+const LOAD = {}
+
+/**
+ * Options of a list query (`useApi`, `useInPlaceApi`) over a base known to be empty (useBaseEmpty): it starts as
+ * `[]`, so the page draws its empty state instead of a skeleton while the query runs.
+ */
+export const emptyBaseOptions = (empty: boolean): { placeholderData?: never[] } =>
+  empty ? NONE : LOAD
+
 /**
  * useApi for what a screen can't do without (the record of a page, pane or sheet): its failure is shown in place
  * with «Повторити» (LoadError, RecordLoadError) instead of «не знайдено» or a blank. A missing record is `null`,
@@ -239,58 +263,5 @@ export function useApiMutation<N extends ApiNamespace, M extends MethodOf<N>>(
   })
 }
 
-type ItemOf<N extends ApiNamespace, M extends MethodOf<N>> =
-  ResultOf<N, M> extends (infer I)[] ? I : never
-
-/** What `useInfiniteApi` returns: the query state plus the flattened rows and paging flags. */
-export type InfiniteApiResult<
-  N extends ApiNamespace,
-  M extends MethodOf<N>
-> = UseInfiniteQueryResult<InfiniteData<unknown[]>, Error> & {
-  items: ItemOf<N, M>[]
-  hasMore: boolean
-  loadingMore: boolean
-  showEmpty: boolean
-  loadMore: () => void
-}
-
-/**
- * Infinite (paged) list bound to an API list method that accepts { limit, offset }.
- * Pair with <VirtualList hasMore loadingMore onLoadMore …/>. Filters go in `query`.
- */
-export function useInfiniteApi<N extends ApiNamespace, M extends MethodOf<N>>(
-  ns: N,
-  method: M,
-  query: Record<string, unknown> = {},
-  pageSize = 100
-): InfiniteApiResult<N, M> {
-  const result = useInfiniteQuery({
-    queryKey: [ns, method, 'infinite', query, pageSize],
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      call(ns, method, { ...query, limit: pageSize, offset: pageParam } as ArgOf<N, M>) as Promise<
-        unknown[]
-      >,
-    getNextPageParam: (lastPage: unknown[], pages) =>
-      lastPage.length === pageSize ? pages.length * pageSize : undefined,
-    // Switching a filter/search keeps the current rows until the new ones arrive: no empty-state flash.
-    // Safe here (lists, not editors).
-    placeholderData: keepPreviousData
-  })
-  type Item = ItemOf<N, M>
-  // Stable between renders: effects and memos keyed on list.items rerun only when the data changes.
-  const items = useMemo(() => (result.data?.pages.flat() ?? []) as Item[], [result.data])
-  return {
-    ...result,
-    items,
-    hasMore: !!result.hasNextPage,
-    loadingMore: result.isFetchingNextPage,
-    /**
-     * The list may show its EmptyState / NoResults. Not while the first page loads, not while a placeholder
-     * (keepPreviousData: right after «Скинути фільтри» the old empty page flashed the empty-base state) and not
-     * after a failed load: «Сніпетів поки немає» + «Додати» then invited duplicates (the error toast says it).
-     */
-    showEmpty: !result.isLoading && !result.isPlaceholderData && !result.isError,
-    loadMore: () => void result.fetchNextPage()
-  }
-}
+// Paged lists live in ./infinite; imported from here like every other query hook.
+export { useInfiniteApi, type InfiniteApiResult, type InfiniteOptions } from './infinite'

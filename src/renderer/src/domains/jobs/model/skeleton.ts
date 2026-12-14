@@ -22,11 +22,13 @@ export const OVERVIEW_SKELETON: SkeletonShape = {
   ]
 }
 export const QUESTIONS_SKELETON: SkeletonShape = {
+  base: 'question',
   header: { actions: 4 },
   filters: { chips: 3, tags: true },
   list: { rows: { height: QUESTION_ROW } }
 }
 export const COMPANIES_SKELETON: SkeletonShape = {
+  base: 'company',
   header: { actions: 1 },
   filters: { chips: 0 },
   // «Нова компанія…» over the list: InputGroup `h-11`.
@@ -43,6 +45,7 @@ export const BOARDS_SKELETON: SkeletonShape = {
   ]
 }
 export const STATS_SKELETON: SkeletonShape = {
+  base: 'application',
   header: { actions: 1 },
   blocks: [307, 176, 176].map((height) => [
     { span: 1, height },

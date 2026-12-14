@@ -2,8 +2,10 @@ import { defineDomain } from '@/registry/types'
 import {
   CALCULATOR_SKELETON,
   FLAGS_SKELETON,
+  GOALS_SKELETON,
   OVERVIEW_SKELETON,
   PLATFORM_SKELETON,
+  PORTFOLIO_SKELETON,
   TEMPLATES_SKELETON
 } from './model/skeleton'
 
@@ -33,7 +35,7 @@ export const manifest = defineDomain({
     {
       path: 'freelance/portfolio',
       page: () => import('./views').then((m) => m.PortfolioPage),
-      handle: { skeleton: 'grid', header: { actions: 1 } }
+      handle: { skeleton: 'grid', ...PORTFOLIO_SKELETON }
     },
     {
       path: 'freelance/flags',
@@ -43,7 +45,7 @@ export const manifest = defineDomain({
     {
       path: 'freelance/goals',
       page: () => import('./views').then((m) => m.GoalsPage),
-      handle: { skeleton: 'grid', header: { actions: 1 } }
+      handle: { skeleton: 'grid', ...GOALS_SKELETON }
     },
     {
       path: 'freelance/calculator',

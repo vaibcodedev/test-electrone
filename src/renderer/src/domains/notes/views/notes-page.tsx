@@ -27,6 +27,7 @@ import { ROW_HEIGHT } from '../model/skeleton'
 import { NoteDetail } from '../components/note-detail'
 import { NoteRow } from '../components/note-row'
 import { NoteTile } from '../components/note-tile'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 /** Stable empty value of the folder counters (a fresh `[]` per render would change every derived list). */
 const NO_COUNTS: { folder: string; count: number }[] = []
@@ -40,10 +41,17 @@ export function NotesPage(): ReactElement {
   const [view, setView] = useCollectionView(VIEW_KEY)
   const q = useDebounced(search.trim())
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
-  const list = useInfiniteApi('notes', 'list', {
-    ...base,
-    folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
-  })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'notes',
+    'list',
+    {
+      ...base,
+      folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
+    },
+    { empty: baseEmpty }
+  )
   // Folder counters under the same search, tag and «Обране», so the filter never promises notes the result lacks.
   const { data: counts = NO_COUNTS } = useApi('notes', 'folderCounts', base)
   const openRecord = useInPlaceApi('notes', 'get', openId ?? '', { enabled: !!openId })

@@ -28,6 +28,7 @@ import { ImportMenu } from '../components/list/import-menu'
 import { WordFilters } from '../components/list/word-filters'
 import { useWordFilters } from '../hooks/use-word-filters'
 import { toWordForm } from '../model/word-form'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function EnglishPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
@@ -39,13 +40,20 @@ export function EnglishPage(): ReactElement {
   // The dashboard (loaded with the window) already knows if there are words: an empty dictionary gets no stub.
   const { data: dash } = useApi('app', 'dashboard')
   const q = useDebounced(search.trim())
-  const list = useInfiniteApi('english', 'list', {
-    search: q || undefined,
-    stage,
-    kind,
-    tagId,
-    favorite: favorite || undefined
-  })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'english',
+    'list',
+    {
+      search: q || undefined,
+      stage,
+      kind,
+      tagId,
+      favorite: favorite || undefined
+    },
+    { empty: baseEmpty }
+  )
   const openRecord = useInPlaceApi('english', 'get', open ?? '', { enabled: !!open })
   const openWord = openRecord.data
 
@@ -106,8 +114,9 @@ export function EnglishPage(): ReactElement {
           : hasWords && <TodayPanel stats={stats} />}
         {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
         <AddWordForm onAdded={filters.reset} />
-        {/* No row of filters over an empty dictionary (it stays while the stats load: nothing jumps). */}
-        {(!stats || hasWords || filtered) && (
+        {/* No row of filters over an empty dictionary (known at once from the menu's counts; otherwise it stays while
+            the stats load: nothing jumps). */}
+        {(stats ? hasWords || filtered : !baseEmpty) && (
           <WordFilters filters={filters} byStage={stats?.byStage ?? {}} />
         )}
       </PageHeader>

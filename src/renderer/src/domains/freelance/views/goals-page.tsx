@@ -2,7 +2,8 @@ import { useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { Currency } from '@shared/domain/crm'
 import type { Goal } from '@shared/domain/freelance'
-import { useApi, useInPlaceApi } from '@/api/query'
+import { emptyBaseOptions, useApi, useInPlaceApi } from '@/api/query'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { fmtNumber } from '@/lib/format/format'
@@ -18,8 +19,15 @@ import { goalMenu } from '../model/goal-menu'
 import { bindMenu, RecordMenu, RecordMenuButton } from '@/components/common/record-menu'
 
 export function GoalsPage(): ReactElement {
-  const { data: progress = [], isLoading: progressLoading } = useApi('goals', 'progress')
-  const query = useInPlaceApi('goals', 'list')
+  // No goals yet (the menu's counts): the empty state at once, no skeleton.
+  const blank = emptyBaseOptions(useRouteBaseEmpty())
+  const { data: progress = [], isLoading: progressLoading } = useApi(
+    'goals',
+    'progress',
+    undefined,
+    blank
+  )
+  const query = useInPlaceApi('goals', 'list', undefined, blank)
   const { data: goals = [], isLoading } = query
   const { data: platformList = [] } = useApi('platforms', 'list')
   const [createOpen, setCreateOpen] = useState(false)

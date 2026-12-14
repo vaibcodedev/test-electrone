@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react'
 import { Award, Kanban, List, Plus } from 'lucide-react'
 import { type Platform } from '@shared/domain/freelance'
 import { naturalCompare } from '@shared/natural-sort'
-import { useApi, useInfiniteApi } from '@/api/query'
+import { emptyBaseOptions, useBaseEmpty, useApi, useInfiniteApi } from '@/api/query'
 import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { useUi } from '@/stores/ui-store'
@@ -38,17 +38,21 @@ export function ProposalsTab({
   const [openId, setOpenId] = useOpenParam()
   const term = useDebounced(search.trim())
   const base = { platformId: platform.id, search: term || undefined }
+  // No proposals on any platform yet (the menu's counts): the empty state at once, no skeleton.
+  const none = useBaseEmpty('proposal')
+  const blank = emptyBaseOptions(none)
   // Kanban needs every card (and the niche chips count them); the list view pages through the server.
-  const { data: all = [], isLoading } = useApi('proposals', 'list', base)
+  const { data: all = [], isLoading } = useApi('proposals', 'list', base, blank)
   // The banner over the board (StaleBanner, the same query): the board waits for it, so the banner arriving later
   // no longer pushes the columns down.
-  const stale = useApi('proposals', 'stale', { platformId: platform.id })
+  const stale = useApi('proposals', 'stale', { platformId: platform.id }, blank)
   const settling = isLoading || stale.isLoading
-  const paged = useInfiniteApi('proposals', 'list', {
-    ...base,
-    niche,
-    starred: starred || undefined
-  })
+  const paged = useInfiniteApi(
+    'proposals',
+    'list',
+    { ...base, niche, starred: starred || undefined },
+    { empty: none }
+  )
 
   const niches = useMemo(() => {
     const counts = new Map<string, number>()
@@ -122,39 +126,49 @@ export function ProposalsTab({
           )
         }
       />
-      {!settling && <StaleBanner platformId={platform.id} onOpen={setOpenId} />}
-
-      <div className="flex min-h-0 flex-1 flex-col">
+      {/* One box for the banner and the board: the skeleton (banner and columns) gives way to both in place, so the
+          board's box doesn't move down when the banner comes. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
         {settling ? (
           <BodySkeleton kind="board" className="flex min-h-0 flex-1 flex-col" />
-        ) : emptyBase ? (
-          <EmptyState
-            illustration="mail"
-            title="Відгуків поки немає"
-            hint="Додавайте кожен відгук — так стане видно, які завдання й тексти приносять контракти."
-            cta={{ label: 'Додати відгук', icon: Plus, onClick: onNew }}
-          />
-        ) : noResults ? (
-          <NoResults hint={`${capitalize(filterHint)} відгуків немає.`} onReset={resetFilters} />
-        ) : view === 'kanban' ? (
-          <ProposalBoard
-            proposals={list}
-            currency={platform.currency}
-            creditsName={platform.creditsName}
-            onOpen={setOpenId}
-          />
         ) : (
-          <ProposalList
-            proposals={paged.items}
-            currency={platform.currency}
-            creditsName={platform.creditsName}
-            activeId={openId}
-            onOpen={setOpenId}
-            loading={paged.isLoading}
-            hasMore={paged.hasMore}
-            loadingMore={paged.loadingMore}
-            onLoadMore={paged.loadMore}
-          />
+          <>
+            <StaleBanner platformId={platform.id} onOpen={setOpenId} />
+            <div className="flex min-h-0 flex-1 flex-col">
+              {emptyBase ? (
+                <EmptyState
+                  illustration="mail"
+                  title="Відгуків поки немає"
+                  hint="Додавайте кожен відгук — так стане видно, які завдання й тексти приносять контракти."
+                  cta={{ label: 'Додати відгук', icon: Plus, onClick: onNew }}
+                />
+              ) : noResults ? (
+                <NoResults
+                  hint={`${capitalize(filterHint)} відгуків немає.`}
+                  onReset={resetFilters}
+                />
+              ) : view === 'kanban' ? (
+                <ProposalBoard
+                  proposals={list}
+                  currency={platform.currency}
+                  creditsName={platform.creditsName}
+                  onOpen={setOpenId}
+                />
+              ) : (
+                <ProposalList
+                  proposals={paged.items}
+                  currency={platform.currency}
+                  creditsName={platform.creditsName}
+                  activeId={openId}
+                  onOpen={setOpenId}
+                  loading={paged.isLoading}
+                  hasMore={paged.hasMore}
+                  loadingMore={paged.loadingMore}
+                  onLoadMore={paged.loadMore}
+                />
+              )}
+            </div>
+          </>
         )}
       </div>
 

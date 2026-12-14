@@ -18,6 +18,8 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { CaseTile } from '../components/portfolio/case-tile'
 import { CaseRow } from '../components/portfolio/case-row'
 import { CaseDetail } from '../components/portfolio/case-detail'
+import { CASE_ROWS, CASE_TILES } from '../model/skeleton'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function PortfolioPage(): React.ReactElement {
   const [open, setOpen] = useOpenParam()
@@ -26,7 +28,14 @@ export function PortfolioPage(): React.ReactElement {
   // Niche chips come from a capped sample; the grid itself is paged on the server and virtualized.
   const { data: sample = [] } = useApi('cases', 'list', { limit: 500 })
   const q = useDebounced(search.trim())
-  const list = useInfiniteApi('cases', 'list', { search: q || undefined, niche })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'cases',
+    'list',
+    { search: q || undefined, niche },
+    { empty: baseEmpty }
+  )
   const create = useApiMutation('cases', 'create', { onSuccess: (c) => setOpen(c.id) })
   const openRecord = useInPlaceApi('cases', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
@@ -50,26 +59,25 @@ export function PortfolioPage(): React.ReactElement {
           </Button>
         }
       >
-        {/* Nothing to filter or search on an empty base: the row comes with the first case. */}
-        {(sample.length > 0 || search || niche) && (
-          <FilterBar
-            chips={
-              niches.length > 0 && (
-                <ValueFilter
-                  value={niche}
-                  onChange={setNiche}
-                  options={niches.map((n) => ({ value: n, label: n }))}
-                  allLabel="Усі типи"
-                  searchPlaceholder="Знайти тип…"
-                  resetLabel="Скинути тип"
-                />
-              )
-            }
-            trailing={
-              <SearchInput value={search} onChange={setSearch} placeholder="Шукати в кейсах" />
-            }
-          />
-        )}
+        {/* Nothing to filter or search on an empty base: the row keeps its place unseen. */}
+        <FilterBar
+          emptyBase={!search && !niche && list.showEmpty && !list.items.length}
+          chips={
+            niches.length > 0 && (
+              <ValueFilter
+                value={niche}
+                onChange={setNiche}
+                options={niches.map((n) => ({ value: n, label: n }))}
+                allLabel="Усі типи"
+                searchPlaceholder="Знайти тип…"
+                resetLabel="Скинути тип"
+              />
+            )
+          }
+          trailing={
+            <SearchInput value={search} onChange={setSearch} placeholder="Шукати в кейсах" />
+          }
+        />
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
@@ -101,15 +109,14 @@ export function PortfolioPage(): React.ReactElement {
                 ))
               }
               tiles={{
-                minColumnWidth: 220,
-                rowHeight: 230,
+                ...CASE_TILES,
                 render: (c) => (
                   <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
                 )
               }}
               rows={{
-                estimateSize: 96,
-                gap: 8,
+                estimateSize: CASE_ROWS.height,
+                gap: CASE_ROWS.gap,
                 render: (c) => <CaseRow c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
               }}
             />

@@ -30,13 +30,14 @@ export const manifest = defineDomain({
       page: () => import('./views').then((m) => m.ProjectPage),
       handle: {
         skeleton: 'detail',
-        // Title and status, the money card, «Етапи оплати» with its table, «Облік часу».
+        // Title, the status row, the money card, «Етапи оплати» with its table, «Облік часу».
         blocks: [
-          [{ span: 1, height: 80 }],
-          [{ span: 1, height: 126, space: 23 }],
-          [{ span: 1, height: 22, space: 33 }],
-          [{ span: 1, height: 152, space: 14 }],
-          [{ span: 1, height: 22, space: 41 }]
+          [{ span: 1, height: 31 }],
+          [{ span: 1, height: 36, space: 12 }],
+          [{ span: 1, height: 127, space: 24 }],
+          [{ span: 1, height: 24, space: 32 }],
+          [{ span: 1, height: 155, space: 10 }],
+          [{ span: 1, height: 22, space: 40 }]
         ]
       },
       keyedById: true

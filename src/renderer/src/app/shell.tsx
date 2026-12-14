@@ -5,7 +5,9 @@ import { AiChatToggle, ChatLayout } from '@/domains/ai-chat/components/chat-layo
 import { CommandPalette } from '@/domains/search/components/command-palette'
 import { QuickAddDialog } from '@/domains/quick-add/components/quick-add-dialog'
 import { ExtensionPairDialog } from '@/domains/settings/components/extension-pair-dialog'
+import { useRoutePreload } from '@/hooks/nav/use-route-preload'
 import { DomainOverlays } from './domain-overlays'
+import { WARM_PATHS } from './navigation'
 
 /**
  * The window: the domain-free layout (AppShell) with what the application domains add to it — the AI chat beside
@@ -13,6 +15,8 @@ import { DomainOverlays } from './domain-overlays'
  * the hosts of the domain manifests. app/ is the composition root, so it alone may import domains for this.
  */
 export function Shell(): ReactElement {
+  // Page chunks start loading on the way to a link and, for the most visited sections, in idle time.
+  useRoutePreload(WARM_PATHS)
   return (
     <AppShell
       Frame={ChatLayout}

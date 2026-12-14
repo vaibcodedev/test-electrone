@@ -17,7 +17,7 @@ import { SectionLabel } from '@/components/common/data/section-label'
 import { EmptyValue } from '@/components/common/data/empty-value'
 import { OverviewGoal } from '../components/overview/overview-goal'
 import { NewProposalAction } from '../components/overview/new-proposal-action'
-import { RowsSkeleton } from '../components/overview/rows-skeleton'
+import { BodySkeleton } from '@/components/common/feedback/page-skeleton'
 import { LOW_CREDITS } from '../model/constants'
 import { CreditsRow } from '../components/overview/credits-row'
 import { FunnelTable } from '../components/overview/funnel-table'
@@ -28,8 +28,20 @@ export function FreelanceOverviewPage(): React.ReactElement {
   const navigate = useNavigate()
   const [from] = useState(() => startOfDay(subDays(new Date(), 29)).getTime())
   const [monthKey] = useState(() => format(new Date(), 'yyyy-MM'))
-  const { data: platformList = [] } = useApi('platforms', 'list')
-  const { data: allPlatforms = [] } = useApi('platforms', 'list', { includeArchived: true })
+  const platformsQ = useApi('platforms', 'list')
+  const allQ = useApi('platforms', 'list', { includeArchived: true })
+  const goalsQ = useApi('goals', 'progress')
+  const statsQ = useApi('freelance', 'stats', { from })
+  const staleQ = useApi('proposals', 'stale', { days: 3 })
+  const activeQ = useApi('projects', 'list', { status: 'active' })
+  const monthQ = useApi('finance', 'month', { month: monthKey })
+  // The cards' heights follow their data: they all come together after the route's skeleton (the usual page, or an
+  // empty base's — the menu's counts know), so no card grows after it is shown and pushes the ones under it.
+  const ready = [platformsQ, allQ, goalsQ, statsQ, staleQ, activeQ, monthQ].every(
+    (q) => q.data !== undefined || q.isError
+  )
+  const platformList = platformsQ.data ?? []
+  const allPlatforms = allQ.data ?? []
   const archived = allPlatforms.filter((p) => p.archived)
   const unarchive = useApiMutation('platforms', 'update', {
     successMessage: 'Платформа знову в меню'
@@ -42,11 +54,11 @@ export function FreelanceOverviewPage(): React.ReactElement {
         .getElementById('archived')
         ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }, [hash, archived.length])
-  const { data: goals = [] } = useApi('goals', 'progress')
-  const { data: stats, isLoading: statsLoading } = useApi('freelance', 'stats', { from })
-  const { data: stale = [], isLoading: staleLoading } = useApi('proposals', 'stale', { days: 3 })
-  const { data: active = [] } = useApi('projects', 'list', { status: 'active' })
-  const { data: month } = useApi('finance', 'month', { month: monthKey })
+  const goals = goalsQ.data ?? []
+  const stats = statsQ.data
+  const stale = staleQ.data ?? []
+  const active = activeQ.data ?? []
+  const month = monthQ.data
   const [now] = useState(() => Date.now())
 
   const contracts = active.filter((p) => p.platformId)
@@ -73,149 +85,149 @@ export function FreelanceOverviewPage(): React.ReactElement {
         actions={<NewProposalAction platforms={platformList} />}
       />
       <PageBody>
-        <PageGrid className="stagger">
-          {/* Money and contracts */}
-          <StatTile
-            tone="ink"
-            className={moneyTile}
-            label="На руки цього місяця"
-            value={
-              netEntries.length ? (
-                <div className="flex flex-col gap-1">
-                  {netEntries.map(([cur, v]) => (
-                    <MoneyValue key={cur} amount={v} currency={cur} />
-                  ))}
-                </div>
-              ) : (
-                <EmptyValue className="text-ink-muted">Оплат цього місяця ще немає</EmptyValue>
-              )
-            }
-            hint={
-              contracts.length > 0
-                ? `${contracts.length} ${plural(contracts.length, [
-                    'активний контракт',
-                    'активні контракти',
-                    'активних контрактів'
-                  ])}`
-                : undefined
-            }
-          />
-
-          <Card className={funnelCard}>
-            <CardHeader>
-              <CardTitle>Воронка за 30 днів</CardTitle>
-              {stats?.avgReplyHours != null && (
-                <CardDescription>
-                  Клієнти відповідають у середньому {fmtReplyTime(stats.avgReplyHours)}
-                </CardDescription>
-              )}
-            </CardHeader>
-            <CardContent>
-              {statsLoading ? (
-                <RowsSkeleton />
-              ) : !stats || stats.byPlatform.length === 0 ? (
-                <p className="text-body text-muted-foreground">
-                  За останні 30 днів відгуків не було.
-                </p>
-              ) : (
-                <FunnelTable
-                  rows={stats.byPlatform}
-                  totals={totals}
-                  showCredits={showCredits}
-                  paysCredits={paysCredits}
-                  onOpen={go}
-                />
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Attention */}
-          <Card className={staleCard}>
-            <CardHeader>
-              <CardTitle>Час нагадати</CardTitle>
-              <CardDescription>Відгуки без відповіді понад 3 дні.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {staleLoading ? (
-                <RowsSkeleton />
-              ) : stale.length === 0 ? (
-                <p className="text-body text-muted-foreground">Нікого не треба наздоганяти.</p>
-              ) : (
-                <StaleList
-                  items={stale}
-                  platformName={platformName}
-                  now={now}
-                  onOpen={(p) =>
-                    navigate(`/freelance/p/${p.platformId}?tab=proposals&open=${p.id}`)
-                  }
-                />
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className={creditsCard}>
-            <CardHeader>
-              <CardTitle>Баланс кредитів</CardTitle>
-              <CardDescription>Попередження, коли лишилося менше {LOW_CREDITS}.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {withCredits.length === 0 ? (
-                <p className="text-body text-muted-foreground">
-                  На жодній платформі немає платних відгуків.
-                </p>
-              ) : (
-                <ItemGroup className="gap-1.5">
-                  {withCredits.map((p) => (
-                    <CreditsRow key={p.id} platform={p} />
-                  ))}
-                </ItemGroup>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Goals */}
-          <div className="col-span-12 pt-2">
-            <SectionLabel
-              action={
-                <Button variant="soft" size="xs" onClick={() => navigate('/freelance/goals')}>
-                  Усі цілі <ArrowRight />
-                </Button>
+        {!ready ? (
+          <BodySkeleton kind="overview" />
+        ) : (
+          <PageGrid className="stagger">
+            {/* Money and contracts */}
+            <StatTile
+              tone="ink"
+              className={moneyTile}
+              label="На руки цього місяця"
+              value={
+                netEntries.length ? (
+                  <div className="flex flex-col gap-1">
+                    {netEntries.map(([cur, v]) => (
+                      <MoneyValue key={cur} amount={v} currency={cur} />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyValue className="text-ink-muted">Оплат цього місяця ще немає</EmptyValue>
+                )
               }
-            >
-              Цілі
-            </SectionLabel>
-          </div>
-          {goals.length === 0 ? (
-            <Card className="col-span-12">
-              <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-                <p className="text-body text-muted-foreground">
-                  Поставте ціль — наприклад, 10 відгуків на тиждень.
-                </p>
-                <Button
-                  variant="subtle"
-                  size="sm"
-                  onClick={() => navigate('/freelance/goals?new=1')}
-                >
-                  <Plus /> Поставити ціль
-                </Button>
+              hint={
+                contracts.length > 0
+                  ? `${contracts.length} ${plural(contracts.length, [
+                      'активний контракт',
+                      'активні контракти',
+                      'активних контрактів'
+                    ])}`
+                  : undefined
+              }
+            />
+
+            <Card className={funnelCard}>
+              <CardHeader>
+                <CardTitle>Воронка за 30 днів</CardTitle>
+                {stats?.avgReplyHours != null && (
+                  <CardDescription>
+                    Клієнти відповідають у середньому {fmtReplyTime(stats.avgReplyHours)}
+                  </CardDescription>
+                )}
+              </CardHeader>
+              <CardContent>
+                {!stats || stats.byPlatform.length === 0 ? (
+                  <p className="text-body text-muted-foreground">
+                    За останні 30 днів відгуків не було.
+                  </p>
+                ) : (
+                  <FunnelTable
+                    rows={stats.byPlatform}
+                    totals={totals}
+                    showCredits={showCredits}
+                    paysCredits={paysCredits}
+                    onOpen={go}
+                  />
+                )}
               </CardContent>
             </Card>
-          ) : (
-            goals.map((g) => (
-              <div key={g.id} className={gridTile(4)}>
-                <OverviewGoal g={g} platformName={platformName(g.platformId)} />
-              </div>
-            ))
-          )}
 
-          {archived.length > 0 && (
-            <ArchivedPlatforms
-              platforms={archived}
-              onOpen={(id) => navigate(`/freelance/p/${id}`)}
-              onRestore={(id) => unarchive.mutate({ id, patch: { archived: false } })}
-            />
-          )}
-        </PageGrid>
+            {/* Attention */}
+            <Card className={staleCard}>
+              <CardHeader>
+                <CardTitle>Час нагадати</CardTitle>
+                <CardDescription>Відгуки без відповіді понад 3 дні.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {stale.length === 0 ? (
+                  <p className="text-body text-muted-foreground">Нікого не треба наздоганяти.</p>
+                ) : (
+                  <StaleList
+                    items={stale}
+                    platformName={platformName}
+                    now={now}
+                    onOpen={(p) =>
+                      navigate(`/freelance/p/${p.platformId}?tab=proposals&open=${p.id}`)
+                    }
+                  />
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className={creditsCard}>
+              <CardHeader>
+                <CardTitle>Баланс кредитів</CardTitle>
+                <CardDescription>Попередження, коли лишилося менше {LOW_CREDITS}.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {withCredits.length === 0 ? (
+                  <p className="text-body text-muted-foreground">
+                    На жодній платформі немає платних відгуків.
+                  </p>
+                ) : (
+                  <ItemGroup className="gap-1.5">
+                    {withCredits.map((p) => (
+                      <CreditsRow key={p.id} platform={p} />
+                    ))}
+                  </ItemGroup>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Goals */}
+            <div className="col-span-12 pt-2">
+              <SectionLabel
+                action={
+                  <Button variant="soft" size="xs" onClick={() => navigate('/freelance/goals')}>
+                    Усі цілі <ArrowRight />
+                  </Button>
+                }
+              >
+                Цілі
+              </SectionLabel>
+            </div>
+            {goals.length === 0 ? (
+              <Card className="col-span-12">
+                <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                  <p className="text-body text-muted-foreground">
+                    Поставте ціль — наприклад, 10 відгуків на тиждень.
+                  </p>
+                  <Button
+                    variant="subtle"
+                    size="sm"
+                    onClick={() => navigate('/freelance/goals?new=1')}
+                  >
+                    <Plus /> Поставити ціль
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              goals.map((g) => (
+                <div key={g.id} className={gridTile(4)}>
+                  <OverviewGoal g={g} platformName={platformName(g.platformId)} />
+                </div>
+              ))
+            )}
+
+            {archived.length > 0 && (
+              <ArchivedPlatforms
+                platforms={archived}
+                onOpen={(id) => navigate(`/freelance/p/${id}`)}
+                onRestore={(id) => unarchive.mutate({ id, patch: { archived: false } })}
+              />
+            )}
+          </PageGrid>
+        )}
       </PageBody>
     </Page>
   )

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { EntityType } from '@shared/entity-types'
+import { ENTITY_META, type EntityType } from '@shared/entity-types'
 import { quickAddSchema, searchQuerySchema, type SearchHit } from '@shared/domain/system'
 import type { NavItem } from '@/app/navigation'
 import { mdPreview } from '@/lib/format/format'
@@ -22,6 +22,13 @@ export const VALUE = {
   nav: (path: string) => `nav:${path}`,
   prefix: (type: EntityType) => `prefix:${type}`,
   action: (id: string) => `action:${id}`
+}
+
+/** Where an item's Enter leads: a section (`nav:`) or a record (hit, recent, favourite); null for the rest. */
+export function routeOfValue(value: string): string | null {
+  if (value.startsWith('nav:')) return value.slice(4)
+  const [type, id] = value.replace(/^(recent|fav):/, '').split(':')
+  return id && Object.hasOwn(ENTITY_META, type) ? ENTITY_META[type as EntityType].route(id) : null
 }
 
 export interface PaletteAction {

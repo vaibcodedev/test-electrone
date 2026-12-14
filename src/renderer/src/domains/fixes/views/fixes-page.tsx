@@ -31,6 +31,7 @@ import { ROW_HEIGHT } from '../model/skeleton'
 import { FixDetail } from '../components/fix-detail'
 import { FixRow } from '../components/fix-row'
 import { FixTile } from '../components/fix-tile'
+import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function FixesPage(): ReactElement {
   const [search, setSearch] = useState('')
@@ -43,10 +44,17 @@ export function FixesPage(): ReactElement {
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
   const { data: stateCounts } = useApi('fixes', 'counts', base)
-  const list = useInfiniteApi('fixes', 'list', {
-    ...base,
-    resolved: resolved ? resolved === 'resolved' : undefined
-  })
+  // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
+  const baseEmpty = useRouteBaseEmpty()
+  const list = useInfiniteApi(
+    'fixes',
+    'list',
+    {
+      ...base,
+      resolved: resolved ? resolved === 'resolved' : undefined
+    },
+    { empty: baseEmpty }
+  )
   const openRecord = useInPlaceApi('fixes', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   const create = useApiMutation('fixes', 'create')

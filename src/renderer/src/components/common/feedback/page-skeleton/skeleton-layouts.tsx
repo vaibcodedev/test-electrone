@@ -9,16 +9,21 @@ import {
 } from '@/components/common/data/virtual-list'
 import { LANE_HANG } from '@/components/common/data/virtual-list/virtual-list-model'
 import { useCollectionView } from '@/hooks/ui/use-collection-view'
+import { useBaseEmpty } from '@/api/query'
 import { RECORD_PAGE } from '@/components/layouts/record-page-layout'
 import { RowSkeleton } from '../row-skeleton'
+import { BoardHeaderStub } from './board-header-stub'
+import { CalendarStub } from './calendar-stub'
+import { FocusStub } from './focus-stub'
 import { HeaderStub } from './header-stub'
 import { SkeletonBlocks } from './skeleton-blocks'
 import { useShownSkeleton } from './skeleton-handoff'
-import type {
-  SkeletonBlock,
-  SkeletonCollection,
-  SkeletonKind,
-  SkeletonLayoutProps as LayoutProps
+import {
+  emptyBaseShape,
+  type SkeletonBlock,
+  type SkeletonCollection,
+  type SkeletonKind,
+  type SkeletonLayoutProps as LayoutProps
 } from './page-skeleton-model'
 
 /** VirtualGrid's defaults, for a grid route that doesn't say its tiles. */
@@ -74,49 +79,70 @@ function CollectionLayout({
   )
 }
 
+/** A page over an empty base (`base` counts 0): header, quick-add field (`list.lead`); its empty state comes with it. */
+function EmptyBaseLayout({ shape, header = true }: LayoutProps): ReactElement {
+  const lead = shape?.list?.lead
+  return (
+    <>
+      {header && <HeaderStub shape={shape} />}
+      {lead !== undefined && (
+        <div className={cn('flex flex-col', header && 'px-8')}>
+          <Skeleton className="shrink-0 rounded-full" style={{ height: lead }} />
+        </div>
+      )}
+    </>
+  )
+}
+
 const ListLayout = (props: LayoutProps): ReactElement => (
   <CollectionLayout {...props} tiles={false} />
 )
 
 const GridLayout = (props: LayoutProps): ReactElement => <CollectionLayout {...props} tiles />
 
-/** Kanban columns (`shape.columns`): cards in each, or columns down to the page's bottom (`fill`). */
+/**
+ * Kanban columns (`shape.columns`). Down to the page's bottom (`fill`, the proposals board): frames with cards. A board's
+ * columns follow their cards, so their height is the data's: a thin outline with the column's name only, nothing
+ * to give way to a column of another height. `header.record` — the board's own header (BoardHeaderStub).
+ */
 function BoardLayout(props: LayoutProps): ReactElement {
   const { width, fill } = props.shape?.columns ?? { width: 288 }
+  const own = props.shape?.header?.record
   return (
-    <Frame
-      shape={{ header: { actions: 2 }, ...props.shape }}
-      header={props.header}
-      className="flex min-h-0 flex-1 flex-col gap-3"
-    >
-      {props.shape?.blocks && <SkeletonBlocks rows={props.shape.blocks} />}
-      <div className={cn('flex gap-3 overflow-hidden', fill ? 'min-h-0 flex-1' : 'items-start')}>
-        {[4, 2, 3, 1, 2].map((cards, i) => (
-          <div
-            key={i}
-            className="flex shrink-0 flex-col gap-2 rounded-3xl bg-surface p-2"
-            style={{ width, alignSelf: fill ? 'stretch' : 'flex-start' }}
-          >
-            <Skeleton className="m-2 h-4 w-24 rounded-full" />
-            {Array.from({ length: cards }, (_, j) => (
-              <Skeleton key={j} className="h-16 rounded-2xl" />
-            ))}
-          </div>
-        ))}
-      </div>
-    </Frame>
-  )
-}
-
-function CalendarLayout(props: LayoutProps): ReactElement {
-  return (
-    <Frame shape={{ header: { actions: 3 }, ...props.shape }} header={props.header}>
-      <div className="grid grid-cols-7 gap-1.5">
-        {Array.from({ length: 35 }, (_, i) => (
-          <Skeleton key={i} className="h-23 rounded-2xl" />
-        ))}
-      </div>
-    </Frame>
+    <>
+      {own && props.header !== false && <BoardHeaderStub />}
+      <Frame
+        shape={{ header: { actions: 2 }, ...props.shape }}
+        header={!own && props.header}
+        className={cn('flex min-h-0 flex-1 flex-col gap-3', own && 'px-8 pb-6')}
+      >
+        {props.shape?.blocks && <SkeletonBlocks rows={props.shape.blocks} />}
+        <div className={cn('flex min-h-0 flex-1 gap-3 overflow-hidden', !fill && 'items-stretch')}>
+          {[4, 2, 3, 1, 2].map((cards, i) =>
+            fill ? (
+              <div
+                key={i}
+                className="flex shrink-0 flex-col gap-2 rounded-3xl bg-surface p-2"
+                style={{ width }}
+              >
+                <Skeleton className="m-2 h-4 w-24 rounded-full" />
+                {Array.from({ length: cards }, (_, j) => (
+                  <Skeleton key={j} className="h-16 rounded-2xl" />
+                ))}
+              </div>
+            ) : (
+              <div
+                key={i}
+                className="flex shrink-0 flex-col rounded-3xl p-2 ring-1 ring-foreground/6 ring-inset"
+                style={{ width }}
+              >
+                <Skeleton className="m-2 h-4 w-24 rounded-full" />
+              </div>
+            )
+          )}
+        </div>
+      </Frame>
+    </>
   )
 }
 
@@ -157,7 +183,7 @@ const OVERVIEW_BLOCKS: readonly (readonly SkeletonBlock[])[] = [
 function OverviewLayout(props: LayoutProps): ReactElement {
   return (
     <Frame {...props}>
-      <SkeletonBlocks rows={props.shape?.blocks ?? OVERVIEW_BLOCKS} />
+      <SkeletonBlocks rows={props.shape?.blocks ?? OVERVIEW_BLOCKS} gap={props.shape?.gap} />
     </Frame>
   )
 }
@@ -218,35 +244,18 @@ function DetailLayout({ shape }: LayoutProps): ReactElement {
             </>
           )}
         </div>
-        <div className={RECORD_PAGE.aside}>
-          <div className="flex flex-col gap-6">
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="flex flex-col gap-2">
-                <Skeleton className="h-3 w-20 rounded-full" />
-                <Skeleton className="h-5 w-40 rounded-full" />
-              </div>
-            ))}
+        {shape?.aside !== false && (
+          <div className={RECORD_PAGE.aside}>
+            <div className="flex flex-col gap-6">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="flex flex-col gap-2">
+                  <Skeleton className="h-3 w-20 rounded-full" />
+                  <Skeleton className="h-5 w-40 rounded-full" />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** Trainers (flashcards, question practice): a progress bar and one centred card. */
-function FocusLayout(): ReactElement {
-  return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-8 pt-7 pb-8">
-      <div className="flex items-center gap-4">
-        <Skeleton className="h-8 w-28 rounded-full" />
-        <Skeleton className="h-1.5 flex-1 rounded-full" />
-        <Skeleton className="h-4 w-10 rounded-full" />
-      </div>
-      <div className="flex flex-1 items-center justify-center">
-        <div className="flex w-full max-w-2xl flex-col gap-4">
-          <Skeleton className="h-85 rounded-3xl" />
-          <Skeleton className="h-16 rounded-2xl" />
-        </div>
+        )}
       </div>
     </div>
   )
@@ -256,20 +265,28 @@ const LAYOUTS: Record<SkeletonKind, (props: LayoutProps) => ReactNode> = {
   list: ListLayout,
   grid: GridLayout,
   board: BoardLayout,
-  calendar: CalendarLayout,
+  calendar: CalendarStub,
   dashboard: DashboardLayout,
   overview: OverviewLayout,
   form: FormLayout,
   detail: DetailLayout,
-  focus: FocusLayout
+  focus: FocusStub
 }
 
 /** The stub layout of a page kind (a list for an unknown one). */
 export function SkeletonLayout({
   kind,
-  ...props
+  shape,
+  header
 }: LayoutProps & { kind: SkeletonKind }): ReactNode {
   useShownSkeleton()
+  const empty = useBaseEmpty(shape?.base)
+  if (empty && shape) {
+    // Over an empty base: its header (and cards, when the page keeps them), no list stubs.
+    const bare = emptyBaseShape(shape)
+    const Layout = bare.blocks || bare.columns ? (LAYOUTS[kind] ?? ListLayout) : EmptyBaseLayout
+    return <Layout shape={bare} header={header} />
+  }
   const Layout = LAYOUTS[kind] ?? ListLayout
-  return <Layout {...props} />
+  return <Layout shape={shape} header={header} />
 }

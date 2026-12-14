@@ -116,7 +116,8 @@ export abstract class ContainerDomains extends ContainerBase {
     english: this.english,
     ideas: this.ideas,
     knowledge: this.knowledge,
-    checklists: this.checklists
+    checklists: this.checklists,
+    trash: this.trash
   })
 
   /** AI on the person's key: two wire formats over net.fetch, records read through the registry. */

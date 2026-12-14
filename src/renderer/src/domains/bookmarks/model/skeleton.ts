@@ -7,6 +7,7 @@ export const ROW_HEIGHT = 84
 
 /** The page's shape for its skeletons (route handle): header, filter row, «Нове посилання…» (`h-11`), the list. */
 export const SKELETON: SkeletonShape = {
+  base: 'bookmark',
   header: { actions: 3 },
   filters: { chips: 4, tags: true },
   list: { tiles: TILES, rows: { height: ROW_HEIGHT }, viewKey: VIEW_KEY, lead: 44 }

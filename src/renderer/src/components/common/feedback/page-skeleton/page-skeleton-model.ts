@@ -1,3 +1,5 @@
+import type { BaseKeys } from '@/api/query'
+
 /**
  * Page skeletons that repeat the real layout of each page type (docs/design-system.md → Загрузка и скелетоны).
  * The route declares its kind via `handle: { skeleton }` in its domain manifest (domains/<d>/index.ts);
@@ -23,6 +25,8 @@ export const SKELETON_KINDS: readonly SkeletonKind[] = [
 export interface SkeletonFilters {
   chips?: number
   tags?: boolean
+  /** The row keeps its place unseen: an empty base has nothing to filter (FilterBar `emptyBase`). */
+  hidden?: boolean
 }
 
 /**
@@ -33,10 +37,15 @@ export interface SkeletonFilters {
 export interface SkeletonHeader {
   subtitle?: boolean
   actions?: number
+  /** The record's own header of a board (BoardHeaderStub): a name of up to two lines, its controls beside it. */
+  record?: boolean
   /** A row of low summary tiles under the title (StatTileRow of `compact` tiles: «Клієнти й проєкти», «Борги»). */
   stats?: 2 | 3 | 4
-  /** Rows of `h-8` controls between the title and the filter row (the collections strip of «Галерея»). */
-  bands?: number
+  /**
+   * Rows between the title and the filter row: a count of `h-8` controls (the collections strip of «Галерея») or
+   * their heights (the day's panel and the add-word field of «Англійська»).
+   */
+  bands?: number | readonly number[]
 }
 
 /**
@@ -77,13 +86,43 @@ export interface SkeletonShape {
   hub?: string
   list?: SkeletonCollection
   blocks?: readonly (readonly SkeletonBlock[])[]
+  /** A record page without the usual column of fields on the right (`detail`: the component's own panel). */
+  aside?: false
+  /** The room between the cards of `blocks` when it is not PageGrid's 12px (`gap-4` of a two-column form: 16). */
+  gap?: number
   /** Kanban columns (`board`): their width, and `fill` — they reach the page's bottom instead of their cards'. */
   columns?: { width: number; fill?: boolean }
+  /**
+   * The collections the page shows (`DashboardData.counts`): when all of them count 0, the page opens on its empty
+   * state at once (useBaseEmpty + `emptyBaseOptions` / `useInfiniteApi({ empty })`), and its skeleton is `empty`.
+   */
+  base?: BaseKeys
+  /**
+   * What differs over an empty base (emptyBaseShape: by default the header, the filter row's place and the quick-add
+   * field `list.lead`, no body stubs): `blocks` of an overview whose cards show their empty lines, a header without
+   * its summary tiles.
+   */
+  empty?: Omit<SkeletonShape, 'base' | 'empty'>
 }
 
 /** `blocks` of `n` equal cards `height` px high in one row (tiles of a summary row). */
 export const blockRow = (n: number, height: number, span = 1): SkeletonBlock[] =>
   Array.from({ length: n }, () => ({ span, height }))
+
+/**
+ * The shape over an empty base: the header, the filter row's place kept unseen and the quick-add field, with
+ * `empty` laid over it (the cards of an overview, a header without its summary tiles).
+ */
+export function emptyBaseShape({ empty, ...shape }: SkeletonShape): SkeletonShape {
+  return {
+    header: shape.header,
+    hub: shape.hub,
+    filters: shape.filters && { ...shape.filters, hidden: true },
+    list: shape.list?.lead === undefined ? undefined : { lead: shape.list.lead },
+    gap: shape.gap,
+    ...empty
+  }
+}
 
 /** `header: false` — BodySkeleton: the page has already drawn its PageHeader, only the body is loading. */
 export type SkeletonLayoutProps = { shape?: SkeletonShape; header?: boolean }
