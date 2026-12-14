@@ -5,7 +5,6 @@ import { useApi, useApiMutation } from '@/api/query'
 import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { afterPress } from '@/lib/motion/after-press'
 import { fmtMoney } from '@/lib/format/format'
-import { cn } from '@/lib/utils'
 import { Field } from '@/components/common/form/field'
 import { NumberField } from '@/components/common/form/number-field'
 import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
@@ -23,6 +22,7 @@ import {
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { fmtRate } from '@/lib/format/money'
 import { useDefaultRate } from './use-default-rate'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const WD_L = limitsOf(withdrawalInputSchema)
 const WD_R = rangesOf(withdrawalInputSchema)
@@ -122,7 +122,7 @@ export function WithdrawalDialog({
         onOpenChange(false)
       }}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <Field label="Звідки" htmlFor={`${id}-platform`}>
           <Select value={platformId} onValueChange={setPlatformPick}>
             <SelectTrigger id={`${id}-platform`} className="w-full">
@@ -144,8 +144,8 @@ export function WithdrawalDialog({
         <Field label="Дата" htmlFor={`${id}-at`}>
           <DatePicker id={`${id}-at`} value={at} onChange={setAt} clearable={false} />
         </Field>
-      </div>
-      <div className="grid grid-cols-[1fr_1fr_110px] items-start gap-3">
+      </FieldRow>
+      <FieldRow columns="money-pair">
         <NumberField
           id={`${id}-amount`}
           label="Сума"
@@ -153,6 +153,7 @@ export function WithdrawalDialog({
           autoFocus={!w}
           live
           {...WD_R.amount}
+          currency={currency}
           value={amount}
           onCommit={(v) => {
             setAmount(v)
@@ -166,6 +167,7 @@ export function WithdrawalDialog({
           label="Комісія за виплату"
           live
           {...WD_R.fee}
+          currency={currency}
           value={fee}
           onCommit={setFee}
           onValidityChange={fields.report('fee')}
@@ -179,18 +181,13 @@ export function WithdrawalDialog({
             onChange={setCurrencyPick}
           />
         </Field>
-      </div>
-      <div
-        className={cn(
-          'grid items-start gap-3',
-          sameCurrency ? 'grid-cols-[1fr_110px]' : 'grid-cols-[1fr_1fr_110px]'
-        )}
-      >
+      </FieldRow>
+      <FieldRow columns={sameCurrency ? 'money' : 'money-pair'}>
         {!sameCurrency && (
           <NumberField
             id={`${id}-rate`}
             label={`Курс: 1 ${currency} =`}
-            unit={receivedCurrency}
+            currency={receivedCurrency}
             live
             {...WD_R.rate}
             // Banks quote four decimals (1 UAH = 0,0241 USD).
@@ -213,10 +210,15 @@ export function WithdrawalDialog({
           label="Фактично надійшло"
           live
           {...WD_R.received}
+          currency={receivedCurrency}
           value={received}
           onCommit={setReceived}
           onValidityChange={fields.report('received')}
-          hint={sameCurrency ? 'Порожнє — сума мінус комісія' : 'Порожнє — порахуємо за курсом'}
+          hint={
+            sameCurrency
+              ? 'Якщо лишити порожнім — сума мінус комісія'
+              : 'Якщо лишити порожнім — за курсом'
+          }
         />
         <Field label="Валюта" htmlFor={`${id}-received-currency`}>
           <CurrencySelect
@@ -226,7 +228,7 @@ export function WithdrawalDialog({
             onChange={setReceivedCurrency}
           />
         </Field>
-      </div>
+      </FieldRow>
       {/* Stays in place while empty (the dialog doesn't jump), but no formula of zeros before input. */}
       <div className="rounded-xl bg-surface px-4 py-3 text-body">
         {!hasAmount ? (
@@ -258,17 +260,18 @@ export function WithdrawalDialog({
           </>
         )}
       </div>
-      <Field label="Спосіб (необов’язково)" htmlFor={`${id}-method`}>
+      <Field label="Спосіб" optional htmlFor={`${id}-method`}>
         <Input
           id={`${id}-method`}
           value={method}
           maxLength={WD_L.method}
           onChange={(e) => setMethod(e.target.value)}
-          placeholder="Payoneer, картка, Wise…"
+          placeholder="Напр.: Payoneer, картка, Wise"
         />
       </Field>
       <Field
-        label="Нотатка (необов’язково)"
+        label="Нотатка"
+        optional
         htmlFor={`${id}-note`}
         count={{ length: note.length, max: WD_L.note }}
       >

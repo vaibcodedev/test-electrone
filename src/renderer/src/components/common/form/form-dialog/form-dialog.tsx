@@ -122,12 +122,15 @@ export function FormDialog({
           </FormAttemptContext.Provider>
           <DialogFooter>
             {/* Always mounted: a live region that appears together with its text is not announced. */}
-            <div id={reasonId} aria-live="polite" className="mr-auto self-center">
+            {/* min-w-0 + flex-1: a long reason («Заповніть: Кому винен, Залишок зараз») wraps beside the buttons
+                instead of pushing past the dialog's left edge. */}
+            <div id={reasonId} aria-live="polite" className="flex min-w-0 flex-1 self-center">
               {reason && (
                 <Badge
                   variant="warn"
                   // The generic phrase steps aside once a field says what is wrong.
                   className={cn(
+                    'h-auto rounded-lg text-left leading-snug whitespace-normal',
                     reason === FILL_REQUIRED &&
                       'group-has-aria-invalid/form:hidden group-has-data-[invalid=true]/form:hidden'
                   )}

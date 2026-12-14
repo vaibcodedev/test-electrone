@@ -191,7 +191,8 @@ function GoalDialogForm({
       )}
       {/* The generated name is a hint, not a placeholder: a placeholder read as an already typed value. */}
       <Field
-        label="Назва (необов’язково)"
+        label="Назва"
+        optional
         htmlFor="goal-title"
         hint={`Якщо лишити порожнім — «${goalTitle({ ...form, title: '' })}»`}
       >

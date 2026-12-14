@@ -27,6 +27,8 @@ import { PERIOD_OPTIONS } from '../../../model/options'
 import { RegularScheduleFields, type RegularScheduleValue } from '../regular-schedule-fields'
 import { currentMonth, defaultDayIn, monthRange } from '@/lib/format/month'
 import { useBaseEstimate } from '../../../hooks/use-base-estimate'
+import { useBaseCurrency } from '../../../hooks/use-base-currency'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const INC_L = limitsOf(incomeInputSchema)
 const INC_R = rangesOf(incomeInputSchema)
@@ -72,7 +74,7 @@ export function IncomeDialog({
   const [titleTouched, setTitleTouched] = useState(false)
   const [amount, setAmount] = useState<number | null>(editing?.amount ?? null)
   const [amountTouched, setAmountTouched] = useState(false)
-  const [currency, setCurrency] = useState<Currency>(editing?.currency ?? 'UAH')
+  const [currency, setCurrency] = useState<Currency>(useBaseCurrency(editing?.currency))
   const [kind, setKind] = useState<IncomeKind>(editing?.kind ?? DEFAULT_KIND[mode])
   const [kindTouched, setKindTouched] = useState(!!editing)
   const [at, setAt] = useState<number | null>(income?.at ?? defaultDayIn(month))
@@ -208,17 +210,20 @@ export function IncomeDialog({
           onChange={(e) => setTitle(e.target.value)}
           onBlur={(e) => afterPress(() => setTitleTouched(true), e.currentTarget)}
           placeholder={
-            mode === 'regular' ? 'Зарплата, аванс, стипендія…' : 'Продаж велосипеда, подарунок…'
+            mode === 'regular'
+              ? 'Напр.: зарплата, аванс, стипендія'
+              : 'Напр.: продаж велосипеда, подарунок'
           }
         />
       </Field>
-      <div className="grid grid-cols-[1fr_120px] items-start gap-3">
+      <FieldRow columns="money">
         <NumberField
           id={`${id}-amount`}
           label="Сума"
           required={INC_REQ.amount}
           live
           {...INC_R.amount}
+          currency={currency}
           value={amount}
           onCommit={(v) => {
             setAmount(v)
@@ -231,8 +236,9 @@ export function IncomeDialog({
         <Field label="Валюта" htmlFor={`${id}-currency`}>
           <CurrencySelect id={`${id}-currency`} value={currency} onChange={setCurrency} />
         </Field>
-      </div>
-      <div className="grid grid-cols-2 items-start gap-3">
+      </FieldRow>
+      {/* A regular income has no date here: «Вид» alone takes the row instead of leaving half of it empty. */}
+      <FieldRow>
         <Field label="Вид" htmlFor={`${id}-kind`}>
           <IncomeKindSelect
             id={`${id}-kind`}
@@ -248,7 +254,7 @@ export function IncomeDialog({
             <DatePicker id={`${id}-at`} value={at} onChange={setAt} clearable={false} />
           </Field>
         )}
-      </div>
+      </FieldRow>
       {mode === 'regular' && (
         <RegularScheduleFields
           id={id}
@@ -257,7 +263,8 @@ export function IncomeDialog({
         />
       )}
       <Field
-        label="Нотатка (необов’язково)"
+        label="Нотатка"
+        optional
         htmlFor={`${id}-note`}
         count={{ length: note.length, max: INC_L.note }}
       >

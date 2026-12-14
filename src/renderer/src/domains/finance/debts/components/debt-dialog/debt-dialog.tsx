@@ -128,7 +128,7 @@ export function DebtDialog({
         onChange={(p) => setTerms((t) => ({ ...t, ...p }))}
         report={fields.report}
       />
-      <Field label="Нотатка (необов’язково)" htmlFor={`${id}-note`}>
+      <Field label="Нотатка" optional htmlFor={`${id}-note`}>
         <Textarea
           id={`${id}-note`}
           value={note}

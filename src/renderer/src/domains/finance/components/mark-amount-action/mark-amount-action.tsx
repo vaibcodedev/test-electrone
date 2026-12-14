@@ -70,7 +70,7 @@ export function MarkAmountAction({
           <NumberField
             id={id}
             label={fieldLabel}
-            unit={currency}
+            currency={currency}
             autoFocus
             live
             {...range}

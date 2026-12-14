@@ -82,7 +82,7 @@ export function QuickSpend({
           key={round}
           id={`${id}-amount`}
           label="Сума"
-          unit={currency}
+          currency={currency}
           required
           live
           {...AMOUNT_RANGE}
@@ -99,7 +99,7 @@ export function QuickSpend({
           options={options}
         />
       </Field>
-      <Field label="На що (необов’язково)" htmlFor={`${id}-title`} className="min-w-40 flex-1">
+      <Field label="На що" optional htmlFor={`${id}-title`} className="min-w-40 flex-1">
         <Input
           id={`${id}-title`}
           value={title}

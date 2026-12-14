@@ -8,6 +8,8 @@ import {
   precisionText
 } from '@/lib/form/limits'
 import { fmtNumber } from '@/lib/format/format'
+import { CURRENCY_SIGN } from '@/lib/format/money'
+import type { Currency } from '@shared/domain/crm'
 import { Field } from '@/components/common/form/field'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import {
@@ -53,7 +55,8 @@ export function NumberField({
   step,
   integer,
   precision: precisionProp,
-  unit,
+  unit: unitProp,
+  currency,
   placeholder,
   className,
   onValidityChange,
@@ -61,7 +64,8 @@ export function NumberField({
   autoFocus,
   error,
   live,
-  required
+  required,
+  optional
 }: {
   /** Ties the label to the input (click on the label focuses it). */
   id?: string
@@ -80,6 +84,8 @@ export function NumberField({
   precision?: number
   /** Shown inside the input on the right: $, %, ★. */
   unit?: string
+  /** A sum: the sign of its currency inside the input (₴, $), the same as next to the currency picker. */
+  currency?: Currency
   placeholder?: string
   className?: string
   /**
@@ -99,8 +105,11 @@ export function NumberField({
   live?: boolean
   /** Must be filled (`requiredOf(schema)`): the form's submit stays off while it is empty (Field required). */
   required?: boolean
+  /** May stay empty: «(необов’язково)» after the label (Field optional), not a placeholder. */
+  optional?: boolean
 }): ReactElement | null {
   const readOnly = useReadOnly()
+  const unit = unitProp ?? (currency && CURRENCY_SIGN[currency])
   const autoId = useId()
   const inputId = id ?? autoId
   const [text, setText] = useState(toText(value))
@@ -180,6 +189,7 @@ export function NumberField({
       label={label}
       htmlFor={inputId}
       required={required}
+      optional={optional}
       className={className}
       hint={hint}
       // Own message first; `|| undefined`: a caller's `cond && 'текст'` gives false, not an error.

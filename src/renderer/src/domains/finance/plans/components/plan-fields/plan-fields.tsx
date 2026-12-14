@@ -19,6 +19,7 @@ import { CURRENCY_SIGN } from '@/lib/format/money'
 import { MonthField } from '../month-field'
 import { type PlanFieldsValue } from '../../model/types'
 import { DebtPicker } from '../debt-picker'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const R = rangesOf(planInputSchema)
 
@@ -115,7 +116,7 @@ export function PlanFields({
       )}
 
       {(v.kind === 'save' || (v.kind === 'cushion' && !byMonths)) && (
-        <div className="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-3">
+        <FieldRow columns="money">
           <NumberField
             id={`${id}-amount`}
             label="Сума"
@@ -134,7 +135,7 @@ export function PlanFields({
               onChange={(currency) => change({ currency })}
             />
           </Field>
-        </div>
+        </FieldRow>
       )}
 
       {byMonths && (
@@ -178,7 +179,7 @@ export function PlanFields({
         />
       </Field>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-3">
+      <FieldRow columns="money">
         <NumberField
           id={`${id}-saved`}
           label={v.kind === 'payoff' ? SAVED_LABEL_PAYOFF : 'Уже відкладено'}
@@ -208,7 +209,7 @@ export function PlanFields({
             />
           )}
         </Field>
-      </div>
+      </FieldRow>
     </div>
   )
 }

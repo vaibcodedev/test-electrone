@@ -7,6 +7,7 @@ import { DatePicker } from '@/components/common/form/date-picker'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { EVERY_WEEKS_OPTIONS, WEEKDAY_OPTIONS } from '../../../model/options'
+import { FieldRow } from '@/components/common/form/field-row'
 
 export interface RegularScheduleValue {
   period: RegularPeriod
@@ -51,7 +52,7 @@ export function RegularScheduleFields({
   )
   if (v.period === 'month')
     return (
-      <div className="grid grid-cols-2 items-start gap-3">
+      <FieldRow>
         <Field
           label="День надходження"
           htmlFor={`${id}-day`}
@@ -65,12 +66,12 @@ export function RegularScheduleFields({
           />
         </Field>
         {start}
-      </div>
+      </FieldRow>
     )
   if (v.period === 'week')
     return (
       <>
-        <div className="grid grid-cols-2 items-start gap-3">
+        <FieldRow>
           <Field label="День тижня" htmlFor={`${id}-weekday`}>
             <Choice
               id={`${id}-weekday`}
@@ -87,7 +88,7 @@ export function RegularScheduleFields({
               options={EVERY_WEEKS_OPTIONS}
             />
           </Field>
-        </div>
+        </FieldRow>
         {start}
       </>
     )

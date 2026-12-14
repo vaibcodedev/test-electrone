@@ -25,6 +25,7 @@ import { entryAmountLabel, entryDescription, entryTitle } from '../../model/labe
 import { hasMonthly } from '../../model/entry'
 import { useEntryDraft } from '../../hooks/use-entry-draft'
 import { OverpayFields } from '../overpay-fields'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const L = limitsOf(debtEntryInputSchema)
 const R = rangesOf(debtEntryInputSchema)
@@ -143,7 +144,7 @@ export function EntryDialog({
         onOpenChange(false)
       }}
     >
-      <div className="grid grid-cols-2 items-start gap-3">
+      <FieldRow>
         <NumberField
           id={`${id}-amount`}
           label={entryAmountLabel(kind, owe)}
@@ -174,7 +175,7 @@ export function EntryDialog({
             }}
           />
         </Field>
-      </div>
+      </FieldRow>
       <p className="-mt-2 text-caption text-muted-foreground">
         {`Не раніше ${fmtDayFull(debt.startAt)}: залишок «Станом на» вже враховує все, що було до того.`}
       </p>
@@ -227,7 +228,7 @@ export function EntryDialog({
       />
       {repay && (
         <>
-          <div className="grid grid-cols-2 items-start gap-3">
+          <FieldRow>
             {owe && (
               <NumberField
                 id={`${id}-charge`}
@@ -236,7 +237,7 @@ export function EntryDialog({
                 {...R.charge}
                 max={amount ?? R.charge?.max}
                 unit={unit}
-                placeholder="не обов’язково"
+                optional
                 value={charge}
                 onCommit={setCharge}
                 onValidityChange={fields.report('charge')}
@@ -252,15 +253,15 @@ export function EntryDialog({
                 />
               </Field>
             )}
-          </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_120px] items-start gap-3">
+          </FieldRow>
+          <FieldRow columns="money">
             <NumberField
               id={`${id}-spent`}
               label="Витратили в іншій валюті"
               hint="Якщо купували валюту для платежу"
               live
               {...R.spent}
-              placeholder="не обов’язково"
+              optional
               unit={CURRENCY_SIGN[spentCurrency]}
               value={spent}
               onCommit={setSpent}
@@ -273,10 +274,10 @@ export function EntryDialog({
                 onChange={setSpentCurrency}
               />
             </Field>
-          </div>
+          </FieldRow>
         </>
       )}
-      <Field label="Нотатка (необов’язково)" htmlFor={`${id}-note`}>
+      <Field label="Нотатка" optional htmlFor={`${id}-note`}>
         <Input
           id={`${id}-note`}
           value={note}

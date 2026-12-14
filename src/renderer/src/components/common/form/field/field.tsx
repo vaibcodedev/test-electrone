@@ -19,7 +19,8 @@ export function Field({
   error: errorProp,
   hint,
   count,
-  required
+  required,
+  optional
 }: {
   label: string
   children: ReactNode
@@ -31,6 +32,11 @@ export function Field({
    * field says so once it was left (blur) or the form tried to submit — never right on open.
    */
   required?: boolean
+  /**
+   * May stay empty: a quiet «(необов’язково)» after the label — the one way to say it (not in the label text, not as
+   * a placeholder). Part of the label, so the field is still named «Нотатка (необов’язково)».
+   */
+  optional?: boolean
   /** Shown under the control in the destructive colour; the label stays the same. */
   error?: ReactNode
   /** Quiet explanation under the control (hidden while there is an error). */
@@ -73,7 +79,15 @@ export function Field({
     >
       <div className="flex items-baseline justify-between gap-3">
         <FieldLabel id={labelId} htmlFor={forId}>
-          {label}
+          {optional ? (
+            // One inline run: FieldLabel is a flex row, and the mark as its own item stood 8px off and wrapped as
+            // a second column.
+            <span>
+              {label} <span className="font-normal text-muted-foreground">(необов’язково)</span>
+            </span>
+          ) : (
+            label
+          )}
         </FieldLabel>
         {shown && !viewMode && <CharCount length={shown.length} max={shown.max} />}
       </div>

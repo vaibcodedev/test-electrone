@@ -17,6 +17,8 @@ import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { CategorySelect } from '../../category-select'
+import { useBaseCurrency } from '../../../hooks/use-base-currency'
+import { FieldRow } from '@/components/common/form/field-row'
 
 const LIM_R = rangesOf(livingLimitInputSchema)
 const LIM_REQ = requiredOf(livingLimitInputSchema)
@@ -43,7 +45,7 @@ export function LivingLimitDialog({
   )
   const [amount, setAmount] = useState<number | null>(limit?.amount ?? null)
   const [amountTouched, setAmountTouched] = useState(false)
-  const [currency, setCurrency] = useState<Currency>(limit?.currency ?? 'UAH')
+  const [currency, setCurrency] = useState<Currency>(useBaseCurrency(limit?.currency))
   const create = useApiMutation('finance', 'createLivingLimit', { successMessage: 'Ліміт додано' })
   const update = useApiMutation('finance', 'updateLivingLimit', {
     successMessage: 'Ліміт збережено'
@@ -91,7 +93,7 @@ export function LivingLimitDialog({
           onChange={(c) => isLivingCategory(c) && setCategory(c)}
         />
       </Field>
-      <div className="grid grid-cols-[1fr_120px] items-start gap-3">
+      <FieldRow columns="money">
         <NumberField
           id={`${id}-amount`}
           label="На місяць"
@@ -99,6 +101,7 @@ export function LivingLimitDialog({
           autoFocus
           live
           {...LIM_R.amount}
+          currency={currency}
           value={amount}
           onCommit={(v) => {
             setAmount(v)
@@ -110,7 +113,7 @@ export function LivingLimitDialog({
         <Field label="Валюта" htmlFor={`${id}-currency`}>
           <CurrencySelect id={`${id}-currency`} value={currency} onChange={setCurrency} />
         </Field>
-      </div>
+      </FieldRow>
     </FormDialog>
   )
 }
