@@ -11,7 +11,7 @@ const GRID = '@sm:grid-cols-2 @3xl:grid-cols-4'
 /** «Найближчий платіж»: the sum big (the date when there is no sum), then «дата · борг» — the name ends with «…». */
 function NextTile({ next }: { next: DebtSummary['next'] }): ReactElement {
   if (!next)
-    return <StatTile size="compact" label="Найближчий платіж" value={null} empty="Платежів немає" />
+    return <StatTile size="compact" label="Найближчий платіж" value={null} empty="платежів немає" />
   const day = fmtDay(next.at)
   const exact = next.amount ? `≈ ${fmtMoney(next.amount, next.currency)} · ` : ''
   return (
@@ -63,21 +63,21 @@ export function DebtsSummary({ summary }: { summary: DebtSummary | undefined }):
         label="Я винен"
         value={owe.main}
         hint={owe.others}
-        empty={owe.main ? undefined : 'Нікому не винні'}
+        empty={owe.main ? undefined : 'нікому не винні'}
       />
       <StatTile
         size="compact"
         label="Мені винні"
         value={owed.main}
         hint={owed.others}
-        empty={owed.main ? undefined : 'Вам ніхто не винен'}
+        empty={owed.main ? undefined : 'вам ніхто не винен'}
       />
       <StatTile
         size="compact"
         label={`До сплати ${inMonth(currentMonth())}`}
         value={due.main}
         hint={due.others}
-        empty={due.main ? undefined : moneyEntries(summary.owe).length ? 'Усе сплачено' : 'Нічого'}
+        empty={due.main ? undefined : moneyEntries(summary.owe).length ? 'усе сплачено' : 'нічого'}
       />
       <NextTile next={summary.next} />
     </StatTileRow>
