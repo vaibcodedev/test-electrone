@@ -8,8 +8,9 @@ import { fmtDay } from '@/lib/format/format'
 import { MoneyValue } from '@/components/common/data/money-value'
 import { FoldButton } from '@/components/common/data/fold-button'
 import { useFold } from '@/hooks/ui/use-fold'
-import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { IconAction } from '@/components/common/actions/icon-action'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Item,
@@ -42,9 +43,10 @@ export function UnpaidSubscriptions({
   const navigate = useNavigate()
   // A billing day is a date, not a moment: missed once the day is over, so today stays «спишеться».
   const missed = (ts: number): boolean => isOverdue(startOfDay(ts).getTime(), false)
-  // A past date «мало списатися»: the row is unpaid, «списання було» read as if the money was taken.
+  // A past date is said as «прострочено з …» in the warn colour, one line: a badge beside «мало списатися» wrapped
+  // into two lines in a narrow card, and the date under it was cut.
   const dueText = (ts: number): string =>
-    `${missed(ts) ? 'мало списатися' : 'спишеться'} ${fmtDay(ts)}`
+    `${missed(ts) ? 'прострочено з' : 'спишеться'} ${fmtDay(ts)}`
   const unpaid = useMemo(() => rows?.filter((r) => !r.expenseId) ?? [], [rows])
   const fold = useFold(unpaid)
   return (
@@ -97,26 +99,31 @@ export function UnpaidSubscriptions({
                     <ItemTitle className="w-full truncate" title={s.title}>
                       {s.title}
                     </ItemTitle>
+                    {/* Two even lines (sum, then date: red when missed); the check is an icon, so the text
+                        keeps the card's width instead of wrapping beside a wide button. */}
                     <ItemDescription className="text-caption">
                       {!s.ownExpense && 'Платить клієнт · '}
                       <MoneyValue amount={s.amount} currency={s.currency} />
                     </ItemDescription>
-                    {/* The date is never cut: with the badge it wraps instead. */}
-                    <ItemDescription className="line-clamp-none flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption">
-                      {missed(s.dueAt) && <Badge variant="destructive">Прострочено</Badge>}
-                      <span>{dueText(s.dueAt)}</span>
+                    <ItemDescription
+                      className={cn(
+                        'line-clamp-none text-caption',
+                        missed(s.dueAt) && 'font-medium text-destructive'
+                      )}
+                    >
+                      {dueText(s.dueAt)}
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
-                    <Button
-                      size="xs"
+                    <IconAction
+                      label={`Позначити «${s.title}» оплаченим`}
                       variant="subtle"
-                      aria-label={`Позначити «${s.title}» оплаченим`}
+                      size="icon-sm"
                       disabled={setPaid.isPending}
                       onClick={() => setPaid.mutate({ id: s.id, month, paid: true })}
                     >
-                      <Check /> Позначити
-                    </Button>
+                      <Check />
+                    </IconAction>
                   </ItemActions>
                 </Item>
               ))}

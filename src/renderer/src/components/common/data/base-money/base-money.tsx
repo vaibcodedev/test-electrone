@@ -1,10 +1,31 @@
 import type { ReactElement } from 'react'
 import { hasForeign, type BaseMoney } from '@shared/domain/finance'
-import { fmtMoney, fmtMoneyCompact, fmtMoneyShort } from '@/lib/format/format'
+import { fmtMoney, fmtMoneyShort } from '@/lib/format/format'
 import { breakdownLines, pendingLine } from '@/lib/format/base-money'
 import { cn } from '@/lib/utils'
 import { MoneyValue } from '@/components/common/data/money-value'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+
+/**
+ * The approximate sum on a tile: the currency sign instead of its name, kopecks kept under 100 000, thousands from
+ * 100 000 («≈ 114,5 тис. ₴», not a «≈ 114,5 тис. г…» cut at the tile's edge).
+ */
+function fmtApprox(amount: number, currency: string): string {
+  const abs = Math.abs(amount)
+  const whole = abs >= 100_000 || Number.isInteger(amount)
+  try {
+    return new Intl.NumberFormat('uk-UA', {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+      notation: abs >= 100_000 ? 'compact' : 'standard',
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: abs >= 100_000 ? 1 : whole ? 0 : 2
+    }).format(amount)
+  } catch {
+    return fmtMoneyShort(amount, currency)
+  }
+}
 
 /** As MoneyValue: never wider than its tile, the line breaks before the currency. */
 const FIT = 'inline-block max-w-full overflow-x-clip text-ellipsis align-bottom tabular-nums'
@@ -31,7 +52,7 @@ export function BaseMoneyValue({
   const pending = pendingLine(money)
   const muted = tone === 'ink' ? 'text-ink-muted' : 'text-muted-foreground'
   const exact = `${prefix}${fmtMoney(money.total, money.base)}`
-  const short = `${prefix}${(Number.isInteger(money.total) ? fmtMoneyShort : fmtMoneyCompact)(money.total, money.base)}`
+  const short = `${prefix}${fmtApprox(money.total, money.base)}`
   return (
     <span className={cn('flex min-w-0 flex-col', className)}>
       {hasForeign(money) ? (
