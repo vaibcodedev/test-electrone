@@ -2,8 +2,7 @@ import type { Currency } from '@shared/domain/crm'
 import { ratesIn } from '@shared/domain/exchange-rates'
 import { localDay, type RateSide } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
-import { fmtMoney } from '@/lib/format/format'
-import { dayText, rateText } from '@/lib/format/base-money'
+import { dayText, fmtBase, rateText } from '@/lib/format/base-money'
 
 /**
  * Under the amount of an expense or income in a foreign currency: what it is in the base currency of the sums
@@ -26,5 +25,5 @@ export function useBaseEstimate(
   const rate = ratesIn(base, bank?.rates ?? []).find((r) => r.currency === currency)?.[side]
   if (!rate)
     return `У підсумках сума піде в ${base} за курсом на день операції — Vault підтягне його, щойно буде зв’язок з банком.`
-  return `≈ ${fmtMoney(amount * rate, base)} за курсом на сьогодні: ${rateText(rate, currency, base)}.${later}`
+  return `≈ ${fmtBase(amount * rate, base)} за курсом на сьогодні: ${rateText(rate, currency, base)}.${later}`
 }
