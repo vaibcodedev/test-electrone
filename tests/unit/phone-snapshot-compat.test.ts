@@ -15,14 +15,11 @@ import { withPendingMoney } from '../../src/mobile/model/pending-money'
 import { withPhoneTicks } from '../../src/mobile/model/pending'
 import { withPhoneMarks } from '../../src/mobile/model/regular-marks'
 import { sectionView, sectionViews } from '../../src/mobile/model/sections'
-import type { PhoneSources } from '@main/services/phone/sources'
 import { inboxSetup, type InboxSetup } from './support/phone-inbox'
-import { OP_SAMPLES, OP_TYPES } from './support/phone-op-samples'
+import { fullSnapshot } from './support/phone-full-snapshot'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
 vi.mock('@main/core/logger', async () => (await import('./support/electron-mock')).loggerMock)
-
-const { buildSnapshot } = await import('@main/services/phone/snapshot-builder')
 
 /** The parts of a zod 4 schema this walk reads. */
 interface Node {
@@ -83,21 +80,7 @@ let s: InboxSetup
 let FULL: PhoneSnapshot
 beforeAll(async () => {
   s = await inboxSetup()
-  // A record in every section, made as the phone makes them.
-  for (const t of OP_TYPES)
-    if (
-      !t.endsWith('.update') &&
-      !['id', 'templateId', 'run', 'debtId', 'planId'].some((k) => k in OP_SAMPLES[t])
-    )
-      await s.send(OP_SAMPLES[t])
-  expect((await s.take()).rejected).toBe(0)
-  FULL = await buildSnapshot(
-    { ...s.api, pins: { refs: async () => [] } } as unknown as PhoneSources,
-    PHONE_SECTIONS,
-    s.clock.now,
-    't',
-    { key: s.key, sections: [...PHONE_SECTIONS], platforms: [] }
-  )
+  FULL = await fullSnapshot(s)
 })
 afterAll(() => s.close())
 
@@ -120,7 +103,7 @@ function shown(snapshot: PhoneSnapshot): number {
 }
 
 describe('snapshots of other Vaults', () => {
-  it('the samples hold every section, and the full one passes as it is', () => {
+  it('Vault’s snapshot holds every section and passes as it is', () => {
     expect(Object.keys(FULL.sections).sort()).toEqual([...PHONE_SECTIONS].sort())
     expect(parseSnapshot(JSON.stringify(FULL))).not.toBeNull()
     expect(shown(FULL)).toBeGreaterThan(0)
