@@ -1,7 +1,10 @@
 import type { ReactElement } from 'react'
 import { parseISO } from 'date-fns'
 import { Bar, BarChart, XAxis } from 'recharts'
-import { fmtDayFull } from '@/lib/format/format'
+import { fmtDayFull, fmtNumber } from '@/lib/format/format'
+import { BAR, X_AXIS } from '@/lib/ui/chart-axis'
+import { useChartMotion } from '@/hooks/ui/use-chart-motion'
+import { ChartCardTable } from '@/components/common/data/chart-card'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import {
@@ -28,6 +31,7 @@ export function Activity({
   /** Place on the home grid (gridRow). */
   className?: string
 }): ReactElement {
+  const motion = useChartMotion()
   const total = data.reduce((s, d) => s + d.count, 0)
   const rows = data.map((d) => ({ ...d, label: fmtDayFull(parseISO(d.day).getTime()) }))
   const today = data.at(-1)?.day
@@ -52,6 +56,8 @@ export function Activity({
             className="aspect-auto min-h-32 w-full flex-1 basis-0"
           >
             <BarChart
+              role="img"
+              aria-label={`Зроблено за 2 тижні: ${total}, стовпчики за днями`}
               data={rows}
               margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
               barCategoryGap={2}
@@ -62,7 +68,8 @@ export function Activity({
                 interval="preserveEnd"
                 minTickGap={2}
                 tickFormatter={(day: string) => String(Number(day.slice(8)))}
-                tickLine={false}
+                {...X_AXIS}
+                // The baseline carries the 14 slots of a quiet fortnight (docs/design-system.md → Графіки).
                 axisLine={{ stroke: 'var(--border)' }}
                 tickMargin={6}
                 tick={({ x, y, payload }) => (
@@ -79,7 +86,6 @@ export function Activity({
                 )}
               />
               <ChartTooltip
-                cursor={false}
                 content={
                   <ChartTooltipContent
                     hideIndicator
@@ -87,14 +93,17 @@ export function Activity({
                   />
                 }
               />
-              <Bar
-                dataKey="count"
-                fill="var(--color-count)"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={32}
-              />
+              <Bar dataKey="count" fill="var(--color-count)" {...BAR} {...motion} />
             </BarChart>
           </ChartContainer>
+          <ChartCardTable
+            caption="Зроблено за 2 тижні"
+            data={{
+              slot: 'День',
+              columns: ['Зроблено'],
+              rows: rows.map((r) => ({ label: r.label, cells: [fmtNumber(r.count)] }))
+            }}
+          />
         </div>
       )}
     </ListCard>

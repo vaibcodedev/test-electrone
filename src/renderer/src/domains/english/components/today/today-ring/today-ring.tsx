@@ -18,7 +18,10 @@ export function TodayRing({ done, total }: { done: number; total: number }): Rea
         // ChartContainer paints the track bg-muted, which is the card's own colour in the dark theme.
         className="aspect-square size-10 [&_.recharts-radial-bar-background-sector]:fill-foreground/20"
       >
+        {/* No accessibility layer: the wrapper is the image («Готово X з Y»); a focusable svg inside it was a tab stop
+        with nothing to say. */}
         <RadialBarChart
+          accessibilityLayer={false}
           data={[{ done: pct }]}
           startAngle={90}
           endAngle={-270}
