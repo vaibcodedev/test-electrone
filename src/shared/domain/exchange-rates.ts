@@ -77,8 +77,8 @@ export function pairRate(rates: readonly RatePrices[], from: string, to: string)
 }
 
 /**
- * Every other currency of Vault in `base`: selling it brings `pairRate(c → base)`, buying it costs `1 / pairRate(base
- * → c)`. The older of the two rates crossed dates it (and names its source).
+ * Every other currency of Vault in `base`: selling it brings `pairRate(c → base)`, buying it costs what selling
+ * `base` for it takes. The older of the two rates crossed dates it (and names its source).
  */
 export function ratesIn(base: Currency, rates: ExchangeRate[]): BaseRate[] {
   const of = (c: Currency): ExchangeRate | undefined => rates.find((r) => r.currency === c)
@@ -86,14 +86,16 @@ export function ratesIn(base: Currency, rates: ExchangeRate[]): BaseRate[] {
   for (const c of CURRENCIES) {
     if (c === base) continue
     const sell = pairRate(rates, c, base)
-    const back = pairRate(rates, base, c)
-    if (!sell || !back) continue
+    // What 1 unit of c costs in UAH, over what 1 unit of base brings: the same as 1 / pairRate(base → c), unrounded.
+    const cost = c === UAH ? 1 : of(c)?.buy
+    const back = base === UAH ? 1 : of(base)?.sell
+    if (!sell || !cost || !back) continue
     const used = [of(c), of(base)].filter((r): r is ExchangeRate => !!r)
     const oldest = used.reduce((a, b) => (b.fetchedAt < a.fetchedAt ? b : a))
     out.push({
       currency: c,
       sell,
-      buy: round(1 / back),
+      buy: round(cost / back),
       source: oldest.source,
       at: oldest.fetchedAt
     })

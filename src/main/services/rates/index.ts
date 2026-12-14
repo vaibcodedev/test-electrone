@@ -31,7 +31,7 @@ export const FIRST_TICK_MS = 10_000
 export type RatesMode = 'live' | 'quiet' | 'off'
 
 export interface RatesDeps {
-  store: ExchangeRateStore
+  store: Pick<ExchangeRateStore, 'all' | 'newest' | 'put'>
   transport: RatesTransport
   mode: RatesMode
   /** «Підтягувати курси автоматично». */

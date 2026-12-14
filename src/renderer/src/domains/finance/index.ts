@@ -47,5 +47,16 @@ export const manifest = defineDomain({
       import('./components/dialogs/subscription-dialog').then((m) => ({
         default: m.SubscriptionDialog
       }))
-  }
+  },
+  settingsCards: [
+    {
+      // «Курси валют»: the bank rates plans and withdrawals count with, after the bookmarks' card (25).
+      id: 'rates',
+      order: 30,
+      load: () =>
+        import('./components/rates-settings-card').then((m) => ({
+          default: m.RatesSettingsCard
+        }))
+    }
+  ]
 })
