@@ -58,6 +58,7 @@ import type {
   UpdatesApi
 } from './system'
 import type { PhoneApi } from './phone'
+import type { RatesApi } from './rates'
 import type { WhatsNewApi } from './whats-new'
 import type { WhatsNewState } from '../domain/whats-new'
 import type { TelegramApi } from './telegram'
@@ -101,6 +102,7 @@ export interface Api {
   finance: FinanceApi
   debts: DebtsApi
   plans: PlansApi
+  rates: RatesApi
   jobs: JobsApi
   devProjects: DevProjectsApi
   github: GithubApi
@@ -244,6 +246,7 @@ export type {
 } from './system'
 export type { TelegramApi } from './telegram'
 export type { PhoneApi } from './phone'
+export type { RatesApi } from './rates'
 export type { WhatsNewApi } from './whats-new'
 export type { TimerApi } from './time'
 export type { IdeasApi, BoardsApi, CardsApi, ChecklistsApi, EventsApi, NotesApi } from './workspace'

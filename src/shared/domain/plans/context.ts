@@ -2,6 +2,7 @@
 
 import type { Currency } from '../crm'
 import type { DebtTerms } from '../debt-estimates'
+import type { BaseRate } from '../exchange-rates'
 import type {
   ExpenseCategory,
   MoneyByCurrency,
@@ -53,6 +54,11 @@ export interface PlanContext {
   withdrawalFees: { currency: Currency; share: number }[]
   /** The latest withdrawal of a currency into the base one: the selling rate's default. */
   lastRates: { currency: Currency; rate: number; at: number }[]
+  /**
+   * The latest bank rates in the base currency (selling and buying), taken by Vault itself: after the person's own, before
+   * the latest withdrawal. Optional: none while «Підтягувати курси автоматично» is off, nor in an older build's context.
+   */
+  autoRates?: BaseRate[]
   /** Active regular payments I pay myself (a client-paid one never counts). */
   regularPayments: {
     id: string

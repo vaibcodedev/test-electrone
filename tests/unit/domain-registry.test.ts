@@ -228,7 +228,8 @@ describe('domain registry', () => {
       'extension',
       'telegram',
       'phone',
-      'bookmarks'
+      'bookmarks',
+      'rates'
     ])
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length)
     const shown = overlays()

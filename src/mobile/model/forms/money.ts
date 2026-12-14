@@ -6,6 +6,7 @@ import { entryDescription, entryTitle } from '@/domains/finance/debts/model/labe
 import { fmtMoney } from '@/lib/format/format'
 import type { DebtDirection } from '@shared/domain/debts'
 import { DEBT_ENTRY_PHONE_KINDS } from '@shared/domain/phone'
+import { pairRate } from '@shared/domain/exchange-rates'
 import { BALANCE_PREFIX } from '../money'
 import { CURRENCY_OPTIONS, currencyUnit, dayOf } from './options'
 import type { Draft, FormContext, FormSpec } from './types'
@@ -23,14 +24,17 @@ const platformsOf = (
 ): NonNullable<NonNullable<FormContext['snapshot']['sections']['income']>['platforms']> =>
   S(ctx).income?.platforms ?? []
 
-/** The last real rate of the pair (1 between two currencies is the old default, not a rate). */
+/**
+ * The last real rate of the pair (1 between two currencies is the old default, not a rate); none — the bank's latest
+ * one Vault sent (as the desktop's form).
+ */
 function lastRate(ctx: FormContext, from: unknown, to: unknown): number | null {
+  if (typeof from !== 'string' || typeof to !== 'string' || from === to) return null
   const list: Withdrawal[] = S(ctx).income?.withdrawals ?? []
   const w = list.find(
-    (x) =>
-      x.currency === from && x.receivedCurrency === to && from !== to && x.rate > 0 && x.rate !== 1
+    (x) => x.currency === from && x.receivedCurrency === to && x.rate > 0 && x.rate !== 1
   )
-  return w?.rate ?? null
+  return w?.rate ?? pairRate(S(ctx).income?.rates ?? [], from, to)
 }
 
 const num = (v: unknown): number => (typeof v === 'number' ? v : 0)

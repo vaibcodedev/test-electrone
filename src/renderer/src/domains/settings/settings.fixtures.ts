@@ -20,6 +20,7 @@ export const SETTINGS: Settings = {
   weeklyReviewTime: '18:00',
   captureEnabled: true,
   fetchLinkMeta: true,
+  autoRates: true,
   capturePort: 47219,
   hiddenNavHubs: [],
   hiddenNavItems: [],

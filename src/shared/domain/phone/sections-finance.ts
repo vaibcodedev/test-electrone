@@ -100,7 +100,12 @@ export const incomeSchema = z.object({
   /** «Виплати з платформ» of the record months, newest first. Older snapshots have none. */
   withdrawals: z.array(withdrawalSchema).optional(),
   /** «Гроші на платформах» (platforms of the CRM, not archived, not direct orders). Older snapshots have none. */
-  platforms: z.array(platformBalanceSchema).optional()
+  platforms: z.array(platformBalanceSchema).optional(),
+  /**
+   * The bank's latest rates against UAH (selling and buying), for the rate of a new withdrawal when no earlier one of the
+   * pair has it. Not while «Підтягувати курси автоматично» is off; older snapshots have none.
+   */
+  rates: z.array(z.object({ currency: str, sell: num, buy: num })).optional()
 })
 
 export const expensesSchema = z.object({

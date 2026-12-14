@@ -17,6 +17,7 @@ import {
   type CashBalance,
   type PlanContext
 } from '@shared/domain/plans'
+import { ratesIn } from '@shared/domain/exchange-rates'
 import {
   cashBalances,
   expenses,
@@ -166,6 +167,7 @@ export abstract class PlansContext extends PlansSettings {
         .filter(([, v]) => v.amount > 0)
         .map(([currency, v]) => ({ currency, share: Math.min(1, v.fee / v.amount) })),
       lastRates: [...lastRates].map(([currency, v]) => ({ currency, ...v })),
+      autoRates: ratesIn(base, this.sources.autoRates()),
       regularPayments: this.db
         .select()
         .from(subscriptions)

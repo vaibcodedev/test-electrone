@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { fmtRate } from '@/lib/format/money'
+import { useDefaultRate } from './use-default-rate'
 
 const WD_L = limitsOf(withdrawalInputSchema)
 const WD_R = rangesOf(withdrawalInputSchema)
@@ -49,8 +50,6 @@ export function WithdrawalDialog({
   const fields = useInvalidFields()
   const { data: platformList = [] } = useApi('platforms', 'list', { includeArchived: true })
   const { data: overview } = useApi('finance', 'overview')
-  // Without arguments: every withdrawal, newest first — the last rate of the pair is the default.
-  const { data: history = [] } = useApi('finance', 'withdrawals')
   // Untouched new record: «Звідки» is the platform holding the most money, its currency follows the
   // platform. A balance only shrinks by withdrawals in the platform's own currency.
   const [platformPick, setPlatformPick] = useState<string | null>(
@@ -67,18 +66,9 @@ export function WithdrawalDialog({
   const [amountTouched, setAmountTouched] = useState(false)
   const [fee, setFee] = useState<number | null>(w?.fee ?? 0)
   const [receivedCurrency, setReceivedCurrency] = useState<Currency>(w?.receivedCurrency ?? 'UAH')
-  // A new record never starts from a made-up 1: the last real rate of this pair, otherwise empty.
-  // Rate 1 between two currencies is the old default, not a rate, so it is skipped.
-  const lastRate = history.find(
-    (x) =>
-      x.currency === currency &&
-      x.receivedCurrency === receivedCurrency &&
-      x.currency !== x.receivedCurrency &&
-      x.rate > 0 &&
-      x.rate !== 1
-  )?.rate
+  const fallback = useDefaultRate(currency, receivedCurrency)
   const [ratePick, setRate] = useState<number | null | undefined>(w?.rate)
-  const rate = ratePick !== undefined ? ratePick : (lastRate ?? null)
+  const rate = ratePick !== undefined ? ratePick : fallback.rate
   // A stored value equal to the calculation was auto → keep the field empty so edits recalculate it.
   const [received, setReceived] = useState<number | null>(
     w && w.received !== receivedOf(w.amount, w.fee, w.rate) ? w.received : null
@@ -212,8 +202,8 @@ export function WithdrawalDialog({
             hint={
               hasAmount && rate === 1
                 ? `Курс 1:1 для ${currency} → ${receivedCurrency} — перевірте`
-                : ratePick === undefined && lastRate !== undefined
-                  ? 'Як у минулій виплаті'
+                : ratePick === undefined
+                  ? fallback.hint
                   : undefined
             }
           />

@@ -80,6 +80,11 @@ export const settingsSchema = z.object({
    * picture (the same request as opening the page). Off — no request at all.
    */
   fetchLinkMeta: z.boolean(),
+  /**
+   * «Підтягувати курси автоматично»: the latest exchange rates are asked of a bank (monobank, NBU as the fallback)
+   * every few hours. Off — no request, and no bank rate is offered in plans or forms.
+   */
+  autoRates: z.boolean(),
   capturePort: z.number().int().min(1024).max(65535),
   /**
    * Sidebar groups switched off in «Налаштування → Меню». Only hidden ones are stored, so a new group starts

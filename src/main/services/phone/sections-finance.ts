@@ -106,6 +106,11 @@ export async function incomeSection(
         currency: r.receivedCurrency
       }))
     })
+  const rates = ((await src.rates?.state())?.rates ?? []).map((r) => ({
+    currency: r.currency,
+    sell: r.sell,
+    buy: r.buy
+  }))
   return {
     months,
     other,
@@ -113,7 +118,8 @@ export async function incomeSection(
     regular,
     regularMonths,
     withdrawals: await withdrawalsIn(src, range),
-    platforms: await platformBalances(src)
+    platforms: await platformBalances(src),
+    ...(rates.length ? { rates } : {})
   }
 }
 
