@@ -9,6 +9,12 @@ import type { DropAnimation, Modifier } from '@dnd-kit/core'
 /** `--ease-soft` of globals.css, for APIs that take an easing string. */
 export const EASE_SOFT = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
+/** The same curve in the spelling recharts' `animationEasing` takes (no spaces). */
+export const EASE_SOFT_CHART = 'cubic-bezier(0.22,1,0.36,1)' as const
+
+/** A chart's marks growing in when it first shows (useChartMotion). */
+export const CHART_ENTER_MS = 300
+
 export const reducedMotion = (): boolean =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
