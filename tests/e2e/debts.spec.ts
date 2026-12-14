@@ -168,6 +168,8 @@ test.describe('фінанси: борги', () => {
     await expect(pane.getByText('Платіж').first()).toBeVisible()
 
     await pane.getByRole('button', { name: 'У кошик' }).click()
+    // A debt with a history says what goes with it, then goes.
+    await win.getByRole('alertdialog').getByRole('button', { name: 'У кошик' }).click()
     await expect(pane).toHaveCount(0)
     await expect.poll(async () => await rpc('debts.get', debt.id)).toBeNull()
     // Another change refetches everything active: the gone record's reads stay quiet.
