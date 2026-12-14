@@ -41,15 +41,25 @@ const FOREIGN = CURRENCIES.filter((c) => c !== 'UAH')
 const sane = (n: number | undefined): n is number =>
   typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= 1000
 
-const monobankSchema = z.array(
-  z.object({
-    currencyCodeA: z.number(),
-    currencyCodeB: z.number(),
-    rateBuy: z.number().optional(),
-    rateSell: z.number().optional(),
-    rateCross: z.number().optional()
+/**
+ * The rows of a list that have the shape, each checked on its own: a broken row of a currency Vault does not use (a
+ * `null` rate of an exotic one) never throws away the rows it does use. Not a list — none.
+ */
+function rowsOf<T>(body: unknown, row: z.ZodType<T>): T[] | null {
+  if (!Array.isArray(body)) return null
+  return body.flatMap((r) => {
+    const ok = row.safeParse(r)
+    return ok.success ? [ok.data] : []
   })
-)
+}
+
+const monobankRow = z.object({
+  currencyCodeA: z.number(),
+  currencyCodeB: z.number(),
+  rateBuy: z.number().optional(),
+  rateSell: z.number().optional(),
+  rateCross: z.number().optional()
+})
 
 /**
  * monobank's list: the pairs «currency → UAH». The bank buys at `rateBuy` (the person sells) and sells at `rateSell`;
@@ -57,11 +67,11 @@ const monobankSchema = z.array(
  * the two swapped never makes buying cheaper than selling.
  */
 export function parseMonobank(body: unknown): SourceRate[] {
-  const list = monobankSchema.safeParse(body)
-  if (!list.success) return []
+  const list = rowsOf(body, monobankRow)
+  if (!list) return []
   const out: SourceRate[] = []
   for (const c of FOREIGN) {
-    const row = list.data.find((r) => r.currencyCodeA === ISO[c] && r.currencyCodeB === UAH_CODE)
+    const row = list.find((r) => r.currencyCodeA === ISO[c] && r.currencyCodeB === UAH_CODE)
     if (!row) continue
     const prices =
       sane(row.rateBuy) && sane(row.rateSell)
@@ -75,15 +85,15 @@ export function parseMonobank(body: unknown): SourceRate[] {
   return out
 }
 
-const nbuSchema = z.array(z.object({ cc: z.string(), rate: z.number() }))
+const nbuRow = z.object({ cc: z.string(), rate: z.number() })
 
 /** The NBU's list: the official rate of each currency in UAH (`cc` — the letter code). */
 export function parseNbu(body: unknown): SourceRate[] {
-  const list = nbuSchema.safeParse(body)
-  if (!list.success) return []
+  const list = rowsOf(body, nbuRow)
+  if (!list) return []
   const out: SourceRate[] = []
   for (const c of FOREIGN) {
-    const rate = list.data.find((r) => r.cc === c)?.rate
+    const rate = list.find((r) => r.cc === c)?.rate
     if (sane(rate)) out.push({ currency: c, sell: rate, buy: rate })
   }
   return out
