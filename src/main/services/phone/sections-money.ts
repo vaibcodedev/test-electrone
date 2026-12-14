@@ -63,7 +63,8 @@ export async function livingMonths(
         currency: r.currency,
         limit: r.limit,
         spent: r.spent,
-        otherCurrencies: { ...r.otherCurrencies }
+        otherCurrencies: { ...r.otherCurrencies },
+        ...(r.converted ? { converted: { ...r.converted } } : {})
       })),
       budget: { ...l.budget },
       spent: { ...l.spent }

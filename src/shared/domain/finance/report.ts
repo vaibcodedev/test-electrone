@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { idSchema, monthKeySchema, timestampSchema, patchOf } from '../common'
 import { CURRENCIES, type Currency } from '../crm'
 import type { ExpenseCategory } from './expenses'
+import type { BaseMoney, RowInBase } from './convert'
 
 /* ───────────── Withdrawals ───────────── */
 
@@ -62,6 +63,8 @@ export interface IncomeRow {
   net: number
   currency: Currency
   paidAt: number
+  /** The stage's net in the base currency at the rate of the day it was paid (none — it is in the base itself). */
+  inBase?: RowInBase
 }
 
 export type MoneyByCurrency = Partial<Record<Currency, number>>
@@ -97,6 +100,27 @@ export interface MonthReport {
   /** The same for regular incomes: `due − received` is «N доходів ще не позначено». */
   regularIncomeDue: number
   regularIncomeReceived: number
+  /** The same month as one number per tile, in the base currency (convert.ts). */
+  inBase: MonthInBase
+}
+
+/**
+ * A month in the base currency: every amount at the rate of its own day (convert.ts), the breakdown by currency under
+ * each number, amounts still without a rate apart («курс уточнюється»).
+ */
+export interface MonthInBase {
+  base: Currency
+  /** «Отримано»: contracts before the platform fee and other income. */
+  received: BaseMoney
+  fees: BaseMoney
+  /** «На руки»: contracts after the fee and other income. */
+  income: BaseMoney
+  /** «Витрати»: expenses, connects and withdrawal fees — one rule with the chart and «Підсумки тижня». */
+  spent: BaseMoney
+  /** income − spent. */
+  profit: BaseMoney
+  /** «Витрати за категоріями» (connects included), biggest first. */
+  byCategory: { category: ExpenseCategory; money: BaseMoney }[]
 }
 
 export const monthQuerySchema = z.object({ month: monthKeySchema })
@@ -120,6 +144,8 @@ export interface FinanceOverview {
     income: MoneyByCurrency
     expenses: MoneyByCurrency
     profit: MoneyByCurrency
+    /** The same three in the base currency (expenses — with connects and withdrawal fees). */
+    inBase: { income: BaseMoney; spent: BaseMoney; profit: BaseMoney }
   }[]
   /** Net earned on each platform minus withdrawals from it = still on the platform. */
   platformBalances: { platformId: string; name: string; currency: Currency; balance: number }[]

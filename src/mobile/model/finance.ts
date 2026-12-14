@@ -14,6 +14,7 @@ import {
   prose,
   sum,
   sums,
+  tileSum,
   tileSums
 } from './helpers'
 import {
@@ -59,19 +60,42 @@ const phoneNote = (m: Month, side?: 'income' | 'expenses'): string | undefined =
   return fromPhone(side ? p[side] : p.income + p.expenses, p.changed)
 }
 
+/**
+ * A month's total as one number in the base currency, as Vault counted it (each amount at the rate of its day); amounts
+ * still without a rate follow it apart. null — an older snapshot, or the phone added entries on top (pending-money.ts
+ * counts them by currency): then the sums by currency stand.
+ */
+function inBase(m: Month, side: 'income' | 'spent' | 'profit', tile = false): string | null {
+  const b = m.inBase
+  if (!b || m.pending) return null
+  const unrated: Record<string, number> =
+    side === 'profit' ? { ...b.unrated.income } : { ...b.unrated[side] }
+  if (side === 'profit')
+    for (const [c, v] of Object.entries(b.unrated.spent)) unrated[c] = (unrated[c] ?? 0) - v
+  const main = (tile ? tileSum : sum)(b[side], b.base)
+  const rest = sums(unrated)
+  return rest ? `${main} · ${rest} без курсу` : main
+}
+
 const monthEntry = (m: Month, aside: string): Entry =>
   entry({
     key: `m-${m.month}`,
     title: monthName(m.month),
-    hint: `Прибуток: ${none(sums(m.profit))}`,
+    hint: `Прибуток: ${inBase(m, 'profit') ?? none(sums(m.profit))}`,
     aside,
     marks: m.pending ? [PHONE_MARK] : undefined,
     blocks: [
       {
         type: 'hero',
         label: 'Прибуток',
-        value: none(sums(m.profit)),
-        caption: [`Дохід: ${list(m.incomeTotal)}. Витрати: ${list(m.expenses)}.`, phoneNote(m)]
+        value: inBase(m, 'profit') ?? none(sums(m.profit)),
+        caption: [
+          `Дохід: ${inBase(m, 'income') ?? list(m.incomeTotal)}. Витрати: ${inBase(m, 'spent') ?? list(m.expenses)}.`,
+          m.inBase && !m.pending
+            ? `Усе в ${m.inBase.base} за курсом дня кожної операції.`
+            : undefined,
+          phoneNote(m)
+        ]
           .filter(Boolean)
           .join(' ')
       },
@@ -98,11 +122,19 @@ const monthTiles = (m: Month | undefined): Figure[] | undefined =>
   m && [
     {
       label: `Дохід · ${monthName(m.month)}`,
-      value: none(tileSums(m.incomeTotal)),
+      value: inBase(m, 'income', true) ?? none(tileSums(m.incomeTotal)),
       hint: phoneNote(m, 'income')
     },
-    { label: 'Витрати', value: none(tileSums(m.expenses)), hint: phoneNote(m, 'expenses') },
-    { label: 'Прибуток', value: none(tileSums(m.profit)), hint: phoneNote(m) }
+    {
+      label: 'Витрати',
+      value: inBase(m, 'spent', true) ?? none(tileSums(m.expenses)),
+      hint: phoneNote(m, 'expenses')
+    },
+    {
+      label: 'Прибуток',
+      value: inBase(m, 'profit', true) ?? none(tileSums(m.profit)),
+      hint: phoneNote(m)
+    }
   ]
 
 const platform = (name: string | null): Mark[] => (name ? [{ text: name, tone: 'outline' }] : [])

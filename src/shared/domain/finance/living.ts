@@ -5,6 +5,7 @@ import { patchOf } from '../common'
 import { CURRENCIES, type Currency } from '../crm'
 import { EXPENSE_CATEGORIES, type Expense, type ExpenseCategory } from './expenses'
 import type { MoneyByCurrency } from './report'
+import type { RowInBase } from './convert'
 
 /* ───────────── «На життя» ───────────── */
 
@@ -62,8 +63,16 @@ export interface LivingRow {
   currency: Currency
   limit: number
   spent: number
-  /** Same category in currencies without a limit of their own: shown next to it, never converted. */
+  /**
+   * Same category in currencies without a limit of their own, not counted in `spent`: shown next to it (all of them
+   * when the limit is not in the base currency; only those still without a rate when it is).
+   */
   otherCurrencies: MoneyByCurrency
+  /**
+   * A limit in the base currency: the other currencies of its category (without a limit of their own) counted into
+   * `spent` at the rate of each expense's day — by the amounts they came in. Older snapshots have none.
+   */
+  converted?: MoneyByCurrency
 }
 
 export interface LivingMonth {
@@ -87,23 +96,44 @@ export function livingBudget(
 
 /**
  * Month spending against the limits. Expenses created by a regular payment (`subscriptionId`) never count — rent
- * paid as a regular payment would otherwise be counted twice. Categories without a limit are left out.
+ * paid as a regular payment would otherwise be counted twice. Categories without a limit are left out. `base` — the
+ * base currency of the sums: a limit in it also takes the category's other currencies that have no limit of their
+ * own, at the rate of each expense's day (`inBase`); the limit itself stays as set.
  */
 export function livingRows(
   limits: readonly LivingLimit[],
   expenses: readonly (Pick<Expense, 'category' | 'currency' | 'amount' | 'subscriptionId'> & {
     debtId?: string | null
-  })[]
+    inBase?: RowInBase
+  })[],
+  base?: Currency
 ): LivingRow[] {
   const r2 = (n: number): number => Math.round(n * 100) / 100
   const spent = new Map<string, number>()
+  const limited = new Set(limits.map((l) => `${l.category}:${l.currency}`))
+  // Into the category's limit in the base: amounts in the base and what they came in.
+  const inBase = new Map<string, number>()
+  const converted = new Map<string, MoneyByCurrency>()
   for (const e of expenses) {
     // Interest on debts is no living cost either (and its category has no limit anyway).
     if (e.subscriptionId || e.debtId) continue
-    const k = `${e.category}:${e.currency}`
-    spent.set(k, r2((spent.get(k) ?? 0) + e.amount))
+    const own = `${e.category}:${e.currency}`
+    const amount = e.inBase?.amount
+    if (
+      base &&
+      !limited.has(own) &&
+      limited.has(`${e.category}:${base}`) &&
+      amount !== null &&
+      amount !== undefined
+    ) {
+      inBase.set(e.category, r2((inBase.get(e.category) ?? 0) + amount))
+      const was = converted.get(e.category) ?? {}
+      was[e.currency] = r2((was[e.currency] ?? 0) + e.amount)
+      converted.set(e.category, was)
+      continue
+    }
+    spent.set(own, r2((spent.get(own) ?? 0) + e.amount))
   }
-  const limited = new Set(limits.map((l) => `${l.category}:${l.currency}`))
   const order = (c: LivingCategory): number => EXPENSE_CATEGORIES.indexOf(c)
   return [...limits]
     .sort((a, b) => order(a.category) - order(b.category) || a.currency.localeCompare(b.currency))
@@ -123,8 +153,14 @@ export function livingRows(
         category: l.category,
         currency: l.currency,
         limit: l.amount,
-        spent: spent.get(`${l.category}:${l.currency}`) ?? 0,
-        otherCurrencies
+        spent: r2(
+          (spent.get(`${l.category}:${l.currency}`) ?? 0) +
+            (l.currency === base ? (inBase.get(l.category) ?? 0) : 0)
+        ),
+        otherCurrencies,
+        ...(l.currency === base && converted.has(l.category)
+          ? { converted: converted.get(l.category) }
+          : {})
       }
     })
 }

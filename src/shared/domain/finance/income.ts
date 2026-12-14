@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { MAX } from '../limits'
 import { timestampSchema, patchOf } from '../common'
 import { CURRENCIES, type Currency } from '../crm'
+import type { RowInBase } from './convert'
 import { MAX_EVERY_WEEKS, REGULAR_PERIODS, type RegularPeriod } from './regular-schedule'
 
 /* ───────────── Other income ───────────── */
@@ -53,6 +54,8 @@ export interface Income {
   note: string
   createdAt: number
   updatedAt: number
+  /** In the base currency at the rate of its day (none — it is in the base itself). */
+  inBase?: RowInBase
 }
 
 /**

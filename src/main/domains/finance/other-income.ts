@@ -19,9 +19,9 @@ import {
   regularOccurrences,
   type Income,
   type IncomeKind,
-  type MoneyByCurrency,
   type RegularIncome,
   type RegularIncomeMonthRow,
+  type RateBook,
   type RegularPeriod
 } from '@shared/domain/finance'
 import { incomes, regularIncomes } from '../../db/schema'
@@ -29,7 +29,7 @@ import type { Orm } from '../../db/client'
 import { newId, now, NotFoundError, UserError } from '../../core/util'
 import { switchedOn } from './switched-on'
 import { idArg, updateArgs, type ModuleContext } from '../context'
-import { add, MONTH_RE } from './money'
+import { MONTH_RE } from './money'
 
 export type OtherIncomeApi = Pick<
   FinanceApi,
@@ -46,14 +46,27 @@ export type OtherIncomeApi = Pick<
 >
 
 export class OtherIncome {
-  constructor(private readonly m: ModuleContext) {}
+  constructor(
+    private readonly m: ModuleContext,
+    /** Sums in the base currency (the list shows each income in it too). */
+    private readonly book?: () => RateBook
+  ) {}
 
   private get db(): Orm {
     return this.m.db.orm
   }
 
-  private toIncome(r: typeof incomes.$inferSelect): Income {
-    return { ...r, currency: r.currency as Currency, kind: r.kind as IncomeKind }
+  /** `book` — with the income in the base currency at the rate of its day. The fixed rate itself stays inside. */
+  private toIncome(r: typeof incomes.$inferSelect, book?: RateBook): Income {
+    const { rateToBase, rateBase, ...rest } = r
+    return {
+      ...rest,
+      currency: r.currency as Currency,
+      kind: r.kind as IncomeKind,
+      ...(book && {
+        inBase: book.row(r.amount, r.currency, r.at, 'sell', { rateToBase, rateBase })
+      })
+    }
   }
 
   private toRegular(r: typeof regularIncomes.$inferSelect): RegularIncome {
@@ -65,22 +78,15 @@ export class OtherIncome {
     }
   }
 
-  /** Incomes dated in [from, to], newest first. */
-  incomesIn(from: number, to: number): Income[] {
+  /** Incomes dated in [from, to], newest first; `book` — each also in the base currency. */
+  incomesIn(from: number, to: number, book?: RateBook): Income[] {
     return this.db
       .select()
       .from(incomes)
       .where(and(gte(incomes.at, from), lte(incomes.at, to)))
       .orderBy(desc(incomes.at))
       .all()
-      .map((r) => this.toIncome(r))
-  }
-
-  /** Sum of other income in [from, to] per currency. */
-  totalIn(from: number, to: number): MoneyByCurrency {
-    const out: MoneyByCurrency = {}
-    for (const i of this.incomesIn(from, to)) add(out, i.currency, i.amount)
-    return out
+      .map((r) => this.toIncome(r, book))
   }
 
   /** The income received for an occurrence of a regular income (by its key, not by its date). */
@@ -194,7 +200,7 @@ export class OtherIncome {
     return {
       incomes: async (args) => {
         const { from, to } = range.parse(args)
-        return this.incomesIn(from, to)
+        return this.incomesIn(from, to, this.book?.())
       },
       createIncome: async (input) => {
         const data = incomeInputSchema.parse(input)

@@ -33,8 +33,10 @@ const TAKEN = 'Для цієї категорії вже є ліміт у цій
 export class Living {
   constructor(
     private readonly m: ModuleContext,
-    /** My expenses in a range (client-paid regular payments already left out). */
-    private readonly expensesIn: (from: number, to: number) => Expense[]
+    /** My expenses in a range (client-paid regular payments already left out), each in the base currency too. */
+    private readonly expensesIn: (from: number, to: number) => Expense[],
+    /** The base currency of the sums: its limits also take other currencies at the rate of their day. */
+    private readonly base: () => Currency = () => 'UAH'
   ) {}
 
   private get db(): Orm {
@@ -61,7 +63,7 @@ export class Living {
   month(month: string): LivingMonth {
     const [from, to] = monthRange(month)
     const limits = this.limits()
-    const rows = livingRows(limits, this.expensesIn(from, to))
+    const rows = livingRows(limits, this.expensesIn(from, to), this.base())
     const spent: MoneyByCurrency = {}
     for (const r of rows) add(spent, r.currency, r.spent)
     return { month, rows, budget: livingBudget(limits), spent }

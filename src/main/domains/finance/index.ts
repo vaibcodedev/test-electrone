@@ -37,7 +37,7 @@ export class FinanceModule extends FinanceReports {
       month: async (args) => this.month(monthQuerySchema.parse(args).month),
       income: async (args) => {
         const { from, to } = range.parse(args)
-        return this.income(from, to)
+        return this.income(from, to, this.book())
       },
       subscriptions: async () => {
         const links = this.credentialLinks()
@@ -147,7 +147,7 @@ export class FinanceModule extends FinanceReports {
       },
       expenses: async (args) => {
         const { from, to } = range.parse(args)
-        return this.expensesIn(from, to)
+        return this.expensesIn(from, to, this.book())
       },
       createExpense: async (input) => {
         const data = expenseInputSchema.parse(input)

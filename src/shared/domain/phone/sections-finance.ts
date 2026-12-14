@@ -27,7 +27,20 @@ export const financeMonthSchema = z.object({
   profit: money,
   expensesByCategory: z.array(z.object({ category: str, amount: num, currency: str })),
   /** Phone entries in the income and in the expenses above; `changed` — a change of a month's record waits. */
-  pending: z.object({ income: num, expenses: num, changed }).optional()
+  pending: z.object({ income: num, expenses: num, changed }).optional(),
+  /**
+   * The month as one number each in the base currency, at the rate of each operation's day (Vault's MonthReport
+   * `inBase`); `unrated` — amounts whose rate is not known yet, never in the numbers. Older snapshots have none.
+   */
+  inBase: z
+    .object({
+      base: str,
+      income: num,
+      spent: num,
+      profit: num,
+      unrated: z.object({ income: money, spent: money })
+    })
+    .optional()
 })
 
 /**

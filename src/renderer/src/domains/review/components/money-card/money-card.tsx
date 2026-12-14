@@ -3,6 +3,25 @@ import type { WeekSnapshot } from '@shared/domain/review'
 import { moneyEntries } from '@/lib/format/money'
 import { MoneyLines } from '@/components/common/data/money-value'
 import { StatTile } from '@/components/common/data/stat-tile'
+import { BaseMoneyValue } from '@/components/common/data/base-money'
+import { isEmptyBase, type BaseMoney } from '@shared/domain/finance'
+
+/** One number in the base currency (snapshots of this version), or one line per currency (older ones). */
+function Sum({
+  base,
+  byCurrency,
+  empty,
+  tone = 'surface'
+}: {
+  base: BaseMoney | undefined
+  byCurrency: WeekSnapshot['money']['net']
+  empty: string
+  tone?: 'surface' | 'ink'
+}): ReactElement {
+  if (base && !isEmptyBase(base))
+    return <BaseMoneyValue money={base} tone={tone} className="text-stat-sm leading-tight" />
+  return <MoneyLines value={base ? {} : byCurrency} compact tone={tone} emptyLabel={empty} />
+}
 
 export function MoneyCard({ money }: { money: WeekSnapshot['money'] }): ReactElement {
   // Put aside for plans and debts repaid: money moved, never an expense (absent in snapshots of older versions).
@@ -13,18 +32,27 @@ export function MoneyCard({ money }: { money: WeekSnapshot['money'] }): ReactEle
     <div className="col-span-12 grid grid-cols-1 gap-3 @xl/page-grid:grid-cols-3">
       <StatTile
         label="На руки"
-        value={<MoneyLines value={money.net} compact emptyLabel="ще немає надходжень" />}
+        value={
+          <Sum base={money.inBase?.income} byCurrency={money.net} empty="ще немає надходжень" />
+        }
       />
       <StatTile
         label="Витрати"
         hint="з конектами й комісіями за виведення"
-        value={<MoneyLines value={money.expenses} compact emptyLabel="ще немає витрат" />}
+        value={
+          <Sum base={money.inBase?.spent} byCurrency={money.expenses} empty="ще немає витрат" />
+        }
       />
       <StatTile
         label="Прибуток за тиждень"
         tone="ink"
         value={
-          <MoneyLines value={money.profit} compact tone="ink" emptyLabel="ще немає прибутку" />
+          <Sum
+            base={money.inBase?.profit}
+            byCurrency={money.profit}
+            tone="ink"
+            empty="ще немає прибутку"
+          />
         }
       />
       {(saved || repaid) && (

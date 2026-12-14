@@ -205,8 +205,8 @@ export class FreelanceModule {
     })
   }
 
-  /** Purchases in range grouped by platform currency (finance report). */
-  creditPurchases(from: number, to: number): { currency: Currency; cost: number }[] {
+  /** Each purchase in range in its platform's currency, with its day (finance counts it at that day's rate). */
+  creditPurchases(from: number, to: number): { currency: Currency; cost: number; at: number }[] {
     return this.credits.purchases(from, to)
   }
 

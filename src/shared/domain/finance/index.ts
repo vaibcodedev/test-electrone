@@ -83,6 +83,7 @@ export type {
   IncomeRow,
   MoneyByCurrency,
   MonthReport,
+  MonthInBase,
   MonthQuery,
   FinanceOverviewQuery,
   FinanceOverview,
@@ -104,3 +105,16 @@ export type {
   SubscriptionCredential,
   SubscriptionMonthRow
 } from './subscriptions'
+export {
+  RateBook,
+  BaseTally,
+  basePlus,
+  baseMinus,
+  dayRate,
+  emptyBase,
+  hasForeign,
+  hasPending,
+  isEmptyBase,
+  localDay
+} from './convert'
+export type { BaseMoney, BasePart, RateSide, RecordRate, RowInBase } from './convert'

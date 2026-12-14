@@ -50,8 +50,10 @@ export const livingMonthSchema = z.object({
       currency: str,
       limit: num,
       spent: num,
-      /** The same category in currencies without a limit of their own: shown, never converted. */
+      /** The same category in currencies without a limit of their own, not in `spent`: shown next to it. */
       otherCurrencies: money,
+      /** A limit in the base currency: other currencies already in `spent` at the rate of their day. Older: none. */
+      converted: money.optional(),
       /** Expenses added on the phone already in `spent` (pending-money.ts; Vault never sends it). */
       pending: num.optional()
     })

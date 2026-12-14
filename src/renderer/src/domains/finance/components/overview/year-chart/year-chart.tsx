@@ -1,20 +1,11 @@
-import { useMemo, useState, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
-import type { Currency } from '@shared/domain/crm'
-import type { MoneyByCurrency } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
 import { Y_AXIS } from '@/lib/ui/chart-axis'
-import { moneyEntries, CURRENCY_SIGN } from '@/lib/format/money'
+import { CURRENCY_SIGN } from '@/lib/format/money'
+import { IN_CURRENCY, pendingLine } from '@/lib/format/base-money'
 import { capitalize, fmtMoney } from '@/lib/format/format'
-import { Segmented } from '@/components/common/form/segmented'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   ChartContainer,
@@ -35,27 +26,13 @@ const chartConfig = {
   expenses: { label: 'Витрати', color: 'var(--chart-2)' }
 } satisfies ChartConfig
 
-function sumOf(m: MoneyByCurrency | undefined, c: Currency): number {
-  return m?.[c] ?? 0
-}
-
 /**
  * Two series (income vs expenses) over 12 months → legend + tooltip; palette validated with the dataviz
- * validator. The month picked in MonthSwitcher is the bold, foreground tick.
+ * validator. The month picked in MonthSwitcher is the bold, foreground tick. Every currency in one base currency, each
+ * amount at the rate of its day (convert.ts); what still waits for its rate is named in the month's tooltip.
  */
 export function YearChart({ month }: { month: string }): ReactElement {
   const data = useDelayedData(useApi('finance', 'overview').data)
-  const currencies = useMemo(() => {
-    const totals = new Map<Currency, number>()
-    for (const m of data?.months ?? []) {
-      for (const [c, v] of moneyEntries(m.income)) totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
-      for (const [c, v] of moneyEntries(m.expenses))
-        totals.set(c, (totals.get(c) ?? 0) + Math.abs(v))
-    }
-    return [...totals.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c)
-  }, [data])
-  const [picked, setPicked] = useState<Currency | null>(null)
-  const currency = picked && currencies.includes(picked) ? picked : (currencies[0] ?? 'USD')
 
   // Shaped like the card (title, description, plot), so nothing jumps when the data arrives.
   if (!data)
@@ -70,17 +47,17 @@ export function YearChart({ month }: { month: string }): ReactElement {
         </CardContent>
       </Card>
     )
+  const currency = data.months[0]?.inBase.income.base ?? 'UAH'
   const rows = data.months.map((m) => ({
     key: m.month,
     full: monthLabel(m.month),
-    income: sumOf(m.income, currency),
-    expenses: sumOf(m.expenses, currency)
+    income: m.inBase.income.total,
+    expenses: m.inBase.spent.total,
+    waits: { income: pendingLine(m.inBase.income), expenses: pendingLine(m.inBase.spent) }
   }))
-  const hasData = rows.some((r) => r.income || r.expenses)
+  const hasData = rows.some((r) => r.income || r.expenses || r.waits.income || r.waits.expenses)
   // «за рік» alone doesn't say which year: the window is named by its first and last month.
-  // Was the page's subtitle: the currencies are never mixed — the chart shows one at a time.
-  const what =
-    'доходи після комісій платформ і всі витрати, включно з конектами; валюти не змішуються'
+  const what = `доходи після комісій платформ і всі витрати, включно з конектами; усе ${IN_CURRENCY[currency]} за курсом дня кожної операції`
   const description =
     rows.length > 0 ? `${rows[0].full} — ${rows[rows.length - 1].full}: ${what}` : capitalize(what)
   // Compact ticks («50 млн $», «3,5 тис. $»; the axis measures them, Y_AXIS); tooltips keep exact amounts.
@@ -94,17 +71,6 @@ export function YearChart({ month }: { month: string }): ReactElement {
           Доходи й витрати за рік
         </CardTitle>
         <CardDescription>{description}</CardDescription>
-        {currencies.length > 1 && (
-          <CardAction>
-            <Segmented
-              className="w-fit"
-              size="xs"
-              value={currency}
-              onChange={(c) => setPicked(c)}
-              options={currencies.map((c) => ({ value: c, label: c }))}
-            />
-          </CardAction>
-        )}
       </CardHeader>
       <CardContent>
         {hasData ? (
@@ -146,16 +112,24 @@ export function YearChart({ month }: { month: string }): ReactElement {
                 content={
                   <ChartTooltipContent
                     labelFormatter={(_, payload) => payload?.[0]?.payload?.full ?? ''}
-                    formatter={(value, name) => (
-                      <div className="flex w-full items-center justify-between gap-4">
-                        <span className="text-muted-foreground">
-                          {chartConfig[name as keyof typeof chartConfig]?.label}
-                        </span>
-                        <span className="font-medium tabular-nums">
-                          {fmtMoney(Number(value), currency)}
-                        </span>
-                      </div>
-                    )}
+                    formatter={(value, name, item) => {
+                      const waits = (item.payload as (typeof rows)[number] | undefined)?.waits[
+                        name as 'income' | 'expenses'
+                      ]
+                      return (
+                        <div className="flex w-full flex-col">
+                          <div className="flex w-full items-center justify-between gap-4">
+                            <span className="text-muted-foreground">
+                              {chartConfig[name as keyof typeof chartConfig]?.label}
+                            </span>
+                            <span className="font-medium tabular-nums">
+                              {`≈ ${fmtMoney(Number(value), currency)}`}
+                            </span>
+                          </div>
+                          {waits && <span className="text-muted-foreground">{waits}</span>}
+                        </div>
+                      )
+                    }}
                   />
                 }
               />

@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { CategorySelect } from '../../category-select'
+import { useBaseEstimate } from '../../../hooks/use-base-estimate'
 
 const EXP_L = limitsOf(expenseInputSchema)
 const EXP_R = rangesOf(expenseInputSchema)
@@ -43,6 +44,8 @@ export function ExpenseDialog({
   )
   const [at, setAt] = useState<number | null>(e?.at ?? defaultAt)
   const [note, setNote] = useState(e?.note ?? '')
+  // In a foreign currency: what it is in the base currency of the sums.
+  const estimate = useBaseEstimate(amount, currency, at, 'buy')
   const create = useApiMutation('finance', 'createExpense', { successMessage: 'Витрату додано' })
   const update = useApiMutation('finance', 'updateExpense', { successMessage: 'Витрату збережено' })
   const payload = {
@@ -102,6 +105,7 @@ export function ExpenseDialog({
           }}
           onValidityChange={fields.report('amount')}
           error={amountTouched && !(payload.amount > 0) ? 'Вкажіть суму більше 0' : undefined}
+          hint={estimate}
         />
         <Field label="Валюта" htmlFor={`${id}-currency`}>
           <CurrencySelect id={`${id}-currency`} value={currency} onChange={setCurrency} />

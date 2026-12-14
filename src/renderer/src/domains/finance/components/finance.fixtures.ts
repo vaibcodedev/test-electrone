@@ -11,7 +11,7 @@ import type {
   SubscriptionMonthRow,
   Withdrawal
 } from '@shared/domain/finance'
-import { livingRows } from '@shared/domain/finance'
+import { baseMinus, BaseTally, livingRows, type BaseMoney } from '@shared/domain/finance'
 
 export const MONTH = currentMonth()
 export const [FROM, TO] = monthRange(MONTH)
@@ -197,14 +197,23 @@ export const LIVING_ROWS: LivingRow[] = livingRows(LIMITS, [
   { category: 'transport', currency: 'USD', amount: 12, subscriptionId: null }
 ])
 
+/** USD at 41.5 ₴/$ and hryvnias as they are: what main counts in the base (convert.ts). */
+export const inUah = (usd: number, uah = 0): BaseMoney =>
+  new BaseTally('UAH').add(uah, 'UAH', 1).add(usd, 'USD', 41.5).money()
+
 export const OVERVIEW: FinanceOverview = {
-  months: Array.from({ length: 12 }, (_, i) => ({
-    month: `2026-${String(i + 1).padStart(2, '0')}`,
-    net: { USD: 1500 + i * 120 },
-    income: { USD: 1700 + i * 130 },
-    expenses: { USD: 600 + ((i * 70) % 300) },
-    profit: { USD: 1100 + i * 60 }
-  })),
+  months: Array.from({ length: 12 }, (_, i) => {
+    const income = inUah(1700 + i * 130, 8000)
+    const spent = inUah(600 + ((i * 70) % 300), 2500)
+    return {
+      month: `2026-${String(i + 1).padStart(2, '0')}`,
+      net: { USD: 1500 + i * 120 },
+      income: { USD: 1700 + i * 130, UAH: 8000 },
+      expenses: { USD: 600 + ((i * 70) % 300), UAH: 2500 },
+      profit: { USD: 1100 + i * 60, UAH: 5500 },
+      inBase: { income, spent, profit: baseMinus(income, spent) }
+    }
+  }),
   platformBalances: [
     { platformId: 'pl1', name: 'Upwork', currency: 'USD', balance: 1240 },
     { platformId: 'pl2', name: 'Payoneer', currency: 'USD', balance: 310 }

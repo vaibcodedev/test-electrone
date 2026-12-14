@@ -5,7 +5,9 @@ import type {
   ExpenseCategory,
   FinanceOverview,
   MoneyByCurrency,
+  MonthInBase,
   MonthReport,
+  RateBook,
   SubscriptionMonthRow
 } from '@shared/domain/finance'
 import { billingDayIn } from '@shared/domain/finance'
@@ -14,6 +16,7 @@ import { expenses, platforms, subscriptions, withdrawals } from '../../db/schema
 import { endOfDay, now, startOfMonth } from '../../core/util'
 import { add, minus, monthKey, monthRange, plus, r2 } from './money'
 import { FinanceStore } from './hub-store'
+import { flowsInBase } from './in-base'
 
 /** The month report, the overview, the calendar feed and reminders. */
 export abstract class FinanceReports extends FinanceStore {
@@ -93,7 +96,28 @@ export abstract class FinanceReports extends FinanceStore {
 
   /* ───────── month report ───────── */
 
-  month(month: string): MonthReport {
+  /** Money of [from, to] in the base currency, each amount at the rate of its day (in-base.ts). */
+  inBase(from: number, to: number, book: RateBook = this.book()): MonthInBase {
+    return flowsInBase(
+      {
+        income: (a, b, k) => this.income(a, b, k),
+        otherIncome: (a, b, k) => this.otherIncome.incomesIn(a, b, k),
+        expensesIn: (a, b, k) => this.expensesIn(a, b, k),
+        creditPurchases: (a, b) => this.freelance.creditPurchases(a, b),
+        withdrawals: (a, b) =>
+          this.db
+            .select()
+            .from(withdrawals)
+            .where(and(gte(withdrawals.at, a), lte(withdrawals.at, b)))
+            .all()
+      },
+      from,
+      to,
+      book
+    )
+  }
+
+  month(month: string, book: RateBook = this.book()): MonthReport {
     const [from, to] = monthRange(month)
     const income = this.income(from, to)
     const gross: MoneyByCurrency = {}
@@ -142,7 +166,8 @@ export abstract class FinanceReports extends FinanceStore {
       add(withdrawalFees, w.currency as Currency, w.fee)
       add(received, w.receivedCurrency as Currency, w.received)
     }
-    const otherIncome = this.otherIncome.totalIn(from, to)
+    const otherIncome: MoneyByCurrency = {}
+    for (const i of this.otherIncome.incomesIn(from, to)) add(otherIncome, i.currency, i.amount)
     const allIncome = plus(net, otherIncome)
     // «Не позначено» is only what has come: a payment or income whose day is still ahead is no reminder, and a
     // payment the client pays is not mine to mark. What is already marked counts whatever its day.
@@ -173,7 +198,8 @@ export abstract class FinanceReports extends FinanceStore {
       subscriptionsDue: subs.length,
       subscriptionsPaid: subs.filter((s) => s.expenseId).length,
       regularIncomeDue: regular.length,
-      regularIncomeReceived: regular.filter((r) => r.incomeId).length
+      regularIncomeReceived: regular.filter((r) => r.incomeId).length,
+      inBase: this.inBase(from, to, book)
     }
   }
 
@@ -192,14 +218,16 @@ export abstract class FinanceReports extends FinanceStore {
       const [y, m] = month.split('-').map(Number)
       keys = keysEndingAt(new Date(y, m - 1, 1))
     }
+    const book = this.book()
     for (const key of keys) {
-      const r = this.month(key)
+      const r = this.month(key, book)
       months.push({
         month: key,
         net: r.net,
         income: r.incomeTotal,
         expenses: minus(r.expenses, {}),
-        profit: r.profit
+        profit: r.profit,
+        inBase: { income: r.inBase.income, spent: r.inBase.spent, profit: r.inBase.profit }
       })
       // «Витрати» are one rule everywhere (the month tile, this chart, «Підсумки тижня»): expenses, bid credits bought
       // and withdrawal fees — so income − expenses is the profit.

@@ -25,6 +25,10 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { CardState } from '../../card-state'
 import { sumByCurrency } from '@/lib/format/money'
+import { BaseMoneyValue } from '@/components/common/data/base-money'
+import { RowInBase } from '@/components/common/data/row-in-base'
+import { rowsInBase } from '@/lib/format/base-money'
+import { hasForeign } from '@shared/domain/finance'
 import { monthRange } from '@/lib/format/month'
 import { noneInMonth } from '../../../model/month-texts'
 import { CARD_TITLE, TABLE_FIRST } from '../../../model/constants'
@@ -65,7 +69,11 @@ export const ContractIncomeSection = memo(function ContractIncomeSection({
   const totals = {
     gross: sumByCurrency(rows, (r) => [r.currency, r.gross]),
     fee: sumByCurrency(rows, (r) => [r.currency, r.fee]),
-    net: sumByCurrency(rows, (r) => [r.currency, r.net])
+    net: sumByCurrency(rows, (r) => [r.currency, r.net]),
+    // Several currencies: the net as one sum in the base too, each stage at the rate of the day it was paid.
+    inBase: rowsInBase(
+      rows?.map((r) => ({ amount: r.net, currency: r.currency, inBase: r.inBase }))
+    )
   }
   const fold = useFold(rows ?? NO_ROWS, TABLE_FIRST)
   const win = useWindowedRows(fold.shown, rowKey, ROW_ESTIMATE)
@@ -165,6 +173,7 @@ export const ContractIncomeSection = memo(function ContractIncomeSection({
                   </TableCell>
                   <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">
                     {fmtMoney(r.net, r.currency)}
+                    <RowInBase row={r.inBase} currency={r.currency} />
                   </TableCell>
                 </TableRow>
               ))}
@@ -184,6 +193,9 @@ export const ContractIncomeSection = memo(function ContractIncomeSection({
                 </TableCell>
                 <TableCell className="text-right font-semibold">
                   <MoneyLines value={totals.net} className="items-end" />
+                  {totals.inBase && hasForeign(totals.inBase) && (
+                    <BaseMoneyValue money={totals.inBase} className="items-end" />
+                  )}
                 </TableCell>
               </TableRow>
             </TableFooter>

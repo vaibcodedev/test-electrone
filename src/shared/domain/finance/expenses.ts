@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { MAX } from '../limits'
 import { idSchema, timestampSchema, patchOf } from '../common'
 import { CURRENCIES, type Currency } from '../crm'
+import type { RowInBase } from './convert'
 
 export const EXPENSE_CATEGORIES = [
   'subscription',
@@ -91,4 +92,6 @@ export interface Expense {
   debtId: string | null
   note: string
   createdAt: number
+  /** In the base currency at the rate of its day (none — it is in the base itself). */
+  inBase?: RowInBase
 }

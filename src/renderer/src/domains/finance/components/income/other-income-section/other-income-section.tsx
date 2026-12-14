@@ -27,6 +27,10 @@ import { RecordMenu, rowMenu } from '@/components/common/record-menu'
 import { CardState } from '../../card-state'
 import { INCOME_KIND_LABEL } from '@shared/domain/finance'
 import { sumByCurrency } from '@/lib/format/money'
+import { BaseMoneyValue } from '@/components/common/data/base-money'
+import { RowInBase } from '@/components/common/data/row-in-base'
+import { rowsInBase } from '@/lib/format/base-money'
+import { hasForeign } from '@shared/domain/finance'
 import { monthName, monthRange } from '@/lib/format/month'
 import { noneInMonth } from '../../../model/month-texts'
 import { type IncomeEdit } from '../../../model/types'
@@ -58,6 +62,8 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
   const { data: rows } = query
   const remove = useApiMutation('finance', 'removeIncome', { successMessage: 'Дохід видалено' })
   const total = sumByCurrency(rows, (r) => [r.currency, r.amount])
+  // Several currencies: one sum in the base, each income at the rate of its day (the breakdown in its tooltip).
+  const inBase = rowsInBase(rows)
   const fold = useFold(rows ?? NO_INCOMES, TABLE_FIRST)
   const win = useWindowedRows(fold.shown, rowKey, ROW_ESTIMATE)
   return (
@@ -168,6 +174,7 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
                         <span className="@lg:hidden">
                           <MoneyValue amount={r.amount} currency={r.currency} />
                         </span>
+                        <RowInBase row={r.inBase} currency={r.currency} />
                         {/* Narrow card: the actions under the amount, not in a column of their own. */}
                         <div className="@lg:hidden">{actions}</div>
                       </TableCell>
@@ -184,14 +191,20 @@ export const OtherIncomeSection = memo(function OtherIncomeSection({
                 <TableCell className="hidden @lg:table-cell" />
                 <TableCell className="hidden @2xl:table-cell" />
                 <TableCell className="text-right font-semibold">
-                  {/* Narrow card: shortened sums (exact in the tooltip) — a full one widened the column past the card. */}
-                  <MoneyLines value={total} className="items-end @max-lg:hidden" />
-                  <MoneyLines
-                    value={total}
-                    compact
-                    emptyLabel="—"
-                    className="items-end @lg:hidden"
-                  />
+                  {inBase && hasForeign(inBase) ? (
+                    <BaseMoneyValue money={inBase} className="items-end" />
+                  ) : (
+                    <>
+                      {/* Narrow card: shortened sums (exact in the tooltip) — a full one widened the column past the card. */}
+                      <MoneyLines value={total} className="items-end @max-lg:hidden" />
+                      <MoneyLines
+                        value={total}
+                        compact
+                        emptyLabel="—"
+                        className="items-end @lg:hidden"
+                      />
+                    </>
+                  )}
                 </TableCell>
                 <TableCell className="hidden @lg:table-cell" />
               </TableRow>

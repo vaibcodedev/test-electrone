@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { MAX } from './limits'
 import { idSchema, type EntitySummary } from './common'
-import type { MoneyByCurrency } from './finance'
+import type { BaseMoney, MoneyByCurrency } from './finance'
 import type { TimeByEntry } from './time'
 
 export interface WeekMetric {
@@ -35,6 +35,11 @@ export interface WeekSnapshot {
     saved?: MoneyByCurrency
     /** Principal repaid on my debts: no expense (only interest is, inside `expenses`). Missing in older snapshots. */
     repaid?: MoneyByCurrency
+    /**
+     * The same three as one number each in the base currency, at the rate of each operation's day (convert.ts).
+     * Missing in snapshots of older versions (they show the sums by currency).
+     */
+    inBase?: { income: BaseMoney; spent: BaseMoney; profit: BaseMoney }
   }
   /** Things still hanging: stale proposals, applications without answer, overdue cards, unpaid subscriptions. */
   /** `route` and `kind`: rows that are no record of their own (regular payments) open a page and say what they are. */

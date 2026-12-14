@@ -119,7 +119,10 @@ export const payments = sqliteTable(
     /** The platform fee (%) fixed when the stage was marked paid: a later change of the fee never rewrites it. */
     feePercent: real(),
     note: text().notNull().default(''),
-    createdAt: integer().notNull()
+    createdAt: integer().notNull(),
+    /** As incomes.rateToBase: the paid stage's rate on the day it was paid (cleared when the currency or that day changes). */
+    rateToBase: real(),
+    rateBase: text()
   },
   (t) => [index('payments_project_idx').on(t.projectId)]
 )

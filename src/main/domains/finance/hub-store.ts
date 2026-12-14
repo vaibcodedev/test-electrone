@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm'
 import { afterFee, type Currency } from '@shared/domain/crm'
+import { RateBook } from '@shared/domain/finance'
 import type {
   Expense,
   ExpenseCategory,
@@ -20,23 +21,27 @@ import {
   subscriptions,
   withdrawals
 } from '../../db/schema'
-import type { ExchangeRate } from '@shared/domain/exchange-rates'
+import type { ExchangeRate, RatePrices } from '@shared/domain/exchange-rates'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
 import { OtherIncome } from './other-income'
 import { Living } from './living'
 import { Debts } from './debts'
 import { Plans } from './plans'
+import { RecordRates, type RateNeed } from './record-rates'
 import { planImpact } from './delete-impact'
 
 /** What Фінанси reads from Фріланс (the composition root hands the freelance module): bid credits bought. */
 export interface CreditPurchases {
-  creditPurchases(from: number, to: number): { currency: Currency; cost: number }[]
+  creditPurchases(from: number, to: number): { currency: Currency; cost: number; at: number }[]
 }
 
-/** The latest bank rates (the composition root hands the rates service); none — the plans count without them. */
+/** The rates the composition root hands (the rates service keeps them); none — plans and sums count without them. */
 export interface AutoRates {
+  /** The latest bank rates: the plans and forms. */
   autoRates(): ExchangeRate[]
+  /** The rates of past days (yyyy-mm-dd → against UAH): every sum in the base currency (convert.ts). */
+  days?(): ReadonlyMap<string, readonly RatePrices[]>
 }
 
 const NO_AUTO_RATES: AutoRates = { autoRates: () => [] }
@@ -51,19 +56,26 @@ export abstract class FinanceStore {
   readonly debts: Debts
   /** Фінплани: a registry entity of its own (`plans` namespace); reads the rest of Фінанси through `PlanSources`. */
   readonly plans: Plans
+  /** The rate fixed on incomes, expenses and paid stages (the rates service fills them in). */
+  readonly recordRates: RecordRates
 
   constructor(
     protected readonly m: ModuleContext,
     protected readonly freelance: CreditPurchases,
-    rates: AutoRates = NO_AUTO_RATES
+    private readonly rates: AutoRates = NO_AUTO_RATES
   ) {
-    this.otherIncome = new OtherIncome(m)
+    this.otherIncome = new OtherIncome(m, () => this.book())
+    this.recordRates = new RecordRates(m.db, (base) => this.rateNeeds(base))
     // The plans keep money already paid from «Уже відкладено» taken when a debt's history changes for good.
     this.debts = new Debts(m, {
       beforePurge: (id) => this.plans.beforeDebtPurge(id),
       entryEdited: (before, after) => this.plans.repaymentEdited(before, after)
     })
-    this.living = new Living(m, (from, to) => this.expensesIn(from, to))
+    this.living = new Living(
+      m,
+      (from, to) => this.expensesIn(from, to, this.book()),
+      () => this.plans.settings().baseCurrency
+    )
     this.plans = new Plans(m, {
       contractIncome: (from, to) => this.income(from, to),
       expensesIn: (from, to) => this.expensesIn(from, to),
@@ -82,6 +94,28 @@ export abstract class FinanceStore {
     return this.m.db.orm
   }
 
+  /** Sums in the base currency of the plans, each amount at the rate of its day (convert.ts). */
+  book(): RateBook {
+    return new RateBook(this.plans.settings().baseCurrency, this.rates.days?.() ?? new Map())
+  }
+
+  /**
+   * Amounts counted in the base that are no records with a rate of their own: connects, interest and fees of debts, and
+   * withdrawal fees (a withdrawal into the base has its own rate).
+   */
+  private rateNeeds(base: Currency): RateNeed[] {
+    const end = Number.MAX_SAFE_INTEGER
+    const out: RateNeed[] = []
+    for (const c of this.freelance.creditPurchases(0, end))
+      if (c.currency !== base) out.push({ currency: c.currency, at: c.at, side: 'buy' })
+    for (const e of this.debts.chargesIn(0, end))
+      if (e.currency !== base) out.push({ currency: e.currency, at: e.at, side: 'buy' })
+    for (const w of this.db.select().from(withdrawals).all())
+      if (w.fee > 0 && w.currency !== base && w.receivedCurrency !== base)
+        out.push({ currency: w.currency as Currency, at: w.at, side: 'sell' })
+    return out
+  }
+
   /* ───────── income ───────── */
 
   /**
@@ -89,7 +123,7 @@ export abstract class FinanceStore {
    * older stage without one — the project's or platform's fee now). A project in the trash still counts until it is
    * deleted for good: the money came, past months and «Гроші на платформах» must not change.
    */
-  income(from: number, to: number): IncomeRow[] {
+  income(from: number, to: number, book?: RateBook): IncomeRow[] {
     return this.db
       .select({
         pay: payments,
@@ -122,7 +156,10 @@ export abstract class FinanceStore {
           fee,
           net,
           currency: r.pay.currency as Currency,
-          paidAt: r.pay.paidAt!
+          paidAt: r.pay.paidAt!,
+          ...(book && {
+            inBase: book.row(net, r.pay.currency, r.pay.paidAt!, 'sell', r.pay)
+          })
         }
       })
   }
@@ -191,18 +228,23 @@ export abstract class FinanceStore {
    * chart, weekly review, «На життя», the «Витрати» list) reads this, so a client's mark is never counted and a debt's
    * interest is counted once.
    */
-  expensesIn(from: number, to: number): Expense[] {
+  expensesIn(from: number, to: number, book?: RateBook): Expense[] {
     const own = this.db
       .select()
       .from(expenses)
       .where(and(gte(expenses.at, from), lte(expenses.at, to), eq(expenses.clientPaid, false)))
       .all()
-      .map((e) => this.toExpense(e))
-    return [...own, ...this.debts.chargesIn(from, to)].sort((a, b) => b.at - a.at)
+      .map((e) => this.toExpense(e, book))
+    const charges = this.debts
+      .chargesIn(from, to)
+      .map((e) => (book ? { ...e, inBase: book.row(e.amount, e.currency, e.at, 'buy') } : e))
+    return [...own, ...charges].sort((a, b) => b.at - a.at)
   }
 
-  protected toExpense(r: typeof expenses.$inferSelect): Expense {
+  /** `book` — with the expense in the base currency at the rate of its day. */
+  protected toExpense(r: typeof expenses.$inferSelect, book?: RateBook): Expense {
     return {
+      ...(book && { inBase: book.row(r.amount, r.currency, r.at, 'buy', r) }),
       id: r.id,
       title: r.title,
       amount: r.amount,

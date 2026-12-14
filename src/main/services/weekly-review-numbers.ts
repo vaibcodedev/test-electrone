@@ -167,11 +167,14 @@ export abstract class WeeklyReviewNumbers {
       add(exp, w.currency as Currency, w.fee)
     const profit: MoneyByCurrency = { ...net }
     for (const [c, v] of Object.entries(exp)) add(profit, c as Currency, -(v ?? 0))
+    // One number each in the base currency, the same rule as the month's tiles (finance in-base.ts).
+    const base = this.mods.finance.inBase(from, to)
     // Put aside for plans and the principal of debts repaid: money moved, neither of them an expense.
     return {
       net,
       expenses: exp,
       profit,
+      inBase: { income: base.income, spent: base.spent, profit: base.profit },
       saved: this.mods.finance.plans.contributedIn(from, to),
       repaid: this.mods.finance.debts.repaidIn(from, to)
     }

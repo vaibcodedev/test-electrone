@@ -15,6 +15,7 @@ import { log } from '../../core/logger'
 import { PARSE } from './sources'
 import type { ExchangeRateStore } from './store'
 import type { RatesTransport } from './transport'
+import type { DayRatesService } from './days'
 
 export { ExchangeRateStore } from './store'
 
@@ -33,6 +34,8 @@ export type RatesMode = 'live' | 'quiet' | 'off'
 export interface RatesDeps {
   store: Pick<ExchangeRateStore, 'all' | 'newest' | 'put'>
   transport: RatesTransport
+  /** The rate of each record's day: started, stopped and run again along with these. */
+  days?: Pick<DayRatesService, 'start' | 'stop' | 'fill' | 'afterChange'>
   mode: RatesMode
   /** «Підтягувати курси автоматично». */
   enabled: () => boolean
@@ -77,6 +80,7 @@ export class RatesService {
 
   /** The schedule (live only). */
   start(): void {
+    this.deps.days?.start(FIRST_TICK_MS, TICK_MS)
     if (this.deps.mode !== 'live' || this.timers.length) return
     this.timers = [
       setTimeout(() => void this.tick(), FIRST_TICK_MS),
@@ -88,6 +92,7 @@ export class RatesService {
     for (const t of this.timers) clearTimeout(t)
     this.timers = []
     this.abort.abort()
+    this.deps.days?.stop()
   }
 
   /** Any setting changed: switched on — the rates are checked now; on or off — plans count again. */
@@ -98,6 +103,7 @@ export class RatesService {
     this.error = null
     this.deps.changed()
     if (on && this.deps.mode === 'live') void this.tick()
+    if (on) this.deps.days?.afterChange()
   }
 
   state(): ExchangeRatesState {
@@ -113,7 +119,11 @@ export class RatesService {
 
   /** «Оновити зараз» (and the schedule): one request at a time. */
   refresh(): Promise<RatesRefreshResult> {
-    this.inFlight ??= this.run().finally(() => (this.inFlight = null))
+    this.inFlight ??= this.run().finally(() => {
+      this.inFlight = null
+      // «Оновити зараз» also fills in the records still without a rate (in the background).
+      void this.deps.days?.fill()
+    })
     return this.inFlight
   }
 

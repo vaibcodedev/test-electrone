@@ -138,6 +138,7 @@ export function livingEntry(month: string, r: LivingRow): Entry {
       },
       ...facts([
         { label: 'Ще в інших валютах', value: others },
+        { label: 'Уже в сумі за курсом дня', value: sums(r.converted ?? {}) },
         { label: 'Що рахується', value: 'Витрати категорії, крім регулярних платежів' }
       ])
     ]

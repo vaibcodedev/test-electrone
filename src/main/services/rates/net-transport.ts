@@ -1,8 +1,9 @@
 /**
- * The real transport: Electron's net (the system proxy applies) to the two fixed addresses only. No cookies, no
- * redirects, no header about the person — a plain GET of a public list; at most `RATES_MAX_BYTES` read.
+ * The real transport: Electron's net (the system proxy applies) to the two fixed addresses only (the NBU's with a date
+ * for a past day). No cookies, no redirects, no header about the person — a plain GET of a public list; at most
+ * `RATES_MAX_BYTES` read.
  */
-import { RATES_URL } from './sources'
+import { nbuDayUrl, RATES_URL } from './sources'
 import { RatesNetworkError, type RatesTransport } from './transport'
 
 export type FetchFn = (url: string, init: RequestInit) => Promise<Response>
@@ -35,11 +36,15 @@ async function readCapped(res: Response): Promise<string> {
 }
 
 export function netRatesTransport(fetchFn: FetchFn): RatesTransport {
-  return async (source, signal) => {
+  return async (source, signal, day) => {
+    // A past day is asked of the NBU only (monobank keeps no history).
+    if (day !== undefined && source !== 'nbu')
+      throw new RatesNetworkError('no history at this source')
+    const url = day === undefined ? RATES_URL[source] : nbuDayUrl(day)
     const timeout = AbortSignal.any([signal, AbortSignal.timeout(RATES_TIMEOUT_MS)])
     let res: Response
     try {
-      res = await fetchFn(RATES_URL[source], {
+      res = await fetchFn(url, {
         headers: { accept: 'application/json' },
         credentials: 'omit',
         redirect: 'error',
