@@ -145,7 +145,7 @@ describe('«backup from another computer»', () => {
 
   it('the notice can be dismissed through the API', async () => {
     config.restoreSecretsNotice = true
-    const api = service().api()
+    const api = service().api({} as never)
     expect(await api.secretsNotice()).toBe(true)
     await api.dismissSecretsNotice()
     expect(await api.secretsNotice()).toBe(false)
