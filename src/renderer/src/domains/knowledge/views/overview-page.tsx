@@ -16,7 +16,7 @@ import { RecentCard } from '../components/recent-card'
 import { MostCopiedCard } from '../components/most-copied-card'
 import { OpenFixesCard } from '../components/open-fixes-card'
 import { WantLibrariesCard } from '../components/want-libraries-card'
-import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
+import { useDelayedData, useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** The open / resolved count of an empty base. */
 const NO_FIXES = { open: 0, resolved: 0 }
@@ -44,7 +44,7 @@ export function KnowledgeOverviewPage(): ReactElement {
   const recent = (recentQuery.data ?? [])
     .filter((r) => KNOWLEDGE_TYPES.has(r.type))
     .slice(0, RECENT_MAX)
-  const counts = dash.data?.counts
+  const counts = useDelayedData(dash.data?.counts)
   const total = SECTIONS.reduce((s, x) => s + (counts?.[x.type] ?? 0), 0)
   const allResolved = !!fixCounts.data && fixCounts.data.open === 0 && fixCounts.data.resolved > 0
   // Two a row on a page from 36rem, one when narrow (PageGrid).

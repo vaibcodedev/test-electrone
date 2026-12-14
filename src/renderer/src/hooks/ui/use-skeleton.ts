@@ -45,6 +45,8 @@ export function useDelayedSkeleton(loading: boolean): boolean {
 export interface SkeletonRevealProps {
   /** How it comes in now (`data-skeleton` of the root). */
   state: RevealState
+  /** Inside another SkeletonReveal: it comes in with that one (no `data-skeleton` of its own). */
+  nested: boolean
   /** For the root: the box it sits in fades the content in when it leaves. */
   ref: (el: HTMLElement | null) => void
 }
@@ -81,5 +83,13 @@ export function useSkeletonReveal(delay = SKELETON_DELAY, track = true): Skeleto
   const ref = useCallback((el: HTMLElement | null) => {
     if (el) box.current = el.parentElement
   }, [])
-  return { state, ref }
+  return { state, nested, ref }
+}
+
+/**
+ * `data` as the screen shows it beside its skeleton (a stub in a card, a line, a row): undefined while the stub stays
+ * (useDelayedSkeleton over `data === undefined`), so `x ? content : <Skeleton />` neither blinks nor jumps.
+ */
+export function useDelayedData<T>(data: T | undefined): T | undefined {
+  return useDelayedSkeleton(data === undefined) ? undefined : data
 }

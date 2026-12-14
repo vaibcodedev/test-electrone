@@ -19,15 +19,17 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { GithubLoadError } from '../github-load-error'
+import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** Your repositories: the name opens GitHub, «Локально» opens the project folder added to Vault. */
 export function ReposTab(): ReactElement | null {
   const navigate = useNavigate()
   const { data: repos, error, isLoading, refetch } = useApi('github', 'repos', { force: false })
+  const skeleton = useDelayedSkeleton(isLoading)
   const [search, setSearch] = useState('')
   const q = search.trim().toLowerCase()
   const list = (repos ?? []).filter((r) => !q || r.fullName.toLowerCase().includes(q))
-  if (isLoading) return <Skeleton className="h-64 rounded-2xl" />
+  if (skeleton) return <Skeleton className="h-64 rounded-2xl" />
   if (!repos) return error ? <GithubLoadError error={error} onRetry={() => void refetch()} /> : null
   return (
     <div className="flex flex-col gap-3">

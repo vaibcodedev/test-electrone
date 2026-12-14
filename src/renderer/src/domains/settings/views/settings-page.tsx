@@ -25,11 +25,11 @@ import { isSandbox } from '@/lib/platform/profile'
 import { AiSection } from '../components/ai-section'
 import { DomainSettingsCards } from '../components/domain-settings-cards'
 import { LoadError } from '@/components/common/feedback/load-error'
-import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
+import { useDelayedData, useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 export function SettingsPage(): ReactElement {
   const { data: settings, isError, refetch } = useApi('settings', 'get')
-  const { data: info } = useApi('settings', 'info')
+  const info = useDelayedData(useApi('settings', 'info').data)
   const save = useApiMutation('settings', 'update')
   const skeleton = useDelayedSkeleton(!settings)
 

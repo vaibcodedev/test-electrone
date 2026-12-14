@@ -14,6 +14,7 @@ import { useStorageUsage } from '../../hooks/use-storage-usage'
 import { files, partsOf } from '../../model/storage'
 import { UsageBar } from '../usage-bar'
 import { StoragePartRow } from '../storage-part-row'
+import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
 /**
  * «Сховище»: the total with its parts (a bar and a legend with sizes), then «Звільнити місце» — the cleanups
@@ -22,7 +23,7 @@ import { StoragePartRow } from '../storage-part-row'
  */
 export function StorageSection(): ReactElement {
   const { usage, recount, openFolder, clearCache, clearLogs, pruneBackups } = useStorageUsage()
-  const u = usage.data
+  const u = useDelayedData(usage.data)
   const counting = usage.isFetching || recount.isPending
   const prunable = u?.backups.prunable
 

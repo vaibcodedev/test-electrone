@@ -2,8 +2,9 @@
 // route meets its queries uncached) and the page is sampled on every animation frame: a frame «shows a skeleton» when
 // a `[data-slot=skeleton]` in the page panel is painted (on screen, opacity along its ancestors above 5%).
 // Per route and delay:
-//  frames — frames with a skeleton seen; first — ms from the click to the first such frame; held — ms from the first
-//  to the last; ready — ms until the page holds no skeleton at all (content on screen).
+//  frames — frames with a skeleton painted; first — ms from the click to the first frame with a skeleton (painted, or a
+//  SkeletonReveal box already come in); held — how long it stayed on screen; ready — ms until the page is as it stays
+//  (no skeleton element left, its text as at the end).
 // Expectations (docs/design-system.md §11 «Завантаження та скелетони»): a fast answer (≤ AUDIT_FAST, 120 ms) shows no
 // skeleton frame; a slow one shows it no shorter than the minimum. Exit 1 if a fast answer showed a skeleton, or a
 // shown skeleton left before SKELETON_MIN_SHOW (less a frame).
@@ -60,7 +61,12 @@ function installProbe() {
         const all = document.querySelectorAll('main [data-slot=skeleton]')
         let seen = 0
         for (let i = 0; i < all.length && i < 40; i++) seen = Math.max(seen, painted(all[i]))
-        this.frames.push({ t: performance.now() - this.t0, n: all.length, seen })
+        // A revealed skeleton box (SkeletonReveal) counts from its first frame, while its fade is still faint.
+        const rv = !!document.querySelector(
+          'main [data-skeleton=fading], main [data-skeleton=shown]'
+        )
+        const text = document.querySelector('main')?.innerText.length ?? 0
+        this.frames.push({ t: performance.now() - this.t0, n: all.length, seen, rv, text })
         requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
@@ -127,6 +133,10 @@ async function run(delay) {
       quiet = busy === 0 && skel === 0 ? quiet + 1 : 0
     }
   }
+  // A first visit right after the start meets main still busy (indexing the filled base): warm up off the list.
+  await win.evaluate(() => (location.hash = '#/trash'))
+  await settle()
+  await win.waitForTimeout(1500)
   const rows = []
   for (const route of ROUTES) {
     await settle()
@@ -146,14 +156,18 @@ async function run(delay) {
     await app.evaluate(() => (globalThis.__delay = 0))
     if (SHOTS && delay >= 400) await win.screenshot({ path: join(out, `${name}_${theme}_2.png`) })
     const seen = frames.filter((f) => f.seen > 0)
-    const ready = frames.find((f, i) => f.n === 0 && frames.slice(i).every((g) => g.n === 0))
+    const vis = frames.filter((f) => f.seen > 0 || f.rv)
+    const step = frames.length > 1 ? frames.at(-1).t / (frames.length - 1) : 16
+    // Ready: the page as it stays — no skeleton left and its text as at the end.
+    const end = frames.at(-1)?.text
+    const ready = frames.find((f, i) => frames.slice(i).every((g) => g.n === 0 && g.text === end))
     rows.push({
       route,
       delay,
       frames: seen.length,
       total: frames.length,
-      first: seen[0]?.t,
-      held: seen.length ? seen.at(-1).t - seen[0].t : 0,
+      first: vis[0]?.t,
+      held: vis.length ? vis.at(-1).t - vis[0].t + step : 0,
       ready: ready?.t
     })
     process.stderr.write(`${delay} ${route}\n`)
@@ -172,10 +186,17 @@ for (const d of DELAYS) {
   if (errors.length) console.log('page errors:', errors.slice(0, 3).join(' | '))
 }
 console.log(`\n=== skeleton frames (${SET}, ${theme}) ===`)
-console.log('  route'.padEnd(24), 'rpc'.padStart(6), 'frames'.padStart(7), 'first'.padStart(6), 'held'.padStart(6), 'ready'.padStart(6))
+console.log(
+  '  route'.padEnd(24),
+  'rpc'.padStart(6),
+  'frames'.padStart(7),
+  'first'.padStart(6),
+  'held'.padStart(6),
+  'ready'.padStart(6)
+)
 for (const r of all) {
-  // A frame is ~16 ms: the last seen frame of a skeleton held MIN_SHOW lands a frame short of it.
-  const bad = (r.delay <= FAST && r.frames > 0) || (r.frames > 0 && r.held < MIN_SHOW - 34)
+  // Frames are sampled before they are painted: allow one frame of slack on the minimum.
+  const bad = (r.delay <= FAST && r.frames > 0) || (r.frames > 0 && r.held < MIN_SHOW - 17)
   if (bad) failed++
   console.log(
     `${bad ? '✗' : '✓'} ${r.route.padEnd(22)} ${ms(r.delay)} ${String(r.frames).padStart(7)} ${ms(r.first)} ${ms(r.held)} ${ms(r.ready)}`

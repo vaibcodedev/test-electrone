@@ -19,7 +19,7 @@ export function SkeletonReveal({
   'aria-hidden': ariaHidden,
   ...props
 }: ComponentProps<'div'> & { delay?: number; asChild?: boolean }): ReactElement {
-  const { state, ref } = useSkeletonReveal(delay)
+  const { state, nested, ref } = useSkeletonReveal(delay)
   const hidden = state === 'hidden'
   const Comp = asChild ? Slot.Root : 'div'
   return (
@@ -27,7 +27,7 @@ export function SkeletonReveal({
       <Comp
         {...props}
         ref={ref}
-        data-skeleton={state}
+        data-skeleton={nested ? undefined : state}
         inert={hidden || undefined}
         aria-hidden={hidden || ariaHidden}
         className={cn(
