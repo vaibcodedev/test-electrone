@@ -33,12 +33,7 @@ import { monthName } from '@/lib/format/month'
 import { noSubscriptionsDue } from '../../../model/month-texts'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { SubscriptionRow } from '../subscription-row'
-import {
-  CARD_ACTION_STACK,
-  CARD_TITLE,
-  REMOVE_SUB_TEXT,
-  TABLE_FIRST
-} from '../../../model/constants'
+import { CARD_ACTION_STACK, CARD_TITLE, removeSubText, TABLE_FIRST } from '../../../model/constants'
 
 const NO_ROWS: SubscriptionMonthRow[] = []
 
@@ -191,7 +186,7 @@ export const SubscriptionsSection = memo(function SubscriptionsSection({
                 </Button>
                 <Confirm
                   title={`Видалити платіж «${s.title}»?`}
-                  description={REMOVE_SUB_TEXT}
+                  description={removeSubText(s)}
                   onConfirm={() => remove.mutate(s.id)}
                 >
                   <IconAction

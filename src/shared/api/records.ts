@@ -5,6 +5,7 @@ import type { EntityType } from '../entity-types'
 import type { ClipboardImage, FileSource } from '../domain/designs'
 import type {
   Attachment,
+  ImpactItem,
   LinkedEntity,
   LinkInput,
   PinKind,
@@ -82,8 +83,11 @@ export interface RecordsApi {
 export interface TrashApi {
   list(args?: PageQuery): Promise<TrashItem[]>
   count(): Promise<number>
-  /** Accesses (with passwords and keys) «Очистити кошик» deletes along with the clients and projects in it. */
-  credentialCount(): Promise<number>
+  /**
+   * What deleting the record takes along or leaves without it (counts only; descriptor `deleteImpact`, plus its time and
+   * files). Without `ref` — what «Очистити кошик» takes along with everything in the trash.
+   */
+  impact(ref?: EntityRef): Promise<ImpactItem[]>
   restore(ref: EntityRef): Promise<void>
   purge(ref: EntityRef): Promise<void>
   empty(): Promise<number>

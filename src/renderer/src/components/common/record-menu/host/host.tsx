@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { MenuSessionContext, useSharedItems, type MenuSession } from '../actions/actions'
-import { menuGroups, shownLabel, type MenuItemSpec, type Shown } from '../model'
+import { menuGroups, shownLabel, type ConfirmSpec, type MenuItemSpec, type Shown } from '../model'
 import { markRecordMenuClosed, useMenuRequest, type MenuRequest } from '../store'
 
 /** The menu's own content (also the test hook). */
@@ -148,10 +148,18 @@ export function RecordMenuHost(): ReactElement {
     chosen.current = null
     if (!outside.current && req.origin.isConnected) req.origin.focus({ preventScroll: true })
     if (!item) return
-    if (item.confirm) {
-      setConfirming({ item, origin: req.origin })
+    const origin = req.origin
+    const confirm = (spec: ConfirmSpec): void => {
+      setConfirming({ item: { ...item, confirm: spec }, origin })
       setConfirmOpen(true)
-    } else runSafely(item)
+    }
+    if (item.confirm) confirm(item.confirm)
+    else if (item.ask)
+      item.ask().then(
+        (spec) => (spec ? confirm(spec) : runSafely(item)),
+        (e: unknown) => reportError(e, 'record-menu:ask')
+      )
+    else runSafely(item)
   }, [open, req])
 
   useEffect(() => {

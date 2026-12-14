@@ -88,9 +88,4 @@ export interface ClientSummary extends Client {
   /** Expected or invoiced payments past their due date, over all the client's projects. */
   overduePayments: number
   overdue: Partial<Record<Currency, number>>
-  /**
-   * The client's own accesses (not its projects'): they are deleted for good with the client when the trash is
-   * emptied — the delete confirmation says how many.
-   */
-  credentialCount: number
 }

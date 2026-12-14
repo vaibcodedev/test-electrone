@@ -22,6 +22,7 @@ import { useUi } from '@/stores/ui-store'
 import { copyText } from '@/components/common/actions/copy-text'
 import { toastPinToggled } from '@/components/common/record/pin-buttons'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
+import { trashQuestion } from '@/hooks/record/use-delete-question'
 import type { Entry, MenuItemSpec, SubmenuSpec } from '../model'
 
 /** The open menu: where it was opened from (focus goes there, or next to it once the record is gone). */
@@ -104,7 +105,8 @@ export function useOpenItem(ref: EntityRef | null, onOpen?: () => void): MenuIte
 
 /**
  * «У кошик» with «Скасувати» in the toast. The row fades out like the pane's own trash, the pane of this record
- * closes, focus moves to the next row.
+ * closes, focus moves to the next row. Asks first when something goes along or stays without the record (the same
+ * question as the pane's trash button: `trashQuestion`).
  */
 export function useTrashItem<N extends ApiNamespace>(
   ns: N,
@@ -119,6 +121,7 @@ export function useTrashItem<N extends ApiNamespace>(
     label: 'У кошик',
     icon: Trash2,
     destructive: true,
+    ask: () => trashQuestion(ref),
     run: () => {
       const refocus = focusAfterRemoval(origin)
       const { setLeaving, bumpTrash } = useUi.getState()

@@ -4,6 +4,7 @@ import { DRAFT_TITLES, isAiPrivate, type EntityType } from '@shared/entity-types
 import { aiSafeText } from '@shared/wikilinks'
 import type { EntityRef, EntitySummary } from '@shared/domain/common'
 import type { DbContext } from '../db/client'
+import type { ImpactPart } from './delete-impact'
 
 /** Any table with the standard soft-delete columns. */
 export type SoftTable = SQLiteTable & {
@@ -48,10 +49,13 @@ export interface EntityDescriptor {
   /** Why a restore from the trash stays hidden by aliveWhere: what to restore first. */
   parentHint?: string
   /**
-   * Accesses (with their passwords and keys) a permanent deletion of these records takes along (FK cascade): record
-   * id → access ids. The trash says how many in «Видалити назавжди» / «Очистити кошик»; never a secret itself.
+   * What deleting these records takes along (rows that live and die with them: a project's accesses and payment
+   * stages, a debt's history) or leaves without them (`detach`: a client's projects). Ids of those rows, so one
+   * owned by two records in the trash counts once; only counts leave main (`trash.impact`). Time and files of the
+   * record and its `dependents` are counted by the trash itself. Required of every entity with dependent data:
+   * the confirmations of «У кошик», «Видалити назавжди» and «Очистити кошик» say what goes.
    */
-  credentialsOnPurge?(ids: string[]): Map<string, string[]>
+  deleteImpact?(ids: string[]): ImpactPart[]
   /** Extra cleanup on permanent deletion (files on disk…). */
   onPurge?(row: AnyRow): void
   /** After a restore from the trash, inside its transaction (re-attach dependents, fix references). Throwing rolls the restore back. */

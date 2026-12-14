@@ -316,11 +316,10 @@ test.describe('вакансія: повний цикл через інтерфе
     )
     await expect.poll(async () => (await rpc('jobs.get', id)).title).toBe(title)
 
-    // «У кошик» asks first.
+    // No stages, nothing goes along: «У кошик» doesn't ask («Скасувати» stays in the toast).
     await sheet.getByRole('button', { name: 'У кошик' }).click()
-    const ask = win.getByRole('alertdialog', { name: 'Видалити вакансію?' })
-    await ask.getByRole('button', { name: 'У кошик' }).click()
     await expect.poll(() => inTrash(vault, id)).toBe(true)
+    await expect(win.getByRole('alertdialog')).toHaveCount(0)
 
     await restoreFromTrash(vault, title)
     await expect.poll(async () => (await rpc('jobs.get', id))?.title).toBe(title)
@@ -395,12 +394,8 @@ test.describe('клієнт і проєкт: повний цикл через і
     )
     await expect.poll(async () => (await rpc('projects.get', projectId)).title).toBe(projectTitle)
 
-    // Delete (confirm) → the projects list; then restore and purge.
+    // Delete (nothing goes along: no question) → the projects list; then restore and purge.
     await win.getByRole('button', { name: 'У кошик' }).click()
-    await win
-      .getByRole('alertdialog', { name: 'Видалити проєкт?' })
-      .getByRole('button', { name: 'У кошик' })
-      .click()
     await expect.poll(() => hashPath(win)).toBe('/clients')
     await expect.poll(() => inTrash(vault, projectId)).toBe(true)
 

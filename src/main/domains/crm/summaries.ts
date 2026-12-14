@@ -1,4 +1,4 @@
-import { and, count, inArray, isNull } from 'drizzle-orm'
+import { and, inArray, isNull } from 'drizzle-orm'
 import {
   afterFee,
   type Client,
@@ -7,7 +7,7 @@ import {
   type Project,
   type ProjectSummary
 } from '@shared/domain/crm'
-import { clients, credentials, payments, platforms, projects } from '../../db/schema'
+import { clients, payments, platforms, projects } from '../../db/schema'
 import type { Orm } from '../../db/client'
 import type { ModuleContext } from '../context'
 import { addMoney, monthsBilled, round2, toPayment, type Money, type ProjectRepo } from './shared'
@@ -47,15 +47,6 @@ export class CrmSummaries {
       .from(platforms)
       .all()
     const platformById = new Map(platformRows.map((x) => [x.id, x]))
-    const ownCredentials = new Map(
-      this.db
-        .select({ projectId: credentials.projectId, n: count() })
-        .from(credentials)
-        .where(inArray(credentials.projectId, ids))
-        .groupBy(credentials.projectId)
-        .all()
-        .map((r) => [r.projectId, r.n])
-    )
     return list.map((p) => {
       const platform = p.platformId ? platformById.get(p.platformId) : undefined
       const effectiveFeePercent = p.feePercent ?? platform?.fee ?? 0
@@ -110,7 +101,6 @@ export class CrmSummaries {
       return {
         ...p,
         clientName: p.clientId ? (clientNames.get(p.clientId) ?? null) : null,
-        credentialCount: ownCredentials.get(p.id) ?? 0,
         platformName: platform?.name ?? null,
         effectiveFeePercent,
         netPaid,
@@ -131,15 +121,6 @@ export class CrmSummaries {
     if (!list.length) return []
     const ids = list.map((c) => c.id)
     const projectsOf = this.projects(this.projectRepo.listWhere([inArray(projects.clientId, ids)]))
-    const ownCredentials = new Map(
-      this.db
-        .select({ clientId: credentials.clientId, n: count() })
-        .from(credentials)
-        .where(inArray(credentials.clientId, ids))
-        .groupBy(credentials.clientId)
-        .all()
-        .map((r) => [r.clientId, r.n])
-    )
     return list.map((c) => {
       const mine = projectsOf.filter((p) => p.clientId === c.id)
       // Per currency over all the client's projects — the same sums as the project pages and the CRM overview.
@@ -161,8 +142,7 @@ export class CrmSummaries {
         paid,
         outstanding,
         overduePayments: mine.reduce((s, p) => s + p.overduePayments, 0),
-        overdue,
-        credentialCount: ownCredentials.get(c.id) ?? 0
+        overdue
       }
     })
   }

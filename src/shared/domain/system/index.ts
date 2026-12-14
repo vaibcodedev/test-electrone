@@ -35,6 +35,8 @@ export type {
   StorageUsage,
   StorageFreed
 } from './records'
+export { IMPACT_KINDS, SECRET_KINDS } from './delete-impact'
+export type { ImpactKind, ImpactItem } from './delete-impact'
 export {
   THEMES,
   DEFAULT_QUICK_ADD_SHORTCUT,

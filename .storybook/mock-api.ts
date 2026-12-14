@@ -9,7 +9,8 @@ const LIST_PATHS = new Set([
   'pins.refs',
   'templates.situations',
   'jobs.followUps',
-  'proposals.niches'
+  'proposals.niches',
+  'trash.impact'
 ])
 
 function respond(path: string): unknown {
