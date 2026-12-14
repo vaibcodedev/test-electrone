@@ -173,6 +173,28 @@ describe('a past day — the NBU of that date', () => {
     expect(changed).toHaveBeenCalledTimes(1)
   })
 
+  it('a day the NBU answered without a currency a record needs is not asked again for an hour', async () => {
+    // A PLN expense of 1 December; the NBU's answer for that date has dollars and euros only. Before, the same day was
+    // asked on every run (every 15 minutes, every change) and every sum was counted again each time.
+    const asked: string[] = []
+    const { svc, clock, changed } = make({
+      needed: () => ['2026-12-01'],
+      transport: async (_s, _sig, day) => {
+        asked.push(day!)
+        return { status: 200, body: NBU }
+      }
+    })
+    await svc.fill()
+    expect(asked).toHaveLength(1)
+    await svc.fill()
+    svc.afterChange()
+    expect(asked).toHaveLength(1)
+    expect(changed).toHaveBeenCalledTimes(1)
+    clock.now += DAY_RETRY_MS
+    await svc.fill()
+    expect(asked).toHaveLength(2)
+  })
+
   it('an empty day does not hold up the others of the run', async () => {
     const { svc, puts } = make({
       need: ['2026-12-03', '2026-12-02', '2026-12-01'],
