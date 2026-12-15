@@ -29,7 +29,6 @@ import { Living } from './living'
 import { Debts } from './debts'
 import { Plans } from './plans'
 import { RecordRates, type RateNeed } from './record-rates'
-import { planImpact } from './delete-impact'
 
 /** What Фінанси reads from Фріланс (the composition root hands the freelance module): bid credits bought. */
 export interface CreditPurchases {
@@ -85,9 +84,6 @@ export abstract class FinanceStore {
       repayments: (since) => this.debts.repaymentsSince(since),
       autoRates: () => rates.autoRates()
     })
-    // What deleting a plan takes along (its contributions). Set here, not in plans/: the plan descriptor is owned there,
-    // and this is the same finance domain — move it into the descriptor with the next change of plans/store.ts.
-    this.plans.descriptor.deleteImpact = (ids) => planImpact(m.db.orm, ids)
   }
 
   protected get db(): Orm {

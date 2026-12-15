@@ -19,6 +19,7 @@ import { SoftRepository } from '../../../core/soft-repository'
 import { nextPosition } from '../../../core/ordering'
 import { now, NotFoundError, UserError } from '../../../core/util'
 import type { ModuleContext } from '../../context'
+import { planImpact } from '../delete-impact'
 import { add, r2 } from '../money'
 import { KIND_LABEL, toPlan, type PlanRow, type PlanSources } from './model'
 
@@ -36,6 +37,8 @@ export abstract class PlansStore {
       table: finPlans,
       // Goals and sums of a person's money never go to an AI provider (chat ШІ, tag suggestions).
       aiPrivate: true,
+      // The money put aside for a plan goes with it.
+      deleteImpact: (ids) => planImpact(m.db.orm, ids),
       searchDoc: (r) => ({ title: r.title, body: r.note }),
       summary: (r) => ({
         title: r.title,
