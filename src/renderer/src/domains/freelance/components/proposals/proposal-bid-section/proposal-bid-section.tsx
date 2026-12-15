@@ -10,6 +10,7 @@ import { rangesOf } from '@/lib/form/limits'
 import { fmtPercent } from '@/lib/format/format'
 import { NumberField } from '@/components/common/form/number-field'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { BID_TYPE_LABEL } from '../../../model/proposal-labels'
@@ -32,7 +33,7 @@ export function ProposalBidSection({
   return (
     <section className="flex flex-col gap-4">
       <SectionLabel>Ставка</SectionLabel>
-      <div className="grid grid-cols-2 gap-4">
+      <FieldRow>
         <Field label="Тип ставки">
           <Segmented
             className="w-fit"
@@ -47,8 +48,10 @@ export function ProposalBidSection({
           value={p.bidAmount || null}
           {...R.bidAmount}
           onCommit={(v) => patch({ bidAmount: v ?? 0 })}
-          unit={platform.currency}
+          currency={platform.currency}
         />
+      </FieldRow>
+      <FieldRow>
         <NumberField
           label="Комісія платформи"
           value={p.feePercent}
@@ -58,26 +61,26 @@ export function ProposalBidSection({
           hint={`${platform.kind === 'upwork' ? 'Точну комісію Upwork видно під час відгуку. ' : ''}Якщо не заповнити — ${fmtPercent(platform.defaultFeePercent)} з налаштувань платформи.`}
           unit="%"
         />
-        {platform.creditsName && (
-          <div className="grid grid-cols-2 gap-2">
-            <NumberField
-              label={platform.creditsName}
-              integer
-              value={p.credits || null}
-              {...R.credits}
-              onCommit={(v) => patch({ credits: v ?? 0 })}
-            />
-            <NumberField
-              label="Буст"
-              hint={`Скільки «${platform.creditsName}» додатково витрачено, щоб підняти відгук у списку.`}
-              integer
-              value={p.boostCredits || null}
-              {...R.boostCredits}
-              onCommit={(v) => patch({ boostCredits: v ?? 0 })}
-            />
-          </div>
-        )}
-      </div>
+      </FieldRow>
+      {platform.creditsName && (
+        <FieldRow>
+          <NumberField
+            label={platform.creditsName}
+            integer
+            value={p.credits || null}
+            {...R.credits}
+            onCommit={(v) => patch({ credits: v ?? 0 })}
+          />
+          <NumberField
+            label="Буст"
+            hint={`Скільки «${platform.creditsName}» додатково витрачено, щоб підняти відгук у списку.`}
+            integer
+            value={p.boostCredits || null}
+            {...R.boostCredits}
+            onCommit={(v) => patch({ boostCredits: v ?? 0 })}
+          />
+        </FieldRow>
+      )}
     </section>
   )
 }

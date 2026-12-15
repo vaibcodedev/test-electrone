@@ -20,6 +20,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { NumberField } from '@/components/common/form/number-field'
@@ -78,7 +79,6 @@ function GoalDialogForm({
   const rate = isRateMetric(form.metric)
   const money = form.metric === 'net_income'
   // Only payments in the goal's currency count (never converted).
-  const unit = money ? form.currency : rate ? '%' : undefined
   const pending = create.isPending || update.isPending
   const noTarget = form.target === null || form.target <= 0
   const submit = (): void => {
@@ -126,7 +126,7 @@ function GoalDialogForm({
           </SelectContent>
         </Select>
       </Field>
-      <div className="grid grid-cols-2 items-start gap-3">
+      <FieldRow>
         <Field label="Період">
           <Segmented
             className="w-fit"
@@ -143,14 +143,15 @@ function GoalDialogForm({
           min={1}
           max={rate ? 100 : GOAL_R.target?.max}
           integer={form.metric !== 'net_income' && !rate}
-          unit={unit}
+          currency={money ? form.currency : undefined}
+          unit={rate ? '%' : undefined}
           value={form.target}
           hint={form.target === null ? 'Вкажіть ціль' : undefined}
           onCommit={(target) => setForm((f) => ({ ...f, target }))}
           live
           onValidityChange={numbers.report('target')}
         />
-      </div>
+      </FieldRow>
       <Field label="Платформа">
         <Select
           value={form.platformId ?? ALL}

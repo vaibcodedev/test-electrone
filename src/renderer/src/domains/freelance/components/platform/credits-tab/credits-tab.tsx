@@ -172,7 +172,7 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
             {/* Empty means «price × amount» (the placeholder shows it); only purchases cost money. */}
             <NumberField
               label="Вартість"
-              unit={platform.currency}
+              currency={platform.currency}
               min={CREDIT_R.cost?.min}
               max={CREDIT_R.cost?.max}
               step={0.01}
@@ -189,13 +189,12 @@ export function CreditsTab({ platform }: { platform: Platform }): ReactElement {
             <Field label="Дата" className="col-span-full @xl:col-span-1">
               <DatePicker value={at} onChange={setAt} clearable={false} />
             </Field>
-            <Field label="Коментар" className="col-span-full @xl:col-span-2 @7xl:col-span-1">
-              <Input
-                value={note}
-                maxLength={NOTE_MAX}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Необов’язково"
-              />
+            <Field
+              label="Коментар"
+              optional
+              className="col-span-full @xl:col-span-2 @7xl:col-span-1"
+            >
+              <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} />
             </Field>
             <Button type="submit" className="justify-self-start" disabled={!valid || add.isPending}>
               <Plus /> Додати

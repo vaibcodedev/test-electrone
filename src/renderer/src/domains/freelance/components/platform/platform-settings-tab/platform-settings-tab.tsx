@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { NumberField } from '@/components/common/form/number-field'
 import { Choice } from '@/components/common/form/choice'
 import { ColorSwatches } from '@/components/common/form/color-swatches'
@@ -52,7 +53,7 @@ export function PlatformSettingsTab({ platform }: { platform: Platform }): React
               aria-invalid={noName || undefined}
             />
           </Field>
-          <div className="grid grid-cols-1 items-start gap-4 @md/page:grid-cols-2">
+          <FieldRow className="grid-cols-1 @md/page:grid-cols-2">
             <Field label="Валюта">
               <Choice
                 value={platform.currency}
@@ -82,12 +83,12 @@ export function PlatformSettingsTab({ platform }: { platform: Platform }): React
                 label="Ціна одного при купівлі"
                 value={platform.creditPrice}
                 onCommit={(v) => patch({ creditPrice: v ?? 0 })}
-                unit={platform.currency}
+                currency={platform.currency}
                 step={0.01}
                 {...PLATFORM_R.creditPrice}
               />
             )}
-          </div>
+          </FieldRow>
           <Field label="Колір">
             <ColorSwatches
               colors={PLATFORM_COLORS}
