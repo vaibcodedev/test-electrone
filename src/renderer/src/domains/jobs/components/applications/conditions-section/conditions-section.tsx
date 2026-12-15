@@ -30,7 +30,7 @@ export function ConditionsSection({
         </Field>
       ) : (
         <FieldRow columns="money-pair">
-          <SalaryFields min={a.salaryMin} max={a.salaryMax} patch={patch} />
+          <SalaryFields min={a.salaryMin} max={a.salaryMax} currency={a.currency} patch={patch} />
           <Field label="Валюта">
             <CurrencySelect value={a.currency} onChange={(currency) => patch({ currency })} />
           </Field>

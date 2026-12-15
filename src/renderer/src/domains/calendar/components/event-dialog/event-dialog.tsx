@@ -28,9 +28,8 @@ import {
 } from '@/components/ui/select'
 import { ColorSwatches } from '@/components/common/form/color-swatches'
 import { SubmitButton } from '@/components/common/form/submit-button'
+import { FormReason } from '@/components/common/form/form-reason'
 import { NO_CHANGES } from '@/lib/form/edit-session'
-import { FILL_REQUIRED } from '@/lib/form/form-validity'
-import { cn } from '@/lib/utils'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import { PALETTE } from '@shared/colors'
@@ -220,18 +219,7 @@ function EventDialogForm({
                   <Trash2 /> У кошик
                 </Button>
               ) : (
-                // Why «Додати» is off, as in every form dialog (FormDialog): a live region, always mounted.
-                <p
-                  id={reasonId}
-                  aria-live="polite"
-                  className={cn(
-                    'text-caption text-muted-foreground',
-                    reason === FILL_REQUIRED &&
-                      'group-has-aria-invalid/form:hidden group-has-data-[invalid=true]/form:hidden'
-                  )}
-                >
-                  {reason}
-                </p>
+                <FormReason id={reasonId} reason={reason} />
               )}
               <div className="flex gap-2">
                 <Button type="button" variant="soft" onClick={() => onOpenChange(false)}>

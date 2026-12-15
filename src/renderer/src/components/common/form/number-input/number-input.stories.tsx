@@ -29,6 +29,8 @@ export const Playground: Story = {}
 export const Clamped: Story = { render: (): ReactElement => <Demo min={1} max={10} integer /> }
 export const Step: Story = { render: (): ReactElement => <Demo min={0} max={5} step={0.5} /> }
 export const AllowEmpty: Story = { render: (): ReactElement => <Demo allowEmpty /> }
+/** A sum: the currency sign sits inside the input. */
+export const WithCurrency: Story = { args: { currency: 'UAH' } }
 export const Disabled: Story = { args: { disabled: true } }
 export const ViewMode: Story = {
   render: (args): ReactElement => (
