@@ -77,6 +77,20 @@ function inBase(m: Month, side: 'income' | 'spent' | 'profit', tile = false): st
   return rest ? `${main} · ${rest} без курсу` : main
 }
 
+/** The categories as one sum each in the base (like the totals); by currency while the phone has entries of its own. */
+function categoryFacts(m: Month): { label: string; value: string }[] {
+  const b = m.inBase
+  if (b?.byCategory && !m.pending)
+    return b.byCategory.map((c) => ({
+      label: labelOf(EXPENSE_CATEGORY_LABEL, c.category),
+      value: sum(c.total, b.base)
+    }))
+  return m.expensesByCategory.map((c) => ({
+    label: labelOf(EXPENSE_CATEGORY_LABEL, c.category),
+    value: sum(c.amount, c.currency)
+  }))
+}
+
 const monthEntry = (m: Month, aside: string): Entry =>
   entry({
     key: `m-${m.month}`,
@@ -104,13 +118,7 @@ const monthEntry = (m: Month, aside: string): Entry =>
         { label: 'Інші доходи', value: sums(m.otherIncome) },
         { label: 'Покупки в борг', value: sums(m.creditPurchases) }
       ]),
-      ...facts(
-        m.expensesByCategory.map((c) => ({
-          label: labelOf(EXPENSE_CATEGORY_LABEL, c.category),
-          value: sum(c.amount, c.currency)
-        })),
-        'Витрати за категоріями'
-      )
+      ...facts(categoryFacts(m), 'Витрати за категоріями')
     ]
   })
 

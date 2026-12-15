@@ -44,7 +44,8 @@ const summary = (r: MonthReport): FinanceMonths[number] => ({
     income: r.inBase.income.total,
     spent: r.inBase.spent.total,
     profit: r.inBase.profit.total,
-    unrated: { income: r.inBase.income.pending, spent: r.inBase.spent.pending }
+    unrated: { income: r.inBase.income.pending, spent: r.inBase.spent.pending },
+    byCategory: r.inBase.byCategory.map((c) => ({ category: c.category, total: c.money.total }))
   }
 })
 
