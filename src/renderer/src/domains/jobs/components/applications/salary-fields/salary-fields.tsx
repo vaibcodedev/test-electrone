@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { type ApplicationPatch } from '@shared/domain/jobs'
+import type { Currency } from '@shared/domain/crm'
 import { NumberInput } from '@/components/common/form/number-input'
 import { Field } from '@/components/common/form/field'
 import { APPLICATION_R } from '../../../model/limits'
@@ -11,10 +12,12 @@ import { APPLICATION_R } from '../../../model/limits'
 export function SalaryFields({
   min,
   max,
+  currency,
   patch
 }: {
   min: number | null
   max: number | null
+  currency: Currency
   patch: (p: ApplicationPatch) => void
 }): ReactElement {
   const [draft, setDraft] = useState({ min, max })
@@ -38,6 +41,7 @@ export function SalaryFields({
       <Field label="Зарплата від">
         <NumberInput
           allowEmpty
+          currency={currency}
           integer
           {...APPLICATION_R.salaryMin}
           value={draft.min}
@@ -48,6 +52,7 @@ export function SalaryFields({
       <Field label="до" error={inverted ? '«До» менше, ніж «від»' : undefined}>
         <NumberInput
           allowEmpty
+          currency={currency}
           integer
           {...APPLICATION_R.salaryMax}
           value={draft.max}

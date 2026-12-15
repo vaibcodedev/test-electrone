@@ -1,5 +1,13 @@
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { Input } from '@/components/ui/input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText
+} from '@/components/ui/input-group'
+import { CURRENCY_SIGN } from '@/lib/format/money'
+import type { Currency } from '@shared/domain/crm'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { acceptNumberText, isTypingEvent, parseNumberText, precisionOf } from '@/lib/form/limits'
 import { fmtNumber } from '@/lib/format/format'
@@ -22,6 +30,7 @@ export function NumberInput({
   integer,
   precision: precisionProp,
   allowEmpty = false,
+  currency,
   ...props
 }: {
   value: number | null
@@ -35,6 +44,8 @@ export function NumberInput({
   precision?: number
   /** Empty input commits `null` instead of falling back to `min ?? 0`. */
   allowEmpty?: boolean
+  /** A sum: the sign of its currency inside the input on the right (₴, $), as in NumberField. */
+  currency?: Currency
 } & Omit<
   ComponentProps<typeof Input>,
   'value' | 'onChange' | 'type' | 'min' | 'max' | 'step'
@@ -89,38 +100,48 @@ export function NumberInput({
       </span>
     )
 
-  return (
-    <Input
-      {...props}
-      type="text"
-      inputMode={integer ? 'numeric' : 'decimal'}
-      value={text}
-      aria-invalid={props['aria-invalid'] ?? (outOfRange || undefined)}
-      onFocus={(e) => {
-        setFocused(true)
-        props.onFocus?.(e)
-      }}
-      onChange={(e) => {
-        // Digits, one separator and a minus (only where min allows it); leading zeros dropped («024» → «24»);
-        // while typing, nothing that can't fit the range and the precision.
-        const next = acceptNumberText(e.target.value, {
-          integer,
-          min,
-          max,
-          precision,
-          typing: isTypingEvent(e.nativeEvent)
-        })
-        if (next !== null) setText(next)
-      }}
-      onBlur={(e) => {
-        setFocused(false)
-        commit()
-        props.onBlur?.(e)
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') commit()
-        props.onKeyDown?.(e)
-      }}
-    />
-  )
+  const handlers: ComponentProps<'input'> = {
+    type: 'text',
+    inputMode: integer ? 'numeric' : 'decimal',
+    value: text,
+    'aria-invalid': props['aria-invalid'] ?? (outOfRange || undefined),
+    onFocus: (e) => {
+      setFocused(true)
+      props.onFocus?.(e)
+    },
+    onChange: (e) => {
+      // Digits, one separator and a minus (only where min allows it); leading zeros dropped («024» → «24»);
+      // while typing, nothing that can't fit the range and the precision.
+      const next = acceptNumberText(e.target.value, {
+        integer,
+        min,
+        max,
+        precision,
+        typing: isTypingEvent(e.nativeEvent)
+      })
+      if (next !== null) setText(next)
+    },
+    onBlur: (e) => {
+      setFocused(false)
+      commit()
+      props.onBlur?.(e)
+    },
+    onKeyDown: (e) => {
+      if (e.key === 'Enter') commit()
+      props.onKeyDown?.(e)
+    }
+  }
+
+  if (currency) {
+    const { className, ...rest } = props
+    return (
+      <InputGroup className={className}>
+        <InputGroupInput {...rest} {...handlers} className="tabular-nums" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>{CURRENCY_SIGN[currency]}</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+    )
+  }
+  return <Input {...props} {...handlers} />
 }

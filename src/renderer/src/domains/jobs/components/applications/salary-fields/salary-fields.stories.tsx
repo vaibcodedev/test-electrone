@@ -5,7 +5,7 @@ import { SalaryFields } from './'
 const meta = {
   title: 'Domains/Jobs/Applications/SalaryFields',
   component: SalaryFields,
-  args: { min: 4000, max: 5500, patch: () => undefined },
+  args: { min: 4000, max: 5500, currency: 'USD', patch: () => undefined },
   decorators: [
     (Story): ReactElement => (
       <div className="max-w-md">

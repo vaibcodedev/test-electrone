@@ -33,6 +33,7 @@ export function AiPriceRow({
           aria-label="Ціна за 1M токенів: вхід, USD"
           placeholder="вхід"
           allowEmpty
+          currency="USD"
           min={0}
           max={AI_PRICE_MAX}
           precision={4}
@@ -47,6 +48,7 @@ export function AiPriceRow({
           aria-label="Ціна за 1M токенів: вихід, USD"
           placeholder="вихід"
           allowEmpty
+          currency="USD"
           min={0}
           max={AI_PRICE_MAX}
           precision={4}
