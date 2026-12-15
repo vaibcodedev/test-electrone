@@ -38,7 +38,9 @@ export const financeMonthSchema = z.object({
       income: num,
       spent: num,
       profit: num,
-      unrated: z.object({ income: money, spent: money })
+      unrated: z.object({ income: money, spent: money }),
+      /** «Витрати за категоріями» in the base, biggest first; missing in older snapshots. */
+      byCategory: z.array(z.object({ category: str, total: num })).optional()
     })
     .optional()
 })
