@@ -10,6 +10,7 @@ import { reportError } from '@/api/errors'
 import { toast } from 'sonner'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { MarkdownField } from '@/components/common/editor/markdown'
@@ -106,7 +107,7 @@ export function ProjectFields({
         </InputGroup>
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
+      <FieldRow>
         <Field label="Типовий редактор">
           <Segmented<Editor>
             size="default"
@@ -136,7 +137,7 @@ export function ProjectFields({
             </SelectContent>
           </Select>
         </Field>
-      </div>
+      </FieldRow>
 
       <Field
         label="Репозиторій GitHub (owner/repo)"

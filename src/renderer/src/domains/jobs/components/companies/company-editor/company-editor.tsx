@@ -11,6 +11,7 @@ import { useAutosave } from '@/hooks/form/use-autosave'
 import { Textarea } from '@/components/ui/textarea'
 import { Separator } from '@/components/ui/separator'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { InlineTitle } from '@/components/common/record/inline-title'
@@ -85,7 +86,7 @@ export function CompanyEditor({
       />
       {/* Two columns only from 28rem of the editor: narrower, two columns cut the site to «https://ac…». */}
       <div className="@container mt-5">
-        <div className="grid grid-cols-1 items-start gap-4 @md:grid-cols-2">
+        <FieldRow className="grid-cols-1 @md:grid-cols-2">
           <Field label="Сайт">
             <LinkInput value={c.website} onSave={(website) => patch({ website })} />
           </Field>
@@ -121,7 +122,7 @@ export function CompanyEditor({
             placeholder="Напр.: Київ, віддалено"
             maxLength={COMPANY_L.location}
           />
-        </div>
+        </FieldRow>
       </div>
       <Field
         label="Контакти HR і команди"

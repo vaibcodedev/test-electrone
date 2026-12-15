@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import type { Bookmark, BookmarkPatch } from '@shared/domain/bookmarks'
 import { Progress } from '@/components/ui/progress'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { StarRating } from '@/components/common/form/star-rating'
 import { ProgressSlider } from '../progress-slider'
@@ -21,7 +22,7 @@ export function ProgressAndRating({
   if (readOnly) {
     if (!item.progress && !item.rating) return null
     return (
-      <div className="grid grid-cols-2 gap-6">
+      <FieldRow className="gap-x-6">
         {item.progress > 0 && (
           <Field label="Прогрес">
             {/* As high as «Готово N%» from its capitals to its baseline: the row starts where any value under a
@@ -41,11 +42,11 @@ export function ProgressAndRating({
             </div>
           </Field>
         )}
-      </div>
+      </FieldRow>
     )
   }
   return (
-    <div className="grid grid-cols-2 gap-6">
+    <FieldRow className="gap-x-6">
       <Field label="Прогрес">
         <ProgressSlider
           value={item.progress}
@@ -61,6 +62,6 @@ export function ProgressAndRating({
       <Field label="Оцінка">
         <StarRating value={item.rating} onChange={(rating) => onSave({ rating })} />
       </Field>
-    </div>
+    </FieldRow>
   )
 }

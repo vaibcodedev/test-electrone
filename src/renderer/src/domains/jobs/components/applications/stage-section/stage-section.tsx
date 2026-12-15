@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { LinkInput } from '@/components/common/form/link-input'
@@ -71,7 +72,7 @@ function StageEditor({ stage }: { stage: Stage }): ReactElement {
   const deadlineBeforeStart = !!stage.at && !!stage.deadlineAt && stage.deadlineAt < stage.at
   return (
     <div className="flex flex-col gap-4 pt-3">
-      <div className="grid grid-cols-2 gap-4">
+      <FieldRow>
         {!readOnly && (
           <>
             <Field label="Тип етапу">
@@ -137,7 +138,7 @@ function StageEditor({ stage }: { stage: Stage }): ReactElement {
           placeholder="Імена, ролі"
           maxLength={LIMITS.interviewers}
         />
-      </div>
+      </FieldRow>
       {!readOnly && (
         <Field label="Підсумок">
           <Segmented

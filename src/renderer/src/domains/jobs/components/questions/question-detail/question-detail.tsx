@@ -3,6 +3,7 @@ import { type InterviewQuestion, type QuestionPatch } from '@shared/domain/jobs'
 import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
@@ -68,7 +69,7 @@ export function QuestionDetail({
     >
       <div className="flex flex-col gap-5">
         <QuestionText value={form.question} onChange={(v) => set('question', v)} />
-        <div className="grid grid-cols-2 gap-4">
+        <FieldRow>
           <Field label="Категорія">
             <QuestionCategoryPicker value={form.category} onChange={(c) => set('category', c)} />
           </Field>
@@ -91,7 +92,7 @@ export function QuestionDetail({
               maxLength={QUESTION_L.topic}
             />
           </Field>
-        </div>
+        </FieldRow>
         <LangDifficultyRow>
           <Field label="Мова відповіді" className="w-auto">
             <Segmented
@@ -125,7 +126,7 @@ export function QuestionDetail({
           placeholder="Структура: суть → приклад із досвіду → результат. Можна англійською."
           maxLength={QUESTION_L.answer}
         />
-        <div className="grid grid-cols-2 gap-4">
+        <FieldRow>
           <Field label="Питали в компанії">
             <CompanyCombobox
               value={{ companyId: form.companyId, companyName: '' }}
@@ -140,7 +141,7 @@ export function QuestionDetail({
               onChange={(id) => set('applicationId', id)}
             />
           </Field>
-        </div>
+        </FieldRow>
       </div>
     </DetailPane>
   )

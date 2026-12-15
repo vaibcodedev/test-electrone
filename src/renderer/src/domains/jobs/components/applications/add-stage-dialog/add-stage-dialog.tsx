@@ -6,6 +6,7 @@ import { useApiMutation } from '@/api/query'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { DatePicker } from '@/components/common/form/date-picker'
@@ -113,7 +114,7 @@ function AddStageDialogForm({
           options={KIND_OPTIONS}
         />
       </Field>
-      <div className="grid grid-cols-2 gap-4">
+      <FieldRow>
         <Field
           label={isTest ? 'Завдання отримано' : 'Дата й час'}
           error={!isTest && !at ? 'Вкажіть дату й час' : undefined}
@@ -148,7 +149,7 @@ function AddStageDialogForm({
             />
           </Field>
         )}
-      </div>
+      </FieldRow>
       {!isTest && (
         <Field label="Посилання на дзвінок або адреса" htmlFor={locationId}>
           <Input

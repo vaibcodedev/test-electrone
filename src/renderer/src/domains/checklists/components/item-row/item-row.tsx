@@ -150,7 +150,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
                 autoFocus={editing === 'hint'}
                 value={hint}
                 maxLength={ITEM_LIMITS.hint}
-                placeholder="Підказка (необов’язково)"
+                placeholder="Підказка"
                 onChange={(e) => setHint(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && save()}
                 className="text-caption"

@@ -6,6 +6,7 @@ import { fmtDayFull } from '@/lib/format/format'
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Separator } from '@/components/ui/separator'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { InlineTitle } from '@/components/common/record/inline-title'
 import { type DetailMode } from '@/components/common/record/detail-mode-model'
@@ -63,7 +64,7 @@ export function ApplicationEditor({
             maxLength={APPLICATION_L.title}
           />
 
-          <div className="mt-5 grid grid-cols-2 gap-4">
+          <FieldRow className="mt-5">
             <Field label="Компанія" className="col-span-2">
               <CompanyCombobox
                 value={{ companyId: a.companyId, companyName: a.companyName }}
@@ -113,7 +114,7 @@ export function ApplicationEditor({
                 <span className="text-body">{fmtDayFull(a.closedAt)}</span>
               </Field>
             )}
-          </div>
+          </FieldRow>
 
           <Separator className="my-6" />
 
