@@ -16,7 +16,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { SubmitButton } from '../submit-button'
-import { Badge } from '@/components/ui/badge'
+import { FormReason } from '../form-reason'
 
 /** Form values as one comparable string: key order is the order the dialog builds its payload in. */
 const fingerprint = (values: unknown): string => JSON.stringify(values ?? null)
@@ -121,24 +121,7 @@ export function FormDialog({
             </DialogBody>
           </FormAttemptContext.Provider>
           <DialogFooter>
-            {/* Always mounted: a live region that appears together with its text is not announced. */}
-            {/* min-w-0 + flex-1: a long reason («Заповніть: Кому винен, Залишок зараз») wraps beside the buttons
-                instead of pushing past the dialog's left edge. */}
-            <div id={reasonId} aria-live="polite" className="flex min-w-0 flex-1 self-center">
-              {reason && (
-                <Badge
-                  variant="warn"
-                  // The generic phrase steps aside once a field says what is wrong.
-                  className={cn(
-                    'h-auto rounded-lg text-left leading-snug whitespace-normal',
-                    reason === FILL_REQUIRED &&
-                      'group-has-aria-invalid/form:hidden group-has-data-[invalid=true]/form:hidden'
-                  )}
-                >
-                  {reason}
-                </Badge>
-              )}
-            </div>
+            <FormReason id={reasonId} reason={reason || undefined} />
             <Button type="button" variant="soft" onClick={() => onOpenChange(false)}>
               {cancelLabel}
             </Button>
