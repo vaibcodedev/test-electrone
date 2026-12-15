@@ -78,7 +78,7 @@ export const KIND_FORM: Record<CredentialKind, FormField[]> = {
       label: 'Ключ 2FA',
       type: 'secret',
       wide: true,
-      hint: 'Необов’язково. Ключ під QR-кодом або посилання otpauth:// — Vault показуватиме поточний код'
+      hint: 'Ключ під QR-кодом або посилання otpauth:// — Vault показуватиме поточний код'
     },
     { key: 'backupCodes', label: 'Резервні коди', type: 'secret', multiline: true, wide: true }
   ],
