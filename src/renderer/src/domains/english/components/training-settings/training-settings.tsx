@@ -5,6 +5,7 @@ import { settingsSchema, type SettingsPatch } from '@shared/domain/system'
 import { useApi, useApiMutation } from '@/api/query'
 import { rangesOf } from '@/lib/form/limits'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { NumberInput } from '@/components/common/form/number-input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -49,7 +50,7 @@ export function TrainingSettings(): ReactElement {
       </Tooltip>
       <PopoverContent align="end" className="flex w-80 flex-col gap-4">
         <div className="text-heading font-display">Налаштування тренування</div>
-        <div className="grid grid-cols-2 items-end gap-3">
+        <FieldRow>
           <Field label="Нових слів на день" htmlFor={`${id}-new`}>
             <NumberInput
               id={`${id}-new`}
@@ -68,7 +69,7 @@ export function TrainingSettings(): ReactElement {
               onChange={(v) => v !== null && set({ englishReviewsPerDay: v })}
             />
           </Field>
-        </div>
+        </FieldRow>
         <p className="-mt-2 text-caption text-muted-foreground">
           Тренування бере спершу повторення, потім нові слова — скільки лишилося до цілі.
         </p>

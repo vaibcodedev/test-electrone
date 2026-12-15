@@ -1,15 +1,15 @@
 /** Freelance platform bits for clients and contracts (Upwork data, fee %, "на руки"). */
 import { VERIFIED_HINT } from '@shared/domain/freelance'
 import { useId, type ReactElement } from 'react'
-import { clientInputSchema, type Client, type ClientPatch } from '@shared/domain/crm'
+import { clientInputSchema, type Client, type ClientPatch, type Currency } from '@shared/domain/crm'
 import { rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/form/number-field'
 import { CountryCombobox } from '@/components/common/form/country-combobox'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const CLIENT_R = rangesOf(clientInputSchema)
 
@@ -30,7 +30,7 @@ export function ClientPlatformFields({
 }: {
   value: ClientPlatformData
   onChange: (patch: Partial<ClientPatch>) => void
-  currency?: string
+  currency?: Currency
   /** Dialog: per-field «out of range» flags (see useInvalidFields) to block the submit button. */
   onInvalidChange?: (field: string) => (invalid: boolean) => void
 }): ReactElement {
@@ -43,7 +43,7 @@ export function ClientPlatformFields({
   const countryId = useId()
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 items-end gap-3">
+      <FieldRow>
         <Field label="Країна" htmlFor={countryId}>
           <CountryCombobox
             id={countryId}
@@ -66,7 +66,7 @@ export function ClientPlatformFields({
           value={value.totalSpent}
           {...CLIENT_R.totalSpent}
           placeholder="Напр.: 25 000"
-          unit={(CURRENCY_SIGN as Record<string, string>)[currency] ?? currency}
+          currency={currency}
           onCommit={(totalSpent) => onChange({ totalSpent })}
           onValidityChange={onInvalidChange?.('totalSpent')}
         />
@@ -79,7 +79,7 @@ export function ClientPlatformFields({
           onCommit={(hireRate) => onChange({ hireRate })}
           onValidityChange={onInvalidChange?.('hireRate')}
         />
-      </div>
+      </FieldRow>
       <div className="flex h-9 items-center gap-2">
         <Switch
           id={verifiedId}

@@ -1,5 +1,6 @@
 import type { Dispatch, ReactElement, SetStateAction } from 'react'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import {
   Select,
   SelectContent,
@@ -18,7 +19,7 @@ export function ReminderFields({
   setForm: Dispatch<SetStateAction<FormState>>
 }): ReactElement {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <FieldRow>
       <Field label="Нагадування">
         {/* No first reminder → no second one either. */}
         <Select
@@ -63,6 +64,6 @@ export function ReminderFields({
           </Select>
         </Field>
       )}
-    </div>
+    </FieldRow>
   )
 }

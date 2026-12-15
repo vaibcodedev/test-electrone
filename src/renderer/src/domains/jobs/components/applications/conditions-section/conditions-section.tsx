@@ -1,6 +1,7 @@
 import { type ReactElement } from 'react'
 import { WORK_FORMATS, type ApplicationDetails, type ApplicationPatch } from '@shared/domain/jobs'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
@@ -28,14 +29,14 @@ export function ConditionsSection({
           {salary ? <span className="text-body tabular-nums">{salary}</span> : <span data-empty />}
         </Field>
       ) : (
-        <div className="grid grid-cols-3 gap-3">
+        <FieldRow columns="money-pair">
           <SalaryFields min={a.salaryMin} max={a.salaryMax} patch={patch} />
           <Field label="Валюта">
             <CurrencySelect value={a.currency} onChange={(currency) => patch({ currency })} />
           </Field>
-        </div>
+        </FieldRow>
       )}
-      <div className="grid grid-cols-2 gap-4">
+      <FieldRow>
         <Field label="Формат">
           <Segmented
             size="default"
@@ -51,7 +52,7 @@ export function ConditionsSection({
           placeholder="Київ, EU timezone…"
           maxLength={APPLICATION_L.location}
         />
-      </div>
+      </FieldRow>
     </section>
   )
 }

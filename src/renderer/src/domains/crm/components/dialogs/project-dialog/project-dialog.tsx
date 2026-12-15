@@ -12,6 +12,7 @@ import { limitsOf, rangesOf, requiredOf, DUE_BEFORE_START } from '@/lib/form/lim
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { NumberField } from '@/components/common/form/number-field'
@@ -159,7 +160,7 @@ function ProjectDialogForm({
           onChange={pickClient}
         />
       </Field>
-      <div className="grid grid-cols-2 items-start gap-3">
+      <FieldRow>
         <Field label="Платформа" htmlFor={`${uid}-platform`}>
           <PlatformSelect
             id={`${uid}-platform`}
@@ -178,7 +179,7 @@ function ProjectDialogForm({
             onInvalidChange={numbers.report('feePercent')}
           />
         )}
-      </div>
+      </FieldRow>
       <Field
         label="Оплата"
         hint={

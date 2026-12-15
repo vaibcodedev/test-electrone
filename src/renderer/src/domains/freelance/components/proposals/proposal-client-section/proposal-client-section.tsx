@@ -14,6 +14,7 @@ import { limitsOf, rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/form/number-field'
 import { TextField } from '@/components/common/form/text-field'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { BucketField } from '@/components/common/form/bucket-field'
@@ -40,7 +41,7 @@ export function ProposalClientSection({
   return (
     <section className="flex flex-col gap-4">
       <SectionLabel>Клієнт</SectionLabel>
-      <div className="grid grid-cols-2 gap-4">
+      <FieldRow>
         <TextField
           label="Ім’я або компанія"
           maxLength={PROPOSAL_L.clientName}
@@ -69,7 +70,7 @@ export function ProposalClientSection({
           {...R.clientSpent}
           onCommit={(clientSpent) => patch({ clientSpent })}
           placeholder="Напр.: 25 000"
-          unit={platform.currency}
+          currency={platform.currency}
         />
         <NumberField
           label="Частка найму"
@@ -89,7 +90,7 @@ export function ProposalClientSection({
           placeholder="Як на сторінці вакансії"
           onChange={(proposalsOnJob) => patch({ proposalsOnJob })}
         />
-      </div>
+      </FieldRow>
       {/* While reading only the positive fact is shown: a locked «off» switch read as a warning. */}
       {readOnly ? (
         p.paymentVerified && (

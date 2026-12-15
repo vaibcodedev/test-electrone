@@ -7,6 +7,7 @@ import { limitsOf, requiredOf } from '@/lib/form/limits'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
 import { ClientPlatformFields } from '../../platform/client-platform-fields'
 import { PlatformSelect } from '../../platform/platform-select'
@@ -73,7 +74,7 @@ function ClientDialogForm({
           placeholder="Напр.: Олена Коваль"
         />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <Field label="Компанія" htmlFor={`${uid}-company`}>
           <Input
             id={`${uid}-company`}
@@ -99,7 +100,7 @@ function ClientDialogForm({
             placeholder="name@company.com"
           />
         </Field>
-      </div>
+      </FieldRow>
       <Field label="Платформа" htmlFor={`${uid}-platform`}>
         <PlatformSelect
           id={`${uid}-platform`}

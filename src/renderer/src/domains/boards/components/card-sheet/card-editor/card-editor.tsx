@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { InlineTitle } from '@/components/common/record/inline-title'
 import { RecordActions } from '@/components/common/record/record-actions'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Kbd } from '@/components/common/data/kbd'
 import { RecordMode } from '@/components/common/record/record-mode'
 import type { DetailMode } from '@/components/common/record/detail-mode-model'
@@ -133,7 +134,7 @@ export function CardEditor({
             </Button>
           )}
 
-          <div className="mt-5 grid grid-cols-2 gap-4">
+          <FieldRow className="mt-5">
             <Field label="Колонка">
               <Select value={card.columnId} onValueChange={(columnId) => patch({ columnId })}>
                 <SelectTrigger className="w-full">
@@ -195,7 +196,7 @@ export function CardEditor({
               dueAt={card.dueAt}
               onChange={(repeat) => patch({ repeat })}
             />
-          </div>
+          </FieldRow>
           {!mode.editing && sparse && (
             <p className="mt-5 text-body text-muted-foreground">
               Опису, дедлайну й чек-листа поки немає. Натисніть «Редагувати» або <Kbd>E</Kbd>, щоб

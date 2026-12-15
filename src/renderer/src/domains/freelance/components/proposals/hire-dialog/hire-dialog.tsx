@@ -7,6 +7,7 @@ import { limitsOf, rangesOf, requiredOf } from '@/lib/form/limits'
 import { fmtMoney } from '@/lib/format/format'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Segmented } from '@/components/common/form/segmented'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { NumberField } from '@/components/common/form/number-field'
@@ -96,13 +97,13 @@ export function HireDialog({
           ]}
         />
       </Field>
-      <div className="grid grid-cols-2 items-start gap-4">
+      <FieldRow>
         <NumberField
           label={billing === 'hourly' ? 'Ставка за годину' : 'Вартість проєкту'}
           value={amount}
           min={0}
           max={amountR?.max}
-          unit={platform.currency}
+          currency={platform.currency}
           onCommit={setAmount}
           onValidityChange={numbers.report('amount')}
         />
@@ -115,7 +116,7 @@ export function HireDialog({
           onCommit={setFee}
           onValidityChange={numbers.report('fee')}
         />
-      </div>
+      </FieldRow>
       {amountNum > 0 && (
         <p className="text-caption text-muted-foreground">
           На руки {billing === 'hourly' ? 'за годину' : 'за проєкт'}:{' '}

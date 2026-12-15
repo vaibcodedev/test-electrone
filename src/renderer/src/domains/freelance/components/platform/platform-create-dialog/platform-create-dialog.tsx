@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { FormDialog } from '@/components/common/form/form-dialog'
 import { NumberField } from '@/components/common/form/number-field'
 import { useInvalidFields } from '@/components/common/form/use-invalid-fields'
@@ -160,7 +161,7 @@ function PlatformDialogForm({ open }: { open: boolean }): ReactElement {
           </Label>
         ))}
       </RadioGroup>
-      <div className="grid grid-cols-2 items-start gap-4">
+      <FieldRow>
         <Field label="Назва" htmlFor="platform-name" required={PLATFORM_REQ.name}>
           <Input
             id="platform-name"
@@ -196,7 +197,7 @@ function PlatformDialogForm({ open }: { open: boolean }): ReactElement {
           live
           onValidityChange={numbers.report('fee')}
         />
-      </div>
+      </FieldRow>
       <Field label="Колір">
         <ColorSwatches
           colors={PLATFORM_COLORS}

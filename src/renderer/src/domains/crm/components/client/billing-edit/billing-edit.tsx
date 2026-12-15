@@ -8,9 +8,9 @@ import {
 import { rangesOf } from '@/lib/form/limits'
 import { NumberField } from '@/components/common/form/number-field'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { BILLING_AMOUNT_LABEL } from '../../../model/labels'
-import { CURRENCY_SIGN } from '@/lib/format/money'
 import { BillingPicker } from '../../billing-picker'
 
 const CLIENT_R = rangesOf(clientInputSchema)
@@ -30,8 +30,7 @@ export function BillingEdit({
         value={c.defaultBilling}
         onChange={(defaultBilling: BillingType) => patch({ defaultBilling })}
       />
-      {/* items-end: in a narrow pane «Ретейнер на місяць» takes two lines and «Валюта» one — the inputs stay level. */}
-      <div className="grid grid-cols-2 items-end gap-2">
+      <FieldRow columns="money">
         {amountLabel && (
           <NumberField
             key={`rate-${c.defaultBilling}`}
@@ -39,7 +38,7 @@ export function BillingEdit({
             label={c.defaultBilling === 'fixed' ? 'Типовий бюджет' : amountLabel}
             value={c.defaultRate || null}
             {...CLIENT_R.defaultRate}
-            unit={CURRENCY_SIGN[c.currency]}
+            currency={c.currency}
             onCommit={(v) => patch({ defaultRate: v ?? 0 })}
           />
         )}
@@ -50,7 +49,7 @@ export function BillingEdit({
             onChange={(currency) => patch({ currency })}
           />
         </Field>
-      </div>
+      </FieldRow>
       <p className="text-caption text-muted-foreground">
         Нові проєкти клієнта отримають цей тип оплати й суму.
       </p>

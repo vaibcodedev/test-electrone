@@ -11,12 +11,12 @@ import { fmtDay, fmtHours, fmtPercent } from '@/lib/format/format'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { NumberField } from '@/components/common/form/number-field'
 import { CurrencySelect } from '@/components/common/form/currency-select'
 import { InfoList, InfoRow } from '@/components/common/data/info-list'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { BILLING_AMOUNT_LABEL } from '../../../model/labels'
-import { CURRENCY_SIGN } from '@/lib/format/money'
 import { BillingPicker } from '../../billing-picker'
 import { amountPatch } from '../../../model/money'
 import { FeeField } from '../../platform/fee-field'
@@ -104,8 +104,7 @@ function TermsEditor({
         value={project.billing}
         onChange={(billing: BillingType) => patch({ billing, ...amountPatch(billing, amount) })}
       />
-      {/* items-end: in a narrow pane «Ретейнер на місяць» takes two lines and «Валюта» one — the inputs stay level. */}
-      <div className="grid grid-cols-2 items-end gap-2">
+      <FieldRow columns="money">
         {amountLabel && (
           <NumberField
             key={`amount-${project.billing}`}
@@ -114,7 +113,7 @@ function TermsEditor({
             value={amount || null}
             min={0}
             max={(project.billing === 'hourly' ? PROJECT_R.rate : PROJECT_R.fixedPrice)?.max}
-            unit={CURRENCY_SIGN[project.currency]}
+            currency={project.currency}
             onCommit={(v) =>
               patch(project.billing === 'hourly' ? { rate: v ?? 0 } : { fixedPrice: v ?? 0 })
             }
@@ -129,7 +128,9 @@ function TermsEditor({
             />
           </Field>
         )}
-        {project.billing === 'hourly' && (
+      </FieldRow>
+      {project.billing === 'hourly' && (
+        <FieldRow>
           <NumberField
             id={`${uid}-budget`}
             label="Бюджет"
@@ -140,8 +141,8 @@ function TermsEditor({
             placeholder="без ліміту"
             onCommit={(v) => patch({ budgetHours: v ?? 0 })}
           />
-        )}
-      </div>
+        </FieldRow>
+      )}
       <Field label={project.billing === 'retainer' ? 'Ретейнер з' : 'Початок'}>
         <DatePicker
           value={project.startAt}

@@ -1,5 +1,6 @@
 import type { Dispatch, ReactElement, SetStateAction } from 'react'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
@@ -35,7 +36,7 @@ export function EventTimeFields({
           }
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <FieldRow>
         <Field label="Початок">
           <DatePicker
             value={startAt}
@@ -68,7 +69,7 @@ export function EventTimeFields({
             placeholder="Не задано"
           />
         </Field>
-      </div>
+      </FieldRow>
     </>
   )
 }

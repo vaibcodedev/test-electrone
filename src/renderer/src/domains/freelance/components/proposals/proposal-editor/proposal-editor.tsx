@@ -13,6 +13,7 @@ import { RecordMode } from '@/components/common/record/record-mode'
 import { type DetailMode } from '@/components/common/record/detail-mode-model'
 import { LinkInput } from '@/components/common/form/link-input'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Kbd } from '@/components/common/data/kbd'
 import { InlineTitle } from '@/components/common/record/inline-title'
 import { RecordActions } from '@/components/common/record/record-actions'
@@ -148,7 +149,7 @@ export function ProposalEditor({
             className="text-headline"
           />
 
-          <div className="mt-5 grid grid-cols-2 gap-4">
+          <FieldRow className="mt-5">
             <Field label="Статус">
               <Choice
                 value={p.status}
@@ -182,7 +183,7 @@ export function ProposalEditor({
               maxLength={PROPOSAL_L.jobUrl}
               openLabel="Відкрити вакансію"
             />
-          </div>
+          </FieldRow>
 
           <Separator className="my-6" />
           <ProposalBidSection proposal={p} platform={platform} patch={patch} />

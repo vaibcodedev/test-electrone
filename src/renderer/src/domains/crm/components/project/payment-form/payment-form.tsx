@@ -22,7 +22,6 @@ import { useFormGate } from '@/hooks/form/use-form-gate'
 import { FormAttemptContext } from '@/hooks/form/use-field-control'
 import { NO_CHANGES } from '@/lib/form/edit-session'
 import { PAYMENT_STATUS_LABEL } from '../../../model/labels'
-import { CURRENCY_SIGN } from '@/lib/format/money'
 import { escapeCloses } from '@/hooks/form/use-inline-form'
 
 const NOTE_MAX = limitsOf(paymentInputSchema).note
@@ -134,7 +133,7 @@ export function PaymentForm({
             value={amount}
             min={0}
             max={limited && !full ? left : AMOUNT_MAX}
-            unit={CURRENCY_SIGN[cur]}
+            currency={cur}
             placeholder="Напр.: 500"
             // The form's own state: the button turns on with the first digit, not only after leaving the field.
             live

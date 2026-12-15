@@ -2,7 +2,6 @@ import { type ReactElement } from 'react'
 import { type BillingType, type Currency } from '@shared/domain/crm'
 import { NumberField } from '@/components/common/form/number-field'
 import { BILLING_AMOUNT_LABEL } from '../../../model/labels'
-import { CURRENCY_SIGN } from '@/lib/format/money'
 
 const AMOUNT_PLACEHOLDER: Record<BillingType, string> = {
   fixed: 'Напр.: 1 500',
@@ -42,7 +41,7 @@ export function AmountField({
       value={value || null}
       min={0}
       max={max}
-      unit={CURRENCY_SIGN[currency]}
+      currency={currency}
       placeholder={AMOUNT_PLACEHOLDER[billing]}
       live
       onCommit={(v) => onChange(v ?? 0)}

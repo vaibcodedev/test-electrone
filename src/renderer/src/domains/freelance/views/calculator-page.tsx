@@ -1,5 +1,6 @@
 import { type ReactElement, useEffect, useState } from 'react'
 import { NumberField } from '@/components/common/form/number-field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { calculateRate, RATE_PERCENT_MAX, type RateCalcInput } from '@shared/domain/finance'
 import { useApi } from '@/api/query'
 import type { Currency } from '@shared/domain/crm'
@@ -82,14 +83,13 @@ export function CalculatorPage(): ReactElement {
                 <NumberField
                   id="rc-target"
                   label="Хочу на руки за місяць"
-                  unit="USD"
+                  currency="USD"
                   value={shown(input.targetNet)}
                   onCommit={(n) => set('targetNet', n ?? 0)}
                   min={0}
                   max={10_000_000}
                 />
-                {/* items-end: a label of two lines must not push its input below the neighbour's. */}
-                <div className="grid grid-cols-2 items-end gap-3">
+                <FieldRow>
                   <NumberField
                     id="rc-hours"
                     label="Годин на тиждень"
@@ -110,7 +110,7 @@ export function CalculatorPage(): ReactElement {
                     max={30}
                     integer
                   />
-                </div>
+                </FieldRow>
                 <Field className="gap-3">
                   <FieldLabel>Оплачуваний час: {input.billableShare}%</FieldLabel>
                   <Slider
@@ -125,7 +125,7 @@ export function CalculatorPage(): ReactElement {
                     Решта — відгуки, дзвінки, правки без оплати, навчання.
                   </FieldDescription>
                 </Field>
-                <div className="grid grid-cols-2 items-end gap-3 @md/inputs:grid-cols-3">
+                <FieldRow className="@md/inputs:grid-cols-3">
                   <NumberField
                     id="rc-fee"
                     label="Комісія платформи"
@@ -153,11 +153,11 @@ export function CalculatorPage(): ReactElement {
                     min={0}
                     max={RATE_PERCENT_MAX}
                   />
-                </div>
+                </FieldRow>
                 <NumberField
                   id="rc-exp"
                   label="Витрати на місяць"
-                  unit="USD"
+                  currency="USD"
                   hint={subsHint(subsUsd === undefined ? null : usd(subsUsd), subsOther)}
                   value={shown(input.monthlyExpenses)}
                   onCommit={(n) => set('monthlyExpenses', n ?? 0)}
