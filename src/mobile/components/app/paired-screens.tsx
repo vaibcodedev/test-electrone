@@ -156,7 +156,8 @@ export function PairedScreens({
     <TagColorsContext value={colors}>
       <AddContext value={add}>
         {screen()}
-        {state.timer && (
+        {/* Not over a form: its submit bar sits at the same place and the timer would cover it. */}
+        {state.timer && route.page !== 'add' && (
           <>
             {/* Room under the content: the pinned bar must not cover the last row. */}
             <div aria-hidden className="h-28" />

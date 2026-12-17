@@ -57,7 +57,7 @@ export function FigureTiles({
             >
               <dt
                 className={cn(
-                  'flex items-center gap-1 text-caption',
+                  'flex items-start gap-1 text-caption',
                   f.warn
                     ? ink
                       ? 'text-ink-foreground'
@@ -68,7 +68,7 @@ export function FigureTiles({
                 )}
               >
                 {f.warn && <TriangleAlert aria-hidden className="size-4 shrink-0" />}
-                <span className="min-w-0 truncate">{f.label}</span>
+                <span className="min-w-0 wrap-break-word">{f.label}</span>
               </dt>
               {f.value.split(' · ').map((part, k) =>
                 k === 0 ? (
@@ -85,7 +85,7 @@ export function FigureTiles({
               {f.hint && (
                 <dd
                   className={cn(
-                    'line-clamp-2 text-caption',
+                    'line-clamp-3 text-caption wrap-break-word',
                     ink ? 'text-ink-muted' : 'text-muted-foreground'
                   )}
                 >
