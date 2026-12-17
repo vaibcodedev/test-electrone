@@ -14,6 +14,9 @@ type CompaniesApi = Pick<
   'companies' | 'findCompany' | 'company' | 'createCompany' | 'updateCompany' | 'removeCompany'
 >
 
+/** How two company names are compared: trimmed, any case. */
+const nameKey = (name: string): string => name.trim().toLocaleLowerCase('uk')
+
 /** Company cards: one per company name (case-insensitive), with vacancy counters. */
 export class Companies {
   constructor(
@@ -27,15 +30,32 @@ export class Companies {
 
   /** Company with the same name, compared trimmed and case-insensitively (in JS: SQLite lower() is ASCII-only). */
   private byName(name: string): ReturnType<CompanyRepo['get']> {
-    const key = name.trim().toLocaleLowerCase('uk')
+    const key = nameKey(name)
     if (!key) return null
-    const hit = this.db
+    const hit = this.liveNames().find((c) => nameKey(c.name) === key)
+    return hit ? this.repo.get(hit.id) : null
+  }
+
+  private liveNames(): { id: string; name: string }[] {
+    return this.db
       .select({ id: companies.id, name: companies.name })
       .from(companies)
       .where(isNull(companies.deletedAt))
       .all()
-      .find((c) => c.name.trim().toLocaleLowerCase('uk') === key)
-    return hit ? this.repo.get(hit.id) : null
+  }
+
+  /**
+   * JSON import: true for a company already in Vault or met earlier in the same file — the name compared as
+   * `createCompany` does, which would hand back the existing card instead of a new one.
+   */
+  duplicateNames(): (c: { name: string }) => boolean {
+    const known = new Set(this.liveNames().map((c) => nameKey(c.name)))
+    return (c) => {
+      const key = nameKey(c.name)
+      if (known.has(key)) return true
+      known.add(key)
+      return false
+    }
   }
 
   private withCounts(list: Omit<Company, 'applicationCount' | 'activeCount'>[]): Company[] {

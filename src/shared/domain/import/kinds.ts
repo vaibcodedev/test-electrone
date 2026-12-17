@@ -17,7 +17,12 @@ export const IMPORT_KINDS = [
   'redflag',
   'idea',
   'bookmark',
-  'library'
+  'library',
+  'note',
+  'fix',
+  'claude',
+  'company',
+  'case'
 ] as const
 
 export type ImportKind = (typeof IMPORT_KINDS)[number]

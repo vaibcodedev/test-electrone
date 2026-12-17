@@ -1,4 +1,4 @@
-/** IMPORT_DEFS: one entry per kind. */
+/** IMPORT_DEFS: one entry per kind (the knowledge-base, jobs and portfolio kinds — defs-more.ts). */
 
 import { z } from 'zod'
 import { CHECKLIST_IMPORT_EXAMPLE } from '../checklists'
@@ -15,14 +15,11 @@ import {
   questionItem,
   type checklistItem
 } from './payload'
+import { titles } from './preview'
 import { withImportTags } from './tags'
+import { MORE_IMPORT_DEFS, type MoreImportKind } from './defs-more'
 
-const titles =
-  <T>(pick: (item: T) => string) =>
-  (data: unknown): string[] =>
-    (data as T[]).map(pick)
-
-export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
+const BASE_DEFS: Record<Exclude<ImportKind, MoreImportKind>, ImportKindDef> = {
   checklist: {
     label: 'шаблон чек-листа',
     forms: ['шаблон', 'шаблони', 'шаблонів'],
@@ -285,3 +282,5 @@ export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = {
     preview: titles<{ name: string }>((l) => l.name)
   }
 }
+
+export const IMPORT_DEFS: Record<ImportKind, ImportKindDef> = { ...BASE_DEFS, ...MORE_IMPORT_DEFS }
