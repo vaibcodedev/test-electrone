@@ -15,7 +15,6 @@ import { LinkInput } from '@/components/common/form/link-input'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { CopyButton } from '@/components/common/actions/copy-button'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { TRASHED } from '../../model/menu'
 import { KIND_HINT, LIMITS } from '../../model/constants'
@@ -50,13 +49,8 @@ export function ClaudeDetail({
       entity={entity}
       onClose={onClose}
       onDelete={() => remove.mutate(item.id)}
-      emptyHint={
-        isPrompt ? (
-          <>
-            Тексту промту ще немає. <EditHintText action="вставити його" />
-          </>
-        ) : undefined
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       headerExtra={
         // A fragment, not a wrapper: RecordActions' extra slot wraps the buttons one by one in a narrow pane.
         isPrompt && (

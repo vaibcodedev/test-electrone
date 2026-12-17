@@ -81,7 +81,6 @@ export abstract class KnowledgeEntities {
     const claude: EntityDescriptor = {
       type: 'claude',
       table: claudeItems,
-      draft: { titleField: 'title', contentFields: ['summary', 'content', 'url'] },
       searchDoc: (r) => ({ title: r.title, body: `${r.summary}\n${r.content}` }),
       summary: (r) => ({ title: r.title, subtitle: CLAUDE_KIND_LABEL[r.kind as ClaudeKind] }),
       textField: { column: 'content', max: fieldMax(claudeInputSchema.shape.content) },
@@ -90,10 +89,6 @@ export abstract class KnowledgeEntities {
     const library: EntityDescriptor = {
       type: 'library',
       table: libraries,
-      draft: {
-        titleField: 'name',
-        contentFields: ['purpose', 'notes', 'npmUrl', 'githubUrl', 'docsUrl', 'installCmd']
-      },
       searchDoc: (r) => ({ title: r.name, body: `${r.purpose}\n${r.installCmd}\n${r.notes}` }),
       summary: (r) => ({
         title: r.name,
@@ -103,7 +98,6 @@ export abstract class KnowledgeEntities {
     const snippet: EntityDescriptor = {
       type: 'snippet',
       table: snippets,
-      draft: { titleField: 'title', contentFields: ['description', 'code'] },
       searchDoc: (r) => ({ title: r.title, body: `${r.description}\n${r.code}` }),
       summary: (r) => ({ title: r.title, subtitle: r.language }),
       textField: { column: 'description', max: fieldMax(snippetInputSchema.shape.description) },
@@ -143,7 +137,6 @@ export abstract class KnowledgeEntities {
     const note: EntityDescriptor = {
       type: 'note',
       table: notes,
-      draft: { titleField: 'title', contentFields: ['body'] },
       searchDoc: (r) => ({ title: r.title, body: `${r.folder}\n${r.body}` }),
       summary: (r) => ({ title: r.title, subtitle: r.folder || undefined }),
       textField: { column: 'body', max: fieldMax(noteInputSchema.shape.body) }

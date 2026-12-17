@@ -9,7 +9,6 @@ import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { Combobox } from '@/components/common/form/combobox'
 import { MarkdownField } from '@/components/common/editor/markdown'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import { DIFFICULTY_LABEL, LANG_LABEL } from '../../../model/labels'
 import { QuestionCategoryPicker } from '../question-category'
 import { ApplicationCombobox } from '../../application-combobox'
@@ -49,11 +48,8 @@ export function QuestionDetail({
       onClose={onClose}
       onDelete={() => remove.mutate(question.id)}
       headerExtra={<ReviewBadge question={question} />}
-      emptyHint={
-        <>
-          Відповіді ще немає. <EditHintText action="дописати" />
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       aside={
         <EntityAside
           entity={entity}

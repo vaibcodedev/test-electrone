@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import { CodeXml, Plus } from 'lucide-react'
+import { CodeXml } from 'lucide-react'
 import { SNIPPET_LANGUAGES, type SnippetLanguage } from '@shared/domain/snippets'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
@@ -14,13 +14,13 @@ import { SearchInput } from '@/components/common/data/search-input'
 import { TagFilter } from '@/components/common/record/tags'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
-import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { ImportButton } from '@/components/common/data/import-dialog'
+import { QuickCreate } from '@/components/common/record/quick-create'
 import { bindMenu } from '@/components/common/record-menu'
 import { TILES } from '../model/skeleton'
 import { snippetMenu } from '../model/menu'
@@ -44,7 +44,8 @@ export function SnippetsPage(): ReactElement {
   const list = useInfiniteApi('snippets', 'list', { ...base, language }, { empty: baseEmpty })
   const openRecord = useInPlaceApi('snippets', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
-  const create = useApiMutation('snippets', 'create')
+  // Created from a typed title only (saveModel 'auto'): no empty draft in the list.
+  const create = useApiMutation('snippets', 'create', { openInEdit: false })
   const markCopied = useApiMutation('snippets', 'markCopied', { silent: true })
 
   const languageChips = presentChips(SNIPPET_LANGUAGES, counts, (l) => LANGUAGE_LABEL[l], language)
@@ -59,19 +60,6 @@ export function SnippetsPage(): ReactElement {
     setTagId(undefined)
     setFavorite(false)
     setLanguage(undefined)
-  }
-
-  const createNew = async (): Promise<void> => {
-    if (create.isPending) return
-    try {
-      const created = await create.mutateAsync({
-        title: 'Новий сніпет',
-        language: language ?? 'typescript'
-      })
-      setOpen(created.id)
-    } catch {
-      // useApiMutation has already shown the error toast; there is nothing to open.
-    }
   }
 
   return (
@@ -91,9 +79,6 @@ export function SnippetsPage(): ReactElement {
               />
             )}
             <ImportButton kind="snippet" onImported={(id) => id && setOpen(id)} />
-            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-              <Plus /> Сніпет
-            </Button>
           </>
         }
       >
@@ -121,49 +106,59 @@ export function SnippetsPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualGrid
-              className="-ml-1 -mr-3 px-1"
-              items={list.items}
-              loading={list.isLoading}
-              getKey={(s) => s.id}
-              minColumnWidth={TILES.minColumnWidth}
-              stackBesideDetail
-              // Estimates only (rows are measured): compact card with a description line, full card.
-              rowHeight={openId ? 112 : TILES.rowHeight}
-              gap={TILES.gap}
-              hasMore={list.hasMore}
-              loadingMore={list.loadingMore}
-              onLoadMore={list.loadMore}
-              renderItem={(s) => (
-                <SnippetCard
-                  item={s}
-                  active={s.id === openId}
-                  compact={!!openId}
-                  onOpen={() => setOpen(s.id)}
-                  onCopied={() => markCopied.mutate(s.id)}
-                  menu={bindMenu(snippetMenu, s, { onOpen: () => setOpen(s.id) })}
-                />
-              )}
-              empty={
-                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
-                !list.isLoading &&
-                !list.isPlaceholderData &&
-                (filtered ? (
-                  <NoResults
-                    icon={CodeXml}
-                    hint={noResultsHint(q, !!(tagId || language || favorite))}
-                    onReset={resetFilters}
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              <QuickCreate
+                label="Новий сніпет"
+                placeholder="Новий сніпет: назва й Enter"
+                pending={create.isPending}
+                create={(title) =>
+                  create.mutateAsync({ title, language: language ?? 'typescript' })
+                }
+                onCreated={setOpen}
+              />
+              <VirtualGrid
+                className="-ml-1 -mr-3 px-1"
+                items={list.items}
+                loading={list.isLoading}
+                getKey={(s) => s.id}
+                minColumnWidth={TILES.minColumnWidth}
+                stackBesideDetail
+                // Estimates only (rows are measured): compact card with a description line, full card.
+                rowHeight={openId ? 112 : TILES.rowHeight}
+                gap={TILES.gap}
+                hasMore={list.hasMore}
+                loadingMore={list.loadingMore}
+                onLoadMore={list.loadMore}
+                renderItem={(s) => (
+                  <SnippetCard
+                    item={s}
+                    active={s.id === openId}
+                    compact={!!openId}
+                    onOpen={() => setOpen(s.id)}
+                    onCopied={() => markCopied.mutate(s.id)}
+                    menu={bindMenu(snippetMenu, s, { onOpen: () => setOpen(s.id) })}
                   />
-                ) : (
-                  <EmptyState
-                    illustration="scissor"
-                    title="Сніпетів поки немає"
-                    hint="Збережіть шматок коду, який пишете вже не вперше."
-                    cta={{ label: 'Створити сніпет', icon: Plus, onClick: () => void createNew() }}
-                  />
-                ))
-              }
-            />
+                )}
+                empty={
+                  // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                  !list.isLoading &&
+                  !list.isPlaceholderData &&
+                  (filtered ? (
+                    <NoResults
+                      icon={CodeXml}
+                      hint={noResultsHint(q, !!(tagId || language || favorite))}
+                      onReset={resetFilters}
+                    />
+                  ) : (
+                    <EmptyState
+                      illustration="scissor"
+                      title="Сніпетів поки немає"
+                      hint="Збережіть шматок коду, який пишете вже не вперше: назва в полі вище й Enter."
+                    />
+                  ))
+                }
+              />
+            </div>
           }
           detail={
             openRecord.failed ? (

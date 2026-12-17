@@ -1,6 +1,6 @@
 /** General notes — everything that is not Claude-specific. Optional folders + global tags. */
 import { useState, type ReactElement } from 'react'
-import { NotebookPen, Plus } from 'lucide-react'
+import { NotebookPen } from 'lucide-react'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
@@ -9,7 +9,6 @@ import { VirtualCollection } from '@/components/common/data/virtual-list'
 import { ViewToggle } from '@/components/common/data/view-toggle'
 import { useCollectionView } from '@/hooks/ui/use-collection-view'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
-import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -24,9 +23,10 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
+import { QuickCreate } from '@/components/common/record/quick-create'
 import { noteMenu } from '../model/menu'
 import { noteJson } from '../model/note-json'
-import { NEW_TITLE, NO_FOLDER, VIEW_KEY } from '../model/constants'
+import { NO_FOLDER, VIEW_KEY } from '../model/constants'
 import { ROW_HEIGHT } from '../model/skeleton'
 import { NoteDetail } from '../components/note-detail'
 import { NoteRow } from '../components/note-row'
@@ -56,7 +56,8 @@ export function NotesPage(): ReactElement {
   const { data: counts = NO_COUNTS } = useApi('notes', 'folderCounts', base)
   const openRecord = useInPlaceApi('notes', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
-  const create = useApiMutation('notes', 'create')
+  // Created from a typed title only (saveModel 'auto'): no empty «Нова нотатка» in the list.
+  const create = useApiMutation('notes', 'create', { openInEdit: false })
 
   const named = counts.filter((c) => c.folder !== '')
   const unfiled = counts.find((c) => c.folder === '')?.count ?? 0
@@ -82,20 +83,6 @@ export function NotesPage(): ReactElement {
     setFolder(undefined)
   }
 
-  // The server reuses an untouched empty draft (SoftRepository.insert), so this never piles up blank notes.
-  const createNew = async (): Promise<void> => {
-    if (create.isPending) return
-    try {
-      const created = await create.mutateAsync({
-        title: NEW_TITLE,
-        folder: folder && folder !== NO_FOLDER ? folder : ''
-      })
-      setOpen(created.id)
-    } catch {
-      // useApiMutation has already shown the error toast; there is nothing to open.
-    }
-  }
-
   return (
     <Page>
       <PageHeader
@@ -111,9 +98,6 @@ export function NotesPage(): ReactElement {
               getData={async () => (await api.notes.list(query)).map(noteJson)}
             />
             <ImportButton kind="note" onImported={(id) => id && setOpen(id)} />
-            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-              <Plus /> Нотатка
-            </Button>
           </>
         }
       >
@@ -143,54 +127,68 @@ export function NotesPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualCollection
-              className="-ml-1 -mr-3 px-1"
-              view={view}
-              source={list}
-              getKey={(x) => x.id}
-              activeKey={openId}
-              empty={
-                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
-                !list.isLoading &&
-                !list.isPlaceholderData &&
-                (filtered ? (
-                  <NoResults
-                    icon={NotebookPen}
-                    hint={noResultsHint(q, !!(tagId || folder || favorite))}
-                    onReset={resetFilters}
-                  />
-                ) : (
-                  <EmptyState
-                    illustration="notebook"
-                    title="Нотаток поки немає"
-                    hint="Створіть першу нотатку — розкласти по теках можна потім."
-                    cta={{ label: 'Створити нотатку', icon: Plus, onClick: () => void createNew() }}
-                  />
-                ))
-              }
-              tiles={{
-                ...TEXT_TILE,
-                render: (n) => (
-                  <NoteTile
-                    note={n}
-                    active={n.id === openId}
-                    onOpen={() => setOpen(n.id)}
-                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
-                  />
-                )
-              }}
-              rows={{
-                estimateSize: ROW_HEIGHT,
-                render: (n) => (
-                  <NoteRow
-                    note={n}
-                    active={n.id === openId}
-                    onOpen={() => setOpen(n.id)}
-                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
-                  />
-                )
-              }}
-            />
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              {/* A note goes into the folder being filtered. */}
+              <QuickCreate
+                label="Нова нотатка"
+                placeholder="Нова нотатка: назва й Enter"
+                pending={create.isPending}
+                create={(title) =>
+                  create.mutateAsync({
+                    title,
+                    folder: folder && folder !== NO_FOLDER ? folder : ''
+                  })
+                }
+                onCreated={setOpen}
+              />
+              <VirtualCollection
+                className="-ml-1 -mr-3 px-1"
+                view={view}
+                source={list}
+                getKey={(x) => x.id}
+                activeKey={openId}
+                empty={
+                  // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                  !list.isLoading &&
+                  !list.isPlaceholderData &&
+                  (filtered ? (
+                    <NoResults
+                      icon={NotebookPen}
+                      hint={noResultsHint(q, !!(tagId || folder || favorite))}
+                      onReset={resetFilters}
+                    />
+                  ) : (
+                    <EmptyState
+                      illustration="notebook"
+                      title="Нотаток поки немає"
+                      hint="Напишіть назву першої нотатки в полі вище й натисніть Enter. Розкласти по теках можна потім."
+                    />
+                  ))
+                }
+                tiles={{
+                  ...TEXT_TILE,
+                  render: (n) => (
+                    <NoteTile
+                      note={n}
+                      active={n.id === openId}
+                      onOpen={() => setOpen(n.id)}
+                      menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+                    />
+                  )
+                }}
+                rows={{
+                  estimateSize: ROW_HEIGHT,
+                  render: (n) => (
+                    <NoteRow
+                      note={n}
+                      active={n.id === openId}
+                      onOpen={() => setOpen(n.id)}
+                      menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+                    />
+                  )
+                }}
+              />
+            </div>
           }
           detail={
             openRecord.failed ? (

@@ -13,7 +13,6 @@ import { LinkInput } from '@/components/common/form/link-input'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { TextField } from '@/components/common/form/text-field'
 import {
@@ -79,11 +78,8 @@ export function LibraryDetail({
       entity={entity}
       onClose={onClose}
       onDelete={() => remove.mutate(lib.id)}
-      emptyHint={
-        <>
-          Ще не вказано, для чого вона і як її встановити. <EditHintText />
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       headerExtra={<LinkButtons lib={lib} variant="soft" />}
       aside={
         <EntityAside

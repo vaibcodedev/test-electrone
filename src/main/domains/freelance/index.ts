@@ -93,11 +93,6 @@ export class FreelanceModule {
         title: r.title,
         subtitle: situationLabel(r.situation)
       }),
-      // copyCount is a system field and copying bumps updatedAt: a used template never counts as a draft.
-      draft: {
-        titleField: 'title',
-        contentFields: ['trigger', 'body', 'bodyName', 'versions', 'note', 'niche']
-      },
       systemFields: ['copyCount'],
       // The versions as readable sections (the frontmatter keeps them as JSON for a re-import).
       exportBody: (r) =>
@@ -113,20 +108,6 @@ export class FreelanceModule {
     const portfolioCase: EntityDescriptor = {
       type: 'case',
       table: portfolioCases,
-      draft: {
-        titleField: 'title',
-        contentFields: [
-          'niche',
-          'client',
-          'problem',
-          'whatDone',
-          'result',
-          'stack',
-          'url',
-          'textEn',
-          'coverPath'
-        ]
-      },
       searchDoc: (r) => ({
         title: r.title,
         body: `${r.niche}\n${r.client}\n${r.problem}\n${r.whatDone}\n${r.result}\n${r.stack}\n${r.textEn}`
@@ -138,7 +119,6 @@ export class FreelanceModule {
     const flag: EntityDescriptor = {
       type: 'redflag',
       table: redFlags,
-      draft: { titleField: 'title', contentFields: ['signs', 'action'] },
       searchDoc: (r) => ({ title: r.title, body: `${r.signs}\n${r.action}` }),
       summary: (r) => ({ title: r.title, subtitle: r.signs ? r.signs.slice(0, 80) : undefined })
     }
