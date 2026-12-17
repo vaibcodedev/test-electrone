@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useContext,
   useMemo,
   useState,
   type ReactElement,
@@ -14,6 +15,9 @@ import { useUi } from '@/stores/ui-store'
 import { CurrentRecordContext } from '@/hooks/record/use-current-record'
 import { useDiscardDraftOnLeave } from '@/hooks/form/use-discard-draft'
 import { useHoldWhileInvalid } from '@/hooks/form/use-hold-while-invalid'
+import { flushAllAutosaves } from '@/hooks/form/use-autosave'
+import { DetailExpandContext } from '@/components/layouts/master-detail'
+import { ExpandButton } from '../expand-button'
 import { EditHintText } from '../detail-mode'
 import { DetailModeContext, type DetailMode } from '../detail-mode-model'
 import { useRecordMode } from '../use-record-mode'
@@ -63,13 +67,17 @@ export function DetailPane({
   // View first; a record created a moment ago opens straight in edit mode. Snapshot → «Скасувати».
   const mode = useRecordMode(entity.id, entity.type)
   const { editing } = mode
+  // A type that saves itself (saveModel 'auto'): no empty drafts to discard, «На всю сторінку», text at reading width.
+  const auto = !!mode.auto
+  const expand = useContext(DetailExpandContext)
+  const expanded = auto && !!expand?.expanded
   usePublishMode(modeRef, mode)
   // A field with an error anywhere in the pane holds «Зберегти» (and the autosaves) until it is fixed.
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   useHoldWhileInvalid(root, editing ? mode.holdInvalid : undefined)
   const current = useMemo(() => ({ type: entity.type, id: entity.id }), [entity.type, entity.id])
   // Closing an untouched empty draft discards it (server re-checks, so a late autosave wins).
-  useDiscardDraftOnLeave(entity.type, entity.id, 'detail-pane')
+  useDiscardDraftOnLeave(entity.type, entity.id, 'detail-pane', !auto)
   const remove = useTrashAndClose(entity, onDelete, onClose)
   useKeyboardOpenFocus(root, entity.id)
   return (
@@ -78,6 +86,9 @@ export function DetailPane({
     <Card
       ref={setRoot}
       data-detail-mode={editing ? 'edit' : 'view'}
+      data-save-model={auto ? 'auto' : undefined}
+      // `auto`: leaving a field saves it at once, not 600 ms later.
+      onBlur={auto ? flushAllAutosaves : undefined}
       className={cn(
         'min-h-0 flex-1 animate-pane gap-0 overflow-hidden bg-card py-0 shadow-[0_1px_3px_-1px_rgb(0_0_0/0.22)] border border-foreground/12',
         leaving && 'pointer-events-none animate-leave',
@@ -92,6 +103,10 @@ export function DetailPane({
             extra={headerExtra}
             onDelete={remove}
             onClose={onClose}
+            tools={
+              auto && expand && <ExpandButton expanded={expand.expanded} onToggle={expand.toggle} />
+            }
+            escCloses={!expanded}
             className="px-4 py-2.5"
             // The icons of the first row sit in px-4 (their glyphs line up with the body's px-6); a second row of
             // buttons and selects lines up with the title and the body's right edge.
@@ -105,18 +120,28 @@ export function DetailPane({
             <div
               className={cn(
                 'flex h-full flex-col',
-                aside && '@max-2xl:overflow-y-auto @2xl:flex-row'
+                aside &&
+                  (auto
+                    ? '@max-4xl:overflow-y-auto @4xl:flex-row'
+                    : '@max-2xl:overflow-y-auto @2xl:flex-row')
               )}
             >
               <div
                 data-detail-body
                 className={cn(
                   'min-w-0 px-6 py-5',
-                  aside ? '@2xl:flex-1 @2xl:overflow-y-auto' : 'flex-1 overflow-y-auto'
+                  !aside
+                    ? 'flex-1 overflow-y-auto'
+                    : auto
+                      ? '@4xl:flex-1 @4xl:overflow-y-auto'
+                      : '@2xl:flex-1 @2xl:overflow-y-auto'
                 )}
               >
-                {/* Remounted when changes are thrown away: no typed-but-unsaved text in a field's own state survives. */}
-                <Fragment key={`body:${entity.id}:${mode.epoch}`}>{children}</Fragment>
+                {/* Remounted when changes are thrown away: no typed-but-unsaved text in a field's own state survives.
+                  Over the whole page the text keeps a reading width. */}
+                <div className={cn(expanded && 'mx-auto max-w-[72ch]')}>
+                  <Fragment key={`body:${entity.id}:${mode.epoch}`}>{children}</Fragment>
+                </div>
                 {/* Shown by CSS only in view mode when the body holds no filled field (globals.css → «only a title»). */}
                 {emptyHint !== false && (
                   <p data-empty-hint className="mt-4 text-body text-muted-foreground">
@@ -127,9 +152,20 @@ export function DetailPane({
               </div>
               {aside && (
                 <>
-                  <Separator orientation="vertical" className="hidden @2xl:block" />
-                  {/* Under the body (narrow pane) it lines up with the body's px-6; beside it, a column of its own. */}
-                  <aside className="w-full shrink-0 border-t px-6 py-5 @2xl:w-64 @2xl:overflow-y-auto @2xl:border-t-0 @2xl:px-4">
+                  <Separator
+                    orientation="vertical"
+                    className={cn('hidden', auto ? '@4xl:block' : '@2xl:block')}
+                  />
+                  {/* Under the body (narrow pane) it lines up with the body's px-6; beside it, a column of its own.
+                    `auto` keeps the text full width longer: the column goes beside it only from @4xl. */}
+                  <aside
+                    className={cn(
+                      'w-full shrink-0 border-t px-6 py-5',
+                      auto
+                        ? '@4xl:w-64 @4xl:overflow-y-auto @4xl:border-t-0 @4xl:px-4'
+                        : '@2xl:w-64 @2xl:overflow-y-auto @2xl:border-t-0 @2xl:px-4'
+                    )}
+                  >
                     <Fragment key={mode.epoch}>{aside}</Fragment>
                   </aside>
                 </>

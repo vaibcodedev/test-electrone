@@ -6,7 +6,6 @@ import { Field } from '@/components/common/form/field'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { Combobox } from '@/components/common/form/combobox'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { LIMITS } from '../../model/constants'
@@ -33,11 +32,8 @@ export function NoteDetail({ note, onClose }: { note: Note; onClose: () => void 
       entity={entity}
       onClose={onClose}
       onDelete={() => remove.mutate(note.id)}
-      emptyHint={
-        <>
-          Тексту нотатки ще немає. <EditHintText action="написати його" />
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       aside={
         <EntityAside
           entity={entity}

@@ -6,7 +6,6 @@ import { fmtTimes } from '@/lib/format/format'
 import { LANGUAGE_LABEL } from '@/lib/format/code-language'
 import { Badge } from '@/components/ui/badge'
 import { CopyButton } from '@/components/common/actions/copy-button'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
@@ -41,11 +40,8 @@ export function SnippetDetail({
       entity={entity}
       onClose={onClose}
       onDelete={() => remove.mutate(item.id)}
-      emptyHint={
-        <>
-          Коду ще немає. <EditHintText action="вставити його" />
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       headerExtra={
         // A fragment, not a wrapper: RecordActions' extra slot wraps the buttons one by one in a narrow pane.
         <>

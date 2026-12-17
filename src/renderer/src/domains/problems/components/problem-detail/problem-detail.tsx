@@ -7,8 +7,9 @@ import { Toggle } from '@/components/ui/toggle'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
-import { EditHintText } from '@/components/common/record/detail-mode'
-import { TextField } from '@/components/common/form/text-field'
+import { OptionalFields } from '@/components/common/record/optional-fields'
+import { PropChip } from '@/components/common/record/prop-chip'
+import { PropertyRow } from '@/components/common/record/property-row'
 import { ShowMore } from '@/components/common/data/show-more'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { AutoCode, AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
@@ -71,23 +72,8 @@ export function ProblemDetail({
       entity={entity}
       onClose={onClose}
       onDelete={() => remove.mutate(problem.id)}
-      emptyHint={
-        <>
-          Рішення ще немає. <EditHintText />
-        </>
-      }
-      headerExtra={
-        // Like «Працює» in Claude: an action while off, a success tint (not an ink inversion) once pressed.
-        <Toggle
-          size="sm"
-          variant="status"
-          pressed={problem.resolved}
-          onPressedChange={(resolved) => save({ resolved })}
-        >
-          <CircleCheck />
-          {problem.resolved ? 'Вирішено' : 'Шукаю рішення'}
-        </Toggle>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       aside={
         <EntityAside
           entity={entity}
@@ -95,15 +81,7 @@ export function ProblemDetail({
           onTagsChange={(tagIds) => save({ tagIds })}
           createdAt={problem.createdAt}
           updatedAt={problem.updatedAt}
-        >
-          <TextField
-            label="Де"
-            value={problem.context}
-            onSave={(context) => save({ context })}
-            maxLength={LIMITS.context}
-            placeholder="Electron, Tailwind, iOS Safari"
-          />
-        </EntityAside>
+        />
       }
     >
       <EditorStack>
@@ -113,6 +91,26 @@ export function ProblemDetail({
           placeholder="Як прибрати hover на телефоні"
           maxLength={LIMITS.title}
         />
+        {/* Layout B: the properties as chips under the title, the solution at full width under them. */}
+        <PropertyRow>
+          {/* Like «Працює» in Claude: an action while off, a success tint (not an ink inversion) once pressed. */}
+          <Toggle
+            size="sm"
+            variant="status"
+            pressed={problem.resolved}
+            onPressedChange={(resolved) => save({ resolved })}
+          >
+            <CircleCheck />
+            {problem.resolved ? 'Вирішено' : 'Шукаю рішення'}
+          </Toggle>
+          <PropChip
+            label="Де"
+            value={problem.context}
+            onSave={(context) => save({ context })}
+            maxLength={LIMITS.context}
+            placeholder="Electron, Tailwind, iOS Safari"
+          />
+        </PropertyRow>
         <AutoMarkdown
           label="Рішення"
           value={problem.solution}
@@ -121,16 +119,33 @@ export function ProblemDetail({
           maxLength={LIMITS.solution}
           minHeight="220px"
         />
-        <AutoMarkdown
-          label="Чому так"
-          optional
-          value={problem.cause}
-          onSave={(cause) => save({ cause })}
-          placeholder="Чому так сталося"
-          maxLength={LIMITS.cause}
-          minHeight="72px"
+        {/* Empty optional fields fold into «+ Чому так» / «+ Текст помилки». */}
+        <OptionalFields
+          fields={[
+            {
+              id: 'cause',
+              label: 'Чому так',
+              filled: !!problem.cause,
+              content: (
+                <AutoMarkdown
+                  label="Чому так"
+                  optional
+                  value={problem.cause}
+                  onSave={(cause) => save({ cause })}
+                  placeholder="Чому так сталося"
+                  maxLength={LIMITS.cause}
+                  minHeight="72px"
+                />
+              )
+            },
+            {
+              id: 'error',
+              label: 'Текст помилки',
+              filled: !!problem.errorText,
+              content: <ErrorTextField problem={problem} save={save} />
+            }
+          ]}
         />
-        <ErrorTextField problem={problem} save={save} />
       </EditorStack>
     </DetailPane>
   )

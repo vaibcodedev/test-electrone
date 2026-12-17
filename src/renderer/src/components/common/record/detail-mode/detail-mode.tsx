@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { DetailMode } from '../detail-mode-model'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { useModeFocus } from './use-mode-focus'
+import { SaveStatus } from '../save-status'
 
 /**
  * «Редагувати» in view mode; «Скасувати» + «Зберегти» while editing. E edits, Esc leaves editing
@@ -40,6 +41,11 @@ function ToggleButtons({
   mode: DetailMode
   onClose?: () => void
 }): ReactElement {
+  // A record that saves itself has no «Редагувати» / «Зберегти» / «Скасувати»: only its saving state.
+  if (mode.auto)
+    return (
+      <SaveStatus state={mode.saveState ?? { status: 'idle', savedAt: 0 }} onRevert={mode.revert} />
+    )
   if (!mode.editing)
     return (
       <Tooltip>

@@ -22,7 +22,6 @@ import { Field } from '@/components/common/form/field'
 import { LinkInput } from '@/components/common/form/link-input'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import {
   AutoMarkdown,
   AutoTitle,
@@ -77,11 +76,8 @@ export function BookmarkDetail({
           <NextStepButton item={item} onSave={save} />
         </>
       }
-      emptyHint={
-        <>
-          Посилання й нотаток поки немає. <EditHintText />
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       aside={
         <EntityAside
           entity={entity}

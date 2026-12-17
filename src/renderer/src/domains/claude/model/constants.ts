@@ -23,15 +23,6 @@ export const KIND_HINT: Record<ClaudeKind, string> = {
   prompt: 'Промт, який можна скопіювати однією кнопкою; позначте, якщо він працює.'
 }
 
-export const NEW_TITLE: Record<ClaudeKind, string> = {
-  note: 'Нова нотатка',
-  branch: 'Нова гілка',
-  skill: 'Новий скіл',
-  plugin: 'Новий плагін',
-  guide: 'Новий гайд',
-  prompt: 'Новий промт'
-}
-
 /** The tile of a record without summary and text: said in words, not an empty hole. */
 export const NO_TEXT = 'Тексту ще немає'
 export { VIEW_KEY } from './skeleton'

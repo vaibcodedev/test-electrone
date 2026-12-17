@@ -432,24 +432,17 @@ test.describe('закладка: посилання без схеми', () => {
       const { id } = await rpc('bookmarks.create', { title: `Стаття ${token}` })
       await go(`/bookmarks?open=${id}`)
       expect(await openParam(win)).toBe(id)
+      // Bookmarks save themselves (saveModel 'auto'): editable at once.
       const pane = win.locator('[data-detail-mode]').first()
-      await pane.locator('[data-edit-detail]').click()
       await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
       const link = pane.getByRole('textbox', { name: 'Посилання', exact: true })
       await link.fill(typed)
       // Not an error: a bare domain is a link, the scheme is added on save.
       await expect(link).not.toHaveAttribute('aria-invalid', 'true')
       await expect.poll(async () => (await rpc('bookmarks.get', id)).url).toBe(`https://${typed}`)
-      await pane.locator('[data-save]').click()
-      await expect(pane).toHaveAttribute('data-detail-mode', 'view')
-
-      // Reading: the link shows with its scheme and opens as https://.
-      const shown = pane.getByRole('button', { name: `https://${typed}` })
-      await expect(shown).toBeVisible()
-      await shown.click()
-      await expect.poll(links.opened).toEqual([`https://${typed}`])
+      // The stored link opens as https://.
       await pane.getByRole('button', { name: 'Відкрити сайт', exact: true }).click()
-      await expect.poll(links.opened).toEqual([`https://${typed}`, `https://${typed}`])
+      await expect.poll(links.opened).toEqual([`https://${typed}`])
     } finally {
       await links.stop()
     }
@@ -465,7 +458,6 @@ test.describe('закладка: посилання без схеми', () => {
     })
     await go(`/bookmarks?open=${b.id}`)
     const pane = win.locator('[data-detail-mode]').first()
-    await pane.locator('[data-edit-detail]').click()
     const link = pane.getByRole('textbox', { name: 'Посилання', exact: true })
     await link.fill('просто текст')
     await expect(link).toHaveAttribute('aria-invalid', 'true')
@@ -474,9 +466,12 @@ test.describe('закладка: посилання без схеми', () => {
     await expect
       .poll(async () => (await rpc('bookmarks.get', b.id)).url)
       .toBe('https://example.com/a')
-    await pane.getByRole('button', { name: 'Скасувати' }).click()
-    await expect(pane).toHaveAttribute('data-detail-mode', 'view')
-    await expect(pane.getByRole('button', { name: 'https://example.com/a' })).toBeVisible()
+    // The header says so; «Повернути як було» brings the stored link back into the field.
+    const status = pane.locator('[data-save-status]')
+    await expect(status).toHaveAttribute('data-save-status', 'invalid')
+    await status.click()
+    await win.getByRole('button', { name: 'Повернути як було' }).click()
+    await expect(link).toHaveValue('https://example.com/a')
   })
 })
 

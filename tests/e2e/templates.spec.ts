@@ -1,10 +1,18 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid, type Vault } from './fixtures'
 
-/** «Шаблони»: «Для чого», own situations and the two-step filter on the built app. */
+/**
+ * «Шаблони»: «Для чого», own situations and the two-step filter on the built app. Templates save themselves
+ * (saveModel 'auto'): every change goes out at once, «Повернути як було» takes the record back to how it was opened.
+ */
 
 const pane = (win: Page): Locator => win.locator('[data-detail-mode]').first()
-const save = (win: Page): Locator => win.locator('[data-save]')
+
+/** «Збережено» in the header → «Повернути як було». */
+async function revert(win: Page): Promise<void> {
+  await pane(win).locator('[data-save-status]').click()
+  await win.getByRole('button', { name: 'Повернути як було' }).click()
+}
 
 async function openInEdit(
   vault: Vault,
@@ -16,10 +24,7 @@ async function openInEdit(
     ...input
   })
   await vault.go(`/freelance/templates?open=${t.id}`)
-  await expect(pane(vault.win)).toHaveAttribute('data-detail-mode', 'view')
-  await vault.win.locator('[data-edit-detail]').click()
-  await expect(pane(vault.win)).toHaveAttribute('data-detail-mode', 'edit')
-  await expect(save(vault.win)).toBeDisabled()
+  await expect(pane(vault.win)).toHaveAttribute('data-save-model', 'auto')
   return t
 }
 
@@ -29,31 +34,30 @@ async function pickPurpose(win: Page, label: string): Promise<void> {
 }
 
 test.describe('template record: «Для чого» and the situation are edits like any field', () => {
-  test('only «Для чого» changed: «Зберегти» turns on and saves it', async ({ vault }) => {
+  test('only «Для чого» changed: it saves by itself', async ({ vault }) => {
     const { win, rpc } = vault
     const t = await openInEdit(vault, { situation: 'proposal' })
     expect(t.purpose).toBe('freelance')
     await pickPurpose(win, 'Вакансії')
-    await expect(save(win)).toBeEnabled()
-    await save(win).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
     await expect.poll(async () => (await rpc('templates.get', t.id)).purpose).toBe('jobs')
-    // While reading it is the coloured label.
-    await expect(pane(win).locator('[data-purpose="jobs"]')).toBeVisible()
+    await expect(pane(win).locator('[data-save-status]')).toHaveAttribute(
+      'data-save-status',
+      'saved'
+    )
   })
 
-  test('only «Для чого» changed, then «Скасувати»: the old value is back', async ({ vault }) => {
+  test('only «Для чого» changed, then «Повернути як було»: the old value is back', async ({
+    vault
+  }) => {
     const { win, rpc } = vault
     const t = await openInEdit(vault, { situation: 'cover_letter' })
     await pickPurpose(win, 'Будь-де')
-    await expect(save(win)).toBeEnabled()
     await expect.poll(async () => (await rpc('templates.get', t.id)).purpose).toBe('any')
-    await win.getByRole('button', { name: 'Скасувати' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await revert(win)
     await expect.poll(async () => (await rpc('templates.get', t.id)).purpose).toBe('jobs')
   })
 
-  test('only the situation changed — to a built-in one, then to a new own one; «Скасувати» restores', async ({
+  test('only the situation changed — to a built-in one, then to a new own one; «Повернути як було» restores', async ({
     vault
   }) => {
     const { win, rpc } = vault
@@ -61,7 +65,6 @@ test.describe('template record: «Для чого» and the situation are edits 
     const field = win.locator(`#situation-${t.id}`)
     await field.click()
     await win.getByRole('option', { name: 'Нагадування' }).click()
-    await expect(save(win)).toBeEnabled()
     await expect.poll(async () => (await rpc('templates.get', t.id)).situation).toBe('follow_up')
 
     const own = `Привітання HR ${uid()}`
@@ -69,28 +72,21 @@ test.describe('template record: «Для чого» and the situation are edits 
     await win.keyboard.type(own)
     await win.getByRole('option', { name: `Створити «${own}»` }).click()
     await expect.poll(async () => (await rpc('templates.get', t.id)).situation).toBe(own)
-    await expect(save(win)).toBeEnabled()
     // «Для чого» is never changed by a new situation.
     expect((await rpc('templates.get', t.id)).purpose).toBe('freelance')
 
-    await win.getByRole('button', { name: 'Скасувати' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await revert(win)
     await expect.poll(async () => (await rpc('templates.get', t.id)).situation).toBe('proposal')
   })
 
-  test('a new own situation is saved by «Зберегти» and offered by the filter', async ({
-    vault
-  }) => {
+  test('a new own situation is saved by itself and offered by the filter', async ({ vault }) => {
     const { win, rpc } = vault
     const t = await openInEdit(vault, { situation: 'other', purpose: 'jobs' })
     const own = `Відповідь на відмову ${uid()}`
     await win.locator(`#situation-${t.id}`).click()
     await win.keyboard.type(own)
     await win.getByRole('option', { name: `Створити «${own}»` }).click()
-    await expect(save(win)).toBeEnabled()
-    await save(win).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    expect((await rpc('templates.get', t.id)).situation).toBe(own)
+    await expect.poll(async () => (await rpc('templates.get', t.id)).situation).toBe(own)
     await win.getByRole('button', { name: 'Усі ситуації' }).click()
     await expect(win.getByRole('option', { name: new RegExp(`^${own}`) })).toBeVisible()
     await win.keyboard.press('Escape')
@@ -125,7 +121,7 @@ test('the direction switch filters the list and drops a situation it has no temp
   await expect(list.getByText(`Відгук ${tag}`)).toHaveCount(0)
 })
 
-test('text versions: add one, save, switch while reading, copy the chosen one', async ({
+test('text versions: add one, it saves, switch between them, copy the chosen one', async ({
   vault
 }) => {
   const { win, rpc } = vault
@@ -136,19 +132,16 @@ test('text versions: add one, save, switch while reading, copy the chosen one', 
   const text = win.getByRole('textbox', { name: 'Текст' })
   await expect(text).toHaveValue('')
   await text.fill('Вітаю, {client}!')
-  await expect(save(win)).toBeEnabled()
-  await save(win).click()
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
   await expect
     .poll(async () => (await rpc('templates.get', t.id)).versions)
     .toEqual([{ name: 'Українська', body: 'Вітаю, {client}!' }])
   expect((await rpc('templates.get', t.id)).body).toBe('Hi {client}!')
 
-  // Reading: the switch stays and shows each version's own text.
+  // The switch shows each version's own text.
   await versions.getByRole('radio', { name: 'Основна' }).click()
-  await expect(pane(win).getByText('Hi {client}!')).toBeVisible()
+  await expect(text).toHaveValue('Hi {client}!')
   await versions.getByRole('radio', { name: 'Українська' }).click()
-  await expect(pane(win).getByText('Вітаю, {client}!')).toBeVisible()
+  await expect(text).toHaveValue('Вітаю, {client}!')
 
   // «Скопіювати» starts on the shown version and lets you pick another.
   await pane(win).getByRole('button', { name: 'Скопіювати' }).click()

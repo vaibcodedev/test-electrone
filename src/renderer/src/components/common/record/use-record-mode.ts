@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import type { RecordSnapshot } from '@shared/api'
-import type { EntityType } from '@shared/entity-types'
+import { saveModelOf, type EntityType } from '@shared/entity-types'
 import { api, ApiError } from '@/api/client'
 import { reportError } from '@/api/errors'
-import { flushAndSettle, invalidateAll, mutationsSettled } from '@/api/query'
+import { flushAndSettle, invalidateAll, lastAutosaveFailed, mutationsSettled } from '@/api/query'
 import { EditSession, hasUnsaved, saveBlockOf } from '@/lib/form/edit-session'
 import {
   dropUnsentAutosaves,
@@ -15,7 +15,9 @@ import {
 import { useUi, type CloseAsk } from '@/stores/ui-store'
 import { usePublishOpenRecord } from '@/hooks/record/use-open-record'
 import { activeElement, takeLeftField } from '@/lib/ui/focus'
+import { NO_SAVE } from '@/lib/form/save-state'
 import type { DetailMode } from './detail-mode-model'
+import { autoMode, discardDraft, revertTo } from './auto-mode'
 
 /**
  * Mode state for a record editor: view first, edit right away for a record created a moment ago.
@@ -24,15 +26,17 @@ import type { DetailMode } from './detail-mode-model'
  * in this session disappears entirely. Leaving with unsaved changes asks «Зберегти зміни?».
  * «Зберегти» is off until there is something to save and while a field shows an error (EditSession): an
  * invalid value is never autosaved, and leaving without saving brings back the stored values.
+ * A type with `saveModel: 'auto'` gets none of that: always editing, saving itself (autoMode).
  */
 export function useRecordMode(id: string, type?: EntityType): DetailMode {
+  const auto = saveModelOf(type) === 'auto'
   // Peek during render, take after commit: a render React throws away (Suspense while the record loads) must
   // not eat the one-shot flag, or the mounted editor opens a just-created record in view mode.
   const [isNew] = useState(() => !!useUi.getState().justCreated[id])
   useEffect(() => {
     if (isNew) useUi.getState().takeCreated(id)
   }, [id, isNew])
-  const [editing, setEditing] = useState(isNew)
+  const [editing, setEditing] = useState(isNew || auto)
   // The open record of the window: Ctrl+Shift+T starts the timer on it.
   usePublishOpenRecord(type, id)
   // State, not a ref: the context must see «no longer fresh» after «Зберегти», or a title re-mounted on E
@@ -65,9 +69,15 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
         onValid: flushAllAutosaves
       })
   )
+  // `auto`: when the last save settled and whether main took it («Збережено»); once saves settle, nothing is unsaved.
+  const [lastSave, setLastSave] = useState(NO_SAVE)
   // Does the record differ from the snapshot? null — no type or no snapshot: typing alone decides.
   useEffect(() => {
     session.setCheck(async () => {
+      if (auto) {
+        setLastSave({ at: Date.now(), failed: lastAutosaveFailed() })
+        return false
+      }
       const s = await snap.current
       if (!type || !s) return null
       return api.records.changed({ ref: { type, id }, snapshot: s }).catch((e) => {
@@ -75,7 +85,7 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
         return null
       })
     })
-  }, [id, type, session])
+  }, [id, type, session, auto])
   const view = useSyncExternalStore(session.subscribe, session.getView)
   // «Зберегти зміни?» belongs to this editor: asked only while it is mounted (the answer to «anything changed?»
   // comes from main, and the page may be left meanwhile — the question then stayed over the next page), and taken
@@ -98,6 +108,12 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
   }, [editing, session])
 
   return useMemo<DetailMode>(() => {
+    if (auto) {
+      const record = type ? { id, type } : undefined
+      const bump = (): void => setEpoch((n) => n + 1)
+      const revert = (): Promise<boolean> => revertTo(record, snap.current, bump)
+      return { ...autoMode({ session, view, last: lastSave, record, epoch }), revert }
+    }
     const ref = type ? { type, id } : null
     // Unsaved-edit failures from the last flush (server rejected a field): saving must not pretend success.
     const last = { failed: 0 }
@@ -200,19 +216,7 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
      * server checks) disappears. A name typed before creating it (quick add, a form) keeps the record:
      * only «Скасувати» means «don't create it». true — the draft is gone.
      */
-    const dropDraft = (): Promise<boolean> =>
-      ref
-        ? api.trash.discardDraft(ref).then(
-            (gone) => {
-              if (gone) invalidateAll()
-              return gone
-            },
-            (e) => {
-              reportError(e, 'detail-mode:discardDraft')
-              return false
-            }
-          )
-        : Promise.resolve(false)
+    const dropDraft = (): Promise<boolean> => discardDraft(ref)
     /** Puts up «Зберегти зміни?» (CloseConfirmHost) — unless this editor is gone by the time it is known. */
     const askClose = (q: CloseAsk): void => {
       if (!mounted.current) return
@@ -282,5 +286,5 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
       epoch,
       record
     }
-  }, [editing, fresh, id, type, session, view, epoch])
+  }, [editing, fresh, id, type, session, view, epoch, auto, lastSave])
 }

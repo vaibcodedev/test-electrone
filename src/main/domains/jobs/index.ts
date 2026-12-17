@@ -134,7 +134,6 @@ export class JobsModule {
     const question: EntityDescriptor = {
       type: 'question',
       table: interviewQuestions,
-      draft: { titleField: 'question', contentFields: ['topic', 'answer'] },
       searchDoc: (r) => ({ title: r.question, body: `${r.topic}\n${r.answer}` }),
       summary: (r) => ({ title: r.question.slice(0, 140), subtitle: r.topic || undefined }),
       systemFields: SRS_FIELDS

@@ -422,14 +422,11 @@ describe('templates: text versions', () => {
     expect(v.revisions.changed(ref, snap)).toBe(false)
   })
 
-  it('a new template is still an empty draft with no versions', async () => {
+  // Templates save themselves (saveModel 'auto'): created from a typed title, never an empty draft to discard.
+  it('a template under the old default title is not a draft', async () => {
     const t = await v.api.templates.create({ title: 'Новий шаблон' })
     const row = v.registry.findRow({ type: 'template', id: t.id })!
-    expect(isDraft(v.registry.get('template'), row)).toBe(true)
-    await v.api.templates.update({ id: t.id, patch: { versions: [en] } })
-    expect(
-      isDraft(v.registry.get('template'), v.registry.findRow({ type: 'template', id: t.id })!)
-    ).toBe(false)
+    expect(isDraft(v.registry.get('template'), row)).toBe(false)
   })
 
   it('export: the versions as readable sections; JSON import with and without them, old «niche» ignored', async () => {

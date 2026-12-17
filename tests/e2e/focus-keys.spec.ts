@@ -131,7 +131,8 @@ test.describe('navigation lands on the new page’s heading', () => {
   })
 })
 
-test('a code field: Tab indents, Esc hands Tab back, the next Esc leaves editing', async ({
+// Snippets save themselves (saveModel 'auto'): the second Esc closes the snippet, nothing to ask.
+test('a code field: Tab indents, Esc hands Tab back, the next Esc closes the record', async ({
   vault
 }) => {
   const { win, rpc, go } = vault
@@ -141,8 +142,6 @@ test('a code field: Tab indents, Esc hands Tab back, the next Esc leaves editing
     code: 'const a = 1'
   })
   await go(`/snippets?open=${snippet.id}`)
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-  await pane(win).locator('[data-edit-detail]').click()
   await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
   const code = pane(win).locator('.cm-content')
   await code.click()
@@ -159,13 +158,13 @@ test('a code field: Tab indents, Esc hands Tab back, the next Esc leaves editing
   await win.keyboard.press('Tab')
   await expect(code).not.toBeFocused()
 
-  // Back in the field: Tab indents again; Esc, Esc leaves editing and asks about the change.
+  // Back in the field: Esc, Esc closes the snippet with the change kept.
   await code.click()
   await win.keyboard.press('Escape')
   await win.keyboard.press('Escape')
-  await expect(win.getByRole('alertdialog', { name: 'Зберегти зміни?' })).toBeVisible()
-  await win.keyboard.press('Enter')
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+  await expect(win.getByRole('alertdialog')).toHaveCount(0)
+  await expect(pane(win)).toHaveCount(0)
+  await expect.poll(async () => (await rpc('snippets.get', snippet.id)).code).toMatch(/^\s+const/)
 })
 
 test('calendar: ← / → on a focused day keeps focus on the same place of the next month', async ({

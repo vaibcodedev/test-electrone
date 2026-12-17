@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Plus } from 'lucide-react'
 import {
   isBuiltinSituation,
   PURPOSE_LABEL,
@@ -17,7 +16,6 @@ import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/data/virtual-list'
 import { capitalize } from '@/lib/format/format'
-import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -30,6 +28,7 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
+import { QuickCreate } from '@/components/common/record/quick-create'
 import { bindMenu } from '@/components/common/record-menu'
 import { TEMPLATE_ROWS } from '../model/skeleton'
 import { templateMenu } from '../model/template-menu'
@@ -75,15 +74,9 @@ export function TemplatesPage(): React.ReactElement {
   const { data: all = [], isLoading: allLoading } = useApi('templates', 'list', {})
   const query = { situation, purpose: direction, search: term || undefined }
   const list = useInfiniteApi('templates', 'list', query)
-  const create = useApiMutation('templates', 'create', { onSuccess: (t) => setOpen(t.id) })
+  // Created from a typed title only (saveModel 'auto'): no empty «Новий шаблон» in the list.
+  const create = useApiMutation('templates', 'create', { openInEdit: false })
   const current = all.find((t) => t.id === open)
-  // Under a direction a new template is of it; otherwise main derives it from the situation.
-  const add = (): void =>
-    create.mutate({
-      title: 'Новий шаблон',
-      situation: situation ?? (direction === 'jobs' ? 'cover_letter' : 'proposal'),
-      purpose: direction
-    })
   const filtered = !!search.trim() || !!situation || !!direction
   const filterHint = [
     search.trim() && `За запитом «${search.trim()}»`,
@@ -139,9 +132,6 @@ export function TemplatesPage(): React.ReactElement {
               getData={async () => (await api.templates.list(query)).map(templateJson)}
             />
             <ImportButton kind="template" onImported={(id) => id && setOpen(id)} />
-            <Button variant="lime" onClick={add}>
-              <Plus /> Шаблон
-            </Button>
           </>
         }
       >
@@ -190,52 +180,67 @@ export function TemplatesPage(): React.ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualList
-              className="-ml-1 -mr-3 px-1"
-              activeKey={open}
-              items={list.items}
-              loading={list.isLoading}
-              getKey={(t) => t.id}
-              estimateSize={TEMPLATE_ROWS.height}
-              gap={TEMPLATE_ROWS.gap}
-              hasMore={list.hasMore}
-              loadingMore={list.loadingMore}
-              onLoadMore={list.loadMore}
-              empty={
-                !list.isLoading &&
-                (filtered ? (
-                  <NoResults
-                    hint={`${capitalize(filterHint)} шаблонів немає.`}
-                    onReset={() => {
-                      setSearch('')
-                      setFilter({ purpose: null, situation: null })
-                    }}
-                  />
-                ) : (
-                  <EmptyState
-                    illustration="chat-text"
-                    title="Шаблонів поки немає"
-                    hint="Збережіть вдалий відгук чи відповідь клієнтові, щоб не писати його заново."
-                    cta={{ label: 'Додати шаблон', icon: Plus, onClick: add }}
-                  />
-                ))
-              }
-              renderItem={(t) => (
-                <ListItem
-                  active={t.id === open}
-                  onClick={() => setOpen(t.id)}
-                  menu={bindMenu(templateMenu, t, {
-                    onOpen: () => setOpen(t.id),
-                    onCopy: () => {
-                      setCopying(t)
-                      setCopyOpen(true)
-                    }
-                  })}
-                >
-                  <TemplateRow t={t} active={t.id === open} showSituation={!situation} />
-                </ListItem>
-              )}
-            />
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              <QuickCreate
+                label="Новий шаблон"
+                placeholder="Новий шаблон: назва й Enter"
+                pending={create.isPending}
+                create={(title) =>
+                  // Under a direction a new template is of it; otherwise main derives it from the situation.
+                  create.mutateAsync({
+                    title,
+                    situation: situation ?? (direction === 'jobs' ? 'cover_letter' : 'proposal'),
+                    purpose: direction
+                  })
+                }
+                onCreated={setOpen}
+              />
+              <VirtualList
+                className="-ml-1 -mr-3 px-1"
+                activeKey={open}
+                items={list.items}
+                loading={list.isLoading}
+                getKey={(t) => t.id}
+                estimateSize={TEMPLATE_ROWS.height}
+                gap={TEMPLATE_ROWS.gap}
+                hasMore={list.hasMore}
+                loadingMore={list.loadingMore}
+                onLoadMore={list.loadMore}
+                empty={
+                  !list.isLoading &&
+                  (filtered ? (
+                    <NoResults
+                      hint={`${capitalize(filterHint)} шаблонів немає.`}
+                      onReset={() => {
+                        setSearch('')
+                        setFilter({ purpose: null, situation: null })
+                      }}
+                    />
+                  ) : (
+                    <EmptyState
+                      illustration="chat-text"
+                      title="Шаблонів поки немає"
+                      hint="Збережіть вдалий відгук чи відповідь клієнтові: назва в полі вище й Enter, а текст — у шаблоні."
+                    />
+                  ))
+                }
+                renderItem={(t) => (
+                  <ListItem
+                    active={t.id === open}
+                    onClick={() => setOpen(t.id)}
+                    menu={bindMenu(templateMenu, t, {
+                      onOpen: () => setOpen(t.id),
+                      onCopy: () => {
+                        setCopying(t)
+                        setCopyOpen(true)
+                      }
+                    })}
+                  >
+                    <TemplateRow t={t} active={t.id === open} showSituation={!situation} />
+                  </ListItem>
+                )}
+              />
+            </div>
           }
           detail={
             current ? (

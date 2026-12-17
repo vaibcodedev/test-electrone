@@ -810,33 +810,34 @@
 [data-detail-mode='view'] [data-edit-only] {
   display: none;
 }
-/* One accent while editing: «Зберегти» stays lime, the record's other lime buttons and the page header's lime
-   button («+ Нотатка») step back to a neutral tint (N still clicks it). A tint, not var(--surface): inline forms
+/* One accent while editing (explicit save; an `auto` record has no «Зберегти»): «Зберегти» stays lime, the
+   record's other lime buttons and the page header's lime button («+ Нотатка») step back to a neutral tint (N still clicks it). A tint, not var(--surface): inline forms
    sit in bg-surface cards, where a surface fill read as grey text. */
-[data-detail-mode='edit'] [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
+[data-detail-mode='edit']:not([data-save-model='auto'])
+  [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
 .dark
-  [data-detail-mode='edit']
+  [data-detail-mode='edit']:not([data-save-model='auto'])
   [data-slot='button'][data-variant='default']:not([data-save], :disabled),
-body:has([data-detail-mode='edit'])
+body:has([data-detail-mode='edit']:not([data-save-model='auto']))
   [data-slot='page-header']
   [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
 .dark
-  body:has([data-detail-mode='edit'])
+  body:has([data-detail-mode='edit']:not([data-save-model='auto']))
   [data-slot='page-header']
   [data-slot='button'][data-variant='default']:not([data-save], :disabled) {
   background: color-mix(in oklab, var(--foreground) 8%, transparent);
   color: var(--foreground);
 }
-[data-detail-mode='edit']
+[data-detail-mode='edit']:not([data-save-model='auto'])
   [data-slot='button'][data-variant='lime']:not([data-save], :disabled):hover,
 .dark
-  [data-detail-mode='edit']
+  [data-detail-mode='edit']:not([data-save-model='auto'])
   [data-slot='button'][data-variant='default']:not([data-save], :disabled):hover,
-body:has([data-detail-mode='edit'])
+body:has([data-detail-mode='edit']:not([data-save-model='auto']))
   [data-slot='page-header']
   [data-slot='button'][data-variant='lime']:not([data-save], :disabled):hover,
 .dark
-  body:has([data-detail-mode='edit'])
+  body:has([data-detail-mode='edit']:not([data-save-model='auto']))
   [data-slot='page-header']
   [data-slot='button'][data-variant='default']:not([data-save], :disabled):hover {
   background: color-mix(in oklab, var(--foreground) 12%, transparent);

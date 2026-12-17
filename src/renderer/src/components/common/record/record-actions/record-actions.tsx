@@ -26,6 +26,8 @@ export function RecordActions({
   extra,
   onDelete,
   onClose,
+  tools,
+  escCloses = true,
   className,
   extrasClassName
 }: {
@@ -38,6 +40,10 @@ export function RecordActions({
   /** «У кошик». Asks first when something goes along or stays without the record (`trashQuestion`). */
   onDelete?: () => void
   onClose?: () => void
+  /** Before ✕: the pane's own view controls («На всю сторінку»). */
+  tools?: ReactNode
+  /** false — Esc goes to another control of the header first (a record over the whole page shrinks back first). */
+  escCloses?: boolean
   className?: string
   /** The second row of extras, when the header is wider than the body under it (DetailPane: px-4 over px-6). */
   extrasClassName?: string
@@ -47,6 +53,8 @@ export function RecordActions({
   const [fit, rowRef, leadRef, backRef, extrasRef, endRef] = useHeaderFit(hasExtra, hasBack)
   const { below } = fit
   const question = useDeleteQuestion()
+  // Esc closes from ✕ unless an explicit record is being edited (Esc leaves editing then); `auto` is never «in edit».
+  const escHere = escCloses && (!mode.editing || !!mode.auto)
   const trash = onDelete && (
     <IconAction
       size="icon-sm"
@@ -110,12 +118,13 @@ export function RecordActions({
           {question.confirm && <Confirm {...question.confirm} />}
           {/* E edits, Esc leaves edit mode first and closes the record on the second press. */}
           <EditToggle mode={mode} onClose={onClose} />
+          {tools}
           {onClose && (
             <IconAction
               size="icon-sm"
               label="Закрити"
-              shortcut={mode.editing ? undefined : 'Esc'}
-              data-close-detail={mode.editing ? undefined : true}
+              shortcut={escHere ? 'Esc' : undefined}
+              data-close-detail={escHere || undefined}
               onClick={() => (mode.confirmClose ? mode.confirmClose(onClose) : onClose())}
             >
               <X />

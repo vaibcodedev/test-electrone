@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test, uid } from './fixtures'
+import { expect, test, uid, type Vault } from './fixtures'
 
 /**
  * Keyboard flows (app/shortcuts.ts, hooks/use-global-shortcuts.ts): N, E, Esc, /, Ctrl+K, Ctrl+/, G-sequences,
@@ -16,6 +16,23 @@ const hashPath = (win: Page): Promise<string> =>
 /** Keys go to the page, not to a field left focused by the previous step. */
 const blur = (win: Page): Promise<void> =>
   win.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+const quickNote = (win: Page): Locator => win.getByRole('textbox', { name: 'Нова нотатка' })
+/** «Нотатки» saves itself: the page is ready once its «Нова нотатка» field is on screen. */
+const readyQuick = (win: Page): Promise<void> => expect(quickNote(win)).toBeVisible()
+/** A record with explicit «Редагувати» / «Зберегти» (debts stay `explicit`). */
+const newDebt = (
+  rpc: Vault['rpc'],
+  title: string,
+  extra: Record<string, unknown> = {}
+): Promise<{ id: string; title: string }> =>
+  rpc('debts.create', {
+    title,
+    kind: 'plain',
+    currency: 'UAH',
+    startBalance: 1000,
+    startAt: Date.now() - 86_400_000,
+    ...extra
+  })
 /** Route chunks are lazy: N is pressed once the page's lime button is on screen. */
 const ready = (win: Page, button: string): Promise<void> =>
   expect(
@@ -23,76 +40,40 @@ const ready = (win: Page, button: string): Promise<void> =>
   ).toBeVisible()
 
 test.describe('N — створити на сторінці', () => {
-  test('нотатки: N створює нотатку в режимі правки; Esc без змін прибирає її зовсім', async ({
+  // Notes save themselves (saveModel 'auto'): N puts the caret in «Нова нотатка» above the list, a typed title and
+  // Enter create the note — there is no empty draft to clean up.
+  test('нотатки: N ставить курсор у поле нової нотатки; без назви нічого не створюється', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
+    const before = (await rpc('notes.list', { limit: 1000 })).length
     await go('/notes')
-    await ready(win, 'Нотатка')
+    await readyQuick(win)
     await blur(win)
     await win.keyboard.press('n')
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
+    await expect(quickNote(win)).toBeFocused()
+    await win.keyboard.press('Enter')
+    await expect(pane(win)).toHaveCount(0)
+    expect((await rpc('notes.list', { limit: 1000 })).length).toBe(before)
+
+    const title = `З поля ${uid()}`
+    await win.keyboard.type(title)
+    await win.keyboard.press('Enter')
+    await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
+    await expect(titleField(win)).toHaveValue(title)
     const id = await openParam(win)
-    expect(id).toBeTruthy()
-    expect(await rpc('notes.get', id)).not.toBeNull()
-
-    await blur(win)
-    await win.keyboard.press('Escape')
-    await expect(pane(win)).toHaveCount(0)
-    await expect.poll(() => rpc('notes.get', id)).toBeNull()
-    // Not in the trash either: it never existed for the user.
-    expect((await rpc('trash.list', { limit: 500 })).some((t: { id: string }) => t.id === id)).toBe(
-      false
-    )
-  })
-
-  // docs/quality-pass.md §3 «Только что создано: сразу правка, фокус в первом поле»: N → type the name at once.
-  test('нова нотатка: фокус одразу в назві', async ({ vault }) => {
-    const { win, go } = vault
-    await go('/notes')
-    await ready(win, 'Нотатка')
-    await blur(win)
-    await win.keyboard.press('n')
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
-    await expect(titleField(win)).toBeFocused({ timeout: 3000 })
-    await win.keyboard.press('Escape')
-    await expect(pane(win)).toHaveCount(0)
-  })
-
-  test('порожня чернетка, закрита хрестиком, видаляється; повторне N не плодить чернеток', async ({
-    vault
-  }) => {
-    const { win, rpc, go } = vault
-    await go('/notes')
-    await ready(win, 'Нотатка')
-    await blur(win)
-    await win.keyboard.press('n')
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
-    const first = await openParam(win)
-    await pane(win).getByRole('button', { name: 'Закрити' }).click()
-    await expect(pane(win)).toHaveCount(0)
-    await expect.poll(() => rpc('notes.get', first), { timeout: 5000 }).toBeNull()
-
-    // Two N in a row (second while the first draft is open) → one draft.
-    await blur(win)
-    await win.keyboard.press('n')
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
-    const a = await openParam(win)
-    await blur(win)
-    await win.keyboard.press('n')
-    await expect.poll(() => openParam(win)).toBe(a)
-    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
-    await expect.poll(() => rpc('notes.get', a)).toBeNull()
+    expect((await rpc('notes.get', id)).title).toBe(title)
   })
 
   test('N у полі пошуку — це літера, а не нова нотатка', async ({ vault }) => {
     const { win, rpc, go } = vault
     const before = (await rpc('notes.list', { limit: 1000 })).length
     await go('/notes')
-    await ready(win, 'Нотатка')
+    await readyQuick(win)
     await win.locator('[data-page-search]').click()
     await win.keyboard.type('nn')
     await expect(win.locator('[data-page-search]')).toHaveValue('nn')
+    await expect(quickNote(win)).toHaveValue('')
     await expect(pane(win)).toHaveCount(0)
     expect((await rpc('notes.list', { limit: 1000 })).length).toBe(before)
   })
@@ -124,8 +105,8 @@ test.describe('N — створити на сторінці', () => {
 test.describe('E і Esc у записі', () => {
   test('E → правка, Esc → перегляд, ще Esc → запис закрито', async ({ vault }) => {
     const { win, rpc, go } = vault
-    const note = await rpc('notes.create', { title: `Клавіші ${uid()}`, body: 'текст' })
-    await go(`/notes?open=${note.id}`)
+    const debt = await newDebt(rpc, `Клавіші ${uid()}`)
+    await go(`/finance/debts?open=${debt.id}`)
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
     await blur(win)
     await win.keyboard.press('e')
@@ -140,19 +121,19 @@ test.describe('E і Esc у записі', () => {
     await expect.poll(() => openParam(win)).toBeNull()
   })
 
-  test('нотатка: змінити текст → Esc → «Зберегти зміни?» → «Не зберігати» повертає як було', async ({
+  test('борг: змінити нотатку → Esc → «Зберегти зміни?» → «Не зберігати» повертає як було', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
-    const note = await rpc('notes.create', { title: `Esc ${uid()}`, body: 'Початковий текст' })
-    await go(`/notes?open=${note.id}`)
+    const debt = await newDebt(rpc, `Esc ${uid()}`, { note: 'Початковий текст' })
+    await go(`/finance/debts?open=${debt.id}`)
     // Run on its own (first in the worker), the page is still loading its chunks: E needs the pane's button.
     await expect(pane(win).locator('[data-edit-detail]')).toBeVisible()
     await blur(win)
     await win.keyboard.press('e')
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
     await pane(win).getByRole('radio', { name: 'Текст' }).click()
-    const body = pane(win).getByRole('textbox', { name: 'Текст', exact: true })
+    const body = pane(win).getByRole('textbox', { name: 'Нотатка', exact: true })
     await body.fill('Новий текст, який не треба')
     // Esc right from the field (the focus is still there).
     await body.press('Escape')
@@ -160,7 +141,7 @@ test.describe('E і Esc у записі', () => {
     await expect(ask).toBeVisible()
     await ask.getByRole('button', { name: 'Не зберігати' }).click()
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect.poll(async () => (await rpc('notes.get', note.id)).body).toBe('Початковий текст')
+    await expect.poll(async () => (await rpc('debts.get', debt.id)).note).toBe('Початковий текст')
     await expect(pane(win).getByText('Початковий текст')).toBeVisible()
   })
 
@@ -203,14 +184,14 @@ test.describe('E і Esc у записі', () => {
   // back the value the query already held, so the field's draft must be reset explicitly (resetAllAutosaves).
   test('«Скасувати» одразу після введення показує стару назву', async ({ vault }) => {
     const { win, rpc, go } = vault
-    const note = await rpc('notes.create', { title: `Скасування ${uid()}`, body: 'текст' })
-    await go(`/notes?open=${note.id}`)
+    const debt = await newDebt(rpc, `Скасування ${uid()}`)
+    await go(`/finance/debts?open=${debt.id}`)
     await pane(win).locator('[data-edit-detail]').click()
     await titleField(win).fill('Набране й скасоване')
     await pane(win).getByRole('button', { name: 'Скасувати' }).click()
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect.poll(async () => (await rpc('notes.get', note.id)).title).toBe(note.title)
-    await expect(win.getByRole('heading', { name: note.title })).toBeVisible({ timeout: 3000 })
+    await expect.poll(async () => (await rpc('debts.get', debt.id)).title).toBe(debt.title)
+    await expect(win.getByRole('heading', { name: debt.title })).toBeVisible({ timeout: 3000 })
   })
 })
 
@@ -221,7 +202,7 @@ test.describe('пошук і довідка з клавіатури', () => {
     await rpc('notes.create', { title: `Слеш ${token}` })
     const other = await rpc('notes.create', { title: `Інша ${uid()}` })
     await go('/notes')
-    await ready(win, 'Нотатка')
+    await readyQuick(win)
     await blur(win)
     await win.keyboard.press('/')
     const search = win.locator('[data-page-search]')

@@ -14,18 +14,17 @@ afterEach(() => v.close())
 const found = (text: string): string[] => v.search.query({ text }).map((h) => `${h.type}:${h.id}`)
 
 describe('SoftRepository', () => {
+  // Only `explicit` types have drafts; `auto` ones (questions, templates…) are created from a typed title.
   it('«+ Створити» with an untouched draft open reuses it', async () => {
-    const a = await v.api.jobs.createQuestion({ question: 'Нове питання' })
-    const b = await v.api.jobs.createQuestion({ question: 'Нове питання' })
+    const a = await v.api.moodboards.create({ title: 'Нова добірка' })
+    const b = await v.api.moodboards.create({ title: 'Нова добірка' })
     expect(b.id).toBe(a.id)
+    const q1 = await v.api.jobs.createQuestion({ question: 'Нове питання' })
+    const q2 = await v.api.jobs.createQuestion({ question: 'Нове питання' })
+    expect(q2.id).not.toBe(q1.id)
   })
 
-  it('templates, checklists and components reuse their untouched drafts too', async () => {
-    const t1 = await v.api.templates.create({ title: 'Новий шаблон', situation: 'proposal' })
-    const t2 = await v.api.templates.create({ title: 'Новий шаблон', situation: 'proposal' })
-    expect(t2.id).toBe(t1.id)
-    expect(v.trash.discardDraft({ type: 'template', id: t1.id })).toBe(true)
-
+  it('checklists and components reuse their untouched drafts too', async () => {
     const c1 = await v.api.checklists.create({ title: 'Новий чек-лист', kind: 'template' })
     const c2 = await v.api.checklists.create({ title: 'Новий чек-лист', kind: 'template' })
     expect(c2.id).toBe(c1.id)
@@ -37,18 +36,18 @@ describe('SoftRepository', () => {
 
   it('a draft reused by «+ Створити» survives the late discard of the editor that left it', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 })
-    const a = await v.api.templates.create({ title: 'Новий шаблон', situation: 'proposal' })
+    const a = await v.api.moodboards.create({ title: 'Нова добірка' })
     vi.setSystemTime(1_000_100)
     const openedAt = Date.now() // the first editor shows A
     vi.setSystemTime(1_000_500) // Esc, then N: the same draft again
-    const b = await v.api.templates.create({ title: 'Новий шаблон', situation: 'proposal' })
+    const b = await v.api.moodboards.create({ title: 'Нова добірка' })
     vi.setSystemTime(1_001_300) // the first editor's discard fires
     vi.useRealTimers()
     expect(b.id).toBe(a.id)
-    expect(v.trash.discardDraft({ type: 'template', id: a.id }, openedAt)).toBe(false)
-    expect(await v.api.templates.get(a.id)).not.toBeNull()
+    expect(v.trash.discardDraft({ type: 'moodboard', id: a.id }, openedAt)).toBe(false)
+    expect(await v.api.moodboards.get(a.id)).not.toBeNull()
     // Left without a reuse in between, the draft still goes.
-    expect(v.trash.discardDraft({ type: 'template', id: a.id }, Date.now())).toBe(true)
+    expect(v.trash.discardDraft({ type: 'moodboard', id: a.id }, Date.now())).toBe(true)
   })
 
   it('an imported checklist with the default title and items is not a draft', async () => {

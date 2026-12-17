@@ -25,7 +25,12 @@ export function RecordMode({
   return (
     <DetailModeContext.Provider value={mode}>
       <CurrentRecordContext.Provider value={current}>
-        <div ref={setRoot} data-detail-mode={mode.editing ? 'edit' : 'view'} className="contents">
+        <div
+          ref={setRoot}
+          data-detail-mode={mode.editing ? 'edit' : 'view'}
+          data-save-model={mode.auto ? 'auto' : undefined}
+          className="contents"
+        >
           <Fragment key={mode.epoch}>{children}</Fragment>
         </div>
       </CurrentRecordContext.Provider>

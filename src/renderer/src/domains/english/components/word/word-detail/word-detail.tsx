@@ -6,7 +6,6 @@ import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { InlineTitle } from '@/components/common/record/inline-title'
 import { Field } from '@/components/common/form/field'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { STAGE_BADGE, STAGE_LABEL_ONE } from '../../../model/labels'
@@ -46,12 +45,8 @@ export function WordDetail({ word, onClose }: { word: Word; onClose: () => void 
           <Badge variant={STAGE_BADGE[word.stage]}>{STAGE_LABEL_ONE[word.stage]}</Badge>
         </>
       }
-      emptyHint={
-        <>
-          {rule ? 'Правила й прикладів поки немає.' : 'Перекладу й прикладу поки немає.'}{' '}
-          <EditHintText />
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       aside={
         <EntityAside
           entity={entity}

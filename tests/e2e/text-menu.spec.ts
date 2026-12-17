@@ -214,8 +214,8 @@ test('the Markdown editor: copy, cut, paste and select all keep its selection an
   const { win, rpc, go } = vault
   const note = await rpc('notes.create', { title: `Меню ${uid()}`, body: '' })
   await go(`/notes?open=${note.id}`)
+  // Notes save themselves (saveModel 'auto'): the text is editable at once.
   const pane = win.locator('[data-detail-mode]').first()
-  await win.locator('[data-edit-detail]').click()
   await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
   const text = pane.getByRole('textbox', { name: 'Текст', exact: true })
   await text.click()
@@ -261,8 +261,8 @@ test('the code editor: paste goes in at the caret', async ({ vault }) => {
   const { win, rpc, go } = vault
   const snippet = await rpc('snippets.create', { title: `Меню ${uid()}`, code: 'const a = 1' })
   await go(`/snippets?open=${snippet.id}`)
+  // Snippets save themselves (saveModel 'auto'): the code is editable at once.
   const pane = win.locator('[data-detail-mode]').first()
-  await win.locator('[data-edit-detail]').click()
   await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
   const code = pane.locator('.cm-content')
   await code.click()
@@ -303,8 +303,16 @@ test('read-only text: a code block, a link and selected words; nothing to offer 
   const { win, rpc, go } = vault
   const body =
     'Див. [документацію](https://example.com/docs) і словом.\n\n```js\nconst answer = 42\n```'
-  const note = await rpc('notes.create', { title: `Меню ${uid()}`, body })
-  await go(`/notes?open=${note.id}`)
+  // Read-only Markdown: the note of a debt (`explicit`) in view mode — notes are always editable now.
+  const debt = await rpc('debts.create', {
+    title: `Меню ${uid()}`,
+    kind: 'plain',
+    currency: 'UAH',
+    startBalance: 1000,
+    startAt: Date.now() - 86_400_000,
+    note: body
+  })
+  await go(`/finance/debts?open=${debt.id}`)
   const prose = win.locator('[data-detail-mode] .prose-vault').first()
   await expect(prose).toBeVisible()
 
@@ -339,7 +347,7 @@ test('read-only text: a code block, a link and selected words; nothing to offer 
 
   // The title with nothing selected: Chromium asks, the menu has nothing to offer and doesn't open.
   await win.evaluate(() => window.getSelection()?.removeAllRanges())
-  await win.getByRole('heading', { name: note.title }).click({ button: 'right' })
+  await win.getByRole('heading', { name: debt.title }).click({ button: 'right' })
   await win.waitForTimeout(400)
   await expect(menu(win)).toHaveCount(0)
 })

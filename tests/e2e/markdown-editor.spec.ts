@@ -1,7 +1,10 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid } from './fixtures'
 
-/** The Markdown editor of every Markdown field (CodeMirror): the «/» menu, list keys, record-link chips. */
+/**
+ * The Markdown editor of every Markdown field (CodeMirror): the «/» menu, list keys, record-link chips. Notes save
+ * themselves (saveModel 'auto'): always editable, no «Редагувати» / «Зберегти».
+ */
 
 const pane = (win: Page): Locator => win.locator('[data-detail-mode]').first()
 const textOf = (win: Page): Locator =>
@@ -13,7 +16,6 @@ test('«/» → «Чек-лист» starts a task list: Enter continues it, Ente
   const { win, rpc, go } = vault
   const note = await rpc('notes.create', { title: `Слеш ${uid()}`, body: '' })
   await go(`/notes?open=${note.id}`)
-  await win.locator('[data-edit-detail]').click()
   await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
   const text = textOf(win)
   await text.click()
@@ -46,10 +48,6 @@ test('«/» → «Чек-лист» starts a task list: Enter continues it, Ente
   await expect
     .poll(async () => (await rpc('notes.get', note.id)).body)
     .toBe('- [ ] Купити хліб\n- [ ] Молоко\n\nГотово')
-
-  await win.locator('[data-save]').click()
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-  await expect(pane(win).locator('.prose-vault input[type="checkbox"]')).toHaveCount(2)
 })
 
 test('a record link is one chip with the current title: Backspace removes it whole, Ctrl+Z brings it back', async ({
@@ -64,7 +62,6 @@ test('a record link is one chip with the current title: Backspace removes it who
   await rpc('notes.update', { id: target.id, patch: { title: `Нова ${tag}` } })
 
   await go(`/notes?open=${source.id}`)
-  await win.locator('[data-edit-detail]').click()
   await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
   const text = textOf(win)
   const chip = text.locator('[data-wikilink="live"]')
@@ -81,10 +78,9 @@ test('a record link is one chip with the current title: Backspace removes it who
   await win.keyboard.press('Control+z')
   await expect(chip).toHaveText(`Нова ${tag}`)
   await expect.poll(async () => (await rpc('notes.get', source.id)).body).toBe(body)
-  // Back to the stored text: nothing to save, and Esc leaves without asking.
-  await expect(win.locator('[data-save]')).toBeDisabled()
+  // Back to the stored text; Esc closes the note without asking anything.
   await win.keyboard.press('Escape')
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+  await expect(pane(win)).toHaveCount(0)
   await expect(win.getByRole('alertdialog')).toHaveCount(0)
 })
 
@@ -95,7 +91,6 @@ test('«/» after some text opens the menu too, and the block starts on a new li
   const body = 'слово '.repeat(60)
   const note = await rpc('notes.create', { title: `Слеш у тексті ${uid()}`, body })
   await go(`/notes?open=${note.id}`)
-  await win.locator('[data-edit-detail]').click()
   await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
   const text = textOf(win)
   await text.click()
@@ -106,8 +101,6 @@ test('«/» after some text opens the menu too, and the block starts on a new li
   await expect(menu.getByRole('option', { name: /Список/ }).first()).toBeVisible()
   await win.keyboard.press('Enter')
   await win.keyboard.type('пункт')
-  await pane(win).locator('[data-save]').click()
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
   await expect
     .poll(async () => (await rpc<{ body: string }>('notes.get', note.id)).body)
     .toBe(`${body.trimEnd()}\n- пункт`)

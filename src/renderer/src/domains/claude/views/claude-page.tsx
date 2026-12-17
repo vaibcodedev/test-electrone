@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import { Plus, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
@@ -23,14 +23,14 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
+import { QuickCreate } from '@/components/common/record/quick-create'
 import { claudeMenu } from '../model/menu'
 import { claudeJson } from '../model/claude-json'
-import { KIND_LABEL, NEW_TITLE, VIEW_KEY } from '../model/constants'
+import { KIND_LABEL, VIEW_KEY } from '../model/constants'
 import { ROW_HEIGHT } from '../model/skeleton'
 import { ClaudeDetail } from '../components/claude-detail'
 import { ClaudeRow } from '../components/claude-row'
 import { ClaudeTile } from '../components/claude-tile'
-import { NewRecordButton } from '../components/new-record-button'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function ClaudePage(): ReactElement {
@@ -47,7 +47,9 @@ export function ClaudePage(): ReactElement {
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi('claude', 'list', { ...base, kind }, { empty: baseEmpty })
-  const create = useApiMutation('claude', 'create')
+  // Created from a typed title only (saveModel 'auto'): no empty «Нова нотатка» in the list. The kind is the
+  // filtered one (else a note) and changes in the record.
+  const create = useApiMutation('claude', 'create', { openInEdit: false })
   const markCopied = useApiMutation('claude', 'markCopied', { silent: true })
 
   const openRecord = useInPlaceApi('claude', 'get', openId ?? '', { enabled: !!openId })
@@ -62,17 +64,6 @@ export function ClaudePage(): ReactElement {
     setFavorite(false)
     setKind(undefined)
   }
-
-  const createKind = async (k: ClaudeKind): Promise<void> => {
-    if (create.isPending) return
-    try {
-      const created = await create.mutateAsync({ kind: k, title: NEW_TITLE[k] })
-      setOpen(created.id)
-    } catch {
-      // useApiMutation has already shown the error toast; there is nothing to open.
-    }
-  }
-  const createNew = (): Promise<void> => createKind(kind ?? 'note')
 
   return (
     <Page>
@@ -89,12 +80,6 @@ export function ClaudePage(): ReactElement {
               getData={async () => (await api.claude.list({ ...base, kind })).map(claudeJson)}
             />
             <ImportButton kind="claude" onImported={(id) => id && setOpen(id)} />
-            <NewRecordButton
-              kind={kind}
-              pending={create.isPending}
-              onCreate={() => void createNew()}
-              onCreateKind={(k) => void createKind(k)}
-            />
           </>
         }
       >
@@ -117,59 +102,71 @@ export function ClaudePage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualCollection
-              className="-ml-1 -mr-3 px-1"
-              view={view}
-              source={list}
-              getKey={(i) => i.id}
-              activeKey={openId}
-              empty={
-                // keepPreviousData: right after «Скинути фільтри» the old empty page is still a placeholder —
-                // waiting for the real one keeps the empty-base state from flashing.
-                !list.isLoading &&
-                !list.isPlaceholderData &&
-                (filtered ? (
-                  <NoResults
-                    icon={Sparkles}
-                    hint={noResultsHint(q, !!(tagId || kind || favorite))}
-                    onReset={resetFilters}
-                  />
-                ) : (
-                  <EmptyState
-                    illustration="star"
-                    title="У ШІ-базі поки порожньо"
-                    hint="Зберігайте промти, що спрацювали, і нотатки про роботу з ШІ."
-                    cta={{ label: 'Створити запис', icon: Plus, onClick: () => void createNew() }}
-                  />
-                ))
-              }
-              tiles={{
-                ...TEXT_TILE,
-                render: (i) => (
-                  <ClaudeTile
-                    item={i}
-                    active={i.id === openId}
-                    showKind={!kind}
-                    onOpen={() => setOpen(i.id)}
-                    onCopied={() => markCopied.mutate(i.id)}
-                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
-                  />
-                )
-              }}
-              rows={{
-                estimateSize: ROW_HEIGHT,
-                render: (i) => (
-                  <ClaudeRow
-                    item={i}
-                    active={i.id === openId}
-                    showKind={!kind}
-                    onOpen={() => setOpen(i.id)}
-                    onCopied={() => markCopied.mutate(i.id)}
-                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
-                  />
-                )
-              }}
-            />
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              <QuickCreate
+                label="Новий запис"
+                placeholder={
+                  kind
+                    ? `Новий запис («${KIND_LABEL[kind]}»): назва й Enter`
+                    : 'Новий запис: назва й Enter'
+                }
+                pending={create.isPending}
+                create={(title) => create.mutateAsync({ kind: kind ?? 'note', title })}
+                onCreated={setOpen}
+              />
+              <VirtualCollection
+                className="-ml-1 -mr-3 px-1"
+                view={view}
+                source={list}
+                getKey={(i) => i.id}
+                activeKey={openId}
+                empty={
+                  // keepPreviousData: right after «Скинути фільтри» the old empty page is still a placeholder —
+                  // waiting for the real one keeps the empty-base state from flashing.
+                  !list.isLoading &&
+                  !list.isPlaceholderData &&
+                  (filtered ? (
+                    <NoResults
+                      icon={Sparkles}
+                      hint={noResultsHint(q, !!(tagId || kind || favorite))}
+                      onReset={resetFilters}
+                    />
+                  ) : (
+                    <EmptyState
+                      illustration="star"
+                      title="У ШІ-базі поки порожньо"
+                      hint="Зберігайте промти, що спрацювали, і нотатки про роботу з ШІ: назва в полі вище й Enter, а вид запису змінюється в ньому."
+                    />
+                  ))
+                }
+                tiles={{
+                  ...TEXT_TILE,
+                  render: (i) => (
+                    <ClaudeTile
+                      item={i}
+                      active={i.id === openId}
+                      showKind={!kind}
+                      onOpen={() => setOpen(i.id)}
+                      onCopied={() => markCopied.mutate(i.id)}
+                      menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+                    />
+                  )
+                }}
+                rows={{
+                  estimateSize: ROW_HEIGHT,
+                  render: (i) => (
+                    <ClaudeRow
+                      item={i}
+                      active={i.id === openId}
+                      showKind={!kind}
+                      onOpen={() => setOpen(i.id)}
+                      onCopied={() => markCopied.mutate(i.id)}
+                      menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+                    />
+                  )
+                }}
+              />
+            </div>
           }
           detail={
             openRecord.failed ? (

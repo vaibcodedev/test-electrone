@@ -54,7 +54,7 @@ test.describe('зв’язки між записами', () => {
     const note = await rpc('notes.create', { title: `Нотатка про ${token}`, body: 'Подробиці' })
 
     await go(`/ideas?open=${idea.id}`)
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
     await pane(win).getByRole('button', { name: 'Зв’язати' }).click()
     const picker = win.locator('[data-slot="popover-content"]')
     await picker.getByPlaceholder('Знайти будь-що…').fill(`Нотатка про ${token}`)
@@ -74,7 +74,8 @@ test.describe('зв’язки між записами', () => {
     await linkRow.click()
     await expect.poll(() => hashPath(win)).toBe('/notes')
     await expect.poll(() => openParam(win)).toBe(note.id)
-    await expect(win.getByRole('heading', { name: note.title })).toBeVisible()
+    // Notes save themselves (saveModel 'auto'): the title is a field.
+    await expect(win.getByRole('textbox', { name: 'Назва' })).toHaveValue(note.title)
     const back = pane(win).getByRole('button', { name: new RegExp(idea.title) })
     await expect(back).toBeVisible()
 
@@ -95,7 +96,7 @@ test.describe('зв’язки між записами', () => {
 
     await rpc('notes.remove', note.id)
     await go(`/ideas?open=${idea.id}`)
-    await expect(win.getByRole('heading', { name: idea.title })).toBeVisible()
+    await expect(win.getByRole('textbox', { name: 'Назва' })).toHaveValue(idea.title)
     await expect(pane(win).getByRole('button', { name: new RegExp(note.title) })).toHaveCount(0)
 
     await rpc('trash.restore', { type: 'note', id: note.id })
@@ -244,7 +245,7 @@ test.describe('імпорт з JSON', () => {
     const first = found.find((i: { title: string }) => i.title === `Перша ${token}`)
     expect(first.impact).toBe(2)
     await expect.poll(() => openParam(win)).toBe(first.id)
-    await expect(win.getByRole('heading', { name: `Перша ${token}` })).toBeVisible()
+    await expect(win.getByRole('textbox', { name: 'Назва' })).toHaveValue(`Перша ${token}`)
   })
 
   test('закладки: мітки назвами (наявна без огляду на регістр, нова створюється) і всі поля', async ({

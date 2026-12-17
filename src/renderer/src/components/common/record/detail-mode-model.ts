@@ -1,5 +1,6 @@
 import type { EntityType } from '@shared/entity-types'
 import { createContext, useContext } from 'react'
+import type { SaveState } from '@/lib/form/save-state'
 
 /**
  * View / edit mode of an open record (docs/design-system.md → Просмотр и редактирование).
@@ -44,6 +45,15 @@ export interface DetailMode {
   epoch?: number
   /** The record this mode belongs to (useRecordMode with a type): RecordMode tells the «[[» menu to skip it. */
   record?: { id: string; type: EntityType }
+  /**
+   * The record's type saves itself (`saveModel: 'auto'`, shared/entity-types): always editable, no «Редагувати» /
+   * «Зберегти» / «Скасувати»; the header shows `saveState` instead, Esc and ✕ close after the last save landed.
+   */
+  auto?: boolean
+  /** `auto` only: «Зберігається…» / «Збережено» / «Не збережено — виправте поля». */
+  saveState?: SaveState
+  /** `auto` only: back to the record as it was when opened (its snapshot). false — nothing was reverted. */
+  revert?: () => Promise<boolean>
 }
 
 export const ALWAYS_EDIT: DetailMode = { editing: true, setEditing: () => undefined }
