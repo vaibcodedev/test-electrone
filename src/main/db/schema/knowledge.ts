@@ -87,7 +87,7 @@ export const snippets = sqliteTable('snippets', {
   copyCount: integer().notNull().default(0)
 })
 
-export const problems = sqliteTable('fixes', {
+export const problems = sqliteTable('problems', {
   ...base,
   title: text().notNull(),
   errorText: text().notNull().default(''),
