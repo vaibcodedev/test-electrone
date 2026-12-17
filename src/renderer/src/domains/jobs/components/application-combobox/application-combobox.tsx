@@ -18,10 +18,13 @@ const applicationLabel = (a: { title: string; company: string }): string =>
  */
 export function ApplicationCombobox({
   value,
-  onChange
+  onChange,
+  chip
 }: {
   value: string | null
   onChange: (id: string | null) => void
+  /** The trigger as a chip («Вакансія  …», empty — «+ Вакансія») in a record's property row. */
+  chip?: string
 }): ReactElement {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -39,6 +42,7 @@ export function ApplicationCombobox({
   const gone = !!value && !isLoading && !label
   return (
     <Combobox
+      chip={chip}
       value={value}
       options={list.map((a) => ({ value: a.id, label: applicationLabel(a) }))}
       onChange={onChange}

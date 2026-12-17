@@ -4,14 +4,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { QuestionCategory } from '@shared/domain/jobs'
 import { QuestionCategoryPicker } from './question-category'
 
-/** The category picker of the question form. */
+/** The category chips of the question's property row. */
 const meta = {
   title: 'Domains/Jobs/Questions/QuestionCategory',
   component: QuestionCategoryPicker,
   args: { value: 'technical', onChange: () => undefined },
   decorators: [
     (Story): ReactElement => (
-      <div className="w-96">
+      <div className="flex w-96 flex-wrap gap-2">
         <Story />
       </div>
     )

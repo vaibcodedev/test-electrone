@@ -4,6 +4,7 @@ import { useApiMutation } from '@/api/query'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
+import type { OptionalField } from '@/components/common/record/optional-fields'
 import { InlineTitle } from '@/components/common/record/inline-title'
 import { Field } from '@/components/common/form/field'
 import { Textarea } from '@/components/ui/textarea'
@@ -33,6 +34,22 @@ export function WordDetail({ word, onClose }: { word: Word; onClose: () => void 
   const entity = { type: 'word' as const, id: word.id }
   const id = useId()
   const rule = word.kind === 'rule'
+  // Empty notes fold into «+ Нотатки» (layout B), shared by words and grammar rules.
+  const notes: OptionalField = {
+    id: 'notes',
+    label: 'Нотатки',
+    filled: !!form.notes,
+    content: (
+      <Field label="Нотатки" count={{ length: form.notes.length, max: WORD_LIMITS.notes }}>
+        <Textarea
+          value={form.notes}
+          maxLength={WORD_LIMITS.notes}
+          onChange={(e) => set('notes', e.target.value)}
+          placeholder={rule ? 'Винятки, типові помилки' : 'Синоніми, нюанси вживання'}
+        />
+      </Field>
+    )
+  }
 
   return (
     <DetailPane
@@ -73,18 +90,10 @@ export function WordDetail({ word, onClose }: { word: Word; onClose: () => void 
           <TermError id={`${id}-term-error`} empty={!form.term.trim()} />
         </div>
         {rule ? (
-          <RuleFields id={id} form={form} set={set} />
+          <RuleFields id={id} form={form} set={set} notes={notes} />
         ) : (
-          <WordFields id={id} form={form} set={set} />
+          <WordFields id={id} form={form} set={set} notes={notes} />
         )}
-        <Field label="Нотатки" count={{ length: form.notes.length, max: WORD_LIMITS.notes }}>
-          <Textarea
-            value={form.notes}
-            maxLength={WORD_LIMITS.notes}
-            onChange={(e) => set('notes', e.target.value)}
-            placeholder={rule ? 'Винятки, типові помилки' : 'Синоніми, нюанси вживання'}
-          />
-        </Field>
       </div>
     </DetailPane>
   )
