@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Problem } from '@shared/domain/problems'
 import { fmtRelative } from '@/lib/format/format'
-import { textPreviewLine } from '@/lib/format/text-preview'
+import { isCodePreview, textPreviewLine } from '@/lib/format/text-preview'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/record/tags'
@@ -39,6 +39,7 @@ export function ProblemRow({
         <div
           className={cn(
             'mt-1 truncate text-meta',
+            isCodePreview(problem.solution, problem.title) && 'font-mono',
             active ? 'text-ink-muted' : 'text-muted-foreground'
           )}
         >

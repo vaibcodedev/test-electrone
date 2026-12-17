@@ -8,6 +8,8 @@ import { mdPreview } from './format'
 export interface TextPreview {
   /** Plain lines in reading order (markdown stripped). */
   lines: string[]
+  /** The lines are code (the text is only a code block): a tile shows them in the mono font. */
+  code?: boolean
   /** Tasks of the text, when it has any. */
   tasks?: { done: number; total: number }
 }
@@ -65,7 +67,7 @@ export function textPreview(body: string, title = ''): TextPreview {
     if (text && lines.length < MAX_LINES) lines.push(item ? BULLET + text : text)
   }
   // A text that is only a code block (a command is the whole answer): show the code, not an empty hole.
-  if (!total) return { lines: lines.length ? lines : code }
+  if (!total) return lines.length || !code.length ? { lines } : { lines: code, code: true }
   const tasks = { done, total }
   const head = `Готово ${done} з ${total}`
   return { lines: [head, ...open.map((t) => BULLET + t), ...lines].slice(0, MAX_LINES), tasks }
@@ -80,3 +82,6 @@ export const textPreviewLine = (body: string, title = ''): string =>
   textPreview(body, title)
     .lines.map((l) => (l.startsWith(BULLET) ? l.slice(BULLET.length) : l))
     .join(' · ')
+
+/** True when the preview is code, not text (see TextPreview.code). */
+export const isCodePreview = (body: string, title = ''): boolean => !!textPreview(body, title).code

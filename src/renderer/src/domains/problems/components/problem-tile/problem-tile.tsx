@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react'
 import type { Problem } from '@shared/domain/problems'
 import { fmtRelative } from '@/lib/format/format'
-import { textPreviewLines } from '@/lib/format/text-preview'
+import { isCodePreview, textPreviewLines } from '@/lib/format/text-preview'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard } from '@/components/common/record/record-card'
 import { TextTileFooter } from '@/components/common/record/text-tile-footer'
@@ -45,7 +46,14 @@ export function ProblemTile({
       </RecordCard.Title>
       <RecordCard.Menu onHover />
       {solution ? (
-        <RecordCard.Description className={TEXT_TILE.preview}>{solution}</RecordCard.Description>
+        <RecordCard.Description
+          className={cn(
+            TEXT_TILE.preview,
+            isCodePreview(problem.solution, problem.title) && 'font-mono'
+          )}
+        >
+          {solution}
+        </RecordCard.Description>
       ) : (
         <RecordCard.Description className={TEXT_TILE.preview}>
           <MissingText>{NO_SOLUTION}</MissingText>
