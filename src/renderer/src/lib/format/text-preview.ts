@@ -9,6 +9,8 @@ import { mdPreview } from './format'
 export interface PreviewPart {
   text: string
   code: boolean
+  /** The fence's language word (```css), for a code line; empty when it has none. */
+  lang?: string
 }
 
 export interface TextPreview {
@@ -48,15 +50,17 @@ export function textPreview(body: string, title = ''): TextPreview {
   const code: string[] = []
   const parts: PreviewPart[] = []
   let inFence = false
+  let lang = ''
   let first = true
   for (const raw of body.split('\n')) {
     if (FENCE.test(raw)) {
       inFence = !inFence
+      lang = inFence ? (raw.replace(/^\s*(```|~~~)\s*/, '').split(/\s+/)[0] ?? '') : ''
       continue
     }
     if (inFence && raw.trim() && code.length < MAX_LINES) {
       code.push(raw.trim())
-      if (parts.length < MAX_LINES) parts.push({ text: raw.trim(), code: true })
+      if (parts.length < MAX_LINES) parts.push({ text: raw.trim(), code: true, lang })
     }
     if (inFence || !raw.trim()) continue
     const task = TASK.exec(raw)

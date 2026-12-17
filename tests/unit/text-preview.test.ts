@@ -43,7 +43,7 @@ describe('textPreview', () => {
   it('keeps code lines apart from text lines in reading order', () => {
     expect(textPreview('Додати:\n```css\na { color: red }\n```\nІ перевірити.').parts).toEqual([
       { text: 'Додати:', code: false },
-      { text: 'a { color: red }', code: true },
+      { text: 'a { color: red }', code: true, lang: 'css' },
       { text: 'І перевірити.', code: false }
     ])
   })
