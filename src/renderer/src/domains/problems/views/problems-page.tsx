@@ -119,11 +119,7 @@ export function ProblemsPage(): ReactElement {
             <>
               <FavoriteFilter type="fix" value={favorite} onChange={setFavorite} />
               <TagFilter entityType="fix" value={tagId} onChange={setTagId} />
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Проблема або рішення"
-              />
+              <SearchInput value={search} onChange={setSearch} placeholder="Проблема або рішення" />
             </>
           }
         />
