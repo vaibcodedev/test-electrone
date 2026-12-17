@@ -57,8 +57,14 @@ export function DesignTile({
       </RecordCard.Overlay>
       {/* «Сайт · PNG · 1440 × 900»: the kind, then the file's format and size. */}
       <RecordCard.Meta className="mt-0.5 min-h-0 tabular-nums">
-        <span className="truncate" title={meta}>
-          {meta}
+        {/* A narrow tile wraps between the facts instead of cutting the weight off. */}
+        <span className="min-w-0">
+          {meta.split(' · ').map((part, i) => (
+            <span key={part}>
+              {i > 0 && ' · '}
+              <span className="whitespace-nowrap">{part}</span>
+            </span>
+          ))}
         </span>
       </RecordCard.Meta>
     </RecordCard>

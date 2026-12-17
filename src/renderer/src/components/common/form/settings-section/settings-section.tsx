@@ -72,7 +72,8 @@ export function SettingsRow({
             label
           )}
         </ItemTitle>
-        {hint && <ItemDescription className="text-caption">{hint}</ItemDescription>}
+        {/* A setting's explanation is read in full: the item's two-line clamp would cut it off mid-sentence. */}
+        {hint && <ItemDescription className="line-clamp-none text-caption">{hint}</ItemDescription>}
       </ItemContent>
       <ItemActions>{labelled ? children(id) : children}</ItemActions>
     </Item>

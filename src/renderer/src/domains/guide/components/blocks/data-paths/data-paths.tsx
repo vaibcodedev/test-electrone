@@ -33,7 +33,7 @@ export function DataPaths(): ReactElement {
               <ItemDescription className="selectable truncate font-mono text-caption">
                 {r.path}
               </ItemDescription>
-              <ItemDescription className="text-caption">{r.hint}</ItemDescription>
+              <ItemDescription className="line-clamp-none text-caption">{r.hint}</ItemDescription>
             </ItemContent>
             <ItemActions>
               <CopyButton text={r.path} />
