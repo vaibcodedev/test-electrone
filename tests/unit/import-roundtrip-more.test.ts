@@ -3,7 +3,7 @@
  * database: the copy is the same record (tags by name); a company of the same name is skipped, not «created».
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ImportKind } from '@shared/domain/import'
+import { IMPORT_DEFS, unknownImportKeys, type ImportKind } from '@shared/domain/import'
 import { KnowledgeModule } from '@main/domains/knowledge'
 import { FreelanceModule } from '@main/domains/freelance'
 import { createEach } from '@main/services/import-service'
@@ -12,6 +12,7 @@ import { fixJson } from '@/domains/fixes/model/fix-json'
 import { claudeJson } from '@/domains/claude/model/claude-json'
 import { companyJson } from '@/domains/jobs/model/company-json'
 import { caseJson } from '@/domains/freelance/model/case-json'
+import { componentJson } from '@/domains/components/model/component-json'
 import { openVault, type Vault } from './support/vault'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
@@ -34,6 +35,8 @@ async function roundTrip<R extends { id: string }>(
 ): Promise<void> {
   const json = toJson(record)
   expect(json).toHaveProperty('tags')
+  // The copy holds only fields the import takes: no «unknown fields» warning.
+  expect(unknownImportKeys(IMPORT_DEFS[kind].schema, [json])).toEqual([])
   const result = await v.importer.run({ kind, payload: [json] })
   expect(result.created).toBe(1)
   expect(result.firstId).not.toBe(record.id)
@@ -112,6 +115,33 @@ describe('export → import gives the same record', () => {
     expect(result.created).toBe(1)
     const copy = await jobs.company(result.firstId ?? '')
     expect(copy && companyJson(copy)).toEqual({ ...json, size: '501–1000' })
+  })
+
+  it('company: a size no bucket matches («201–800» from DOU) comes back as written', async () => {
+    const jobs = v.api.jobs
+    v.importer.register('company', createEach(jobs.createCompany))
+    const company = await jobs.createCompany({ name: 'DOU', size: '201–800', tagIds })
+    const json = { ...companyJson(company), name: 'DOU Copy' }
+    expect(json.size).toBe('201–800')
+    const result = await v.importer.run({ kind: 'company', payload: [json] })
+    const copy = await jobs.company(result.firstId ?? '')
+    expect(copy?.size).toBe('201–800')
+    expect(copy && companyJson(copy)).toEqual(json)
+  })
+
+  it('UI component: code, language, preview background and source link', async () => {
+    const components = v.api.components
+    v.importer.register('component', createEach(components.create))
+    const c = await components.create({
+      title: 'Кнопка',
+      description: 'Лічильник',
+      code: "import { useState } from 'react'\n\nexport default function A() {\n  return <b />\n}",
+      language: 'jsx',
+      sourceUrl: 'https://ui.shadcn.com/docs/components/button',
+      previewBg: 'grid',
+      tagIds
+    })
+    await roundTrip('component', c, componentJson, components.get)
   })
 
   it('portfolio case: the text fields and the link', async () => {

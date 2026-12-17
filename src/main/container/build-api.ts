@@ -166,6 +166,7 @@ export function buildApi(c: Container): Api {
     createEach(modulesApi.jobs.createCompany, () => c.jobs.duplicateCompanies())
   )
   importer.register('case', createEach(modulesApi.cases.create))
+  importer.register('component', createEach(modulesApi.components.create))
   const appApi = new AppApiFactory({
     paths: c.paths,
     config: c.config,

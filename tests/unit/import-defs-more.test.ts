@@ -33,12 +33,15 @@ describe('defaults as the module’s own create; links by id stay out', () => {
     expect(error('claude', [{ kind: 'agent', title: 'x' }])).toMatch(/^Запис 1 → Тип:/)
   })
 
-  it('company: a size typed with a hyphen or «людей» becomes the bucket; an unknown one is an error', () => {
+  it('company: a size typed with a hyphen or «людей» becomes the bucket; another one is kept as text', () => {
     const [c] = parse('company', [{ name: 'A', size: '51-200 людей' }]) as { size: string }[]
     expect(c.size).toBe('51–200')
     expect((parse('company', [{ name: 'B', size: ' ' }]) as { size: string }[])[0].size).toBe('')
     expect((parse('company', [{ name: 'C' }]) as { size: string }[])[0].size).toBe('')
-    expect(error('company', [{ name: 'D', size: '201–800' }])).toMatch(/^Запис 1 → Розмір:/)
+    expect(
+      (parse('company', [{ name: 'D', size: ' 201–800 ' }]) as { size: string }[])[0].size
+    ).toBe('201–800')
+    expect(error('company', [{ name: 'D', size: 'x'.repeat(101) }])).toMatch(/^Запис 1 → Розмір:/)
     expect(error('company', [{ name: 'E', rating: 6 }])).toMatch(/^Запис 1 → Рейтинг:/)
   })
 
@@ -49,6 +52,13 @@ describe('defaults as the module’s own create; links by id stay out', () => {
     expect(error('case', [{ title: 'К', textEn: 'a'.repeat(5001) }])).toMatch(
       /^Запис 1 → Текст англійською:/
     )
+  })
+
+  it('UI component: created without a file, the screenshot is not taken', () => {
+    expect(parse('component', [{ title: 'К', coverPath: 'a.png' }])).toEqual([
+      { title: 'К', description: '', code: '', language: 'tsx', sourceUrl: '', previewBg: 'light' }
+    ])
+    expect(error('component', [{ title: 'К', language: 'vue' }])).toMatch(/^Запис 1 → /)
   })
 
   it('limits come from the schemas, with the field named', () => {
@@ -68,6 +78,8 @@ describe('prompts', () => {
     expect(importPrompt('company')).toContain('1–10 | 11–50')
     expect(importPrompt('company')).toContain('rating — ваше враження 0–5')
     expect(importPrompt('fix')).toContain('resolved: true')
+    expect(importPrompt('component')).toContain('language: tsx | jsx | html')
+    expect(importPrompt('component')).toContain('previewBg — тло прев’ю: light | dark | grid')
     expect(importPrompt('case')).toMatch(/обкладинку додають у кейсі після імпорту/)
   })
 

@@ -3,7 +3,8 @@ import { tagNames } from '@shared/domain/import'
 
 /**
  * A company in the JSON import's format («Скопіювати як JSON»). Vacancies and questions are other records and
- * stay out. An old free-text size that no bucket matches («201–800») is left empty: the import takes buckets only.
+ * stay out. An old free-text size means its bucket when it has one («51-200» → «51–200»); one that matches none
+ * («201–800») is copied as written and comes back the same.
  */
 export function companyJson(
   c: Company
@@ -24,7 +25,7 @@ export function companyJson(
     website: c.website,
     reviewsUrl: c.reviewsUrl,
     stack: c.stack,
-    size: companySizeOf(c.size) ?? '',
+    size: companySizeOf(c.size) ?? c.size,
     location: c.location,
     contacts: c.contacts,
     notes: c.notes,

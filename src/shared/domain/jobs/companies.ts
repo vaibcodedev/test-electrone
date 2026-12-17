@@ -49,8 +49,11 @@ export const companyInputSchema = z.object({
   /** DOU / Glassdoor / other reviews page. */
   reviewsUrl: urlSchema.default(''),
   stack: z.string().max(MAX.line).default(''),
-  /** One of COMPANY_SIZES or '' — an old free text stays in the record and is shown as it was. */
-  size: z.union([z.enum(COMPANY_SIZES), z.literal('')]).default(''),
+  /**
+   * One of COMPANY_SIZES or '' from the form. A size no bucket matches — an old free text («201–800» from DOU) or
+   * one that came back through «Скопіювати як JSON» → import — is kept as written and shown as it was (BucketField).
+   */
+  size: z.string().trim().max(MAX.label).default(''),
   location: z.string().max(200).default(''),
   contacts: z.string().max(MAX.short).default(''),
   notes: z.string().max(MAX.note).default(''),
