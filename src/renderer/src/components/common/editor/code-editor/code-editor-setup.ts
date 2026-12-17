@@ -102,6 +102,10 @@ export const baseTheme = EditorView.theme({
   '&': { fontSize: 'var(--text-caption)' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.65' },
   '.cm-content': { padding: '14px 0' },
+  // The same 16px text inset as the markdown field and the other inputs; next to line numbers the gutter already
+  // provides the space, so the line keeps the default 6px there.
+  '.cm-line': { padding: '0 16px' },
+  '.cm-gutters ~ .cm-content .cm-line': { paddingLeft: '6px' },
   // Gutter width in `ch`: it follows the real mono font. Measured in px it was computed with the fallback font
   // before JetBrains Mono loaded, and wider digits got clipped at the left edge.
   '.cm-gutters': { paddingLeft: '8px' },
