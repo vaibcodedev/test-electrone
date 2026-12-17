@@ -55,7 +55,7 @@ export function ChoiceChip<T extends string>({
               <span className="text-muted-foreground">{label}</span>
               {current.dot}
               <span className="min-w-0 truncate">{current.label}</span>
-              <ChevronDown className="size-3.5 opacity-50" />
+              <ChevronDown className="size-3 opacity-50" />
             </>
           )}
         </Button>
