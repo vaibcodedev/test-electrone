@@ -75,7 +75,7 @@ async function texts(ctx: SeedContext): Promise<void> {
     'library',
     await add(api.libraries.create({ name: WORD.slice(0, max.name - 10), notes: BODY, tagIds }))
   )
-  put('fix', await add(api.fixes.create({ title: LONG, errorText: BODY })))
+  put('fix', await add(api.problems.create({ title: LONG, solution: BODY, errorText: BODY })))
   put('claude', await add(api.claude.create({ kind: 'note', title: LONG, content: BODY })))
   put(
     'case',

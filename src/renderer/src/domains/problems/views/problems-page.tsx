@@ -23,8 +23,8 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
-import { fixMenu } from '../model/menu'
-import { fixJson } from '../model/fix-json'
+import { problemMenu } from '../model/menu'
+import { problemJson } from '../model/problem-json'
 import {
   RESOLVED_FILTER_LABEL,
   RESOLVED_FILTERS,
@@ -32,12 +32,12 @@ import {
   type ResolvedFilter
 } from '../model/constants'
 import { ROW_HEIGHT } from '../model/skeleton'
-import { FixDetail } from '../components/fix-detail'
-import { FixRow } from '../components/fix-row'
-import { FixTile } from '../components/fix-tile'
+import { ProblemDetail } from '../components/problem-detail'
+import { ProblemRow } from '../components/problem-row'
+import { ProblemTile } from '../components/problem-tile'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
-export function FixesPage(): ReactElement {
+export function ProblemsPage(): ReactElement {
   const [search, setSearch] = useState('')
   const [tagId, setTagId] = useState<string | undefined>()
   const [favorite, setFavorite] = useState(false)
@@ -47,14 +47,14 @@ export function FixesPage(): ReactElement {
   const q = useDebounced(search.trim())
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
-  const { data: stateCounts } = useApi('fixes', 'counts', base)
+  const { data: stateCounts } = useApi('problems', 'counts', base)
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
   const query = { ...base, resolved: resolved ? resolved === 'resolved' : undefined }
-  const list = useInfiniteApi('fixes', 'list', query, { empty: baseEmpty })
-  const openRecord = useInPlaceApi('fixes', 'get', openId ?? '', { enabled: !!openId })
+  const list = useInfiniteApi('problems', 'list', query, { empty: baseEmpty })
+  const openRecord = useInPlaceApi('problems', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
-  const create = useApiMutation('fixes', 'create')
+  const create = useApiMutation('problems', 'create')
 
   const stateChips = presentChips(
     RESOLVED_FILTERS,
@@ -75,7 +75,7 @@ export function FixesPage(): ReactElement {
   const createNew = async (): Promise<void> => {
     if (create.isPending) return
     try {
-      const created = await create.mutateAsync({ title: 'Нова помилка', resolved: false })
+      const created = await create.mutateAsync({ title: 'Нова проблема', resolved: false })
       setOpen(created.id)
     } catch {
       // useApiMutation has already shown the error toast; there is nothing to open.
@@ -85,20 +85,20 @@ export function FixesPage(): ReactElement {
   return (
     <Page>
       <PageHeader
-        title="Фікси"
-        subtitle="Що зламалося і як це виправити — щоб удруге не шукати."
+        title="Проблеми"
+        subtitle="Що не виходило і як це вирішили — щоб удруге не шукати."
         actions={
           <>
             {!emptyBase && <ViewToggle value={view} onChange={setView} />}
             <CopyJsonButton
-              what="Фікси"
+              what="Проблеми"
               disabled={!list.items.length}
               // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.fixes.list(query)).map(fixJson)}
+              getData={async () => (await api.problems.list(query)).map(problemJson)}
             />
             <ImportButton kind="fix" onImported={(id) => id && setOpen(id)} />
             <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-              <Plus /> Помилка
+              <Plus /> Проблема
             </Button>
           </>
         }
@@ -122,7 +122,7 @@ export function FixesPage(): ReactElement {
               <SearchInput
                 value={search}
                 onChange={setSearch}
-                placeholder="Текст помилки або рішення"
+                placeholder="Проблема, рішення або текст помилки"
               />
             </>
           }
@@ -150,31 +150,35 @@ export function FixesPage(): ReactElement {
                 ) : (
                   <EmptyState
                     illustration="tool"
-                    title="Помилок поки немає"
-                    hint="Запишіть наступну помилку разом із рішенням, і пошук знайде її за півроку."
-                    cta={{ label: 'Записати помилку', icon: Plus, onClick: () => void createNew() }}
+                    title="Проблем поки немає"
+                    hint="Запишіть проблему разом із рішенням, і за півроку пошук знайде його, а не доведеться шукати знову."
+                    cta={{
+                      label: 'Записати проблему',
+                      icon: Plus,
+                      onClick: () => void createNew()
+                    }}
                   />
                 ))
               }
               tiles={{
                 ...TEXT_TILE,
                 render: (f) => (
-                  <FixTile
-                    fix={f}
+                  <ProblemTile
+                    problem={f}
                     active={f.id === openId}
                     onOpen={() => setOpen(f.id)}
-                    menu={bindMenu(fixMenu, f, { onOpen: () => setOpen(f.id) })}
+                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
                   />
                 )
               }}
               rows={{
                 estimateSize: ROW_HEIGHT,
                 render: (f) => (
-                  <FixRow
-                    fix={f}
+                  <ProblemRow
+                    problem={f}
                     active={f.id === openId}
                     onOpen={() => setOpen(f.id)}
-                    menu={bindMenu(fixMenu, f, { onOpen: () => setOpen(f.id) })}
+                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
                   />
                 )
               }}
@@ -184,7 +188,7 @@ export function FixesPage(): ReactElement {
             openRecord.failed ? (
               <RecordLoadError pane onRetry={openRecord.retry} onClose={() => setOpen(null)} />
             ) : openId && openItem ? (
-              <FixDetail key={openItem.id} fix={openItem} onClose={() => setOpen(null)} />
+              <ProblemDetail key={openItem.id} problem={openItem} onClose={() => setOpen(null)} />
             ) : null
           }
         />

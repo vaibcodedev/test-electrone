@@ -1,23 +1,23 @@
 import type { ReactElement } from 'react'
 import { Bug } from 'lucide-react'
-import type { Fix } from '@shared/domain/fixes'
+import type { Problem } from '@shared/domain/problems'
 import { EntityRow } from '@/components/common/record/entity-link'
 import { CardEmptyText } from '@/components/common/feedback/card-empty-text'
 import { ListCard } from '@/components/common/data/list-card'
 import { Badge } from '@/components/ui/badge'
 import type { ListQuery } from '../../model/sections'
 import { NoRows } from '../no-rows'
-import { OPEN_FIXES_MAX } from '../../model/sections'
+import { OPEN_PROBLEMS_MAX } from '../../model/sections'
 
-/** Errors without a solution yet. `allResolved` — there are errors and every one is solved. */
-export function OpenFixesCard({
-  fixes,
+/** Problems without a solution yet. `allResolved` — there are problems and every one is solved. */
+export function OpenProblemsCard({
+  problems,
   openCount,
   allResolved,
   query,
   className
 }: {
-  fixes: Pick<Fix, 'id' | 'title' | 'context' | 'updatedAt'>[]
+  problems: Pick<Problem, 'id' | 'title' | 'context' | 'updatedAt'>[]
   openCount: number
   allResolved: boolean
   query: ListQuery
@@ -26,7 +26,7 @@ export function OpenFixesCard({
 }): ReactElement {
   return (
     <ListCard
-      title="Невирішені помилки"
+      title="Шукаю рішення"
       className={className}
       action={
         openCount > 0 && (
@@ -36,9 +36,9 @@ export function OpenFixesCard({
         )
       }
     >
-      {fixes.length ? (
+      {problems.length ? (
         <div className="-mx-2.5 flex flex-col">
-          {fixes.map((f) => (
+          {problems.map((f) => (
             <EntityRow
               key={f.id}
               item={{
@@ -53,11 +53,11 @@ export function OpenFixesCard({
         </div>
       ) : (
         // The phrase depends on the counts too: «Усе вирішено» flashed while the list was still loading.
-        <NoRows query={query} stubs="entity" count={OPEN_FIXES_MAX}>
+        <NoRows query={query} stubs="entity" count={OPEN_PROBLEMS_MAX}>
           <CardEmptyText>
             {allResolved
               ? 'Усе вирішено. Щоб повернутися до проблеми пізніше, зніміть у записі позначку «Вирішено».'
-              : 'Тут з’являться помилки, які ще не вирішено.'}
+              : 'Тут з’являться проблеми, рішення яких ще шукаєте.'}
           </CardEmptyText>
         </NoRows>
       )}

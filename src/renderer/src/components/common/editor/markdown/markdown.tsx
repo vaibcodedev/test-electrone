@@ -126,6 +126,7 @@ export function MarkdownField({
   className,
   defaultMode,
   label,
+  optional,
   maxLength,
   fold = true
 }: {
@@ -136,6 +137,8 @@ export function MarkdownField({
   className?: string
   defaultMode?: 'edit' | 'preview'
   label?: string
+  /** May stay empty: a quiet «(необов’язково)» after the label, as in Field (edit mode only). */
+  optional?: boolean
   /** From the schema (limitsOf); the counter appears in the label row after 80%. */
   maxLength?: number
   /**
@@ -191,7 +194,14 @@ export function MarkdownField({
                 className="whitespace-nowrap"
                 onClick={() => mode === 'edit' && editor.current?.focus()}
               >
-                {label}
+                {optional ? (
+                  <span>
+                    {label}{' '}
+                    <span className="font-normal text-muted-foreground">(необов’язково)</span>
+                  </span>
+                ) : (
+                  label
+                )}
               </FieldLabel>
             ) : (
               <span />

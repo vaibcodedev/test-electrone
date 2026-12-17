@@ -17,7 +17,7 @@ vi.mock('@main/core/logger', async () => (await import('./support/electron-mock'
 import {
   CaptureServer,
   captureIssue,
-  fixFrom,
+  problemFrom,
   libraryFrom,
   noteFrom,
   parseLibraryPage,
@@ -32,7 +32,7 @@ import type { Api } from '@shared/api'
 import { captureSchema } from '@shared/domain/dev'
 import { fieldMax } from '@shared/domain/limits'
 import { SNIPPET_LANGUAGES, snippetInputSchema } from '@shared/domain/snippets'
-import { fixInputSchema } from '@shared/domain/fixes'
+import { problemInputSchema } from '@shared/domain/problems'
 import { LANGUAGES, guessLanguage, looksLikeCode } from '../../extension/code-language.js'
 import { isNewerVersion, suggestTarget, updateAction } from '../../extension/shared.js'
 
@@ -281,7 +281,7 @@ describe('sourceLine', () => {
   })
 })
 
-describe('snippetFrom / noteFrom / fixFrom', () => {
+describe('snippetFrom / noteFrom / problemFrom', () => {
   const SO = 'Джерело: [stackoverflow.com](https://stackoverflow.com/q/1)'
   const input = (over: Record<string, unknown>): z.output<typeof captureSchema> =>
     captureSchema.parse({ url: 'https://stackoverflow.com/q/1', ...over })
@@ -333,7 +333,7 @@ describe('snippetFrom / noteFrom / fixFrom', () => {
   })
 
   it('makes a resolved fix when there is a solution, with the link under it', () => {
-    const f = fixFrom(
+    const f = problemFrom(
       input({
         target: 'fix',
         title: 'Cannot find module',
@@ -352,14 +352,17 @@ describe('snippetFrom / noteFrom / fixFrom', () => {
   })
 
   it('keeps a fix without a solution open, with the link under the cause', () => {
-    const f = fixFrom(input({ target: 'fix', title: 'Crash', selection: 'boom' }), [])
+    const f = problemFrom(input({ target: 'fix', title: 'Crash', selection: 'boom' }), [])
     expect(f).toMatchObject({ errorText: 'boom', cause: SO, solution: '', resolved: false })
   })
 
   it('clips a huge error text to the fix limit', () => {
-    const f = fixFrom(input({ target: 'fix', title: 'Crash', selection: 'e'.repeat(200_000) }), [])
-    expect(f.errorText).toHaveLength(fieldMax(fixInputSchema.shape.errorText))
-    expect(fixInputSchema.safeParse(f).success).toBe(true)
+    const f = problemFrom(
+      input({ target: 'fix', title: 'Crash', selection: 'e'.repeat(200_000) }),
+      []
+    )
+    expect(f.errorText).toHaveLength(fieldMax(problemInputSchema.shape.errorText))
+    expect(problemInputSchema.safeParse(f).success).toBe(true)
   })
 })
 
@@ -372,14 +375,14 @@ describe('CaptureServer: the new targets over HTTP', () => {
   const created = {
     snippets: vi.fn(record),
     notes: vi.fn(record),
-    fixes: vi.fn(record)
+    problems: vi.fn(record)
   }
   const api = {
     tags: { create: vi.fn(async ({ name }: { name: string }) => ({ id: `tag-${name}` })) },
     files: { add: vi.fn() },
     snippets: { create: created.snippets },
     notes: { create: created.notes },
-    fixes: { create: created.fixes }
+    problems: { create: created.problems }
   }
   const config = {
     settings: { captureEnabled: true, capturePort: 0 },
@@ -466,8 +469,8 @@ describe('CaptureServer: the new targets over HTTP', () => {
     const note = await post({ target: 'note', url: 'https://x.dev/a', title: 'A', selection: 'B' })
     expect(note.json).toMatchObject({ type: 'note', section: 'Нотатки' })
     const fix = await post({ target: 'fix', url: 'https://x.dev/a', title: 'E', selection: 'boom' })
-    expect(fix.json).toMatchObject({ type: 'fix', section: 'Фікси' })
-    expect(created.fixes).toHaveBeenLastCalledWith(expect.objectContaining({ resolved: false }))
+    expect(fix.json).toMatchObject({ type: 'fix', section: 'Проблеми' })
+    expect(created.problems).toHaveBeenLastCalledWith(expect.objectContaining({ resolved: false }))
   })
 
   it('refuses a snippet without code and an unknown language with the field label', async () => {

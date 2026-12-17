@@ -28,7 +28,7 @@ const NS_TYPES: Partial<Record<keyof Api, EntityType[]>> = {
   clients: ['client'],
   projects: ['project'],
   checklists: ['checklist'],
-  fixes: ['fix'],
+  problems: ['fix'],
   bookmarks: ['bookmark'],
   english: ['word'],
   events: ['event'],

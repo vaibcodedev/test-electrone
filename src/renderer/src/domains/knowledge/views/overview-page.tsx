@@ -9,17 +9,17 @@ import { LoadError } from '@/components/common/feedback/load-error'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { PageGrid, gridRow } from '@/components/layouts/page-grid'
 import { Skeleton } from '@/components/ui/skeleton'
-import { KNOWLEDGE_TYPES, SECTIONS, OPEN_FIXES_MAX, RECENT_MAX } from '../model/sections'
+import { KNOWLEDGE_TYPES, SECTIONS, OPEN_PROBLEMS_MAX, RECENT_MAX } from '../model/sections'
 import { useCopyItem } from '../hooks/use-copy-item'
 import { SectionCards } from '../components/section-cards'
 import { RecentCard } from '../components/recent-card'
 import { MostCopiedCard } from '../components/most-copied-card'
-import { OpenFixesCard } from '../components/open-fixes-card'
+import { OpenProblemsCard } from '../components/open-problems-card'
 import { WantLibrariesCard } from '../components/want-libraries-card'
 import { useDelayedData, useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
 
 /** The open / resolved count of an empty base. */
-const NO_FIXES = { open: 0, resolved: 0 }
+const NO_PROBLEMS = { open: 0, resolved: 0 }
 
 export function KnowledgeOverviewPage(): ReactElement {
   const navigate = useNavigate()
@@ -29,13 +29,13 @@ export function KnowledgeOverviewPage(): ReactElement {
   const blank = emptyBaseOptions(none)
   const recentQuery = useApi('search', 'recent', 50, blank)
   const top = useApi('knowledge', 'mostCopied', 7, blank)
-  const fixes = useApi('fixes', 'list', { resolved: false, limit: OPEN_FIXES_MAX }, blank)
-  const fixCounts = useApi('fixes', 'counts', undefined, {
-    placeholderData: none ? NO_FIXES : undefined
+  const problems = useApi('problems', 'list', { resolved: false, limit: OPEN_PROBLEMS_MAX }, blank)
+  const problemCounts = useApi('problems', 'counts', undefined, {
+    placeholderData: none ? NO_PROBLEMS : undefined
   })
   const libs = useApi('libraries', 'list', { status: 'want', limit: 12 }, blank)
   // The cards' heights follow their lists: they come together after the route's skeleton, none grows after.
-  const ready = [dash, recentQuery, top, fixes, fixCounts, libs].every(
+  const ready = [dash, recentQuery, top, problems, problemCounts, libs].every(
     (q) => q.data !== undefined || q.isError
   )
   const skeleton = useDelayedSkeleton(!ready)
@@ -46,7 +46,8 @@ export function KnowledgeOverviewPage(): ReactElement {
     .slice(0, RECENT_MAX)
   const counts = useDelayedData(dash.data?.counts)
   const total = SECTIONS.reduce((s, x) => s + (counts?.[x.type] ?? 0), 0)
-  const allResolved = !!fixCounts.data && fixCounts.data.open === 0 && fixCounts.data.resolved > 0
+  const allResolved =
+    !!problemCounts.data && problemCounts.data.open === 0 && problemCounts.data.resolved > 0
   // Two a row on a page from 36rem, one when narrow (PageGrid).
   const lists = [...gridRow([6, 6]), ...gridRow([6, 6])]
 
@@ -72,9 +73,9 @@ export function KnowledgeOverviewPage(): ReactElement {
           !counts ? (
             <Skeleton inline className="h-3.5 w-104 max-w-full rounded-full" />
           ) : total ? (
-            `${total} ${plural(total, ['запис', 'записи', 'записів'])} — нотатки, код, фікси й матеріали в одному місці.`
+            `${total} ${plural(total, ['запис', 'записи', 'записів'])} — нотатки, код, проблеми з рішеннями й матеріали в одному місці.`
           ) : (
-            'Нотатки, код, фікси й матеріали в одному місці.'
+            'Нотатки, код, проблеми з рішеннями й матеріали в одному місці.'
           )
         }
       />
@@ -98,15 +99,15 @@ export function KnowledgeOverviewPage(): ReactElement {
               query={top}
               onCopy={(x) => void copy(x)}
             />
-            <OpenFixesCard
+            <OpenProblemsCard
               className={lists[2]}
-              fixes={fixes.data ?? []}
-              openCount={fixCounts.data?.open ?? 0}
+              problems={problems.data ?? []}
+              openCount={problemCounts.data?.open ?? 0}
               allResolved={allResolved}
               query={{
-                isLoading: fixes.isLoading || fixCounts.isLoading,
-                isError: fixes.isError,
-                refetch: fixes.refetch
+                isLoading: problems.isLoading || problemCounts.isLoading,
+                isError: problems.isError,
+                refetch: problems.refetch
               }}
             />
             <WantLibrariesCard className={lists[3]} libraries={libs.data ?? []} query={libs} />

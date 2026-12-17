@@ -2,6 +2,8 @@
  * Registry of every top-level entity that participates in cross-cutting features:
  * global search, tags, links, pins/favorites, trash and export.
  * Adding a module = adding one entry here (Open/Closed principle).
+ * «Проблеми»: у даних і посиланнях (links, tags, pins, trash, пошук, wiki-посилання `vault:fix/<id>`) тип лишається `fix`,
+ * як і таблиця `fixes` та маршрут `/fixes`; у коді — Problem*, problems.
  */
 export const ENTITY_TYPES = [
   'idea',
@@ -65,7 +67,7 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
   client: { label: 'Клієнт', plural: 'Клієнти', route: (id) => `/clients/${id}` },
   project: { label: 'Проєкт', plural: 'Проєкти', route: (id) => `/projects/${id}` },
   checklist: { label: 'Чек-лист', plural: 'Чек-листи', route: (id) => `/checklists/${id}` },
-  fix: { label: 'Помилка', plural: 'Фікси', route: (id) => `/fixes?open=${id}` },
+  fix: { label: 'Проблема', plural: 'Проблеми', route: (id) => `/fixes?open=${id}` },
   bookmark: { label: 'Закладка', plural: 'Закладки', route: (id) => `/bookmarks?open=${id}` },
   word: { label: 'Слово', plural: 'Англійська', route: (id) => `/english?open=${id}` },
   event: { label: 'Подія', plural: 'Календар', route: (id) => `/calendar?open=${id}` },
@@ -124,7 +126,7 @@ export const DRAFT_TITLES: Partial<Record<EntityType, readonly string[]>> = {
     'Новый промт'
   ],
   snippet: ['Новий сніпет', 'Новый сниппет'],
-  fix: ['Нова помилка', 'Новая ошибка'],
+  fix: ['Нова проблема', 'Нова помилка', 'Новая ошибка'],
   component: ['Новий компонент', 'Новый компонент'],
   bookmark: ['Нова закладка', 'Новая закладка'],
   moodboard: ['Нова добірка', 'Новая подборка'],

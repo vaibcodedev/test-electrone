@@ -194,7 +194,7 @@ export const HUBS: NavHub[] = [
       { path: '/snippets', label: 'Сніпети', icon: CodeXml, countOf: 'snippet' },
       { path: '/components', label: 'Компоненти', icon: Component, countOf: 'component' },
       { path: '/libraries', label: 'Бібліотеки', icon: Package, countOf: 'library' },
-      { path: '/fixes', label: 'Фікси', icon: Bug, countOf: 'fix' },
+      { path: '/fixes', label: 'Проблеми', icon: Bug, countOf: 'fix' },
       { path: '/designs', label: 'Галерея', icon: Image, countOf: 'design' },
       { path: '/bookmarks', label: 'Закладки', icon: Bookmark, countOf: 'bookmark' }
     ]

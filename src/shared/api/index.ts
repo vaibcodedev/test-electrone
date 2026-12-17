@@ -29,7 +29,7 @@ import type {
   ComponentsApi,
   DesignsApi,
   EnglishApi,
-  FixesApi,
+  ProblemsApi,
   KnowledgeApi,
   LibrariesApi,
   MoodboardsApi,
@@ -85,7 +85,7 @@ export interface Api {
   timer: TimerApi
   payments: PaymentsApi
   checklists: ChecklistsApi
-  fixes: FixesApi
+  problems: ProblemsApi
   bookmarks: BookmarksApi
   knowledge: KnowledgeApi
   english: EnglishApi
@@ -217,7 +217,7 @@ export type {
   SnippetsApi,
   CopiedItem,
   KnowledgeApi,
-  FixesApi,
+  ProblemsApi,
   BookmarksApi,
   EnglishApi
 } from './knowledge'

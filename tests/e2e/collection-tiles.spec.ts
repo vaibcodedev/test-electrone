@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test, uid, type Rpc } from './fixtures'
 
 /**
- * «Плитки / Список» of text collections (Нотатки, ШІ-база, Фікси, Ідеї): tiles by default, the choice remembered
+ * «Плитки / Список» of text collections (Нотатки, ШІ-база, Проблеми, Ідеї): tiles by default, the choice remembered
  * per page; a tile opens its record and the collection stands as the list beside it; ★ «В обраному» and the record
  * menu (right click and «⋯») work on a tile as on a row. The view is set at the start of each test: it lives in the
  * UI store, shared with the other tests of the worker.
@@ -36,14 +36,14 @@ const KINDS: Kind[] = [
   {
     path: '/fixes',
     type: 'fix',
-    tile: '[data-fix-tile]',
+    tile: '[data-problem-tile]',
     create: (rpc, title) =>
-      rpc('fixes.create', {
+      rpc('problems.create', {
         title,
         resolved: false,
-        errorText: 'TypeError: x is undefined\n  at y'
+        solution: 'Додати `touch-action: manipulation` до кнопки'
       }),
-    preview: 'TypeError: x is undefined'
+    preview: 'Додати touch-action: manipulation до кнопки'
   },
   {
     path: '/ideas',

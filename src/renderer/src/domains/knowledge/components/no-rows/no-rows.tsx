@@ -15,7 +15,7 @@ const ROW_STUBS = (
   </div>
 )
 
-/** EntityRow lists (recent, open fixes): the rows' own Item, in the card's `-mx-2.5` column. */
+/** EntityRow lists (recent, open problems): the rows' own Item, in the card's `-mx-2.5` column. */
 function entityStubs(count: number): ReactElement {
   return (
     <div className="-mx-2.5 flex flex-col">

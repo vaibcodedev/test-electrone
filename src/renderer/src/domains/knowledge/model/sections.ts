@@ -51,10 +51,10 @@ export const SECTIONS: KnowledgeSection[] = [
   },
   {
     type: 'fix',
-    label: 'Фікси',
+    label: 'Проблеми',
     path: '/fixes',
     color: '#f06b6b',
-    hint: 'Помилка → як вирішили'
+    hint: 'Проблема → як вирішили'
   },
   {
     type: 'design',
@@ -82,6 +82,6 @@ export interface ListQuery {
   refetch: () => unknown
 }
 
-/** At most this many rows in «Нещодавнє» and in the open fixes card (their skeletons draw as many). */
+/** At most this many rows in «Нещодавнє» and in the open problems card (their skeletons draw as many). */
 export const RECENT_MAX = 8
-export const OPEN_FIXES_MAX = 6
+export const OPEN_PROBLEMS_MAX = 6

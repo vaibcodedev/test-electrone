@@ -9,7 +9,7 @@ import { componentInputSchema } from '@shared/domain/components'
 import { applicationInputSchema } from '@shared/domain/jobs'
 import { snippetInputSchema, type SnippetInput } from '@shared/domain/snippets'
 import { noteInputSchema, type NoteInput } from '@shared/domain/notes'
-import { fixInputSchema, type FixInput } from '@shared/domain/fixes'
+import { problemInputSchema, type ProblemInput } from '@shared/domain/problems'
 import { UserError } from '../core/util'
 import { formatError } from '../ipc/rpc-utils'
 import { net } from 'electron'
@@ -57,11 +57,11 @@ const SNIPPET_DESC_MAX = fieldMax(snippetInputSchema.shape.description)
 
 const NOTE_BODY_MAX = fieldMax(noteInputSchema.shape.body)
 
-const FIX_ERROR_MAX = fieldMax(fixInputSchema.shape.errorText)
+const FIX_ERROR_MAX = fieldMax(problemInputSchema.shape.errorText)
 
-const FIX_CAUSE_MAX = fieldMax(fixInputSchema.shape.cause)
+const FIX_CAUSE_MAX = fieldMax(problemInputSchema.shape.cause)
 
-const FIX_SOLUTION_MAX = fieldMax(fixInputSchema.shape.solution)
+const FIX_SOLUTION_MAX = fieldMax(problemInputSchema.shape.solution)
 
 // The popup's «Нотатка» may be longer than a section's notes (older popups: 10 000): clipped, never refused.
 export const DESIGN_NOTES_MAX = fieldMax(designInputSchema.shape.notes)
@@ -134,10 +134,10 @@ export function noteFrom(input: Capture, tagIds: string[]): NoteInput {
 }
 
 /**
- * «Помилка»: the selection is the error text, «Рішення» is optional — without it the fix stays open.
+ * «Проблема»: the selection is the error text, «Рішення» is optional — without it the fix stays open.
  * The page link goes where the answer is: under the solution, or under the cause while there is none.
  */
-export function fixFrom(input: Capture, tagIds: string[]): FixInput {
+export function problemFrom(input: Capture, tagIds: string[]): ProblemInput {
   const solution = input.solution.trim()
   const cause = input.note.trim()
   return {

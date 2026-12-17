@@ -149,7 +149,7 @@ export async function demoIds(rpc, exclude = new Set()) {
     client: ['clients.list', {}],
     project: ['projects.list', {}],
     checklist: ['checklists.list', { kind: 'template' }],
-    fix: ['fixes.list', {}],
+    fix: ['problems.list', {}],
     bookmark: ['bookmarks.list', {}],
     word: ['english.list', {}],
     event: ['events.list', {}],

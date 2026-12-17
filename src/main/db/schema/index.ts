@@ -47,7 +47,7 @@ export {
   moodboards,
   moodboardItems,
   snippets,
-  fixes,
+  problems,
   bookmarks,
   words,
   wordReviews

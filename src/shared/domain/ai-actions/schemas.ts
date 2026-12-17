@@ -17,7 +17,7 @@ import { checklistImportSchema } from '../checklists'
 import { bookmarkInputSchema } from '../bookmarks'
 import { wordInputSchema } from '../english'
 import { claudeInputSchema } from '../claude'
-import { fixInputSchema } from '../fixes'
+import { problemInputSchema } from '../problems'
 import { libraryInputSchema } from '../libraries'
 import { questionInputSchema } from '../jobs'
 import {
@@ -112,7 +112,7 @@ const createClaude = claudeInputSchema.pick({ title: true, summary: true, conten
   kind: claudeInputSchema.shape.kind.catch('note')
 })
 
-const createFix = fixInputSchema
+const createFix = problemInputSchema
   .pick({ title: true, errorText: true, cause: true, solution: true, context: true })
   .extend(type('create_fix'))
 

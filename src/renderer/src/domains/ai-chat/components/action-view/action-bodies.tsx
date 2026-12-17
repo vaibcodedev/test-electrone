@@ -121,13 +121,13 @@ export const ACTION_BODIES: { [K in AiActionType]: BodyRenderer<K> } = {
   ),
   create_fix: (action) => (
     <>
+      <MdPart label="Рішення" text={action.solution} />
+      <MdPart label="Чому так" text={action.cause} />
       {action.errorText && (
         <Part label="Текст помилки">
           <CodeBlock code={action.errorText} language="text" />
         </Part>
       )}
-      <MdPart label="Причина" text={action.cause} />
-      <MdPart label="Рішення" text={action.solution} />
     </>
   ),
   create_library: (action) => (

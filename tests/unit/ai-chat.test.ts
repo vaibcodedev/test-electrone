@@ -257,7 +257,7 @@ beforeEach(() => {
       bookmarks: knowledge.bookmarksApi(),
       english: v.api.english,
       claude: knowledge.claudeApi(),
-      fixes: knowledge.fixesApi(),
+      problems: knowledge.problemsApi(),
       libraries: knowledge.librariesApi(),
       jobs: v.api.jobs,
       templates: v.api.templates,

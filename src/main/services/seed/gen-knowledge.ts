@@ -1,5 +1,5 @@
 /**
- * Generated sections for «Усі стани» and «Багато»: ШІ-база, сніпети, бібліотеки, фікси, закладки, англійська.
+ * Generated sections for «Усі стани» and «Багато»: ШІ-база, сніпети, бібліотеки, проблеми, закладки, англійська.
  * Every kind / language / status in turn; links point at example.com (reserved, and site reading is off while
  * the set is written).
  */
@@ -55,8 +55,8 @@ async function code(ctx: SeedContext): Promise<void> {
     ctx.put(
       'fix',
       await add(
-        api.fixes.create({
-          title: titleOf(ctx, i, `Помилка: ${phrase(i)}`),
+        api.problems.create({
+          title: titleOf(ctx, i, `Проблема: ${phrase(i)}`),
           errorText:
             fillOf(ctx, i) === 'bare' ? '' : `TypeError: cannot read 'x' of undefined (${i})`,
           cause: textOf(ctx, i + 1, ctx.max.short),
@@ -184,7 +184,7 @@ async function english(ctx: SeedContext): Promise<void> {
 }
 
 export const KNOWLEDGE_STEPS: readonly SeedStep[] = [
-  { label: 'Сніпети, ШІ-база, фікси', run: code },
+  { label: 'Сніпети, ШІ-база, проблеми', run: code },
   { label: 'Бібліотеки', run: libraries },
   { label: 'Закладки', run: bookmarks },
   { label: 'Англійська', run: english }

@@ -94,7 +94,7 @@ async function knowledge(ctx: SeedContext): Promise<void> {
     })
   )
   await add(
-    api.fixes.create({
+    api.problems.create({
       title: 'better-sqlite3 не збирається під Electron',
       errorText: 'NODE_MODULE_VERSION mismatch',
       solution: 'У v13 є N-API prebuilds — перезбирати не треба.',
