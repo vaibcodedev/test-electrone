@@ -10,7 +10,7 @@ import {
   isTypeaheadTarget,
   overlayOpen
 } from '@/lib/platform/dom'
-import { noteLeftField } from '@/lib/ui/focus'
+import { focusIfAble, noteLeftField, recordTitle } from '@/lib/ui/focus'
 
 function visible(el: Element | null): el is HTMLElement {
   return el instanceof HTMLElement && el.offsetParent !== null
@@ -121,7 +121,11 @@ export function useGlobalShortcuts(): void {
         if (visible(editBtn)) {
           e.preventDefault()
           editBtn.click()
+          return
         }
+        // A record that saves itself is always editable: E puts the caret in its name.
+        const auto = scope.querySelector('[data-save-model="auto"]')
+        if (auto && focusIfAble(recordTitle(auto))) e.preventDefault()
         return
       }
       if (overlayOpen()) return

@@ -73,7 +73,8 @@ export function SaveStatus({
             ? 'Поле з помилкою не зберігається, доки його не виправити. Інші зміни вже збережено.'
             : 'Зміни зберігаються самі, щойно ви перестаєте друкувати. Кнопки «Зберегти» тут немає.'}
         </p>
-        {onRevert && state.savedAt > 0 && (
+        {/* Something saved since opening, or a field to throw back: the way back to the record as it was opened. */}
+        {onRevert && (state.savedAt > 0 || bad) && (
           <Button
             variant="soft"
             size="sm"
