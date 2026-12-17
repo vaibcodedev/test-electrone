@@ -88,7 +88,7 @@ export function ProblemsPage(): ReactElement {
               // The whole filtered list, fetched on click — not just the pages loaded so far.
               getData={async () => (await api.problems.list(query)).map(problemJson)}
             />
-            <ImportButton kind="fix" onImported={(id) => id && setOpen(id)} />
+            <ImportButton kind="problem" onImported={(id) => id && setOpen(id)} />
           </>
         }
       >
@@ -106,8 +106,8 @@ export function ProblemsPage(): ReactElement {
           }
           trailing={
             <>
-              <FavoriteFilter type="fix" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="fix" value={tagId} onChange={setTagId} />
+              <FavoriteFilter type="problem" value={favorite} onChange={setFavorite} />
+              <TagFilter entityType="problem" value={tagId} onChange={setTagId} />
               <SearchInput value={search} onChange={setSearch} placeholder="Проблема або рішення" />
             </>
           }

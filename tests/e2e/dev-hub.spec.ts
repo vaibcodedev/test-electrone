@@ -49,7 +49,7 @@ test('сторінка проєкту: згадки → «Зв’язати вс
     toId: snippet.id
   })
   const tag = await rpc('tags.create', { name })
-  const fix = await rpc('problems.create', { title: 'Hydration mismatch', tagIds: [tag.id] })
+  const problem = await rpc('problems.create', { title: 'Hydration mismatch', tagIds: [tag.id] })
 
   await go(`/dev?open=${project.id}`)
   const sheet = win.getByRole('dialog')
@@ -90,7 +90,7 @@ test('сторінка проєкту: згадки → «Зв’язати вс
     ['notes', mention.id],
     ['ideas', idea.id],
     ['snippets', snippet.id],
-    ['problems', fix.id]
+    ['problems', problem.id]
   ])
     await rpc(`${ns}.remove`, id)
   await rpc('tags.remove', tag.id)

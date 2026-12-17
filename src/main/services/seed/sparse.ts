@@ -11,7 +11,7 @@ async function sparseRecords(ctx: SeedContext): Promise<void> {
   put('bookmark', await add(api.bookmarks.create({ title: 'Закладка без посилання' })))
   put('snippet', await add(api.snippets.create({ title: 'Сніпет без коду' })))
   put('library', await add(api.libraries.create({ name: 'tiny-lib' })))
-  put('fix', await add(api.problems.create({ title: 'Проблема без рішення' })))
+  put('problem', await add(api.problems.create({ title: 'Проблема без рішення' })))
   put('claude', await add(api.claude.create({ kind: 'note', title: 'Запис Claude без тексту' })))
   put('case', await add(api.cases.create({ title: 'Кейс без деталей' })))
   put('template', await add(api.templates.create({ title: 'Шаблон без тексту', body: '' })))

@@ -1,4 +1,4 @@
-/** Knowledge base: AI base, libraries, components, gallery, snippets, fixes, bookmarks, English. */
+/** Knowledge base: AI base, libraries, components, gallery, snippets, problems, bookmarks, English. */
 
 import type { ChipCountsQuery } from '../domain/common'
 import type {

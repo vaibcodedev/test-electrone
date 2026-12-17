@@ -13,7 +13,7 @@ export const SKELETON: SkeletonShape = {
     'snippet',
     'component',
     'library',
-    'fix',
+    'problem',
     'design',
     'bookmark',
     'moodboard'

@@ -6,7 +6,7 @@ import { SectionCards } from './'
 const meta = {
   title: 'Domains/Knowledge/SectionCards',
   component: SectionCards,
-  args: { counts: { note: 24, claude: 12, snippet: 31, library: 8, fix: 5, bookmark: 40 } },
+  args: { counts: { note: 24, claude: 12, snippet: 31, library: 8, problem: 5, bookmark: 40 } },
   decorators: [
     (Story): ReactElement => (
       <PageGrid className="max-w-3xl">

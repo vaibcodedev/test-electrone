@@ -54,7 +54,7 @@ const LISTS = [
   '/snippets',
   '/components',
   '/libraries',
-  '/fixes',
+  '/problems',
   '/designs',
   '/bookmarks',
   '/english',

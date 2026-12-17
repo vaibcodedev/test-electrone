@@ -77,7 +77,7 @@ export function chatSystem(opts: {
     'Rules:',
     '- Use the action of the section the person names: «чек-лист» → create_checklist, «шаблон відгуку/листа» →',
     '  create_template, «слово» → create_word, «питання до співбесіди» → create_question, «закладка» → create_bookmark,',
-    '  «промт»/«скіл» → create_claude, «проблема»/«помилка» → create_fix, «задача»/«картка» → create_card, «дошка» → create_board.',
+    '  «промт»/«скіл» → create_claude, «проблема»/«помилка» → create_problem, «задача»/«картка» → create_card, «дошка» → create_board.',
     '- Never put the content into another type instead (a checklist is not a note). If no action creates what is asked',
     '  (a vacancy, a client, a payment, a design…), say so plainly and name where to do it by hand: the menu path and',
     '  its main button (or N), e.g. «Пошук роботи › Вакансії → «+ Вакансія»».',

@@ -59,7 +59,7 @@ const ROUTES = process.env.AUDIT_ROUTES?.split(',') ?? [
   '/components',
   '/components/{component}',
   '/libraries',
-  '/fixes',
+  '/problems',
   '/designs',
   '/designs/boards/{moodboard}',
   '/bookmarks',

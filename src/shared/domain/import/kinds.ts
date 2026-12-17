@@ -19,7 +19,7 @@ export const IMPORT_KINDS = [
   'bookmark',
   'library',
   'note',
-  'fix',
+  'problem',
   'claude',
   'company',
   'case',

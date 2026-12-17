@@ -67,6 +67,20 @@ export interface CloseAsk {
   returnTo?: HTMLElement | null
 }
 
+/** Page keys of older versions → today's («Проблеми» were `fixes` up to beta.110). */
+const RENAMED_VIEWS: Readonly<Record<string, string>> = { fixes: 'problems' }
+
+/** «Плитки / Список» saved under an older page key moves to today's (a choice under the new key wins). */
+export function renamedViews(views: Record<string, string>): Record<string, string> {
+  const out = { ...views }
+  for (const [old, now] of Object.entries(RENAMED_VIEWS)) {
+    if (!Object.hasOwn(out, old)) continue
+    out[now] ??= out[old]
+    delete out[old]
+  }
+  return out
+}
+
 /** Client-only UI state. Server data lives in TanStack Query, not here. */
 export interface UiState {
   paletteOpen: boolean
@@ -239,6 +253,7 @@ export const useUi = create<UiState>()(
         return {
           ...current,
           ...p,
+          views: renamedViews(p.views && typeof p.views === 'object' ? p.views : current.views),
           sidebarOpen: typeof p.sidebarOpen === 'boolean' ? p.sidebarOpen : current.sidebarOpen,
           // A width saved before the cap (up to 900) comes back as the widest allowed now.
           aiChatWidth:

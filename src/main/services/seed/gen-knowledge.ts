@@ -50,10 +50,10 @@ async function code(ctx: SeedContext): Promise<void> {
         })
       )
     )
-  const nFixes = countOf(ctx, 'list', 6)
-  for (let i = 0; i < nFixes; i++)
+  const nProblems = countOf(ctx, 'list', 6)
+  for (let i = 0; i < nProblems; i++)
     ctx.put(
-      'fix',
+      'problem',
       await add(
         api.problems.create({
           title: titleOf(ctx, i, `Проблема: ${phrase(i)}`),

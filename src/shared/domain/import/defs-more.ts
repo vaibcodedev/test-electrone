@@ -1,4 +1,4 @@
-/** IMPORT_DEFS of notes, fixes, the AI base, companies, portfolio cases and UI components (merged in defs.ts). */
+/** IMPORT_DEFS of notes, problems, the AI base, companies, portfolio cases and UI components (merged in defs.ts). */
 
 import { z } from 'zod'
 import { noteInputSchema } from '../notes'
@@ -14,7 +14,7 @@ import { withImportTags } from './tags'
 
 export type MoreImportKind = Extract<
   ImportKind,
-  'note' | 'fix' | 'claude' | 'company' | 'case' | 'component'
+  'note' | 'problem' | 'claude' | 'company' | 'case' | 'component'
 >
 
 /**
@@ -50,7 +50,7 @@ export const MORE_IMPORT_DEFS: Record<MoreImportKind, ImportKindDef> = {
       n.folder ? `${n.folder} · ${n.title}` : n.title
     )
   },
-  fix: {
+  problem: {
     label: 'проблеми з рішеннями',
     forms: ['проблема', 'проблеми', 'проблем'],
     hint: 'Проблеми з рішенням і причиною — щоб удруге не шукати.',

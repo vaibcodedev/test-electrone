@@ -27,7 +27,7 @@ describe('savedWhen', () => {
 
 describe('saveModelOf', () => {
   it('explicit unless the type says auto', () => {
-    expect(saveModelOf('fix')).toBe('auto')
+    expect(saveModelOf('problem')).toBe('auto')
     expect(saveModelOf('debt')).toBe('explicit')
     expect(saveModelOf(undefined)).toBe('explicit')
   })

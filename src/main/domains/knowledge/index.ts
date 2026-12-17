@@ -1,5 +1,5 @@
 /**
- * Text-first knowledge modules: Claude notes, JS libraries, snippets, errors & fixes, bookmarks.
+ * Text-first knowledge modules: Claude notes, JS libraries, snippets, problems, bookmarks.
  * Each is a descriptor + repository + declarative CRUD API.
  */
 

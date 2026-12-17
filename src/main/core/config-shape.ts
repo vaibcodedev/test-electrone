@@ -265,8 +265,21 @@ export function readSection<S extends z.ZodObject>(
   return schema.parse(section)
 }
 
+/** Paths of older versions → today's: «Проблеми» were `/fixes` up to beta.110. */
+const MOVED_PATHS: Readonly<Record<string, string>> = { '/fixes': '/problems' }
+
+/** Settings an older version wrote, in today's terms: a section hidden in «Меню» under its old path stays hidden. */
+function movedPaths(raw: unknown): unknown {
+  const items = (raw as { hiddenNavItems?: unknown } | null)?.hiddenNavItems
+  if (!Array.isArray(items)) return raw
+  const now = items.map((p: unknown) =>
+    typeof p === 'string' && Object.hasOwn(MOVED_PATHS, p) ? MOVED_PATHS[p] : p
+  )
+  return { ...(raw as object), hiddenNavItems: [...new Set(now)] }
+}
+
 export const readSettings = (raw: unknown): Settings =>
-  readSection('setting', settingsSchema, DEFAULT_SETTINGS, raw)
+  readSection('setting', settingsSchema, DEFAULT_SETTINGS, movedPaths(raw))
 
 export const readBackupFolder = (raw: unknown): BackupFolderState =>
   readSection('backup folder', backupFolderSchema, NO_BACKUP_FOLDER, raw)

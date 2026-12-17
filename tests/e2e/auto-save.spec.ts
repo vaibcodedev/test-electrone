@@ -14,7 +14,7 @@ test('N and a title create the record and open it, with no empty «Нова пр
   vault
 }) => {
   const { win, rpc, go } = vault
-  await go('/fixes')
+  await go('/problems')
   const before = (await rpc('problems.list', {})).length
   // Route chunks are lazy: N once the field is on screen, with focus on the page (not a field of the last step).
   await expect(quick(win)).toBeVisible()
@@ -44,15 +44,15 @@ test('typing saves by itself, the header says so, Esc closes with the text kept'
   vault
 }) => {
   const { win, rpc, go } = vault
-  const fix = await rpc('problems.create', { title: `Збереження ${uid()}`, resolved: false })
-  await go(`/fixes?open=${fix.id}`)
+  const problem = await rpc('problems.create', { title: `Збереження ${uid()}`, resolved: false })
+  await go(`/problems?open=${problem.id}`)
   await expect(pane(win)).toBeVisible()
   await expect(status(win)).toHaveAttribute('data-save-status', 'idle')
 
   // An empty optional field is a «+» button that opens it with the caret inside.
   await win.getByRole('button', { name: 'Чому так' }).click()
   await win.keyboard.type('Бо кеш')
-  await expect.poll(async () => (await rpc('problems.get', fix.id)).cause).toBe('Бо кеш')
+  await expect.poll(async () => (await rpc('problems.get', problem.id)).cause).toBe('Бо кеш')
   await expect(status(win)).toHaveAttribute('data-save-status', 'saved')
   await expect(status(win)).toContainText('Збережено')
 
@@ -60,22 +60,24 @@ test('typing saves by itself, the header says so, Esc closes with the text kept'
   await win.keyboard.type(' і браузер')
   await win.keyboard.press('Escape')
   await expect(pane(win)).toHaveCount(0)
-  await expect.poll(async () => (await rpc('problems.get', fix.id)).cause).toBe('Бо кеш і браузер')
+  await expect
+    .poll(async () => (await rpc('problems.get', problem.id)).cause)
+    .toBe('Бо кеш і браузер')
 })
 
 test('«Де» chip and «Повернути як було»', async ({ vault }) => {
   const { win, rpc, go } = vault
-  const fix = await rpc('problems.create', { title: `Чип ${uid()}`, resolved: false })
-  await go(`/fixes?open=${fix.id}`)
+  const problem = await rpc('problems.create', { title: `Чип ${uid()}`, resolved: false })
+  await go(`/problems?open=${problem.id}`)
   await pane(win).getByRole('button', { name: 'Додати: Де' }).click()
   await win.keyboard.type('Electron')
   await win.keyboard.press('Enter')
-  await expect.poll(async () => (await rpc('problems.get', fix.id)).context).toBe('Electron')
+  await expect.poll(async () => (await rpc('problems.get', problem.id)).context).toBe('Electron')
   await expect(pane(win).getByRole('button', { name: 'Де: Electron' })).toBeVisible()
 
   await status(win).click()
   await win.getByRole('button', { name: 'Повернути як було' }).click()
-  await expect.poll(async () => (await rpc('problems.get', fix.id)).context).toBe('')
+  await expect.poll(async () => (await rpc('problems.get', problem.id)).context).toBe('')
   await expect(pane(win).getByRole('button', { name: 'Додати: Де' })).toBeVisible()
 })
 
@@ -83,8 +85,8 @@ test('«На всю сторінку» covers the page, Esc brings it back besid
   vault
 }) => {
   const { win, rpc, go } = vault
-  const fix = await rpc('problems.create', { title: `Широко ${uid()}`, resolved: false })
-  await go(`/fixes?open=${fix.id}`)
+  const problem = await rpc('problems.create', { title: `Широко ${uid()}`, resolved: false })
+  await go(`/problems?open=${problem.id}`)
   await win.getByRole('button', { name: 'На всю сторінку' }).click()
   await expect(win.locator('[data-detail-overlay="open"]')).toBeVisible()
   await win.keyboard.press('Escape')

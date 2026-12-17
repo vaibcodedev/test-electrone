@@ -1,5 +1,5 @@
 /**
- * «Скопіювати як JSON» → «Імпорт з JSON» for notes, fixes, the AI base, companies and portfolio cases on a real
+ * «Скопіювати як JSON» → «Імпорт з JSON» for notes, problems, the AI base, companies and portfolio cases on a real
  * database: the copy is the same record (tags by name); a company of the same name is skipped, not «created».
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -52,13 +52,13 @@ const knowledge = (): KnowledgeModule => {
 }
 
 describe('export → import gives the same record', () => {
-  it('note, fix and AI-base record (Markdown with a code block inside)', async () => {
+  it('note, problem and AI-base record (Markdown with a code block inside)', async () => {
     const k = knowledge()
     const notes = k.notesApi()
     const problems = k.problemsApi()
     const claude = k.claudeApi()
     v.importer.register('note', createEach(notes.create))
-    v.importer.register('fix', createEach(problems.create))
+    v.importer.register('problem', createEach(problems.create))
     v.importer.register('claude', createEach(claude.create))
 
     const note = await notes.create({
@@ -69,7 +69,7 @@ describe('export → import gives the same record', () => {
     })
     await roundTrip('note', note, noteJson, notes.get)
 
-    const fix = await problems.create({
+    const problem = await problems.create({
       title: 'Invalid hook call',
       errorText: 'Uncaught Error: Invalid hook call',
       cause: 'Два React',
@@ -78,7 +78,7 @@ describe('export → import gives the same record', () => {
       resolved: false,
       tagIds
     })
-    await roundTrip('fix', fix, problemJson, problems.get)
+    await roundTrip('problem', problem, problemJson, problems.get)
 
     const prompt = await claude.create({
       kind: 'prompt',

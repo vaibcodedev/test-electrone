@@ -1,6 +1,6 @@
 /**
  * Autosaving field primitives shared by the text-knowledge domains (claude, snippets, libraries,
- * fixes, bookmarks…). All built on shadcn (Input, Textarea, Select) inside the common Field +
+ * problems, bookmarks…). All built on shadcn (Input, Textarea, Select) inside the common Field +
  * MarkdownField/CodeEditor. Each field keeps a local draft and saves itself after typing stops
  * (useAutosave). Key the detail by entity id so pending edits flush to the right record.
  */

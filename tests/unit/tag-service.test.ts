@@ -41,12 +41,12 @@ describe('tag usage', () => {
     const col = v.boards.columns(board.id)[0]
     for (const title of ['Перша', 'Друга'])
       await v.api.cards.create({ boardId: board.id, columnId: col.id, title, tagIds: [tag.id] })
-    const of = (type?: 'board' | 'card' | 'fix'): number | undefined =>
+    const of = (type?: 'board' | 'card' | 'problem'): number | undefined =>
       v.tags.list(type).find((t) => t.id === tag.id)?.usage
     expect(of()).toBe(3)
     expect(of('card')).toBe(2)
     expect(of('board')).toBe(1)
-    expect(of('fix')).toBe(0)
+    expect(of('problem')).toBe(0)
   })
 
   it('the list of a tag pages after dropping records in the trash', async () => {

@@ -2,8 +2,6 @@
  * Registry of every top-level entity that participates in cross-cutting features:
  * global search, tags, links, pins/favorites, trash and export.
  * Adding a module = adding one entry here (Open/Closed principle).
- * «Проблеми»: у даних і посиланнях (links, tags, pins, trash, пошук, wiki-посилання `vault:fix/<id>`) тип лишається `fix`,
- * як і таблиця `fixes` та маршрут `/fixes`; у коді — Problem*, problems.
  */
 export const ENTITY_TYPES = [
   'idea',
@@ -18,7 +16,7 @@ export const ENTITY_TYPES = [
   'client',
   'project',
   'checklist',
-  'fix',
+  'problem',
   'bookmark',
   'word',
   'event',
@@ -36,6 +34,19 @@ export const ENTITY_TYPES = [
 ] as const
 
 export type EntityType = (typeof ENTITY_TYPES)[number]
+
+/**
+ * Type names of older versions → today's. «Проблема» was `fix` (table `fixes`, route `/fixes`) up to beta.110:
+ * migration 0035 renames it in the database, these keep text and files written before readable (a `vault:fix/<id>`
+ * link pasted from an old backup or export, a chat of the ШІ saved before the update, an older extension).
+ */
+export const LEGACY_ENTITY_TYPES: Readonly<Record<string, EntityType>> = { fix: 'problem' }
+
+/** A type name of today or of an older version → today's; anything else → null. */
+export function currentEntityType(type: string): EntityType | null {
+  if ((ENTITY_TYPES as readonly string[]).includes(type)) return type as EntityType
+  return Object.hasOwn(LEGACY_ENTITY_TYPES, type) ? LEGACY_ENTITY_TYPES[type] : null
+}
 
 /**
  * Types that never reach an AI provider in any form (debts: names of creditors, amounts, notes; finance plans: goals and
@@ -93,10 +104,10 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
   client: { label: 'Клієнт', plural: 'Клієнти', route: (id) => `/clients/${id}` },
   project: { label: 'Проєкт', plural: 'Проєкти', route: (id) => `/projects/${id}` },
   checklist: { label: 'Чек-лист', plural: 'Чек-листи', route: (id) => `/checklists/${id}` },
-  fix: {
+  problem: {
     label: 'Проблема',
     plural: 'Проблеми',
-    route: (id) => `/fixes?open=${id}`,
+    route: (id) => `/problems?open=${id}`,
     saveModel: 'auto'
   },
   bookmark: {

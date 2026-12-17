@@ -12,7 +12,7 @@ export const MAX_FILE_BYTES = 2 * 1024 * 1024
 
 /**
  * Raw JSON or an AI answer with ```json fences / text around the JSON. The text as it is goes first: a note, a
- * prompt or a fix often holds a ``` code block inside its Markdown, and cutting at that fence broke valid JSON.
+ * prompt or a problem often holds a ``` code block inside its Markdown, and cutting at that fence broke valid JSON.
  */
 function parseJson(raw: string): unknown {
   const starts = [raw.indexOf('{'), raw.indexOf('[')].filter((i) => i >= 0)

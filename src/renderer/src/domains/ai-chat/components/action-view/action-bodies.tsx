@@ -119,7 +119,7 @@ export const ACTION_BODIES: { [K in AiActionType]: BodyRenderer<K> } = {
       <MdPart label="Текст" text={action.content} />
     </>
   ),
-  create_fix: (action) => (
+  create_problem: (action) => (
     <>
       <MdPart label="Рішення" text={action.solution} />
       <MdPart label="Чому так" text={action.cause} />

@@ -261,6 +261,15 @@ describe('«Налаштування → Меню» in config.json', () => {
     expect(config.settings.theme).toBe('dark')
   })
 
+  it('a section hidden under its older path stays hidden (/fixes → /problems)', () => {
+    const path = file()
+    writeFileSync(
+      path,
+      JSON.stringify({ settings: { hiddenNavItems: ['/fixes', '/review', '/problems'] } })
+    )
+    expect(new ConfigStore(path).settings.hiddenNavItems).toEqual(['/problems', '/review'])
+  })
+
   it('hidden sections are saved and read back', () => {
     const path = file()
     const config = new ConfigStore(path)

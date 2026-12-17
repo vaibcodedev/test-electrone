@@ -59,7 +59,7 @@ export function ClaudeRow({
             <PreviewText body={item.content} title={item.title} inline />
           )}
         </div>
-        {/* One meta line like notes and fixes: type (unless filtered by it) · status · tags … time. */}
+        {/* One meta line like notes and problems: type (unless filtered by it) · status · tags … time. */}
         <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
           {showKind && (
             <Badge

@@ -41,7 +41,7 @@ export function ProblemTile({
       className={TEXT_TILE.card}
       data-problem-tile
     >
-      <RecordCard.Title onOpen={onOpen} entity={{ type: 'fix', id: problem.id }}>
+      <RecordCard.Title onOpen={onOpen} entity={{ type: 'problem', id: problem.id }}>
         {problem.title}
       </RecordCard.Title>
       <RecordCard.Menu onHover />

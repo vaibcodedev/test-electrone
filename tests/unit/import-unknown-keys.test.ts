@@ -22,7 +22,7 @@ describe('unknown keys', () => {
       { path: 'tag', records: [1], suggestion: 'tags' },
       { path: 'Body', records: [2], suggestion: 'body' }
     ])
-    expect(unknown('fix', [{ title: 'Ф', error_text: 'e' }])).toEqual([
+    expect(unknown('problem', [{ title: 'Ф', error_text: 'e' }])).toEqual([
       { path: 'error_text', records: [1], suggestion: 'errorText' }
     ])
   })
