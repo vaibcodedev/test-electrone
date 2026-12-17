@@ -35,6 +35,7 @@ export function textPreview(body: string, title = ''): TextPreview {
   const open: string[] = []
   let done = 0
   let total = 0
+  const code: string[] = []
   let inFence = false
   let first = true
   for (const raw of body.split('\n')) {
@@ -42,6 +43,7 @@ export function textPreview(body: string, title = ''): TextPreview {
       inFence = !inFence
       continue
     }
+    if (inFence && raw.trim() && code.length < MAX_LINES) code.push(raw.trim())
     if (inFence || !raw.trim()) continue
     const task = TASK.exec(raw)
     if (task) {
@@ -62,7 +64,8 @@ export function textPreview(body: string, title = ''): TextPreview {
     const text = mdPreview(item ? item[1] : heading ? heading[1] : raw)
     if (text && lines.length < MAX_LINES) lines.push(item ? BULLET + text : text)
   }
-  if (!total) return { lines }
+  // A text that is only a code block (a command is the whole answer): show the code, not an empty hole.
+  if (!total) return { lines: lines.length ? lines : code }
   const tasks = { done, total }
   const head = `Готово ${done} з ${total}`
   return { lines: [head, ...open.map((t) => BULLET + t), ...lines].slice(0, MAX_LINES), tasks }

@@ -33,6 +33,13 @@ describe('textPreview', () => {
     expect(textPreview('').lines).toEqual([])
   })
 
+  it('shows the code when a text is only a code block', () => {
+    expect(textPreview('```js\nconst a = "bottom";\n```').lines).toEqual(['const a = "bottom";'])
+    expect(textPreview('```\nnpm i\nnpm run build\n```').lines).toEqual(['npm i', 'npm run build'])
+    // Text beside the code wins: the code stays out of the preview.
+    expect(textPreview('```js\nconst a = 1\n```\nПісля').lines).toEqual(['Після'])
+  })
+
   it('one line for a list row', () => {
     expect(textPreviewLine('- [ ] a\n- [x] b')).toBe('Готово 1 з 2 · a')
   })
