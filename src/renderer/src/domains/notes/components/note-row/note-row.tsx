@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react'
 import type { Note } from '@shared/domain/notes'
 import { fmtRelative } from '@/lib/format/format'
-import { isCodePreview, textPreviewLine } from '@/lib/format/text-preview'
+import { textPreviewLine } from '@/lib/format/text-preview'
+import { PreviewText } from '@/components/common/record/preview-text'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/record/tags'
@@ -35,11 +36,10 @@ export function NoteRow({
         <div
           className={cn(
             'mt-1 line-clamp-2 text-caption',
-            isCodePreview(note.body, note.title) && 'font-mono',
             active ? 'text-ink-muted' : 'text-muted-foreground'
           )}
         >
-          {text}
+          <PreviewText body={note.body} title={note.title} inline />
         </div>
       ) : (
         <div className="mt-1 text-caption">

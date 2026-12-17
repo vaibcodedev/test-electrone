@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react'
 import type { Problem } from '@shared/domain/problems'
 import { fmtRelative } from '@/lib/format/format'
-import { isCodePreview, textPreviewLine } from '@/lib/format/text-preview'
+import { textPreviewLine } from '@/lib/format/text-preview'
+import { PreviewText } from '@/components/common/record/preview-text'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { TagList } from '@/components/common/record/tags'
@@ -39,11 +40,10 @@ export function ProblemRow({
         <div
           className={cn(
             'mt-1 truncate text-meta',
-            isCodePreview(problem.solution, problem.title) && 'font-mono',
             active ? 'text-ink-muted' : 'text-muted-foreground'
           )}
         >
-          {line}
+          <PreviewText body={problem.solution} title={problem.title} inline />
         </div>
       ) : (
         // Not a value: said in words, on the same line, so the row keeps its height.

@@ -40,6 +40,14 @@ describe('textPreview', () => {
     expect(textPreview('```js\nconst a = 1\n```\nПісля').lines).toEqual(['Після'])
   })
 
+  it('keeps code lines apart from text lines in reading order', () => {
+    expect(textPreview('Додати:\n```css\na { color: red }\n```\nІ перевірити.').parts).toEqual([
+      { text: 'Додати:', code: false },
+      { text: 'a { color: red }', code: true },
+      { text: 'І перевірити.', code: false }
+    ])
+  })
+
   it('one line for a list row', () => {
     expect(textPreviewLine('- [ ] a\n- [x] b')).toBe('Готово 1 з 2 · a')
   })

@@ -5,11 +5,19 @@ import { mdPreview } from './format'
  * the record's title is dropped (a note «Чекліст» starting with «# Чекліст» showed its name twice); list items stay
  * separate lines; a text with tasks (`- [ ]` / `- [x]`) opens with «Готово N з M» and lists the open tasks first.
  */
+/** One preview line: plain text or a line of a fenced code block. */
+export interface PreviewPart {
+  text: string
+  code: boolean
+}
+
 export interface TextPreview {
   /** Plain lines in reading order (markdown stripped). */
   lines: string[]
-  /** The lines are code (the text is only a code block): a tile shows them in the mono font. */
+  /** The lines are code (the text is only a code block). */
   code?: boolean
+  /** The same preview in reading order with code lines kept and marked: text as text, code as code. */
+  parts: PreviewPart[]
   /** Tasks of the text, when it has any. */
   tasks?: { done: number; total: number }
 }
@@ -38,6 +46,7 @@ export function textPreview(body: string, title = ''): TextPreview {
   let done = 0
   let total = 0
   const code: string[] = []
+  const parts: PreviewPart[] = []
   let inFence = false
   let first = true
   for (const raw of body.split('\n')) {
@@ -45,7 +54,10 @@ export function textPreview(body: string, title = ''): TextPreview {
       inFence = !inFence
       continue
     }
-    if (inFence && raw.trim() && code.length < MAX_LINES) code.push(raw.trim())
+    if (inFence && raw.trim() && code.length < MAX_LINES) {
+      code.push(raw.trim())
+      if (parts.length < MAX_LINES) parts.push({ text: raw.trim(), code: true })
+    }
     if (inFence || !raw.trim()) continue
     const task = TASK.exec(raw)
     if (task) {
@@ -64,13 +76,19 @@ export function textPreview(body: string, title = ''): TextPreview {
     first = false
     const item = ITEM.exec(raw)
     const text = mdPreview(item ? item[1] : heading ? heading[1] : raw)
-    if (text && lines.length < MAX_LINES) lines.push(item ? BULLET + text : text)
+    if (text && lines.length < MAX_LINES) {
+      lines.push(item ? BULLET + text : text)
+      if (parts.length < MAX_LINES) parts.push({ text: item ? BULLET + text : text, code: false })
+    }
   }
   // A text that is only a code block (a command is the whole answer): show the code, not an empty hole.
-  if (!total) return lines.length || !code.length ? { lines } : { lines: code, code: true }
+  if (!total) {
+    return lines.length || !code.length ? { lines, parts } : { lines: code, code: true, parts }
+  }
   const tasks = { done, total }
   const head = `Готово ${done} з ${total}`
-  return { lines: [head, ...open.map((t) => BULLET + t), ...lines].slice(0, MAX_LINES), tasks }
+  const all = [head, ...open.map((t) => BULLET + t), ...lines].slice(0, MAX_LINES)
+  return { lines: all, tasks, parts: all.map((text) => ({ text, code: false })) }
 }
 
 /** The preview as lines for a tile (`whitespace-pre-line` + `line-clamp-*`). */
@@ -82,6 +100,3 @@ export const textPreviewLine = (body: string, title = ''): string =>
   textPreview(body, title)
     .lines.map((l) => (l.startsWith(BULLET) ? l.slice(BULLET.length) : l))
     .join(' · ')
-
-/** True when the preview is code, not text (see TextPreview.code). */
-export const isCodePreview = (body: string, title = ''): boolean => !!textPreview(body, title).code

@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import type { Note } from '@shared/domain/notes'
 import { fmtRelative } from '@/lib/format/format'
-import { isCodePreview, textPreviewLines } from '@/lib/format/text-preview'
-import { cn } from '@/lib/utils'
+import { textPreviewLines } from '@/lib/format/text-preview'
+import { PreviewText } from '@/components/common/record/preview-text'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Badge } from '@/components/ui/badge'
 import { RecordCard } from '@/components/common/record/record-card'
@@ -43,10 +43,12 @@ export function NoteTile({
         {note.title}
       </RecordCard.Title>
       <RecordCard.Menu onHover />
-      <RecordCard.Description
-        className={cn(TEXT_TILE.preview, isCodePreview(note.body, note.title) && 'font-mono')}
-      >
-        {preview || <MissingText>{NO_TEXT}</MissingText>}
+      <RecordCard.Description className={TEXT_TILE.preview}>
+        {preview ? (
+          <PreviewText body={note.body} title={note.title} />
+        ) : (
+          <MissingText>{NO_TEXT}</MissingText>
+        )}
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(note.updatedAt)}>
         {note.folder && (
