@@ -9,7 +9,8 @@ import type {
   MessageTemplate,
   Platform,
   PortfolioCase,
-  Proposal
+  Proposal,
+  RedFlag
 } from '@shared/domain/freelance'
 
 export const DAY = 86_400_000
@@ -276,4 +277,14 @@ export const TEMPLATE_TALK: MessageTemplate = {
   versions: [],
   usedIn: 0,
   copyCount: 0
+}
+
+export const RED_FLAG: RedFlag = {
+  ...BASE,
+  id: 'rf1',
+  tags: TAGS,
+  title: 'Тестове без оплати на тиждень',
+  signs: '«Зробіть невеликий проєкт, щоб ми оцінили»',
+  action: 'Запропонувати платне тестове або пропустити',
+  severity: 3
 }

@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react'
 import { wordInputSchema, type Word } from '@shared/domain/english'
+import { tagNames } from '@shared/domain/import'
 import { limitsOf } from '@/lib/form/limits'
 
 export const WORD_LIMITS = limitsOf(wordInputSchema)
@@ -34,6 +35,11 @@ export function toWordForm(w: Word): WordForm {
     context: w.context,
     notes: w.notes
   }
+}
+
+/** A word in the JSON import's format («Скопіювати як JSON»): its editable fields and tags by name. */
+export function wordJson(w: Word): WordForm & { tags?: string[] } {
+  return { ...toWordForm(w), ...tagNames(w.tags) }
 }
 
 export type SetField = <K extends keyof WordForm>(key: K, value: WordForm[K]) => void

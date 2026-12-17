@@ -106,7 +106,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
                   empty={empty}
                   onReset={() => reset.mutate(id)}
                   onLaunch={() => setLaunchOpen(true)}
-                  getJson={() => checklistJson(data.title, data.description, items)}
+                  getJson={() => checklistJson(data, items)}
                 />
               }
               onDelete={() => remove.mutate(id)}

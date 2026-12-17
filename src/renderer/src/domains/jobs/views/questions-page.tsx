@@ -29,6 +29,7 @@ import { LANG_LABEL, QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../mo
 import { QuestionCategoryFilter } from '../components/questions/question-category'
 import { bindMenu } from '@/components/common/record-menu'
 import { questionMenu } from '../model/menu'
+import { questionJson } from '../model/question-json'
 import { DRAFTS } from '../model/constants'
 import { isFresh } from '../model/review'
 import { QuestionDetail } from '../components/questions/question-detail'
@@ -110,14 +111,7 @@ export function QuestionsPage(): ReactElement {
                 what="Питання"
                 disabled={!total}
                 getData={async () =>
-                  (await api.jobs.questions({ ...base, group, category, topic })).map((q) => ({
-                    question: q.question,
-                    answer: q.answer,
-                    category: q.category,
-                    topic: q.topic,
-                    difficulty: q.difficulty,
-                    lang: q.lang
-                  }))
+                  (await api.jobs.questions({ ...base, group, category, topic })).map(questionJson)
                 }
               />
             )}

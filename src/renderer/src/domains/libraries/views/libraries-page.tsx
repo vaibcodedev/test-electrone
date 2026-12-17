@@ -5,6 +5,7 @@ import {
   LIBRARY_STATUSES,
   type LibraryStatus
 } from '@shared/domain/libraries'
+import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -21,10 +22,12 @@ import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { bindMenu } from '@/components/common/record-menu'
 import { TILES } from '../model/skeleton'
 import { libraryMenu } from '../model/menu'
+import { libraryJson } from '../model/library-json'
 import { LibraryCard } from '../components/library-card'
 import { LibraryDetail } from '../components/library-detail'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
@@ -73,6 +76,12 @@ export function LibrariesPage(): ReactElement {
         subtitle="Що використовую, що хочу спробувати й як це встановити."
         actions={
           <>
+            <CopyJsonButton
+              what="Бібліотеки"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.libraries.list({ ...base, status })).map(libraryJson)}
+            />
             <ImportButton kind="library" onImported={(id) => id && setOpen(id)} />
             <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
               <Plus /> Бібліотека

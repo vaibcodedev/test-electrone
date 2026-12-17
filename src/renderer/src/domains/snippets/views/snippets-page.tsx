@@ -24,6 +24,7 @@ import { ImportButton } from '@/components/common/data/import-dialog'
 import { bindMenu } from '@/components/common/record-menu'
 import { TILES } from '../model/skeleton'
 import { snippetMenu } from '../model/menu'
+import { snippetJson } from '../model/snippet-json'
 import { SnippetCard } from '../components/snippet-card'
 import { SnippetDetail } from '../components/snippet-detail'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
@@ -85,12 +86,7 @@ export function SnippetsPage(): ReactElement {
                 what="Сніпети"
                 // The whole filtered list, fetched on click — not just the loaded pages of the grid.
                 getData={async () =>
-                  (await api.snippets.list({ ...base, language })).map((s) => ({
-                    title: s.title,
-                    language: s.language,
-                    description: s.description,
-                    code: s.code
-                  }))
+                  (await api.snippets.list({ ...base, language })).map(snippetJson)
                 }
               />
             )}
