@@ -9,7 +9,7 @@ import { EntityRow } from '@/components/common/record/entity-link'
 import { groupRelated } from '../../../model/hub'
 
 /**
- * What is tied to the project, grouped: «Дошки», «Нотатки», «Сніпети», «Помилки», «Закладки», «Інше». A linked
+ * What is tied to the project, grouped: «Дошки», «Нотатки», «Сніпети», «Проблеми», «Закладки», «Інше». A linked
  * record can be unlinked here; one tied only by the project's tag says so under its title (the tag is taken off in
  * the record or from its menu).
  */

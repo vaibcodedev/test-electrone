@@ -34,7 +34,13 @@ export const SEARCH_PREFIX: Record<EntityType, string> = {
 /** Typed instead of a query, lists every prefix. */
 export const PREFIX_HELP = '?'
 
-const TYPE_BY_PREFIX = new Map<string, EntityType>(ENTITY_TYPES.map((t) => [SEARCH_PREFIX[t], t]))
+/** Besides the main prefix: «пб:» for «проблеми» (the section was «Помилки», prefix «пм:» stays). */
+const PREFIX_ALIASES: [string, EntityType][] = [['пб', 'fix']]
+
+const TYPE_BY_PREFIX = new Map<string, EntityType>([
+  ...ENTITY_TYPES.map((t): [string, EntityType] => [SEARCH_PREFIX[t], t]),
+  ...PREFIX_ALIASES
+])
 
 export interface ParsedSearch {
   /** The type the prefix names, or null for a search everywhere. */

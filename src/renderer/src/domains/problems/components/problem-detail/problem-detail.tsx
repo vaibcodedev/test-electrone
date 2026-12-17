@@ -1,8 +1,8 @@
-import { Field } from '@/components/common/form/field'
 import type { ReactElement } from 'react'
 import { CircleCheck } from 'lucide-react'
-import type { Fix, FixPatch } from '@shared/domain/fixes'
+import type { Problem, ProblemPatch } from '@shared/domain/problems'
 import { useApiMutation } from '@/api/query'
+import { Field } from '@/components/common/form/field'
 import { Toggle } from '@/components/ui/toggle'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { DetailPane } from '@/components/common/record/detail-pane'
@@ -15,21 +15,21 @@ import { AutoCode, AutoMarkdown, AutoTitle, EditorStack } from '@/components/com
 import { LIMITS } from '../../model/constants'
 
 /**
- * Reading: a long stack trace folds, so «Причина» and the solution — what the record is opened for — stay in
- * view. A single long line with wraps counts too, hence the length check. Editing shows the whole field.
+ * Reading: a long stack trace folds, so the solution — what the record is opened for — stays in view. A single long
+ * line with wraps counts too, hence the length check. Editing shows the whole field, short while it is empty.
  * Not a file of its own while the editor kit lives in another domain (план.md §24, stage 4).
  */
 function ErrorTextField({
-  fix,
+  problem,
   save
 }: {
-  fix: Pick<Fix, 'errorText'>
-  save: (patch: FixPatch) => void
+  problem: Pick<Problem, 'errorText'>
+  save: (patch: ProblemPatch) => void
 }): ReactElement {
   const readOnly = useReadOnly()
-  const long = fix.errorText.length > 800 || fix.errorText.split('\n').length > 10
+  const long = problem.errorText.length > 800 || problem.errorText.split('\n').length > 10
   return (
-    <Field label="Текст помилки">
+    <Field label="Текст помилки" optional>
       <ShowMore
         enabled={readOnly && long}
         // The text fades into the code block's own background: a mask faded the block itself into the page and took
@@ -38,11 +38,11 @@ function ErrorTextField({
         moreLabel="Показати весь текст"
       >
         <AutoCode
-          value={fix.errorText}
+          value={problem.errorText}
           onSave={(errorText) => save({ errorText })}
           language="text"
           lineNumbers={false}
-          minHeight="90px"
+          minHeight={problem.errorText ? '90px' : '48px'}
           placeholder="Вставте повідомлення або стек помилки"
           maxLength={LIMITS.errorText}
         />
@@ -51,23 +51,29 @@ function ErrorTextField({
   )
 }
 
-export function FixDetail({ fix, onClose }: { fix: Fix; onClose: () => void }): ReactElement {
-  const update = useApiMutation('fixes', 'update')
+export function ProblemDetail({
+  problem,
+  onClose
+}: {
+  problem: Problem
+  onClose: () => void
+}): ReactElement {
+  const update = useApiMutation('problems', 'update')
   // The toast's «Скасувати» brings a missed click on the trash straight back.
-  const remove = useApiMutation('fixes', 'remove', {
-    onSuccess: (_r, id) => toastTrashed('Помилку переміщено в кошик', { type: 'fix', id })
+  const remove = useApiMutation('problems', 'remove', {
+    onSuccess: (_r, id) => toastTrashed('Проблему переміщено в кошик', { type: 'fix', id })
   })
-  const save = (patch: FixPatch): void => update.mutate({ id: fix.id, patch })
-  const entity = { type: 'fix' as const, id: fix.id }
+  const save = (patch: ProblemPatch): void => update.mutate({ id: problem.id, patch })
+  const entity = { type: 'fix' as const, id: problem.id }
 
   return (
     <DetailPane
       entity={entity}
       onClose={onClose}
-      onDelete={() => remove.mutate(fix.id)}
+      onDelete={() => remove.mutate(problem.id)}
       emptyHint={
         <>
-          Тексту помилки й рішення ще немає. <EditHintText />
+          Рішення ще немає. <EditHintText />
         </>
       }
       headerExtra={
@@ -75,55 +81,56 @@ export function FixDetail({ fix, onClose }: { fix: Fix; onClose: () => void }): 
         <Toggle
           size="sm"
           variant="status"
-          pressed={fix.resolved}
+          pressed={problem.resolved}
           onPressedChange={(resolved) => save({ resolved })}
         >
           <CircleCheck />
-          {fix.resolved ? 'Вирішено' : 'Позначити вирішеною'}
+          {problem.resolved ? 'Вирішено' : 'Шукаю рішення'}
         </Toggle>
       }
       aside={
         <EntityAside
           entity={entity}
-          tags={fix.tags}
+          tags={problem.tags}
           onTagsChange={(tagIds) => save({ tagIds })}
-          createdAt={fix.createdAt}
-          updatedAt={fix.updatedAt}
+          createdAt={problem.createdAt}
+          updatedAt={problem.updatedAt}
         >
           <TextField
-            label="Де сталося"
-            value={fix.context}
+            label="Де"
+            value={problem.context}
             onSave={(context) => save({ context })}
             maxLength={LIMITS.context}
-            placeholder="Hydrogen, Vite, Electron…"
+            placeholder="Electron, Tailwind, iOS Safari"
           />
         </EntityAside>
       }
     >
       <EditorStack>
         <AutoTitle
-          value={fix.title}
+          value={problem.title}
           onSave={(title) => save({ title })}
-          placeholder="Що зламалося"
+          placeholder="Як прибрати hover на телефоні"
           maxLength={LIMITS.title}
-        />
-        <ErrorTextField fix={fix} save={save} />
-        <AutoMarkdown
-          label="Причина"
-          value={fix.cause}
-          onSave={(cause) => save({ cause })}
-          placeholder="Чому так сталося"
-          maxLength={LIMITS.cause}
-          minHeight="100px"
         />
         <AutoMarkdown
           label="Рішення"
-          value={fix.solution}
+          value={problem.solution}
           onSave={(solution) => save({ solution })}
-          placeholder="Кроки, команди, код виправлення"
+          placeholder="Що допомогло: кроки, команди, код"
           maxLength={LIMITS.solution}
-          minHeight="180px"
+          minHeight="220px"
         />
+        <AutoMarkdown
+          label="Чому так"
+          optional
+          value={problem.cause}
+          onSave={(cause) => save({ cause })}
+          placeholder="Чому так сталося"
+          maxLength={LIMITS.cause}
+          minHeight="72px"
+        />
+        <ErrorTextField problem={problem} save={save} />
       </EditorStack>
     </DetailPane>
   )

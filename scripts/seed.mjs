@@ -76,7 +76,7 @@ export async function seed(rpc) {
     status: 'used',
     tagIds: [anim.id, ui.id]
   })
-  await call('fixes.create', {
+  await call('problems.create', {
     title: 'better-sqlite3 не собирается под Electron',
     errorText: 'NODE_MODULE_VERSION mismatch',
     solution: 'В v13 есть N-API prebuilds — пересборка не нужна.',

@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 import { noteInputSchema } from '../notes'
-import { fixInputSchema } from '../fixes'
+import { problemInputSchema } from '../problems'
 import { CLAUDE_KINDS, claudeInputSchema } from '../claude'
 import { COMPANY_SIZES, companyInputSchema, companySizeOf } from '../jobs'
 import { caseInputSchema } from '../freelance'
@@ -51,11 +51,11 @@ export const MORE_IMPORT_DEFS: Record<MoreImportKind, ImportKindDef> = {
     )
   },
   fix: {
-    label: 'помилки й рішення',
-    forms: ['помилка', 'помилки', 'помилок'],
-    hint: 'Помилки з причиною й рішенням — щоб удруге не шукати.',
+    label: 'проблеми з рішеннями',
+    forms: ['проблема', 'проблеми', 'проблем'],
+    hint: 'Проблеми з рішенням і причиною — щоб удруге не шукати.',
     schema: arrayPayload(
-      fixInputSchema
+      problemInputSchema
         .pick({
           title: true,
           errorText: true,
@@ -78,8 +78,9 @@ export const MORE_IMPORT_DEFS: Record<MoreImportKind, ImportKindDef> = {
       }
     ],
     rules: [
-      'errorText — текст помилки як є (повідомлення, стек), solution — рішення в Markdown',
-      'context — де сталося: стек чи область («Vite», «Electron»), до 300 символів',
+      'title — сама проблема, solution — рішення в Markdown (головне), cause — чому так (необов’язково)',
+      'errorText — текст помилки як є (повідомлення, стек), необов’язково',
+      'context — де саме: стек чи область («Vite», «Electron», «iOS Safari»), до 300 символів',
       'resolved: true — вирішено (за замовчуванням), false — ще шукаєте рішення'
     ],
     preview: titles<{ title: string }>((f) => f.title)

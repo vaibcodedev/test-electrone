@@ -9,6 +9,7 @@ export function AutoMarkdown({
   placeholder,
   minHeight,
   label,
+  optional,
   maxLength,
   fold = true
 }: {
@@ -17,6 +18,8 @@ export function AutoMarkdown({
   placeholder?: string
   minHeight?: string
   label?: string
+  /** May stay empty: «(необов’язково)» after the label. */
+  optional?: boolean
   /** From the schema (limitsOf): typing past it is impossible, so autosave never gets rejected. */
   maxLength?: number
   /** Long text folds under «Показати повністю» while reading (MarkdownField); off where the text is the record. */
@@ -31,6 +34,7 @@ export function AutoMarkdown({
       placeholder={placeholder}
       minHeight={minHeight}
       label={label}
+      optional={optional}
       maxLength={maxLength}
       fold={fold}
     />

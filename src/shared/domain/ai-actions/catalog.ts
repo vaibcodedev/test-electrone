@@ -96,12 +96,13 @@ export const AI_ACTIONS: Record<AiActionType, AiActionMeta> = {
   },
   create_fix: {
     entity: 'fix',
-    fields: '{title, errorText?, cause?: markdown, solution: markdown, context?: stack or area}',
+    fields:
+      '{title: the problem, solution: markdown, cause?: markdown, errorText?, context?: stack or area}',
     edit: [
       TITLE,
-      f('errorText', 'Текст помилки', 'code'),
-      f('cause', 'Причина', 'markdown'),
-      f('solution', 'Рішення', 'markdown')
+      f('solution', 'Рішення', 'markdown'),
+      f('cause', 'Чому так', 'markdown'),
+      f('errorText', 'Текст помилки', 'code')
     ],
     titleKey: 'title'
   },

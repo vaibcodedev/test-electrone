@@ -8,7 +8,7 @@ import { KnowledgeModule } from '@main/domains/knowledge'
 import { FreelanceModule } from '@main/domains/freelance'
 import { createEach } from '@main/services/import-service'
 import { noteJson } from '@/domains/notes/model/note-json'
-import { fixJson } from '@/domains/fixes/model/fix-json'
+import { problemJson } from '@/domains/problems/model/problem-json'
 import { claudeJson } from '@/domains/claude/model/claude-json'
 import { companyJson } from '@/domains/jobs/model/company-json'
 import { caseJson } from '@/domains/freelance/model/case-json'
@@ -55,10 +55,10 @@ describe('export → import gives the same record', () => {
   it('note, fix and AI-base record (Markdown with a code block inside)', async () => {
     const k = knowledge()
     const notes = k.notesApi()
-    const fixes = k.fixesApi()
+    const problems = k.problemsApi()
     const claude = k.claudeApi()
     v.importer.register('note', createEach(notes.create))
-    v.importer.register('fix', createEach(fixes.create))
+    v.importer.register('fix', createEach(problems.create))
     v.importer.register('claude', createEach(claude.create))
 
     const note = await notes.create({
@@ -69,7 +69,7 @@ describe('export → import gives the same record', () => {
     })
     await roundTrip('note', note, noteJson, notes.get)
 
-    const fix = await fixes.create({
+    const fix = await problems.create({
       title: 'Invalid hook call',
       errorText: 'Uncaught Error: Invalid hook call',
       cause: 'Два React',
@@ -78,7 +78,7 @@ describe('export → import gives the same record', () => {
       resolved: false,
       tagIds
     })
-    await roundTrip('fix', fix, fixJson, fixes.get)
+    await roundTrip('fix', fix, problemJson, problems.get)
 
     const prompt = await claude.create({
       kind: 'prompt',

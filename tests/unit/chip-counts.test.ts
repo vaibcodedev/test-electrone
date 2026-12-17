@@ -30,7 +30,7 @@ describe('chip counts', () => {
   })
 
   it('fixes split into open and resolved', async () => {
-    const api = knowledge.fixesApi()
+    const api = knowledge.problemsApi()
     await api.create({ title: 'CORS', resolved: false })
     await api.create({ title: 'Білий екран', resolved: true })
     expect(await api.counts()).toEqual({ open: 1, resolved: 1 })

@@ -414,12 +414,12 @@ test.describe('імпорт з JSON', () => {
     await rpc('components.remove', created.id)
   })
 
-  test('фікси, ШІ-база, портфоліо: кнопка в шапці, приклад з діалогу імпортується', async ({
+  test('проблеми, ШІ-база, портфоліо: кнопка в шапці, приклад з діалогу імпортується', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
     const pages = [
-      { path: '/fixes', list: 'fixes.list', toast: /Імпортовано 1 помилка/ },
+      { path: '/fixes', list: 'problems.list', toast: /Імпортовано 1 проблема/ },
       { path: '/claude', list: 'claude.list', toast: /Імпортовано 2 записи/ },
       { path: '/freelance/portfolio', list: 'cases.list', toast: /Імпортовано 1 кейс/ }
     ]

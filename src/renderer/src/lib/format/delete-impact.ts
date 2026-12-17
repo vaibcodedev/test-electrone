@@ -41,7 +41,7 @@ const RECORD_CASES: Record<EntityType, { acc: string; ins: string; gen: string }
   client: { acc: 'клієнта', ins: 'клієнтом', gen: 'клієнта' },
   project: { acc: 'проєкт', ins: 'проєктом', gen: 'проєкту' },
   checklist: { acc: 'чек-лист', ins: 'чек-листом', gen: 'чек-листа' },
-  fix: { acc: 'помилку', ins: 'помилкою', gen: 'помилки' },
+  fix: { acc: 'проблему', ins: 'проблемою', gen: 'проблеми' },
   bookmark: { acc: 'закладку', ins: 'закладкою', gen: 'закладки' },
   word: { acc: 'слово', ins: 'словом', gen: 'слова' },
   event: { acc: 'подію', ins: 'подією', gen: 'події' },

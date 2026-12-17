@@ -11,7 +11,7 @@ export const TARGETS = [
   { id: 'snippet', label: 'Сніпет' },
   { id: 'component', label: 'Компонент' },
   { id: 'library', label: 'Бібліотека' },
-  { id: 'fix', label: 'Помилка' },
+  { id: 'fix', label: 'Проблема' },
   { id: 'bookmark', label: 'Закладка' },
   { id: 'note', label: 'Нотатка' },
   { id: 'design', label: 'Дизайн' },

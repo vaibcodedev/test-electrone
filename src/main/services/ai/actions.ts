@@ -38,7 +38,7 @@ export type AiActionApi = Pick<
   | 'bookmarks'
   | 'english'
   | 'claude'
-  | 'fixes'
+  | 'problems'
   | 'libraries'
   | 'jobs'
   | 'templates'

@@ -9,7 +9,7 @@ const meta = {
   args: {
     children: (
       <>
-        <Badge variant="destructive">Не вирішено</Badge>
+        <Badge variant="destructive">Шукаю рішення</Badge>
         <Badge variant="outline" truncate className={FIT_SHRINK}>
           Дуже довгий контекст помилки, який не вміститься
         </Badge>

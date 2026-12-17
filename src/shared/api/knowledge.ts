@@ -42,7 +42,7 @@ import type {
   SnippetListQuery,
   SnippetPatch
 } from '../domain/snippets'
-import type { Fix, FixInput, FixListQuery, FixPatch } from '../domain/fixes'
+import type { Problem, ProblemInput, ProblemListQuery, ProblemPatch } from '../domain/problems'
 import type {
   Bookmark,
   BookmarkFromUrl,
@@ -146,7 +146,12 @@ export interface KnowledgeApi {
   mostCopied(limit?: number): Promise<CopiedItem[]>
 }
 
-export interface FixesApi extends CrudApi<Fix, FixInput, FixPatch, FixListQuery> {
+export interface ProblemsApi extends CrudApi<
+  Problem,
+  ProblemInput,
+  ProblemPatch,
+  ProblemListQuery
+> {
   counts(query?: ChipCountsQuery): Promise<{ open: number; resolved: number }>
 }
 

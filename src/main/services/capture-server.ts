@@ -19,7 +19,7 @@ import {
   captureIssue,
   captureTitle,
   clip,
-  fixFrom,
+  problemFrom,
   guessBookmarkKind,
   libraryFrom,
   savedLibrary,
@@ -276,7 +276,7 @@ export class CaptureServer extends CaptureHttp {
         return { type: 'note', id: n.id, title: n.title, warning }
       }
       case 'fix': {
-        const f = await api.fixes.create(fixFrom(input, tagIds))
+        const f = await api.problems.create(problemFrom(input, tagIds))
         await attach('fix', f.id)
         return { type: 'fix', id: f.id, title: f.title, warning }
       }
@@ -289,7 +289,7 @@ export {
   sourceLine,
   snippetFrom,
   noteFrom,
-  fixFrom,
+  problemFrom,
   parseLibraryPage,
   libraryFrom
 } from './capture-convert'

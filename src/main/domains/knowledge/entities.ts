@@ -1,5 +1,5 @@
 import { eq, sql, type SQL } from 'drizzle-orm'
-import type { ClaudeApi, FixesApi, LibrariesApi, SnippetsApi } from '@shared/api'
+import type { ClaudeApi, ProblemsApi, LibrariesApi, SnippetsApi } from '@shared/api'
 import { chipCountsQuerySchema, type ChipCountsQuery } from '@shared/domain/common'
 import { fieldMax } from '@shared/domain/limits'
 import { hostOf } from '@shared/url'
@@ -36,21 +36,21 @@ import {
   type SnippetPatch
 } from '@shared/domain/snippets'
 import {
-  fixInputSchema,
-  fixListQuerySchema,
-  fixPatchSchema,
-  type Fix,
-  type FixInput,
-  type FixListQuery,
-  type FixPatch
-} from '@shared/domain/fixes'
+  problemInputSchema,
+  problemListQuerySchema,
+  problemPatchSchema,
+  type Problem,
+  type ProblemInput,
+  type ProblemListQuery,
+  type ProblemPatch
+} from '@shared/domain/problems'
 import {
   bookmarkInputSchema,
   type Bookmark,
   type BookmarkKind,
   type BookmarkStatus
 } from '@shared/domain/bookmarks'
-import { bookmarks, claudeItems, fixes, libraries, notes, snippets } from '../../db/schema'
+import { bookmarks, claudeItems, problems, libraries, notes, snippets } from '../../db/schema'
 import { noteInputSchema, type Note } from '@shared/domain/notes'
 import { SoftRepository } from '../../core/soft-repository'
 import type { EntityDescriptor } from '../../core/registry'
@@ -59,13 +59,15 @@ import { createCrudApi } from '../crud'
 import { BOOKMARK_SYSTEM_FIELDS, bookmarkDraft, readAgainAfterRevert } from './bookmark-rules'
 import { BookmarkLinks, NO_LINK_META, type LinkMetaScheduler } from './bookmarks'
 
-/** Entities of the knowledge base and the APIs of the AI base, libraries, snippets and fixes. */
+type ProblemRow = typeof problems.$inferSelect
+
+/** Entities of the knowledge base and the APIs of the AI base, libraries, snippets and problems. */
 export abstract class KnowledgeEntities {
   readonly descriptors: EntityDescriptor[]
   private readonly claudeRepo: SoftRepository<typeof claudeItems.$inferSelect, ClaudeItem>
   private readonly libraryRepo: SoftRepository<typeof libraries.$inferSelect, Library>
   private readonly snippetRepo: SoftRepository<typeof snippets.$inferSelect, Snippet>
-  private readonly fixRepo: SoftRepository<typeof fixes.$inferSelect, Fix>
+  private readonly problemRepo: SoftRepository<ProblemRow, Problem>
   readonly bookmarkRepo: SoftRepository<typeof bookmarks.$inferSelect, Bookmark>
   /** Bookmarks' links: the store of «Підтягувати дані сайтів» (container) and the bookmarks API. */
   readonly bookmarkLinks: BookmarkLinks
@@ -107,9 +109,9 @@ export abstract class KnowledgeEntities {
       textField: { column: 'description', max: fieldMax(snippetInputSchema.shape.description) },
       systemFields: ['copyCount']
     }
-    const fix: EntityDescriptor = {
+    const problem: EntityDescriptor = {
       type: 'fix',
-      table: fixes,
+      table: problems,
       draft: { titleField: 'title', contentFields: ['errorText', 'cause', 'solution', 'context'] },
       searchDoc: (r) => ({
         title: r.title,
@@ -147,7 +149,7 @@ export abstract class KnowledgeEntities {
       summary: (r) => ({ title: r.title, subtitle: r.folder || undefined }),
       textField: { column: 'body', max: fieldMax(noteInputSchema.shape.body) }
     }
-    this.descriptors = [claude, library, snippet, fix, bookmark, note]
+    this.descriptors = [claude, library, snippet, problem, bookmark, note]
     this.noteRepo = new SoftRepository(m.repo, note, (r, tags) => ({ ...r, tags }))
 
     this.claudeRepo = new SoftRepository(m.repo, claude, (r, tags) => ({
@@ -165,7 +167,7 @@ export abstract class KnowledgeEntities {
       language: r.language as SnippetLanguage,
       tags
     }))
-    this.fixRepo = new SoftRepository(m.repo, fix, (r, tags) => ({ ...r, tags }))
+    this.problemRepo = new SoftRepository(m.repo, problem, (r, tags) => ({ ...r, tags }))
     this.bookmarkRepo = new SoftRepository(m.repo, bookmark, (r, tags) => ({
       ...r,
       kind: r.kind as BookmarkKind,
@@ -269,26 +271,27 @@ export abstract class KnowledgeEntities {
     }
   }
 
-  fixesApi(): FixesApi {
-    const repo = this.fixRepo
+  problemsApi(): ProblemsApi {
+    const repo = this.problemRepo
+    const t = problems
     const filters = (q: ChipCountsQuery): (SQL | undefined)[] => [
       repo.hasTag(q.tagId),
       repo.onlyFavorites(q.favorite),
-      repo.matches(q.search, [fixes.title, fixes.errorText, fixes.solution, fixes.context])
+      repo.matches(q.search, [t.title, t.errorText, t.solution, t.context])
     ]
     return {
-      ...createCrudApi<typeof fixes.$inferSelect, Fix, FixInput, FixPatch, FixListQuery>({
+      ...createCrudApi<ProblemRow, Problem, ProblemInput, ProblemPatch, ProblemListQuery>({
         repo,
-        input: fixInputSchema,
-        patch: fixPatchSchema,
-        query: fixListQuerySchema,
+        input: problemInputSchema,
+        patch: problemPatchSchema,
+        query: problemListQuerySchema,
         where: (q) => [
-          q.resolved === undefined ? undefined : eq(fixes.resolved, q.resolved),
+          q.resolved === undefined ? undefined : eq(t.resolved, q.resolved),
           ...filters(q)
         ]
       }),
       counts: async (query) => {
-        const by = repo.countBy(fixes.resolved, filters(chipCountsQuerySchema.parse(query ?? {})))
+        const by = repo.countBy(t.resolved, filters(chipCountsQuerySchema.parse(query ?? {})))
         return { open: by['false'] ?? 0, resolved: by['true'] ?? 0 }
       }
     }

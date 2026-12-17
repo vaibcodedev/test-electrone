@@ -9,7 +9,7 @@ import {
   patchOf
 } from './common'
 
-export const fixInputSchema = z.object({
+export const problemInputSchema = z.object({
   title: z.string().trim().min(1).max(MAX.title),
   errorText: z.string().max(MAX.article).default(''),
   cause: z.string().max(MAX.note).default(''),
@@ -20,19 +20,19 @@ export const fixInputSchema = z.object({
   projectId: idSchema.nullable().default(null),
   ...withTagIds
 })
-export const fixPatchSchema = patchOf(fixInputSchema)
-export type FixInput = z.input<typeof fixInputSchema>
-export type FixPatch = z.input<typeof fixPatchSchema>
+export const problemPatchSchema = patchOf(problemInputSchema)
+export type ProblemInput = z.input<typeof problemInputSchema>
+export type ProblemPatch = z.input<typeof problemPatchSchema>
 
-export const fixListQuerySchema = z.object({
+export const problemListQuerySchema = z.object({
   search: z.string().max(200).optional(),
   tagId: idSchema.optional(),
   resolved: z.boolean().optional(),
   ...favoriteFilter
 })
-export type FixListQuery = z.infer<typeof fixListQuerySchema>
+export type ProblemListQuery = z.infer<typeof problemListQuerySchema>
 
-export interface Fix extends EntityBase, WithTags {
+export interface Problem extends EntityBase, WithTags {
   title: string
   errorText: string
   cause: string
