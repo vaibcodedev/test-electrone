@@ -12,13 +12,16 @@ export function SituationCombobox({
   id,
   value,
   onChange,
-  maxLength
+  maxLength,
+  chip
 }: {
   id?: string
   value: string
   onChange: (v: string) => void
   /** The schema limit of the situation. */
   maxLength?: number
+  /** The trigger as a chip («Ситуація  …») in a record's property row. */
+  chip?: string
 }): ReactElement {
   const own = useOwnSituations()
   const options = [...new Set<string>([...TEMPLATE_SITUATIONS, ...own, value])].map((s) => ({
@@ -28,6 +31,7 @@ export function SituationCombobox({
   return (
     <Combobox
       id={id}
+      chip={chip}
       value={value}
       options={options}
       onChange={(v) => v && onChange(v)}

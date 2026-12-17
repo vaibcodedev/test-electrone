@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { ChevronDown, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,6 +12,8 @@ import {
 export interface ChoiceChipOption<T extends string> {
   value: T
   label: string
+  /** A small colour mark before the label (severity, purpose). */
+  dot?: ReactNode
 }
 
 /**
@@ -51,6 +53,7 @@ export function ChoiceChip<T extends string>({
           ) : (
             <>
               <span className="text-muted-foreground">{label}</span>
+              {current.dot}
               <span className="min-w-0 truncate">{current.label}</span>
               <ChevronDown className="size-3.5 opacity-50" />
             </>
@@ -61,6 +64,7 @@ export function ChoiceChip<T extends string>({
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(v as T)}>
           {options.map((o) => (
             <DropdownMenuRadioItem key={o.value} value={o.value}>
+              {o.dot}
               {o.label}
             </DropdownMenuRadioItem>
           ))}

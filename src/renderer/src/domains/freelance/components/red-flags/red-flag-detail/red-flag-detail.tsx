@@ -2,15 +2,15 @@ import type { ReactElement } from 'react'
 import { redFlagInputSchema, type RedFlag, type RedFlagPatch } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/form/limits'
-import { Kbd } from '@/components/common/data/kbd'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
+import { PropertyRow } from '@/components/common/record/property-row'
 import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { SeverityField } from './severity-field'
 
 const FLAG_L = limitsOf(redFlagInputSchema)
 
-/** A red flag in the pane: title, «Як розпізнати», «Що робити»; severity and tags in the aside. */
+/** A red flag in the pane: title, «Як розпізнати», «Що робити»; severity as a chip, tags in the aside. */
 export function RedFlagDetail({
   flag,
   onClose
@@ -31,12 +31,8 @@ export function RedFlagDetail({
       entity={entity}
       onClose={onClose}
       onDelete={() => remove.mutate(flag.id)}
-      emptyHint={
-        <>
-          Ще не описано, як розпізнати цей прапорець і що робити. Натисніть «Редагувати» або{' '}
-          <Kbd>E</Kbd>.
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       aside={
         <EntityAside
           entity={entity}
@@ -45,13 +41,7 @@ export function RedFlagDetail({
           createdAt={flag.createdAt}
           updatedAt={flag.updatedAt}
           files={false}
-        >
-          <SeverityField
-            id={`severity-${flag.id}`}
-            severity={flag.severity}
-            onChange={(severity) => save({ severity })}
-          />
-        </EntityAside>
+        />
       }
     >
       <EditorStack>
@@ -61,6 +51,10 @@ export function RedFlagDetail({
           maxLength={FLAG_L.title}
           placeholder="Червоний прапорець"
         />
+        {/* Layout B: the severity as a chip under the title, the two texts at full width under it. */}
+        <PropertyRow>
+          <SeverityField severity={flag.severity} onChange={(severity) => save({ severity })} />
+        </PropertyRow>
         <AutoMarkdown
           label="Як розпізнати"
           value={flag.signs}
