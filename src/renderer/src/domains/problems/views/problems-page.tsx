@@ -122,7 +122,7 @@ export function ProblemsPage(): ReactElement {
               <SearchInput
                 value={search}
                 onChange={setSearch}
-                placeholder="Проблема, рішення або текст помилки"
+                placeholder="Проблема або рішення"
               />
             </>
           }
