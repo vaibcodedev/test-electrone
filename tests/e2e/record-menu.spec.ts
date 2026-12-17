@@ -239,34 +239,36 @@ test('kanban: the card menu moves it and toggles nothing it shouldn’t; «⋯»
   await expect.poll(async () => (await rpc('cards.get', card.id))?.columnId).toBe(second.id)
 })
 
-test('fixes: «Вирішено» is an on/off item with ✓; entity rows: «Зняти цю мітку» with «Скасувати»', async ({
+test('problems: «Вирішено» is an on/off item with ✓; entity rows: «Зняти цю мітку» with «Скасувати»', async ({
   vault
 }) => {
   const { win, rpc, go } = vault
   const title = `Помилка ${uid()}`
-  const fix = await rpc('problems.create', { title, resolved: false })
-  await go('/fixes')
+  const problem = await rpc('problems.create', { title, resolved: false })
+  await go('/problems')
   const row = area(win, title)
   await row.click({ button: 'right' })
   const resolved = win.getByRole('menuitemcheckbox', { name: 'Вирішено' })
   await expect(resolved).toHaveAttribute('aria-checked', 'false')
   await resolved.click()
-  await expect.poll(async () => (await rpc('problems.get', fix.id))?.resolved).toBe(true)
+  await expect.poll(async () => (await rpc('problems.get', problem.id))?.resolved).toBe(true)
 
   const tag = await rpc('tags.create', { name: `зняти-${uid()}`, color: '#4f7cff' })
-  await rpc('problems.update', { id: fix.id, patch: { tagIds: [tag.id] } })
+  await rpc('problems.update', { id: problem.id, patch: { tagIds: [tag.id] } })
   await go(`/tags?tag=${tag.id}`)
   const entity = area(win, title)
   await entity.click({ button: 'right' })
   await item(win, 'Зняти цю мітку').click()
-  await expect.poll(async () => (await rpc('problems.get', fix.id))?.tags.length).toBe(0)
+  await expect.poll(async () => (await rpc('problems.get', problem.id))?.tags.length).toBe(0)
   await win
     .locator('[data-sonner-toast]')
     .filter({ hasText: 'Мітку знято' })
     .getByRole('button', { name: 'Скасувати' })
     .click()
   await expect
-    .poll(async () => (await rpc('problems.get', fix.id))?.tags.map((t: { id: string }) => t.id))
+    .poll(async () =>
+      (await rpc('problems.get', problem.id))?.tags.map((t: { id: string }) => t.id)
+    )
     .toEqual([tag.id])
 })
 
@@ -277,8 +279,8 @@ test('an open menu follows a save that lands meanwhile: name, ✓ and the action
 }) => {
   const { win, rpc, go } = vault
   const title = `Свіже ${uid()}`
-  const fix = await rpc('problems.create', { title, resolved: false })
-  await go('/fixes')
+  const problem = await rpc('problems.create', { title, resolved: false })
+  await go('/problems')
   const row = area(win, title)
   await row.click({ button: 'right' })
   const resolved = win.getByRole('menuitemcheckbox', { name: 'Вирішено' })
@@ -286,14 +288,14 @@ test('an open menu follows a save that lands meanwhile: name, ✓ and the action
 
   // Saved elsewhere while the menu is open (a sheet's autosave, another window): every list refetches.
   const renamed = `${title} нове`
-  await rpc('problems.update', { id: fix.id, patch: { title: renamed, resolved: true } })
+  await rpc('problems.update', { id: problem.id, patch: { title: renamed, resolved: true } })
   await expect(row).toContainText(renamed)
   await expect(menu(win)).toHaveAttribute('aria-label', `Дії: ${renamed}`)
   await expect(resolved).toHaveAttribute('aria-checked', 'true')
   // The action acts on the state shown: «Вирішено» is turned off, not set again.
   await resolved.click()
   await expect(menu(win)).toHaveCount(0)
-  await expect.poll(async () => (await rpc('problems.get', fix.id))?.resolved).toBe(false)
+  await expect.poll(async () => (await rpc('problems.get', problem.id))?.resolved).toBe(false)
 })
 
 test('trash: «Видалити назавжди…» asks first; dev project: «Копіювати шлях»', async ({ vault }) => {

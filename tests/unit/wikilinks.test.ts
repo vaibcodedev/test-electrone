@@ -1,6 +1,7 @@
 /** «[[» record links: the stored text, the trigger while typing, fragments and snippets (shared/wikilinks.ts). */
 import { describe, expect, it } from 'vitest'
 import {
+  currentRefKey,
   findWikiLinks,
   findWikiTrigger,
   mentionFragment,
@@ -31,6 +32,22 @@ describe('stored link', () => {
 
   it('an empty title still gives a readable label', () => {
     expect(wikiLink({ type: 'idea', id: ID }, '  ')).toBe(`[Запис](vault:idea/${ID})`)
+  })
+
+  it('reads the older type name of «Проблема» (vault:fix/) as a problem', () => {
+    const link = `[Hydration](vault:fix/${ID})`
+    expect(findWikiLinks(`Див. ${link}`).map((m) => m.ref)).toEqual([{ type: 'problem', id: ID }])
+    expect(parseVaultHref(`vault:fix/${ID}`)).toEqual({ type: 'problem', id: ID })
+    expect(parseVaultHref(`vault:problem/${ID}`)).toEqual({ type: 'problem', id: ID })
+    expect(wikiLink({ type: 'problem', id: ID }, 'Hydration')).toBe(
+      `[Hydration](vault:problem/${ID})`
+    )
+  })
+
+  it("a saved type:id key of the older name moves to today's", () => {
+    expect(currentRefKey(`fix:${ID}`)).toBe(`problem:${ID}`)
+    expect(currentRefKey(`note:${ID}`)).toBe(`note:${ID}`)
+    expect(currentRefKey('broken')).toBe('broken')
   })
 
   it('ignores web links, unknown types and broken syntax', () => {

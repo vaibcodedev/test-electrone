@@ -223,7 +223,7 @@ describe('captureIssue', () => {
   })
 })
 
-describe('captureSchema: snippet, note, fix', () => {
+describe('captureSchema: snippet, note, problem', () => {
   const issueOf = (body: unknown): string => {
     const r = captureSchema.safeParse(body)
     if (r.success) throw new Error('expected a refusal')
@@ -240,8 +240,12 @@ describe('captureSchema: snippet, note, fix', () => {
     expect(r).toMatchObject({ target: 'snippet', language: 'typescript', solution: '' })
     expect(captureSchema.parse({ target: 'note', url: 'https://x.dev' }).target).toBe('note')
     expect(
-      captureSchema.parse({ target: 'fix', url: 'https://x.dev', solution: 'npm ci' }).solution
+      captureSchema.parse({ target: 'problem', url: 'https://x.dev', solution: 'npm ci' }).solution
     ).toBe('npm ci')
+  })
+
+  it('takes the older name of «Проблема» from a popup before 0.4 and saves it as a problem', () => {
+    expect(captureSchema.parse({ target: 'fix', url: 'https://x.dev' }).target).toBe('problem')
   })
 
   it('still takes what an old popup sends (no language, no solution)', () => {
@@ -258,9 +262,9 @@ describe('captureSchema: snippet, note, fix', () => {
     expect(issueOf({ target: 'snippet', url: 'https://x.dev', language: 'cobol' })).toMatch(
       /^Мова: /
     )
-    expect(issueOf({ target: 'fix', url: 'https://x.dev', solution: 'x'.repeat(200_001) })).toMatch(
-      /^Рішення: /
-    )
+    expect(
+      issueOf({ target: 'problem', url: 'https://x.dev', solution: 'x'.repeat(200_001) })
+    ).toMatch(/^Рішення: /)
   })
 })
 
@@ -332,10 +336,10 @@ describe('snippetFrom / noteFrom / problemFrom', () => {
     expect(noteFrom(input({ target: 'note' }), []).body).toBe(SO)
   })
 
-  it('makes a resolved fix when there is a solution, with the link under it', () => {
+  it('makes a resolved problem when there is a solution, with the link under it', () => {
     const f = problemFrom(
       input({
-        target: 'fix',
+        target: 'problem',
         title: 'Cannot find module',
         selection: 'Error: Cannot find module "x"\n    at require',
         note: 'Кеш',
@@ -351,14 +355,14 @@ describe('snippetFrom / noteFrom / problemFrom', () => {
     })
   })
 
-  it('keeps a fix without a solution open, with the link under the cause', () => {
-    const f = problemFrom(input({ target: 'fix', title: 'Crash', selection: 'boom' }), [])
+  it('keeps a problem without a solution open, with the link under the cause', () => {
+    const f = problemFrom(input({ target: 'problem', title: 'Crash', selection: 'boom' }), [])
     expect(f).toMatchObject({ errorText: 'boom', cause: SO, solution: '', resolved: false })
   })
 
-  it('clips a huge error text to the fix limit', () => {
+  it('clips a huge error text to the problem limit', () => {
     const f = problemFrom(
-      input({ target: 'fix', title: 'Crash', selection: 'e'.repeat(200_000) }),
+      input({ target: 'problem', title: 'Crash', selection: 'e'.repeat(200_000) }),
       []
     )
     expect(f.errorText).toHaveLength(fieldMax(problemInputSchema.shape.errorText))
@@ -424,7 +428,10 @@ describe('CaptureServer: the new targets over HTTP', () => {
   it('lists its targets in /ping for the popup', async () => {
     const res = await fetch(`${base}/ping`, { headers: { 'X-Vault-Key': KEY } })
     const json = (await res.json()) as { targets: string[] }
-    expect(json.targets).toEqual(expect.arrayContaining(['snippet', 'note', 'fix', 'design']))
+    // `fix` stays listed: a popup before 0.4 offers «Проблема» under that name.
+    expect(json.targets).toEqual(
+      expect.arrayContaining(['snippet', 'note', 'problem', 'design', 'fix'])
+    )
   })
 
   it('answers even when the note of which extension was heard from cannot be written', async () => {
@@ -465,11 +472,19 @@ describe('CaptureServer: the new targets over HTTP', () => {
     )
   })
 
-  it('saves a note and a fix', async () => {
+  it('saves a note and a problem', async () => {
     const note = await post({ target: 'note', url: 'https://x.dev/a', title: 'A', selection: 'B' })
     expect(note.json).toMatchObject({ type: 'note', section: 'Нотатки' })
-    const fix = await post({ target: 'fix', url: 'https://x.dev/a', title: 'E', selection: 'boom' })
-    expect(fix.json).toMatchObject({ type: 'fix', section: 'Проблеми' })
+    const problem = await post({
+      target: 'problem',
+      url: 'https://x.dev/a',
+      title: 'E',
+      selection: 'boom'
+    })
+    expect(problem.json).toMatchObject({ type: 'problem', section: 'Проблеми' })
+    // A popup before 0.4 sends `fix`: the same record, under today's type.
+    const old = await post({ target: 'fix', url: 'https://x.dev/b', title: 'F', selection: 'boom' })
+    expect(old.json).toMatchObject({ type: 'problem', section: 'Проблеми' })
     expect(created.problems).toHaveBeenLastCalledWith(expect.objectContaining({ resolved: false }))
   })
 

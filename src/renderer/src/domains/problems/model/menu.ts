@@ -7,9 +7,9 @@ import { useOpenItem, useTagsSubmenu, useTrashItem } from '@/components/common/r
 /** A problem's right click and «⋯». */
 export const problemMenu = defineRecordMenu<Problem, { onOpen: () => void }>({
   title: (f) => f.title,
-  entity: (f) => ({ type: 'fix', id: f.id }),
+  entity: (f) => ({ type: 'problem', id: f.id }),
   useGroups(f, { onOpen }) {
-    const ref = { type: 'fix' as const, id: f.id }
+    const ref = { type: 'problem' as const, id: f.id }
     const update = useApiMutation('problems', 'update')
     const save = (patch: ProblemPatch): void => update.mutate({ id: f.id, patch })
     return {

@@ -43,7 +43,7 @@ const LISTS = [
   '/snippets',
   '/components',
   '/libraries',
-  '/fixes',
+  '/problems',
   '/designs',
   '/bookmarks',
   '/english',
@@ -58,7 +58,7 @@ const LISTS = [
 ]
 const ROUTES = process.env.AUDIT_ROUTES ? process.env.AUDIT_ROUTES.split(',') : LISTS
 const EDIT = (
-  process.env.AUDIT_EDIT ?? '/claude,/ideas,/notes,/snippets,/fixes,/jobs/companies'
+  process.env.AUDIT_EDIT ?? '/claude,/ideas,/notes,/snippets,/problems,/jobs/companies'
 ).split(',')
 
 const app = await electron.launch({

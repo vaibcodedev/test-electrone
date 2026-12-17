@@ -49,7 +49,7 @@ export function IdeaRowBody({
           <MissingText onInk={active}>{NO_DESCRIPTION}</MissingText>
         )}
       </div>
-      {/* One meta line like notes and fixes: the time stays on the right, tags give way first. */}
+      {/* One meta line like notes and problems: the time stays on the right, tags give way first. */}
       <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
         <Badge
           variant={IDEA_STATUS_BADGE[idea.status]}

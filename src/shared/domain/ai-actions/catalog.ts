@@ -94,8 +94,8 @@ export const AI_ACTIONS: Record<AiActionType, AiActionMeta> = {
     edit: [TITLE, f('summary', 'Про що це', 'text'), f('content', 'Текст', 'markdown')],
     titleKey: 'title'
   },
-  create_fix: {
-    entity: 'fix',
+  create_problem: {
+    entity: 'problem',
     fields:
       '{title: the problem, solution: markdown, cause?: markdown, errorText?, context?: stack or area}',
     edit: [

@@ -10,6 +10,7 @@ import type { DomainRoute, RouteHandle } from '@/registry/types'
 import { KeyedById } from './keyed-by-id'
 import { RoutePage } from './route-page'
 import { lazyPage } from './lazy-page'
+import { Moved } from './moved-route'
 
 /** A domain route as a router entry: its page is a lazy chunk (one per domain `views`). */
 function toRoute(r: DomainRoute): RouteObject {
@@ -21,6 +22,16 @@ function toRoute(r: DomainRoute): RouteObject {
 
 /** Built once: `lazy()` must not be recreated, or every render would remount the page. */
 const DOMAIN_ROUTES = allRoutes().map(toRoute)
+
+/**
+ * Paths of older versions → today's: an old link (the history, a remembered page, a hand-typed address) opens the
+ * section where it lives now. «Проблеми» were `/fixes` up to beta.110.
+ */
+const MOVED: Readonly<Record<string, string>> = { fixes: '/problems' }
+const MOVED_ROUTES: RouteObject[] = Object.entries(MOVED).map(([path, to]) => ({
+  path,
+  element: <Moved to={to} />
+}))
 
 const DASHBOARD: RouteHandle = { skeleton: 'dashboard' }
 const NOT_FOUND: RouteHandle = { skeleton: 'list' }
@@ -38,6 +49,7 @@ export const router = createHashRouter([
           { index: true, element: <DashboardPage />, handle: DASHBOARD },
           // Every domain's routes come from its manifest (domains/<d>/index.ts) through the registry.
           ...DOMAIN_ROUTES,
+          ...MOVED_ROUTES,
           // Old or mistyped links stay inside the shell (sidebar, draggable title bar) instead of the error screen.
           { path: '*', element: <NotFoundPage />, handle: NOT_FOUND }
         ]

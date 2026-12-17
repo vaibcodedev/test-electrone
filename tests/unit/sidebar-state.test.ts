@@ -65,6 +65,14 @@ describe('sidebarOpen', () => {
     expect(useUi.getState().views).toEqual({ boards: 'kanban' })
   })
 
+  it('«Плитки / Список» saved under an older page key moves to the new key', async () => {
+    const { useUi } = await loadStore({
+      state: { views: { fixes: 'list', boards: 'kanban' } },
+      version: 0
+    })
+    expect(useUi.getState().views).toEqual({ problems: 'list', boards: 'kanban' })
+  })
+
   it('a saved value that is not a boolean is ignored', async () => {
     const { useUi } = await loadStore({ state: { sidebarOpen: 'no' }, version: 0 })
     expect(useUi.getState().sidebarOpen).toBe(true)

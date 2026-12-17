@@ -3,6 +3,8 @@ import {
   CONNECTION_PROBLEMS,
   LEGACY_TARGETS,
   TARGETS,
+  bridgeTarget,
+  currentTarget,
   hostOf,
   isQaSite,
   isRestricted,
@@ -97,9 +99,9 @@ const FIELDS = {
     bodyPh: 'Виділіть текст на сторінці до відкриття або напишіть сюди',
     shot: null
   },
-  fix: {
-    title: 'Що зламалося',
-    note: 'Причина',
+  problem: {
+    title: 'Проблема',
+    note: 'Чому так',
     notePh: 'Чому так сталося — можна дописати пізніше',
     tagsPh: 'vite, electron',
     body: 'Текст помилки',
@@ -110,7 +112,7 @@ const FIELDS = {
 }
 
 /** Targets whose title is a code page's title: a GitHub file name, a question without its tag and site. */
-const CODE_TITLES = new Set(['snippet', 'note', 'fix'])
+const CODE_TITLES = new Set(['snippet', 'note', 'problem'])
 
 const KINDS = [
   ['article', 'Стаття'],
@@ -600,7 +602,11 @@ function renderFields() {
 
 /** «Оновіть Vault» for a type the running bridge does not know yet; '' when it does (or has not answered). */
 function unsupportedText() {
-  if (!state.serverTargets || state.serverTargets.includes(state.target)) return ''
+  if (
+    !state.serverTargets ||
+    state.serverTargets.includes(bridgeTarget(state.target, state.serverTargets))
+  )
+    return ''
   const label = TARGETS.find((t) => t.id === state.target)?.label ?? state.target
   return `Ця версія Vault ще не зберігає «${label}». Оновіть Vault (Налаштування → Оновлення) або виберіть інший тип.`
 }
@@ -820,7 +826,8 @@ async function send(tags) {
     return { ok: false, status: 'error', error, shotError: 'required' }
   }
   const body = {
-    target: state.target,
+    // A Vault before beta.111 knows «Проблема» by its older name.
+    target: bridgeTarget(state.target, state.serverTargets),
     url: state.tab.url,
     title: $('title').value.trim(),
     tags,
@@ -832,7 +839,7 @@ async function send(tags) {
     kind: state.target === 'bookmark' ? state.kind : undefined,
     // Fields an older Vault does not know are dropped by it: they go only with the types that use them.
     language: f.language ? state.language : undefined,
-    solution: state.target === 'fix' ? $('solution').value.trim() : undefined,
+    solution: state.target === 'problem' ? $('solution').value.trim() : undefined,
     // An older Vault drops these; a newer one shows them on the tile until it reads the site itself.
     ...(state.target === 'bookmark' ? await readPageMeta() : {})
   }
@@ -892,7 +899,7 @@ async function init() {
   const { targets = {} } = await chrome.storage.local.get('targets')
 
   // The site's last type and an untouched draft only preset the type: code still turns it into «Сніпет».
-  const remembered = draft?.target || targets[hostOf(tab.url)]
+  const remembered = currentTarget(draft?.target || targets[hostOf(tab.url)])
   state.target = remembered || suggestTarget(tab.url)
   state.targetTouched = !!draft?.targetTouched
   $('title').value = draft?.title ?? defaultTitle(state.target)

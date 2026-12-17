@@ -124,7 +124,7 @@ export function summaryOf(action: AiAction, preview: AiActionPreview): string {
       return count(words(action.body), WORDS)
     case 'create_note':
       return [action.folder, count(words(action.body), WORDS)].filter(Boolean).join(' · ')
-    case 'create_fix':
+    case 'create_problem':
       return action.context || count(words(action.solution), WORDS)
     case 'create_question':
       return action.topic || count(words(action.answer), WORDS)
@@ -169,7 +169,7 @@ export function teaserOf(action: AiAction): string[] {
       return lines(action.body)
     case 'create_claude':
       return lines(action.summary || action.content)
-    case 'create_fix':
+    case 'create_problem':
       return lines(action.solution)
     case 'create_question':
       return lines(action.answer)

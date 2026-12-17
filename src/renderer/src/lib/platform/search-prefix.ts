@@ -14,7 +14,7 @@ export const SEARCH_PREFIX: Record<EntityType, string> = {
   client: 'кл',
   project: 'пр',
   checklist: 'чл',
-  fix: 'пм',
+  problem: 'пм',
   bookmark: 'зк',
   word: 'сл',
   event: 'пд',
@@ -35,7 +35,7 @@ export const SEARCH_PREFIX: Record<EntityType, string> = {
 export const PREFIX_HELP = '?'
 
 /** Besides the main prefix: «пб:» for «проблеми» (the section was «Помилки», prefix «пм:» stays). */
-const PREFIX_ALIASES: [string, EntityType][] = [['пб', 'fix']]
+const PREFIX_ALIASES: [string, EntityType][] = [['пб', 'problem']]
 
 const TYPE_BY_PREFIX = new Map<string, EntityType>([
   ...ENTITY_TYPES.map((t): [string, EntityType] => [SEARCH_PREFIX[t], t]),

@@ -112,9 +112,9 @@ const createClaude = claudeInputSchema.pick({ title: true, summary: true, conten
   kind: claudeInputSchema.shape.kind.catch('note')
 })
 
-const createFix = problemInputSchema
+const createProblem = problemInputSchema
   .pick({ title: true, errorText: true, cause: true, solution: true, context: true })
-  .extend(type('create_fix'))
+  .extend(type('create_problem'))
 
 const createLibrary = libraryInputSchema
   .pick({
@@ -200,7 +200,7 @@ export const aiActionSchema = z.discriminatedUnion('type', [
   createBookmark,
   createWord,
   createClaude,
-  createFix,
+  createProblem,
   createLibrary,
   createQuestion,
   createTemplate,

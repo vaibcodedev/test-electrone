@@ -61,7 +61,7 @@ export const ENTITY_ICON: Record<EntityType, LucideIcon> = {
   client: UserRound,
   project: Briefcase,
   checklist: ListChecks,
-  fix: Bug,
+  problem: Bug,
   bookmark: Bookmark,
   word: Languages,
   event: CalendarDays,
@@ -194,7 +194,7 @@ export const HUBS: NavHub[] = [
       { path: '/snippets', label: 'Сніпети', icon: CodeXml, countOf: 'snippet' },
       { path: '/components', label: 'Компоненти', icon: Component, countOf: 'component' },
       { path: '/libraries', label: 'Бібліотеки', icon: Package, countOf: 'library' },
-      { path: '/fixes', label: 'Проблеми', icon: Bug, countOf: 'fix' },
+      { path: '/problems', label: 'Проблеми', icon: Bug, countOf: 'problem' },
       { path: '/designs', label: 'Галерея', icon: Image, countOf: 'design' },
       { path: '/bookmarks', label: 'Закладки', icon: Bookmark, countOf: 'bookmark' }
     ]

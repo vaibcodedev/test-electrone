@@ -137,7 +137,7 @@ export const APP_SECTIONS: readonly AppSection[] = [
     'create_component'
   ),
   s('/libraries', 'Бібліотеки', 'База знань', 'npm-пакети', ['library'], 'create_library'),
-  s('/fixes', 'Проблеми', 'База знань', 'проблеми, рішення, помилки', ['fix'], 'create_fix'),
+  s('/problems', 'Проблеми', 'База знань', 'рішення, помилки', ['problem'], 'create_problem'),
   s('/designs', 'Галерея', 'База знань', 'скріншоти, добірки', ['design', 'moodboard']),
   s(
     '/bookmarks',

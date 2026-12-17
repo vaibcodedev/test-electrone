@@ -161,7 +161,7 @@ export const githubTokenSchema = z.object({ token: z.string().trim().max(500) })
 
 /* ───────────── Browser capture (Chrome extension bridge) ───────────── */
 
-/** Only append: old popups send the first five, extension 0.2+ adds snippet / note / fix. */
+/** Only append: old popups send the first five, extension 0.2+ adds snippet / note / problem. */
 export const CAPTURE_TARGETS = [
   'design',
   'bookmark',
@@ -170,12 +170,24 @@ export const CAPTURE_TARGETS = [
   'application',
   'snippet',
   'note',
-  'fix'
+  'problem'
 ] as const
 export type CaptureTarget = (typeof CAPTURE_TARGETS)[number]
 
+/**
+ * Names older popups send for today's targets: «Проблема» was `fix` before extension 0.4. Still accepted (saved as
+ * `problem`) and listed in /ping, so an older popup does not ask to update Vault.
+ */
+const LEGACY_CAPTURE_TARGETS = ['fix'] as const
+
+/** Every target name this Vault accepts: today's and the older ones (/ping lists them all). */
+export const ACCEPTED_CAPTURE_TARGETS = [...CAPTURE_TARGETS, ...LEGACY_CAPTURE_TARGETS] as const
+
+const currentTarget = (t: (typeof ACCEPTED_CAPTURE_TARGETS)[number]): CaptureTarget =>
+  t === 'fix' ? 'problem' : t
+
 export const captureSchema = z.object({
-  target: z.enum(CAPTURE_TARGETS),
+  target: z.enum(ACCEPTED_CAPTURE_TARGETS).transform(currentTarget),
   url: urlSchema,
   /** Popups before the 200-character titles sent up to 500: still accepted, the server clips to MAX.title. */
   title: z.string().max(500).default(''),
@@ -199,7 +211,7 @@ export const captureSchema = z.object({
   pageImage: z.string().trim().max(2048).default(''),
   /** Snippet: language guessed in the popup and maybe corrected there; a plain «text» snippet without it. */
   language: z.enum(SNIPPET_LANGUAGES).optional(),
-  /** Fix: how it was solved (optional: an error without it is saved as unresolved). */
+  /** Problem: how it was solved (optional: an error without it is saved as unresolved). */
   solution: z.string().max(200_000).default('')
 })
 export type CaptureInput = z.input<typeof captureSchema>

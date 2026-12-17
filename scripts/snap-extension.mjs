@@ -10,11 +10,11 @@
  *   <out>/<theme>/popup-saved | saved-warning | back .png   after «Зберегти» (also without the picture), «Зберегти ще»
  *   <out>/<theme>/popup-error | tags-error .png     the server refused the title / the tags
  *   <out>/<theme>/popup-snippet | snippet-so | snippet-prose | snippet-long | snippet-other | snippet-empty
- *     | snippet-code-error | snippet-saved | note | note-saved | fix | fix-solution | fix-saved .png
+ *     | snippet-code-error | snippet-saved | note | note-saved | problem | problem-solution | problem-saved .png
  *                                                  code, text and error targets
  *   <out>/<theme>/popup-snippet-remembered | remembered-prose | snippet-old-auto .png
  *                                                  the site's remembered type vs the code hint, an older Vault
- *   <out>/<theme>/popup-old-vault .png              a Vault from before extension 0.2 (no snippet / note / fix)
+ *   <out>/<theme>/popup-old-vault .png              a Vault from before extension 0.2 (no snippet / note / problem)
  *   <out>/<theme>/popup-pair-ready | pair-rekey | pair-click | pair-waiting | pair-approved | pair-denied
  *     | pair-expired | pair-error | pair-offline | pair-unsupported .png
  *                                                  «Під’єднати до Vault»: found, key gone, the click, waiting for
@@ -128,7 +128,7 @@ window.fetch = async (url, init) => {
       ...(q.get('ping') === 'nopair' ? {} : { app: 'vault', pair: 1 })
     })
   // A bridge from before extension 0.2 does not list its targets.
-  const targets = ['design', 'bookmark', 'library', 'component', 'application', 'snippet', 'note', 'fix']
+  const targets = ['design', 'bookmark', 'library', 'component', 'application', 'snippet', 'note', 'problem']
   if (String(url).endsWith('/ping'))
     return json(200, {
       ok: true,
@@ -140,7 +140,7 @@ window.fetch = async (url, init) => {
   if (q.get('capture') === 'tags') return json(400, { ok: false, error: 'Мітки: занадто довго — максимум 60 символів' })
   if (q.get('capture') === 'code') return json(400, { ok: false, error: 'Код: виділіть код на сторінці або вставте його сюди' })
   const body = JSON.parse(init?.body || '{}')
-  const section = { design: 'Галерея', bookmark: 'Закладки', library: 'Бібліотеки', component: 'Компоненти', application: 'Вакансії', snippet: 'Сніпети', note: 'Нотатки', fix: 'Помилки й рішення' }[body.target]
+  const section = { design: 'Галерея', bookmark: 'Закладки', library: 'Бібліотеки', component: 'Компоненти', application: 'Вакансії', snippet: 'Сніпети', note: 'Нотатки', problem: 'Проблеми' }[body.target]
   const warning = q.get('capture') === 'warning' ? 'Запис збережено, але скриншот додати не вдалося.' : undefined
   return json(200, { ok: true, type: body.target, id: 'x', title: body.title || 'Без назви', section, warning })
 }
@@ -378,17 +378,17 @@ const STATES = [
     new URLSearchParams({ ...POST, sel: 'Абзац', target: 'note' }),
     'save'
   ],
-  ['popup-fix', 'popup', new URLSearchParams({ ...GH_ISSUE, sel: STACK, target: 'fix' })],
+  ['popup-problem', 'popup', new URLSearchParams({ ...GH_ISSUE, sel: STACK, target: 'problem' })],
   [
-    'popup-fix-solution',
+    'popup-problem-solution',
     'popup',
-    new URLSearchParams({ ...GH_ISSUE, sel: STACK, target: 'fix' }),
+    new URLSearchParams({ ...GH_ISSUE, sel: STACK, target: 'problem' }),
     'solution'
   ],
   [
-    'popup-fix-saved',
+    'popup-problem-saved',
     'popup',
-    new URLSearchParams({ ...GH_ISSUE, sel: STACK, target: 'fix' }),
+    new URLSearchParams({ ...GH_ISSUE, sel: STACK, target: 'problem' }),
     'save'
   ],
   // A Vault without the new targets: the form asks to update it instead of failing on «Зберегти».
@@ -412,8 +412,8 @@ const TYPES = [
   'popup-snippet',
   'popup-snippet-long',
   'popup-note',
-  'popup-fix',
-  'popup-fix-solution'
+  'popup-problem',
+  'popup-problem-solution'
 ]
 // Targets are picked from the URL by the popup (suggestTarget); «target=» clicks the chip to be sure.
 const TARGET_LABEL = {
@@ -424,7 +424,7 @@ const TARGET_LABEL = {
   application: 'Вакансія',
   snippet: 'Сніпет',
   note: 'Нотатка',
-  fix: 'Помилка'
+  problem: 'Проблема'
 }
 
 for (const theme of THEMES) {

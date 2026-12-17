@@ -3,7 +3,7 @@
  * real database — created through the module APIs, edits through the registry, «Скасувати» for both.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mkdtempSync, readFileSync } from 'fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import type { AiChat, AiChatMessage, AiChatSummary } from '@shared/domain/ai-chat'
@@ -564,6 +564,51 @@ describe('the history file', () => {
     const raw = JSON.parse(readFileSync(file, 'utf8')) as { chats: unknown[] }
     expect(raw.chats).toHaveLength(2)
     expect(new ChatStore(file).list().map((c) => c.title)).toEqual(['Другий', 'Перший'])
+  })
+
+  it('a chat saved before «Проблема» became `problem` keeps its sources, actions and links', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vault-chats-'))
+    const file = join(dir, 'ai-chats.json')
+    const message = {
+      id: 'm1',
+      role: 'assistant',
+      text: 'Див. [Hydration](vault:fix/p1) [1].',
+      at: 1,
+      sources: [{ n: 1, ref: { type: 'fix', id: 'p1' }, title: 'Hydration', cited: true }],
+      actions: [
+        {
+          id: 'a1',
+          action: { type: 'create_fix', title: 'Нова', solution: 'Очистити кеш' },
+          preview: {
+            label: 'Створити проблему',
+            type: 'fix',
+            title: 'Нова',
+            fields: [],
+            target: null
+          },
+          status: 'applied',
+          problem: null,
+          result: { ref: { type: 'fix', id: 'p2' }, title: 'Нова' }
+        }
+      ]
+    }
+    writeFileSync(
+      file,
+      JSON.stringify({
+        version: 1,
+        chats: [{ id: 'c1', title: 'fix', createdAt: 1, updatedAt: 2, messages: [message] }]
+      })
+    )
+    const chat = new ChatStore(file).get('c1')
+    const m = chat?.messages[0]
+    expect(chat?.title).toBe('fix')
+    expect(m?.text).toBe('Див. [Hydration](vault:problem/p1) [1].')
+    expect(m?.sources[0].ref).toEqual({ type: 'problem', id: 'p1' })
+    expect(m?.actions[0]).toMatchObject({
+      action: { type: 'create_problem' },
+      preview: { type: 'problem' },
+      result: { ref: { type: 'problem', id: 'p2' } }
+    })
   })
 })
 

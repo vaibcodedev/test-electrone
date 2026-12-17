@@ -23,5 +23,5 @@ export const RECENT: EntitySummary[] = [
   },
   { type: 'snippet', id: 's1', title: 'Debounce-хук', subtitle: 'TypeScript', updatedAt: T0 - DAY },
   { type: 'library', id: 'l1', title: 'framer-motion', updatedAt: T0 - 3 * DAY },
-  { type: 'fix', id: 'f1', title: 'Порожнє вікно після збірки', updatedAt: T0 - 6 * DAY }
+  { type: 'problem', id: 'f1', title: 'Порожнє вікно після збірки', updatedAt: T0 - 6 * DAY }
 ]

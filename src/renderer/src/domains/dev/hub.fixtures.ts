@@ -33,7 +33,7 @@ export const RELATED: ProjectRelated = {
       viaTag: true
     },
     {
-      type: 'fix',
+      type: 'problem',
       id: 'f1',
       title: 'Hydration mismatch у футері',
       updatedAt: T0 - 5 * DAY,

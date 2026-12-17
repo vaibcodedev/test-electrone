@@ -420,7 +420,7 @@ test.describe('імпорт з JSON', () => {
   }) => {
     const { win, rpc, go } = vault
     const pages = [
-      { path: '/fixes', list: 'problems.list', toast: /Імпортовано 1 проблема/ },
+      { path: '/problems', list: 'problems.list', toast: /Імпортовано 1 проблема/ },
       { path: '/claude', list: 'claude.list', toast: /Імпортовано 2 записи/ },
       { path: '/freelance/portfolio', list: 'cases.list', toast: /Імпортовано 1 кейс/ }
     ]

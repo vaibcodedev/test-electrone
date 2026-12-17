@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import type { EntityRef } from '@shared/domain/common'
 import type { LinkSuggestion, ProjectRelated } from '@shared/domain/dev-hub'
-import { refKey } from '@shared/wikilinks'
+import { currentRefKey, refKey } from '@shared/wikilinks'
 import { useApi, useApiMutation } from '@/api/query'
 import { plural } from '@/lib/format/format'
 
@@ -11,10 +11,19 @@ const HIDDEN_KEY = 'vault:dev-hidden-suggestions'
 
 type Hidden = Record<string, string[]>
 
+/** Keys hidden before a type was renamed (`fix:` → `problem:`) stay hidden. */
 function readHidden(): Hidden {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '{}')
-    return raw && typeof raw === 'object' ? (raw as Hidden) : {}
+    if (!raw || typeof raw !== 'object') return {}
+    return Object.fromEntries(
+      Object.entries(raw as Record<string, unknown>).map(([project, keys]) => [
+        project,
+        Array.isArray(keys)
+          ? keys.filter((k): k is string => typeof k === 'string').map(currentRefKey)
+          : []
+      ])
+    )
   } catch {
     return {}
   }

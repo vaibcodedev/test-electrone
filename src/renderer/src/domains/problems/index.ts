@@ -5,7 +5,7 @@ export const manifest = defineDomain({
   id: 'problems',
   routes: [
     {
-      path: 'fixes',
+      path: 'problems',
       page: () => import('./views').then((m) => m.ProblemsPage),
       handle: { skeleton: 'list', ...SKELETON }
     }
