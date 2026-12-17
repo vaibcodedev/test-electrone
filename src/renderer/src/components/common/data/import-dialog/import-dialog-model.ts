@@ -1,5 +1,11 @@
 import { describeZodError } from '@shared/zod-locale'
-import { IMPORT_DEFS, type ImportKind } from '@shared/domain/import'
+import {
+  IMPORT_DEFS,
+  unknownImportKeys,
+  type ImportKind,
+  type UnknownImportKey
+} from '@shared/domain/import'
+import { fmtNumber, plural } from '@/lib/format/format'
 
 /** The largest file (and pasted text) the import reads. */
 export const MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -30,7 +36,45 @@ function parseJson(raw: string): unknown {
 }
 
 export type Parsed =
-  { ok: true; data: unknown; count: number; titles: string[] } | { ok: false; error: string } | null
+  | {
+      ok: true
+      data: unknown
+      count: number
+      titles: string[]
+      /** Keys the kind doesn't take: left out, named in the preview (a typo like `tag` loses data). */
+      unknown: UnknownImportKey[]
+    }
+  | { ok: false; error: string }
+  | null
+
+/** How many fields and record numbers the warning names before «і ще N». */
+const SHOWN_KEYS = 5
+const SHOWN_RECORDS = 3
+
+/** «запис 2» / «записи 1, 2, 3 і ще 4». */
+function recordsText(records: number[]): string {
+  if (records.length === 1) return `запис ${records[0]}`
+  const more = records.length - SHOWN_RECORDS
+  return `записи ${records.slice(0, SHOWN_RECORDS).join(', ')}${more > 0 ? ` і ще ${fmtNumber(more)}` : ''}`
+}
+
+/** Lines of the warning: «tag» (записи 1, 2) — можливо, «tags»?; the rest as «і ще N полів». */
+export function unknownKeyLines(keys: UnknownImportKey[]): string[] {
+  const lines = keys.slice(0, SHOWN_KEYS).map((k) => {
+    const hint = k.suggestion ? ` — можливо, «${k.suggestion}»?` : ''
+    return `«${k.path}» (${recordsText(k.records)})${hint}`
+  })
+  const more = keys.length - SHOWN_KEYS
+  if (more > 0) lines.push(`і ще ${fmtNumber(more)} ${plural(more, ['поле', 'поля', 'полів'])}`)
+  return lines
+}
+
+/** The fields alone, for the summary toast: «tag, priority». */
+export function unknownKeyNames(keys: UnknownImportKey[]): string {
+  const names = keys.slice(0, SHOWN_KEYS).map((k) => k.path)
+  const more = keys.length - SHOWN_KEYS
+  return names.join(', ') + (more > 0 ? ` і ще ${fmtNumber(more)}` : '')
+}
 
 /** The pasted text read as records of `kind`: null while empty, else the preview or a clear error. */
 export function parseImport(kind: ImportKind, raw: string): Parsed {
@@ -53,5 +97,5 @@ export function parseImport(kind: ImportKind, raw: string): Parsed {
   }
   const titles = def.preview(res.data)
   const count = Array.isArray(res.data) ? res.data.length : 1
-  return { ok: true, data: res.data, count, titles }
+  return { ok: true, data: res.data, count, titles, unknown: unknownImportKeys(def.schema, json) }
 }

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react'
-import { Braces, Copy, FileJson, FileUp } from 'lucide-react'
+import { Braces, Copy, FileJson, FileUp, TriangleAlert } from 'lucide-react'
 import { IMPORT_DEFS, IMPORT_MAX_ITEMS, importPrompt, type ImportKind } from '@shared/domain/import'
 import { copyText } from '@/components/common/actions/copy-text'
 import { fmtNumber, plural } from '@/lib/format/format'
@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Dialog,
@@ -17,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { MAX_FILE_BYTES } from './import-dialog-model'
+import { MAX_FILE_BYTES, unknownKeyLines } from './import-dialog-model'
 import { useImportDialog, type ImportTab } from './use-import-dialog'
 
 /**
@@ -148,6 +149,25 @@ export function ImportDialog({
                 )}
               </div>
             </div>
+          )}
+          {parsed?.ok && parsed.unknown.length > 0 && (
+            <Alert variant="warn" role="status" className="shrink-0">
+              <TriangleAlert />
+              <AlertTitle>Невідомі поля пропущено</AlertTitle>
+              <AlertDescription>
+                <ul className="flex flex-col gap-0.5">
+                  {unknownKeyLines(parsed.unknown).map((line) => (
+                    <li key={line} className="break-all">
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  Інші поля імпортуються як звичайно. Якщо пропущене поле потрібне — звірте назву з
+                  прикладом: можливо, в ній помилка.
+                </p>
+              </AlertDescription>
+            </Alert>
           )}
         </DialogBody>
 
