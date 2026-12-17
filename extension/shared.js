@@ -11,12 +11,27 @@ export const TARGETS = [
   { id: 'snippet', label: 'Сніпет' },
   { id: 'component', label: 'Компонент' },
   { id: 'library', label: 'Бібліотека' },
-  { id: 'fix', label: 'Проблема' },
+  { id: 'problem', label: 'Проблема' },
   { id: 'bookmark', label: 'Закладка' },
   { id: 'note', label: 'Нотатка' },
   { id: 'design', label: 'Дизайн' },
   { id: 'application', label: 'Вакансія' }
 ]
+
+/** Older names of today's targets: Vault before beta.111 and extension before 0.4 call «Проблема» `fix`. */
+const RENAMED_TARGETS = { fix: 'problem' }
+
+/** A target remembered or drafted by an older extension → today's id. */
+export const currentTarget = (id) => (Object.hasOwn(RENAMED_TARGETS, id) ? RENAMED_TARGETS[id] : id)
+
+/** The name a bridge knows `id` by: today's, or the older one an older Vault lists in /ping. */
+export function bridgeTarget(id, serverTargets) {
+  if (!serverTargets || serverTargets.includes(id)) return id
+  const old = Object.keys(RENAMED_TARGETS).find(
+    (name) => RENAMED_TARGETS[name] === id && serverTargets.includes(name)
+  )
+  return old ?? id
+}
 
 /** What a bridge without the `targets` list in /ping accepts. */
 export const LEGACY_TARGETS = ['design', 'bookmark', 'library', 'component', 'application']
@@ -190,7 +205,7 @@ async function rememberTarget(url, target) {
   const host = hostOf(url)
   if (!host) return
   const { targets = {} } = await chrome.storage.local.get('targets')
-  targets[host] = target
+  targets[host] = currentTarget(target)
   await chrome.storage.local.set({ targets })
 }
 
