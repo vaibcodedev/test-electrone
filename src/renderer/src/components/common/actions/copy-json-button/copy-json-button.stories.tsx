@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CopyJsonButton } from './copy-json-button'
 
-const getData = (): unknown => [{ title: 'Нотатки до співбесіди', body: 'Повторити замикання' }]
+const getData = (): unknown => [
+  { title: 'Нотатки до співбесіди', body: 'Повторити замикання', tags: ['співбесіда'] }
+]
 
 const meta = {
   title: 'Common/Actions/CopyJsonButton',

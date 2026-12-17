@@ -17,6 +17,12 @@ export const Open: Story = {}
 
 export const OtherKind: Story = { args: { kind: 'question' } }
 
+/** One template or several in an array: «Вставити приклад» shows the single one, with its tags. */
+export const Checklists: Story = { args: { kind: 'checklist' } }
+
+/** Every bookmark field: description, «У читанні», status, progress, rating, tags. */
+export const Bookmarks: Story = { args: { kind: 'bookmark' } }
+
 function WithTrigger(): ReactElement {
   const [open, setOpen] = useState(false)
   return (
