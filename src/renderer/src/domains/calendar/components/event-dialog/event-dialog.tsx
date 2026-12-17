@@ -16,6 +16,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Field } from '@/components/common/form/field'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
@@ -162,7 +163,7 @@ function EventDialogForm({
               )}
               <EventTimeFields form={form} setForm={setForm} endBeforeStart={endBeforeStart} />
               <ReminderFields form={form} setForm={setForm} />
-              <div className="grid grid-cols-2 gap-3">
+              <FieldRow>
                 <Field label="Повтор">
                   <Select
                     value={form.recurrence}
@@ -180,7 +181,7 @@ function EventDialogForm({
                     </SelectContent>
                   </Select>
                 </Field>
-              </div>
+              </FieldRow>
               <Field label="Колір">
                 <ColorSwatches
                   colors={swatches}
