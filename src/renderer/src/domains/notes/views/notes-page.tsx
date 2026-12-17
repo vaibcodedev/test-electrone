@@ -1,6 +1,7 @@
 /** General notes — everything that is not Claude-specific. Optional folders + global tags. */
 import { useState, type ReactElement } from 'react'
 import { NotebookPen, Plus } from 'lucide-react'
+import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -21,7 +22,10 @@ import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { noteMenu } from '../model/menu'
+import { noteJson } from '../model/note-json'
 import { NEW_TITLE, NO_FOLDER, VIEW_KEY } from '../model/constants'
 import { ROW_HEIGHT } from '../model/skeleton'
 import { NoteDetail } from '../components/note-detail'
@@ -43,15 +47,11 @@ export function NotesPage(): ReactElement {
   const base = { search: q || undefined, tagId, favorite: favorite || undefined }
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const list = useInfiniteApi(
-    'notes',
-    'list',
-    {
-      ...base,
-      folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
-    },
-    { empty: baseEmpty }
-  )
+  const query = {
+    ...base,
+    folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
+  }
+  const list = useInfiniteApi('notes', 'list', query, { empty: baseEmpty })
   // Folder counters under the same search, tag and «Обране», so the filter never promises notes the result lacks.
   const { data: counts = NO_COUNTS } = useApi('notes', 'folderCounts', base)
   const openRecord = useInPlaceApi('notes', 'get', openId ?? '', { enabled: !!openId })
@@ -104,6 +104,13 @@ export function NotesPage(): ReactElement {
         actions={
           <>
             {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+            <CopyJsonButton
+              what="Нотатки"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.notes.list(query)).map(noteJson)}
+            />
+            <ImportButton kind="note" onImported={(id) => id && setOpen(id)} />
             <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
               <Plus /> Нотатка
             </Button>

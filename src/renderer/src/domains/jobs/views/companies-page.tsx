@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactElement } from 'react'
 import { Building2, Plus, Star } from 'lucide-react'
+import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { countLabel, plural } from '@/lib/format/format'
@@ -24,7 +25,10 @@ import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { bindMenu } from '@/components/common/record-menu'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { COMPANY_ROW } from '../model/skeleton'
+import { companyJson } from '../model/company-json'
 import { companyMenu } from '../model/menu'
 import { COMPANY_L } from '../model/limits'
 import { CompanyEditor } from '../components/companies/company-editor'
@@ -200,10 +204,21 @@ export function CompaniesPage(): ReactElement {
             : 'Стек, контакти HR, думки працівників та історія ваших відгуків у кожну компанію.'
         }
         actions={
-          // Lime = the N key: «N» puts the cursor into «Нова компанія…».
-          <Button variant="lime" onClick={focusNew}>
-            <Plus /> Компанія
-          </Button>
+          <>
+            <CopyJsonButton
+              what="Компанії"
+              disabled={!list.items.length}
+              // The whole found list, fetched on click — not just the pages loaded so far.
+              getData={async () =>
+                (await api.jobs.companies({ search: debounced || undefined })).map(companyJson)
+              }
+            />
+            <ImportButton kind="company" onImported={(id) => id && setOpenId(id)} />
+            {/* Lime = the N key: «N» puts the cursor into «Нова компанія…». */}
+            <Button variant="lime" onClick={focusNew}>
+              <Plus /> Компанія
+            </Button>
+          </>
         }
       >
         <FilterBar
