@@ -1,6 +1,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactElement,
@@ -12,6 +13,7 @@ import { withViewTransition } from '@/lib/motion/view-transition'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { useUi } from '@/stores/ui-store'
 import { DetailShownContext } from './detail-shown'
+import { DetailExpandContext } from './detail-expand'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import {
   DETAIL_MIN_HEIGHT_PX,
@@ -61,9 +63,18 @@ export function MasterDetail({
   const group = useRef<HTMLDivElement>(null)
   const [narrow, measureRef] = useOverlayMode(group)
   const frame = usePageFrame()
+  // «На всю сторінку» (DetailPane): the record covers the page while this one stays open — another one opens beside
+  // the list again. Not offered when it covers the page anyway.
+  const [expandedFor, setExpandedFor] = useState<string | null>(null)
+  const canExpand = !narrow && !frame?.whole
+  const expanded = canExpand && !!open && expandedFor === open
+  const expand = useMemo(
+    () => (canExpand ? { expanded, toggle: () => setExpandedFor(expanded ? null : open) } : null),
+    [canExpand, expanded, open]
+  )
   // A page that scrolls as one (too short for its header and the list): a pane beside the list would scroll away
   // with it, so the record covers the page, as on a narrow one.
-  const overlay = narrow || !!frame?.whole
+  const overlay = narrow || !!frame?.whole || expanded
   useEffect(() => {
     if (!holding && !closing) return
     const exit = heldLeaving ? 0 : paneExitMs()
@@ -157,7 +168,7 @@ export function MasterDetail({
               closing && 'pointer-events-none animate-pane-out'
             )}
           >
-            {shown}
+            <DetailExpandContext.Provider value={expand}>{shown}</DetailExpandContext.Provider>
           </ResizablePanel>
         </>
       )}

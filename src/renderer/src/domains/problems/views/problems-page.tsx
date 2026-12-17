@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import { Bug, Plus } from 'lucide-react'
+import { Bug } from 'lucide-react'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
@@ -8,7 +8,6 @@ import { VirtualCollection } from '@/components/common/data/virtual-list'
 import { ViewToggle } from '@/components/common/data/view-toggle'
 import { useCollectionView } from '@/hooks/ui/use-collection-view'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
-import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -23,6 +22,7 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
+import { QuickCreate } from '@/components/common/record/quick-create'
 import { problemMenu } from '../model/menu'
 import { problemJson } from '../model/problem-json'
 import {
@@ -54,7 +54,9 @@ export function ProblemsPage(): ReactElement {
   const list = useInfiniteApi('problems', 'list', query, { empty: baseEmpty })
   const openRecord = useInPlaceApi('problems', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
-  const create = useApiMutation('problems', 'create')
+  // A problem is created from a typed title only (saveModel 'auto': no empty «Нова проблема» in the list); it opens
+  // beside the list, already editable.
+  const create = useApiMutation('problems', 'create', { openInEdit: false })
 
   const stateChips = presentChips(
     RESOLVED_FILTERS,
@@ -72,16 +74,6 @@ export function ProblemsPage(): ReactElement {
     setResolved(undefined)
   }
 
-  const createNew = async (): Promise<void> => {
-    if (create.isPending) return
-    try {
-      const created = await create.mutateAsync({ title: 'Нова проблема', resolved: false })
-      setOpen(created.id)
-    } catch {
-      // useApiMutation has already shown the error toast; there is nothing to open.
-    }
-  }
-
   return (
     <Page>
       <PageHeader
@@ -97,9 +89,6 @@ export function ProblemsPage(): ReactElement {
               getData={async () => (await api.problems.list(query)).map(problemJson)}
             />
             <ImportButton kind="fix" onImported={(id) => id && setOpen(id)} />
-            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-              <Plus /> Проблема
-            </Button>
           </>
         }
       >
@@ -127,58 +116,62 @@ export function ProblemsPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <VirtualCollection
-              className="-ml-1 -mr-3 px-1"
-              view={view}
-              source={list}
-              getKey={(x) => x.id}
-              activeKey={openId}
-              empty={
-                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
-                !list.isLoading &&
-                !list.isPlaceholderData &&
-                (filtered ? (
-                  <NoResults
-                    icon={Bug}
-                    hint={noResultsHint(q, !!(tagId || resolved || favorite))}
-                    onReset={resetFilters}
-                  />
-                ) : (
-                  <EmptyState
-                    illustration="tool"
-                    title="Проблем поки немає"
-                    hint="Запишіть проблему разом із рішенням, і за півроку пошук знайде його, а не доведеться шукати знову."
-                    cta={{
-                      label: 'Записати проблему',
-                      icon: Plus,
-                      onClick: () => void createNew()
-                    }}
-                  />
-                ))
-              }
-              tiles={{
-                ...TEXT_TILE,
-                render: (f) => (
-                  <ProblemTile
-                    problem={f}
-                    active={f.id === openId}
-                    onOpen={() => setOpen(f.id)}
-                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
-                  />
-                )
-              }}
-              rows={{
-                estimateSize: ROW_HEIGHT,
-                render: (f) => (
-                  <ProblemRow
-                    problem={f}
-                    active={f.id === openId}
-                    onOpen={() => setOpen(f.id)}
-                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
-                  />
-                )
-              }}
-            />
+            <div className="flex min-h-0 flex-1 flex-col gap-2">
+              <QuickCreate
+                label="Нова проблема"
+                placeholder="Нова проблема: назва й Enter"
+                pending={create.isPending}
+                create={(title) => create.mutateAsync({ title, resolved: false })}
+                onCreated={setOpen}
+              />
+              <VirtualCollection
+                className="-ml-1 -mr-3 px-1"
+                view={view}
+                source={list}
+                getKey={(x) => x.id}
+                activeKey={openId}
+                empty={
+                  // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                  !list.isLoading &&
+                  !list.isPlaceholderData &&
+                  (filtered ? (
+                    <NoResults
+                      icon={Bug}
+                      hint={noResultsHint(q, !!(tagId || resolved || favorite))}
+                      onReset={resetFilters}
+                    />
+                  ) : (
+                    <EmptyState
+                      illustration="tool"
+                      title="Проблем поки немає"
+                      hint="Напишіть назву проблеми в полі вище й натисніть Enter. Запишіть і рішення, і за півроку пошук знайде його, а не доведеться шукати знову."
+                    />
+                  ))
+                }
+                tiles={{
+                  ...TEXT_TILE,
+                  render: (f) => (
+                    <ProblemTile
+                      problem={f}
+                      active={f.id === openId}
+                      onOpen={() => setOpen(f.id)}
+                      menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
+                    />
+                  )
+                }}
+                rows={{
+                  estimateSize: ROW_HEIGHT,
+                  render: (f) => (
+                    <ProblemRow
+                      problem={f}
+                      active={f.id === openId}
+                      onOpen={() => setOpen(f.id)}
+                      menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
+                    />
+                  )
+                }}
+              />
+            </div>
           }
           detail={
             openRecord.failed ? (

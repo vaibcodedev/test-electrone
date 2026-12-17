@@ -16,11 +16,14 @@ const DISCARD_DELAY_MS = 800
 export function useDiscardDraftOnLeave(
   type: EntityRef['type'],
   id: string,
-  where: string
+  where: string,
+  /** false — a type without drafts (saveModel 'auto'): nothing to discard. */
+  enabled = true
 ): RefObject<string | null> {
   const mounted = useRef<string | null>(null)
   useEffect(() => {
     mounted.current = id
+    if (!enabled) return () => void (mounted.current = null)
     // The late discard must spare the draft if «+ Створити» hands it out again meanwhile (another editor).
     const openedAt = Date.now()
     return () => {
@@ -33,6 +36,6 @@ export function useDiscardDraftOnLeave(
           .catch((e) => reportError(e, `${where}:discardDraft`))
       }, DISCARD_DELAY_MS)
     }
-  }, [type, id, where])
+  }, [type, id, where, enabled])
   return mounted
 }

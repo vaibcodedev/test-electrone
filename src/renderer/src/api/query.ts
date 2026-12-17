@@ -120,6 +120,17 @@ export async function flushAndSettle(): Promise<{ failed: number }> {
   return { failed }
 }
 
+/** The latest autosave was rejected by main (too long, out of range): an `auto` record must not say «Збережено». */
+export function lastAutosaveFailed(): boolean {
+  let last: { status: string; at: number } | null = null
+  for (const m of queryClient.getMutationCache().getAll()) {
+    if (!autosaves.has(m)) continue
+    const at = m.state.submittedAt
+    if (!last || at >= last.at) last = { status: m.state.status, at }
+  }
+  return last?.status === 'error'
+}
+
 let invalidateTimer: ReturnType<typeof setTimeout> | null = null
 
 /**

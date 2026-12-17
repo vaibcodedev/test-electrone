@@ -112,7 +112,6 @@ export abstract class KnowledgeEntities {
     const problem: EntityDescriptor = {
       type: 'fix',
       table: problems,
-      draft: { titleField: 'title', contentFields: ['errorText', 'cause', 'solution', 'context'] },
       searchDoc: (r) => ({
         title: r.title,
         body: `${r.errorText}\n${r.cause}\n${r.solution}\n${r.context}`

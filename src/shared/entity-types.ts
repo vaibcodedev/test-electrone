@@ -47,11 +47,22 @@ export const AI_PRIVATE_TYPES: readonly EntityType[] = ['debt', 'finplan', 'devP
 export const isAiPrivate = (type: string): boolean =>
   (AI_PRIVATE_TYPES as readonly string[]).includes(type)
 
+/**
+ * How an open record keeps what is typed (docs/design-system.md → Перегляд і редагування запису):
+ * - `explicit` — view first, «Редагувати» / «Зберегти» / «Скасувати» (money, CRM, records with validation);
+ * - `auto` — always editable, saves itself, no «Зберегти» / «Скасувати» at all; created only from a typed title
+ *   (no empty «Нова …» record in the list). Knowledge and text.
+ * One model per record type, never both in one form.
+ */
+export type SaveModel = 'explicit' | 'auto'
+
 export interface EntityTypeMeta {
   label: string
   plural: string
   /** Route builder for the renderer; kept here so main (notifications/export) can use it too. */
   route: (id: string) => string
+  /** Default `explicit`: a type moves to `auto` here, the record pane and editors follow by themselves. */
+  saveModel?: SaveModel
 }
 
 export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
@@ -67,7 +78,12 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
   client: { label: 'Клієнт', plural: 'Клієнти', route: (id) => `/clients/${id}` },
   project: { label: 'Проєкт', plural: 'Проєкти', route: (id) => `/projects/${id}` },
   checklist: { label: 'Чек-лист', plural: 'Чек-листи', route: (id) => `/checklists/${id}` },
-  fix: { label: 'Проблема', plural: 'Проблеми', route: (id) => `/fixes?open=${id}` },
+  fix: {
+    label: 'Проблема',
+    plural: 'Проблеми',
+    route: (id) => `/fixes?open=${id}`,
+    saveModel: 'auto'
+  },
   bookmark: { label: 'Закладка', plural: 'Закладки', route: (id) => `/bookmarks?open=${id}` },
   word: { label: 'Слово', plural: 'Англійська', route: (id) => `/english?open=${id}` },
   event: { label: 'Подія', plural: 'Календар', route: (id) => `/calendar?open=${id}` },
@@ -104,8 +120,13 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
   }
 }
 
+/** The record type's save model; unknown or unmarked types are `explicit`. */
+export const saveModelOf = (type: EntityType | undefined): SaveModel =>
+  (type && ENTITY_META[type].saveModel) || 'explicit'
+
 /**
- * Titles a record gets from a «+ Створити» button, per type. A record that still has one of these titles,
+ * Titles a record gets from a «+ Створити» button, per type (only `explicit` types: an `auto` one is created from a
+ * typed title, never as an empty draft). A record that still has one of these titles,
  * was never edited and has no content is a *draft*: creating another one reuses it, closing it discards it
  * (docs/design-system.md → Формы → Пустые записи). Old Russian defaults stay here so existing drafts match.
  */
@@ -126,7 +147,6 @@ export const DRAFT_TITLES: Partial<Record<EntityType, readonly string[]>> = {
     'Новый промт'
   ],
   snippet: ['Новий сніпет', 'Новый сниппет'],
-  fix: ['Нова проблема', 'Нова помилка', 'Новая ошибка'],
   component: ['Новий компонент', 'Новый компонент'],
   bookmark: ['Нова закладка', 'Новая закладка'],
   moodboard: ['Нова добірка', 'Новая подборка'],
