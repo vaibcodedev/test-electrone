@@ -1,5 +1,4 @@
-import { Field } from '@/components/common/form/field'
-import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Copy } from 'lucide-react'
 import {
   PURPOSE_LABEL,
@@ -8,24 +7,20 @@ import {
   templateVersions,
   type MessageTemplate,
   type TemplatePatch,
-  type TemplatePurpose,
   type TemplateVersion
 } from '@shared/domain/freelance'
 import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/form/limits'
 import { Button } from '@/components/ui/button'
-import { Kbd } from '@/components/common/data/kbd'
-import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { TagDot } from '@/components/common/record/tags'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
+import { OptionalFields } from '@/components/common/record/optional-fields'
+import { PropertyRow } from '@/components/common/record/property-row'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
-import {
-  AutoTitle,
-  EditorStack,
-  EnumSelect,
-  TextareaBlock
-} from '@/components/common/editor/autosave'
+import { AutoTitle, EditorStack, TextareaBlock } from '@/components/common/editor/autosave'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
-import { PurposeBadge } from '../purpose-badge'
+import { PURPOSE_COLOR } from '../../../model/purpose-colors'
 import { SituationCombobox } from '../situation-combobox'
 import { TemplateVersionsBar } from '../template-versions-bar'
 import { nextVersionName, removeVersionPatch } from '../../../model/template-versions'
@@ -35,23 +30,11 @@ import { TemplateVariables } from '../template-variables'
 
 const TPL_L = limitsOf(templateInputSchema)
 
-const PURPOSE_OPTIONS = TEMPLATE_PURPOSES.map((p) => ({ value: p, label: PURPOSE_LABEL[p] }))
-
-/** «Для чого» in the record: the coloured label while reading, a Select in «Редагувати». */
-function PurposeField({
-  value,
-  onChange
-}: {
-  value: TemplatePurpose
-  onChange: (purpose: TemplatePurpose) => void
-}): ReactElement {
-  const readOnly = useReadOnly()
-  return readOnly ? (
-    <PurposeBadge purpose={value} />
-  ) : (
-    <EnumSelect options={PURPOSE_OPTIONS} value={value} onChange={onChange} ariaLabel="Для чого" />
-  )
-}
+const PURPOSE_OPTIONS = TEMPLATE_PURPOSES.map((p) => ({
+  value: p,
+  label: PURPOSE_LABEL[p],
+  dot: <TagDot color={PURPOSE_COLOR[p]} />
+}))
 
 export function TemplateDetail({
   t,
@@ -87,6 +70,21 @@ export function TemplateDetail({
     else saveVersions(latest.current.map((x, k) => (k === i - 1 ? { ...x, ...v } : x)))
   }
   const current = all[active]
+  const triggerLabel = isTalk ? 'Фраза клієнта' : 'Коли використовувати'
+  const triggerField = {
+    id: 'trigger',
+    label: triggerLabel,
+    filled: !!t.trigger,
+    content: (
+      <TextareaBlock
+        label={triggerLabel}
+        value={t.trigger}
+        maxLength={TPL_L.trigger}
+        onSave={(trigger) => save({ trigger })}
+        placeholder={isTalk ? 'How are you doing?' : 'Напр.: клієнт запитав про терміни'}
+      />
+    )
+  }
   const anyText = all.some((v) => v.body.trim())
 
   return (
@@ -94,12 +92,8 @@ export function TemplateDetail({
       entity={entity}
       onClose={onClose}
       onDelete={() => remove.mutate(t.id)}
-      emptyHint={
-        <>
-          Тексту шаблону ще немає. Натисніть «Редагувати» або <Kbd>E</Kbd> і напишіть відповідь —
-          змінні у фігурних дужках заповните під час копіювання.
-        </>
-      }
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       headerExtra={
         anyText ? (
           <CopyTemplateButton template={t} version={active} />
@@ -120,20 +114,6 @@ export function TemplateDetail({
           updatedAt={t.updatedAt}
           files={false}
         >
-          {/* No value: a main from before the field (dev not restarted) — no empty block. */}
-          {t.purpose && (
-            <Field label="Для чого">
-              <PurposeField value={t.purpose} onChange={(purpose) => save({ purpose })} />
-            </Field>
-          )}
-          <Field label="Ситуація" htmlFor={`situation-${t.id}`}>
-            <SituationCombobox
-              id={`situation-${t.id}`}
-              value={t.situation}
-              maxLength={TPL_L.situation}
-              onChange={(situation) => save({ situation })}
-            />
-          </Field>
           <TemplateResults t={t} />
         </EntityAside>
       }
@@ -145,13 +125,25 @@ export function TemplateDetail({
           maxLength={TPL_L.title}
           placeholder="Назва шаблону"
         />
-        <TextareaBlock
-          label={isTalk ? 'Фраза клієнта' : 'Коли використовувати'}
-          value={t.trigger}
-          maxLength={TPL_L.trigger}
-          onSave={(trigger) => save({ trigger })}
-          placeholder={isTalk ? 'How are you doing?' : 'Напр.: клієнт запитав про терміни'}
-        />
+        {/* Layout B: purpose and situation as chips under the title, the text at full width, the empty extras folded. */}
+        <PropertyRow>
+          {/* No value: a main from before the field (dev not restarted) — no empty chip. */}
+          {t.purpose && (
+            <ChoiceChip
+              label="Для чого"
+              value={t.purpose}
+              options={PURPOSE_OPTIONS}
+              onChange={(purpose) => save({ purpose })}
+            />
+          )}
+          <SituationCombobox
+            chip="Ситуація"
+            value={t.situation}
+            maxLength={TPL_L.situation}
+            onChange={(situation) => save({ situation })}
+          />
+        </PropertyRow>
+        <OptionalFields fields={[triggerField]} />
         <TemplateVersionsBar
           all={all}
           active={active}
@@ -185,12 +177,23 @@ export function TemplateDetail({
           className="min-h-48 text-lead leading-relaxed"
         />
         <TemplateVariables body={current.body} />
-        <TextareaBlock
-          label="Нотатка для себе"
-          value={t.note}
-          maxLength={TPL_L.note}
-          onSave={(note) => save({ note })}
-          placeholder="Напр.: не для клієнтів із фіксованим бюджетом"
+        <OptionalFields
+          fields={[
+            {
+              id: 'note',
+              label: 'Нотатка для себе',
+              filled: !!t.note,
+              content: (
+                <TextareaBlock
+                  label="Нотатка для себе"
+                  value={t.note}
+                  maxLength={TPL_L.note}
+                  onSave={(note) => save({ note })}
+                  placeholder="Напр.: не для клієнтів із фіксованим бюджетом"
+                />
+              )
+            }
+          ]}
         />
       </EditorStack>
     </DetailPane>

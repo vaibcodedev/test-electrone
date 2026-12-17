@@ -7,12 +7,12 @@ import {
   type QuestionGroup
 } from '@shared/domain/jobs'
 import { FilterChips } from '@/components/common/data/filter-chips'
-import { Segmented } from '@/components/common/form/segmented'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
 import { QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../../../model/labels'
 
 /**
- * Category of a question as the user thinks about it: «Технічні / Нетехнічні» first,
- * then (only for non-technical) what kind — stored as the existing category enum.
+ * Category of a question as the user thinks about it, as chips in the property row: «Тип  Технічні / Нетехнічні»
+ * first, then (only for non-technical) «Вид» — stored as the existing category enum.
  */
 export function QuestionCategoryPicker({
   value,
@@ -23,18 +23,16 @@ export function QuestionCategoryPicker({
 }): ReactElement {
   const group = groupOf(value)
   return (
-    <div className="flex flex-col gap-2">
-      <Segmented
-        className="w-fit!"
+    <>
+      <ChoiceChip<QuestionGroup>
+        label="Тип"
         value={group}
-        onChange={(g) => onChange(g === 'technical' ? 'technical' : 'behavioral')}
+        onChange={(g) => g !== group && onChange(g === 'technical' ? 'technical' : 'behavioral')}
         options={QUESTION_GROUPS.map((g) => ({ value: g, label: QUESTION_GROUP_LABEL[g] }))}
       />
       {group === 'nontechnical' && (
-        // A record value, not a filter: a neutral segment (docs/design-system.md → Переключатели).
-        <Segmented
-          size="xs"
-          className="w-fit data-[variant=segment]:flex-wrap"
+        <ChoiceChip<QuestionCategory>
+          label="Вид"
           value={value}
           onChange={onChange}
           options={NON_TECH_CATEGORIES.map((c) => ({
@@ -43,7 +41,7 @@ export function QuestionCategoryPicker({
           }))}
         />
       )}
-    </div>
+    </>
   )
 }
 

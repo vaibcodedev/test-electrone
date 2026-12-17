@@ -11,13 +11,16 @@ export function NicheCombobox({
   id,
   value,
   onChange,
-  maxLength
+  maxLength,
+  chip
 }: {
   id?: string
   value: string
   onChange: (v: string) => void
   /** The schema limit of the field the value goes to. */
   maxLength?: number
+  /** The trigger as a chip («Тип завдання  …») in a record's property row. */
+  chip?: string
 }): ReactElement {
   const { data: niches = [] } = useApi('proposals', 'niches')
   const options = [...new Set([value, ...niches].filter(Boolean))].map((n) => ({
@@ -27,6 +30,7 @@ export function NicheCombobox({
   return (
     <Combobox
       id={id}
+      chip={chip}
       value={value || null}
       options={options}
       onChange={(v) => onChange(v ?? '')}

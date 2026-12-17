@@ -1,27 +1,20 @@
-import { useId, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { ExternalLink } from 'lucide-react'
 import {
   BOOKMARK_DESCRIPTION_MAX,
   BOOKMARK_KINDS,
   type Bookmark,
-  type BookmarkKind,
   type BookmarkPatch
 } from '@shared/domain/bookmarks'
 import { useApiMutation } from '@/api/query'
 import { fmtDate, fmtRelative } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
-import { Field } from '@/components/common/form/field'
 import { LinkInput } from '@/components/common/form/link-input'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
+import { OptionalFields } from '@/components/common/record/optional-fields'
+import { PropertyRow } from '@/components/common/record/property-row'
 import {
   AutoMarkdown,
   AutoTitle,
@@ -41,7 +34,7 @@ import { SiteIcon } from '../site-icon'
 
 /**
  * A bookmark beside the list: the site's picture (or its icon and name), title, what the site says, the link,
- * «У читанні» with status / progress / rating only when on, notes. The aside: kind, «Оновити дані сайту», dates.
+ * notes, «У читанні» with status / progress / rating only when on; the kind is a chip under the title. The aside: «Оновити дані сайту», dates.
  */
 export function BookmarkDetail({
   item,
@@ -58,7 +51,6 @@ export function BookmarkDetail({
   const openSite = useOpenSite()
   const save = (patch: BookmarkPatch): void => update.mutate({ id: item.id, patch })
   const entity = { type: 'bookmark' as const, id: item.id }
-  const kindId = useId()
   const web = /^https?:\/\//i.test(item.url)
 
   return (
@@ -86,29 +78,6 @@ export function BookmarkDetail({
           createdAt={item.createdAt}
           updatedAt={item.updatedAt}
         >
-          {/* Six kinds don't fit a segment in the narrow column: a select. */}
-          <Field label="Тип" htmlFor={kindId}>
-            <Select
-              value={item.kind}
-              onValueChange={(kind) => save({ kind: kind as BookmarkKind })}
-            >
-              <SelectTrigger id={kindId} size="sm" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {BOOKMARK_KINDS.map((k) => {
-                    const Icon = KIND_ICON[k]
-                    return (
-                      <SelectItem key={k} value={k}>
-                        <Icon /> {KIND_LABEL[k]}
-                      </SelectItem>
-                    )
-                  })}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
           {web && <RefreshSiteButton id={item.id} />}
           {(item.lastOpenedAt || (item.reading && item.finishedAt)) && (
             <div className="flex flex-col gap-1 text-caption text-muted-foreground">
@@ -147,20 +116,24 @@ export function BookmarkDetail({
           onSave={(title) => save({ title })}
           maxLength={LIMITS.title}
         />
-        <TextareaBlock
-          label="Про сайт"
-          value={item.description}
-          onSave={(description) => save({ description })}
-          maxLength={BOOKMARK_DESCRIPTION_MAX}
-          placeholder="Що це за сайт і чим корисний"
-        />
+        {/* Layout B: the kind as a chip under the title, the link and notes at full width, the empty extras folded. */}
+        <PropertyRow>
+          <ChoiceChip
+            label="Тип"
+            value={item.kind}
+            onChange={(kind) => save({ kind })}
+            options={BOOKMARK_KINDS.map((k) => {
+              const Icon = KIND_ICON[k]
+              return { value: k, label: KIND_LABEL[k], dot: <Icon className="size-4" /> }
+            })}
+          />
+        </PropertyRow>
         <LinkInput
           label="Посилання"
           value={item.url}
           onSave={(url) => save({ url })}
           maxLength={LIMITS.url}
         />
-        <ReadingFields item={item} onSave={save} />
         <AutoMarkdown
           label="Нотатки"
           value={item.notes}
@@ -168,6 +141,25 @@ export function BookmarkDetail({
           placeholder="Головні думки, цитати, що застосувати"
           maxLength={LIMITS.notes}
         />
+        <OptionalFields
+          fields={[
+            {
+              id: 'description',
+              label: 'Про сайт',
+              filled: !!item.description,
+              content: (
+                <TextareaBlock
+                  label="Про сайт"
+                  value={item.description}
+                  onSave={(description) => save({ description })}
+                  maxLength={BOOKMARK_DESCRIPTION_MAX}
+                  placeholder="Що це за сайт і чим корисний"
+                />
+              )
+            }
+          ]}
+        />
+        <ReadingFields item={item} onSave={save} />
       </EditorStack>
     </DetailPane>
   )

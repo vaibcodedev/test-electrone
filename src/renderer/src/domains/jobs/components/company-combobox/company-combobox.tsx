@@ -33,13 +33,16 @@ export function CompanyCombobox({
   value,
   onChange,
   showLink = true,
-  allowText = true
+  allowText = true,
+  chip
 }: {
   value: CompanyValue
   onChange: (value: CompanyValue) => void
   showLink?: boolean
   /** false — only a company card can be chosen (a question stores just companyId). */
   allowText?: boolean
+  /** The trigger as a chip («Компанія  …», empty — «+ Компанія») in a record's property row. */
+  chip?: string
 }): ReactElement {
   // View mode: a link to the company card (or plain text), no picker — it would change the record outside «Редагувати».
   const readOnly = useReadOnly()
@@ -98,19 +101,40 @@ export function CompanyCombobox({
       <Popover open={open} onOpenChange={setOpen}>
         {/* Stays a button role (no role="combobox"): e2e flows2-jobs finds it as the «Компанія» button. */}
         <PopoverTrigger asChild>
-          <Button
-            variant="field"
-            aria-expanded={open}
-            className={cn('min-w-0 flex-1 justify-between', !label && 'text-muted-foreground')}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <Building2 className="shrink-0 text-muted-foreground" />
-              <span className="truncate">
-                {label || (gone ? 'Компанія в кошику або видалена' : 'Компанія')}
+          {chip ? (
+            <Button
+              variant="soft"
+              size="sm"
+              aria-expanded={open}
+              className="max-w-full min-w-0"
+              title={label || undefined}
+            >
+              {label ? (
+                <>
+                  <span className="text-muted-foreground">{chip}</span>
+                  <span className="min-w-0 truncate">{label}</span>
+                </>
+              ) : (
+                <>
+                  <Plus /> {chip}
+                </>
+              )}
+            </Button>
+          ) : (
+            <Button
+              variant="field"
+              aria-expanded={open}
+              className={cn('min-w-0 flex-1 justify-between', !label && 'text-muted-foreground')}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Building2 className="shrink-0 text-muted-foreground" />
+                <span className="truncate">
+                  {label || (gone ? 'Компанія в кошику або видалена' : 'Компанія')}
+                </span>
               </span>
-            </span>
-            <ChevronsUpDown className="opacity-50" />
-          </Button>
+              <ChevronsUpDown className="opacity-50" />
+            </Button>
+          )}
         </PopoverTrigger>
         <PopoverContent className="w-72 p-0" align="start">
           <Command>

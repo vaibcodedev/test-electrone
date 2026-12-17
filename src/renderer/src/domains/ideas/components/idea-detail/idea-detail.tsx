@@ -4,20 +4,12 @@ import { SquareKanban, ArrowUpRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { IDEA_STATUSES, type Idea, type IdeaPatch, type IdeaStatus } from '@shared/domain/ideas'
 import { useApiMutation } from '@/api/query'
-import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
-import { InlineTitle } from '@/components/common/record/inline-title'
-import { Field } from '@/components/common/form/field'
-import { MarkdownField } from '@/components/common/editor/markdown'
+import { PropertyRow } from '@/components/common/record/property-row'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
+import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
 import { Button } from '@/components/ui/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select'
 import { IDEA_STATUS_LABEL, IMPACT_LABEL } from '../../model/labels'
 import { LIMITS } from '../../model/constants'
 
@@ -40,14 +32,14 @@ export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void 
   })
 
   const patch = (p: IdeaPatch): void => update.mutate({ id: idea.id, patch: p })
-  const [title, setTitle] = useAutosave(idea.title, (t) => t.trim() && patch({ title: t.trim() }))
-  const [body, setBody] = useAutosave(idea.body, (b) => patch({ body: b }))
 
   return (
     <DetailPane
       entity={{ type: 'idea', id: idea.id }}
       onClose={onClose}
       onDelete={() => remove.mutate(idea.id)}
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       headerExtra={
         idea.boardId ? (
           <Button variant="soft" size="sm" onClick={() => navigate(`/boards/${idea.boardId}`)}>
@@ -71,59 +63,42 @@ export function IdeaDetail({ idea, onClose }: { idea: Idea; onClose: () => void 
           onTagsChange={(tagIds) => patch({ tagIds })}
           createdAt={idea.createdAt}
           updatedAt={idea.updatedAt}
-        >
-          <Field label="Статус">
-            <Select value={idea.status} onValueChange={(v) => patch({ status: v as IdeaStatus })}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {IDEA_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {IDEA_STATUS_LABEL[s]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          {/* Words, not «•••» dots: the dots read as a «more» menu. A Select like «Статус» fits the narrow aside. */}
-          <Field label="Важливість">
-            {/* «Не оцінена» is a placeholder, not a value: view mode hides the field (globals.css). */}
-            <Select
-              value={idea.impact ? String(idea.impact) : ''}
-              onValueChange={(v) => patch({ impact: Number(v) })}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder={IMPACT_LABEL[0]} />
-              </SelectTrigger>
-              <SelectContent>
-                {IMPACT_LABEL.map((label, n) => (
-                  <SelectItem key={n} value={String(n)}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        </EntityAside>
+        />
       }
     >
-      <InlineTitle
-        value={title}
-        onChange={setTitle}
-        placeholder="Назва ідеї"
-        maxLength={LIMITS.title}
-      />
-      <div className="mt-5">
-        <MarkdownField
-          value={body}
-          onChange={setBody}
+      <EditorStack>
+        <AutoTitle
+          value={idea.title}
+          onSave={(title) => patch({ title })}
+          placeholder="Назва ідеї"
+          maxLength={LIMITS.title}
+        />
+        {/* Layout B: status and importance as chips under the title, the description at full width under them. */}
+        <PropertyRow>
+          <ChoiceChip<IdeaStatus>
+            label="Статус"
+            value={idea.status}
+            options={IDEA_STATUSES.map((st) => ({ value: st, label: IDEA_STATUS_LABEL[st] }))}
+            onChange={(status) => patch({ status })}
+          />
+          {/* «Не оцінена» is a placeholder, not a value: the chip reads «+ Важливість». */}
+          <ChoiceChip
+            label="Важливість"
+            value={String(idea.impact)}
+            empty="0"
+            options={IMPACT_LABEL.map((label, n) => ({ value: String(n), label }))}
+            onChange={(v) => patch({ impact: Number(v) })}
+          />
+        </PropertyRow>
+        <AutoMarkdown
           label="Опис"
+          value={idea.body}
+          onSave={(body) => patch({ body })}
           placeholder="Опишіть ідею: навіщо, для кого, перші кроки…"
           maxLength={LIMITS.body}
           minHeight="280px"
         />
-      </div>
+      </EditorStack>
     </DetailPane>
   )
 }

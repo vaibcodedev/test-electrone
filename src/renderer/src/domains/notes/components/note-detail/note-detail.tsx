@@ -1,10 +1,9 @@
-import { useId, type ReactElement } from 'react'
-import { Folder } from 'lucide-react'
+import type { ReactElement } from 'react'
 import type { Note, NotePatch } from '@shared/domain/notes'
 import { useApi, useApiMutation } from '@/api/query'
-import { Field } from '@/components/common/form/field'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
+import { PropertyRow } from '@/components/common/record/property-row'
 import { Combobox } from '@/components/common/form/combobox'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { AutoMarkdown, AutoTitle, EditorStack } from '@/components/common/editor/autosave'
@@ -25,7 +24,6 @@ export function NoteDetail({ note, onClose }: { note: Note; onClose: () => void 
     ...(note.folder && !folders.includes(note.folder) ? [note.folder] : [])
   ].map((f) => ({ value: f, label: f }))
   const current = note.folder || null
-  const folderId = useId()
 
   return (
     <DetailPane
@@ -41,26 +39,7 @@ export function NoteDetail({ note, onClose }: { note: Note; onClose: () => void 
           onTagsChange={(tagIds) => save({ tagIds })}
           createdAt={note.createdAt}
           updatedAt={note.updatedAt}
-        >
-          {/* Reading a note without a folder: the field hides itself (Combobox → data-empty). */}
-          <Field label="Тека" htmlFor={folderId}>
-            <Combobox
-              id={folderId}
-              value={current}
-              options={folderOptions}
-              icon={Folder}
-              placeholder="Без теки"
-              searchPlaceholder="Знайти або створити теку…"
-              emptyText="Тек поки немає"
-              creatable
-              onCreate={(f) => save({ folder: f.slice(0, LIMITS.folder) })}
-              maxLength={LIMITS.folder}
-              clearable
-              clearLabel="Прибрати з теки"
-              onChange={(v) => v !== current && save({ folder: v ?? '' })}
-            />
-          </Field>
-        </EntityAside>
+        />
       }
     >
       <EditorStack>
@@ -70,6 +49,23 @@ export function NoteDetail({ note, onClose }: { note: Note; onClose: () => void 
           placeholder="Назва нотатки"
           maxLength={LIMITS.title}
         />
+        {/* Layout B: the folder as a chip under the title, the text at full width under it. */}
+        <PropertyRow>
+          <Combobox
+            chip="Тека"
+            value={current}
+            options={folderOptions}
+            placeholder="Без теки"
+            searchPlaceholder="Знайти або створити теку…"
+            emptyText="Тек поки немає"
+            creatable
+            onCreate={(f) => save({ folder: f.slice(0, LIMITS.folder) })}
+            maxLength={LIMITS.folder}
+            clearable
+            clearLabel="Прибрати з теки"
+            onChange={(v) => v !== current && save({ folder: v ?? '' })}
+          />
+        </PropertyRow>
         <AutoMarkdown
           label="Текст"
           value={note.body}

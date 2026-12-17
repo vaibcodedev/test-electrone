@@ -29,8 +29,12 @@ async function openInEdit(
 }
 
 async function pickPurpose(win: Page, label: string): Promise<void> {
-  await win.getByRole('combobox', { name: 'Для чого' }).click()
-  await win.getByRole('option', { name: label }).click()
+  await pane(win)
+    .getByRole('button', { name: /^Для чого:/ })
+    .click()
+  await win.getByRole('menuitemradio', { name: label }).click()
+  // The menu is gone before the next click: it keeps the page inert while it closes.
+  await expect(win.getByRole('menuitemradio').first()).toBeHidden()
 }
 
 test.describe('template record: «Для чого» and the situation are edits like any field', () => {
@@ -62,7 +66,7 @@ test.describe('template record: «Для чого» and the situation are edits 
   }) => {
     const { win, rpc } = vault
     const t = await openInEdit(vault, { situation: 'proposal' })
-    const field = win.locator(`#situation-${t.id}`)
+    const field = pane(win).getByRole('combobox', { name: /^Ситуація/ })
     await field.click()
     await win.getByRole('option', { name: 'Нагадування' }).click()
     await expect.poll(async () => (await rpc('templates.get', t.id)).situation).toBe('follow_up')
@@ -83,7 +87,9 @@ test.describe('template record: «Для чого» and the situation are edits 
     const { win, rpc } = vault
     const t = await openInEdit(vault, { situation: 'other', purpose: 'jobs' })
     const own = `Відповідь на відмову ${uid()}`
-    await win.locator(`#situation-${t.id}`).click()
+    await pane(win)
+      .getByRole('combobox', { name: /^Ситуація/ })
+      .click()
     await win.keyboard.type(own)
     await win.getByRole('option', { name: `Створити «${own}»` }).click()
     await expect.poll(async () => (await rpc('templates.get', t.id)).situation).toBe(own)

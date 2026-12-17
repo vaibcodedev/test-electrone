@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { AskedQuestions } from './'
-import { LangDifficultyRow } from '../lang-difficulty-row'
 import { QUESTION, QUESTION_NEW } from '../../jobs.fixtures'
 import { inRecord } from '@/lib/storybook/in-record'
 import { seeded } from '@/lib/storybook/seed'
@@ -30,13 +29,4 @@ export const EmptyView: Story = { args: { questions: [] }, decorators: [inRecord
 export const WithMore: Story = {
   args: { more: { hasMore: true, loadingMore: false, loadMore: () => undefined } },
   decorators: [inRecord(false)]
-}
-export const LanguageRow: Story = {
-  decorators: [inRecord(false)],
-  render: (): ReactElement => (
-    <LangDifficultyRow>
-      <span className="text-body">Українська</span>
-      <span className="text-body">Складність 2</span>
-    </LangDifficultyRow>
-  )
 }

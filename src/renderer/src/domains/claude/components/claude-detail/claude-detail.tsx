@@ -10,10 +10,12 @@ import { useApiMutation } from '@/api/query'
 import { fmtTimes } from '@/lib/format/format'
 import { Badge } from '@/components/ui/badge'
 import { Toggle } from '@/components/ui/toggle'
-import { Field } from '@/components/common/form/field'
 import { LinkInput } from '@/components/common/form/link-input'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
+import { OptionalFields } from '@/components/common/record/optional-fields'
+import { PropertyRow } from '@/components/common/record/property-row'
 import { CopyButton } from '@/components/common/actions/copy-button'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { TRASHED } from '../../model/menu'
@@ -21,7 +23,6 @@ import { KIND_HINT, LIMITS } from '../../model/constants'
 import { AutoMarkdown } from '../../../../components/common/editor/autosave/auto-markdown'
 import { AutoTitle } from '../../../../components/common/editor/autosave/auto-title'
 import { EditorStack } from '../../../../components/common/editor/autosave/editor-stack'
-import { EnumSelect } from '../../../../components/common/editor/autosave/enum-select'
 import { TextareaBlock } from '../../../../components/common/editor/autosave/textarea-block'
 
 export function ClaudeDetail({
@@ -90,21 +91,7 @@ export function ClaudeDetail({
           onTagsChange={(tagIds) => save({ tagIds })}
           createdAt={item.createdAt}
           updatedAt={item.updatedAt}
-        >
-          <Field label="Тип">
-            <EnumSelect
-              size="sm"
-              ariaLabel="Тип"
-              options={CLAUDE_KINDS.map((k) => ({ value: k, label: CLAUDE_KIND_LABEL[k] }))}
-              value={item.kind}
-              onChange={(kind) => save({ kind })}
-            />
-            {/* Helps to choose the type; while reading it only repeats the obvious. */}
-            <p data-edit-only className="text-caption text-muted-foreground">
-              {KIND_HINT[item.kind]}
-            </p>
-          </Field>
-        </EntityAside>
+        />
       }
     >
       <EditorStack>
@@ -113,19 +100,19 @@ export function ClaudeDetail({
           onSave={(title) => save({ title })}
           maxLength={LIMITS.title}
         />
-        <TextareaBlock
-          label="Про що це"
-          value={item.summary}
-          onSave={(summary) => save({ summary })}
-          maxLength={LIMITS.summary}
-          placeholder="Одним реченням: про що це й коли знадобиться"
-        />
-        <LinkInput
-          label="Посилання"
-          value={item.url}
-          onSave={(url) => save({ url })}
-          maxLength={LIMITS.url}
-        />
+        {/* Layout B: the type as a chip under the title, the text at full width, the empty extras folded. */}
+        <PropertyRow>
+          <ChoiceChip
+            label="Тип"
+            value={item.kind}
+            options={CLAUDE_KINDS.map((k) => ({ value: k, label: CLAUDE_KIND_LABEL[k] }))}
+            onChange={(kind) => save({ kind })}
+          />
+        </PropertyRow>
+        {/* Helps to choose the type; the whole point is that it stays in view. */}
+        <p data-edit-only className="-mt-3 text-caption text-muted-foreground">
+          {KIND_HINT[item.kind]}
+        </p>
         <AutoMarkdown
           label={isPrompt ? 'Текст промту' : 'Текст'}
           value={item.content}
@@ -139,6 +126,37 @@ export function ClaudeDetail({
           maxLength={LIMITS.content}
           // The prompt is the record itself: it is never folded.
           fold={false}
+        />
+        <OptionalFields
+          fields={[
+            {
+              id: 'summary',
+              label: 'Про що це',
+              filled: !!item.summary,
+              content: (
+                <TextareaBlock
+                  label="Про що це"
+                  value={item.summary}
+                  onSave={(summary) => save({ summary })}
+                  maxLength={LIMITS.summary}
+                  placeholder="Одним реченням: про що це й коли знадобиться"
+                />
+              )
+            },
+            {
+              id: 'url',
+              label: 'Посилання',
+              filled: !!item.url,
+              content: (
+                <LinkInput
+                  label="Посилання"
+                  value={item.url}
+                  onSave={(url) => save({ url })}
+                  maxLength={LIMITS.url}
+                />
+              )
+            }
+          ]}
         />
       </EditorStack>
     </DetailPane>

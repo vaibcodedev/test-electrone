@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Field } from '@/components/common/form/field'
 import { Textarea } from '@/components/ui/textarea'
+import { OptionalFields, type OptionalField } from '@/components/common/record/optional-fields'
 import { gapsSummary } from '../../../model/labels'
 import { WORD_LIMITS, type WordForm, type SetField } from '../../../model/word-form'
 
@@ -8,11 +9,14 @@ import { WORD_LIMITS, type WordForm, type SetField } from '../../../model/word-f
 export function RuleFields({
   id,
   form,
-  set
+  set,
+  notes
 }: {
   id: string
   form: WordForm
   set: SetField
+  /** The notes field shared with words (WordDetail). */
+  notes?: OptionalField
 }): ReactElement {
   return (
     <>
@@ -35,6 +39,7 @@ export function RuleFields({
           className="min-h-28"
         />
       </Field>
+      <OptionalFields fields={notes ? [notes] : []} />
     </>
   )
 }

@@ -9,11 +9,13 @@ import { CopyButton } from '@/components/common/actions/copy-button'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
+import { OptionalFields } from '@/components/common/record/optional-fields'
+import { PropertyRow } from '@/components/common/record/property-row'
 import {
   AutoCode,
   AutoTitle,
   EditorStack,
-  EnumSelect,
   LanguageSuggestion,
   TextareaBlock
 } from '@/components/common/editor/autosave'
@@ -70,17 +72,7 @@ export function SnippetDetail({
           createdAt={item.createdAt}
           updatedAt={item.updatedAt}
           files={false}
-        >
-          <Field label="Мова">
-            <EnumSelect
-              size="sm"
-              ariaLabel="Мова"
-              options={SNIPPET_LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_LABEL[l] }))}
-              value={item.language}
-              onChange={(language) => save({ language })}
-            />
-          </Field>
-        </EntityAside>
+        />
       }
     >
       <EditorStack>
@@ -89,13 +81,15 @@ export function SnippetDetail({
           onSave={(title) => save({ title })}
           maxLength={LIMITS.title}
         />
-        <TextareaBlock
-          label="Опис"
-          value={item.description}
-          onSave={(description) => save({ description })}
-          maxLength={LIMITS.description}
-          placeholder="Де застосовується, на що звернути увагу"
-        />
+        {/* Layout B: the language as a chip under the title, the code at full width, the empty description folded. */}
+        <PropertyRow>
+          <ChoiceChip
+            label="Мова"
+            value={item.language}
+            options={SNIPPET_LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_LABEL[l] }))}
+            onChange={(language) => save({ language })}
+          />
+        </PropertyRow>
         <Field label="Код">
           <AutoCode
             value={item.code}
@@ -112,6 +106,24 @@ export function SnippetDetail({
             onSwitch={(language) => save({ language })}
           />
         </Field>
+        <OptionalFields
+          fields={[
+            {
+              id: 'description',
+              label: 'Опис',
+              filled: !!item.description,
+              content: (
+                <TextareaBlock
+                  label="Опис"
+                  value={item.description}
+                  onSave={(description) => save({ description })}
+                  maxLength={LIMITS.description}
+                  placeholder="Де застосовується, на що звернути увагу"
+                />
+              )
+            }
+          ]}
+        />
       </EditorStack>
     </DetailPane>
   )
