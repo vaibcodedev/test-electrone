@@ -148,12 +148,12 @@ export function OpForm({
         </p>
       )}
       {/* Room for the bar below: the last field is never under it. */}
-      <div aria-hidden className="h-16" />
+      <div aria-hidden className="h-28" />
       <div className="fixed inset-x-0 bottom-(--keyboard) z-30 bg-background/95 px-[max(0.5rem,env(safe-area-inset-left))] pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="mx-auto flex max-w-2xl flex-col gap-1.5 px-2 [&>*]:w-full">
           {/* A finger gets no tooltip: why the button is off is said above it. */}
           {reason && (
-            <p aria-hidden className="truncate text-center text-caption text-muted-foreground">
+            <p aria-hidden className="line-clamp-2 text-center text-caption text-muted-foreground">
               {reason}
             </p>
           )}

@@ -45,7 +45,9 @@ const itemText = (item: CheckItem): ReactElement => (
       {item.text}
     </span>
     {item.hint && (
-      <span className="text-caption whitespace-pre-wrap text-muted-foreground">{item.hint}</span>
+      <span className="text-caption whitespace-pre-wrap text-muted-foreground wrap-anywhere">
+        {item.hint}
+      </span>
     )}
   </>
 )

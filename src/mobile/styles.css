@@ -37,6 +37,10 @@ body {
 .safe-top {
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
+/* A field focused or scrolled to stays above the form's bar and the keyboard (op-form). */
+html {
+  scroll-padding-bottom: calc(7rem + var(--keyboard));
+}
 a {
   -webkit-tap-highlight-color: transparent;
 }
@@ -56,6 +60,10 @@ textarea {
   content: '';
   position: absolute;
   inset: calc((100% - 2.75rem) / 2);
+}
+/* The ✕ of a date field: as wide as it is tall. */
+[data-slot='button'][aria-label='Очистити дату'] {
+  min-width: 2.75rem;
 }
 /* A drop-down list's search and its rows. */
 [data-slot='command-input-wrapper'],

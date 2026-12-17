@@ -39,7 +39,7 @@ export function TimerBar({
       <div className="flex min-w-0 flex-1 flex-col">
         <a
           href={recordHref(timer.section, timer.key)}
-          className="truncate text-caption text-ink-muted underline-offset-4 active:underline"
+          className="relative z-10 -my-3 truncate py-3 text-caption text-ink-muted underline-offset-4 active:underline"
         >
           {timer.title}
         </a>
