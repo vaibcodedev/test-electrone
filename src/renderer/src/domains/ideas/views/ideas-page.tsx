@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { IDEA_STATUSES, type IdeaStatus } from '@shared/domain/ideas'
+import { api } from '@/api/client'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -18,12 +19,14 @@ import { TagFilter } from '@/components/common/record/tags'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { bindMenu } from '@/components/common/record-menu'
 import { IDEA_STATUS_LABEL } from '../model/labels'
 import { ideaMenu } from '../model/menu'
+import { ideaJson } from '../model/idea-json'
 import { VIEW_KEY } from '../model/constants'
 import { ROW_HEIGHT } from '../model/skeleton'
 import { IdeaDetail } from '../components/idea-detail'
@@ -72,6 +75,12 @@ export function IdeasPage(): ReactElement {
         actions={
           <>
             {!none && <ViewToggle value={view} onChange={setView} />}
+            <CopyJsonButton
+              what="Ідеї"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.ideas.list({ ...base, status })).map(ideaJson)}
+            />
             <ImportButton kind="idea" onImported={(id) => id && setOpen(id)} />
           </>
         }

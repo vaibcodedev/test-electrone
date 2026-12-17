@@ -27,7 +27,7 @@ import { TrainingSettings } from '../components/training-settings'
 import { ImportMenu } from '../components/list/import-menu'
 import { WordFilters } from '../components/list/word-filters'
 import { useWordFilters } from '../hooks/use-word-filters'
-import { toWordForm } from '../model/word-form'
+import { wordJson } from '../model/word-form'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { useDelayedData } from '@/hooks/ui/use-skeleton'
 
@@ -90,10 +90,10 @@ export function EnglishPage(): ReactElement {
                 what="Слова"
                 disabled={!stats?.total}
                 // Every word under the current filters, not just the pages loaded into the list; the fields
-                // are the editable ones, the shape the JSON import takes.
+                // are the editable ones and tags, the shape the JSON import takes.
                 getData={async () =>
                   (await api.english.list({ search: q || undefined, stage, kind, tagId })).map(
-                    toWordForm
+                    wordJson
                   )
                 }
               />

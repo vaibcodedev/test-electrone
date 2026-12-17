@@ -1,6 +1,6 @@
 import { count, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
-import { favoriteFilter, pageSchema } from '@shared/domain/common'
+import { favoriteFilter, pageSchema, withTagIds } from '@shared/domain/common'
 import type { ChecklistsApi } from '@shared/api'
 import {
   CHECKLIST_KINDS,
@@ -125,15 +125,19 @@ export class ChecklistsModule extends ChecklistsStore {
         repo.touch(id)
       },
       importTemplate: async (json) => {
-        const data = checklistImportSchema.parse(json)
+        // Tag ids as any create takes them (the JSON import turns tag names into them first).
+        const data = checklistImportSchema.extend(withTagIds).parse(json)
         const created = this.m.db.tx(() => {
-          const c = repo.insert({
-            title: data.title,
-            description: data.description,
-            kind: 'template',
-            templateId: null,
-            projectId: null
-          })
+          const c = repo.insert(
+            {
+              title: data.title,
+              description: data.description,
+              kind: 'template',
+              templateId: null,
+              projectId: null
+            },
+            data.tagIds
+          )
           let position = 1
           for (const section of data.sections) {
             for (const raw of section.items) {

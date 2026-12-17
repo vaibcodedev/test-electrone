@@ -38,7 +38,7 @@ export const checklistMenu = defineRecordMenu<Checklist, { onLaunch?: () => void
               api.checklists.get(c.id).then((d) => {
                 if (!d) throw new Error('Чек-лист не знайдено')
                 const items = [...d.items].sort((a, b) => a.position - b.position)
-                return checklistJson(d.title, d.description, items)
+                return checklistJson(d, items)
               }),
               'Чек-лист'
             )

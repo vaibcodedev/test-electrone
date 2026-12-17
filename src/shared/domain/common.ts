@@ -69,8 +69,11 @@ export interface WithTags {
   tags: Tag[]
 }
 
+/** The most tags one record carries (tag ids in a payload, tag names in a JSON import). */
+export const MAX_RECORD_TAGS = 50
+
 /** Tag ids may be sent together with any create/update payload. */
-export const withTagIds = { tagIds: z.array(idSchema).max(50).optional() }
+export const withTagIds = { tagIds: z.array(idSchema).max(MAX_RECORD_TAGS).optional() }
 
 /** Optional paging for any list method (infinite scroll). Absent = everything. */
 export const pageSchema = z.object({

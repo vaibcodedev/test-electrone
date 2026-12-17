@@ -6,6 +6,7 @@ import {
   type BookmarkSort,
   type BookmarkStatus
 } from '@shared/domain/bookmarks'
+import { api } from '@/api/client'
 import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -20,6 +21,7 @@ import { TagFilter } from '@/components/common/record/tags'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { bindMenu } from '@/components/common/record-menu'
@@ -34,6 +36,7 @@ import { ViewControls } from '../components/view-controls'
 import { useOpenSite } from '../hooks/use-open-site'
 import { STATUS_LABEL } from '../model/labels'
 import { bookmarkMenu } from '../model/menu'
+import { bookmarkJson } from '../model/bookmark-json'
 import { VIEW_KEY, type ReadingFilter } from '../model/view'
 import { ROW_HEIGHT, TILES } from '../model/skeleton'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
@@ -55,18 +58,8 @@ export function BookmarksPage(): ReactElement | null {
   const { data: counts } = useApi('bookmarks', 'counts', { ...base, kind })
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const list = useInfiniteApi(
-    'bookmarks',
-    'list',
-    {
-      ...base,
-      kind,
-      reading: reading ? true : undefined,
-      status,
-      sort
-    },
-    { empty: baseEmpty }
-  )
+  const query = { ...base, kind, reading: reading ? true : undefined, status, sort }
+  const list = useInfiniteApi('bookmarks', 'list', query, { empty: baseEmpty })
   const openRecord = useInPlaceApi('bookmarks', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
 
@@ -118,6 +111,12 @@ export function BookmarksPage(): ReactElement | null {
             {!emptyBase && (
               <ViewControls view={view} onView={setView} sort={sort} onSort={setSort} />
             )}
+            <CopyJsonButton
+              what="Закладки"
+              disabled={!list.items.length}
+              // The whole filtered list in its order, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.bookmarks.list(query)).map(bookmarkJson)}
+            />
             <ImportButton kind="bookmark" onImported={(id) => id && setOpen(id)} />
           </>
         }

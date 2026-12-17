@@ -12,6 +12,7 @@ import {
   type TemplateDirection
 } from '@shared/domain/freelance'
 import { naturalCompare } from '@shared/natural-sort'
+import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/data/virtual-list'
@@ -27,10 +28,12 @@ import { ListItem } from '@/components/common/data/list-item'
 import { TagDot } from '@/components/common/record/tags'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { bindMenu } from '@/components/common/record-menu'
 import { TEMPLATE_ROWS } from '../model/skeleton'
 import { templateMenu } from '../model/template-menu'
+import { templateJson } from '../model/template-json'
 import { PURPOSE_COLOR } from '../model/purpose-colors'
 import { directionOptions } from '../model/direction-options'
 import { SituationFilter } from '../components/templates/situation-filter'
@@ -70,11 +73,8 @@ export function TemplatesPage(): React.ReactElement {
   const term = useDebounced(search.trim())
   // Full list feeds the counters and the open template; the column pages from the server.
   const { data: all = [], isLoading: allLoading } = useApi('templates', 'list', {})
-  const list = useInfiniteApi('templates', 'list', {
-    situation,
-    purpose: direction,
-    search: term || undefined
-  })
+  const query = { situation, purpose: direction, search: term || undefined }
+  const list = useInfiniteApi('templates', 'list', query)
   const create = useApiMutation('templates', 'create', { onSuccess: (t) => setOpen(t.id) })
   const current = all.find((t) => t.id === open)
   // Under a direction a new template is of it; otherwise main derives it from the situation.
@@ -132,6 +132,12 @@ export function TemplatesPage(): React.ReactElement {
         subtitle="Готові тексти для замовлень і вакансій: відгуки, листи, відповіді."
         actions={
           <>
+            <CopyJsonButton
+              what="Шаблони"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.templates.list(query)).map(templateJson)}
+            />
             <ImportButton kind="template" onImported={(id) => id && setOpen(id)} />
             <Button variant="lime" onClick={add}>
               <Plus /> Шаблон

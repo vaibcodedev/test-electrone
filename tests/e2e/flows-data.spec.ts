@@ -247,6 +247,70 @@ test.describe('імпорт з JSON', () => {
     await expect(win.getByRole('heading', { name: `Перша ${token}` })).toBeVisible()
   })
 
+  test('закладки: мітки назвами (наявна без огляду на регістр, нова створюється) і всі поля', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = `tg${uid()}`
+    const existing = await rpc('tags.create', { name: `Наявна ${token}` })
+    await go('/bookmarks')
+    await win.getByRole('button', { name: 'Імпорт з JSON' }).click()
+    const dialog = win.getByRole('dialog', { name: /Імпорт з JSON/ })
+    await dialog.getByRole('textbox', { name: 'JSON для імпорту' }).fill(
+      JSON.stringify([
+        {
+          title: `Стаття ${token}`,
+          // .invalid: reading the site fails at once, nothing overwrites the imported fields.
+          url: `https://${token}.invalid/a`,
+          description: 'Опис',
+          reading: true,
+          status: 'in_progress',
+          progress: 40,
+          rating: 4,
+          tags: [`наявна ${token}`.toUpperCase(), `Нова ${token}`]
+        }
+      ])
+    )
+    await expect(dialog.getByText(/Готово до імпорту: 1/)).toBeVisible()
+    await dialog.getByRole('button', { name: /^Імпортувати/ }).click()
+    await expect(dialog).toBeHidden()
+
+    const [b] = await rpc('bookmarks.list', { search: token })
+    expect(b).toMatchObject({ reading: true, status: 'in_progress', progress: 40, rating: 4 })
+    expect(b.description).toBe('Опис')
+    const tags = (b.tags as { id: string; name: string }[]).map((t) => t.name).sort()
+    expect(tags).toEqual([`Наявна ${token}`, `Нова ${token}`].sort())
+    expect((b.tags as { id: string }[]).map((t) => t.id)).toContain(existing.id)
+    // The copy button is there and gives the same format back.
+    await expect(win.getByRole('button', { name: 'Скопіювати як JSON' })).toBeVisible()
+  })
+
+  test('чек-листи: кілька шаблонів масивом, з мітками → «Імпортовано 2 шаблони»', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = `ck${uid()}`
+    await go('/checklists')
+    await win.getByRole('button', { name: 'Імпорт з JSON' }).click()
+    const dialog = win.getByRole('dialog', { name: /Імпорт з JSON/ })
+    await dialog.getByRole('textbox', { name: 'JSON для імпорту' }).fill(
+      JSON.stringify([
+        { title: `Перший ${token}`, tags: [token], sections: [{ items: ['a', 'b'] }] },
+        { title: `Другий ${token}`, sections: [{ title: 'Р', items: ['c'] }] }
+      ])
+    )
+    await expect(dialog.getByText(/Готово до імпорту: 2 шаблони/)).toBeVisible()
+    await dialog.getByRole('button', { name: 'Імпортувати 2' }).click()
+    await expect(win.getByText(/Імпортовано 2 шаблони/)).toBeVisible()
+    const found = await rpc('checklists.list', { kind: 'template', search: token })
+    expect(found.map((c: { title: string }) => c.title).sort()).toEqual(
+      [`Другий ${token}`, `Перший ${token}`].sort()
+    )
+    const first = found.find((c: { title: string }) => c.title === `Перший ${token}`)
+    expect(first.tags.map((t: { name: string }) => t.name)).toEqual([token])
+    await expect.poll(() => hashPath(win)).toBe(`/checklists/${first.id}`)
+  })
+
   test('«Вставити приклад» дає валідний JSON, «Скасувати» нічого не імпортує', async ({
     vault
   }) => {
