@@ -1,9 +1,12 @@
-import { Fragment, type ReactElement } from 'react'
+import { Fragment, type ReactElement, type ReactNode } from 'react'
 import { textPreview, type PreviewPart } from '@/lib/format/text-preview'
-import { highlightCode } from '@/lib/format/code-language'
+import ReactMarkdown from 'react-markdown'
+import rehypeHighlight from 'rehype-highlight'
 
-/** A fence without a language reads as TypeScript, like every other code block of the app (not guessed per snippet). */
-const DEFAULT_LANGUAGE = 'typescript'
+/** The same engine as the opened record (react-markdown + rehype-highlight, language detected), so the colours match. */
+const CODE_ONLY = {
+  pre: ({ children }: { children?: ReactNode }): ReactElement => <>{children}</>
+}
 
 /** The bullet `textPreview` puts before a list item; a one-line row drops it. */
 const BULLET = '• '
@@ -55,15 +58,12 @@ export function PreviewText({
                   : 'my-1 block rounded-lg bg-(--code-bg) px-2 py-1 font-mono text-(--code-fg)'
               }
             >
-              <code
-                className="hljs"
-                dangerouslySetInnerHTML={{
-                  __html: highlightCode(
-                    run.lines.join(inline ? ' ' : '\n'),
-                    run.lang || DEFAULT_LANGUAGE
-                  )
-                }}
-              />
+              <ReactMarkdown
+                rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
+                components={CODE_ONLY}
+              >
+                {`\`\`\`\`${run.lang}\n${run.lines.join(inline ? ' ' : '\n')}\n\`\`\`\``}
+              </ReactMarkdown>
             </span>
           ) : (
             run.lines.join(inline ? ' · ' : '\n')
