@@ -158,7 +158,7 @@ export function buildApi(c: Container): Api {
   )
   importer.register('library', createEach(modulesApi.libraries.create))
   importer.register('note', createEach(modulesApi.notes.create))
-  importer.register('fix', createEach(modulesApi.problems.create))
+  importer.register('problem', createEach(modulesApi.problems.create))
   importer.register('claude', createEach(modulesApi.claude.create))
   // createCompany would hand back the card of the same name: skipped and counted instead of «created».
   importer.register(

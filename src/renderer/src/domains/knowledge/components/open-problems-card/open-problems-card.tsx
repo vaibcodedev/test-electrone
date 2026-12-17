@@ -42,7 +42,7 @@ export function OpenProblemsCard({
             <EntityRow
               key={f.id}
               item={{
-                type: 'fix',
+                type: 'problem',
                 id: f.id,
                 title: f.title,
                 subtitle: f.context || undefined,

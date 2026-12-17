@@ -51,7 +51,7 @@ const OLD_ROUTES: Old[] = [
     { skeleton: 'grid', filters: { chips: 2, tags: true } }
   ],
   ['checklists/:id', 'checklists', 'ChecklistPage', { skeleton: 'detail' }],
-  ['fixes', 'problems', 'ProblemsPage', { skeleton: 'list', filters: { chips: 3, tags: true } }],
+  ['problems', 'problems', 'ProblemsPage', { skeleton: 'list', filters: { chips: 3, tags: true } }],
   [
     'bookmarks',
     'bookmarks',

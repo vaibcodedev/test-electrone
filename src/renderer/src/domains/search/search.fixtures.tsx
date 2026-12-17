@@ -41,7 +41,7 @@ export const RECORDS: EntitySummary[] = [
   { type: 'note', id: 'n1', title: 'Нотатки з роботи', updatedAt: T0 - 3600_000 },
   { type: 'library', id: 'l1', title: 'framer-motion', updatedAt: T0 - DAY },
   {
-    type: 'fix',
+    type: 'problem',
     id: 'f1',
     title: 'Порожнє вікно після збірки на Windows з дуже довгою назвою запису',
     updatedAt: T0 - 2 * DAY

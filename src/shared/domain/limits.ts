@@ -25,7 +25,7 @@ export const MAX = {
   letter: 5_000,
   /** A job post copied from a platform: the longest real ones (LinkedIn, Djinni, Upwork) are 8–15 thousand. */
   jobPost: 20_000,
-  /** Your own long Markdown text: an idea, a task card, an interview answer, a portfolio case, a fix. */
+  /** Your own long Markdown text: an idea, a task card, an interview answer, a portfolio case, a problem. */
   article: 20_000,
   /** A record that is the text itself: a note, a snippet's or component's code (~1 500 lines), a Claude prompt. */
   document: 50_000,

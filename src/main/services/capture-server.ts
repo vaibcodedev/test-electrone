@@ -6,9 +6,9 @@ import { formatError } from '../ipc/rpc-utils'
 import { configureZod } from '@shared/zod-locale'
 import { app } from 'electron'
 import { type IncomingMessage, type ServerResponse } from 'http'
-import { CAPTURE_TARGETS, captureSchema } from '@shared/domain/dev'
+import { ACCEPTED_CAPTURE_TARGETS, captureSchema } from '@shared/domain/dev'
 import { type FileSource } from '@shared/domain/designs'
-import { ENTITY_META, type EntityType } from '@shared/entity-types'
+import { ENTITY_META, currentEntityType, type EntityType } from '@shared/entity-types'
 import {
   BOOKMARK_NOTES_MAX,
   COMPONENT_DESC_MAX,
@@ -72,12 +72,13 @@ export class CaptureServer extends CaptureHttp {
     try {
       if (req.method === 'GET' && req.url === '/ping')
         // `targets`: what this Vault saves — a newer popup asks for an update instead of a refusal; old ones ignore it.
+        // Older names stay in the list (`fix` of «Проблема»): a popup before 0.4 saves them as before.
         // `extension`: the version in the extension folder — an older extension reloads itself to pick it up.
         return this.json(res, 200, {
           ok: true,
           app: 'vault',
           version: app.getVersion(),
-          targets: CAPTURE_TARGETS,
+          targets: ACCEPTED_CAPTURE_TARGETS,
           extension: this.folder.version,
           pair: PAIR_PROTOCOL
         })
@@ -106,15 +107,11 @@ export class CaptureServer extends CaptureHttp {
           type?: unknown
           id?: unknown
         }
-        if (
-          typeof type !== 'string' ||
-          !Object.hasOwn(ENTITY_META, type) ||
-          typeof id !== 'string' ||
-          !id
-        ) {
+        // An older type name (`fix`) reads as today's: a record saved before the update still opens.
+        const known = typeof type === 'string' ? currentEntityType(type) : null
+        if (!known || typeof id !== 'string' || !id)
           return this.json(res, 400, { ok: false, error: 'Невідомий запис' })
-        }
-        this.openRoute(ENTITY_META[type as EntityType].route(id))
+        this.openRoute(ENTITY_META[known].route(id))
         return this.json(res, 200, { ok: true })
       }
       return this.json(res, 404, { ok: false, error: 'Невідомий запит' })
@@ -275,10 +272,10 @@ export class CaptureServer extends CaptureHttp {
         await attach('note', n.id)
         return { type: 'note', id: n.id, title: n.title, warning }
       }
-      case 'fix': {
+      case 'problem': {
         const f = await api.problems.create(problemFrom(input, tagIds))
-        await attach('fix', f.id)
-        return { type: 'fix', id: f.id, title: f.title, warning }
+        await attach('problem', f.id)
+        return { type: 'problem', id: f.id, title: f.title, warning }
       }
     }
   }

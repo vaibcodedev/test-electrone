@@ -104,7 +104,7 @@ export abstract class KnowledgeEntities {
       systemFields: ['copyCount']
     }
     const problem: EntityDescriptor = {
-      type: 'fix',
+      type: 'problem',
       table: problems,
       searchDoc: (r) => ({
         title: r.title,

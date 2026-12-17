@@ -37,7 +37,8 @@ export function QuickCreate({
   return (
     <form
       ref={attach}
-      className="shrink-0"
+      // Room for the focus ring: the list column clips whatever sticks out of it.
+      className="shrink-0 p-1"
       onSubmit={(e) =>
         submit(e, () =>
           create(title.trim()).then(

@@ -50,9 +50,9 @@ export const SECTIONS: KnowledgeSection[] = [
     hint: 'Пакети з нотатками'
   },
   {
-    type: 'fix',
+    type: 'problem',
     label: 'Проблеми',
-    path: '/fixes',
+    path: '/problems',
     color: '#f06b6b',
     hint: 'Проблема → як вирішили'
   },

@@ -9,17 +9,10 @@
  *   in any other Markdown viewer.
  * `[[` is only how you type it: the menu replaces `[[запит` with the link.
  */
-import {
-  AI_PRIVATE_TYPES,
-  ENTITY_META,
-  ENTITY_TYPES,
-  isAiPrivate,
-  type EntityType
-} from './entity-types'
+import { AI_PRIVATE_TYPES, ENTITY_META, currentEntityType, isAiPrivate } from './entity-types'
 import type { EntityRef } from './domain/common'
 
 const SCHEME = 'vault:'
-const TYPES = new Set<string>(ENTITY_TYPES)
 
 /** `[label](vault:type/id)`; the label may hold escaped characters (`\]`). */
 const LINK_RE = /\[((?:\\[^\n]|[^\\\]\n])*)\]\(vault:([a-zA-Z]+)\/([A-Za-z0-9_-]{1,64})\)/g
@@ -34,16 +27,26 @@ export interface WikiLinkMatch {
 
 export const refKey = (ref: EntityRef): string => `${ref.type}:${ref.id}`
 
+/** A `type:id` key saved under an older type name (`fix:<id>`) → today's; anything else stays as it is. */
+export function currentRefKey(key: string): string {
+  const at = key.indexOf(':')
+  const type = at > 0 ? currentEntityType(key.slice(0, at)) : null
+  return type ? `${type}${key.slice(at)}` : key
+}
+
 export function vaultHref(ref: EntityRef): string {
   return `${SCHEME}${ref.type}/${ref.id}`
 }
 
-/** `vault:note/<id>` → ref; anything else (a web link, an unknown type) → null. */
+/**
+ * `vault:note/<id>` → ref; anything else (a web link, an unknown type) → null. An older type name reads as today's
+ * (`vault:fix/<id>` → a problem): a link pasted from an old backup or export still opens its record.
+ */
 export function parseVaultHref(href: string | undefined | null): EntityRef | null {
   // camelCase types too (devProject).
   const m = /^vault:([a-zA-Z]+)\/([A-Za-z0-9_-]{1,64})$/.exec(href ?? '')
-  if (!m || !TYPES.has(m[1])) return null
-  return { type: m[1] as EntityType, id: m[2] }
+  const type = m && currentEntityType(m[1])
+  return m && type ? { type, id: m[2] } : null
 }
 
 /** Characters that would end the label or start other Markdown inside it. */
@@ -60,14 +63,15 @@ export function wikiLink(ref: EntityRef, title: string): string {
   return markdownLink(title, vaultHref(ref))
 }
 
-/** Every record link in the text, in order. */
+/** Every record link in the text, in order (an older type name — `vault:fix/` — as today's, see parseVaultHref). */
 export function findWikiLinks(text: string): WikiLinkMatch[] {
   const out: WikiLinkMatch[] = []
   if (!text || !text.includes(SCHEME)) return out
   for (const m of text.matchAll(LINK_RE)) {
-    if (!TYPES.has(m[2])) continue
+    const type = currentEntityType(m[2])
+    if (!type) continue
     out.push({
-      ref: { type: m[2] as EntityType, id: m[3] },
+      ref: { type, id: m[3] },
       label: unescapeLabel(m[1]),
       start: m.index,
       end: m.index + m[0].length

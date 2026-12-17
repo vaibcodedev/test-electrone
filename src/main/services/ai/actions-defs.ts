@@ -137,7 +137,7 @@ export const DEFS: { [K in AiActionType]: ActionDef<K> } = {
       return created('claude', r.id, r.title)
     }
   },
-  create_fix: {
+  create_problem: {
     prepare: (a) => ({ fields: fact('Де', a.context) }),
     apply: async (a, { deps }) => {
       const r = await deps.api.problems.create({
@@ -147,7 +147,7 @@ export const DEFS: { [K in AiActionType]: ActionDef<K> } = {
         solution: a.solution,
         context: a.context
       })
-      return created('fix', r.id, r.title)
+      return created('problem', r.id, r.title)
     }
   },
   create_library: {

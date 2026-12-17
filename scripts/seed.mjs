@@ -566,7 +566,7 @@ export default function Demo() {
     note: [
       { title: 'Імпорт: нотатка', body: '## Код\n\n```ts\nconst a = 1\n```', tags: ['імпорт'] }
     ],
-    fix: [
+    problem: [
       {
         title: 'Імпорт: Invalid hook call',
         errorText: 'Uncaught Error: Invalid hook call',

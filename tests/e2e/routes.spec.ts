@@ -31,7 +31,7 @@ const ROUTES = [
   '/snippets',
   '/components',
   '/libraries',
-  '/fixes',
+  '/problems',
   '/designs',
   '/bookmarks',
   '/english',
@@ -73,6 +73,18 @@ test('main routes render without page errors or console errors', async ({ vault 
   }
   errors.length = 0
   expect(failures, failures.join('\n')).toEqual([])
+})
+
+test('a link to «Проблеми» of an older version (/fixes) opens /problems with its record', async ({
+  vault
+}) => {
+  const { rpc, go, win } = vault
+  const title = `Стара адреса ${uid()}`
+  const problem = await rpc('problems.create', { title })
+  await go(`/fixes?open=${problem.id}`)
+  await expect.poll(() => win.evaluate(() => location.hash)).toBe(`#/problems?open=${problem.id}`)
+  await expect(win.locator('[data-detail-mode]')).toHaveCount(1)
+  await expect(win.getByRole('heading', { name: 'Проблеми' })).toBeVisible()
 })
 
 test.describe('calendar month view', () => {

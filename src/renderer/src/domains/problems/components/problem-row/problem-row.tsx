@@ -34,7 +34,7 @@ export function ProblemRow({
           Only the unresolved state is marked: as a badge, not a coloured dot (docs/design-system.md → Чипы и строки). */}
       <div className="flex min-w-0 items-center gap-1.5">
         <span className="truncate text-body font-medium">{problem.title}</span>
-        <FavoriteMark entity={{ type: 'fix', id: problem.id }} onInk={active} />
+        <FavoriteMark entity={{ type: 'problem', id: problem.id }} onInk={active} />
       </div>
       {line ? (
         <div

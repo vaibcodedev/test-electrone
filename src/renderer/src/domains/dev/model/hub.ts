@@ -7,7 +7,7 @@ const GROUPS: { label: string; types: EntityType[] }[] = [
   { label: 'Дошки', types: ['board', 'card'] },
   { label: 'Нотатки', types: ['note'] },
   { label: 'Сніпети', types: ['snippet'] },
-  { label: 'Проблеми', types: ['fix'] },
+  { label: 'Проблеми', types: ['problem'] },
   { label: 'Закладки', types: ['bookmark'] }
 ]
 

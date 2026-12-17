@@ -15,7 +15,7 @@ const TYPES: EntityType[] = [
   'snippet',
   'bookmark',
   'library',
-  'fix',
+  'problem',
   'claude',
   'word',
   'event',
@@ -110,7 +110,7 @@ function trashApi(ctx: SeedContext, type: EntityType): ((id: string) => Promise<
     snippet: (id) => a.snippets.remove(id),
     bookmark: (id) => a.bookmarks.remove(id),
     library: (id) => a.libraries.remove(id),
-    fix: (id) => a.problems.remove(id),
+    problem: (id) => a.problems.remove(id),
     claude: (id) => a.claude.remove(id),
     word: (id) => a.english.remove(id),
     event: (id) => a.events.remove(id),
@@ -129,11 +129,11 @@ function trashApi(ctx: SeedContext, type: EntityType): ((id: string) => Promise<
   return map[type] ?? null
 }
 
-/** «Пов’язане» of a project: notes, snippets, fixes, bookmarks linked; notes that name it offered for linking. */
+/** «Пов’язане» of a project: notes, snippets, problems, bookmarks linked; notes that name it offered for linking. */
 async function projectHub(ctx: SeedContext, id: string, name: string): Promise<void> {
   const { api, add } = ctx
   const k = countOf(ctx, 'nested', 3)
-  const refs = (['note', 'snippet', 'fix', 'bookmark'] as const).flatMap((type) =>
+  const refs = (['note', 'snippet', 'problem', 'bookmark'] as const).flatMap((type) =>
     ctx
       .ids(type)
       .slice(0, k)

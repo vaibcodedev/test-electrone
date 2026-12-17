@@ -1,4 +1,4 @@
-/** JSON import of notes, fixes, the AI base, companies and cases: fields, defaults, limits, prompts; reading text. */
+/** JSON import of notes, problems, the AI base, companies and cases: fields, defaults, limits, prompts; reading text. */
 import { describe, expect, it } from 'vitest'
 import { IMPORT_DEFS, importPrompt } from '@shared/domain/import'
 import { describeZodError } from '@shared/zod-locale'
@@ -19,8 +19,8 @@ describe('defaults as the module’s own create; links by id stay out', () => {
     ])
   })
 
-  it('fix: resolved by default, the project is not taken', () => {
-    expect(parse('fix', [{ title: 'Ф', projectId: 'abc' }])).toEqual([
+  it('problem: resolved by default, the project is not taken', () => {
+    expect(parse('problem', [{ title: 'Ф', projectId: 'abc' }])).toEqual([
       { title: 'Ф', errorText: '', cause: '', solution: '', context: '', resolved: true }
     ])
   })
@@ -63,7 +63,9 @@ describe('defaults as the module’s own create; links by id stay out', () => {
 
   it('limits come from the schemas, with the field named', () => {
     expect(error('note', [{ title: 'Н', folder: 'т'.repeat(101) }])).toMatch(/^Запис 1 → Тека:/)
-    expect(error('fix', [{ title: 'Ф', context: 'x'.repeat(301) }])).toMatch(/^Запис 1 → Контекст:/)
+    expect(error('problem', [{ title: 'Ф', context: 'x'.repeat(301) }])).toMatch(
+      /^Запис 1 → Контекст:/
+    )
     expect(error('claude', [{ kind: 'note', title: 'x', summary: 'x'.repeat(1001) }])).toMatch(
       /^Запис 1 → Підсумок:/
     )
@@ -77,7 +79,7 @@ describe('prompts', () => {
     )
     expect(importPrompt('company')).toContain('1–10 | 11–50')
     expect(importPrompt('company')).toContain('rating — ваше враження 0–5')
-    expect(importPrompt('fix')).toContain('resolved: true')
+    expect(importPrompt('problem')).toContain('resolved: true')
     expect(importPrompt('component')).toContain('language: tsx | jsx | html')
     expect(importPrompt('component')).toContain('previewBg — тло прев’ю: light | dark | grid')
     expect(importPrompt('case')).toMatch(/обкладинку додають у кейсі після імпорту/)

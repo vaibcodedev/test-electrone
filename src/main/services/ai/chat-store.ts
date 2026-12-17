@@ -5,6 +5,7 @@ import {
   type AiChat,
   type AiChatSummary
 } from '@shared/domain/ai-chat'
+import { LEGACY_ENTITY_TYPES } from '@shared/entity-types'
 import { log } from '../../core/logger'
 import { retryBusy } from '../../core/util'
 
@@ -12,6 +13,33 @@ import { retryBusy } from '../../core/util'
 export const CHATS_MAX = 50
 /** Messages kept per chat (the oldest go first); the model sees far fewer anyway. */
 export const CHAT_MESSAGES_MAX = 200
+
+/** Action types named after an older entity type (`create_fix` → `create_problem`). */
+const LEGACY_ACTIONS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(LEGACY_ENTITY_TYPES).map(([old, now]) => [`create_${old}`, `create_${now}`])
+)
+
+/**
+ * A chat saved by an older version in today's names: a `type` of a record or an action (`fix`, `create_fix` — «Проблема»
+ * up to beta.110) and `vault:fix/<id>` links in the text. Without it the record refs would fail the schema and the
+ * whole chat would be dropped.
+ */
+export function withCurrentTypes(value: unknown, key = ''): unknown {
+  if (typeof value === 'string') {
+    if (key === 'type') {
+      if (Object.hasOwn(LEGACY_ENTITY_TYPES, value)) return LEGACY_ENTITY_TYPES[value]
+      if (Object.hasOwn(LEGACY_ACTIONS, value)) return LEGACY_ACTIONS[value]
+    }
+    return Object.keys(LEGACY_ENTITY_TYPES).reduce(
+      (text, old) => text.replaceAll(`vault:${old}/`, `vault:${LEGACY_ENTITY_TYPES[old]}/`),
+      value
+    )
+  }
+  if (Array.isArray(value)) return value.map((v) => withCurrentTypes(v))
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withCurrentTypes(v, k)]))
+  return value
+}
 
 /** A stored chat with the actions that fail today's schema left out (everything else is checked as usual). */
 function withoutBadActions(raw: unknown): unknown {
@@ -65,7 +93,8 @@ export class ChatStore implements AiChatHistory {
       : []
     // One damaged chat (hand edit, an older format) is dropped alone, not the whole history; an action that no
     // longer fits its module's limits (a lowered limit) is dropped from its message, the chat stays.
-    const chats = list.flatMap((c) => {
+    const chats = list.flatMap((raw) => {
+      const c = withCurrentTypes(raw)
       const parsed = aiChatSchema.safeParse(c) as { success: boolean; data?: AiChat }
       const ok = parsed.success ? parsed : aiChatSchema.safeParse(withoutBadActions(c))
       return ok.success && ok.data ? [ok.data] : []

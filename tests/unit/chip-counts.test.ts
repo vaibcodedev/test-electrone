@@ -29,7 +29,7 @@ describe('chip counts', () => {
     expect(await api.counts({ search: 'канбан' })).toEqual({ inbox: 1, planned: 1 })
   })
 
-  it('fixes split into open and resolved', async () => {
+  it('problems split into open and resolved', async () => {
     const api = knowledge.problemsApi()
     await api.create({ title: 'CORS', resolved: false })
     await api.create({ title: 'Білий екран', resolved: true })

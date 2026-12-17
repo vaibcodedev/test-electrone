@@ -62,10 +62,10 @@ export function ProblemDetail({
   const update = useApiMutation('problems', 'update')
   // The toast's «Скасувати» brings a missed click on the trash straight back.
   const remove = useApiMutation('problems', 'remove', {
-    onSuccess: (_r, id) => toastTrashed('Проблему переміщено в кошик', { type: 'fix', id })
+    onSuccess: (_r, id) => toastTrashed('Проблему переміщено в кошик', { type: 'problem', id })
   })
   const save = (patch: ProblemPatch): void => update.mutate({ id: problem.id, patch })
-  const entity = { type: 'fix' as const, id: problem.id }
+  const entity = { type: 'problem' as const, id: problem.id }
 
   return (
     <DetailPane

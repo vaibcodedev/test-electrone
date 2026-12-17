@@ -1,4 +1,4 @@
-/** What the popup sends, turned into record inputs: snippets, notes, fixes, bookmarks, libraries. */
+/** What the popup sends, turned into record inputs: snippets, notes, problems, bookmarks, libraries. */
 
 import { log } from '../core/logger'
 import { ZodError, type z } from 'zod'
@@ -86,7 +86,7 @@ const LINK_UNSAFE: Record<string, string> = {
 }
 
 /**
- * «Джерело: [stackoverflow.com](https://…)» — snippets, notes and fixes have no link field, so the page goes
+ * «Джерело: [stackoverflow.com](https://…)» — snippets, notes and problems have no link field, so the page goes
  * into their markdown. Only http(s) becomes a link; anything else stays plain text. '' without an address.
  */
 export function sourceLine(url: string): string {
@@ -134,7 +134,7 @@ export function noteFrom(input: Capture, tagIds: string[]): NoteInput {
 }
 
 /**
- * «Проблема»: the selection is the error text, «Рішення» is optional — without it the fix stays open.
+ * «Проблема»: the selection is the error text, «Рішення» is optional — without it the problem stays open.
  * The page link goes where the answer is: under the solution, or under the cause while there is none.
  */
 export function problemFrom(input: Capture, tagIds: string[]): ProblemInput {

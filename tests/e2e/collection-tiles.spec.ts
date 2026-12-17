@@ -10,7 +10,7 @@ import { expect, test, uid, type Rpc } from './fixtures'
 
 interface Kind {
   path: string
-  type: 'note' | 'claude' | 'fix' | 'idea'
+  type: 'note' | 'claude' | 'problem' | 'idea'
   tile: string
   create: (rpc: Rpc, title: string) => Promise<{ id: string }>
   /** A line of the record's text the tile previews (markdown stripped). */
@@ -34,8 +34,8 @@ const KINDS: Kind[] = [
     preview: 'Переглянь дифф'
   },
   {
-    path: '/fixes',
-    type: 'fix',
+    path: '/problems',
+    type: 'problem',
     tile: '[data-problem-tile]',
     create: (rpc, title) =>
       rpc('problems.create', {
