@@ -1,4 +1,4 @@
-/** IMPORT_DEFS of notes, fixes, the AI base, companies and portfolio cases (merged into IMPORT_DEFS in defs.ts). */
+/** IMPORT_DEFS of notes, fixes, the AI base, companies, portfolio cases and UI components (merged in defs.ts). */
 
 import { z } from 'zod'
 import { noteInputSchema } from '../notes'
@@ -6,19 +6,23 @@ import { problemInputSchema } from '../problems'
 import { CLAUDE_KINDS, claudeInputSchema } from '../claude'
 import { COMPANY_SIZES, companyInputSchema, companySizeOf } from '../jobs'
 import { caseInputSchema } from '../freelance'
+import { COMPONENT_LANGUAGES, PREVIEW_BACKGROUNDS, componentInputSchema } from '../components'
 import type { ImportKind, ImportKindDef } from './kinds'
 import { arrayPayload } from './payload'
 import { titles } from './preview'
 import { withImportTags } from './tags'
 
-export type MoreImportKind = Extract<ImportKind, 'note' | 'fix' | 'claude' | 'company' | 'case'>
+export type MoreImportKind = Extract<
+  ImportKind,
+  'note' | 'fix' | 'claude' | 'company' | 'case' | 'component'
+>
 
 /**
  * «51-200», «51–200 людей», «5001+» → the bucket (an AI rarely types the en dash); blank → none; a size no bucket
- * matches stays as given and fails the enum with the field named.
+ * matches («201–800», kept in an old record and copied as JSON) stays as written, as in the record.
  */
 const companySize = z.preprocess(
-  (v) => (typeof v === 'string' ? (v.trim() ? (companySizeOf(v) ?? v) : '') : v),
+  (v) => (typeof v === 'string' ? (companySizeOf(v) ?? v.trim()) : v),
   companyInputSchema.shape.size
 )
 
@@ -147,7 +151,7 @@ export const MORE_IMPORT_DEFS: Record<MoreImportKind, ImportKindDef> = {
     ],
     rules: [
       'name — назва компанії; компанія з такою самою назвою (без огляду на регістр) пропускається',
-      `size — кількість людей: ${COMPANY_SIZES.join(' | ')} або порожньо`,
+      `size — кількість людей: ${COMPANY_SIZES.join(' | ')} або порожньо (інше значення збережеться як текст)`,
       'website і reviewsUrl (відгуки працівників: DOU, Glassdoor) — повні посилання з https://',
       'rating — ваше враження 0–5'
     ],
@@ -191,6 +195,42 @@ export const MORE_IMPORT_DEFS: Record<MoreImportKind, ImportKindDef> = {
       'problem — завдання клієнта, whatDone — що зроблено (Markdown), result — результат, з цифрами, якщо є',
       'textEn — готовий текст кейсу англійською для профілю на платформі (до 5000 символів)',
       'зображень у JSON немає: обкладинку додають у кейсі після імпорту'
+    ],
+    preview: titles<{ title: string }>((c) => c.title)
+  },
+  component: {
+    label: 'компоненти',
+    forms: ['компонент', 'компоненти', 'компонентів'],
+    hint: 'Компоненти інтерфейсу з кодом для живого прев’ю; скриншот додайте в компоненті після імпорту.',
+    schema: arrayPayload(
+      componentInputSchema
+        .pick({
+          title: true,
+          description: true,
+          code: true,
+          language: true,
+          sourceUrl: true,
+          previewBg: true
+        })
+        .extend(withImportTags)
+    ),
+    example: [
+      {
+        title: 'Кнопка з лічильником',
+        description: 'Лічильник кліків на useState',
+        language: 'tsx',
+        code: "import { useState } from 'react'\n\nexport default function Counter() {\n  const [n, setN] = useState(0)\n  return <button onClick={() => setN(n + 1)}>Клікнуто {n}</button>\n}",
+        sourceUrl: 'https://ui.shadcn.com/docs/components/button',
+        previewBg: 'light',
+        tags: ['React']
+      }
+    ],
+    rules: [
+      `language: ${COMPONENT_LANGUAGES.join(' | ')}; code — повний код компонента (tsx/jsx — з export default, html — розмітка); стилі — класи Tailwind`,
+      'імпорти в коді — лише react, lucide-react, clsx, tailwind-merge, class-variance-authority і cn з @/lib/utils',
+      `previewBg — тло прев’ю: ${PREVIEW_BACKGROUNDS.join(' | ')}`,
+      'sourceUrl — повне посилання з https:// на джерело (необов’язково)',
+      'зображень у JSON немає: скриншот додають у компоненті після імпорту'
     ],
     preview: titles<{ title: string }>((c) => c.title)
   }

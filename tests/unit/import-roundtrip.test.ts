@@ -3,7 +3,7 @@
  * takes, tags by name). Exports are the renderer's own mappers (domains/<module>/model/*-json.ts).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ImportKind } from '@shared/domain/import'
+import { IMPORT_DEFS, unknownImportKeys, type ImportKind } from '@shared/domain/import'
 import { IdeasModule } from '@main/domains/ideas'
 import { KnowledgeModule } from '@main/domains/knowledge'
 import { FreelanceModule } from '@main/domains/freelance'
@@ -40,6 +40,8 @@ async function roundTrip<R extends { id: string }>(
 ): Promise<void> {
   const json = toJson(record)
   expect(json).toHaveProperty('tags')
+  // The copy holds only fields the import takes: no «unknown fields» warning.
+  expect(unknownImportKeys(IMPORT_DEFS[kind].schema, payload(json))).toEqual([])
   const result = await v.importer.run({ kind, payload: payload(json) })
   expect(result.created).toBe(1)
   expect(result.firstId).not.toBe(record.id)

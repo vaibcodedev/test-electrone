@@ -7,7 +7,7 @@ import { reportError } from '@/api/errors'
 import { plural } from '@/lib/format/format'
 import { useResetOnOpen } from '@/hooks/form/use-open-session'
 import { useDroppedFiles } from '@/hooks/ui/use-file-drop'
-import { MAX_FILE_BYTES, parseImport, type Parsed } from './import-dialog-model'
+import { MAX_FILE_BYTES, parseImport, unknownKeyNames, type Parsed } from './import-dialog-model'
 
 export type ImportTab = 'text' | 'file'
 
@@ -76,7 +76,13 @@ export function useImportDialog({
       const res = await api.importer.run({ kind, payload: parsed.data })
       invalidateAll()
       const skipped = res.skipped ? `. Пропущено дублікатів: ${res.skipped}` : ''
-      toast.success(`Імпортовано ${res.created} ${plural(res.created, def.forms)}${skipped}`)
+      const unknown = parsed.unknown.length
+        ? { description: `Невідомі поля пропущено: ${unknownKeyNames(parsed.unknown)}` }
+        : undefined
+      toast.success(
+        `Імпортовано ${res.created} ${plural(res.created, def.forms)}${skipped}`,
+        unknown
+      )
       close()
       onImported?.(res.firstId)
     } catch (e) {

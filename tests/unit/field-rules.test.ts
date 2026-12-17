@@ -15,6 +15,7 @@ import {
 } from '@shared/domain/freelance'
 import { clientInputSchema, clientPatchSchema, projectInputSchema } from '@shared/domain/crm'
 import {
+  companyInputSchema,
   companyPatchSchema,
   companySizeOf,
   applicationInputSchema,
@@ -282,9 +283,14 @@ describe('company size is a choice', () => {
     expect(companySizeOf('Напр.: багато')).toBeNull()
   })
 
-  it('only a bucket (or empty) saves', () => {
+  it('an edit saves only a bucket (or empty)', () => {
     expect(companyPatchSchema.safeParse({ size: '11–50' }).success).toBe(true)
     expect(companyPatchSchema.safeParse({ size: '' }).success).toBe(true)
     expect(companyPatchSchema.safeParse({ size: 'дуже велика' }).success).toBe(false)
+  })
+
+  it('a create keeps a size outside the list as written (an old record copied as JSON)', () => {
+    expect(companyInputSchema.parse({ name: 'A', size: ' 201–800 ' }).size).toBe('201–800')
+    expect(companyInputSchema.safeParse({ name: 'A', size: 'x'.repeat(101) }).success).toBe(false)
   })
 })

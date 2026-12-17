@@ -562,13 +562,41 @@ export default function Demo() {
     bookmark: [
       { title: 'Імпорт: Electron docs', url: 'https://www.electronjs.org/docs', kind: 'docs' }
     ],
-    library: [{ name: 'imported-lib', status: 'want' }]
+    library: [{ name: 'imported-lib', status: 'want' }],
+    note: [
+      { title: 'Імпорт: нотатка', body: '## Код\n\n```ts\nconst a = 1\n```', tags: ['імпорт'] }
+    ],
+    fix: [
+      {
+        title: 'Імпорт: Invalid hook call',
+        errorText: 'Uncaught Error: Invalid hook call',
+        cause: 'Дві копії React',
+        solution: '`resolve.dedupe: ["react"]`',
+        context: 'Vite'
+      }
+    ],
+    claude: [
+      { kind: 'prompt', title: 'Імпорт: рев’ю компонента', content: 'Переглянь компонент…' }
+    ],
+    // A size outside the list (DOU's «201–800») is kept as written.
+    company: [{ name: 'Імпорт: MacPaw', size: '201–800', stack: 'Swift', rating: 4 }],
+    case: [{ title: 'Імпорт: лендинг', niche: 'Лендинг', result: '+20% заявок' }],
+    component: [
+      {
+        title: 'Імпорт: бейдж',
+        language: 'tsx',
+        code: 'export default function Badge() {\n  return <span className="rounded-full bg-black px-3 py-1 text-white">Новий</span>\n}',
+        previewBg: 'grid'
+      }
+    ]
   }
   for (const [kind, payload] of Object.entries(samples)) {
     const res = await call('importer.run', { kind, payload })
     if (!res.created || !res.firstId)
       throw new Error(`import ${kind} failed ` + JSON.stringify(res))
   }
+  const [macpaw] = await call('jobs.companies', { search: 'MacPaw' })
+  if (macpaw?.size !== '201–800') throw new Error('import lost the company size: ' + macpaw?.size)
   let rejected = false
   try {
     await call('importer.run', {
