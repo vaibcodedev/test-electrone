@@ -8,11 +8,13 @@ import {
 } from '@shared/domain/libraries'
 import { useApiMutation } from '@/api/query'
 import { Field } from '@/components/common/form/field'
-import { Choice } from '@/components/common/form/choice'
 import { LinkInput } from '@/components/common/form/link-input'
 import { useReadOnly } from '@/components/common/record/detail-mode-model'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
+import { OptionalFields } from '@/components/common/record/optional-fields'
+import { PropertyRow } from '@/components/common/record/property-row'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { TextField } from '@/components/common/form/text-field'
 import {
@@ -99,6 +101,15 @@ export function LibraryDetail({
           placeholder="Назва пакета"
           maxLength={LIMITS.name}
         />
+        {/* Layout B: the status as a chip under the title, the notes at full width, the empty extras folded. */}
+        <PropertyRow>
+          <ChoiceChip<LibraryStatus>
+            label="Статус"
+            value={lib.status}
+            options={LIBRARY_STATUSES.map((s) => ({ value: s, label: LIBRARY_STATUS_LABEL[s] }))}
+            onChange={(status) => save({ status })}
+          />
+        </PropertyRow>
         <TextareaBlock
           label="Для чого"
           value={lib.purpose}
@@ -106,44 +117,64 @@ export function LibraryDetail({
           maxLength={LIMITS.purpose}
           placeholder="Форми, анімації, слайдери…"
         />
-        {/* A select, not segments: five statuses never fit one row of the record column. */}
-        <Field label="Статус">
-          <Choice<LibraryStatus>
-            value={lib.status}
-            onChange={(status) => status && save({ status })}
-            options={LIBRARY_STATUSES.map((s) => ({ value: s, label: LIBRARY_STATUS_LABEL[s] }))}
-          />
-        </Field>
-        <InstallField lib={lib} save={save} />
-        {/* Full-width rows: three columns left ~110px per link. Reading: the header's link buttons open them. */}
-        <div data-edit-only className="flex flex-col gap-5">
-          <LinkInput
-            label="npm"
-            value={lib.npmUrl}
-            onSave={(npmUrl) => save({ npmUrl })}
-            maxLength={LIMITS.npmUrl}
-            placeholder="https://npmjs.com/package/…"
-          />
-          <LinkInput
-            label="GitHub"
-            value={lib.githubUrl}
-            onSave={(githubUrl) => save({ githubUrl })}
-            maxLength={LIMITS.githubUrl}
-            placeholder="https://github.com/…"
-          />
-          <LinkInput
-            label="Документація"
-            value={lib.docsUrl}
-            onSave={(docsUrl) => save({ docsUrl })}
-            maxLength={LIMITS.docsUrl}
-          />
-        </div>
         <AutoMarkdown
           label="Нотатки"
           value={lib.notes}
           onSave={(notes) => save({ notes })}
           placeholder="Як підключити, підводні камені, приклад використання"
           maxLength={LIMITS.notes}
+        />
+        {/* Reading: the header's link buttons open the links. */}
+        <OptionalFields
+          fields={[
+            {
+              id: 'install',
+              label: 'Команда встановлення',
+              filled: !!lib.installCmd,
+              content: <InstallField lib={lib} save={save} />
+            },
+            {
+              id: 'npm',
+              label: 'npm',
+              filled: !!lib.npmUrl,
+              content: (
+                <LinkInput
+                  label="npm"
+                  value={lib.npmUrl}
+                  onSave={(npmUrl) => save({ npmUrl })}
+                  maxLength={LIMITS.npmUrl}
+                  placeholder="https://npmjs.com/package/…"
+                />
+              )
+            },
+            {
+              id: 'github',
+              label: 'GitHub',
+              filled: !!lib.githubUrl,
+              content: (
+                <LinkInput
+                  label="GitHub"
+                  value={lib.githubUrl}
+                  onSave={(githubUrl) => save({ githubUrl })}
+                  maxLength={LIMITS.githubUrl}
+                  placeholder="https://github.com/…"
+                />
+              )
+            },
+            {
+              id: 'docs',
+              label: 'Документація',
+              filled: !!lib.docsUrl,
+              content: (
+                <LinkInput
+                  label="Документація"
+                  value={lib.docsUrl}
+                  onSave={(docsUrl) => save({ docsUrl })}
+                  maxLength={LIMITS.docsUrl}
+                />
+              )
+            }
+          ]}
         />
       </EditorStack>
     </DetailPane>
