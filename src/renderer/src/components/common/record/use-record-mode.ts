@@ -111,7 +111,12 @@ export function useRecordMode(id: string, type?: EntityType): DetailMode {
     if (auto) {
       const record = type ? { id, type } : undefined
       const bump = (): void => setEpoch((n) => n + 1)
-      const revert = (): Promise<boolean> => revertTo(record, snap.current, bump)
+      // Back at the opened state: nothing saved since opening — the status is «Автозбереження» again and the way back is off.
+      const revert = (): Promise<boolean> =>
+        revertTo(record, snap.current, bump).then((ok) => {
+          if (ok) setLastSave(NO_SAVE)
+          return ok
+        })
       return { ...autoMode({ session, view, last: lastSave, record, epoch }), revert }
     }
     const ref = type ? { type, id } : null

@@ -77,6 +77,10 @@ test('«Де» chip and «Повернути як було»', async ({ vault })
   await win.getByRole('button', { name: 'Повернути як було' }).click()
   await expect.poll(async () => (await rpc('problems.get', fix.id)).context).toBe('')
   await expect(pane(win).getByRole('button', { name: 'Додати: Де' })).toBeVisible()
+  // Back at the opened state: nothing saved since, so the status is idle again and the way back is gone.
+  await expect(status(win)).toHaveAttribute('data-save-status', 'idle')
+  await status(win).click()
+  await expect(win.getByRole('button', { name: 'Повернути як було' })).toHaveCount(0)
 })
 
 test('«На всю сторінку» covers the page, Esc brings it back beside the list, Esc again closes', async ({
