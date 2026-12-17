@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { IMPORT_DEFS } from './defs'
 import { IMPORT_KINDS, IMPORT_MAX_ITEMS, type ImportKind } from './kinds'
+import { IMPORT_TAGS_RULE } from './tags'
 
 /** Prompt for Claude / ChatGPT: the answer is pasted back into the import dialog. */
 export function importPrompt(kind: ImportKind): string {
@@ -14,7 +15,7 @@ export function importPrompt(kind: ImportKind): string {
     JSON.stringify(def.example, null, 2),
     '',
     'Правила:',
-    ...def.rules.map((r) => `- ${r};`),
+    ...[...def.rules, IMPORT_TAGS_RULE].map((r) => `- ${r};`),
     `- не більше ${IMPORT_MAX_ITEMS} записів;`,
     '- мова пояснень — українська.'
   ].join('\n')

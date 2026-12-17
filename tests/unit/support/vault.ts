@@ -85,7 +85,7 @@ export class Vault {
   /** «Налаштування → Таймер»: minutes away before the question, 0 — off. */
   idleMinutes = 10
   readonly revisions: RevisionService
-  readonly importer = new ImportService(this.db)
+  readonly importer = new ImportService(this.db, this.tags)
   readonly boards: BoardsModule
   readonly crm: CrmModule
   readonly calendar: CalendarModule

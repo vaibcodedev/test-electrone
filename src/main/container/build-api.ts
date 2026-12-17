@@ -139,11 +139,9 @@ export function buildApi(c: Container): Api {
   const quickAdd = new QuickAddService(modulesApi, c.db)
 
   // JSON import: each module registers how to create its records (ImportService has no per-kind code).
-  const importer = new ImportService(c.db)
-  importer.register('checklist', async (data) => {
-    const c = await modulesApi.checklists.importTemplate(data)
-    return { created: 1, firstId: c.id }
-  })
+  // Tags come by name: matched to the existing ones (any case) or created, inside the import's savepoint.
+  const importer = new ImportService(c.db, c.tags)
+  importer.register('checklist', createEach(modulesApi.checklists.importTemplate))
   importer.register('question', createEach(modulesApi.jobs.createQuestion))
   // The same word or link already in Vault (or twice in the file) is skipped, as «Імпорт слів» and pasting a link do.
   importer.register(

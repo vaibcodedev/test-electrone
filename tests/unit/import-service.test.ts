@@ -97,3 +97,98 @@ describe('import skips duplicates', () => {
     expect((await v.api.english.list({})).map((w) => w.term).sort()).toEqual(['Deploy', 'merge'])
   })
 })
+
+describe('import tags by name', () => {
+  const setup = (): {
+    api: ReturnType<KnowledgeModule['snippetsApi']>
+    tagNames: (id: string) => Promise<string[]>
+  } => {
+    const knowledge = new KnowledgeModule(v.m)
+    for (const d of knowledge.descriptors) v.registry.register(d)
+    const api = knowledge.snippetsApi()
+    v.importer.register('snippet', createEach(api.create))
+    const tagNames = async (id: string): Promise<string[]> =>
+      ((await api.get(id))?.tags ?? []).map((t) => t.name)
+    return { api, tagNames }
+  }
+
+  it('an existing tag is matched in any case, a missing one is created once, repeats count once', async () => {
+    const { api, tagNames } = setup()
+    const react = v.tags.create({ name: 'React' })
+    const result = await v.importer.run({
+      kind: 'snippet',
+      payload: [
+        { title: 'a', tags: ['react', 'Хуки', 'ХУКИ', 'React'] },
+        { title: 'b', tags: ['хуки'] },
+        { title: 'c' }
+      ]
+    })
+    expect(result.created).toBe(3)
+    const names = v.tags.list().map((t) => t.name)
+    expect(names.sort()).toEqual(['React', 'Хуки'])
+    const [a, b, c] = (await api.list({})).sort((x, y) => x.title.localeCompare(y.title))
+    expect((await tagNames(a.id)).sort()).toEqual(['React', 'Хуки'])
+    expect(a.tags.map((t) => t.id)).toContain(react.id)
+    expect(await tagNames(b.id)).toEqual(['Хуки'])
+    expect(c.tags).toEqual([])
+  })
+
+  it('a failed import leaves no new tags (and no records) behind', async () => {
+    const { api } = setup()
+    // Every item is created with its tags, then the module refuses: the savepoint takes all of it back.
+    const create = createEach(api.create)
+    v.importer.register('snippet', async (data, ctx) => {
+      await create(data, ctx)
+      throw new Error('boom')
+    })
+    await expect(
+      v.importer.run({
+        kind: 'snippet',
+        payload: [
+          { title: 'a', tags: ['Нова'] },
+          { title: 'b', tags: ['Ще одна'] }
+        ]
+      })
+    ).rejects.toThrow('boom')
+    expect(v.tags.list()).toEqual([])
+    expect(await api.list({})).toEqual([])
+  })
+
+  it('a skipped duplicate creates none of its tags', async () => {
+    await v.api.english.create({ term: 'deploy' })
+    const english = new EnglishModule(v.m)
+    v.importer.register(
+      'word',
+      createEach(v.api.english.create, () => english.duplicateTerms())
+    )
+    const result = await v.importer.run({
+      kind: 'word',
+      payload: [{ term: 'Deploy', tags: ['Не потрібна'] }]
+    })
+    expect(result).toMatchObject({ created: 0, skipped: 1 })
+    expect(v.tags.list()).toEqual([])
+  })
+
+  it('several checklist templates at once, each with its tags; the first is opened', async () => {
+    v.importer.register('checklist', createEach(v.api.checklists.importTemplate))
+    const result = await v.importer.run({
+      kind: 'checklist',
+      payload: [
+        { title: 'Перший', tags: ['деплой'], sections: [{ items: ['a', 'b'] }] },
+        { title: 'Другий', sections: [{ title: 'Розділ', items: [{ text: 'c', hint: 'h' }] }] }
+      ]
+    })
+    expect(result.created).toBe(2)
+    const first = await v.api.checklists.get(result.firstId ?? '')
+    expect(first?.title).toBe('Перший')
+    expect(first?.tags.map((t) => t.name)).toEqual(['деплой'])
+    expect(first?.items.map((i) => i.text)).toEqual(['a', 'b'])
+    // An old single-object file still imports as one template.
+    const single = await v.importer.run({
+      kind: 'checklist',
+      payload: { title: 'Третій', sections: [{ items: ['x'] }] }
+    })
+    expect(single.created).toBe(1)
+    expect((await v.api.checklists.list({ kind: 'template' })).length).toBe(3)
+  })
+})

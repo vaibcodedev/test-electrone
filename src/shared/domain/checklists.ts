@@ -99,6 +99,7 @@ export type ChecklistImport = z.input<typeof checklistImportSchema>
 export const CHECKLIST_IMPORT_EXAMPLE = {
   title: 'Запуск лендингу',
   description: 'Що перевірити перед тим, як віддати сайт клієнту',
+  tags: ['запуск', 'клієнт'],
   sections: [
     {
       title: 'Контент',
