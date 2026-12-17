@@ -59,7 +59,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
         {item.text}
       </span>
       {item.hint && (
-        <span className="mt-0.5 block max-w-full text-caption text-muted-foreground truncate">
+        <span className="mt-0.5 block max-w-full text-caption text-muted-foreground wrap-anywhere">
           {item.hint}
         </span>
       )}
