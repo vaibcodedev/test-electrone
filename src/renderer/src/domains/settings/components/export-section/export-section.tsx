@@ -31,7 +31,7 @@ export function ExportSection(): ReactElement {
             </ItemMedia>
             <ItemContent>
               <ItemTitle className="font-normal">{x.title}</ItemTitle>
-              <ItemDescription className="text-caption">{x.hint}</ItemDescription>
+              <ItemDescription className="line-clamp-none text-caption">{x.hint}</ItemDescription>
             </ItemContent>
             <ItemActions>
               <Button

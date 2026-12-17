@@ -30,7 +30,7 @@ export function TelegramPairingCode({
         <ItemTitle className="font-display text-stat-sm font-normal tracking-widest tabular-nums">
           {spacedCode(code)}
         </ItemTitle>
-        <ItemDescription className="text-caption">
+        <ItemDescription className="line-clamp-none text-caption">
           Надішліть {botName({ botUsername })} повідомлення{' '}
           <span className="font-mono text-foreground">{command}</span>. Код діє ще{' '}
           {countdownText(leftMs)}.

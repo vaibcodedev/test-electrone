@@ -44,9 +44,10 @@ export function ThemePicker({
               )}
             >
               <ThemePreview theme={t.value} />
-              <span className="flex items-center gap-2 px-1">
+              <span className="flex items-center gap-1.5 px-1">
                 <t.icon className="size-4 shrink-0 text-muted-foreground" />
-                <span className={cn(active && 'font-semibold')}>{t.label}</span>
+                {/* One line in every card: a bold label plus the check wrapped «Як у системі» in the narrow row. */}
+                <span className={cn('min-w-0 truncate', active && 'font-medium')}>{t.label}</span>
                 {active && <Check className="ml-auto size-4 shrink-0 text-chart-1" />}
               </span>
               <RadioGroupItem value={t.value} id={`theme-${t.value}`} className="sr-only" />

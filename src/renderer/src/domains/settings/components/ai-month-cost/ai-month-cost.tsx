@@ -20,7 +20,7 @@ export function AiMonthCost({
           Цього місяця: {monthSummary(month, price.free)}
         </ItemTitle>
         {monthNotes(month, previousMonth, price).map((note) => (
-          <ItemDescription key={note} className="text-caption">
+          <ItemDescription key={note} className="line-clamp-none text-caption">
             {note}
           </ItemDescription>
         ))}
