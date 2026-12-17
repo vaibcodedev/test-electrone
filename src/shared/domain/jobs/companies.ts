@@ -50,8 +50,9 @@ export const companyInputSchema = z.object({
   reviewsUrl: urlSchema.default(''),
   stack: z.string().max(MAX.line).default(''),
   /**
-   * One of COMPANY_SIZES or '' from the form. A size no bucket matches — an old free text («201–800» from DOU) or
-   * one that came back through «Скопіювати як JSON» → import — is kept as written and shown as it was (BucketField).
+   * One of COMPANY_SIZES or ''. A size no bucket matches — an old free text («201–800» from DOU) copied through
+   * «Скопіювати як JSON» → import — is kept as written on create and shown as it was (BucketField); an edit
+   * replaces it with a bucket only (companyPatchSchema).
    */
   size: z.string().trim().max(MAX.label).default(''),
   location: z.string().max(200).default(''),
@@ -62,7 +63,9 @@ export const companyInputSchema = z.object({
   ...withTagIds
 })
 
-export const companyPatchSchema = patchOf(companyInputSchema)
+export const companyPatchSchema = patchOf(
+  companyInputSchema.extend({ size: z.union([z.enum(COMPANY_SIZES), z.literal('')]) })
+)
 
 export type CompanyInput = z.input<typeof companyInputSchema>
 
