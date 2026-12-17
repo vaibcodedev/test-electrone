@@ -311,6 +311,93 @@ test.describe('імпорт з JSON', () => {
     await expect.poll(() => hashPath(win)).toBe(`/checklists/${first.id}`)
   })
 
+  test('нотатки: Markdown з блоком коду всередині JSON, тека й мітки → перша відкрита', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = `nt${uid()}`
+    await go('/notes')
+    await win.getByRole('button', { name: 'Імпорт з JSON' }).click()
+    const dialog = win.getByRole('dialog', { name: /Імпорт з JSON/ })
+    await dialog.getByRole('textbox', { name: 'JSON для імпорту' }).fill(
+      JSON.stringify(
+        [
+          {
+            title: `Код ${token}`,
+            body: 'Приклад:\n```ts\nconst a = 1\n```',
+            folder: `Тека ${token}`,
+            tags: [token]
+          },
+          { title: `Друга ${token}` }
+        ],
+        null,
+        2
+      )
+    )
+    await expect(dialog.getByText(/Готово до імпорту: 2 нотатки/)).toBeVisible()
+    await dialog.getByRole('button', { name: 'Імпортувати 2' }).click()
+    await expect(win.getByText(/Імпортовано 2 нотатки/)).toBeVisible()
+    const found = await rpc('notes.list', { search: token })
+    const first = found.find((n: { title: string }) => n.title === `Код ${token}`)
+    expect(first).toMatchObject({
+      folder: `Тека ${token}`,
+      body: 'Приклад:\n```ts\nconst a = 1\n```'
+    })
+    expect(first.tags.map((t: { name: string }) => t.name)).toEqual([token])
+    await expect.poll(() => openParam(win)).toBe(first.id)
+    await expect(win.getByRole('button', { name: 'Скопіювати як JSON' })).toBeVisible()
+  })
+
+  test('компанії: та сама назва пропускається, розмір через дефіс стає варіантом зі списку', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = `co${uid()}`
+    await rpc('jobs.createCompany', { name: `Наявна ${token}` })
+    await go('/jobs/companies')
+    await win.getByRole('button', { name: 'Імпорт з JSON' }).click()
+    const dialog = win.getByRole('dialog', { name: /Імпорт з JSON/ })
+    await dialog
+      .getByRole('textbox', { name: 'JSON для імпорту' })
+      .fill(
+        JSON.stringify([
+          { name: `наявна ${token}`.toUpperCase() },
+          { name: `Нова ${token}`, size: '51-200', rating: 4, stack: 'React' }
+        ])
+      )
+    await dialog.getByRole('button', { name: 'Імпортувати 2' }).click()
+    await expect(win.getByText(/Імпортовано 1 компанія. Пропущено дублікатів: 1/)).toBeVisible()
+    const found = await rpc('jobs.companies', { search: token })
+    expect(found.map((c: { name: string }) => c.name).sort()).toEqual(
+      [`Наявна ${token}`, `Нова ${token}`].sort()
+    )
+    const created = found.find((c: { name: string }) => c.name === `Нова ${token}`)
+    expect(created).toMatchObject({ size: '51–200', rating: 4, stack: 'React' })
+    await expect.poll(() => openParam(win)).toBe(created.id)
+  })
+
+  test('фікси, ШІ-база, портфоліо: кнопка в шапці, приклад з діалогу імпортується', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const pages = [
+      { path: '/fixes', list: 'fixes.list', toast: /Імпортовано 1 помилка/ },
+      { path: '/claude', list: 'claude.list', toast: /Імпортовано 2 записи/ },
+      { path: '/freelance/portfolio', list: 'cases.list', toast: /Імпортовано 1 кейс/ }
+    ]
+    for (const page of pages) {
+      const before = (await rpc(page.list, { limit: 1000 })).length
+      await go(page.path)
+      await win.getByRole('button', { name: 'Імпорт з JSON' }).click()
+      const dialog = win.getByRole('dialog', { name: /Імпорт з JSON/ })
+      await dialog.getByRole('button', { name: 'Вставити приклад' }).click()
+      await dialog.getByRole('button', { name: /^Імпортувати \d/ }).click()
+      await expect(win.getByText(page.toast)).toBeVisible()
+      await expect(dialog).toBeHidden()
+      expect((await rpc(page.list, { limit: 1000 })).length).toBeGreaterThan(before)
+    }
+  })
+
   test('«Вставити приклад» дає валідний JSON, «Скасувати» нічого не імпортує', async ({
     vault
   }) => {
