@@ -2,6 +2,9 @@ import { Fragment, type ReactElement } from 'react'
 import { textPreview, type PreviewPart } from '@/lib/format/text-preview'
 import { highlightCode } from '@/lib/format/code-language'
 
+/** A fence without a language reads as TypeScript, like every other code block of the app (not guessed per snippet). */
+const DEFAULT_LANGUAGE = 'typescript'
+
 /** The bullet `textPreview` puts before a list item; a one-line row drops it. */
 const BULLET = '• '
 
@@ -55,7 +58,10 @@ export function PreviewText({
               <code
                 className="hljs"
                 dangerouslySetInnerHTML={{
-                  __html: highlightCode(run.lines.join(inline ? ' ' : '\n'), run.lang)
+                  __html: highlightCode(
+                    run.lines.join(inline ? ' ' : '\n'),
+                    run.lang || DEFAULT_LANGUAGE
+                  )
                 }}
               />
             </span>
