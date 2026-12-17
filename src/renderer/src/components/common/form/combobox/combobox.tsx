@@ -53,7 +53,8 @@ export function Combobox({
   selectedLabel,
   renderView,
   onOpenChange,
-  searchable = true
+  searchable = true,
+  chip
 }: {
   id?: string
   value: string | null
@@ -85,6 +86,8 @@ export function Combobox({
   onOpenChange?: (open: boolean) => void
   /** false — a short list without the search field (on a phone it would open the keyboard over the list). */
   searchable?: boolean
+  /** The trigger is a chip («Тека  Робота», empty — «+ Тека») in the property row of a record, not a field. */
+  chip?: string
 }): ReactElement {
   const viewMode = useReadOnly()
   const [open, setOpen] = useState(false)
@@ -132,20 +135,45 @@ export function Combobox({
       <PopoverTrigger asChild>
         <Button
           id={id}
-          variant="field"
+          variant={chip ? 'soft' : 'field'}
+          size={chip ? 'sm' : undefined}
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className={cn('w-full justify-between', !label && 'text-muted-foreground', className)}
+          className={
+            chip
+              ? cn('max-w-full min-w-0', className)
+              : cn('w-full justify-between', !label && 'text-muted-foreground', className)
+          }
+          title={chip ? (label ?? undefined) : undefined}
+          aria-label={chip ? (label ? `${chip}: ${label}` : `Додати: ${chip}`) : undefined}
         >
-          <span className="flex min-w-0 items-center gap-2">
-            {Icon && <Icon className="text-muted-foreground" />}
-            <span className="truncate">{label ?? placeholder}</span>
-          </span>
-          <ChevronsUpDown className="opacity-50" />
+          {chip ? (
+            label ? (
+              <>
+                <span className="text-muted-foreground">{chip}</span>
+                <span className="min-w-0 truncate">{label}</span>
+              </>
+            ) : (
+              <>
+                <Plus /> {chip}
+              </>
+            )
+          ) : (
+            <>
+              <span className="flex min-w-0 items-center gap-2">
+                {Icon && <Icon className="text-muted-foreground" />}
+                <span className="truncate">{label ?? placeholder}</span>
+              </span>
+              <ChevronsUpDown className="opacity-50" />
+            </>
+          )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0" align="start">
+      <PopoverContent
+        className={cn('min-w-64 p-0', chip ? 'w-72' : 'w-(--radix-popover-trigger-width)')}
+        align="start"
+      >
         {/* Items are matched by their label (keywords), not by value: an id must neither match the search nor
             merge two options with the same label. A server search has filtered them already. The list opens at the
             chosen option (defaultValue), not at its top. */}
