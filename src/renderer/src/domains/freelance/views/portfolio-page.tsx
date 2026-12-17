@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { naturalCompare } from '@shared/natural-sort'
+import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -15,10 +16,13 @@ import { Button } from '@/components/ui/button'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { CaseTile } from '../components/portfolio/case-tile'
 import { CaseRow } from '../components/portfolio/case-row'
 import { CaseDetail } from '../components/portfolio/case-detail'
 import { CASE_ROWS, CASE_TILES } from '../model/skeleton'
+import { caseJson } from '../model/case-json'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 export function PortfolioPage(): React.ReactElement {
@@ -30,12 +34,8 @@ export function PortfolioPage(): React.ReactElement {
   const q = useDebounced(search.trim())
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const list = useInfiniteApi(
-    'cases',
-    'list',
-    { search: q || undefined, niche },
-    { empty: baseEmpty }
-  )
+  const query = { search: q || undefined, niche }
+  const list = useInfiniteApi('cases', 'list', query, { empty: baseEmpty })
   const create = useApiMutation('cases', 'create', { onSuccess: (c) => setOpen(c.id) })
   const openRecord = useInPlaceApi('cases', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
@@ -54,9 +54,18 @@ export function PortfolioPage(): React.ReactElement {
         title="Портфоліо"
         subtitle="Кейси: завдання, що зроблено, результат, скриншоти й англійський текст для профілю та відгуків."
         actions={
-          <Button variant="lime" onClick={add}>
-            <Plus /> Кейс
-          </Button>
+          <>
+            <CopyJsonButton
+              what="Кейси"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.cases.list(query)).map(caseJson)}
+            />
+            <ImportButton kind="case" onImported={(id) => id && setOpen(id)} />
+            <Button variant="lime" onClick={add}>
+              <Plus /> Кейс
+            </Button>
+          </>
         }
       >
         {/* Nothing to filter or search on an empty base: the row keeps its place unseen. */}

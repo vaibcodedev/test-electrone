@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { Plus, Sparkles } from 'lucide-react'
 import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
+import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -20,7 +21,10 @@ import { noResultsHint, presentChips } from '@/components/common/data/filter-hel
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { claudeMenu } from '../model/menu'
+import { claudeJson } from '../model/claude-json'
 import { KIND_LABEL, NEW_TITLE, VIEW_KEY } from '../model/constants'
 import { ROW_HEIGHT } from '../model/skeleton'
 import { ClaudeDetail } from '../components/claude-detail'
@@ -78,6 +82,13 @@ export function ClaudePage(): ReactElement {
         actions={
           <>
             {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+            <CopyJsonButton
+              what="Записи ШІ-бази"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.claude.list({ ...base, kind })).map(claudeJson)}
+            />
+            <ImportButton kind="claude" onImported={(id) => id && setOpen(id)} />
             <NewRecordButton
               kind={kind}
               pending={create.isPending}

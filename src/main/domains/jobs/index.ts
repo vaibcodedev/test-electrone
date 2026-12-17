@@ -181,6 +181,11 @@ export class JobsModule {
     this.sync.dropOrphanEvents()
   }
 
+  /** JSON import: a company already in Vault (or earlier in the file) by name, any case. */
+  duplicateCompanies(): (c: { name: string }) => boolean {
+    return this.companies.duplicateNames()
+  }
+
   /** Boards expected today that are not done yet (for the evening reminder). */
   pendingToday(): JobBoard[] {
     return this.boards.pendingToday()

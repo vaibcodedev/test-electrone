@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { Bug, Plus } from 'lucide-react'
+import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -20,7 +21,10 @@ import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { bindMenu } from '@/components/common/record-menu'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { fixMenu } from '../model/menu'
+import { fixJson } from '../model/fix-json'
 import {
   RESOLVED_FILTER_LABEL,
   RESOLVED_FILTERS,
@@ -46,15 +50,8 @@ export function FixesPage(): ReactElement {
   const { data: stateCounts } = useApi('fixes', 'counts', base)
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const list = useInfiniteApi(
-    'fixes',
-    'list',
-    {
-      ...base,
-      resolved: resolved ? resolved === 'resolved' : undefined
-    },
-    { empty: baseEmpty }
-  )
+  const query = { ...base, resolved: resolved ? resolved === 'resolved' : undefined }
+  const list = useInfiniteApi('fixes', 'list', query, { empty: baseEmpty })
   const openRecord = useInPlaceApi('fixes', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   const create = useApiMutation('fixes', 'create')
@@ -93,6 +90,13 @@ export function FixesPage(): ReactElement {
         actions={
           <>
             {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+            <CopyJsonButton
+              what="Фікси"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.fixes.list(query)).map(fixJson)}
+            />
+            <ImportButton kind="fix" onImported={(id) => id && setOpen(id)} />
             <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
               <Plus /> Помилка
             </Button>
