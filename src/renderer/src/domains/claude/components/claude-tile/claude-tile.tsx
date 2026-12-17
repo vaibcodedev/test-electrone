@@ -2,7 +2,8 @@ import type { ReactElement } from 'react'
 import { ThumbsUp } from 'lucide-react'
 import { CLAUDE_KIND_LABEL, type ClaudeItem } from '@shared/domain/claude'
 import { fmtRelative } from '@/lib/format/format'
-import { textPreviewLines } from '@/lib/format/text-preview'
+import { isCodePreview, textPreviewLines } from '@/lib/format/text-preview'
+import { cn } from '@/lib/utils'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Badge } from '@/components/ui/badge'
 import { CopyButton } from '@/components/common/actions/copy-button'
@@ -62,7 +63,12 @@ export function ClaudeTile({
           />
         )}
       </RecordCard.Menu>
-      <RecordCard.Description className={TEXT_TILE.preview}>
+      <RecordCard.Description
+        className={cn(
+          TEXT_TILE.preview,
+          !item.summary && isCodePreview(item.content, item.title) && 'font-mono'
+        )}
+      >
         {preview || <MissingText>{NO_TEXT}</MissingText>}
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(item.updatedAt)}>

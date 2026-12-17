@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { SquareKanban } from 'lucide-react'
 import type { Idea } from '@shared/domain/ideas'
 import { fmtRelative } from '@/lib/format/format'
-import { textPreviewLine } from '@/lib/format/text-preview'
+import { isCodePreview, textPreviewLine } from '@/lib/format/text-preview'
 import { NO_DESCRIPTION } from '@/components/common/record/record-card'
 import { MissingText } from '@/components/common/feedback/missing-text'
 import { TagList } from '@/components/common/record/tags'
@@ -39,6 +39,7 @@ export function IdeaRowBody({
       <div
         className={cn(
           'mt-1 line-clamp-1 text-caption',
+          isCodePreview(idea.body, idea.title) && 'font-mono',
           active ? 'text-ink-muted' : 'text-muted-foreground'
         )}
       >

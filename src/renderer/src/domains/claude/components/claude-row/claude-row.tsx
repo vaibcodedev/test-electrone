@@ -8,7 +8,7 @@ import { TagList } from '@/components/common/record/tags'
 import { ListItem } from '@/components/common/data/list-item'
 import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { MissingText } from '@/components/common/feedback/missing-text'
-import { textPreviewLine } from '@/lib/format/text-preview'
+import { isCodePreview, textPreviewLine } from '@/lib/format/text-preview'
 import { CopyButton } from '@/components/common/actions/copy-button'
 import type { RecordMenuBinding } from '@/components/common/record-menu'
 import { NO_TEXT } from '../../model/constants'
@@ -49,7 +49,14 @@ export function ClaudeRow({
           <span className="truncate text-body font-medium">{item.title}</span>
           <FavoriteMark entity={{ type: 'claude', id: item.id }} onInk={active} />
         </div>
-        <div className={cn('mt-1 line-clamp-2 text-caption', muted, copyable && 'pr-9')}>
+        <div
+          className={cn(
+            'mt-1 line-clamp-2 text-caption',
+            !item.summary && isCodePreview(item.content, item.title) && 'font-mono',
+            muted,
+            copyable && 'pr-9'
+          )}
+        >
           {text || <MissingText onInk={active}>{NO_TEXT}</MissingText>}
         </div>
         {/* One meta line like notes and fixes: type (unless filtered by it) · status · tags … time. */}

@@ -3,7 +3,7 @@ import { SquareKanban } from 'lucide-react'
 import type { Idea } from '@shared/domain/ideas'
 import { cn } from '@/lib/utils'
 import { fmtRelative } from '@/lib/format/format'
-import { textPreviewLines } from '@/lib/format/text-preview'
+import { isCodePreview, textPreviewLines } from '@/lib/format/text-preview'
 import { TEXT_TILE } from '@/lib/ui/collection-view'
 import { Badge } from '@/components/ui/badge'
 import { NO_DESCRIPTION, RecordCard } from '@/components/common/record/record-card'
@@ -45,7 +45,9 @@ export function IdeaTile({
       <RecordCard.Menu onHover>
         <ImpactFlames impact={idea.impact} />
       </RecordCard.Menu>
-      <RecordCard.Description className={TEXT_TILE.preview}>
+      <RecordCard.Description
+        className={cn(TEXT_TILE.preview, isCodePreview(idea.body, idea.title) && 'font-mono')}
+      >
         {textPreviewLines(idea.body, idea.title) || <MissingText>{NO_DESCRIPTION}</MissingText>}
       </RecordCard.Description>
       <TextTileFooter time={fmtRelative(idea.updatedAt)}>
