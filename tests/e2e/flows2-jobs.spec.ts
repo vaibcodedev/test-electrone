@@ -138,19 +138,24 @@ test.describe('вакансія: компанія й етапи', () => {
 })
 
 test.describe('питання до співбесіди', () => {
-  test('«Додати питання» на порожньому банку відкриває чернетку, і вона лишається відкритою', async ({
+  // Questions save themselves (saveModel 'auto'): created from the typed question, no empty draft.
+  test('питання з поля над порожнім банком створюється й лишається відкритим', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
     for (const q of (await rpc('jobs.questions', {})) as { id: string }[])
       await rpc('jobs.removeQuestion', q.id).catch(() => undefined)
     await go('/jobs/questions')
-    await win.getByRole('button', { name: 'Додати питання' }).click()
+    const text = `Що таке замикання ${uid()}?`
+    await win.getByRole('textbox', { name: 'Нове питання' }).fill(text)
+    await win.keyboard.press('Enter')
     const pane = win.locator('[data-detail-mode]').first()
-    await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
-    // Still there a moment later: an untouched draft is discarded only when its pane really closes.
+    await expect(pane).toHaveAttribute('data-save-model', 'auto')
     await win.waitForTimeout(1500)
     await expect(pane).toBeVisible()
+    expect((await rpc('jobs.questions', {})).map((q: { question: string }) => q.question)).toEqual([
+      text
+    ])
   })
 })
 

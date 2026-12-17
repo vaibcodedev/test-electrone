@@ -67,7 +67,8 @@ const inTrash = async (vault: Vault, id: string): Promise<boolean> =>
   (await vault.rpc('trash.list', { limit: 500 })).some((t: { id: string }) => t.id === id)
 
 test.describe('ідея: повний цикл через інтерфейс', () => {
-  test('створити → мітка → знайти → змінити й скасувати → кошик → відновити → назавжди', async ({
+  // Ideas save themselves (saveModel 'auto'): no «Редагувати» / «Зберегти», «Повернути як було» instead of «Скасувати».
+  test('створити → мітка → знайти → змінити й повернути → кошик → відновити → назавжди', async ({
     vault
   }) => {
     test.setTimeout(90_000)
@@ -77,13 +78,11 @@ test.describe('ідея: повний цикл через інтерфейс', (
     const tagName = `мітка-${token}`
     const other = await rpc('ideas.create', { title: `Сусідня ідея ${uid()}` })
 
-    // Create: the quick input adds the idea and opens it for reading; «Редагувати» to fill it in.
+    // Create: the quick input adds the idea and opens it, editable at once.
     await go('/ideas')
     await win.getByPlaceholder('Нова ідея…').fill(title)
     await win.getByRole('button', { name: 'Додати ідею' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await pane(win).getByRole('button', { name: 'Редагувати' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
+    await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
     const id = (await openParam(win))!
     expect(id).toBeTruthy()
     await expect(titleField(win)).toHaveValue(title)
@@ -97,16 +96,13 @@ test.describe('ідея: повний цикл через інтерфейс', (
     await win.keyboard.press('Escape') // closes the tag popover only
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
 
-    // Save.
-    await pane(win).locator('[data-save]').click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    // Saved by itself.
     await expect
       .poll(async () => {
         const i = await rpc('ideas.get', id)
         return [i.title, i.body, i.tags.map((t: { name: string }) => t.name)]
       })
       .toEqual([title, `Опис ${token}`, [tagName]])
-    await expect(pane(win).getByText(`Опис ${token}`)).toBeVisible()
 
     // Close and find it again with the page search.
     await pane(win).getByRole('button', { name: 'Закрити' }).click()
@@ -129,18 +125,16 @@ test.describe('ідея: повний цикл через інтерфейс', (
     await findWithPalette(win, token, title)
     await expect.poll(() => hashPath(win)).toBe('/ideas')
     await expect.poll(() => openParam(win)).toBe(id)
-    await expect(win.getByRole('heading', { name: title })).toBeVisible()
+    await expect(titleField(win)).toHaveValue(title)
 
-    // Edit, then «Скасувати» reverts both fields.
-    await pane(win).locator('[data-edit-detail]').click()
+    // Edit, then «Повернути як було» reverts both fields to how they were when the idea was opened.
     await titleField(win).fill(`Змінена ${token}`)
     await pane(win).getByRole('radio', { name: 'Текст' }).click()
     await pane(win).getByRole('textbox', { name: 'Опис' }).fill('Інший опис')
-    // Let the autosave land first (cancelling right after typing is covered by flows-shortcuts).
     await expect.poll(async () => (await rpc('ideas.get', id)).body).toBe('Інший опис')
-    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect(win.getByRole('heading', { name: title })).toBeVisible()
+    await pane(win).locator('[data-save-status]').click()
+    await win.getByRole('button', { name: 'Повернути як було' }).click()
+    await expect(titleField(win)).toHaveValue(title)
     await expect
       .poll(async () => {
         const i = await rpc('ideas.get', id)
@@ -172,7 +166,9 @@ test.describe('ідея: повний цикл через інтерфейс', (
 })
 
 test.describe('нотатка: повний цикл через інтерфейс', () => {
-  test('«Нотатка» → назва й текст → знайти → змінити й скасувати → кошик → відновити → назавжди', async ({
+  // Notes save themselves (saveModel 'auto'): created from a typed title, always editable, «Повернути як було»
+  // instead of «Скасувати».
+  test('назва в полі над списком → текст → знайти → змінити й повернути → кошик → відновити → назавжди', async ({
     vault
   }) => {
     test.setTimeout(90_000)
@@ -181,15 +177,14 @@ test.describe('нотатка: повний цикл через інтерфей
     const title = `Нотатка ${token}`
 
     await go('/notes')
-    await win.locator('[data-slot="page-header"]').getByRole('button', { name: 'Нотатка' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
+    await win.getByRole('textbox', { name: 'Нова нотатка' }).fill(title)
+    await win.keyboard.press('Enter')
+    await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
     const id = (await openParam(win))!
-    await titleField(win).fill(title)
+    await expect(titleField(win)).toHaveValue(title)
     await pane(win)
       .getByRole('textbox', { name: 'Текст', exact: true })
       .fill(`Текст ${token} про домовленості`)
-    await pane(win).locator('[data-save]').click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
     await expect
       .poll(async () => {
         const n = await rpc('notes.get', id)
@@ -197,10 +192,8 @@ test.describe('нотатка: повний цикл через інтерфей
       })
       .toEqual([title, `Текст ${token} про домовленості`])
 
-    // Not a draft any more: closing keeps it.
     await pane(win).getByRole('button', { name: 'Закрити' }).click()
     await expect(pane(win)).toHaveCount(0)
-    await win.waitForTimeout(1200) // the pane's draft cleanup runs 800 ms after closing
     expect(await rpc('notes.get', id)).not.toBeNull()
 
     // Search by a word from the body.
@@ -210,12 +203,12 @@ test.describe('нотатка: повний цикл через інтерфей
     await row.click()
     await expect.poll(() => openParam(win)).toBe(id)
 
-    // Edit and cancel.
-    await pane(win).locator('[data-edit-detail]').click()
+    // Edit, then «Повернути як було» (the note as it was when opened).
     await titleField(win).fill('Тимчасова назва')
     await expect.poll(async () => (await rpc('notes.get', id)).title).toBe('Тимчасова назва')
-    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
-    await expect(win.getByRole('heading', { name: title })).toBeVisible()
+    await pane(win).locator('[data-save-status]').click()
+    await win.getByRole('button', { name: 'Повернути як було' }).click()
+    await expect(titleField(win)).toHaveValue(title)
     await expect.poll(async () => (await rpc('notes.get', id)).title).toBe(title)
 
     // Trash → restore → trash → purge.
@@ -243,7 +236,7 @@ test.describe('«У кошик» і одразу інший запис', () => {
     await go(`/notes?open=${a.id}`)
     await win.locator('[data-page-search]').fill(token)
     await expect(win.getByRole('button', { name: new RegExp(`^Друга ${token}`) })).toBeVisible()
-    await expect(pane(win).getByRole('heading', { name: `Перша ${token}` })).toBeVisible()
+    await expect(titleField(win)).toHaveValue(`Перша ${token}`)
 
     // Both clicks in one task: B is opened well inside the pane's 0.2 s fade-out, as a quick person does it.
     await win.evaluate((title) => {
@@ -259,7 +252,7 @@ test.describe('«У кошик» і одразу інший запис', () => {
     await expect.poll(() => inTrash(vault, a.id)).toBe(true)
     await win.waitForTimeout(800) // past the delayed close and the pane's unmount
     expect(await openParam(win)).toBe(b.id)
-    await expect(pane(win).getByRole('heading', { name: `Друга ${token}` })).toBeVisible()
+    await expect(titleField(win)).toHaveValue(`Друга ${token}`)
     // The trashed pane's refocus doesn't move focus off the row that was clicked.
     expect(await win.evaluate(() => document.activeElement?.textContent ?? '')).toContain(
       `Друга ${token}`

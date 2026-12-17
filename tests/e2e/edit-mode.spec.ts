@@ -8,22 +8,29 @@ const titleField = (win: Page): Locator => win.getByRole('textbox', { name: 'Н�
 const openParam = (win: Page): Promise<string | null> =>
   win.evaluate(() => new URLSearchParams(location.hash.split('?')[1] ?? '').get('open'))
 
-async function openIdeaInEdit(vault: Vault): Promise<{ id: string; title: string }> {
-  const idea = await vault.rpc('ideas.create', { title: `Ідея ${uid()}` })
-  await vault.go(`/ideas?open=${idea.id}`)
+/** A debt: a record with explicit «Редагувати» / «Зберегти» (ideas and notes save themselves now). */
+async function openDebtInEdit(vault: Vault): Promise<{ id: string; title: string }> {
+  const debt = await vault.rpc('debts.create', {
+    title: `Борг ${uid()}`,
+    kind: 'plain',
+    currency: 'UAH',
+    startBalance: 1000,
+    startAt: Date.now() - 86_400_000
+  })
+  await vault.go(`/finance/debts?open=${debt.id}`)
   await expect(pane(vault.win)).toHaveAttribute('data-detail-mode', 'view')
   // View mode: the title is a heading, not an input.
-  await expect(vault.win.getByRole('heading', { name: idea.title })).toBeVisible()
+  await expect(vault.win.getByRole('heading', { name: debt.title })).toBeVisible()
   await expect(titleField(vault.win)).toHaveCount(0)
   await vault.win.locator('[data-edit-detail]').click()
   await expect(pane(vault.win)).toHaveAttribute('data-detail-mode', 'edit')
-  return idea as { id: string; title: string }
+  return debt as { id: string; title: string }
 }
 
 test.describe('view → «Редагувати» → Esc → «Зберегти зміни?»', () => {
   test('«Не зберігати» reverts the title', async ({ vault }) => {
     const { win, rpc } = vault
-    const idea = await openIdeaInEdit(vault)
+    const idea = await openDebtInEdit(vault)
     await titleField(win).fill('Змінена назва')
     await titleField(win).blur()
     await win.keyboard.press('Escape')
@@ -33,7 +40,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     await ask.getByRole('button', { name: 'Не зберігати' }).click()
 
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(idea.title)
+    await expect.poll(async () => (await rpc('debts.get', idea.id)).title).toBe(idea.title)
     await expect(win.getByRole('heading', { name: idea.title })).toBeVisible()
   })
 
@@ -43,7 +50,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     vault
   }) => {
     const { win } = vault
-    await openIdeaInEdit(vault)
+    await openDebtInEdit(vault)
     await titleField(win).fill(`Пішли ${uid()}`)
     // Esc in the field and away in the same moment, as the next step of a script (or a quick hand) does.
     await titleField(win).evaluate((el) => {
@@ -59,7 +66,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
 
   test('«Зберегти» in the dialog persists the title', async ({ vault }) => {
     const { win, rpc } = vault
-    const idea = await openIdeaInEdit(vault)
+    const idea = await openDebtInEdit(vault)
     const next = `Збережена ${uid()}`
     await titleField(win).fill(next)
     await titleField(win).blur()
@@ -69,7 +76,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     await ask.getByRole('button', { name: 'Зберегти' }).click()
 
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(next)
+    await expect.poll(async () => (await rpc('debts.get', idea.id)).title).toBe(next)
     await expect(win.getByRole('heading', { name: next })).toBeVisible()
   })
 
@@ -78,7 +85,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     vault
   }) => {
     const { win, rpc } = vault
-    const idea = await openIdeaInEdit(vault)
+    const idea = await openDebtInEdit(vault)
     const ask = win.getByRole('alertdialog', { name: 'Зберегти зміни?' })
 
     const first = `Клавіатура ${uid()}`
@@ -97,7 +104,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     await expect(ask.getByRole('button', { name: 'Зберегти' })).toBeFocused()
     await win.keyboard.press('Enter')
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(next)
+    await expect.poll(async () => (await rpc('debts.get', idea.id)).title).toBe(next)
     // The field is gone with edit mode: focus waits on «Редагувати», not on <body>.
     await expect(win.locator('[data-edit-detail]')).toBeFocused()
   })
@@ -107,7 +114,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     vault
   }) => {
     const { win } = vault
-    await openIdeaInEdit(vault)
+    await openDebtInEdit(vault)
     await expect(titleField(win)).toBeFocused()
     await titleField(win).fill(`Фокус ${uid()}`)
     await pane(win).locator('[data-save]').click()
@@ -125,29 +132,29 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
 
   test('«Зберегти» button in the header persists the title without asking', async ({ vault }) => {
     const { win, rpc } = vault
-    const idea = await openIdeaInEdit(vault)
+    const idea = await openDebtInEdit(vault)
     const next = `Кнопка ${uid()}`
     await titleField(win).fill(next)
     await win.locator('[data-save]').click()
     await expect(win.getByRole('alertdialog')).toHaveCount(0)
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(next)
+    await expect.poll(async () => (await rpc('debts.get', idea.id)).title).toBe(next)
   })
 
   test('«Скасувати» in the header reverts an existing record', async ({ vault }) => {
     const { win, rpc } = vault
-    const idea = await openIdeaInEdit(vault)
+    const idea = await openDebtInEdit(vault)
     await titleField(win).fill('Тимчасово')
     // In the pane: a toast left by an earlier test of the shared app may offer «Скасувати» too.
     await pane(win).getByRole('button', { name: 'Скасувати' }).click()
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(idea.title)
-    expect(await rpc('ideas.get', idea.id)).not.toBeNull()
+    await expect.poll(async () => (await rpc('debts.get', idea.id)).title).toBe(idea.title)
+    expect(await rpc('debts.get', idea.id)).not.toBeNull()
   })
 
   test('Esc without changes just leaves edit mode', async ({ vault }) => {
     const { win } = vault
-    await openIdeaInEdit(vault)
+    await openDebtInEdit(vault)
     await win.keyboard.press('Escape')
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
     await expect(win.getByRole('alertdialog')).toHaveCount(0)
@@ -160,7 +167,7 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
     vault
   }) => {
     const { win } = vault
-    await openIdeaInEdit(vault)
+    await openDebtInEdit(vault)
     await titleField(win).fill('Змінено з фокусом')
     await win.keyboard.press('Escape')
     await expect(win.getByRole('alertdialog', { name: 'Зберегти зміни?' })).toBeVisible({
@@ -170,35 +177,11 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
 })
 
 test.describe('«Скасувати» on a record created a moment ago', () => {
-  test('a new note (draft) is not created at all', async ({ vault }) => {
-    const { win, rpc, go } = vault
-    await go('/notes')
-    await win.locator('[data-slot="page-header"]').getByRole('button', { name: 'Нотатка' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
-    const id = await openParam(win)
-    expect(id).toBeTruthy()
-    expect(await rpc('notes.get', id)).not.toBeNull()
-
-    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
-    await expect.poll(() => rpc('notes.get', id)).toBeNull()
-    await expect.poll(() => openParam(win)).toBeNull()
-  })
-
-  test('a new note with a typed title is not created either', async ({ vault }) => {
-    const { win, rpc, go } = vault
-    await go('/notes')
-    await win.locator('[data-slot="page-header"]').getByRole('button', { name: 'Нотатка' }).click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
-    const id = await openParam(win)
-    await titleField(win).fill(`Чернетка ${uid()}`)
-    await win.waitForTimeout(1200) // let the autosave reach the server
-    await pane(win).getByRole('button', { name: 'Скасувати' }).click()
-    await expect.poll(() => rpc('notes.get', id)).toBeNull()
-  })
-
-  // «Нова ідея…» + Enter is the save itself: the idea opens for reading with «Ідею додано», not in «Редагувати»
-  // with «Зберегти / Скасувати» — that made a created idea look like an unsaved draft.
-  test('a new idea from «Нова ідея…» is added at once and opens for reading', async ({ vault }) => {
+  // «Нова ідея…» + Enter is the save itself: the idea opens with «Ідею додано», editable and saving itself
+  // (saveModel 'auto'), with no «Зберегти / Скасувати».
+  test('a new idea from «Нова ідея…» is added at once and opens saving itself', async ({
+    vault
+  }) => {
     const { win, rpc, go } = vault
     await go('/ideas')
     const title = `Нова з UI ${uid()}`
@@ -207,7 +190,8 @@ test.describe('«Скасувати» on a record created a moment ago', () => {
     await expect(
       win.locator('[data-sonner-toast]').filter({ hasText: 'Ідею додано' })
     ).toBeVisible()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
+    await expect(pane(win).locator('[data-save], [data-edit-detail]')).toHaveCount(0)
     const id = await openParam(win)
     expect((await rpc('ideas.get', id))?.title).toBe(title)
   })
@@ -249,21 +233,21 @@ test.describe('dialogs opened from a record in view mode', () => {
  * and leaving without saving brings back the stored values (docs/design-system.md → Просмотр и редактирование).
  */
 test.describe('«Зберегти» waits for a change and for valid fields', () => {
-  test('idea: off right after «Редагувати», on after typing, off again when the text is back', async ({
+  test('debt: off right after «Редагувати», on after typing, off again when the text is back', async ({
     vault
   }) => {
     const { win, rpc } = vault
-    const idea = await openIdeaInEdit(vault)
+    const idea = await openDebtInEdit(vault)
     const save = win.locator('[data-save]')
     await expect(save).toBeDisabled()
     await titleField(win).fill(`${idea.title} змінено`)
     await expect(save).toBeEnabled()
     await expect
-      .poll(async () => (await rpc('ideas.get', idea.id)).title)
+      .poll(async () => (await rpc('debts.get', idea.id)).title)
       .toBe(`${idea.title} змінено`)
     // Typed back: the server says nothing differs from «Редагувати».
     await titleField(win).fill(idea.title)
-    await expect.poll(async () => (await rpc('ideas.get', idea.id)).title).toBe(idea.title)
+    await expect.poll(async () => (await rpc('debts.get', idea.id)).title).toBe(idea.title)
     await expect(save).toBeDisabled()
     await win.keyboard.press('Escape')
     await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
@@ -356,14 +340,13 @@ test.describe('«Зберегти» waits for a change and for valid fields', ()
 })
 
 test.describe('Markdown «Перегляд»', () => {
-  test('a 20 000-character word: bounded height, no sideways scroll, folded while reading', async ({
-    vault
-  }) => {
+  // Notes save themselves (saveModel 'auto'): always editable, so «Перегляд» of the editor is the reading view.
+  test('a 20 000-character word: bounded height, no sideways scroll', async ({ vault }) => {
     const { win, rpc, go } = vault
     const word = 'ж'.repeat(20_000)
     const note = await rpc('notes.create', { title: `Довге слово ${uid()}`, body: word })
     await go(`/notes?open=${note.id}`)
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
     const noSideways = async (el: Locator): Promise<void> => {
       const { scroll, client } = await el.evaluate((n) => ({
         scroll: n.scrollWidth,
@@ -372,13 +355,7 @@ test.describe('Markdown «Перегляд»', () => {
       expect(scroll).toBeLessThanOrEqual(client + 1)
     }
     const body = pane(win).locator('[data-detail-body]')
-    // Reading: folded under «Показати повністю», the word wraps.
-    const prose = pane(win).locator('.prose-vault').first()
-    await expect(pane(win).getByRole('button', { name: 'Показати повністю' })).toBeVisible()
-    expect((await prose.boundingBox())!.width).toBeLessThan(1440)
     await noSideways(body)
-
-    await win.locator('[data-edit-detail]').click()
     await pane(win).getByRole('radio', { name: 'Перегляд' }).click()
     const preview = pane(win).locator('[data-md-preview]')
     await expect(preview).toBeVisible()
@@ -390,6 +367,6 @@ test.describe('Markdown «Перегляд»', () => {
     await noSideways(preview)
     await noSideways(body)
     await win.keyboard.press('Escape')
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
+    await expect(pane(win)).toHaveCount(0)
   })
 })

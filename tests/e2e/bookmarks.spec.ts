@@ -101,7 +101,7 @@ test.describe('закладки: «У читанні»', () => {
     })
     await go(`/bookmarks?open=${b.id}`)
     const pane = win.locator('[data-detail-mode]').first()
-    await pane.locator('[data-edit-detail]').click()
+    // Bookmarks save themselves (saveModel 'auto'): editable at once.
     await expect(pane).toHaveAttribute('data-detail-mode', 'edit')
     const status = pane.getByText('Статус', { exact: true })
     await expect(status).toHaveCount(0)
@@ -118,8 +118,6 @@ test.describe('закладки: «У читанні»', () => {
     expect(off.reading).toBe(false)
     // Off keeps the values: on again brings them back.
     expect(off.status).toBe('in_progress')
-    await pane.locator('[data-save]').click()
-    await expect(pane).toHaveAttribute('data-detail-mode', 'view')
   })
 })
 
@@ -210,7 +208,6 @@ test.describe('закладки: своя картинка', () => {
 
     await go(`/bookmarks?open=${id}`)
     const pane = win.locator('[data-detail-mode]').first()
-    await pane.locator('[data-edit-detail]').click()
     const png = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
       'base64'

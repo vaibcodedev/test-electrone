@@ -174,10 +174,8 @@ test('«Запропонувати мітки» adds a suggested tag to the reco
 
     await reload(win)
     await go(`/ideas?open=${idea.id}`)
-    // Reading a record: no button (tags change only while editing).
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect(pane(win).getByRole('button', { name: 'Запропонувати мітки' })).toHaveCount(0)
-    await pane(win).locator('[data-edit-detail]').click()
+    // Ideas save themselves (saveModel 'auto'): always editable, the button is there at once.
+    await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
     await pane(win).getByRole('button', { name: 'Запропонувати мітки' }).click()
     const chip = pane(win).getByRole('button', { name: `Додати мітку «${fresh}»` })
     await expect(chip).toBeVisible()
@@ -188,8 +186,6 @@ test('«Запропонувати мітки» adds a suggested tag to the reco
     await expect
       .poll(async () => (await rpc('ideas.get', idea.id)).tags.map((t: { name: string }) => t.name))
       .toEqual([fresh])
-    await pane(win).locator('[data-save]').click()
-    await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
     expect((await rpc('ai.status')).usage.requests).toBeGreaterThanOrEqual(1)
   } finally {
     server.close()

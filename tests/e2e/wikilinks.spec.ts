@@ -15,8 +15,7 @@ test('[[ inserts a link that follows renames, opens the record and shows up in i
   const source = await rpc('notes.create', { title: `Джерело ${tag}`, body: '' })
 
   await go(`/notes?open=${source.id}`)
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
-  await win.locator('[data-edit-detail]').click()
+  // Notes save themselves (saveModel 'auto'): editable at once.
   await expect(pane(win)).toHaveAttribute('data-detail-mode', 'edit')
   const text = win.getByRole('textbox', { name: 'Текст' })
   await text.click()
@@ -44,14 +43,13 @@ test('[[ inserts a link that follows renames, opens the record and shows up in i
   await expect(text).toHaveText(`Перечитати Ціль ${tag}`)
   await expect(text.locator('[data-wikilink="live"]')).toHaveText(`Ціль ${tag}`)
   await win.keyboard.type(' до п’ятниці')
-  await win.locator('[data-save]').click()
-  await expect(pane(win)).toHaveAttribute('data-detail-mode', 'view')
   await expect
     .poll(async () => (await rpc('notes.get', source.id)).body)
     .toBe(`Перечитати [Ціль ${tag}](vault:note/${target.id}) до п’ятниці`)
 
-  // The link resolves by id: a renamed record keeps its link and shows the new title.
-  const link = pane(win).locator('a[data-wikilink="live"]')
+  // The link resolves by id: a renamed record keeps its link and shows the new title (read in «Перегляд»).
+  await pane(win).getByRole('radio', { name: 'Перегляд' }).click()
+  const link = pane(win).locator('[data-md-preview] a[data-wikilink="live"]')
   await expect(link).toHaveText(`Ціль ${tag}`)
   await rpc('notes.update', { id: target.id, patch: { title: `Нова назва ${tag}` } })
   await expect(link).toHaveText(`Нова назва ${tag}`)
@@ -73,7 +71,8 @@ test('[[ inserts a link that follows renames, opens the record and shows up in i
   // A record in the trash: the link is struck through with «У кошику», and it no longer mentions anything.
   await rpc('notes.remove', target.id)
   await go(`/notes?open=${source.id}`)
-  const gone = pane(win).locator('[data-wikilink="trashed"]')
+  await pane(win).getByRole('radio', { name: 'Перегляд' }).click()
+  const gone = pane(win).locator('[data-md-preview] [data-wikilink="trashed"]')
   await expect(gone).toHaveText(/Нова назва/)
   await gone.focus()
   await expect(win.getByRole('tooltip')).toHaveText('У кошику')
