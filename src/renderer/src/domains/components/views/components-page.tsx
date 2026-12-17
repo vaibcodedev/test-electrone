@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Component, Plus } from 'lucide-react'
 import { useApiMutation, useInfiniteApi } from '@/api/query'
+import { api } from '@/api/client'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -14,8 +15,11 @@ import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { Button } from '@/components/ui/button'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { bindMenu } from '@/components/common/record-menu'
+import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
+import { ImportButton } from '@/components/common/data/import-dialog'
 import { TILES } from '../model/skeleton'
 import { componentMenu } from '../model/menu'
+import { componentJson } from '../model/component-json'
 import { ComponentTile } from '../components/component-tile'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
@@ -28,12 +32,8 @@ export function ComponentsPage(): ReactElement {
   // Paged + virtualized: live-preview iframes are heavy, so only visible tiles are mounted.
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const list = useInfiniteApi(
-    'components',
-    'list',
-    { search: q || undefined, tagId, favorite: favorite || undefined },
-    { pageSize: 60, empty: baseEmpty }
-  )
+  const query = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const list = useInfiniteApi('components', 'list', query, { pageSize: 60, empty: baseEmpty })
   const create = useApiMutation('components', 'create')
 
   // By the debounced query the list was fetched with: right after «Скинути фільтри» the old empty result is
@@ -64,9 +64,21 @@ export function ComponentsPage(): ReactElement {
         title="Компоненти"
         subtitle="Код, живе прев’ю й скриншот — щоб готові шматки інтерфейсу завжди були під рукою."
         actions={
-          <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-            <Plus /> Компонент
-          </Button>
+          <>
+            <CopyJsonButton
+              what="Компоненти"
+              disabled={!list.items.length}
+              // The whole filtered list, fetched on click — not just the pages loaded so far.
+              getData={async () => (await api.components.list(query)).map(componentJson)}
+            />
+            <ImportButton
+              kind="component"
+              onImported={(id) => id && void navigate(`/components/${id}`)}
+            />
+            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
+              <Plus /> Компонент
+            </Button>
+          </>
         }
       >
         <FilterBar

@@ -49,8 +49,12 @@ export const companyInputSchema = z.object({
   /** DOU / Glassdoor / other reviews page. */
   reviewsUrl: urlSchema.default(''),
   stack: z.string().max(MAX.line).default(''),
-  /** One of COMPANY_SIZES or '' — an old free text stays in the record and is shown as it was. */
-  size: z.union([z.enum(COMPANY_SIZES), z.literal('')]).default(''),
+  /**
+   * One of COMPANY_SIZES or ''. A size no bucket matches — an old free text («201–800» from DOU) copied through
+   * «Скопіювати як JSON» → import — is kept as written on create and shown as it was (BucketField); an edit
+   * replaces it with a bucket only (companyPatchSchema).
+   */
+  size: z.string().trim().max(MAX.label).default(''),
   location: z.string().max(200).default(''),
   contacts: z.string().max(MAX.short).default(''),
   notes: z.string().max(MAX.note).default(''),
@@ -59,7 +63,9 @@ export const companyInputSchema = z.object({
   ...withTagIds
 })
 
-export const companyPatchSchema = patchOf(companyInputSchema)
+export const companyPatchSchema = patchOf(
+  companyInputSchema.extend({ size: z.union([z.enum(COMPANY_SIZES), z.literal('')]) })
+)
 
 export type CompanyInput = z.input<typeof companyInputSchema>
 

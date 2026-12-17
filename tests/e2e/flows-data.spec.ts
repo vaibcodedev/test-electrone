@@ -373,7 +373,45 @@ test.describe('імпорт з JSON', () => {
     )
     const created = found.find((c: { name: string }) => c.name === `Нова ${token}`)
     expect(created).toMatchObject({ size: '51–200', rating: 4, stack: 'React' })
+    // The demo seed imported «201–800» (no bucket): kept as written, not emptied.
+    const [legacy] = await rpc('jobs.companies', { search: 'MacPaw' })
+    expect(legacy.size).toBe('201–800')
     await expect.poll(() => openParam(win)).toBe(created.id)
+  })
+
+  test('компоненти: невідоме поле — попередження з підказкою, імпорт іде далі → відкрито компонент', async ({
+    vault
+  }) => {
+    const { win, rpc, go } = vault
+    const token = `cm${uid()}`
+    await go('/components')
+    await win.getByRole('button', { name: 'Імпорт з JSON' }).click()
+    const dialog = win.getByRole('dialog', { name: /Імпорт з JSON/ })
+    await dialog.getByRole('textbox', { name: 'JSON для імпорту' }).fill(
+      JSON.stringify({
+        items: [
+          {
+            title: `Бейдж ${token}`,
+            language: 'jsx',
+            code: 'export default () => <b>ok</b>',
+            previewBg: 'dark',
+            tag: [token]
+          }
+        ]
+      })
+    )
+    await expect(dialog.getByText(/Готово до імпорту: 1 компонент/)).toBeVisible()
+    const warning = dialog.getByRole('status').filter({ hasText: 'Невідомі поля пропущено' })
+    await expect(warning).toContainText('«tag» (запис 1) — можливо, «tags»?')
+    await dialog.getByRole('button', { name: 'Імпортувати 1' }).click()
+    await expect(win.getByText(/Імпортовано 1 компонент/)).toBeVisible()
+    const [created] = await rpc('components.list', { search: token })
+    expect(created).toMatchObject({ language: 'jsx', previewBg: 'dark', tags: [] })
+    await expect.poll(() => hashPath(win)).toBe(`/components/${created.id}`)
+
+    await go('/components')
+    await expect(win.getByRole('button', { name: 'Скопіювати як JSON' })).toBeVisible()
+    await rpc('components.remove', created.id)
   })
 
   test('фікси, ШІ-база, портфоліо: кнопка в шапці, приклад з діалогу імпортується', async ({

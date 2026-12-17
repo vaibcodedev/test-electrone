@@ -39,9 +39,7 @@ export function BucketField<T extends string>({
       label={label}
       htmlFor={id}
       hint={
-        legacy && !readOnly
-          ? 'Записано вручну до появи списку — виберіть варіант, щоб замінити'
-          : undefined
+        legacy && !readOnly ? 'Значення поза списком — виберіть варіант, щоб замінити' : undefined
       }
     >
       <Choice

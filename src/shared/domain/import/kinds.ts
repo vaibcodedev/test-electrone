@@ -22,7 +22,8 @@ export const IMPORT_KINDS = [
   'fix',
   'claude',
   'company',
-  'case'
+  'case',
+  'component'
 ] as const
 
 export type ImportKind = (typeof IMPORT_KINDS)[number]
