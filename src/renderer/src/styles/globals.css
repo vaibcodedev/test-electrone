@@ -221,7 +221,7 @@
   /* Chart palette, validated with the dataviz validator (≥3:1 vs surface, CVD ΔE ≥ 28). */
   --chart-1: #6b8c00;
   --chart-2: #6f7ff0;
-  --chart-3: #e8930c;
+  --chart-3: #b45309;
   --chart-4: #3d9a4f;
   /* Neutral grey of the other slots (MiniBars): #8f9587 gave 2.6:1 on surface (under the 3:1 of a mark) and sat
      too close to chart-1 (ΔE 13 < 15) for «this week vs the rest». */
