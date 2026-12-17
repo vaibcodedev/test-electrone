@@ -1,12 +1,30 @@
 import { Fragment, type ReactElement } from 'react'
-import { textPreview } from '@/lib/format/text-preview'
+import { textPreview, type PreviewPart } from '@/lib/format/text-preview'
 
 /** The bullet `textPreview` puts before a list item; a one-line row drops it. */
 const BULLET = '• '
 
+/** A run of lines that are either all text or all code, so a code block is drawn once, not per line. */
+interface Run {
+  code: boolean
+  lines: string[]
+}
+
+function runsOf(parts: PreviewPart[], inline: boolean): Run[] {
+  const runs: Run[] = []
+  for (const part of parts) {
+    const text = inline && part.text.startsWith(BULLET) ? part.text.slice(BULLET.length) : part.text
+    const last = runs[runs.length - 1]
+    if (last && last.code === part.code) last.lines.push(text)
+    else runs.push({ code: part.code, lines: [text] })
+  }
+  return runs
+}
+
 /**
- * The start of a markdown text for a tile or a list row: text as text, code as code (the mono font). A tile shows the
- * lines (`whitespace-pre-line` + `line-clamp-*` on its parent); a row (`inline`) joins them with « · ».
+ * The start of a markdown text for a tile or a list row: text as text, code as code — on the same dark surface and in
+ * the mono font as a code block. A tile shows the lines (`whitespace-pre-line` + `line-clamp-*` on its parent); a row
+ * (`inline`) joins them with « · ».
  */
 export function PreviewText({
   body,
@@ -17,19 +35,27 @@ export function PreviewText({
   title?: string
   inline?: boolean
 }): ReactElement {
-  const { parts } = textPreview(body, title)
+  const runs = runsOf(textPreview(body, title).parts, !!inline)
   return (
     <>
-      {parts.map((part, i) => {
-        const text =
-          inline && part.text.startsWith(BULLET) ? part.text.slice(BULLET.length) : part.text
-        return (
-          <Fragment key={i}>
-            {i > 0 && (inline ? ' · ' : '\n')}
-            {part.code ? <span className="font-mono">{text}</span> : text}
-          </Fragment>
-        )
-      })}
+      {runs.map((run, i) => (
+        <Fragment key={i}>
+          {i > 0 && (inline ? ' · ' : !run.code && !runs[i - 1].code ? '\n' : '')}
+          {run.code ? (
+            <span
+              className={
+                inline
+                  ? 'rounded-sm bg-(--code-bg) px-1 font-mono text-(--code-fg)'
+                  : 'my-1 block rounded-lg bg-(--code-bg) px-2 py-1 font-mono text-(--code-fg)'
+              }
+            >
+              {run.lines.join(inline ? ' ' : '\n')}
+            </span>
+          ) : (
+            run.lines.join(inline ? ' · ' : '\n')
+          )}
+        </Fragment>
+      ))}
     </>
   )
 }
