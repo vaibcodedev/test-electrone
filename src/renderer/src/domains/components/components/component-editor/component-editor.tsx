@@ -9,15 +9,13 @@ import {
   type UiComponent
 } from '@shared/domain/components'
 import { useApiMutation } from '@/api/query'
-import { useDiscardDraftOnLeave } from '@/hooks/form/use-discard-draft'
+import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { Segmented } from '@/components/common/form/segmented'
 import { RecordMode } from '@/components/common/record/record-mode'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { CodeEditor } from '@/components/common/editor/code-editor'
 import { LivePreview } from '@/components/common/editor/live-preview'
-import { EditHintText } from '@/components/common/record/detail-mode'
 import { useRecordMode } from '@/components/common/record/use-record-mode'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
 import { LanguageSuggestion } from '@/components/common/editor/autosave'
@@ -27,7 +25,10 @@ import { ComponentSidePanel } from '../component-side-panel'
 import { ComponentToolbar } from '../component-toolbar'
 import { PreviewImportsInfo } from '../preview-imports-info'
 
-/** Component record page: view first, «Редагувати» / E to change it (docs/design-system.md → Просмотр и редактирование). */
+/**
+ * Component record page: always editable, saves itself (saveModel 'auto', docs/design-system.md → Перегляд і
+ * редагування запису). The live preview follows the typed code by its own debounce, not the saves.
+ */
 export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
   const navigate = useNavigate()
   const mode = useRecordMode(item.id, 'component')
@@ -42,22 +43,15 @@ export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
   const [title, setTitle] = useAutosave(item.title, (title) => title.trim() && save({ title }))
   const [code, setCode] = useAutosave(item.code, (code) => save({ code }), 800)
 
-  // «Скасувати» / Esc on a fresh component settle asynchronously: by then the person may be on another page,
-  // and navigating back to the gallery would pull them away from it.
-  // Leaving an untouched new component (arrow, sidebar) discards it, as DetailPane does for list modules;
-  // the server re-checks, so a late autosave wins. A remount in between (StrictMode) keeps it.
-  const onScreen = useDiscardDraftOnLeave('component', item.id, 'component-page')
+  // Esc / «← Компоненти» wait for the last save first: by then the person may be on another page, and navigating
+  // back to the gallery would pull them away from it.
+  const stillHere = useStillCurrent(item.id)
   const back = (): void => {
-    if (onScreen.current) void navigate('/components')
+    if (stillHere()) void navigate('/components')
   }
   const noCode = !code.trim()
-  // Editing an empty component: «Вставити приклад» stands above the editor, which gives up its height.
-  const editorHeight = mode.editing && noCode ? 'calc(100vh - 250px)' : 'calc(100vh - 210px)'
-  // Reading a component without code: a hint what to fill instead of a tall empty editor with a lone «1».
-  const emptyView = !mode.editing && noCode
-  // Nothing to render while reading: the hint takes the preview's place too, even in «Лише прев’ю».
-  const showCode = layout !== 'preview' || emptyView
-  const showPreview = layout !== 'code' && !emptyView
+  // An empty component: «Вставити приклад» stands above the editor, which gives up its height.
+  const editorHeight = noCode ? 'calc(100vh - 250px)' : 'calc(100vh - 210px)'
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -80,40 +74,30 @@ export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
           squeezing into slivers. */}
       <div className="@container flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="flex flex-1 flex-col gap-3 p-3 @3xl:min-h-0 @3xl:flex-row">
-          {showCode && (
+          {layout !== 'preview' && (
             <RecordMode mode={mode}>
               <div className="flex min-w-0 flex-1 flex-col gap-2 @max-3xl:min-h-80 @max-3xl:flex-none">
-                {emptyView ? (
-                  <Empty className="min-w-0 flex-1 border border-dashed border-input">
-                    <EmptyDescription className="text-body">
-                      Коду ще немає. <EditHintText action="вставити компонент" />
-                    </EmptyDescription>
-                  </Empty>
-                ) : (
-                  <>
-                    {noCode && (
-                      // As tall as the preview's header row, so the editor and the preview start level.
-                      <div className="flex h-8 shrink-0 items-center">
-                        <Button
-                          variant="soft"
-                          size="xs"
-                          onClick={() => setCode(STARTER[item.language])}
-                        >
-                          <Sparkles /> Вставити приклад
-                        </Button>
-                      </div>
-                    )}
-                    <CodeEditor
-                      value={code}
-                      onChange={setCode}
-                      language={item.language}
-                      minHeight={editorHeight}
-                      maxLength={LIMITS.code}
-                      maxHeight={editorHeight}
-                      className="flex-1"
-                    />
-                  </>
+                {noCode && (
+                  // As tall as the preview's header row, so the editor and the preview start level.
+                  <div className="flex h-8 shrink-0 items-center">
+                    <Button
+                      variant="soft"
+                      size="xs"
+                      onClick={() => setCode(STARTER[item.language])}
+                    >
+                      <Sparkles /> Вставити приклад
+                    </Button>
+                  </div>
                 )}
+                <CodeEditor
+                  value={code}
+                  onChange={setCode}
+                  language={item.language}
+                  minHeight={editorHeight}
+                  maxLength={LIMITS.code}
+                  maxHeight={editorHeight}
+                  className="flex-1"
+                />
                 <LanguageSuggestion
                   code={item.code}
                   language={item.language}
@@ -124,7 +108,7 @@ export function ComponentEditor({ item }: { item: UiComponent }): ReactElement {
             </RecordMode>
           )}
           {/* The preview and its background are a way of looking at the record: always available. */}
-          {showPreview && (
+          {layout !== 'code' && (
             <div className="flex min-w-0 flex-1 flex-col gap-2 @max-3xl:h-96 @max-3xl:flex-none">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1">

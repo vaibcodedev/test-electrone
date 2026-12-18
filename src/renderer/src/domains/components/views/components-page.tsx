@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { Component, Plus } from 'lucide-react'
+import { Component } from 'lucide-react'
 import { useApiMutation, useInfiniteApi } from '@/api/query'
 import { api } from '@/api/client'
 import { useDebounced } from '@/hooks/ui/use-debounced'
@@ -12,7 +12,7 @@ import { SearchInput } from '@/components/common/data/search-input'
 import { TagFilter } from '@/components/common/record/tags'
 import { VirtualGrid } from '@/components/common/data/virtual-list'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
-import { Button } from '@/components/ui/button'
+import { QuickCreate } from '@/components/common/record/quick-create'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { bindMenu } from '@/components/common/record-menu'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
@@ -34,7 +34,9 @@ export function ComponentsPage(): ReactElement {
   const baseEmpty = useRouteBaseEmpty()
   const query = { search: q || undefined, tagId, favorite: favorite || undefined }
   const list = useInfiniteApi('components', 'list', query, { pageSize: 60, empty: baseEmpty })
-  const create = useApiMutation('components', 'create')
+  // Created from a typed title only (saveModel 'auto': no empty «Новий компонент» in the grid), without code:
+  // «Вставити приклад» in the editor fills it on request.
+  const create = useApiMutation('components', 'create', { openInEdit: false })
 
   // By the debounced query the list was fetched with: right after «Скинути фільтри» the old empty result is
   // still on screen, and the raw input would flash the empty-base state over it.
@@ -43,19 +45,6 @@ export function ComponentsPage(): ReactElement {
     setSearch('')
     setTagId(undefined)
     setFavorite(false)
-  }
-
-  const createNew = async (): Promise<void> => {
-    // Enter or a double click while the request is running must not create a second component.
-    if (create.isPending) return
-    try {
-      // No starter code: an untouched component stays a draft and is discarded on leaving (component-page);
-      // «Вставити приклад» in the editor fills it on request.
-      const c = await create.mutateAsync({ title: 'Новий компонент', code: '', language: 'tsx' })
-      void navigate(`/components/${c.id}`)
-    } catch {
-      // useApiMutation has already shown the error toast; there is nothing to open.
-    }
   }
 
   return (
@@ -75,9 +64,6 @@ export function ComponentsPage(): ReactElement {
               kind="component"
               onImported={(id) => id && void navigate(`/components/${id}`)}
             />
-            <Button variant="lime" onClick={() => void createNew()} disabled={create.isPending}>
-              <Plus /> Компонент
-            </Button>
           </>
         }
       >
@@ -96,7 +82,17 @@ export function ComponentsPage(): ReactElement {
           }
         />
       </PageHeader>
-      <PageBody className="flex min-h-0 flex-col">
+      <PageBody className="flex min-h-0 flex-col gap-2">
+        {/* -mx-1: the field's own room for the focus ring, so its edge lines up with the tiles. */}
+        <div className="-mx-1 max-w-xl">
+          <QuickCreate
+            label="Новий компонент"
+            placeholder="Новий компонент: назва й Enter"
+            pending={create.isPending}
+            create={(title) => create.mutateAsync({ title, code: '', language: 'tsx' })}
+            onCreated={(id) => void navigate(`/components/${id}`)}
+          />
+        </div>
         <VirtualGrid
           items={list.items}
           loading={list.isLoading}
@@ -127,8 +123,7 @@ export function ComponentsPage(): ReactElement {
               <EmptyState
                 illustration="puzzle"
                 title="Компонентів поки немає"
-                hint="Збережіть кнопку, картку чи цілий блок — прев’ю збереться просто в застосунку."
-                cta={{ label: 'Створити компонент', icon: Plus, onClick: () => void createNew() }}
+                hint="Напишіть назву компонента в полі вище й натисніть Enter: кнопка, картка чи цілий блок — прев’ю збереться просто в застосунку."
               />
             ))
           }
