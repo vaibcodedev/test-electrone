@@ -24,6 +24,10 @@
   /* Edge of a clickable card under the pointer: ≥3:1 to the hovered tile and to the card around it (WCAG 1.4.11;
      scripts/audit-contrast.mjs). At rest the card stays quiet paper (surface on card ≈1.1:1, not an affordance). */
   --card-ring: color-mix(in oklab, var(--surface), var(--foreground) 50%);
+  /* Focus of a field (`field-ring`): the text colour at 65% over the card — neutral, not lime (one bright accent per
+     screen; lime stays for the keyboard focus of buttons and chips), ≥3:1 to card, surface, popover and frame in both
+     themes (scripts/audit-contrast.mjs). */
+  --focus-ring: color-mix(in oklab, var(--card), var(--foreground) 65%);
 }
 
 @theme inline {
@@ -50,6 +54,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-focus-ring: var(--focus-ring);
 
   /* Vault-specific */
   --color-frame: var(--frame);
@@ -315,6 +320,29 @@
   &:focus-visible {
     box-shadow: inset 0 0 0 2px var(--ring);
   }
+}
+
+/* Focus of a field (Input, Textarea, InputGroup, a trigger that looks like a field, an editor's frame): a 2px ring
+   INSIDE the box — an outline with a negative offset drawn over the border — in the neutral --focus-ring, red on an
+   invalid field. Inside, so no list, pane, dialog or `overflow-clip` row cuts it and no padding is kept around a field
+   for it; an outline, so forced colours keep it. Always with a state (docs/design-system.md §2 «Фокус»):
+   `focus-visible:field-ring` on the control, `has-[…:focus-visible]:field-ring` on a group, `focus-within:field-ring`
+   on an editor. A control inside a box that draws the ring itself (InputGroupInput, a card's composer) takes
+   `field-ring-none`. */
+@property --field-ring-width {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 2px;
+}
+@utility field-ring {
+  outline: var(--field-ring-width) solid var(--focus-ring);
+  outline-offset: calc(var(--field-ring-width) * -1);
+  &:is([aria-invalid='true'], :has([aria-invalid='true'])) {
+    outline-color: var(--destructive);
+  }
+}
+@utility field-ring-none {
+  --field-ring-width: 0px;
 }
 
 /* A sideways scroller says it has more: its content fades out at the edge it can still scroll to (a scroll-driven

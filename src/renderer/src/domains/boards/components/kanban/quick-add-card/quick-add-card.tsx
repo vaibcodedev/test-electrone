@@ -56,7 +56,7 @@ export function QuickAddCard({
   // The form is a card in the stack (CardTile's surface), not a bare field: a calm ring on focus instead of the
   // field's border + glow, and the actions under the text, so the next step is visible without knowing Enter.
   return (
-    <UiCard className="gap-2 rounded-2xl bg-card p-3 shadow-[0_1px_0_rgb(0_0_0/0.04)] ring-1 ring-border transition-shadow has-[textarea:focus-visible]:ring-ring/60">
+    <UiCard className="gap-2 rounded-2xl bg-card p-3 shadow-[0_1px_0_rgb(0_0_0/0.04)] ring-1 ring-border transition-shadow has-[textarea:focus-visible]:field-ring">
       <Textarea
         autoFocus
         rows={2}
@@ -81,7 +81,7 @@ export function QuickAddCard({
           if (e.key === 'Escape') cancel()
         }}
         aria-label="Назва нової картки"
-        className="min-h-10 rounded-none border-0 bg-transparent p-0 text-body leading-snug hover:border-0 focus-visible:bg-transparent focus-visible:ring-0"
+        className="min-h-10 rounded-none border-0 bg-transparent p-0 text-body leading-snug field-ring-none hover:border-0 focus-visible:bg-transparent"
       />
       <div className="flex items-center gap-1.5">
         <Tooltip>

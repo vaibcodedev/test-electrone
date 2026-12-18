@@ -40,8 +40,9 @@ function Input({ className, type, readOnly, onInput, ...props }: React.Component
       className={cn(
         // Visible on any background (card or surface): hairline border + faint tint. docs/design-system.md → Формы.
         'h-9 w-full min-w-0 rounded-xl border border-input bg-foreground/4 hover:border-foreground/40 px-3 py-1 text-body transition-[border-color,box-shadow,background-color] outline-none placeholder:text-muted-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-body file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
-        'focus-visible:border-ring focus-visible:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/25',
-        'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+        // Focus: a 2px neutral ring inside the box on a lighter fill (field-ring, globals.css); red when invalid.
+        !viewMode && 'focus-visible:bg-card focus-visible:field-ring',
+        'aria-invalid:border-destructive',
         '[[type=datetime-local]]:pr-2 [[type=date]]:pr-2 dark:scheme-dark',
         // Time: Chromium puts ~20px before the clock icon; 6px and sizing to the content (with w-auto) keep
         // «19:00 🕒» as tight on the right as on the left.
@@ -53,7 +54,7 @@ function Input({ className, type, readOnly, onInput, ...props }: React.Component
         // No border or padding: the text is flush with the label, its capitals at the label → value distance
         // (globals.css «Label → value while reading»).
         viewMode &&
-          'pointer-events-auto h-auto cursor-text text-ellipsis border-0 bg-transparent px-0 aria-invalid:ring-0 py-0 focus-visible:bg-transparent focus-visible:border-transparent focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring rounded-md placeholder:text-transparent'
+          'pointer-events-auto h-auto cursor-text text-ellipsis border-0 bg-transparent px-0 py-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring rounded-md placeholder:text-transparent'
       )}
       {...props}
     />
