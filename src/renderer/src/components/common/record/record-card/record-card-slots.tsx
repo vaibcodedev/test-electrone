@@ -49,11 +49,7 @@ export function RecordCardDescription({ className, children }: SlotProps): React
   return (
     <CardDescription
       data-slot="record-card-description"
-      className={cn(
-        '[grid-area:desc] mt-1 min-w-0 transition-colors duration-150 ease-soft',
-        CLAMP[layout].desc,
-        className
-      )}
+      className={cn('[grid-area:desc] mt-1 min-w-0', CLAMP[layout].desc, className)}
     >
       {children}
     </CardDescription>
@@ -140,7 +136,7 @@ export function RecordCardMeta({ className, children }: SlotProps): ReactElement
     <div
       data-slot="record-card-meta"
       className={cn(
-        '[grid-area:meta] mt-1.5 flex min-h-6 min-w-0 items-center gap-3 text-meta text-muted-foreground transition-colors duration-150 ease-soft',
+        '[grid-area:meta] mt-1.5 flex min-h-6 min-w-0 items-center gap-3 text-meta text-muted-foreground',
         className
       )}
     >
