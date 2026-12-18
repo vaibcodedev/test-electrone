@@ -27,7 +27,9 @@ import {
   planCreateOp,
   problemCreateOp,
   projectCreateOp,
+  proposalCreateOp,
   questionCreateOp,
+  redflagCreateOp,
   regularIncomeCreateOp,
   regularIncomeReceiveOp,
   stageCreateOp,
@@ -95,5 +97,8 @@ export const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'card.move': cardMoveOp,
   'application.create': applicationCreateOp,
   'application.update': applicationCreateOp,
-  'stage.create': stageCreateOp
+  'stage.create': stageCreateOp,
+  'proposal.create': proposalCreateOp,
+  'proposal.update': proposalCreateOp,
+  'redflag.create': redflagCreateOp
 }

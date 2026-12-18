@@ -137,7 +137,16 @@ export const OP_SAMPLES: Samples = {
     url: 'https://jobs.example/1'
   },
   'application.update': { type: 'application.update', ...seen, status: 'interview' },
-  'stage.create': { type: 'stage.create', applicationId: ID, kind: 'technical', at: AT }
+  'stage.create': { type: 'stage.create', applicationId: ID, kind: 'technical', at: AT },
+  'proposal.create': {
+    type: 'proposal.create',
+    platformId: 'platform-1',
+    jobTitle: 'Shopify store',
+    bidAmount: 300,
+    jobUrl: 'https://upwork.example/job'
+  },
+  'proposal.update': { type: 'proposal.update', ...seen, status: 'replied' },
+  'redflag.create': { type: 'redflag.create', title: 'Оплата поза платформою', severity: 3 }
 }
 
 export const OP_TYPES = Object.keys(OP_SAMPLES) as PhoneOpType[]
@@ -172,5 +181,6 @@ export const URL_FIELDS: Partial<Record<PhoneOpType, string[]>> = {
   'claude.update': ['url'],
   'library.update': ['docsUrl'],
   'bookmark.update': ['url'],
-  'application.create': ['url']
+  'application.create': ['url'],
+  'proposal.create': ['jobUrl']
 }

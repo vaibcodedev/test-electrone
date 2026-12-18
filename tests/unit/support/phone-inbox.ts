@@ -21,6 +21,7 @@ import { FreelanceModule } from '@main/domains/freelance'
 import { InboxIntake, type IntakeOutcome } from '@main/services/phone/inbox/intake'
 import { InboxLedger } from '@main/services/phone/inbox/ledger'
 import type { InboxApi } from '@main/services/phone/inbox/types'
+import type { PhoneSources } from '@main/services/phone/sources'
 import { openVault, type Vault } from './vault'
 import { fakeCloud, ORIGIN, type FakeCloud } from './phone'
 
@@ -56,7 +57,8 @@ export async function inboxSetup(): Promise<InboxSetup> {
   const v = openVault()
   const ideas = new IdeasModule(v.m, v.boards)
   const knowledge = new KnowledgeModule(v.m)
-  const fin = new FinanceModule(v.m, new FreelanceModule(v.m, v.crm))
+  const freelance = new FreelanceModule(v.m, v.crm)
+  const fin = new FinanceModule(v.m, freelance)
   for (const d of [
     ideas.descriptor,
     ...knowledge.descriptors,
@@ -64,7 +66,8 @@ export async function inboxSetup(): Promise<InboxSetup> {
     fin.plans.descriptor
   ])
     v.registry.register(d)
-  const api: InboxApi = {
+  // The phone's sources read more than the inbox writes (goals, the portfolio): the same object serves both.
+  const api: InboxApi & Pick<PhoneSources, 'goals' | 'cases'> = {
     checklists: v.api.checklists,
     templates: v.api.templates,
     clients: v.api.clients,
@@ -81,6 +84,10 @@ export async function inboxSetup(): Promise<InboxSetup> {
     events: v.api.events,
     boards: v.api.boards,
     cards: v.api.cards,
+    proposals: freelance.proposalsApi(),
+    redflags: freelance.redFlagsApi(),
+    goals: freelance.goalsApi(),
+    cases: freelance.casesApi(),
     bookmarks: knowledge.bookmarksApi(),
     english: v.api.english,
     jobs: v.api.jobs,

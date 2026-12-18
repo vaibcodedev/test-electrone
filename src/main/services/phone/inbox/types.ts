@@ -14,6 +14,8 @@ export type InboxApi = {
   clients: Pick<Api['clients'], 'get' | 'create' | 'update'>
   projects: Pick<Api['projects'], 'get' | 'create' | 'update'>
   platforms: Pick<Api['platforms'], 'get'>
+  proposals: Pick<Api['proposals'], 'get' | 'create' | 'update'>
+  redflags: Pick<Api['redflags'], 'create'>
   finance: Pick<
     Api['finance'],
     | 'createIncome'

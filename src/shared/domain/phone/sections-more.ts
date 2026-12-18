@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { favorite, id, num, record, str, ts } from './fields'
+import { freelanceSectionSchemas } from './sections-freelance'
 
 /** «Проблеми»: what went wrong and how it was solved. No local project: it never reaches the phone. */
 export const problemSchema = z.object({
@@ -156,5 +157,6 @@ export const moreSectionSchemas = {
   problems: z.array(problemSchema),
   calendar: calendarSchema,
   boards: boardsSchema,
-  jobs: jobsSchema
+  jobs: jobsSchema,
+  ...freelanceSectionSchemas
 } as const

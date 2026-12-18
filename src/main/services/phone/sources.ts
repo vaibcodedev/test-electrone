@@ -4,6 +4,10 @@
  */
 import type {
   BoardsApi,
+  CasesApi,
+  GoalsApi,
+  ProposalsApi,
+  RedFlagsApi,
   BookmarksApi,
   ChecklistsApi,
   ClaudeApi,
@@ -66,6 +70,11 @@ export interface PhoneSources {
   english: Pick<EnglishApi, 'list'>
   /** «До співбесід»; «Вакансії»: the newest vacancies with their stages, the company names for the form. */
   jobs: Pick<JobsApi, 'questions' | 'list' | 'get' | 'companies'>
+  /** «Фриланс»: proposals, red flags, goals' progress, the portfolio cases (text only). */
+  proposals: Pick<ProposalsApi, 'list'>
+  redflags: Pick<RedFlagsApi, 'list'>
+  goals: Pick<GoalsApi, 'progress'>
+  cases: Pick<CasesApi, 'list'>
   /** The choice list of the client and project forms on the phone (snapshot `inbox`). */
   platforms: Pick<PlatformsApi, 'list'>
   /** The computer's running timer and the time recorded on runs (a CRM project's comes with the project). */

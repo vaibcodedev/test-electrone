@@ -26,6 +26,7 @@ import {
   wordEdit
 } from './edit-records'
 import { card, cardEdit, cardMove } from './boards'
+import { proposal, proposalEdit, redflag } from './freelance'
 import { application, applicationEdit, stage } from './jobs'
 import { event, eventEdit, problem, problemEdit } from './more'
 import { SCHEMA } from './schemas'
@@ -92,16 +93,26 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'card.move': cardMove,
   'application.create': application,
   'application.update': applicationEdit,
-  'stage.create': stage
+  'stage.create': stage,
+  'proposal.create': proposal,
+  'proposal.update': proposalEdit,
+  'redflag.create': redflag
 }
 
-/** What a section's «+» offers (repayments, contributions and marks start from their record). */
+/**
+ * What a section's «+» offers (repayments, contributions and marks start from their record); none — the section is
+ * only read on the phone (goals, the portfolio).
+ */
 export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   calendar: ['event.create'],
   boards: ['card.create'],
   checklists: ['checklist.create', 'checklist.start'],
   templates: ['template.create'],
   clients: ['client.create', 'project.create'],
+  proposals: ['proposal.create'],
+  portfolio: [],
+  redflags: ['redflag.create'],
+  goals: [],
   jobs: ['application.create'],
   income: ['income.create', 'regular-income.create', 'withdrawal.create'],
   expenses: ['expense.create', 'subscription.create'],

@@ -44,7 +44,8 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'problem.update': ['problems'],
   'event.update': ['calendar', 'events'],
   'card.update': ['boards', 'cards'],
-  'application.update': ['jobs', 'applications']
+  'application.update': ['jobs', 'applications'],
+  'proposal.update': ['proposals', 'items']
 }
 
 function listOf(sections: SnapshotSections, op: PhoneEditOpType): List | undefined {
@@ -84,9 +85,9 @@ export function editedRecord(sections: SnapshotSections, op: EditOp): Rec | unde
   return listOf(sections, op.type)?.find((r) => r.id === op.id)
 }
 
-/** How a record is called: its title, name, word or question. */
+/** How a record is called: its title, name, word, question or job. */
 export function recordName(r: Rec | undefined): string {
-  const name = r?.title ?? r?.name ?? r?.term ?? r?.question
+  const name = r?.title ?? r?.name ?? r?.term ?? r?.question ?? r?.jobTitle
   return typeof name === 'string' ? name : ''
 }
 

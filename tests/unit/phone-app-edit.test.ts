@@ -91,7 +91,13 @@ async function seeded(): Promise<{
         .id
     })(),
     'application.update': (await s.v.api.jobs.create({ title: 'Frontend', companyName: 'Bloom' }))
-      .id
+      .id,
+    'proposal.update': (
+      await s.v.api.proposals.create({
+        platformId: (await s.v.api.platforms.create({ name: 'Upwork' })).id,
+        jobTitle: 'Shopify'
+      })
+    ).id
   }
   return { snapshot: await snapshotNow(), ids }
 }

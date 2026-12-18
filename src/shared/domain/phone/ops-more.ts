@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { idSchema, patchOf, timestampSchema } from '../common'
 import { cardInputSchema } from '../boards'
 import { eventInputSchema } from '../calendar'
+import { proposalInputSchema, redFlagInputSchema } from '../freelance'
 import { applicationInputSchema, stageInputSchema } from '../jobs'
 import { problemInputSchema } from '../problems'
 import { webUrl } from './ops-records'
@@ -131,6 +132,36 @@ export const stageCreateOp = stageInputSchema
   })
   .extend({ type: z.literal('stage.create') })
 
+/** A proposal (відгук) on a platform as its page makes it: the job, the client, the bid and the cover letter. */
+const proposalFields = proposalInputSchema
+  .pick({
+    jobTitle: true,
+    niche: true,
+    status: true,
+    sentAt: true,
+    bidType: true,
+    bidAmount: true,
+    clientName: true,
+    clientCountry: true,
+    coverLetter: true,
+    notes: true
+  })
+  .extend({ jobUrl: webUrl.default('') })
+
+export const proposalCreateOp = proposalFields.extend({
+  type: z.literal('proposal.create'),
+  platformId: proposalInputSchema.shape.platformId
+})
+
+/** Its platform stays (as on the computer). */
+export const proposalUpdateOp = patchOf(proposalFields)
+  .extend({ type: z.literal('proposal.update'), ...seen })
+  .strict()
+
+export const redflagCreateOp = redFlagInputSchema
+  .pick({ title: true, signs: true, action: true, severity: true })
+  .extend({ type: z.literal('redflag.create') })
+
 /** Every operation of this file, for the union in ops.ts. */
 export const MORE_OPS = [
   problemCreateOp,
@@ -142,7 +173,10 @@ export const MORE_OPS = [
   cardMoveOp,
   applicationCreateOp,
   applicationUpdateOp,
-  stageCreateOp
+  stageCreateOp,
+  proposalCreateOp,
+  proposalUpdateOp,
+  redflagCreateOp
 ] as const
 
 type MoreOp = z.output<(typeof MORE_OPS)[number]>
@@ -159,7 +193,10 @@ export const MORE_OP_SECTION: Record<MoreOpType, PhoneSection> = {
   'card.move': 'boards',
   'application.create': 'jobs',
   'application.update': 'jobs',
-  'stage.create': 'jobs'
+  'stage.create': 'jobs',
+  'proposal.create': 'proposals',
+  'proposal.update': 'proposals',
+  'redflag.create': 'redflags'
 }
 
 export const MORE_OP_LABEL: Record<MoreOpType, string> = {
@@ -172,7 +209,10 @@ export const MORE_OP_LABEL: Record<MoreOpType, string> = {
   'card.move': 'Картку перенесено',
   'application.create': 'Нова вакансія',
   'application.update': 'Зміна вакансії',
-  'stage.create': 'Новий етап вакансії'
+  'stage.create': 'Новий етап вакансії',
+  'proposal.create': 'Новий відгук',
+  'proposal.update': 'Зміна відгуку',
+  'redflag.create': 'Новий червоний прапорець'
 }
 
 export const isMoreOp = <T extends { type: string }>(
@@ -186,6 +226,7 @@ export function moreOpTitle(op: MoreOpInput): string {
     case 'event.create':
     case 'card.create':
     case 'application.create':
+    case 'redflag.create':
       return op.title
     case 'problem.update':
     case 'event.update':
@@ -195,5 +236,9 @@ export function moreOpTitle(op: MoreOpInput): string {
       return op.title ?? ''
     case 'card.move':
       return ''
+    case 'proposal.create':
+      return op.jobTitle
+    case 'proposal.update':
+      return op.jobTitle ?? ''
   }
 }

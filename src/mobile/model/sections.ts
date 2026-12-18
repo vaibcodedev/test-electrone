@@ -21,6 +21,7 @@ import {
 } from './records'
 import { boardGroups } from './boards'
 import { calendarGroups } from './calendar'
+import { goalGroups, portfolioGroups, proposalGroups, redflagGroups } from './freelance'
 import { jobsGroups } from './jobs'
 import { problemGroups } from './records-more'
 import type { PendingItem } from './pending'
@@ -34,6 +35,10 @@ const BUILD: {
   checklists: checklistGroups,
   templates: templateGroups,
   clients: clientGroups,
+  proposals: proposalGroups,
+  portfolio: portfolioGroups,
+  redflags: redflagGroups,
+  goals: (data) => goalGroups(data),
   jobs: (data) => jobsGroups(data),
   income: incomeGroups,
   expenses: expenseGroups,

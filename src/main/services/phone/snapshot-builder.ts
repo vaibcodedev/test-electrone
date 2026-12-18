@@ -36,7 +36,13 @@ import {
   templatesSection
 } from './sections-records'
 import { boardsSection, calendarSection, problemsSection } from './sections-more'
-import { jobsSection } from './sections-work'
+import {
+  goalsSection,
+  jobsSection,
+  portfolioSection,
+  proposalsSection,
+  redflagsSection
+} from './sections-work'
 import { goneLinks, hiddenTypes, phoneSafe, phoneSafeText, type HiddenLinks } from './safe-text'
 import { Favorites, TagNames, type PhoneSources } from './sources'
 
@@ -75,6 +81,18 @@ export async function buildSections(
         break
       case 'clients':
         out.clients = await clientsSection(src, tags)
+        break
+      case 'proposals':
+        out.proposals = await proposalsSection(src, tags, await fav())
+        break
+      case 'portfolio':
+        out.portfolio = await portfolioSection(src, tags, await fav())
+        break
+      case 'redflags':
+        out.redflags = await redflagsSection(src, tags, await fav())
+        break
+      case 'goals':
+        out.goals = await goalsSection(src)
         break
       case 'jobs':
         out.jobs = await jobsSection(src, tags, await fav())

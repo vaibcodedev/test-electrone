@@ -8,6 +8,7 @@ import { EVENT_END_ERROR, type MoreOpType } from '@shared/domain/phone/ops-more'
 import type { EntityType } from '@shared/entity-types'
 import { UserError } from '../../../core/util'
 import { createCard, editCard, moveCard } from './apply-boards'
+import { createProposal, createRedFlag, editProposal } from './apply-freelance'
 import { createApplication, createStage, editApplication } from './apply-jobs'
 import { guardTexts, sameVersion } from './edit-guard'
 import { fields, made, patchOf, type Applied, type ApplyContext } from './types'
@@ -26,7 +27,10 @@ export const MORE_CHANGED: Record<MoreOpType, EntityType[]> = {
   'card.move': ['card'],
   'application.create': ['application'],
   'application.update': ['application'],
-  'stage.create': ['application', 'event']
+  'stage.create': ['application', 'event'],
+  'proposal.create': ['proposal'],
+  'proposal.update': ['proposal'],
+  'redflag.create': ['redflag']
 }
 
 export async function createProblem(
@@ -95,5 +99,11 @@ export async function applyMore(
       return editApplication(ctx, op)
     case 'stage.create':
       return createStage(ctx, op)
+    case 'proposal.create':
+      return createProposal(ctx, op)
+    case 'proposal.update':
+      return editProposal(ctx, op)
+    case 'redflag.create':
+      return createRedFlag(ctx, op)
   }
 }

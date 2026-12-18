@@ -220,7 +220,8 @@ export const PHONE_EDIT_OPS = [
   'problem.update',
   'event.update',
   'card.update',
-  'application.update'
+  'application.update',
+  'proposal.update'
 ] as const
 
 export type PhoneEditOpType = (typeof PHONE_EDIT_OPS)[number]

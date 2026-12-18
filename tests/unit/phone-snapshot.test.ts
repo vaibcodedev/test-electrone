@@ -380,6 +380,44 @@ function stubSources(): PhoneSources {
       companies: listOf({ ...base, name: 'Bloom' })
     },
     platforms: { list: async () => [] },
+    proposals: {
+      list: listOf({
+        ...base,
+        platformId: 'pl',
+        jobTitle: 'Shopify',
+        jobUrl: '',
+        niche: '',
+        sentAt: NOW,
+        bidType: 'fixed',
+        bidAmount: 300,
+        clientName: '',
+        clientCountry: '',
+        coverLetter: '',
+        starred: false
+      })
+    },
+    redflags: {
+      list: listOf({ ...base, title: 'Поза платформою', signs: '', action: '', severity: 3 })
+    },
+    goals: {
+      progress: async () =>
+        [
+          {
+            ...base,
+            metric: 'proposals',
+            period: 'week',
+            target: 10,
+            current: 3,
+            ratio: 0.3,
+            platformId: null,
+            periodStart: NOW,
+            periodEnd: NOW
+          }
+        ] as never
+    },
+    cases: {
+      list: listOf({ ...base, title: 'Магазин', niche: '', client: '', stack: '', url: '' })
+    },
     timer: {
       running: async () => null,
       summary: async () => ({ totalMinutes: 42, billableMinutes: 42, count: 1 })

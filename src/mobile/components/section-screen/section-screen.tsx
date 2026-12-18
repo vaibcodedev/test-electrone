@@ -45,6 +45,8 @@ export function SectionScreen({
   /** Instead of «Записів поки немає» (nothing under the filters). */
   empty?: ReactNode
 }): ReactElement {
+  // A section only read on the phone (goals, the portfolio) offers no «Додати».
+  const adds = canAdd && SECTION_FORMS[section.id].length > 0
   // What waits for Vault stays on top whatever the filters hide; «nothing found» still shows under it.
   const own = pendingRows(pending)
   const records = sectionRows(section)
@@ -52,7 +54,7 @@ export function SectionScreen({
   return (
     <>
       <TopBar back={{ href: '#/', label: 'Розділи' }}>
-        {canAdd && (
+        {adds && (
           <Button asChild variant="lime" size="lg">
             <a href={addHref(SECTION_FORMS[section.id][0])}>
               <Plus /> Додати
@@ -83,7 +85,7 @@ export function SectionScreen({
                 icon={sectionIcon(section.id) ?? Inbox}
                 title="Записів поки немає"
                 hint={
-                  canAdd
+                  adds
                     ? 'Додайте перший тут кнопкою «Додати» або у Vault на комп’ютері.'
                     : 'Додайте їх у Vault на комп’ютері — тут вони з’являться після оновлення.'
                 }
