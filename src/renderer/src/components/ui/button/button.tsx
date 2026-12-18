@@ -35,10 +35,10 @@ const buttonVariants = cva(
         // its focus outline is red too (never lime).
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/88 focus-visible:outline-destructive disabled:opacity-50 [&_svg]:text-destructive-foreground',
-        // Trigger that looks like a field (DatePicker, Combobox): the input's border and tint; focus stays the
-        // global outline.
+        // Trigger that looks like a field (DatePicker, Combobox): the input's border, tint and focus — the 2px
+        // neutral ring inside (field-ring, globals.css), red when invalid; not the buttons' lime outline.
         field:
-          'justify-start rounded-xl border border-input bg-foreground/4 font-normal text-foreground hover:border-foreground/40 hover:bg-foreground/4 aria-invalid:border-destructive disabled:opacity-50',
+          'justify-start rounded-xl border border-input bg-foreground/4 font-normal text-foreground hover:border-foreground/40 hover:bg-foreground/4 aria-invalid:border-destructive disabled:opacity-50 focus-visible:field-ring',
         // On a code block (ink in both themes): «Форматувати», copy code.
         code: 'bg-(--code-control) text-(--code-fg) hover:bg-(--code-control-hover) disabled:opacity-50',
         // A link is text, so it gives way in a tight row (the base `shrink-0` made `min-w-0 truncate` do nothing and a

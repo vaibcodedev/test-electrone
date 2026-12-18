@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import {
   DndContext,
   PointerSensor,
@@ -14,7 +14,7 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Plus, Trash2 } from 'lucide-react'
+import { GripVertical, Trash2 } from 'lucide-react'
 import type { JobBoard, JobFunnelRow } from '@shared/domain/jobs'
 import { useApi, useApiMutation, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -31,15 +31,14 @@ import { NumberInput } from '@/components/common/form/number-input'
 import { ColorSwatches } from '@/components/common/form/color-swatches'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
-import { SubmitButton } from '@/components/common/form/submit-button'
 import { useFormGate } from '@/hooks/form/use-form-gate'
+import { QuickAdd } from '@/components/common/record/quick-add'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Card, CardContent } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { WEEKDAYS } from '../model/labels'
 import { BOARD_L, BOARD_R } from '../model/limits'
 import { BOARD_COLORS, nextBoardColor, SITE_CARD } from '../model/constants'
@@ -182,12 +181,11 @@ export function JobBoardsPage(): ReactElement {
   // All time, the same query as the board chips on «Вакансії»: one board, one number on both screens.
   const { data: stats } = useApi('jobs', 'stats', { from: 0 })
   const [name, setName] = useState('')
-  const nameRef = useRef<HTMLInputElement>(null)
   const create = useApiMutation('jobs', 'createBoard', {
     successMessage: 'Сайт додано',
     onSuccess: () => setName('')
   })
-  // The name is required: «Додати сайт» is off while it is empty, Enter adds nothing (useFormGate).
+  // The name is required: «Створити» shows once it is typed, Enter adds nothing before (useFormGate).
   const { attach, reason, submit: gate } = useFormGate(true, create.isPending)
   const reorder = useApiMutation('jobs', 'reorderBoards')
   // The dropped order stays until the server's list comes back: dropped on settle, the old order flashed back.
@@ -218,10 +216,11 @@ export function JobBoardsPage(): ReactElement {
         title="Сайти вакансій"
         className="max-w-240"
         subtitle="Де шукати щодня. Норма зараховується за відгуками з сайту; якщо вакансій немає — закрийте день позначкою на огляді."
-        actions={
+      />
+      <PageBody>
+        <div className="flex w-full max-w-4xl flex-col gap-3">
           <form
             ref={attach}
-            className="flex max-w-full flex-wrap gap-2"
             onSubmit={(e) =>
               gate(e, () => {
                 if (create.isPending) return
@@ -229,38 +228,21 @@ export function JobBoardsPage(): ReactElement {
               })
             }
           >
-            <Input
-              ref={nameRef}
-              // N puts the cursor here: «Додати сайт» is off while the name is empty.
+            {/* N puts the cursor here (data-page-new): the page has no lime header button. */}
+            <QuickAdd
+              label="Новий сайт"
               data-page-new
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Новий сайт, напр. Djinni"
+              onValueChange={setName}
+              placeholder="Новий сайт: назва й Enter"
               aria-label="Назва нового сайту"
-              className="w-64 max-w-full"
               maxLength={BOARD_L.name}
+              reason={reason}
+              pending={create.isPending}
+              submitHint="Посилання, норму й дні можна задати після додавання"
             />
-            {/* Off with the reason while the name is empty; on, it says what comes after adding. */}
-            {reason ? (
-              <SubmitButton variant="lime" reason={reason}>
-                <Plus /> Додати сайт
-              </SubmitButton>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button type="submit" variant="lime" disabled={create.isPending}>
-                    <Plus /> Додати сайт
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Посилання, норму й дні можна задати після додавання</TooltipContent>
-              </Tooltip>
-            )}
           </form>
-        }
-      />
-      <PageBody>
-        <div className="flex w-full max-w-4xl flex-col gap-3">
           {query.failed ? (
             <LoadError title="Не вдалося завантажити сайти" onRetry={query.retry} />
           ) : skeleton ? (

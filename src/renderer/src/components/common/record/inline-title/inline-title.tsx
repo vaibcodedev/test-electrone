@@ -85,9 +85,9 @@ export function InlineTitle({
         onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
         // Whole lines at rest and no scrollbar lane; a longer title scrolls once the field is focused. 6lh + the top
         // padding only: with the bottom one as well, the tops of the 7th line showed under the 6th.
-        // Focus like every field (DS §2): a thin inner ring (the title has no border) + the soft outer one, not lime.
+        // Focus like every field (DS §2): the Textarea's 2px inner ring (field-ring), neutral, red when invalid.
         className={cn(
-          'font-display min-h-0 max-h-[calc(6lh+0.25rem)] cursor-text overflow-hidden rounded-xl border-0 bg-transparent py-1 pr-9 pl-2 text-headline leading-[1.1] shadow-none transition-colors scrollbar-gutter-auto placeholder:text-muted-foreground/50 hover:bg-foreground/5 focus-visible:overflow-y-auto focus-visible:bg-foreground/5 focus-visible:inset-ring focus-visible:inset-ring-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 aria-invalid:inset-ring aria-invalid:inset-ring-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
+          'font-display min-h-0 max-h-[calc(6lh+0.25rem)] cursor-text overflow-hidden rounded-xl border-0 bg-transparent py-1 pr-9 pl-2 text-headline leading-[1.1] shadow-none transition-colors scrollbar-gutter-auto placeholder:text-muted-foreground/50 hover:bg-foreground/5 focus-visible:overflow-y-auto focus-visible:bg-foreground/5 aria-invalid:inset-ring aria-invalid:inset-ring-destructive',
           className
         )}
       />

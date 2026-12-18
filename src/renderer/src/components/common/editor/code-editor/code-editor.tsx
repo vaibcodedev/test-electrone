@@ -87,6 +87,8 @@ export function CodeEditor({
         'relative flex min-w-0 flex-col overflow-hidden rounded-2xl bg-(--code-bg)',
         // Dark theme: the code background is all but the card's own, a field needs the inputs' border to be seen.
         !readOnly && 'dark:border dark:border-input',
+        // Focus like every field: the 2px inner ring (field-ring) — CodeMirror's own outline is off (code-editor-setup).
+        !readOnly && 'focus-within:field-ring',
         className
       )}
     >

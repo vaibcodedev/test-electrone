@@ -6,12 +6,7 @@ import { useApiMutation } from '@/api/query'
 import { limitsOf } from '@/lib/form/limits'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput
-} from '@/components/ui/input-group'
+import { QuickAdd } from '@/components/common/record/quick-add'
 
 const TITLE_MAX = limitsOf(proposalInputSchema).jobTitle
 
@@ -56,31 +51,23 @@ export function NewProposalButton({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96 rounded-2xl p-3">
-        <InputGroup>
-          <InputGroupInput
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+        >
+          <QuickAdd
+            label="Новий відгук"
+            aria-label="Назва вакансії"
             autoFocus
             value={title}
+            onValueChange={setTitle}
             maxLength={TITLE_MAX}
-            onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                submit()
-              }
-            }}
-            placeholder="Назва вакансії"
+            placeholder="Назва вакансії й Enter"
+            pending={create.isPending}
           />
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              size="xs"
-              variant="default"
-              disabled={!title.trim() || create.isPending}
-              onClick={submit}
-            >
-              Додати
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
+        </form>
         <p className="mt-2 px-1 text-caption text-muted-foreground">
           {platform.creditsName
             ? `Решту — ставку, ${platform.creditsName}, клієнта — заповніть у картці.`

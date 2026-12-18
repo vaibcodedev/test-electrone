@@ -38,10 +38,10 @@ export function MarkdownEditor({
         style={{ '--md-editor-min': minHeight } as CSSProperties}
         className={cn(
           // A Textarea's frame (docs/design-system.md → Формы): border-input + foreground/4, brighter on hover,
-          // the ring while the text has focus.
+          // the field's inner ring (field-ring) while the text has focus.
           'group/md flex w-full min-w-0 flex-col overflow-hidden rounded-xl border border-input bg-foreground/4 text-lead leading-relaxed transition-[border-color,box-shadow,background-color] wrap-anywhere hover:border-foreground/40',
-          'focus-within:border-ring focus-within:bg-card focus-within:ring-[3px] focus-within:ring-ring/25',
-          'has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20'
+          'focus-within:bg-card focus-within:field-ring',
+          'has-aria-invalid:border-destructive'
         )}
       >
         <div ref={host} className="min-w-0" />

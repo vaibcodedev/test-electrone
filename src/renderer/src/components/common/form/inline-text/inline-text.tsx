@@ -54,7 +54,7 @@ export function InlineText({
           }
         }}
         className={cn(
-          'h-auto rounded-xl border-0 bg-transparent px-2 py-0.5 pr-8 shadow-none placeholder:text-muted-foreground/60 hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:inset-ring focus-visible:inset-ring-ring',
+          'h-auto rounded-xl border-0 bg-transparent px-2 py-0.5 pr-8 shadow-none placeholder:text-muted-foreground/60 hover:bg-foreground/5 focus-visible:bg-foreground/5',
           className
         )}
       />

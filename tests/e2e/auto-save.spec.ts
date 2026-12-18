@@ -22,7 +22,7 @@ test('N and a title create the record and open it, with no empty «Нова пр
   await win.keyboard.press('n')
   await expect(quick(win)).toBeFocused()
   // Nothing typed: nothing is created.
-  await expect(win.getByRole('button', { name: 'Створити: нова проблема' })).toBeDisabled()
+  await expect(win.getByRole('button', { name: 'Створити: нова проблема' })).toHaveCount(0)
   await win.keyboard.press('Enter')
   expect((await rpc('problems.list', {})).length).toBe(before)
 

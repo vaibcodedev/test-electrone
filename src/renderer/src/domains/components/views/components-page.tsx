@@ -83,16 +83,13 @@ export function ComponentsPage(): ReactElement {
         />
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col gap-2">
-        {/* -mx-1: the field's own room for the focus ring, so its edge lines up with the tiles. */}
-        <div className="-mx-1 max-w-xl">
-          <QuickCreate
-            label="Новий компонент"
-            placeholder="Новий компонент: назва й Enter"
-            pending={create.isPending}
-            create={(title) => create.mutateAsync({ title, code: '', language: 'tsx' })}
-            onCreated={(id) => void navigate(`/components/${id}`)}
-          />
-        </div>
+        <QuickCreate
+          label="Новий компонент"
+          placeholder="Новий компонент: назва й Enter"
+          pending={create.isPending}
+          create={(title) => create.mutateAsync({ title, code: '', language: 'tsx' })}
+          onCreated={(id) => void navigate(`/components/${id}`)}
+        />
         <VirtualGrid
           items={list.items}
           loading={list.isLoading}
