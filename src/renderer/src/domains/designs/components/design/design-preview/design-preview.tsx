@@ -17,7 +17,10 @@ export function DesignPreview({
   onOpenImage,
   onReplace
 }: {
-  design: Pick<Design, 'imagePath' | 'title' | 'sourceUrl' | 'createdAt'>
+  design: Pick<
+    Design,
+    'imagePath' | 'title' | 'sourceUrl' | 'createdAt' | 'imageWidth' | 'imageHeight'
+  >
   video: boolean
   onOpenImage: () => void
   onReplace: (source: FileSource) => void
@@ -42,6 +45,8 @@ export function DesignPreview({
             path={design.imagePath}
             full
             alt={designTitle(design)}
+            // Its box from the stored size: the title and fields under it don't jump down when the file loads.
+            size={{ width: design.imageWidth, height: design.imageHeight }}
             className="max-h-[56vh] w-full rounded-xl object-contain"
           />
         </div>
