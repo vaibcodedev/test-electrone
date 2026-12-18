@@ -21,11 +21,11 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
         'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3',
         'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3',
 
-        // Focus state.
-        'has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:bg-card has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25',
+        // Focus state: the field's inner 2px ring on the group (field-ring, globals.css) — red when invalid.
+        'has-[[data-slot=input-group-control]:focus-visible]:bg-card has-[[data-slot=input-group-control]:focus-visible]:field-ring',
 
         // Error state.
-        'has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40',
+        'has-[[data-slot][aria-invalid=true]]:border-destructive',
 
         className
       )}
@@ -134,7 +134,7 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<'input'>)
       // The group draws the field and its focus: the Input's own h-9 and focus fill (bg-card) poked out of an
       // h-8 search group as a square box over the group's ring.
       className={cn(
-        'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:bg-transparent focus-visible:ring-0 dark:bg-transparent',
+        'field-ring-none h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:bg-transparent dark:bg-transparent',
         className
       )}
       {...props}
@@ -147,7 +147,7 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<'texta
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        'flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:bg-transparent focus-visible:ring-0 dark:bg-transparent',
+        'field-ring-none flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:bg-transparent dark:bg-transparent',
         className
       )}
       {...props}

@@ -77,6 +77,7 @@ const ratio = (a, b) => {
 const share = (name) => Number(css.match(new RegExp(`--${name}:[^;]*?([\\d.]+)%\\)`))[1]) / 100
 const TILE_HOVER = share('tile-hover')
 const CARD_RING = share('card-ring')
+const FOCUS_RING = share('focus-ring')
 
 function theme(vars) {
   const c = (name) => {
@@ -90,6 +91,7 @@ function theme(vars) {
   )
   t['tile-hover'] = mix(t.surface, t.foreground, TILE_HOVER)
   t['card-ring'] = mix(t.surface, t.foreground, CARD_RING)
+  t['focus-ring'] = mix(t.card, t.foreground, FOCUS_RING)
   return t
 }
 
@@ -151,6 +153,11 @@ const rows = [
   ],
   ['Кільце фокуса `ring` до `card`', (t) => t.ring, (t) => t.card, 3],
   ['Кільце фокуса `ring` до `surface`', (t) => t.ring, (t) => t.surface, 3],
+  // A field's focus (field-ring): inside the box on the focused fill (card), next to whatever is around it.
+  ['Фокус поля `--focus-ring` до `card`', (t) => t['focus-ring'], (t) => t.card, 3],
+  ['Фокус поля `--focus-ring` до `surface`', (t) => t['focus-ring'], (t) => t.surface, 3],
+  ['Фокус поля `--focus-ring` до `popover`', (t) => t['focus-ring'], (t) => t.popover, 3],
+  ['Фокус поля `--focus-ring` до `frame`', (t) => t['focus-ring'], (t) => t.frame, 3],
   ['`ink-accent` (фокус на ink) до `ink`', (t) => t['ink-accent'], (t) => t.ink, 3],
   [
     'Кільце картки `--card-ring` до `--tile-hover`',

@@ -21,7 +21,7 @@ export function NewMoodboardButton({ create, pending, open }: NewMoodboard): Rea
       <PopoverContent align="end" className="w-80 p-2">
         <QuickCreate
           label="Нова добірка"
-          placeholder="Назва добірки й Enter"
+          placeholder="Нова добірка: назва й Enter"
           pending={pending}
           create={create}
           autoFocus

@@ -81,16 +81,13 @@ export function ChecklistsPage(): ReactElement {
       </PageHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-2 px-8 pb-6">
         {tab === 'template' && (
-          // -mx-1: the field's own room for the focus ring, so its edge lines up with the tiles.
-          <div className="-mx-1 max-w-xl">
-            <QuickCreate
-              label="Новий шаблон"
-              placeholder="Новий шаблон: назва й Enter"
-              pending={create.isPending}
-              create={(title) => create.mutateAsync({ title, kind: 'template' })}
-              onCreated={(id) => void navigate(`/checklists/${id}?add=1`)}
-            />
-          </div>
+          <QuickCreate
+            label="Новий шаблон"
+            placeholder="Новий шаблон: назва й Enter"
+            pending={create.isPending}
+            create={(title) => create.mutateAsync({ title, kind: 'template' })}
+            onCreated={(id) => void navigate(`/checklists/${id}?add=1`)}
+          />
         )}
         <VirtualGrid
           items={page.items}
