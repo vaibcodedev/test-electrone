@@ -92,9 +92,24 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
     route: (id) => `/libraries?open=${id}`,
     saveModel: 'auto'
   },
-  component: { label: 'Компонент', plural: 'Компоненти', route: (id) => `/components/${id}` },
-  design: { label: 'Дизайн', plural: 'Галерея', route: (id) => `/designs?open=${id}` },
-  moodboard: { label: 'Добірка', plural: 'Добірки', route: (id) => `/designs/boards/${id}` },
+  component: {
+    label: 'Компонент',
+    plural: 'Компоненти',
+    route: (id) => `/components/${id}`,
+    saveModel: 'auto'
+  },
+  design: {
+    label: 'Дизайн',
+    plural: 'Галерея',
+    route: (id) => `/designs?open=${id}`,
+    saveModel: 'auto'
+  },
+  moodboard: {
+    label: 'Добірка',
+    plural: 'Добірки',
+    route: (id) => `/designs/boards/${id}`,
+    saveModel: 'auto'
+  },
   snippet: {
     label: 'Сніпет',
     plural: 'Сніпети',
@@ -103,7 +118,12 @@ export const ENTITY_META: Record<EntityType, EntityTypeMeta> = {
   },
   client: { label: 'Клієнт', plural: 'Клієнти', route: (id) => `/clients/${id}` },
   project: { label: 'Проєкт', plural: 'Проєкти', route: (id) => `/projects/${id}` },
-  checklist: { label: 'Чек-лист', plural: 'Чек-листи', route: (id) => `/checklists/${id}` },
+  checklist: {
+    label: 'Чек-лист',
+    plural: 'Чек-листи',
+    route: (id) => `/checklists/${id}`,
+    saveModel: 'auto'
+  },
   problem: {
     label: 'Проблема',
     plural: 'Проблеми',
@@ -179,14 +199,12 @@ export const saveModelOf = (type: EntityType | undefined): SaveModel =>
   (type && ENTITY_META[type].saveModel) || 'explicit'
 
 /**
- * Titles a record gets from a «+ Створити» button, per type (only `explicit` types: an `auto` one is created from a
- * typed title, never as an empty draft). A record that still has one of these titles,
- * was never edited and has no content is a *draft*: creating another one reuses it, closing it discards it
- * (docs/design-system.md → Формы → Пустые записи). Old Russian defaults stay here so existing drafts match.
+ * Titles a record gets when it is made without one, per type. A record that still has one of these titles, was never
+ * edited and has no content is a *draft*: creating another one reuses it, closing it discards it
+ * (docs/design-system.md → Формы → Пустые записи). Every knowledge type is created from a typed title now
+ * (`saveModel: 'auto'`); bookmarks keep theirs for the stubs the phone and the extension make. The empty «Нова …»
+ * of older versions are told apart by their descriptors' `oldDrafts` (main) and moved to the trash once.
  */
 export const DRAFT_TITLES: Partial<Record<EntityType, readonly string[]>> = {
-  component: ['Новий компонент', 'Новый компонент'],
-  bookmark: ['Нова закладка', 'Новая закладка'],
-  moodboard: ['Нова добірка', 'Новая подборка'],
-  checklist: ['Новий чек-лист', 'Новый чек-лист']
+  bookmark: ['Нова закладка', 'Новая закладка']
 }

@@ -39,7 +39,7 @@ async function settle(win: Page, rpc: Rpc): Promise<void> {
 }
 
 test.describe('чек-лист: шаблон → запуск', () => {
-  test('«Шаблон» → пункти → «Запустити» → галочки → «Готово 3 з 3» → «Скинути»', async ({
+  test('назва шаблону → пункти → «Запустити» → галочки → «Готово 3 з 3» → «Скинути»', async ({
     vault
   }) => {
     test.setTimeout(90_000)
@@ -48,28 +48,35 @@ test.describe('чек-лист: шаблон → запуск', () => {
     const title = `Деплой ${token}`
     const steps = ['Зібрати реліз', 'Прогнати тести', 'Оновити гайд']
 
-    // A new template opens in edit mode with the title selected.
+    // A template is created from its typed title (saveModel 'auto'): no empty «Новий чек-лист» before that. It
+    // opens always editable, with the caret in «Додати пункт».
     await go('/checklists')
-    await win.locator('[data-slot="page-header"]').getByRole('button', { name: 'Шаблон' }).click()
+    const quick = win.getByRole('textbox', { name: 'Новий шаблон', exact: true })
+    await quick.fill(title)
+    await quick.press('Enter')
     await expect.poll(() => hashPath(win)).toMatch(/^\/checklists\/.+/)
     const templateId = (await hashPath(win)).split('/').pop()!
     await expect(mode(win)).toHaveAttribute('data-detail-mode', 'edit')
-    const name = win.getByRole('textbox', { name: 'Назва', exact: true })
-    await expect(name).toBeFocused()
-    await name.fill(title)
+    await expect(mode(win)).toHaveAttribute('data-save-model', 'auto')
+    await expect(win.getByRole('textbox', { name: 'Назва', exact: true })).toHaveValue(title)
+    expect(
+      (await rpc('checklists.list', { kind: 'template' })).some(
+        (c: { title: string }) => c.title === 'Новий чек-лист'
+      )
+    ).toBe(false)
 
     // An empty template cannot be launched yet.
     await expect(win.getByRole('button', { name: 'Запустити' })).toBeDisabled()
     const add = win.getByRole('textbox', { name: 'Додати пункт', exact: true })
+    await expect(add).toBeFocused()
     for (const s of steps) {
       await add.fill(s)
       await add.press('Enter')
       await expect(win.getByRole('listitem').filter({ hasText: s })).toBeVisible()
       await expect(add).toHaveValue('')
     }
-    await win.locator('[data-save]').click()
-    await expect(mode(win)).toHaveAttribute('data-detail-mode', 'view')
-    await expect(win.getByRole('heading', { name: title })).toBeVisible()
+    // No «Зберегти»: the items are stored as they are added.
+    await expect(win.locator('[data-save]')).toHaveCount(0)
     await expect
       .poll(async () =>
         (await rpc('checklists.get', templateId)).items.map((i: { text: string }) => i.text)
@@ -89,9 +96,8 @@ test.describe('чек-лист: шаблон → запуск', () => {
     await expect(win.getByText('Запуск', { exact: true }).first()).toBeVisible()
     await expect(win.getByText(/^Готово 0 з 3/)).toBeVisible()
 
-    // Ticks work while reading — a run is for ticking, not for editing.
-    await expect(mode(win)).toHaveAttribute('data-detail-mode', 'view')
-    await win.getByRole('checkbox', { name: steps[0] }).click()
+    // A run is for ticking: the step's text toggles its tick, the pencil edits it.
+    await win.getByText(steps[0], { exact: true }).click()
     await expect(win.getByText(/^Готово 1 з 3/)).toBeVisible()
     await expect(win.getByRole('checkbox', { name: steps[0] })).toBeChecked()
     // The template is untouched by the run's ticks.
@@ -128,10 +134,36 @@ test.describe('чек-лист: шаблон → запуск', () => {
     await expect(win.getByText(/^Готово 0 з 3/)).toBeVisible()
     await expect(win.getByRole('checkbox', { name: steps[0] })).not.toBeChecked()
 
+    // «Змінити пункт» renames a step of the run; «Повернути як було» brings the name back and keeps the ticks.
+    await win.getByRole('checkbox', { name: steps[0] }).click()
+    await expect(win.getByText(/^Готово 1 з 3/)).toBeVisible()
+    const row = win.getByRole('listitem').filter({ hasText: steps[2] })
+    await row.hover()
+    await row.getByRole('button', { name: 'Змінити пункт' }).click()
+    // Editing, the row holds fields instead of its text: the only fields inside the list.
+    const text = win.getByRole('listitem').getByRole('textbox').first()
+    await expect(text).toBeFocused()
+    await text.fill('Оновити гайд і FAQ')
+    await text.press('Enter')
+    await expect
+      .poll(async () =>
+        (await rpc('checklists.get', runId)).items.map((i: { text: string }) => i.text)
+      )
+      .toContain('Оновити гайд і FAQ')
+    const status = win.locator('[data-save-status]')
+    await status.click()
+    await win.getByRole('button', { name: 'Повернути як було' }).click()
+    await expect
+      .poll(async () =>
+        (await rpc('checklists.get', runId)).items.map((i: { text: string }) => i.text)
+      )
+      .toEqual(steps)
+    await expect(win.getByText(/^Готово 1 з 3/)).toBeVisible()
+
     // From the run back to its template.
     await win.getByRole('link', { name: 'Відкрити вихідний шаблон' }).click()
     await expect.poll(() => hashPath(win)).toBe(`/checklists/${templateId}`)
-    await expect(win.getByRole('heading', { name: title })).toBeVisible()
+    await expect(win.getByRole('textbox', { name: 'Назва', exact: true })).toHaveValue(title)
   })
 
   test('«Запустити» на картці шаблону відкриває той самий діалог', async ({ vault }) => {

@@ -12,6 +12,7 @@ import { RecordActions } from '@/components/common/record/record-actions'
 import { BackLink } from '@/components/common/record/back-link'
 import { SectionLabel } from '@/components/common/data/section-label'
 import { RecordMode } from '@/components/common/record/record-mode'
+import { OptionalFields } from '@/components/common/record/optional-fields'
 import { useAutosave } from '@/hooks/form/use-autosave'
 import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
@@ -68,7 +69,7 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
   const order = useChecklistOrder(id, data?.items)
   const { items, groups } = order
   const drafts = useDraftSections(groups)
-  const { firstItem, startAdding } = useAddItems(mode, !!data)
+  const { firstItem } = useAddItems(!!data)
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити чек-лист" onRetry={record.retry} />
@@ -117,32 +118,38 @@ export function ChecklistView({ id }: { id: string }): ReactElement {
 
             {isRun && <RunProgress items={items} />}
 
-            {/* A readable line length in both modes, so E doesn't change the width. */}
-            <div className="mt-5 max-w-[72ch]">
-              <MarkdownField
-                label={isRun ? 'Нотатки' : 'Опис'}
-                value={description}
-                onChange={setDescription}
-                placeholder={
-                  isRun
-                    ? 'Що важливо саме цього разу: версія, середовище, хто перевіряє'
-                    : 'Коли й навіщо використовувати цей чек-лист'
-                }
-                maxLength={LIMITS.description}
-                minHeight="100px"
+            {/* A readable line length; an empty description folds into «+ Опис» (layout B), the steps stay the
+                main part of the page. */}
+            <div className="mt-5 flex max-w-[72ch] flex-col gap-4">
+              <OptionalFields
+                fields={[
+                  {
+                    id: 'description',
+                    label: isRun ? 'Нотатки' : 'Опис',
+                    filled: !!data.description.trim(),
+                    content: (
+                      <MarkdownField
+                        label={isRun ? 'Нотатки' : 'Опис'}
+                        value={description}
+                        onChange={setDescription}
+                        placeholder={
+                          isRun
+                            ? 'Що важливо саме цього разу: версія, середовище, хто перевіряє'
+                            : 'Коли й навіщо використовувати цей чек-лист'
+                        }
+                        maxLength={LIMITS.description}
+                        minHeight="100px"
+                      />
+                    )
+                  }
+                ]}
               />
             </div>
 
             <ItemSections checklistId={id} order={order} isRun={isRun} />
 
             {groups.length === 0 && drafts.drafts.length === 0 && (
-              <EmptyChecklist
-                checklistId={id}
-                isRun={isRun}
-                editing={mode.editing}
-                onStartAdding={startAdding}
-                inputRef={firstItem}
-              />
+              <EmptyChecklist checklistId={id} isRun={isRun} inputRef={firstItem} />
             )}
             {drafts.shown.map((name) => (
               <DraftSection

@@ -22,7 +22,8 @@ export function QuickCreate({
   maxLength = MAX.title,
   pending,
   create,
-  onCreated
+  onCreated,
+  autoFocus
 }: {
   /** The field's spoken name and the button's: «Нова проблема». */
   label: string
@@ -31,6 +32,8 @@ export function QuickCreate({
   pending: boolean
   create: (title: string) => Promise<{ id: string }>
   onCreated: (id: string) => void
+  /** Takes the caret when it appears (a field opened by a button: «Нова добірка» in a popover). */
+  autoFocus?: boolean
 }): ReactElement {
   const [title, setTitle] = useState('')
   const { attach, reason, submit } = useFormGate(true, pending)
@@ -56,6 +59,7 @@ export function QuickCreate({
         <InputGroupInput
           data-page-new
           required
+          autoFocus={autoFocus}
           aria-label={label}
           value={title}
           maxLength={maxLength}
