@@ -16,7 +16,9 @@ export const recordCardVariants = cva(
     '[&_[title]:not(button,a)]:relative [&_[title]:not(button,a)]:z-1',
     // Clickable card (the title is a link or a button, useCardLink): pointer, hover fill and a ≥3:1 ring on
     // hover; the keyboard focus of the title link draws a 2px ring around the whole card.
-    'transition-[background-color,box-shadow] duration-150 ease-soft',
+    // `color` too: the ink (open) card changes the text tokens at once, and a text that is already dark on a fill that is
+    // still fading in looked like a glitch — the fill and the text now change together.
+    'transition-[background-color,box-shadow,color] duration-150 ease-soft',
     'has-data-[card-link]:cursor-pointer has-data-[card-link]:hover:inset-ring has-data-[card-link]:hover:inset-ring-(--card-ring)',
     'has-[[data-card-link]:focus-visible]:inset-ring-2 has-[[data-card-link]:focus-visible]:inset-ring-ring',
     // Sortable: the placeholder left in the list fades, the copy under the pointer (DragOverlay) lifts.

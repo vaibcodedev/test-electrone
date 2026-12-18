@@ -44,7 +44,11 @@ export function RecordCardTitle({
   )
   const interactive = to !== undefined || onOpen !== undefined
   // The type goes on the control too: the button's own `text-body font-medium` would win over inheritance.
-  const type = cn('leading-tight', TITLE_TYPE[layout], className)
+  const type = cn(
+    'leading-tight transition-colors duration-150 ease-soft',
+    TITLE_TYPE[layout],
+    className
+  )
   return (
     <CardTitle
       data-slot="record-card-title"
