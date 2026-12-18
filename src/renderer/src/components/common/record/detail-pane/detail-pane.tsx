@@ -17,7 +17,7 @@ import { useDiscardDraftOnLeave } from '@/hooks/form/use-discard-draft'
 import { useHoldWhileInvalid } from '@/hooks/form/use-hold-while-invalid'
 import { useEditingMark } from '@/hooks/record/use-editing-mark'
 import { flushAllAutosaves } from '@/hooks/form/use-autosave'
-import { DetailExpandContext } from '@/components/layouts/master-detail'
+import { DetailEnterContext, DetailExpandContext } from '@/components/layouts/master-detail'
 import { ExpandButton } from '../expand-button'
 import { EditHintText } from '../detail-mode'
 import { DetailModeContext, type DetailMode } from '../detail-mode-model'
@@ -72,6 +72,8 @@ export function DetailPane({
   const auto = !!mode.auto
   const expand = useContext(DetailExpandContext)
   const expanded = auto && !!expand?.expanded
+  // Another record's place beside the list (A → B): no entry motion, the content changes in place.
+  const enter = useContext(DetailEnterContext)
   usePublishMode(modeRef, mode)
   // A field with an error anywhere in the pane holds «Зберегти» (and the autosaves) until it is fixed.
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
@@ -92,7 +94,8 @@ export function DetailPane({
       // `auto`: leaving a field saves it at once, not 600 ms later.
       onBlur={auto ? flushAllAutosaves : undefined}
       className={cn(
-        'min-h-0 flex-1 animate-pane gap-0 overflow-hidden bg-card py-0 shadow-[0_1px_3px_-1px_rgb(0_0_0/0.22)] border border-foreground/12',
+        enter && 'animate-pane',
+        'min-h-0 flex-1 gap-0 overflow-hidden bg-card py-0 shadow-[0_1px_3px_-1px_rgb(0_0_0/0.22)] border border-foreground/12',
         leaving && 'pointer-events-none animate-leave',
         className
       )}

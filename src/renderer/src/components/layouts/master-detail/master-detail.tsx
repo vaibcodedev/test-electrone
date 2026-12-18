@@ -14,6 +14,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { useUi } from '@/stores/ui-store'
 import { DetailShownContext } from './detail-shown'
 import { DetailExpandContext } from './detail-expand'
+import { DetailEnterContext } from './detail-enter'
 import { coverPage } from './cover-page'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import {
@@ -22,6 +23,7 @@ import {
   FILL,
   HOLD_MS,
   LIST_MIN_PX,
+  FIRST_ENTRY,
   NOTHING_HELD
 } from './master-detail-model'
 import { useOverlayMode } from './use-overlay-mode'
@@ -53,6 +55,11 @@ export function MasterDetail({
   // arrives, or the pane vanished and the list jumped to full width. Not when A itself is gone (deleted while
   // open): only while ?open= points to another record than the one on screen. On close A stays for its exit.
   const [held, setHeld] = useState(NOTHING_HELD)
+  // B taking A's place comes in without the entry motion (DetailEnterContext): only a record opened from nothing
+  // slides in. Decided when B arrives, while A is still the one held.
+  const [entry, setEntry] = useState(FIRST_ENTRY)
+  if (detail && entry.open !== open)
+    setEntry({ open, animate: !held.node || !held.open || held.open === open })
   if (detail && (held.node !== detail || held.open !== open)) setHeld({ node: detail, open })
   // The open record itself is gone (trashed): let it go now, or closing it a moment later brought it back.
   else if (!detail && open && held.node && held.open === open) setHeld(NOTHING_HELD)
@@ -175,7 +182,11 @@ export function MasterDetail({
               closing && 'pointer-events-none animate-pane-out'
             )}
           >
-            <DetailExpandContext.Provider value={expand}>{shown}</DetailExpandContext.Provider>
+            <DetailExpandContext.Provider value={expand}>
+              <DetailEnterContext.Provider value={entry.animate}>
+                {shown}
+              </DetailEnterContext.Provider>
+            </DetailExpandContext.Provider>
           </ResizablePanel>
         </>
       )}
