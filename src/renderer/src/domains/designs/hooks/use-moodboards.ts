@@ -33,20 +33,22 @@ export function useMoodboardStrip(): {
   }
 }
 
-/** «Нова добірка»: creates one under the default title and opens it in edit mode; a failure is toasted. */
-export function useNewMoodboard(): { create: () => void; pending: boolean } {
+export interface NewMoodboard {
+  /** Creates a board under the typed name; a failure is toasted by the mutation (the promise rejects). */
+  create: (title: string) => Promise<{ id: string }>
+  pending: boolean
+  /** Opens the board just created. */
+  open: (id: string) => void
+}
+
+/** «Нова добірка»: created from a typed name only (saveModel 'auto': no empty «Нова добірка»), then opened. */
+export function useNewMoodboard(): NewMoodboard {
   const navigate = useNavigate()
-  const create = useApiMutation('moodboards', 'create')
+  const create = useApiMutation('moodboards', 'create', { openInEdit: false })
   return {
-    create: () => {
-      if (create.isPending) return
-      create
-        .mutateAsync({ title: 'Нова добірка' })
-        .then((b) => navigate(`/designs/boards/${b.id}`))
-        // The mutation has toasted the error already.
-        .catch(() => undefined)
-    },
-    pending: create.isPending
+    create: (title) => create.mutateAsync({ title }),
+    pending: create.isPending,
+    open: (id) => void navigate(`/designs/boards/${id}`)
   }
 }
 

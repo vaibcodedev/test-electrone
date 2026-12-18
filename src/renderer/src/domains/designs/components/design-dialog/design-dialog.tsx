@@ -7,8 +7,8 @@ import { DesignDetail } from '../design/design-detail'
 
 /**
  * A design opens over the gallery, not beside it: a picture needs the width, and a side pane left the gallery
- * two narrow columns. The record is the same DetailPane (view → «Редагувати», the aside with the palette);
- * ← / → step through the gallery while reading, Esc leaves editing first and then closes (guardSheet).
+ * two narrow columns. The record is the same DetailPane (it saves itself, the aside with the palette); ← / → step
+ * through the gallery outside a field, Esc closes once the last save landed (guardSheet).
  */
 export function DesignDialog({
   id,
@@ -35,8 +35,10 @@ export function DesignDialog({
     prev: index > 0 ? ids[index - 1] : null,
     next: index >= 0 && index < ids.length - 1 ? ids[index + 1] : null,
     go: (to) => {
-      // Editing holds the record: leaving it is «Зберегти» / «Скасувати», not an arrow.
-      if (to && !modeRef.current?.editing) onOpen(to)
+      // An `explicit` record being edited is held (leaving it is «Зберегти» / «Скасувати», not an arrow); a design
+      // saves itself, its fields have saved on leaving them.
+      const mode = modeRef.current
+      if (to && (!mode?.editing || mode.auto)) onOpen(to)
     }
   }
 
