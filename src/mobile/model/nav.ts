@@ -8,6 +8,7 @@ import type { SectionView } from './types'
 /** Where each phone section lives in Vault's menu. */
 const PATH: Record<PhoneSection, string> = {
   calendar: '/calendar',
+  boards: '/boards',
   checklists: '/checklists',
   templates: '/freelance/templates',
   clients: '/clients',
@@ -55,6 +56,7 @@ const LINKED: Partial<Record<EntityType, { section: PhoneSection; key: (id: stri
     claude: { section: 'claude', key: (id) => id },
     library: { section: 'libraries', key: (id) => id },
     problem: { section: 'problems', key: (id) => id },
+    card: { section: 'boards', key: (id) => id },
     bookmark: { section: 'bookmarks', key: (id) => id },
     word: { section: 'english', key: (id) => id },
     question: { section: 'questions', key: (id) => id },

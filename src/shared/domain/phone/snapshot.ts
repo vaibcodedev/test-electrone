@@ -9,6 +9,7 @@ import { sectionSchemas } from './sections'
 /** In the order the phone shows them. Names follow the app's menu. */
 export const PHONE_SECTIONS = [
   'calendar',
+  'boards',
   'checklists',
   'templates',
   'clients',
@@ -30,6 +31,7 @@ export type PhoneSection = (typeof PHONE_SECTIONS)[number]
 
 export const PHONE_SECTION_LABEL: Record<PhoneSection, string> = {
   calendar: 'Календар',
+  boards: 'Дошки',
   checklists: 'Чек-листи',
   templates: 'Шаблони',
   clients: 'Клієнти й проєкти',
@@ -83,6 +85,7 @@ export const snapshotSchema = z.object({
   appVersion: z.string().max(50),
   sections: z.object({
     calendar: sectionSchemas.calendar.optional(),
+    boards: sectionSchemas.boards.optional(),
     checklists: sectionSchemas.checklists.optional(),
     templates: sectionSchemas.templates.optional(),
     clients: sectionSchemas.clients.optional(),

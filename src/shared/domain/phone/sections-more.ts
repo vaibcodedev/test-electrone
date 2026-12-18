@@ -64,7 +64,44 @@ export const calendarSchema = z.object({
   events: z.array(calendarEventSchema)
 })
 
+/** «Готово» cards per column a snapshot carries at most: the latest closed ones (the work in progress always goes). */
+export const DONE_CARDS_MAX = 30
+
+/** «Дошки»: live boards (not archived) with their columns in order and their cards. */
+export const boardSchema = z.object({ ...record, favorite, title: str, description: str })
+
+export const boardColumnSchema = z.object({
+  id,
+  boardId: id,
+  title: str,
+  /** A «Готово» column: its cards are done. */
+  isDone: z.boolean()
+})
+
+export const cardSchema = z.object({
+  ...record,
+  boardId: id,
+  columnId: id,
+  title: str,
+  description: str,
+  /** none | low | medium | high | urgent */
+  priority: str,
+  dueAt: ts.nullable(),
+  completedAt: ts.nullable(),
+  checklistTotal: num,
+  checklistDone: num,
+  /** The card repeats (its rule changes on the computer). */
+  repeats: z.boolean()
+})
+
+export const boardsSchema = z.object({
+  boards: z.array(boardSchema),
+  columns: z.array(boardColumnSchema),
+  cards: z.array(cardSchema)
+})
+
 export const moreSectionSchemas = {
   problems: z.array(problemSchema),
-  calendar: calendarSchema
+  calendar: calendarSchema,
+  boards: boardsSchema
 } as const

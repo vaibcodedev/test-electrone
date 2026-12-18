@@ -42,7 +42,8 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'word.update': ['english'],
   'question.update': ['questions'],
   'problem.update': ['problems'],
-  'event.update': ['calendar', 'events']
+  'event.update': ['calendar', 'events'],
+  'card.update': ['boards', 'cards']
 }
 
 function listOf(sections: SnapshotSections, op: PhoneEditOpType): List | undefined {

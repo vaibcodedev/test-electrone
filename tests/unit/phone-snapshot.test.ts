@@ -309,6 +309,28 @@ function stubSources(): PhoneSources {
           sourceType: null
         }) as never
     },
+    boards: {
+      list: listOf({ ...base, title: 'Робота', archived: false }),
+      details: async () =>
+        ({
+          board: { ...base, title: 'Робота' },
+          columns: [
+            { id: 'c1', boardId: 'r1', title: 'Готово', isDone: true, position: 1, ...leaky }
+          ],
+          cards: [
+            {
+              ...base,
+              boardId: 'r1',
+              columnId: 'c1',
+              priority: 'none',
+              completedAt: NOW,
+              checklistTotal: 0,
+              checklistDone: 0,
+              repeat: null
+            }
+          ]
+        }) as never
+    },
     problems: {
       list: listOf({
         ...base,

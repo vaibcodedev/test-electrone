@@ -126,10 +126,32 @@ export const OP_SAMPLES: Samples = {
   },
   'problem.update': { type: 'problem.update', ...seen, resolved: true },
   'event.create': { type: 'event.create', title: 'Дзвінок', startAt: AT + 3_600_000 },
-  'event.update': { type: 'event.update', ...seen, remindMinutes: null }
+  'event.update': { type: 'event.update', ...seen, remindMinutes: null },
+  'card.create': { type: 'card.create', boardId: 'board-1', columnId: 'col-1', title: 'Задача' },
+  'card.update': { type: 'card.update', ...seen, priority: 'high' },
+  'card.move': { type: 'card.move', id: ID, fromColumnId: 'col-1', columnId: 'col-2' }
 }
 
 export const OP_TYPES = Object.keys(OP_SAMPLES) as PhoneOpType[]
+
+/** Fields that name a record of the database: a sample with one of them set is refused on an empty base. */
+const NAMING_KEYS = [
+  'id',
+  'templateId',
+  'run',
+  'debtId',
+  'planId',
+  'boardId',
+  'applicationId',
+  'platformId'
+]
+
+/** The sample names a record (so it can't make one on its own). */
+export const namesRecord = (t: PhoneOpType): boolean =>
+  NAMING_KEYS.some((k) => {
+    const v = (OP_SAMPLES[t] as Record<string, unknown>)[k]
+    return v !== undefined && v !== null
+  })
 
 /** The link fields of each operation that has any: http(s) only. */
 export const URL_FIELDS: Partial<Record<PhoneOpType, string[]>> = {

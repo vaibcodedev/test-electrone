@@ -10,7 +10,7 @@ import { PHONE_PROTOCOL } from '@shared/domain/phone/protocol'
 import { PHONE_SECTION_LABEL } from '@shared/domain/phone/snapshot'
 import { INTERNAL, INTERRUPTED, NEWER_PHONE } from '@main/services/phone/inbox/intake'
 import { inboxSetup, newItemId, type InboxSetup } from './support/phone-inbox'
-import { OP_SAMPLES, OP_TYPES } from './support/phone-op-samples'
+import { namesRecord, OP_SAMPLES, OP_TYPES } from './support/phone-op-samples'
 
 vi.mock('electron', async () => (await import('./support/electron-mock')).electronMock)
 vi.mock('@main/core/logger', async () => (await import('./support/electron-mock')).loggerMock)
@@ -56,9 +56,7 @@ describe('a switched-off section', () => {
 })
 
 /** Operations that name a record by id (the samples' ids name nothing in a fresh database). */
-const NAMING = OP_TYPES.filter((t) =>
-  ['id', 'templateId', 'run', 'debtId', 'planId'].some((k) => k in OP_SAMPLES[t])
-)
+const NAMING = OP_TYPES.filter(namesRecord)
 
 describe('a record that is gone', () => {
   it.each(NAMING)('%s: refused with a reason, nothing written', async (t) => {

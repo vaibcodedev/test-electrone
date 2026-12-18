@@ -35,7 +35,7 @@ import {
   questionsSection,
   templatesSection
 } from './sections-records'
-import { calendarSection, problemsSection } from './sections-more'
+import { boardsSection, calendarSection, problemsSection } from './sections-more'
 import { goneLinks, hiddenTypes, phoneSafe, phoneSafeText, type HiddenLinks } from './safe-text'
 import { Favorites, TagNames, type PhoneSources } from './sources'
 
@@ -62,6 +62,9 @@ export async function buildSections(
     switch (s) {
       case 'calendar':
         out.calendar = await calendarSection(src, now, want, tags)
+        break
+      case 'boards':
+        out.boards = await boardsSection(src, tags, await fav())
         break
       case 'checklists':
         out.checklists = await checklistsSection(src, tags, await fav())

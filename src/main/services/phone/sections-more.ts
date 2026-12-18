@@ -3,7 +3,7 @@
  * sections-records.ts. Text only: no covers, pictures or attachments; a local project is never named.
  */
 import type { CalendarItem } from '@shared/domain/calendar'
-import { CALENDAR_DAYS } from '@shared/domain/phone/sections-more'
+import { CALENDAR_DAYS, DONE_CARDS_MAX } from '@shared/domain/phone/sections-more'
 import type { PhoneSection, SectionData } from '@shared/domain/phone/snapshot'
 import { pageAll, type Favorites, type PhoneSources, type TagNames } from './sources'
 
@@ -105,4 +105,60 @@ export async function calendarSection(
     })),
     events
   }
+}
+
+/**
+ * «Дошки»: live boards (an archived one is put aside, as on the computer) in the page's order, each with its columns
+ * and cards. A «Готово» column brings its latest DONE_CARDS_MAX closed cards: the phone is for the work in progress.
+ */
+export async function boardsSection(
+  src: S,
+  tags: TagNames,
+  fav: Favorites
+): Promise<SectionData<'boards'>> {
+  const out: SectionData<'boards'> = { boards: [], columns: [], cards: [] }
+  for (const b of await pageAll((q) => src.boards.list(q))) {
+    if (b.archived) continue
+    const details = await src.boards.details(b.id)
+    if (!details) continue
+    out.boards.push({
+      id: b.id,
+      updatedAt: b.updatedAt,
+      tags: tags.of(b.tags),
+      favorite: fav.has('board', b.id),
+      title: b.title,
+      description: b.description
+    })
+    const done = new Set(details.columns.filter((c) => c.isDone).map((c) => c.id))
+    for (const c of details.columns)
+      out.columns.push({ id: c.id, boardId: b.id, title: c.title, isDone: c.isDone })
+    const latestDone = (columnId: string): Set<string> =>
+      new Set(
+        details.cards
+          .filter((c) => c.columnId === columnId)
+          .sort((x, y) => (y.completedAt ?? y.updatedAt) - (x.completedAt ?? x.updatedAt))
+          .slice(0, DONE_CARDS_MAX)
+          .map((c) => c.id)
+      )
+    const kept = new Set([...done].flatMap((id) => [...latestDone(id)]))
+    for (const c of details.cards) {
+      if (done.has(c.columnId) && !kept.has(c.id)) continue
+      out.cards.push({
+        id: c.id,
+        updatedAt: c.updatedAt,
+        tags: tags.of(c.tags),
+        boardId: b.id,
+        columnId: c.columnId,
+        title: c.title,
+        description: c.description,
+        priority: c.priority,
+        dueAt: c.dueAt,
+        completedAt: c.completedAt,
+        checklistTotal: c.checklistTotal,
+        checklistDone: c.checklistDone,
+        repeats: c.repeat !== null
+      })
+    }
+  }
+  return out
 }

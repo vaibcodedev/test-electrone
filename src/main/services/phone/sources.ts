@@ -3,6 +3,7 @@
  * credentials, local projects, files and every secret are simply not here). The container passes the real Api.
  */
 import type {
+  BoardsApi,
   BookmarksApi,
   ChecklistsApi,
   ClaudeApi,
@@ -59,6 +60,8 @@ export interface PhoneSources {
   problems: Pick<ProblemsApi, 'list'>
   /** «Календар»: the page's items of the next days and the events of its own among them. */
   events: Pick<EventsApi, 'feed' | 'get'>
+  /** «Дошки»: live boards with their columns and cards. */
+  boards: Pick<BoardsApi, 'list' | 'details'>
   bookmarks: Pick<BookmarksApi, 'list'>
   english: Pick<EnglishApi, 'list'>
   jobs: Pick<JobsApi, 'questions'>

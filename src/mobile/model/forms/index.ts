@@ -25,6 +25,7 @@ import {
   templateEdit,
   wordEdit
 } from './edit-records'
+import { card, cardEdit, cardMove } from './boards'
 import { event, eventEdit, problem, problemEdit } from './more'
 import { SCHEMA } from './schemas'
 import type {
@@ -84,12 +85,16 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'problem.create': problem,
   'problem.update': problemEdit,
   'event.create': event,
-  'event.update': eventEdit
+  'event.update': eventEdit,
+  'card.create': card,
+  'card.update': cardEdit,
+  'card.move': cardMove
 }
 
 /** What a section's «+» offers (repayments, contributions and marks start from their record). */
 export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   calendar: ['event.create'],
+  boards: ['card.create'],
   checklists: ['checklist.create', 'checklist.start'],
   templates: ['template.create'],
   clients: ['client.create', 'project.create'],

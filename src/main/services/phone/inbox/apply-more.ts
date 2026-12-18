@@ -7,6 +7,7 @@ import type { PhoneOp, PhoneOpOf } from '@shared/domain/phone/ops'
 import { EVENT_END_ERROR, type MoreOpType } from '@shared/domain/phone/ops-more'
 import type { EntityType } from '@shared/entity-types'
 import { UserError } from '../../../core/util'
+import { createCard, editCard, moveCard } from './apply-boards'
 import { guardTexts, sameVersion } from './edit-guard'
 import { fields, made, patchOf, type Applied, type ApplyContext } from './types'
 
@@ -18,7 +19,10 @@ export const MORE_CHANGED: Record<MoreOpType, EntityType[]> = {
   'problem.create': ['problem'],
   'problem.update': ['problem'],
   'event.create': ['event'],
-  'event.update': ['event']
+  'event.update': ['event'],
+  'card.create': ['card'],
+  'card.update': ['card'],
+  'card.move': ['card']
 }
 
 export async function createProblem(
@@ -75,5 +79,11 @@ export async function applyMore(
       return createEvent(ctx, op)
     case 'event.update':
       return editEvent(ctx, op)
+    case 'card.create':
+      return createCard(ctx, op)
+    case 'card.update':
+      return editCard(ctx, op)
+    case 'card.move':
+      return moveCard(ctx, op)
   }
 }

@@ -8,6 +8,8 @@ import { eventInputSchema } from '@shared/domain/calendar'
 import { planInputSchema } from '@shared/domain/plans'
 import {
   bookmarkCreateOp,
+  cardCreateOp,
+  cardMoveOp,
   checklistCreateOp,
   checklistStartOp,
   claudeCreateOp,
@@ -85,5 +87,8 @@ export const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'problem.update': problemCreateOp,
   // A refined schema: its object for the limits and the required fields.
   'event.create': eventInputSchema,
-  'event.update': eventInputSchema
+  'event.update': eventInputSchema,
+  'card.create': cardCreateOp,
+  'card.update': cardCreateOp,
+  'card.move': cardMoveOp
 }

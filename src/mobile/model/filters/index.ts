@@ -7,7 +7,7 @@ import { NOT_RECORDS, sectionView } from '../sections'
 import type { SectionView } from '../types'
 import { bookmarksFilter, englishFilter, questionsFilter } from './knowledge'
 import { clientsFilter, debtsFilter } from './money'
-import { problemsFilter } from './more'
+import { boardsFilter, problemsFilter } from './more'
 import { expensesFilter, incomeFilter } from './month'
 import {
   checklistsFilter,
@@ -23,6 +23,7 @@ export { NO_FILTERS, type Choice, type ChoiceGroup, type Control, type FilterSta
 export { ON as FAVORITE_ON } from './helpers'
 
 const FILTERS: { [S in PhoneSection]?: SectionFilter<S> } = {
+  boards: boardsFilter,
   checklists: checklistsFilter,
   templates: templatesFilter,
   clients: clientsFilter,

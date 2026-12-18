@@ -47,7 +47,14 @@ afterEach(() => s.close())
 /** What a form's choice lists and targets come from: Vault's own snapshot of the test database. */
 async function seeded(): Promise<{
   snapshot: PhoneSnapshot
-  ids: { template: string; debt: string; plan: string; regular: string; payment: string }
+  ids: {
+    template: string
+    debt: string
+    plan: string
+    regular: string
+    payment: string
+    card: string
+  }
 }> {
   const t = await s.v.api.checklists.importTemplate({
     title: 'Деплой',
@@ -73,6 +80,9 @@ async function seeded(): Promise<{
     .api()
     .createRegularIncome({ title: 'Зарплата', amount: 1000, period: 'week', weekday: 1 })
   const payment = await s.fin.api().createSubscription({ title: 'Хостинг', amount: 10 })
+  const board = await s.v.api.boards.create({ title: 'Робота' })
+  const [col] = s.v.boards.columns(board.id)
+  const card = await s.v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Задача' })
   const platforms = (await s.v.api.platforms.list()).map((p) => ({ id: p.id, name: p.name }))
   const snapshot = await buildSnapshot(
     { ...s.api, pins: { refs: async () => [] } } as unknown as PhoneSources,
@@ -88,7 +98,8 @@ async function seeded(): Promise<{
       debt: debt.id,
       plan: plan.id,
       regular: `ri-${regular.id}@2026-12`,
-      payment: `r-${payment.id}@2026-12`
+      payment: `r-${payment.id}@2026-12`,
+      card: card.id
     }
   }
 }
@@ -129,7 +140,8 @@ describe('phone forms', () => {
       'plan.contribute': ids.plan,
       'checklist.start': ids.template,
       'regular-income.receive': ids.regular,
-      'subscription.pay': ids.payment
+      'subscription.pay': ids.payment,
+      'card.move': ids.card
     }
     // Changes of records: phone-app-edit.test.ts.
     for (const op of (Object.keys(FORMS) as OpFormType[]).filter((o) => !isEditOp(o))) {
