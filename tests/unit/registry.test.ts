@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isDraft, type AnyRow, type EntityDescriptor } from '@main/core/registry'
+import { isDraft, isOldDraft, type AnyRow, type EntityDescriptor } from '@main/core/registry'
 
-// An `explicit` type with drafts (a moodboard); `auto` types (notes, libraries…) have none.
+// The type that keeps drafts (bookmark stubs of the phone and the extension); others are created from a typed title.
 const note = {
-  type: 'moodboard',
+  type: 'bookmark',
   draft: { titleField: 'title', contentFields: ['body'] }
 } as unknown as EntityDescriptor
 const idea = { type: 'idea' } as unknown as EntityDescriptor
 const library = {
-  type: 'moodboard',
+  type: 'bookmark',
   draft: { titleField: 'name', contentFields: ['purpose', 'npmUrl'] }
 } as unknown as EntityDescriptor
 
@@ -17,7 +17,7 @@ const row = (over: Partial<AnyRow> = {}): AnyRow => ({
   createdAt: 1000,
   updatedAt: 1000,
   deletedAt: null,
-  title: 'Нова добірка',
+  title: 'Нова закладка',
   body: '',
   ...over
 })
@@ -27,8 +27,8 @@ describe('isDraft', () => {
     expect(isDraft(note, row())).toBe(true)
   })
   it('old Russian default titles still count; surrounding spaces are ignored', () => {
-    expect(isDraft(note, row({ title: 'Новая подборка' }))).toBe(true)
-    expect(isDraft(note, row({ title: '  Нова добірка ' }))).toBe(true)
+    expect(isDraft(note, row({ title: 'Новая закладка' }))).toBe(true)
+    expect(isDraft(note, row({ title: '  Нова закладка ' }))).toBe(true)
   })
   it('null / whitespace-only content is empty', () => {
     expect(isDraft(note, row({ body: null }))).toBe(true)
@@ -47,7 +47,7 @@ describe('isDraft', () => {
     expect(isDraft(note, row({ deletedAt: 5 }))).toBe(false)
   })
   it('types without a draft descriptor never are drafts', () => {
-    expect(isDraft(idea, row({ title: 'Нова добірка' }))).toBe(false)
+    expect(isDraft(idea, row({ title: 'Нова закладка' }))).toBe(false)
   })
   it('the title field comes from the descriptor (name)', () => {
     const lib: AnyRow = {
@@ -55,7 +55,7 @@ describe('isDraft', () => {
       createdAt: 1,
       updatedAt: 1,
       deletedAt: null,
-      name: 'Нова добірка',
+      name: 'Нова закладка',
       purpose: '',
       npmUrl: null
     }
@@ -66,5 +66,24 @@ describe('isDraft', () => {
   })
   it('a non-string content value (0, false) counts as content', () => {
     expect(isDraft(note, row({ body: 0 }))).toBe(false)
+  })
+})
+
+describe('isOldDraft', () => {
+  const old = {
+    type: 'note',
+    oldDrafts: { titleField: 'title', titles: ['Нова нотатка'], contentFields: ['body'] }
+  } as unknown as EntityDescriptor
+  it('an empty record under an old default title or none at all', () => {
+    expect(isOldDraft(old, row({ title: 'Нова нотатка' }))).toBe(true)
+    expect(isOldDraft(old, row({ title: '' }))).toBe(true)
+  })
+  it('text, an edit or another title keep it', () => {
+    expect(isOldDraft(old, row({ title: 'Нова нотатка', body: 'текст' }))).toBe(false)
+    expect(isOldDraft(old, row({ title: 'Нова нотатка', updatedAt: 1001 }))).toBe(false)
+    expect(isOldDraft(old, row({ title: 'Мої думки' }))).toBe(false)
+  })
+  it('types without old drafts never have them', () => {
+    expect(isOldDraft(idea, row({ title: 'Нова нотатка' }))).toBe(false)
   })
 })

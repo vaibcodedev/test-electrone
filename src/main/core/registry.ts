@@ -93,21 +93,39 @@ export interface EntityDescriptor {
    * Draft detection: the title column and the content columns that must all be empty.
    * Types without it never count as drafts.
    */
-  draft?: {
-    titleField: string
-    contentFields: string[]
-    /** Child rows (checklist items…) make the record non-empty even when its own columns are untouched. */
-    hasChildren?: (id: string) => boolean
+  draft?: DraftSpec
+  /**
+   * A type now created from a typed title (`saveModel: 'auto'`) whose older versions made empty «Нова …» drafts:
+   * those left in a base are moved to the trash once after the update (OldDraftSweep), restorable from there.
+   */
+  oldDrafts?: DraftSpec & {
+    /** The default titles of older versions; a record with no title at all counts too. */
+    titles: readonly string[]
   }
+}
+
+export interface DraftSpec {
+  titleField: string
+  contentFields: string[]
+  /** Child rows (checklist items…) make the record non-empty even when its own columns are untouched. */
+  hasChildren?: (id: string) => boolean
 }
 
 /** Never edited since creation, default title, no content → an empty draft (see DRAFT_TITLES). */
 export function isDraft(d: EntityDescriptor, row: AnyRow): boolean {
-  if (!d.draft || row.deletedAt) return false
-  const titles = DRAFT_TITLES[d.type]
-  if (!titles?.includes(String(row[d.draft.titleField] ?? '').trim())) return false
+  return !!d.draft && isEmptyDraft(d.draft, DRAFT_TITLES[d.type] ?? [], row)
+}
+
+/** An empty «Нова …» of an older version (see `oldDrafts`): its default title or none, never edited, no content. */
+export function isOldDraft(d: EntityDescriptor, row: AnyRow): boolean {
+  return !!d.oldDrafts && isEmptyDraft(d.oldDrafts, ['', ...d.oldDrafts.titles], row)
+}
+
+function isEmptyDraft(spec: DraftSpec, titles: readonly string[], row: AnyRow): boolean {
+  if (row.deletedAt) return false
+  if (!titles.includes(String(row[spec.titleField] ?? '').trim())) return false
   if (row.createdAt !== row.updatedAt) return false
-  const empty = d.draft.contentFields.every((f) => {
+  const empty = spec.contentFields.every((f) => {
     const v = row[f]
     // A JSON list column (a template's text versions) is empty as [].
     return (
@@ -117,7 +135,7 @@ export function isDraft(d: EntityDescriptor, row: AnyRow): boolean {
       (Array.isArray(v) && v.length === 0)
     )
   })
-  return empty && !d.draft.hasChildren?.(row.id)
+  return empty && !spec.hasChildren?.(row.id)
 }
 
 export class EntityRegistry {

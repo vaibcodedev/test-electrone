@@ -58,6 +58,7 @@ import { idArg, type ModuleContext } from '../context'
 import { createCrudApi } from '../crud'
 import { BOOKMARK_SYSTEM_FIELDS, bookmarkDraft, readAgainAfterRevert } from './bookmark-rules'
 import { BookmarkLinks, NO_LINK_META, type LinkMetaScheduler } from './bookmarks'
+import { KNOWLEDGE_OLD_DRAFTS as OLD } from './old-drafts'
 
 type ProblemRow = typeof problems.$inferSelect
 
@@ -81,6 +82,7 @@ export abstract class KnowledgeEntities {
     const claude: EntityDescriptor = {
       type: 'claude',
       table: claudeItems,
+      oldDrafts: OLD.claude,
       searchDoc: (r) => ({ title: r.title, body: `${r.summary}\n${r.content}` }),
       summary: (r) => ({ title: r.title, subtitle: CLAUDE_KIND_LABEL[r.kind as ClaudeKind] }),
       textField: { column: 'content', max: fieldMax(claudeInputSchema.shape.content) },
@@ -89,6 +91,7 @@ export abstract class KnowledgeEntities {
     const library: EntityDescriptor = {
       type: 'library',
       table: libraries,
+      oldDrafts: OLD.library,
       searchDoc: (r) => ({ title: r.name, body: `${r.purpose}\n${r.installCmd}\n${r.notes}` }),
       summary: (r) => ({
         title: r.name,
@@ -98,6 +101,7 @@ export abstract class KnowledgeEntities {
     const snippet: EntityDescriptor = {
       type: 'snippet',
       table: snippets,
+      oldDrafts: OLD.snippet,
       searchDoc: (r) => ({ title: r.title, body: `${r.description}\n${r.code}` }),
       summary: (r) => ({ title: r.title, subtitle: r.language }),
       textField: { column: 'description', max: fieldMax(snippetInputSchema.shape.description) },
@@ -106,6 +110,7 @@ export abstract class KnowledgeEntities {
     const problem: EntityDescriptor = {
       type: 'problem',
       table: problems,
+      oldDrafts: OLD.problem,
       searchDoc: (r) => ({
         title: r.title,
         body: `${r.errorText}\n${r.cause}\n${r.solution}\n${r.context}`
@@ -137,6 +142,7 @@ export abstract class KnowledgeEntities {
     const note: EntityDescriptor = {
       type: 'note',
       table: notes,
+      oldDrafts: OLD.note,
       searchDoc: (r) => ({ title: r.title, body: `${r.folder}\n${r.body}` }),
       summary: (r) => ({ title: r.title, subtitle: r.folder || undefined }),
       textField: { column: 'body', max: fieldMax(noteInputSchema.shape.body) }

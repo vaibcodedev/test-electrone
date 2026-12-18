@@ -78,6 +78,12 @@ export class FreelanceModule {
     const template: EntityDescriptor = {
       type: 'template',
       table: messageTemplates,
+      // Empty «Новий шаблон» of older versions (copying bumps updatedAt: a used template never counts).
+      oldDrafts: {
+        titleField: 'title',
+        titles: ['Новий шаблон', 'Новый шаблон'],
+        contentFields: ['trigger', 'body', 'bodyName', 'versions', 'note', 'niche']
+      },
       // Every version is searchable; an old «Тип завдання» too (the column is kept, nothing edits it now).
       searchDoc: (r) => ({
         title: r.title,
@@ -108,6 +114,21 @@ export class FreelanceModule {
     const portfolioCase: EntityDescriptor = {
       type: 'case',
       table: portfolioCases,
+      oldDrafts: {
+        titleField: 'title',
+        titles: ['Новий кейс', 'Новый кейс'],
+        contentFields: [
+          'niche',
+          'client',
+          'problem',
+          'whatDone',
+          'result',
+          'stack',
+          'url',
+          'textEn',
+          'coverPath'
+        ]
+      },
       searchDoc: (r) => ({
         title: r.title,
         body: `${r.niche}\n${r.client}\n${r.problem}\n${r.whatDone}\n${r.result}\n${r.stack}\n${r.textEn}`
@@ -119,6 +140,11 @@ export class FreelanceModule {
     const flag: EntityDescriptor = {
       type: 'redflag',
       table: redFlags,
+      oldDrafts: {
+        titleField: 'title',
+        titles: ['Новий прапорець', 'Новый флаг', 'Новый красный флаг'],
+        contentFields: ['signs', 'action']
+      },
       searchDoc: (r) => ({ title: r.title, body: `${r.signs}\n${r.action}` }),
       summary: (r) => ({ title: r.title, subtitle: r.signs ? r.signs.slice(0, 80) : undefined })
     }
