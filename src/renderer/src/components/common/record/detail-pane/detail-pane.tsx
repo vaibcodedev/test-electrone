@@ -15,8 +15,9 @@ import { useUi } from '@/stores/ui-store'
 import { CurrentRecordContext } from '@/hooks/record/use-current-record'
 import { useDiscardDraftOnLeave } from '@/hooks/form/use-discard-draft'
 import { useHoldWhileInvalid } from '@/hooks/form/use-hold-while-invalid'
+import { useEditingMark } from '@/hooks/record/use-editing-mark'
 import { flushAllAutosaves } from '@/hooks/form/use-autosave'
-import { DetailExpandContext } from '@/components/layouts/master-detail'
+import { DetailEnterContext, DetailExpandContext } from '@/components/layouts/master-detail'
 import { ExpandButton } from '../expand-button'
 import { EditHintText } from '../detail-mode'
 import { DetailModeContext, type DetailMode } from '../detail-mode-model'
@@ -71,10 +72,13 @@ export function DetailPane({
   const auto = !!mode.auto
   const expand = useContext(DetailExpandContext)
   const expanded = auto && !!expand?.expanded
+  // Another record's place beside the list (A → B): no entry motion, the content changes in place.
+  const enter = useContext(DetailEnterContext)
   usePublishMode(modeRef, mode)
   // A field with an error anywhere in the pane holds «Зберегти» (and the autosaves) until it is fixed.
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   useHoldWhileInvalid(root, editing ? mode.holdInvalid : undefined)
+  useEditingMark(editing && !auto)
   const current = useMemo(() => ({ type: entity.type, id: entity.id }), [entity.type, entity.id])
   // Closing an untouched empty draft discards it (server re-checks, so a late autosave wins).
   useDiscardDraftOnLeave(entity.type, entity.id, 'detail-pane', !auto)
@@ -90,7 +94,8 @@ export function DetailPane({
       // `auto`: leaving a field saves it at once, not 600 ms later.
       onBlur={auto ? flushAllAutosaves : undefined}
       className={cn(
-        'min-h-0 flex-1 animate-pane gap-0 overflow-hidden bg-card py-0 shadow-[0_1px_3px_-1px_rgb(0_0_0/0.22)] border border-foreground/12',
+        enter && 'animate-pane',
+        'min-h-0 flex-1 gap-0 overflow-hidden bg-card py-0 shadow-[0_1px_3px_-1px_rgb(0_0_0/0.22)] border border-foreground/12',
         leaving && 'pointer-events-none animate-leave',
         className
       )}
@@ -116,10 +121,12 @@ export function DetailPane({
           {/* A narrow pane (it may shrink to 420px) puts the aside under the body instead of squeezing both. */}
           <div className="@container min-h-0 flex-1">
             {/* Wide: body and aside scroll on their own and the row stays overflow:visible — a hidden overflow here
-              still reserved a second scrollbar lane (globals.css gutter rule) right of the aside. */}
+              still reserved a second scrollbar lane (globals.css gutter rule) right of the aside. Narrow, this box
+              scrolls body and aside together and keeps its lane always (the base rule lets it go, the body's class
+              reads as a scroll area): a section loading late made it overflow, and the lane narrowed everything by 8px. */}
             <div
               className={cn(
-                'flex h-full flex-col',
+                'flex h-full flex-col [scrollbar-gutter:stable]',
                 aside &&
                   (auto
                     ? '@max-4xl:overflow-y-auto @4xl:flex-row'
