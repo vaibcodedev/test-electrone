@@ -1,7 +1,7 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { DebtDirection } from '@shared/domain/debts'
-import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { TitleCount } from '@/components/common/data/title-count'
 import { Page, PageBody, PageHeader } from '@/components/layouts/page'
@@ -52,6 +52,13 @@ export function DebtsPage(): ReactElement {
   const { data: summary } = useApi('debts', 'summary')
   const openRecord = useInPlaceApi('debts', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderItem = useCallback(
+    (d: ItemOf<'debts', 'list'>, active: boolean): ReactElement => (
+      <DebtRow debt={d} active={active} onOpen={() => setOpen(d.id)} />
+    ),
+    [setOpen]
+  )
   const dialog = useEditDialog<true>()
   const filtered = !!direction || !!status || !!search.trim()
   const emptyBase = baseEmpty || (!!summary && summary.count + summary.closedCount === 0)
@@ -167,9 +174,7 @@ export function DebtsPage(): ReactElement {
                   />
                 ))
               }
-              renderItem={(d) => (
-                <DebtRow debt={d} active={d.id === open} onOpen={() => setOpen(d.id)} />
-              )}
+              renderItem={renderItem}
             />
           }
           detail={

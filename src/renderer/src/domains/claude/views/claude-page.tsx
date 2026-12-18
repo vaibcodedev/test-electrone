@@ -1,8 +1,8 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { Sparkles } from 'lucide-react'
 import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualCollection } from '@/components/common/data/virtual-list'
@@ -50,7 +50,35 @@ export function ClaudePage(): ReactElement {
   // Created from a typed title only (saveModel 'auto'): no empty «Нова нотатка» in the list. The kind is the
   // filtered one (else a note) and changes in the record.
   const create = useApiMutation('claude', 'create', { openInEdit: false })
-  const markCopied = useApiMutation('claude', 'markCopied', { silent: true })
+  // `mutate` itself: the mutation's result object is new on every render.
+  const { mutate: markCopied } = useApiMutation('claude', 'markCopied', { silent: true })
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderTile = useCallback(
+    (i: ItemOf<'claude', 'list'>, active: boolean): ReactElement => (
+      <ClaudeTile
+        item={i}
+        active={active}
+        showKind={!kind}
+        onOpen={() => setOpen(i.id)}
+        onCopied={() => markCopied(i.id)}
+        menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+      />
+    ),
+    [setOpen, kind, markCopied]
+  )
+  const renderRow = useCallback(
+    (i: ItemOf<'claude', 'list'>, active: boolean): ReactElement => (
+      <ClaudeRow
+        item={i}
+        active={active}
+        showKind={!kind}
+        onOpen={() => setOpen(i.id)}
+        onCopied={() => markCopied(i.id)}
+        menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+      />
+    ),
+    [setOpen, kind, markCopied]
+  )
 
   const openRecord = useInPlaceApi('claude', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
@@ -142,29 +170,11 @@ export function ClaudePage(): ReactElement {
               }
               tiles={{
                 ...TEXT_TILE,
-                render: (i) => (
-                  <ClaudeTile
-                    item={i}
-                    active={i.id === openId}
-                    showKind={!kind}
-                    onOpen={() => setOpen(i.id)}
-                    onCopied={() => markCopied.mutate(i.id)}
-                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
-                  />
-                )
+                render: renderTile
               }}
               rows={{
                 estimateSize: ROW_HEIGHT,
-                render: (i) => (
-                  <ClaudeRow
-                    item={i}
-                    active={i.id === openId}
-                    showKind={!kind}
-                    onOpen={() => setOpen(i.id)}
-                    onCopied={() => markCopied.mutate(i.id)}
-                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
-                  />
-                )
+                render: renderRow
               }}
             />
           }

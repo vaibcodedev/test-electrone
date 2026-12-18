@@ -1,8 +1,8 @@
 /** General notes — everything that is not Claude-specific. Optional folders + global tags. */
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { NotebookPen } from 'lucide-react'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualCollection } from '@/components/common/data/virtual-list'
@@ -58,6 +58,29 @@ export function NotesPage(): ReactElement {
   const openItem = openRecord.data
   // Created from a typed title only (saveModel 'auto'): no empty «Нова нотатка» in the list.
   const create = useApiMutation('notes', 'create', { openInEdit: false })
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderTile = useCallback(
+    (n: ItemOf<'notes', 'list'>, active: boolean): ReactElement => (
+      <NoteTile
+        note={n}
+        active={active}
+        onOpen={() => setOpen(n.id)}
+        menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+      />
+    ),
+    [setOpen]
+  )
+  const renderRow = useCallback(
+    (n: ItemOf<'notes', 'list'>, active: boolean): ReactElement => (
+      <NoteRow
+        note={n}
+        active={active}
+        onOpen={() => setOpen(n.id)}
+        menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+      />
+    ),
+    [setOpen]
+  )
 
   const named = counts.filter((c) => c.folder !== '')
   const unfiled = counts.find((c) => c.folder === '')?.count ?? 0
@@ -168,25 +191,11 @@ export function NotesPage(): ReactElement {
               }
               tiles={{
                 ...TEXT_TILE,
-                render: (n) => (
-                  <NoteTile
-                    note={n}
-                    active={n.id === openId}
-                    onOpen={() => setOpen(n.id)}
-                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
-                  />
-                )
+                render: renderTile
               }}
               rows={{
                 estimateSize: ROW_HEIGHT,
-                render: (n) => (
-                  <NoteRow
-                    note={n}
-                    active={n.id === openId}
-                    onOpen={() => setOpen(n.id)}
-                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
-                  />
-                )
+                render: renderRow
               }}
             />
           }

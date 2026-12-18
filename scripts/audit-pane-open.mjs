@@ -10,8 +10,10 @@
 // then. Exit 1 if a node of the record moved more than AUDIT_TOL px after the record's first frame.
 // Usage: npm run build; node scripts/audit-pane-open.mjs <outDir> [light|dark]
 // Env: AUDIT_ROUTES=/problems,/notes, AUDIT_DELAYS=40,400, AUDIT_MS=1500, AUDIT_TOL=1, AUDIT_SET=many, AUDIT_SIZE=1440x900,
-// AUDIT_VERBOSE=1 (every move: frame time, node, from → to), AUDIT_SHOTS=1 (a screenshot at 30 ms and at the end).
-// With Git Bash — MSYS_NO_PATHCONV=1.
+// AUDIT_VERBOSE=1 (every move: frame time, node, from → to), AUDIT_SHOTS=1 (a screenshot at 30 ms and at the end),
+// AUDIT_RENDERS=1 (React components rendered / mounted during the opening, by where they draw: list rows, the record,
+// the rest of the page — through the DevTools hook; walking the tree costs time, so the timings of that run are not
+// the real ones). With Git Bash — MSYS_NO_PATHCONV=1.
 import { _electron as electron } from 'playwright-core'
 import { mkdirSync, mkdtempSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
@@ -25,6 +27,7 @@ const MS = Number(process.env.AUDIT_MS ?? 1500)
 const TOL = Number(process.env.AUDIT_TOL ?? 1)
 const VERBOSE = !!process.env.AUDIT_VERBOSE
 const SHOTS = !!process.env.AUDIT_SHOTS
+const RENDERS = !!process.env.AUDIT_RENDERS
 const SIZE = (process.env.AUDIT_SIZE ?? '1440x900').split('x').map(Number)
 const ROUTES = process.env.AUDIT_ROUTES?.split(',') ?? [
   '/problems',
@@ -161,6 +164,65 @@ function installProbe() {
   }
 }
 
+/**
+ * Before React loads: a minimal DevTools hook. On each commit while `__renders.on`, the components that rendered
+ * (PerformedWork) or mounted, by where their first DOM node is. A subtree whose child list is the previous one bailed
+ * out whole and is skipped (as React DevTools does).
+ */
+function installRenderHook() {
+  const COMPONENT = new Set([0, 1, 11, 14, 15])
+  const noop = () => undefined
+  const counts = { on: false, commits: 0, mounted: 0 }
+  const AREAS = [
+    ['rows', '[data-row-key]'],
+    ['pane', '[data-detail-mode]'],
+    ['header', '[data-slot=page-header]'],
+    ['nav', '[data-slot=sidebar]'],
+    ['main', 'main']
+  ]
+  window.__renders = counts
+  const where = (fiber) => {
+    for (let f = fiber; f; f = f.child) {
+      if (f.tag === 5 && f.stateNode instanceof Element) {
+        return AREAS.find(([, sel]) => f.stateNode.closest(sel))?.[0] ?? 'shell'
+      }
+    }
+    return 'none'
+  }
+  const walk = (root) => {
+    const stack = [root.current]
+    while (stack.length) {
+      const f = stack.pop()
+      if (COMPONENT.has(f.tag)) {
+        if (!f.alternate) counts.mounted++
+        if (!f.alternate || f.flags & 1) {
+          const area = where(f)
+          counts[area] = (counts[area] ?? 0) + 1
+        }
+      }
+      if (f.sibling) stack.push(f.sibling)
+      if (f.child && (!f.alternate || f.alternate.child !== f.child)) stack.push(f.child)
+    }
+  }
+  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+    supportsFiber: true,
+    renderers: new Map(),
+    inject(r) {
+      this.renderers.set(this.renderers.size + 1, r)
+      return this.renderers.size
+    },
+    checkDCE: noop,
+    onScheduleFiberRoot: noop,
+    onCommitFiberUnmount: noop,
+    onPostCommitFiberRoot: noop,
+    onCommitFiberRoot(_id, root) {
+      if (!counts.on) return
+      counts.commits++
+      walk(root)
+    }
+  }
+}
+
 async function launch() {
   const userData = mkdtempSync(join(tmpdir(), 'vault-pane-'))
   const app = await electron.launch({
@@ -176,6 +238,11 @@ async function launch() {
     w.show()
   }, SIZE)
   await win.waitForLoadState('domcontentloaded')
+  if (RENDERS) {
+    await win.addInitScript(installRenderHook)
+    await win.reload()
+    await win.waitForLoadState('domcontentloaded')
+  }
   const rpc = (p, a) => win.evaluate(([p, a]) => window.vault.rpc(p, a), [p, a])
   await rpc('settings.update', { theme, quickAddShortcut: 'CommandOrControl+Alt+Shift+F9' })
   if (SET !== 'empty') {
@@ -311,7 +378,11 @@ async function run(delay) {
       opened = key
       await settle()
       await app.evaluate((_, d) => (globalThis.__delay = d), delay)
-      await win.evaluate((k) => window.__pane.start(k), key)
+      await win.evaluate((k) => {
+        window.__pane.start(k)
+        const r = window.__renders
+        if (r) for (const n of Object.keys(r)) r[n] = n === 'on' ? true : 0
+      }, key)
       // The card's stretched link; a list row without one (ListItem) answers a click anywhere: near its start.
       const row = win.locator(`main [data-row-key="${key}"]`).first()
       const link = row.locator('[data-card-link]').first()
@@ -323,10 +394,14 @@ async function run(delay) {
       const name = `${route.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '')}_${kind}_${delay}`
       if (SHOTS) await win.screenshot({ path: join(out, `${name}_1.png`) })
       await win.waitForTimeout(MS)
-      const { frames, before } = await win.evaluate(() => window.__pane.stop())
+      const { frames, before, renders } = await win.evaluate(() => {
+        const r = window.__renders && { ...window.__renders }
+        if (window.__renders) window.__renders.on = false
+        return { ...window.__pane.stop(), renders: r }
+      })
       await app.evaluate(() => (globalThis.__delay = 0))
       if (SHOTS) await win.screenshot({ path: join(out, `${name}_2.png`) })
-      rows.push({ route, kind, delay, ...analyse(frames, before) })
+      rows.push({ route, kind, delay, renders, ...analyse(frames, before) })
       process.stderr.write(`${delay} ${route} ${kind}\n`)
       // A record page (checklist, component): back to the list for the second click.
       if (!(await win.evaluate(() => location.hash.split('?')[0])).endsWith(route)) {
@@ -352,6 +427,13 @@ for (const d of DELAYS) {
     console.log(
       `${bad ? '✗' : '✓'} ${`${r.route} ${r.kind}`.padEnd(30)} first ${ms(r.first)}  worst ${px(r.worst)}  settled ${ms(r.settled)} ${r.last ?? ''}  url ${ms(r.urlAt)} list ${ms(r.listAt)} row±${Math.round(r.rowMove)} gap ${Math.round(r.gap)}  skel ${r.skelFrames}${r.skelFirst !== undefined ? `@${Math.round(r.skelFirst)}` : ''}  scroll ${r.scroll}  h ${r.contentH.join('→')}  save ${r.saveText.join(' → ')}  focus ${r.focus.join(' → ') || '—'}`
     )
+    if (r.renders)
+      console.log(
+        `     renders: ${Object.entries(r.renders)
+          .filter(([k]) => k !== 'on')
+          .map(([k, v]) => `${k} ${v}`)
+          .join(', ')}`
+      )
     for (const [k, n] of Object.entries(r.nodes)) {
       if (!n.moves && (n.came === null || n.came === r.first)) continue
       console.log(

@@ -4,6 +4,7 @@ import { showsTiles, type CollectionView } from '@/lib/ui/collection-view'
 import { VirtualGrid } from '../virtual-grid'
 import { VirtualList } from '../virtual-list'
 import { useSwapFocus } from './use-swap-focus'
+import type { RowRender } from '../virtual-list-model'
 
 /** What a page's `useInfiniteApi` gives: the loaded records and the paging around them. */
 export interface CollectionSource<T> {
@@ -39,12 +40,13 @@ export function VirtualCollection<T>({
   empty?: ReactNode
   activeKey?: string | null
   tiles: {
-    render: (item: T) => ReactNode
+    /** Keep it between renders (useCallback): see RowRender. */
+    render: RowRender<T>
     minColumnWidth: number
     /** The tiles' fixed height: every row of the grid is the same. */
     rowHeight: number
   }
-  rows: { render: (item: T) => ReactNode; estimateSize: number; gap?: number }
+  rows: { render: RowRender<T>; estimateSize: number; gap?: number }
   className?: string
 }): ReactElement {
   const detailShown = useContext(DetailShownContext)

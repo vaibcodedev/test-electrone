@@ -7,7 +7,7 @@ import { useMemo } from 'react'
 import type { ApiNamespace } from '@shared/api'
 import { call, type ArgOf, type MethodOf, type ResultOf } from './client'
 
-type ItemOf<N extends ApiNamespace, M extends MethodOf<N>> =
+export type ItemOf<N extends ApiNamespace, M extends MethodOf<N>> =
   ResultOf<N, M> extends (infer I)[] ? I : never
 
 /** What `useInfiniteApi` returns: the query state plus the flattened rows and paging flags. */

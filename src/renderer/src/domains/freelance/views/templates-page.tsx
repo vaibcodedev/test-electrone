@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import {
   isBuiltinSituation,
@@ -12,7 +12,7 @@ import {
 } from '@shared/domain/freelance'
 import { naturalCompare } from '@shared/natural-sort'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, type ItemOf } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/data/virtual-list'
 import { capitalize } from '@/lib/format/format'
@@ -90,6 +90,26 @@ export function TemplatesPage(): React.ReactElement {
   // template is kept after closing, so the dialog fades out with its text.
   const [copying, setCopying] = useState<MessageTemplate | null>(null)
   const [copyOpen, setCopyOpen] = useState(false)
+  const showSituation = !situation
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderItem = useCallback(
+    (t: ItemOf<'templates', 'list'>, active: boolean): React.ReactElement => (
+      <ListItem
+        active={active}
+        onClick={() => setOpen(t.id)}
+        menu={bindMenu(templateMenu, t, {
+          onOpen: () => setOpen(t.id),
+          onCopy: () => {
+            setCopying(t)
+            setCopyOpen(true)
+          }
+        })}
+      >
+        <TemplateRow t={t} active={active} showSituation={showSituation} />
+      </ListItem>
+    ),
+    [setOpen, showSituation]
+  )
   /** Templates per situation under a direction («Будь-де» ones count in both). */
   const countIn = (d: TemplateDirection | undefined): Map<string, number> => {
     const m = new Map<string, number>()
@@ -224,21 +244,7 @@ export function TemplatesPage(): React.ReactElement {
                   />
                 ))
               }
-              renderItem={(t) => (
-                <ListItem
-                  active={t.id === open}
-                  onClick={() => setOpen(t.id)}
-                  menu={bindMenu(templateMenu, t, {
-                    onOpen: () => setOpen(t.id),
-                    onCopy: () => {
-                      setCopying(t)
-                      setCopyOpen(true)
-                    }
-                  })}
-                >
-                  <TemplateRow t={t} active={t.id === open} showSituation={!situation} />
-                </ListItem>
-              )}
+              renderItem={renderItem}
             />
           }
           detail={

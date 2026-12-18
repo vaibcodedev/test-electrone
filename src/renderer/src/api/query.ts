@@ -275,4 +275,9 @@ export function useApiMutation<N extends ApiNamespace, M extends MethodOf<N>>(
 }
 
 // Paged lists live in ./infinite; imported from here like every other query hook.
-export { useInfiniteApi, type InfiniteApiResult, type InfiniteOptions } from './infinite'
+export {
+  useInfiniteApi,
+  type InfiniteApiResult,
+  type InfiniteOptions,
+  type ItemOf
+} from './infinite'

@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactElement } from 'react'
+import { useCallback, useRef, useState, type ReactElement } from 'react'
 import { Building2, Plus, Star } from 'lucide-react'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { countLabel, plural } from '@/lib/format/format'
 import { cn } from '@/lib/utils'
@@ -100,9 +100,53 @@ export function CompaniesPage(): ReactElement {
     </div>
   )
 
+  // Kept between renders: opening another company draws again only the two rows whose `active` changed.
+  const renderItem = useCallback(
+    (c: ItemOf<'jobs', 'companies'>, active: boolean): ReactElement => {
+      // Meta only when there is something real to say — no «Без опису» filler.
+      const meta = [c.stack, c.location].filter(Boolean).join(' · ')
+      const apps =
+        c.activeCount > 0
+          ? `${c.activeCount} ${plural(c.activeCount, ['активна вакансія', 'активні вакансії', 'активних вакансій'])}`
+          : c.applicationCount > 0
+            ? `${c.applicationCount} ${plural(c.applicationCount, ['вакансія', 'вакансії', 'вакансій'])}`
+            : ''
+      // Tokens, not opacity: a faded meta fell below 4.5:1 in the light theme.
+      const metaTone = active ? 'text-ink-muted' : 'text-muted-foreground'
+      return (
+        <ListItem
+          active={active}
+          onClick={() => setOpenId(c.id)}
+          menu={bindMenu(companyMenu, c, { onOpen: () => setOpenId(c.id) })}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 flex-1 items-center gap-1.5">
+              <span className="truncate text-body font-medium">{c.name}</span>
+              <FavoriteMark entity={{ type: 'company', id: c.id }} onInk={active} />
+            </span>
+            {c.rating > 0 && (
+              <span className={cn('flex shrink-0 items-center gap-0.5 text-caption', metaTone)}>
+                <Star className="size-4" />
+                {c.rating}
+              </span>
+            )}
+          </div>
+          {(meta || apps) && (
+            <div className={cn('mt-0.5 flex min-w-0 gap-2 text-caption', metaTone)}>
+              <span className="min-w-0 truncate">{meta}</span>
+              {apps && <span className="ml-auto shrink-0 tabular-nums">{apps}</span>}
+            </div>
+          )}
+        </ListItem>
+      )
+    },
+    [setOpenId]
+  )
+
   const listPane = (
     <VirtualList
       className="pb-4"
+      activeKey={openId}
       items={list.items}
       loading={list.isLoading}
       getKey={(c) => c.id}
@@ -129,45 +173,7 @@ export function CompaniesPage(): ReactElement {
           />
         ))
       }
-      renderItem={(c) => {
-        // Meta only when there is something real to say — no «Без опису» filler.
-        const meta = [c.stack, c.location].filter(Boolean).join(' · ')
-        const apps =
-          c.activeCount > 0
-            ? `${c.activeCount} ${plural(c.activeCount, ['активна вакансія', 'активні вакансії', 'активних вакансій'])}`
-            : c.applicationCount > 0
-              ? `${c.applicationCount} ${plural(c.applicationCount, ['вакансія', 'вакансії', 'вакансій'])}`
-              : ''
-        const active = c.id === openId
-        // Tokens, not opacity: a faded meta fell below 4.5:1 in the light theme.
-        const metaTone = active ? 'text-ink-muted' : 'text-muted-foreground'
-        return (
-          <ListItem
-            active={active}
-            onClick={() => setOpenId(c.id)}
-            menu={bindMenu(companyMenu, c, { onOpen: () => setOpenId(c.id) })}
-          >
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                <span className="truncate text-body font-medium">{c.name}</span>
-                <FavoriteMark entity={{ type: 'company', id: c.id }} onInk={active} />
-              </span>
-              {c.rating > 0 && (
-                <span className={cn('flex shrink-0 items-center gap-0.5 text-caption', metaTone)}>
-                  <Star className="size-4" />
-                  {c.rating}
-                </span>
-              )}
-            </div>
-            {(meta || apps) && (
-              <div className={cn('mt-0.5 flex min-w-0 gap-2 text-caption', metaTone)}>
-                <span className="min-w-0 truncate">{meta}</span>
-                {apps && <span className="ml-auto shrink-0 tabular-nums">{apps}</span>}
-              </div>
-            )}
-          </ListItem>
-        )
-      }}
+      renderItem={renderItem}
     />
   )
 

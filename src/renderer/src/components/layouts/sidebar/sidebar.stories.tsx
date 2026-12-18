@@ -35,6 +35,7 @@ const COUNTS = { idea: 24, board: 5, checklist: 12, snippet: 48 }
 const meta = {
   title: 'Layouts/Sidebar/AppSidebar',
   component: AppSidebar,
+  args: { pathname: '/ideas' },
   decorators: [
     (Story): ReactElement => (
       <Seed entries={[[['app', 'dashboard', null], { counts: COUNTS, today: TODAY }]]}>
@@ -50,7 +51,7 @@ type Story = StoryObj<typeof meta>
 export const Expanded: Story = {
   render: (): ReactElement => (
     <Frame open>
-      <AppSidebar />
+      <AppSidebar pathname="/ideas" />
     </Frame>
   )
 }
@@ -58,7 +59,7 @@ export const Expanded: Story = {
 export const Folded: Story = {
   render: (): ReactElement => (
     <Frame open={false}>
-      <AppSidebar />
+      <AppSidebar pathname="/ideas" />
     </Frame>
   )
 }

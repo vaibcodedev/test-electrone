@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactElement } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { memo, useEffect, useRef, type ReactElement } from 'react'
+import { NavLink } from 'react-router'
 import { Settings, Tags, Trash2 } from 'lucide-react'
 import { GUIDE, HOME, hubOf, isAt, type NavItem } from '@/app/navigation'
 import { cn } from '@/lib/utils'
@@ -43,9 +43,15 @@ const FOOTER = [
  * shadcn's `group-data-[collapsible=icon]:` classes read it, so anything inside uses named groups only.
  * Sections switched off in «Налаштування → Меню» are not rendered (useNavVisibility); on the switch they fold
  * away (usePresenceList), so the eye follows what moved.
+ * Memo by `pathname`: the search changes with every opened record (?open=), and the whole menu (~500 components)
+ * drew again each time; now only its links (NavLink reads the location itself) do.
  */
-export function AppSidebar(): ReactElement {
-  const { pathname } = useLocation()
+export const AppSidebar = memo(function AppSidebar({
+  pathname
+}: {
+  /** The page's path, without the search. */
+  pathname: string
+}): ReactElement {
   const { state } = useSidebar()
   const collapsed = state === 'collapsed'
   const trashBump = useUi((s) => s.trashBump)
@@ -164,4 +170,4 @@ export function AppSidebar(): ReactElement {
       </Sidebar>
     </div>
   )
-}
+})

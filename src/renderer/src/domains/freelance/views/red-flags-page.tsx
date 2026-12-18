@@ -1,6 +1,6 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { api } from '@/api/client'
-import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/data/virtual-list'
@@ -36,6 +36,40 @@ export function RedFlagsPage(): ReactElement {
   const create = useApiMutation('redflags', 'create', { openInEdit: false })
   const openRecord = useInPlaceApi('redflags', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderItem = useCallback(
+    (f: ItemOf<'redflags', 'list'>, active: boolean): ReactElement => (
+      <ListItem
+        active={active}
+        onClick={() => setOpen(f.id)}
+        menu={bindMenu(redFlagMenu, f, { onOpen: () => setOpen(f.id) })}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex min-w-0 items-start gap-1.5">
+              <div className="line-clamp-2 min-w-0 text-body font-medium">{f.title}</div>
+              <FavoriteMark
+                entity={{ type: 'redflag', id: f.id }}
+                onInk={active}
+                className="mt-0.5"
+              />
+            </div>
+            {f.signs ? (
+              <ItemDescription className="mt-1 line-clamp-2 text-caption">
+                {mdPreview(f.signs)}
+              </ItemDescription>
+            ) : (
+              <div className="mt-1 text-caption">
+                <MissingText onInk={active}>{NO_SIGNS}</MissingText>
+              </div>
+            )}
+          </div>
+          <SeverityBadge severity={f.severity} active={active} />
+        </div>
+      </ListItem>
+    ),
+    [setOpen]
+  )
 
   return (
     <Page>
@@ -102,36 +136,7 @@ export function RedFlagsPage(): ReactElement {
                   />
                 ))
               }
-              renderItem={(f) => (
-                <ListItem
-                  active={f.id === open}
-                  onClick={() => setOpen(f.id)}
-                  menu={bindMenu(redFlagMenu, f, { onOpen: () => setOpen(f.id) })}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex min-w-0 items-start gap-1.5">
-                        <div className="line-clamp-2 min-w-0 text-body font-medium">{f.title}</div>
-                        <FavoriteMark
-                          entity={{ type: 'redflag', id: f.id }}
-                          onInk={f.id === open}
-                          className="mt-0.5"
-                        />
-                      </div>
-                      {f.signs ? (
-                        <ItemDescription className="mt-1 line-clamp-2 text-caption">
-                          {mdPreview(f.signs)}
-                        </ItemDescription>
-                      ) : (
-                        <div className="mt-1 text-caption">
-                          <MissingText onInk={f.id === open}>{NO_SIGNS}</MissingText>
-                        </div>
-                      )}
-                    </div>
-                    <SeverityBadge severity={f.severity} active={f.id === open} />
-                  </div>
-                </ListItem>
-              )}
+              renderItem={renderItem}
             />
           }
           detail={

@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { Package } from 'lucide-react'
 import {
   LIBRARY_STATUS_LABEL,
@@ -6,7 +6,7 @@ import {
   type LibraryStatus
 } from '@shared/domain/libraries'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/data/virtual-list'
@@ -47,6 +47,21 @@ export function LibrariesPage(): ReactElement {
   const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi('libraries', 'list', { ...base, status }, { empty: baseEmpty })
   const openRecord = useInPlaceApi('libraries', 'get', openId ?? '', { enabled: !!openId })
+  // Beside an open record the cards are compact.
+  const compact = !!openId
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderItem = useCallback(
+    (l: ItemOf<'libraries', 'list'>, active: boolean): ReactElement => (
+      <LibraryCard
+        lib={l}
+        active={active}
+        compact={compact}
+        onOpen={() => setOpen(l.id)}
+        menu={bindMenu(libraryMenu, l, { onOpen: () => setOpen(l.id) })}
+      />
+    ),
+    [setOpen, compact]
+  )
   const openItem = openRecord.data
   // Created from a typed title only (saveModel 'auto'): no empty draft in the list.
   const create = useApiMutation('libraries', 'create', { openInEdit: false })
@@ -128,15 +143,7 @@ export function LibrariesPage(): ReactElement {
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}
-              renderItem={(l) => (
-                <LibraryCard
-                  lib={l}
-                  active={l.id === openId}
-                  compact={!!openId}
-                  onOpen={() => setOpen(l.id)}
-                  menu={bindMenu(libraryMenu, l, { onOpen: () => setOpen(l.id) })}
-                />
-              )}
+              renderItem={renderItem}
               empty={
                 // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
                 !list.isLoading &&

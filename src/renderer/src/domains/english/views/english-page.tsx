@@ -1,7 +1,7 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { BookOpenCheck, Languages } from 'lucide-react'
 import { api } from '@/api/client'
-import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { plural } from '@/lib/format/format'
@@ -62,6 +62,20 @@ export function EnglishPage(): ReactElement {
   // The clock is the time of the last fetch: render stays pure, every row of a list reads «due» against the
   // same moment, and it moves on after each add, review and refresh (a word added a second ago is due today).
   const now = Math.max(list.dataUpdatedAt, statsUpdatedAt)
+  const showKind = !kind
+  // Kept between renders: opening another word draws again only the two tiles whose `active` changed.
+  const renderItem = useCallback(
+    (w: ItemOf<'english', 'list'>, active: boolean): ReactElement => (
+      <WordRow
+        word={w}
+        active={active}
+        now={now}
+        showKind={showKind}
+        onOpen={() => setOpen(active ? null : w.id)}
+      />
+    ),
+    [now, showKind, setOpen]
+  )
 
   const total = stats?.total ?? 0
   const hasWords = total > 0
@@ -130,6 +144,7 @@ export function EnglishPage(): ReactElement {
           list={
             <VirtualGrid
               className="-ml-1 -mr-3 px-1"
+              activeKey={open}
               items={list.items}
               loading={list.isLoading}
               getKey={(w) => w.id}
@@ -156,18 +171,7 @@ export function EnglishPage(): ReactElement {
                   />
                 ))
               }
-              renderItem={(w) => {
-                const active = w.id === open
-                return (
-                  <WordRow
-                    word={w}
-                    active={active}
-                    now={now}
-                    showKind={!kind}
-                    onOpen={() => setOpen(active ? null : w.id)}
-                  />
-                )
-              }}
+              renderItem={renderItem}
             />
           }
           detail={

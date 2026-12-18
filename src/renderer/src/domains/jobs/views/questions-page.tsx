@@ -1,7 +1,12 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Dumbbell, MessageCircleQuestion } from 'lucide-react'
-import { QUESTION_CATEGORIES, type QuestionCategory, type QuestionGroup } from '@shared/domain/jobs'
+import {
+  QUESTION_CATEGORIES,
+  type InterviewQuestion,
+  type QuestionCategory,
+  type QuestionGroup
+} from '@shared/domain/jobs'
 import { api } from '@/api/client'
 import { useBaseEmpty, useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
@@ -12,28 +17,23 @@ import { FilterBar } from '@/components/common/data/filter-bar'
 import { ValueFilter } from '@/components/common/data/value-filter'
 import { NoResults } from '@/components/common/feedback/no-results'
 import { SearchInput } from '@/components/common/data/search-input'
-import { ListItem } from '@/components/common/data/list-item'
 import { TagFilter } from '@/components/common/record/tags'
 import { CopyJsonButton } from '@/components/common/actions/copy-json-button'
 import { MasterDetail } from '@/components/layouts/master-detail'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
-import { FavoriteMark } from '@/components/common/record/favorite-mark'
 import { VirtualList } from '@/components/common/data/virtual-list'
 import { ImportButton } from '@/components/common/data/import-dialog'
 import { QuickCreate } from '@/components/common/record/quick-create'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { QUESTION_ROW } from '../model/skeleton'
-import { LANG_LABEL, QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../model/labels'
+import { QUESTION_CATEGORY_LABEL, QUESTION_GROUP_LABEL } from '../model/labels'
 import { QuestionCategoryFilter } from '../components/questions/question-category'
-import { bindMenu } from '@/components/common/record-menu'
-import { questionMenu } from '../model/menu'
 import { questionJson } from '../model/question-json'
 import { QUESTION_L } from '../model/limits'
-import { isFresh } from '../model/review'
 import { QuestionDetail } from '../components/questions/question-detail'
+import { QuestionRow } from '../components/questions/question-row'
 
 /** Interview question bank: technical and soft questions with my best answers + SRS practice. */
 export function QuestionsPage(): ReactElement {
@@ -66,6 +66,20 @@ export function QuestionsPage(): ReactElement {
   // The open question is loaded on its own: an edit that drops it out of the search/tag filter must not close it.
   const openRecord = useInPlaceApi('jobs', 'question', open ?? '', { enabled: !!open })
   const current = openRecord.data
+  const showCategory = !group && !category
+  // Kept between renders: opening another question draws again only the two rows whose `active` changed.
+  const renderItem = useCallback(
+    (q: InterviewQuestion, active: boolean): ReactElement => (
+      <QuestionRow
+        question={q}
+        active={active}
+        now={now}
+        showCategory={showCategory}
+        onOpen={setOpen}
+      />
+    ),
+    [now, showCategory, setOpen]
+  )
 
   // What is really narrowing the list, for the «Нічого не знайдено» hint.
   const filters = [
@@ -188,6 +202,7 @@ export function QuestionsPage(): ReactElement {
           list={
             <VirtualList
               className="-ml-1 -mr-3 px-1"
+              activeKey={open}
               items={list.items}
               loading={list.isLoading}
               getKey={(q) => q.id}
@@ -212,70 +227,7 @@ export function QuestionsPage(): ReactElement {
                   />
                 ))
               }
-              renderItem={(q) => {
-                // A never-practised question isn't «due»: the badge would sit on almost every row.
-                const isDue = q.dueAt <= now && !isFresh(q)
-                const active = q.id === open
-                // Only what the filter doesn't already say: topic, category without a filter, a non-default language.
-                const meta = [
-                  q.topic,
-                  !group && !category ? QUESTION_CATEGORY_LABEL[q.category] : '',
-                  q.lang !== 'uk' ? LANG_LABEL[q.lang] : ''
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-                return (
-                  <ListItem
-                    active={active}
-                    onClick={() => setOpen(active ? null : q.id)}
-                    menu={bindMenu(questionMenu, q, { onOpen: () => setOpen(q.id) })}
-                  >
-                    <div className="flex items-start gap-2">
-                      <div className="flex min-w-0 flex-1 items-start gap-1.5">
-                        <div className="line-clamp-2 min-w-0 text-body font-medium">
-                          {q.question}
-                        </div>
-                        <FavoriteMark
-                          entity={{ type: 'question', id: q.id }}
-                          onInk={active}
-                          className="mt-0.5"
-                        />
-                      </div>
-                      {(!q.answer.trim() || isDue) && (
-                        <div className="flex shrink-0 gap-1">
-                          {/* On the ink row the badges take the TagList tint (docs/design-system.md → Метки). */}
-                          {!q.answer.trim() && (
-                            <Badge
-                              variant={active ? 'ink' : 'warn'}
-                              className={cn(active && 'bg-ink-foreground/12')}
-                            >
-                              без відповіді
-                            </Badge>
-                          )}
-                          {isDue && (
-                            <Badge
-                              variant={active ? 'ink' : 'info'}
-                              className={cn(active && 'bg-ink-foreground/12')}
-                            >
-                              повторити
-                            </Badge>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    {meta && (
-                      <div
-                        className={cn(
-                          'mt-1 truncate text-meta',
-                          active ? 'text-ink-muted' : 'text-muted-foreground'
-                        )}
-                      >
-                        {meta}
-                      </div>
-                    )}
-                  </ListItem>
-                )
-              }}
+              renderItem={renderItem}
             />
           }
           detail={
