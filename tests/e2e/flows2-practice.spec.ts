@@ -294,8 +294,8 @@ test.describe('англійська: слово → тренування', () =>
     await openWordFields(win)
     const translation = win.getByRole('textbox', { name: 'Переклад', exact: true })
     await translation.fill('без слова')
-    // «Слово» is required: «Додати» is off, and Enter adds nothing but says what is missing.
-    await expect(win.getByRole('button', { name: 'Додати', exact: true })).toBeDisabled()
+    // «Слово» is required: no «Створити» while it is empty, and Enter adds nothing but says what is missing.
+    await expect(win.getByRole('button', { name: 'Створити: нове слово' })).toHaveCount(0)
     await translation.press('Enter')
     await expect(win.getByText('Введіть слово або фразу')).toBeVisible()
     await expect(win.getByRole('textbox', { name: 'Нове слово', exact: true })).toBeFocused()

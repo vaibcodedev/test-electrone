@@ -1,15 +1,9 @@
 import { type ReactElement, useState } from 'react'
-import { Plus } from 'lucide-react'
 import { MAX } from '@shared/domain/limits'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput
-} from '@/components/ui/input-group'
+import { QuickAdd } from '@/components/common/record/quick-add'
 import type { KanbanActions } from '../../../model/actions'
 
-/** «Нова колонка» after the last column. */
+/** «Нова колонка» after the last column: the quick field (QuickAdd) at a column's width and corner. */
 export function AddColumn({
   onAdd,
   pending
@@ -28,26 +22,16 @@ export function AddColumn({
         onAdd(title.trim(), () => setTitle(''))
       }}
     >
-      {/* Dashed = an empty slot; once you type it becomes a normal field (no dashed border under the focus ring). */}
-      <InputGroup className="h-12 rounded-3xl border-dashed bg-transparent has-[input:focus]:border-solid has-[input:focus]:bg-foreground/4">
-        <InputGroupAddon>
-          <Plus />
-        </InputGroupAddon>
-        <InputGroupInput
-          value={title}
-          maxLength={MAX.label}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Нова колонка"
-          aria-label="Назва нової колонки"
-        />
-        {title.trim() && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton type="submit" size="xs" variant="default" disabled={pending}>
-              Додати
-            </InputGroupButton>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
+      <QuickAdd
+        label="Нова колонка"
+        aria-label="Назва нової колонки"
+        value={title}
+        onValueChange={setTitle}
+        maxLength={MAX.label}
+        placeholder="Нова колонка"
+        pending={pending}
+        className="h-12 rounded-3xl"
+      />
     </form>
   )
 }

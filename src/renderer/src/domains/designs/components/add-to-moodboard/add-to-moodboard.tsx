@@ -66,7 +66,7 @@ export function AddToMoodboard({ designId }: { designId: string }): ReactElement
           <div className="p-2">
             <QuickCreate
               label="Нова добірка"
-              placeholder="Назва добірки й Enter"
+              placeholder="Нова добірка: назва й Enter"
               pending={create.isPending || add.isPending}
               create={addToNew}
               autoFocus

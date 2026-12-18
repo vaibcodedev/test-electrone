@@ -80,8 +80,8 @@ test.describe('ідея: повний цикл через інтерфейс', (
 
     // Create: the quick input adds the idea and opens it, editable at once.
     await go('/ideas')
-    await win.getByPlaceholder('Нова ідея…').fill(title)
-    await win.getByRole('button', { name: 'Додати ідею' }).click()
+    await win.getByRole('textbox', { name: 'Нова ідея', exact: true }).fill(title)
+    await win.getByRole('button', { name: 'Створити: нова ідея' }).click()
     await expect(pane(win)).toHaveAttribute('data-save-model', 'auto')
     const id = (await openParam(win))!
     expect(id).toBeTruthy()
