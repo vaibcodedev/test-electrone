@@ -121,10 +121,12 @@ export function DetailPane({
           {/* A narrow pane (it may shrink to 420px) puts the aside under the body instead of squeezing both. */}
           <div className="@container min-h-0 flex-1">
             {/* Wide: body and aside scroll on their own and the row stays overflow:visible — a hidden overflow here
-              still reserved a second scrollbar lane (globals.css gutter rule) right of the aside. */}
+              still reserved a second scrollbar lane (globals.css gutter rule) right of the aside. Narrow, this box
+              scrolls body and aside together and keeps its lane always (the base rule lets it go, the body's class
+              reads as a scroll area): a section loading late made it overflow, and the lane narrowed everything by 8px. */}
             <div
               className={cn(
-                'flex h-full flex-col',
+                'flex h-full flex-col [scrollbar-gutter:stable]',
                 aside &&
                   (auto
                     ? '@max-4xl:overflow-y-auto @4xl:flex-row'
