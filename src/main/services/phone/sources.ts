@@ -18,6 +18,7 @@ import type {
   PinsApi,
   PlansApi,
   PlatformsApi,
+  ProblemsApi,
   ProjectsApi,
   RatesApi,
   TemplatesApi,
@@ -54,6 +55,7 @@ export interface PhoneSources {
   notes: Pick<NotesApi, 'list'>
   claude: Pick<ClaudeApi, 'list'>
   libraries: Pick<LibrariesApi, 'list'>
+  problems: Pick<ProblemsApi, 'list'>
   bookmarks: Pick<BookmarksApi, 'list'>
   english: Pick<EnglishApi, 'list'>
   jobs: Pick<JobsApi, 'questions'>

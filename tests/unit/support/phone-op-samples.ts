@@ -118,7 +118,13 @@ export const OP_SAMPLES: Samples = {
   'library.update': { type: 'library.update', ...seen, docsUrl: 'https://zod.dev/v4' },
   'bookmark.update': { type: 'bookmark.update', ...seen, url: 'https://example.com/b' },
   'word.update': { type: 'word.update', ...seen, translation: 'розгортання' },
-  'question.update': { type: 'question.update', ...seen, answer: 'Функція з оточенням' }
+  'question.update': { type: 'question.update', ...seen, answer: 'Функція з оточенням' },
+  'problem.create': {
+    type: 'problem.create',
+    title: 'Hover на телефоні',
+    solution: '@media (hover: hover)'
+  },
+  'problem.update': { type: 'problem.update', ...seen, resolved: true }
 }
 
 export const OP_TYPES = Object.keys(OP_SAMPLES) as PhoneOpType[]

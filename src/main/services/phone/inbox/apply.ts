@@ -48,6 +48,7 @@ import {
   paySubscription,
   receiveRegularIncome
 } from './apply-regular'
+import { createProblem, editProblem } from './apply-more'
 import { addDebtEntry, createSubscription, createWithdrawal, editSubscription } from './apply-money'
 import type { Applied, ApplyContext } from './types'
 
@@ -96,7 +97,9 @@ export const CHANGED: Record<PhoneOpType, EntityType[]> = {
   'library.update': ['library'],
   'bookmark.update': ['bookmark'],
   'word.update': ['word'],
-  'question.update': ['question']
+  'question.update': ['question'],
+  'problem.create': ['problem'],
+  'problem.update': ['problem']
 }
 
 export const sectionOff = (section: PhoneSection): string =>
@@ -197,5 +200,9 @@ export async function applyOp(
       return editWord(ctx, op)
     case 'question.update':
       return editQuestion(ctx, op)
+    case 'problem.create':
+      return createProblem(ctx, op)
+    case 'problem.update':
+      return editProblem(ctx, op)
   }
 }

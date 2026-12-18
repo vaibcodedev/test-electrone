@@ -77,6 +77,7 @@ export async function inboxSetup(): Promise<InboxSetup> {
     notes: knowledge.notesApi(),
     claude: knowledge.claudeApi(),
     libraries: knowledge.librariesApi(),
+    problems: knowledge.problemsApi(),
     bookmarks: knowledge.bookmarksApi(),
     english: v.api.english,
     jobs: v.api.jobs,

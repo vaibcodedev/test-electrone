@@ -18,6 +18,7 @@ const PATH: Record<PhoneSection, string> = {
   notes: '/notes',
   claude: '/claude',
   libraries: '/libraries',
+  problems: '/problems',
   bookmarks: '/bookmarks',
   english: '/english',
   questions: '/jobs/questions'
@@ -34,6 +35,7 @@ const LINKED: Partial<Record<EntityType, { section: PhoneSection; key: (id: stri
     note: { section: 'notes', key: (id) => id },
     claude: { section: 'claude', key: (id) => id },
     library: { section: 'libraries', key: (id) => id },
+    problem: { section: 'problems', key: (id) => id },
     bookmark: { section: 'bookmarks', key: (id) => id },
     word: { section: 'english', key: (id) => id },
     question: { section: 'questions', key: (id) => id },

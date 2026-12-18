@@ -80,7 +80,8 @@ async function seeded(): Promise<{
       await k.bookmarksApi().create({ title: 'Сайт', url: 'https://example.com/a' })
     ).id,
     'word.update': (await s.v.api.english.create({ term: 'rollout', translation: 'в' })).id,
-    'question.update': (await s.v.api.jobs.createQuestion({ question: 'Що таке замикання?' })).id
+    'question.update': (await s.v.api.jobs.createQuestion({ question: 'Що таке замикання?' })).id,
+    'problem.update': (await k.problemsApi().create({ title: 'Hover на телефоні' })).id
   }
   return { snapshot: await snapshotNow(), ids }
 }

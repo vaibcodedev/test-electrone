@@ -269,6 +269,16 @@ function stubSources(): PhoneSources {
     notes: { list: listOf({ ...base, title: 'Нотатка', body: 'тіло', folder: '' }) },
     claude: { list: listOf({ ...base, title: 'Промпт', content: '…' }) },
     libraries: { list: listOf({ ...base, name: 'zod' }) },
+    problems: {
+      list: listOf({
+        ...base,
+        title: 'Hover',
+        solution: '',
+        cause: '',
+        errorText: '',
+        resolved: true
+      })
+    },
     bookmarks: { list: listOf({ ...base, title: 'Стаття', url: 'https://example.com' }) },
     english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
     jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) },

@@ -39,6 +39,7 @@ export type InboxApi = {
   notes: Pick<Api['notes'], 'get' | 'create' | 'update'>
   claude: Pick<Api['claude'], 'get' | 'create' | 'update'>
   libraries: Pick<Api['libraries'], 'get' | 'create' | 'update'>
+  problems: Pick<Api['problems'], 'get' | 'create' | 'update'>
   bookmarks: Pick<Api['bookmarks'], 'get' | 'createFromUrl' | 'update'>
   english: Pick<Api['english'], 'get' | 'create' | 'update'>
   jobs: Pick<Api['jobs'], 'question' | 'createQuestion' | 'updateQuestion'>

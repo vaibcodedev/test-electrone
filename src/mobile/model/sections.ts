@@ -19,6 +19,7 @@ import {
   templateGroups,
   wordGroups
 } from './records'
+import { problemGroups } from './records-more'
 import type { PendingItem } from './pending'
 import type { Entry, Group, SectionView } from './types'
 
@@ -36,6 +37,7 @@ const BUILD: {
   notes: noteGroups,
   claude: claudeGroups,
   libraries: libraryGroups,
+  problems: problemGroups,
   bookmarks: bookmarkGroups,
   english: wordGroups,
   questions: questionGroups

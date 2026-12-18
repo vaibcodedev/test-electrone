@@ -9,6 +9,7 @@
 import { z } from 'zod'
 import { favorite, id, money, num, record, str, ts } from './fields'
 import { debtsSchema, expensesSchema, incomeSchema, plansSchema } from './sections-finance'
+import { moreSectionSchemas } from './sections-more'
 
 export const checklistItemSchema = z.object({
   /** Snapshots of Vaults before adding from the phone have none: such items can't be ticked on the phone. */
@@ -190,5 +191,6 @@ export const sectionSchemas = {
   libraries: z.array(librarySchema),
   bookmarks: z.array(bookmarkSchema),
   english: z.array(wordSchema),
-  questions: z.array(questionSchema)
+  questions: z.array(questionSchema),
+  ...moreSectionSchemas
 } as const

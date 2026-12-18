@@ -19,6 +19,7 @@ export const PHONE_SECTIONS = [
   'notes',
   'claude',
   'libraries',
+  'problems',
   'bookmarks',
   'english',
   'questions'
@@ -38,6 +39,7 @@ export const PHONE_SECTION_LABEL: Record<PhoneSection, string> = {
   notes: 'Нотатки',
   claude: 'ШІ-база',
   libraries: 'Бібліотеки',
+  problems: 'Проблеми',
   bookmarks: 'Закладки',
   english: 'Англійська',
   questions: 'До співбесід'
@@ -89,6 +91,7 @@ export const snapshotSchema = z.object({
     notes: sectionSchemas.notes.optional(),
     claude: sectionSchemas.claude.optional(),
     libraries: sectionSchemas.libraries.optional(),
+    problems: sectionSchemas.problems.optional(),
     bookmarks: sectionSchemas.bookmarks.optional(),
     english: sectionSchemas.english.optional(),
     questions: sectionSchemas.questions.optional()

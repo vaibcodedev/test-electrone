@@ -35,6 +35,7 @@ import {
   questionsSection,
   templatesSection
 } from './sections-records'
+import { problemsSection } from './sections-more'
 import { goneLinks, hiddenTypes, phoneSafe, phoneSafeText, type HiddenLinks } from './safe-text'
 import { Favorites, TagNames, type PhoneSources } from './sources'
 
@@ -91,6 +92,9 @@ export async function buildSections(
         break
       case 'libraries':
         out.libraries = await librariesSection(src, tags, await fav())
+        break
+      case 'problems':
+        out.problems = await problemsSection(src, tags, await fav())
         break
       case 'bookmarks':
         out.bookmarks = await bookmarksSection(src, tags, await fav())

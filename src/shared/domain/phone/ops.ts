@@ -57,6 +57,7 @@ import {
   templateUpdateOp,
   wordUpdateOp
 } from './ops-edit'
+import { isMoreOp, MORE_OP_LABEL, MORE_OP_SECTION, MORE_OPS, moreOpTitle } from './ops-more'
 import { checklistTimeOp, projectTimeOp } from './ops-time'
 import { PHONE_PROTOCOL } from './protocol'
 import type { PhoneSection } from './snapshot'
@@ -105,7 +106,8 @@ export const phoneOpSchema = z.discriminatedUnion('type', [
   libraryUpdateOp,
   bookmarkUpdateOp,
   wordUpdateOp,
-  questionUpdateOp
+  questionUpdateOp,
+  ...MORE_OPS
 ])
 
 /** An operation as the forms fill it (defaults may be left out). */
@@ -160,7 +162,8 @@ export const PHONE_OP_SECTION: Record<PhoneOpType, PhoneSection> = {
   'library.update': 'libraries',
   'bookmark.update': 'bookmarks',
   'word.update': 'english',
-  'question.update': 'questions'
+  'question.update': 'questions',
+  ...MORE_OP_SECTION
 }
 
 /** How the phone names a waiting or refused operation. */
@@ -208,11 +211,13 @@ export const PHONE_OP_LABEL: Record<PhoneOpType, string> = {
   'library.update': 'Зміна бібліотеки',
   'bookmark.update': 'Зміна закладки',
   'word.update': 'Зміна слова',
-  'question.update': 'Зміна питання'
+  'question.update': 'Зміна питання',
+  ...MORE_OP_LABEL
 }
 
 /** A line that says which record it is (titles, names, a link), or '' — the label alone. */
 export function phoneOpTitle(op: PhoneOpInput): string {
+  if (isMoreOp(op)) return moreOpTitle(op)
   switch (op.type) {
     case 'client.create':
     case 'library.create':
