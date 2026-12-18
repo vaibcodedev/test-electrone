@@ -83,6 +83,15 @@ export function SnippetsPage(): ReactElement {
         }
       >
         <FilterBar
+          add={
+            <QuickCreate
+              label="Новий сніпет"
+              placeholder="Новий сніпет: назва й Enter"
+              pending={create.isPending}
+              create={(title) => create.mutateAsync({ title, language: language ?? 'typescript' })}
+              onCreated={setOpen}
+            />
+          }
           emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
           chips={
             languageChips.length > 0 && (
@@ -106,59 +115,48 @@ export function SnippetsPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <QuickCreate
-                label="Новий сніпет"
-                placeholder="Новий сніпет: назва й Enter"
-                pending={create.isPending}
-                create={(title) =>
-                  create.mutateAsync({ title, language: language ?? 'typescript' })
-                }
-                onCreated={setOpen}
-              />
-              <VirtualGrid
-                className="-ml-1 -mr-3 px-1"
-                items={list.items}
-                loading={list.isLoading}
-                getKey={(s) => s.id}
-                minColumnWidth={TILES.minColumnWidth}
-                stackBesideDetail
-                // Estimates only (rows are measured): compact card with a description line, full card.
-                rowHeight={openId ? 112 : TILES.rowHeight}
-                gap={TILES.gap}
-                hasMore={list.hasMore}
-                loadingMore={list.loadingMore}
-                onLoadMore={list.loadMore}
-                renderItem={(s) => (
-                  <SnippetCard
-                    item={s}
-                    active={s.id === openId}
-                    compact={!!openId}
-                    onOpen={() => setOpen(s.id)}
-                    onCopied={() => markCopied.mutate(s.id)}
-                    menu={bindMenu(snippetMenu, s, { onOpen: () => setOpen(s.id) })}
+            <VirtualGrid
+              className="-ml-1 -mr-3 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(s) => s.id}
+              minColumnWidth={TILES.minColumnWidth}
+              stackBesideDetail
+              // Estimates only (rows are measured): compact card with a description line, full card.
+              rowHeight={openId ? 112 : TILES.rowHeight}
+              gap={TILES.gap}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              renderItem={(s) => (
+                <SnippetCard
+                  item={s}
+                  active={s.id === openId}
+                  compact={!!openId}
+                  onOpen={() => setOpen(s.id)}
+                  onCopied={() => markCopied.mutate(s.id)}
+                  menu={bindMenu(snippetMenu, s, { onOpen: () => setOpen(s.id) })}
+                />
+              )}
+              empty={
+                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={CodeXml}
+                    hint={noResultsHint(q, !!(tagId || language || favorite))}
+                    onReset={resetFilters}
                   />
-                )}
-                empty={
-                  // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
-                  !list.isLoading &&
-                  !list.isPlaceholderData &&
-                  (filtered ? (
-                    <NoResults
-                      icon={CodeXml}
-                      hint={noResultsHint(q, !!(tagId || language || favorite))}
-                      onReset={resetFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="scissor"
-                      title="Сніпетів поки немає"
-                      hint="Збережіть шматок коду, який пишете вже не вперше: назва в полі вище й Enter."
-                    />
-                  ))
-                }
-              />
-            </div>
+                ) : (
+                  <EmptyState
+                    illustration="scissor"
+                    title="Сніпетів поки немає"
+                    hint="Збережіть шматок коду, який пишете вже не вперше: назва в полі вище й Enter."
+                  />
+                ))
+              }
+            />
           }
           detail={
             openRecord.failed ? (

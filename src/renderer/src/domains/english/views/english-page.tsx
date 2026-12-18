@@ -114,13 +114,15 @@ export function EnglishPage(): ReactElement {
         {!shownStats
           ? dash?.english.total !== 0 && <TodayPanelSkeleton />
           : hasWords && <TodayPanel stats={shownStats} />}
-        {/* A new word is always "new" and may not match the active filters: show it instead of hiding it. */}
-        <AddWordForm onAdded={filters.reset} />
-        {/* No row of filters over an empty dictionary (known at once from the menu's counts; otherwise it stays while
-            the stats load: nothing jumps). */}
-        {(stats ? hasWords || filtered : !baseEmpty) && (
-          <WordFilters filters={filters} byStage={stats?.byStage ?? {}} />
-        )}
+        {/* The toolbar: the add-word field, then the filters. No filters over an empty dictionary (known at once from
+            the menu's counts; otherwise they stay while the stats load: nothing jumps). A new word is always "new" and
+            may not match the active filters: they are reset to show it instead of hiding it. */}
+        <WordFilters
+          add={<AddWordForm onAdded={filters.reset} />}
+          emptyBase={!(stats ? hasWords || filtered : !baseEmpty)}
+          filters={filters}
+          byStage={stats?.byStage ?? {}}
+        />
       </PageHeader>
 
       <div className="flex min-h-0 flex-1 px-8 pb-6">

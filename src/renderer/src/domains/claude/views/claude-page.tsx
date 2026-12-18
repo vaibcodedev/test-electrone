@@ -84,6 +84,19 @@ export function ClaudePage(): ReactElement {
         }
       >
         <FilterBar
+          add={
+            <QuickCreate
+              label="Новий запис"
+              placeholder={
+                kind
+                  ? `Новий запис («${KIND_LABEL[kind]}»): назва й Enter`
+                  : 'Новий запис: назва й Enter'
+              }
+              pending={create.isPending}
+              create={(title) => create.mutateAsync({ kind: kind ?? 'note', title })}
+              onCreated={setOpen}
+            />
+          }
           emptyBase={emptyBase}
           chips={
             kindChips.length > 0 && (
@@ -102,71 +115,58 @@ export function ClaudePage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <QuickCreate
-                label="Новий запис"
-                placeholder={
-                  kind
-                    ? `Новий запис («${KIND_LABEL[kind]}»): назва й Enter`
-                    : 'Новий запис: назва й Enter'
-                }
-                pending={create.isPending}
-                create={(title) => create.mutateAsync({ kind: kind ?? 'note', title })}
-                onCreated={setOpen}
-              />
-              <VirtualCollection
-                className="-ml-1 -mr-3 px-1"
-                view={view}
-                source={list}
-                getKey={(i) => i.id}
-                activeKey={openId}
-                empty={
-                  // keepPreviousData: right after «Скинути фільтри» the old empty page is still a placeholder —
-                  // waiting for the real one keeps the empty-base state from flashing.
-                  !list.isLoading &&
-                  !list.isPlaceholderData &&
-                  (filtered ? (
-                    <NoResults
-                      icon={Sparkles}
-                      hint={noResultsHint(q, !!(tagId || kind || favorite))}
-                      onReset={resetFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="star"
-                      title="У ШІ-базі поки порожньо"
-                      hint="Зберігайте промти, що спрацювали, і нотатки про роботу з ШІ: назва в полі вище й Enter, а вид запису змінюється в ньому."
-                    />
-                  ))
-                }
-                tiles={{
-                  ...TEXT_TILE,
-                  render: (i) => (
-                    <ClaudeTile
-                      item={i}
-                      active={i.id === openId}
-                      showKind={!kind}
-                      onOpen={() => setOpen(i.id)}
-                      onCopied={() => markCopied.mutate(i.id)}
-                      menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
-                    />
-                  )
-                }}
-                rows={{
-                  estimateSize: ROW_HEIGHT,
-                  render: (i) => (
-                    <ClaudeRow
-                      item={i}
-                      active={i.id === openId}
-                      showKind={!kind}
-                      onOpen={() => setOpen(i.id)}
-                      onCopied={() => markCopied.mutate(i.id)}
-                      menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
-                    />
-                  )
-                }}
-              />
-            </div>
+            <VirtualCollection
+              className="-ml-1 -mr-3 px-1"
+              view={view}
+              source={list}
+              getKey={(i) => i.id}
+              activeKey={openId}
+              empty={
+                // keepPreviousData: right after «Скинути фільтри» the old empty page is still a placeholder —
+                // waiting for the real one keeps the empty-base state from flashing.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={Sparkles}
+                    hint={noResultsHint(q, !!(tagId || kind || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="star"
+                    title="У ШІ-базі поки порожньо"
+                    hint="Зберігайте промти, що спрацювали, і нотатки про роботу з ШІ: назва в полі вище й Enter, а вид запису змінюється в ньому."
+                  />
+                ))
+              }
+              tiles={{
+                ...TEXT_TILE,
+                render: (i) => (
+                  <ClaudeTile
+                    item={i}
+                    active={i.id === openId}
+                    showKind={!kind}
+                    onOpen={() => setOpen(i.id)}
+                    onCopied={() => markCopied.mutate(i.id)}
+                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+                  />
+                )
+              }}
+              rows={{
+                estimateSize: ROW_HEIGHT,
+                render: (i) => (
+                  <ClaudeRow
+                    item={i}
+                    active={i.id === openId}
+                    showKind={!kind}
+                    onOpen={() => setOpen(i.id)}
+                    onCopied={() => markCopied.mutate(i.id)}
+                    menu={bindMenu(claudeMenu, i, { onOpen: () => setOpen(i.id) })}
+                  />
+                )
+              }}
+            />
           }
           detail={
             openRecord.failed ? (

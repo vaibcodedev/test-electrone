@@ -83,11 +83,11 @@ export function AddWordForm({ onAdded }: { onAdded?: () => void }): ReactElement
           quiet
           actions={
             <CollapsibleTrigger asChild>
-              <InputGroupButton size="sm" variant="ghost">
+              <InputGroupButton size="xs" variant="ghost">
                 {hidden && <span aria-hidden className="size-1.5 rounded-full bg-foreground" />}
                 Переклад, приклад
                 {hidden && <span className="sr-only"> (заповнено)</span>}
-                <ChevronDown className="transition-transform duration-200 ease-soft in-data-[state=open]:rotate-180" />
+                <ChevronDown className="size-3 transition-transform duration-200 ease-soft in-data-[state=open]:rotate-180" />
               </InputGroupButton>
             </CollapsibleTrigger>
           }

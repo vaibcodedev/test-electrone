@@ -32,6 +32,7 @@ import { ColorSwatches } from '@/components/common/form/color-swatches'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { useFormGate } from '@/hooks/form/use-form-gate'
+import { FilterBar } from '@/components/common/data/filter-bar'
 import { QuickAdd } from '@/components/common/record/quick-add'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -216,33 +217,39 @@ export function JobBoardsPage(): ReactElement {
         title="Сайти вакансій"
         className="max-w-240"
         subtitle="Де шукати щодня. Норма зараховується за відгуками з сайту; якщо вакансій немає — закрийте день позначкою на огляді."
-      />
+      >
+        {/* The toolbar with the field alone: no filters or search over a handful of sites. */}
+        <FilterBar
+          add={
+            <form
+              ref={attach}
+              onSubmit={(e) =>
+                gate(e, () => {
+                  if (create.isPending) return
+                  create.mutate({ name: name.trim(), color: nextBoardColor(boards.length) })
+                })
+              }
+            >
+              {/* N puts the cursor here (data-page-new): the page has no lime header button. */}
+              <QuickAdd
+                label="Новий сайт"
+                data-page-new
+                required
+                value={name}
+                onValueChange={setName}
+                placeholder="Новий сайт: назва й Enter"
+                aria-label="Назва нового сайту"
+                maxLength={BOARD_L.name}
+                reason={reason}
+                pending={create.isPending}
+                submitHint="Посилання, норму й дні можна задати після додавання"
+              />
+            </form>
+          }
+        />
+      </PageHeader>
       <PageBody>
         <div className="flex w-full max-w-4xl flex-col gap-3">
-          <form
-            ref={attach}
-            onSubmit={(e) =>
-              gate(e, () => {
-                if (create.isPending) return
-                create.mutate({ name: name.trim(), color: nextBoardColor(boards.length) })
-              })
-            }
-          >
-            {/* N puts the cursor here (data-page-new): the page has no lime header button. */}
-            <QuickAdd
-              label="Новий сайт"
-              data-page-new
-              required
-              value={name}
-              onValueChange={setName}
-              placeholder="Новий сайт: назва й Enter"
-              aria-label="Назва нового сайту"
-              maxLength={BOARD_L.name}
-              reason={reason}
-              pending={create.isPending}
-              submitHint="Посилання, норму й дні можна задати після додавання"
-            />
-          </form>
           {query.failed ? (
             <LoadError title="Не вдалося завантажити сайти" onRetry={query.retry} />
           ) : skeleton ? (

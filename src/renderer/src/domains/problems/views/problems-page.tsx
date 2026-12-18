@@ -93,6 +93,15 @@ export function ProblemsPage(): ReactElement {
         }
       >
         <FilterBar
+          add={
+            <QuickCreate
+              label="Нова проблема"
+              placeholder="Нова проблема: назва й Enter"
+              pending={create.isPending}
+              create={(title) => create.mutateAsync({ title, resolved: false })}
+              onCreated={setOpen}
+            />
+          }
           emptyBase={emptyBase}
           chips={
             stateChips.length > 0 && (
@@ -116,62 +125,53 @@ export function ProblemsPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <QuickCreate
-                label="Нова проблема"
-                placeholder="Нова проблема: назва й Enter"
-                pending={create.isPending}
-                create={(title) => create.mutateAsync({ title, resolved: false })}
-                onCreated={setOpen}
-              />
-              <VirtualCollection
-                className="-ml-1 -mr-3 px-1"
-                view={view}
-                source={list}
-                getKey={(x) => x.id}
-                activeKey={openId}
-                empty={
-                  // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
-                  !list.isLoading &&
-                  !list.isPlaceholderData &&
-                  (filtered ? (
-                    <NoResults
-                      icon={Bug}
-                      hint={noResultsHint(q, !!(tagId || resolved || favorite))}
-                      onReset={resetFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="tool"
-                      title="Проблем поки немає"
-                      hint="Напишіть назву проблеми в полі вище й натисніть Enter. Запишіть і рішення, і за півроку пошук знайде його, а не доведеться шукати знову."
-                    />
-                  ))
-                }
-                tiles={{
-                  ...TEXT_TILE,
-                  render: (f) => (
-                    <ProblemTile
-                      problem={f}
-                      active={f.id === openId}
-                      onOpen={() => setOpen(f.id)}
-                      menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
-                    />
-                  )
-                }}
-                rows={{
-                  estimateSize: ROW_HEIGHT,
-                  render: (f) => (
-                    <ProblemRow
-                      problem={f}
-                      active={f.id === openId}
-                      onOpen={() => setOpen(f.id)}
-                      menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
-                    />
-                  )
-                }}
-              />
-            </div>
+            <VirtualCollection
+              className="-ml-1 -mr-3 px-1"
+              view={view}
+              source={list}
+              getKey={(x) => x.id}
+              activeKey={openId}
+              empty={
+                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={Bug}
+                    hint={noResultsHint(q, !!(tagId || resolved || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="tool"
+                    title="Проблем поки немає"
+                    hint="Напишіть назву проблеми в полі вище й натисніть Enter. Запишіть і рішення, і за півроку пошук знайде його, а не доведеться шукати знову."
+                  />
+                ))
+              }
+              tiles={{
+                ...TEXT_TILE,
+                render: (f) => (
+                  <ProblemTile
+                    problem={f}
+                    active={f.id === openId}
+                    onOpen={() => setOpen(f.id)}
+                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
+                  />
+                )
+              }}
+              rows={{
+                estimateSize: ROW_HEIGHT,
+                render: (f) => (
+                  <ProblemRow
+                    problem={f}
+                    active={f.id === openId}
+                    onOpen={() => setOpen(f.id)}
+                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
+                  />
+                )
+              }}
+            />
           }
           detail={
             openRecord.failed ? (

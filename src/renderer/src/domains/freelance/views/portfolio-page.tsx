@@ -66,6 +66,15 @@ export function PortfolioPage(): React.ReactElement {
       >
         {/* Nothing to filter or search on an empty base: the row keeps its place unseen. */}
         <FilterBar
+          add={
+            <QuickCreate
+              label="Новий кейс"
+              placeholder="Новий кейс: назва й Enter"
+              pending={create.isPending}
+              create={(title) => create.mutateAsync({ title })}
+              onCreated={setOpen}
+            />
+          }
           emptyBase={!search && !niche && list.showEmpty && !list.items.length}
           chips={
             niches.length > 0 && (
@@ -87,54 +96,43 @@ export function PortfolioPage(): React.ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <QuickCreate
-                label="Новий кейс"
-                placeholder="Новий кейс: назва й Enter"
-                pending={create.isPending}
-                create={(title) => create.mutateAsync({ title })}
-                onCreated={setOpen}
-              />
-              {/* Tiles need the width: beside an open case the same cases stand as compact rows. */}
-              <VirtualCollection
-                className="-ml-1 -mr-3 px-1"
-                view="tiles"
-                source={list}
-                activeKey={open}
-                getKey={(c) => c.id}
-                empty={
-                  list.showEmpty &&
-                  (search.trim() || niche ? (
-                    <NoResults
-                      hint={`${capitalize(filterHint)} кейсів немає.`}
-                      onReset={() => {
-                        setSearch('')
-                        setNiche(undefined)
-                      }}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="travel"
-                      title="Кейсів поки немає"
-                      hint="Напишіть назву завершеного проєкту в полі вище й натисніть Enter — знадобиться для відгуків і профілю."
-                    />
-                  ))
-                }
-                tiles={{
-                  ...CASE_TILES,
-                  render: (c) => (
-                    <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
-                  )
-                }}
-                rows={{
-                  estimateSize: CASE_ROWS.height,
-                  gap: CASE_ROWS.gap,
-                  render: (c) => (
-                    <CaseRow c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
-                  )
-                }}
-              />
-            </div>
+            // Tiles need the width: beside an open case the same cases stand as compact rows.
+            <VirtualCollection
+              className="-ml-1 -mr-3 px-1"
+              view="tiles"
+              source={list}
+              activeKey={open}
+              getKey={(c) => c.id}
+              empty={
+                list.showEmpty &&
+                (search.trim() || niche ? (
+                  <NoResults
+                    hint={`${capitalize(filterHint)} кейсів немає.`}
+                    onReset={() => {
+                      setSearch('')
+                      setNiche(undefined)
+                    }}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="travel"
+                    title="Кейсів поки немає"
+                    hint="Напишіть назву завершеного проєкту в полі вище й натисніть Enter — знадобиться для відгуків і профілю."
+                  />
+                ))
+              }
+              tiles={{
+                ...CASE_TILES,
+                render: (c) => (
+                  <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
+                )
+              }}
+              rows={{
+                estimateSize: CASE_ROWS.height,
+                gap: CASE_ROWS.gap,
+                render: (c) => <CaseRow c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
+              }}
+            />
           }
           detail={
             openRecord.failed ? (

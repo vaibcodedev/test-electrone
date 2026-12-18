@@ -86,6 +86,7 @@ export function IdeasPage(): ReactElement {
         }
       >
         <FilterBar
+          add={<NewIdeaInput onCreated={setOpen} />}
           emptyBase={none}
           chips={
             statusChips.length > 0 && (
@@ -109,64 +110,59 @@ export function IdeasPage(): ReactElement {
       <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <NewIdeaInput onCreated={setOpen} />
-              <VirtualCollection
-                view={view}
-                source={list}
-                getKey={(idea) => idea.id}
-                activeKey={open}
-                tiles={{
-                  ...TEXT_TILE,
-                  render: (idea) => (
-                    <IdeaTile
-                      idea={idea}
-                      active={idea.id === open}
-                      onOpen={() => setOpen(idea.id)}
-                      menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
-                    />
-                  )
-                }}
-                rows={{
-                  estimateSize: ROW_HEIGHT,
-                  render: (idea) => (
-                    <IdeaRow
-                      idea={idea}
-                      active={idea.id === open}
-                      onClick={() => setOpen(idea.id)}
-                      menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
-                    />
-                  )
-                }}
-                empty={
-                  !list.isLoading &&
-                  (filtered ? (
-                    <NoResults
-                      hint={noResultsHint(q, !!(status || tagId || favorite))}
-                      onReset={resetFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="bulb"
-                      title="Ідей поки немає"
-                      hint={
-                        <>
-                          Напишіть першу ідею в полі вище або натисніть{' '}
-                          <KbdGroup>
-                            {accelToKeys(settings?.quickAddShortcut || DEFAULT_QUICK_ADD).map(
-                              (k) => (
-                                <Kbd key={k}>{k}</Kbd>
-                              )
-                            )}
-                          </KbdGroup>{' '}
-                          у будь-якому вікні.
-                        </>
-                      }
-                    />
-                  ))
-                }
-              />
-            </div>
+            <VirtualCollection
+              view={view}
+              source={list}
+              getKey={(idea) => idea.id}
+              activeKey={open}
+              tiles={{
+                ...TEXT_TILE,
+                render: (idea) => (
+                  <IdeaTile
+                    idea={idea}
+                    active={idea.id === open}
+                    onOpen={() => setOpen(idea.id)}
+                    menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
+                  />
+                )
+              }}
+              rows={{
+                estimateSize: ROW_HEIGHT,
+                render: (idea) => (
+                  <IdeaRow
+                    idea={idea}
+                    active={idea.id === open}
+                    onClick={() => setOpen(idea.id)}
+                    menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
+                  />
+                )
+              }}
+              empty={
+                !list.isLoading &&
+                (filtered ? (
+                  <NoResults
+                    hint={noResultsHint(q, !!(status || tagId || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="bulb"
+                    title="Ідей поки немає"
+                    hint={
+                      <>
+                        Напишіть першу ідею в полі вище або натисніть{' '}
+                        <KbdGroup>
+                          {accelToKeys(settings?.quickAddShortcut || DEFAULT_QUICK_ADD).map((k) => (
+                            <Kbd key={k}>{k}</Kbd>
+                          ))}
+                        </KbdGroup>{' '}
+                        у будь-якому вікні.
+                      </>
+                    }
+                  />
+                ))
+              }
+            />
           }
           detail={
             openRecord.failed ? (

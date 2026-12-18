@@ -124,7 +124,6 @@ export function ClientsPage(): ReactElement {
           chips={
             <>
               <Segmented<Tab>
-                size="sm"
                 options={[
                   {
                     value: 'clients',
