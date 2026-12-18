@@ -1,5 +1,5 @@
 // UI audit: does a record jump while it opens? A real mouse click on a record of the list (not a change of the hash),
-// then every animation frame for AUDIT_MS ms: the boxes of the record's key parts — title, chips (PropertyRow), the
+// then every painted frame for AUDIT_MS ms: the boxes of the record's key parts — title, chips (PropertyRow), the
 // first editor (CodeMirror), «+ Поле» (OptionalFields), the aside (EntityAside), header (SaveStatus, ✕, «На всю
 // сторінку») — measured against the record's own card (the pane's slide-in moves them all, that is not a jump), the
 // card against its panel (the slide-in itself), the list beside it, the skeletons painted, the body's scroll, focus.
@@ -141,9 +141,15 @@ function installProbe() {
         capture: true,
         once: true
       })
+      // Sampled after each frame is painted (a task posted from its rAF): in the rAF itself the layout is the one
+      // before that frame's ResizeObserver callbacks, which may still change it before the paint.
+      const after = new MessageChannel()
+      after.port1.onmessage = () => {
+        if (this.down !== null) this.frames.push(sample(performance.now() - this.down, key))
+      }
       const tick = () => {
         if (!this.running) return
-        if (this.down !== null) this.frames.push(sample(performance.now() - this.down, key))
+        after.port2.postMessage(0)
         requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
