@@ -12,16 +12,15 @@ describe('emptyBaseShape', () => {
   const list: SkeletonShape = {
     base: 'note',
     header: { actions: 2 },
-    filters: { chips: 3, tags: true },
-    list: { rows: { height: 84 }, lead: 44 }
+    filters: { add: true, chips: 3, tags: true },
+    list: { rows: { height: 84 } }
   }
 
-  it('keeps the header, hides the filter row in place and drops the list stubs but the quick-add field', () => {
+  it('keeps the header and the toolbar’s field, hides the filters in place and drops the list stubs', () => {
     expect(emptyBaseShape(list)).toEqual({
       header: { actions: 2 },
       hub: undefined,
-      filters: { chips: 3, tags: true, hidden: true },
-      list: { lead: 44 },
+      filters: { add: true, chips: 3, tags: true, hidden: true },
       gap: undefined
     })
   })

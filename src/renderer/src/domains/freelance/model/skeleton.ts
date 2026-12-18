@@ -54,12 +54,12 @@ export const PLATFORM_SKELETON: SkeletonShape = {
 }
 export const TEMPLATES_SKELETON: SkeletonShape = {
   header: { actions: 2 },
-  filters: { chips: 5 },
+  filters: { add: true, chips: 5 },
   list: { rows: TEMPLATE_ROWS }
 }
 export const FLAGS_SKELETON: SkeletonShape = {
   header: { actions: 2 },
-  filters: { chips: 0 },
+  filters: { add: true, chips: 0 },
   list: { rows: FLAG_ROWS }
 }
 /** «Калькулятор ставки»: inputs over the fixed-price card, the rate over its breakdown. */
@@ -86,7 +86,7 @@ export const CALCULATOR_SKELETON: SkeletonShape = {
 export const PORTFOLIO_SKELETON: SkeletonShape = {
   base: 'case',
   header: { actions: 1 },
-  filters: { chips: 1 },
+  filters: { add: true, chips: 1 },
   list: { tiles: CASE_TILES }
 }
 export const GOALS_SKELETON: SkeletonShape = { base: 'goal', header: { actions: 1 } }

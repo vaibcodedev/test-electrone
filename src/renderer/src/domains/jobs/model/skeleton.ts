@@ -24,19 +24,20 @@ export const OVERVIEW_SKELETON: SkeletonShape = {
 export const QUESTIONS_SKELETON: SkeletonShape = {
   base: 'question',
   header: { actions: 4 },
-  filters: { chips: 3, tags: true },
+  filters: { add: true, chips: 3, tags: true },
   list: { rows: { height: QUESTION_ROW } }
 }
 export const COMPANIES_SKELETON: SkeletonShape = {
   base: 'company',
   header: { actions: 1 },
-  filters: { chips: 0 },
-  // «Нова компанія…» over the list: InputGroup `h-11`.
-  list: { rows: { height: COMPANY_ROW }, lead: 44 }
+  filters: { add: true, chips: 0 },
+  list: { rows: { height: COMPANY_ROW } }
 }
 /** «Сайти вакансій»: site cards in a column of 896 px (max-w-4xl). */
 export const BOARDS_SKELETON: SkeletonShape = {
-  header: { actions: 1 },
+  header: { actions: 0 },
+  // «Новий сайт» in the toolbar under the title.
+  filters: { add: true, search: false },
   blocks: [
     [
       { span: 896, height: SITE_CARD, then: [SITE_CARD, SITE_CARD] },

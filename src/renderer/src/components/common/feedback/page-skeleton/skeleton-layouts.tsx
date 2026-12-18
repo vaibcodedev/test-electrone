@@ -46,7 +46,7 @@ function Frame({
   )
 }
 
-/** The list region of a collection page: its quick-add field, then the list's own first-page skeleton. */
+/** The list region of a collection page: the list's own first-page skeleton. */
 function CollectionLayout({
   shape,
   header = true,
@@ -66,10 +66,7 @@ function CollectionLayout({
     <>
       {header && <HeaderStub shape={shape} />}
       {/* The list region of the page (`flex-1 px-8 pb-6`) and VirtualList's box: its lane hangs in the padding. */}
-      <div className={cn('flex min-h-0 flex-1 flex-col gap-2', header && 'px-8 pb-6')}>
-        {list.lead !== undefined && (
-          <Skeleton className="shrink-0 rounded-full" style={{ height: list.lead }} />
-        )}
+      <div className={cn('flex min-h-0 flex-1 flex-col', header && 'px-8 pb-6')}>
         <div className={cn('min-h-0 flex-1 overflow-hidden scrollbar-gutter-stable', LANE_HANG)}>
           <CollectionSkeleton shape={collection} />
         </div>
@@ -78,19 +75,9 @@ function CollectionLayout({
   )
 }
 
-/** A page over an empty base (`base` counts 0): header, quick-add field (`list.lead`); its empty state comes with it. */
-function EmptyBaseLayout({ shape, header = true }: LayoutProps): ReactElement {
-  const lead = shape?.list?.lead
-  return (
-    <>
-      {header && <HeaderStub shape={shape} />}
-      {lead !== undefined && (
-        <div className={cn('flex flex-col', header && 'px-8')}>
-          <Skeleton className="shrink-0 rounded-full" style={{ height: lead }} />
-        </div>
-      )}
-    </>
-  )
+/** A page over an empty base (`base` counts 0): the header and its toolbar; its empty state comes with it. */
+function EmptyBaseLayout({ shape, header = true }: LayoutProps): ReactElement | null {
+  return header ? <HeaderStub shape={shape} /> : null
 }
 
 const ListLayout = (props: LayoutProps): ReactElement => (

@@ -10,22 +10,15 @@ export const manifest = defineDomain({
         skeleton: 'overview',
         base: 'tag',
         header: { actions: 0 },
-        // The «Нова мітка» card beside the list of tags.
+        // «Нова мітка» in the toolbar under the title (no tags: it alone, over «Міток ще немає»).
+        filters: { add: true, search: false },
+        // The list of tags beside the picked one.
         blocks: [
           [
-            { span: 360, height: 215 },
+            { span: 360, height: 159 },
             { span: 753, height: 705 }
           ]
-        ],
-        // No tags: the form alone in its card, «Міток ще немає» in the other.
-        empty: {
-          blocks: [
-            [
-              { span: 360, height: 92 },
-              { span: 753, height: 705 }
-            ]
-          ]
-        }
+        ]
       }
     }
   ]
