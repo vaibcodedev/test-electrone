@@ -126,6 +126,23 @@ export function QuestionsPage(): ReactElement {
         }
       >
         <FilterBar
+          add={
+            // Into the group, category and topic being filtered.
+            <QuickCreate
+              label="Нове питання"
+              placeholder="Нове питання: текст і Enter"
+              maxLength={QUESTION_L.question}
+              pending={create.isPending}
+              create={(question) =>
+                create.mutateAsync({
+                  question,
+                  category: category ?? (group === 'nontechnical' ? 'behavioral' : 'technical'),
+                  topic: topic ?? ''
+                })
+              }
+              onCreated={setOpen}
+            />
+          }
           emptyBase={!search && !filters.length && list.showEmpty && !list.items.length}
           chips={
             // An empty bank has nothing to filter by: no «Усі» chip over the empty state.
@@ -169,114 +186,97 @@ export function QuestionsPage(): ReactElement {
       <PageBody className="flex min-h-0">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              {/* Into the group, category and topic being filtered. */}
-              <QuickCreate
-                label="Нове питання"
-                placeholder="Нове питання: текст і Enter"
-                maxLength={QUESTION_L.question}
-                pending={create.isPending}
-                create={(question) =>
-                  create.mutateAsync({
-                    question,
-                    category: category ?? (group === 'nontechnical' ? 'behavioral' : 'technical'),
-                    topic: topic ?? ''
-                  })
-                }
-                onCreated={setOpen}
-              />
-              <VirtualList
-                className="-ml-1 -mr-3 px-1"
-                items={list.items}
-                loading={list.isLoading}
-                getKey={(q) => q.id}
-                estimateSize={QUESTION_ROW}
-                hasMore={list.hasMore}
-                loadingMore={list.loadingMore}
-                onLoadMore={list.loadMore}
-                empty={
-                  !list.isLoading &&
-                  !isLoading &&
-                  (filters.length ? (
-                    <NoResults
-                      icon={MessageCircleQuestion}
-                      hint={`Питань ${filters.join(' і ')} немає.`}
-                      onReset={resetFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="chat"
-                      title="Питань поки немає"
-                      hint="Напишіть у полі вище питання, яке поставили на співбесіді, натисніть Enter і додайте свою відповідь."
-                    />
-                  ))
-                }
-                renderItem={(q) => {
-                  // A never-practised question isn't «due»: the badge would sit on almost every row.
-                  const isDue = q.dueAt <= now && !isFresh(q)
-                  const active = q.id === open
-                  // Only what the filter doesn't already say: topic, category without a filter, a non-default language.
-                  const meta = [
-                    q.topic,
-                    !group && !category ? QUESTION_CATEGORY_LABEL[q.category] : '',
-                    q.lang !== 'uk' ? LANG_LABEL[q.lang] : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                  return (
-                    <ListItem
-                      active={active}
-                      onClick={() => setOpen(active ? null : q.id)}
-                      menu={bindMenu(questionMenu, q, { onOpen: () => setOpen(q.id) })}
-                    >
-                      <div className="flex items-start gap-2">
-                        <div className="flex min-w-0 flex-1 items-start gap-1.5">
-                          <div className="line-clamp-2 min-w-0 text-body font-medium">
-                            {q.question}
-                          </div>
-                          <FavoriteMark
-                            entity={{ type: 'question', id: q.id }}
-                            onInk={active}
-                            className="mt-0.5"
-                          />
+            <VirtualList
+              className="-ml-1 -mr-3 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(q) => q.id}
+              estimateSize={QUESTION_ROW}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                !list.isLoading &&
+                !isLoading &&
+                (filters.length ? (
+                  <NoResults
+                    icon={MessageCircleQuestion}
+                    hint={`Питань ${filters.join(' і ')} немає.`}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="chat"
+                    title="Питань поки немає"
+                    hint="Напишіть у полі вище питання, яке поставили на співбесіді, натисніть Enter і додайте свою відповідь."
+                  />
+                ))
+              }
+              renderItem={(q) => {
+                // A never-practised question isn't «due»: the badge would sit on almost every row.
+                const isDue = q.dueAt <= now && !isFresh(q)
+                const active = q.id === open
+                // Only what the filter doesn't already say: topic, category without a filter, a non-default language.
+                const meta = [
+                  q.topic,
+                  !group && !category ? QUESTION_CATEGORY_LABEL[q.category] : '',
+                  q.lang !== 'uk' ? LANG_LABEL[q.lang] : ''
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+                return (
+                  <ListItem
+                    active={active}
+                    onClick={() => setOpen(active ? null : q.id)}
+                    menu={bindMenu(questionMenu, q, { onOpen: () => setOpen(q.id) })}
+                  >
+                    <div className="flex items-start gap-2">
+                      <div className="flex min-w-0 flex-1 items-start gap-1.5">
+                        <div className="line-clamp-2 min-w-0 text-body font-medium">
+                          {q.question}
                         </div>
-                        {(!q.answer.trim() || isDue) && (
-                          <div className="flex shrink-0 gap-1">
-                            {/* On the ink row the badges take the TagList tint (docs/design-system.md → Метки). */}
-                            {!q.answer.trim() && (
-                              <Badge
-                                variant={active ? 'ink' : 'warn'}
-                                className={cn(active && 'bg-ink-foreground/12')}
-                              >
-                                без відповіді
-                              </Badge>
-                            )}
-                            {isDue && (
-                              <Badge
-                                variant={active ? 'ink' : 'info'}
-                                className={cn(active && 'bg-ink-foreground/12')}
-                              >
-                                повторити
-                              </Badge>
-                            )}
-                          </div>
-                        )}
+                        <FavoriteMark
+                          entity={{ type: 'question', id: q.id }}
+                          onInk={active}
+                          className="mt-0.5"
+                        />
                       </div>
-                      {meta && (
-                        <div
-                          className={cn(
-                            'mt-1 truncate text-meta',
-                            active ? 'text-ink-muted' : 'text-muted-foreground'
+                      {(!q.answer.trim() || isDue) && (
+                        <div className="flex shrink-0 gap-1">
+                          {/* On the ink row the badges take the TagList tint (docs/design-system.md → Метки). */}
+                          {!q.answer.trim() && (
+                            <Badge
+                              variant={active ? 'ink' : 'warn'}
+                              className={cn(active && 'bg-ink-foreground/12')}
+                            >
+                              без відповіді
+                            </Badge>
                           )}
-                        >
-                          {meta}
+                          {isDue && (
+                            <Badge
+                              variant={active ? 'ink' : 'info'}
+                              className={cn(active && 'bg-ink-foreground/12')}
+                            >
+                              повторити
+                            </Badge>
+                          )}
                         </div>
                       )}
-                    </ListItem>
-                  )
-                }}
-              />
-            </div>
+                    </div>
+                    {meta && (
+                      <div
+                        className={cn(
+                          'mt-1 truncate text-meta',
+                          active ? 'text-ink-muted' : 'text-muted-foreground'
+                        )}
+                      >
+                        {meta}
+                      </div>
+                    )}
+                  </ListItem>
+                )
+              }}
+            />
           }
           detail={
             openRecord.failed ? (

@@ -3,6 +3,7 @@ import type { NavHubId } from '@shared/domain/system'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layouts/page'
 import { HubTabs } from '@/components/layouts/hub-tabs'
+import { FilterBar } from '@/components/common/data/filter-bar'
 import { StatTileRow, StatTileSkeleton } from '@/components/common/data/stat-tile'
 import { cn } from '@/lib/utils'
 import type { SkeletonHeader, SkeletonShape } from '../page-skeleton-model'
@@ -21,7 +22,7 @@ const bandHeights = (bands: SkeletonHeader['bands']): readonly number[] =>
 /**
  * The page's PageHeader before the page arrives: the real header (paddings, title row, subtitle line, gaps) with
  * stubs in it — bars sit inline in the title and subtitle, so each line is exactly as tall as its text will be —
- * then the real hub tab row (it needs no data), the summary tiles and the filter row stub. The page replaces it without a jump.
+ * then the real hub tab row (it needs no data), the summary tiles and the toolbar with stubs. The page replaces it without a jump.
  */
 export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
   const { header, hub, filters } = shape ?? {}
@@ -60,16 +61,26 @@ export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
         />
       ))}
       {filters && (
-        // FilterBar's row: chips on the left, TagFilter and SearchInput (h-8 w-72) on the right.
-        <div className={cn('flex items-start gap-2', filters.hidden && 'invisible')}>
-          {Array.from({ length: filters.chips ?? 0 }, (_, i) => (
-            <Skeleton key={i} className={cn('h-8 rounded-full', i === 0 ? 'w-14' : 'w-24')} />
-          ))}
-          <div className="ml-auto flex gap-2">
-            {filters.tags && <Skeleton className="h-8 w-24 rounded-full" />}
-            <Skeleton className="h-8 w-72 rounded-full" />
-          </div>
-        </div>
+        // The real toolbar (FilterBar) with stubs in it, so it lays them out and wraps them as the page will: the
+        // field on the left, chips, TagFilter and SearchInput (w-72) on the right — all of the row's height (h-9).
+        <FilterBar
+          emptyBase={filters.hidden}
+          add={filters.add && <Skeleton className="h-9 max-w-xl rounded-full" />}
+          chips={
+            !!filters.chips &&
+            Array.from({ length: filters.chips }, (_, i) => (
+              <Skeleton key={i} className={cn('h-9 rounded-full', i === 0 ? 'w-14' : 'w-24')} />
+            ))
+          }
+          trailing={
+            filters.search !== false && (
+              <>
+                {filters.tags && <Skeleton className="h-9 w-24 rounded-full" />}
+                <Skeleton className="h-9 w-72 max-w-full shrink rounded-full" />
+              </>
+            )
+          }
+        />
       )}
     </PageHeader>
   )

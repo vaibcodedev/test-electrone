@@ -122,6 +122,7 @@ export function BookmarksPage(): ReactElement | null {
         }
       >
         <FilterBar
+          add={<NewLinkInput onOpen={setOpen} />}
           emptyBase={emptyBase}
           chips={
             <FilterChips
@@ -152,7 +153,6 @@ export function BookmarksPage(): ReactElement | null {
         <MasterDetail
           list={
             <div className="flex min-h-0 flex-1 flex-col gap-3">
-              <NewLinkInput onOpen={setOpen} />
               <EmptyStubsNotice />
               {/* Tiles need the width: beside an open record the bookmarks stand as a list. */}
               <VirtualCollection

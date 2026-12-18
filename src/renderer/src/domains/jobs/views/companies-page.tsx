@@ -67,106 +67,108 @@ export function CompaniesPage(): ReactElement {
     create.mutate({ name: name.trim() })
   }
 
-  const listPane = (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="flex flex-col gap-1">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            submit()
-          }}
-        >
-          {/* The lime «Компанія» in the header puts the caret here (so the submit is quiet). A taken name opens what exists. */}
-          <QuickAdd
-            ref={nameInputRef}
-            label="Нова компанія"
-            aria-label="Назва нової компанії"
-            value={name}
-            onValueChange={setName}
-            placeholder="Нова компанія: назва й Enter"
-            maxLength={COMPANY_L.name}
-            pending={create.isPending}
-            quiet
-            submitText={existing ? 'Відкрити' : undefined}
-            submitName={existing ? `Відкрити: ${existing.name}` : undefined}
-          />
-        </form>
-        {existing && name.trim() && (
-          <p className="max-w-xl px-4 text-caption text-muted-foreground">
-            Вже є: <span className="font-medium text-foreground">{existing.name}</span>. Enter
-            відкриє її.
-          </p>
-        )}
-      </div>
-      <VirtualList
-        className="pb-4"
-        items={list.items}
-        loading={list.isLoading}
-        getKey={(c) => c.id}
-        estimateSize={COMPANY_ROW}
-        hasMore={list.hasMore}
-        loadingMore={list.loadingMore}
-        onLoadMore={list.loadMore}
-        empty={
-          !list.isLoading &&
-          (search.trim() ? (
-            <NoResults
-              icon={Building2}
-              hint={`За запитом «${search.trim()}» компаній немає.`}
-              onReset={() => setSearch('')}
-              className="py-8"
-            />
-          ) : (
-            <EmptyState
-              illustration="map-pin"
-              title="Компаній поки немає"
-              hint="Картка компанії збирає вакансії, контакти й усі співбесіди в одному місці."
-              cta={{ label: 'Додати компанію', icon: Plus, onClick: focusNew }}
-              className="py-8"
-            />
-          ))
-        }
-        renderItem={(c) => {
-          // Meta only when there is something real to say — no «Без опису» filler.
-          const meta = [c.stack, c.location].filter(Boolean).join(' · ')
-          const apps =
-            c.activeCount > 0
-              ? `${c.activeCount} ${plural(c.activeCount, ['активна вакансія', 'активні вакансії', 'активних вакансій'])}`
-              : c.applicationCount > 0
-                ? `${c.applicationCount} ${plural(c.applicationCount, ['вакансія', 'вакансії', 'вакансій'])}`
-                : ''
-          const active = c.id === openId
-          // Tokens, not opacity: a faded meta fell below 4.5:1 in the light theme.
-          const metaTone = active ? 'text-ink-muted' : 'text-muted-foreground'
-          return (
-            <ListItem
-              active={active}
-              onClick={() => setOpenId(c.id)}
-              menu={bindMenu(companyMenu, c, { onOpen: () => setOpenId(c.id) })}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <span className="truncate text-body font-medium">{c.name}</span>
-                  <FavoriteMark entity={{ type: 'company', id: c.id }} onInk={active} />
-                </span>
-                {c.rating > 0 && (
-                  <span className={cn('flex shrink-0 items-center gap-0.5 text-caption', metaTone)}>
-                    <Star className="size-4" />
-                    {c.rating}
-                  </span>
-                )}
-              </div>
-              {(meta || apps) && (
-                <div className={cn('mt-0.5 flex min-w-0 gap-2 text-caption', metaTone)}>
-                  <span className="min-w-0 truncate">{meta}</span>
-                  {apps && <span className="ml-auto shrink-0 tabular-nums">{apps}</span>}
-                </div>
-              )}
-            </ListItem>
-          )
+  // In the toolbar, first: a taken name says so under the field.
+  const addField = (
+    <div className="flex flex-col gap-1">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          submit()
         }}
-      />
+      >
+        {/* The lime «Компанія» in the header puts the caret here (so the submit is quiet). A taken name opens what exists. */}
+        <QuickAdd
+          ref={nameInputRef}
+          label="Нова компанія"
+          aria-label="Назва нової компанії"
+          value={name}
+          onValueChange={setName}
+          placeholder="Нова компанія: назва й Enter"
+          maxLength={COMPANY_L.name}
+          pending={create.isPending}
+          quiet
+          submitText={existing ? 'Відкрити' : undefined}
+          submitName={existing ? `Відкрити: ${existing.name}` : undefined}
+        />
+      </form>
+      {existing && name.trim() && (
+        <p className="max-w-xl px-4 text-caption text-muted-foreground">
+          Вже є: <span className="font-medium text-foreground">{existing.name}</span>. Enter відкриє
+          її.
+        </p>
+      )}
     </div>
+  )
+
+  const listPane = (
+    <VirtualList
+      className="pb-4"
+      items={list.items}
+      loading={list.isLoading}
+      getKey={(c) => c.id}
+      estimateSize={COMPANY_ROW}
+      hasMore={list.hasMore}
+      loadingMore={list.loadingMore}
+      onLoadMore={list.loadMore}
+      empty={
+        !list.isLoading &&
+        (search.trim() ? (
+          <NoResults
+            icon={Building2}
+            hint={`За запитом «${search.trim()}» компаній немає.`}
+            onReset={() => setSearch('')}
+            className="py-8"
+          />
+        ) : (
+          <EmptyState
+            illustration="map-pin"
+            title="Компаній поки немає"
+            hint="Картка компанії збирає вакансії, контакти й усі співбесіди в одному місці."
+            cta={{ label: 'Додати компанію', icon: Plus, onClick: focusNew }}
+            className="py-8"
+          />
+        ))
+      }
+      renderItem={(c) => {
+        // Meta only when there is something real to say — no «Без опису» filler.
+        const meta = [c.stack, c.location].filter(Boolean).join(' · ')
+        const apps =
+          c.activeCount > 0
+            ? `${c.activeCount} ${plural(c.activeCount, ['активна вакансія', 'активні вакансії', 'активних вакансій'])}`
+            : c.applicationCount > 0
+              ? `${c.applicationCount} ${plural(c.applicationCount, ['вакансія', 'вакансії', 'вакансій'])}`
+              : ''
+        const active = c.id === openId
+        // Tokens, not opacity: a faded meta fell below 4.5:1 in the light theme.
+        const metaTone = active ? 'text-ink-muted' : 'text-muted-foreground'
+        return (
+          <ListItem
+            active={active}
+            onClick={() => setOpenId(c.id)}
+            menu={bindMenu(companyMenu, c, { onOpen: () => setOpenId(c.id) })}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span className="truncate text-body font-medium">{c.name}</span>
+                <FavoriteMark entity={{ type: 'company', id: c.id }} onInk={active} />
+              </span>
+              {c.rating > 0 && (
+                <span className={cn('flex shrink-0 items-center gap-0.5 text-caption', metaTone)}>
+                  <Star className="size-4" />
+                  {c.rating}
+                </span>
+              )}
+            </div>
+            {(meta || apps) && (
+              <div className={cn('mt-0.5 flex min-w-0 gap-2 text-caption', metaTone)}>
+                <span className="min-w-0 truncate">{meta}</span>
+                {apps && <span className="ml-auto shrink-0 tabular-nums">{apps}</span>}
+              </div>
+            )}
+          </ListItem>
+        )
+      }}
+    />
   )
 
   return (
@@ -197,6 +199,7 @@ export function CompaniesPage(): ReactElement {
         }
       >
         <FilterBar
+          add={addField}
           emptyBase={!search && !debounced && list.showEmpty && !list.items.length}
           trailing={
             <SearchInput value={search} onChange={setSearch} placeholder="Назва, стек, нотатки" />

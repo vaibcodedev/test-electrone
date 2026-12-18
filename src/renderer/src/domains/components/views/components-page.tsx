@@ -68,6 +68,15 @@ export function ComponentsPage(): ReactElement {
         }
       >
         <FilterBar
+          add={
+            <QuickCreate
+              label="Новий компонент"
+              placeholder="Новий компонент: назва й Enter"
+              pending={create.isPending}
+              create={(title) => create.mutateAsync({ title, code: '', language: 'tsx' })}
+              onCreated={(id) => void navigate(`/components/${id}`)}
+            />
+          }
           emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
           trailing={
             <>
@@ -83,13 +92,6 @@ export function ComponentsPage(): ReactElement {
         />
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col gap-2">
-        <QuickCreate
-          label="Новий компонент"
-          placeholder="Новий компонент: назва й Enter"
-          pending={create.isPending}
-          create={(title) => create.mutateAsync({ title, code: '', language: 'tsx' })}
-          onCreated={(id) => void navigate(`/components/${id}`)}
-        />
         <VirtualGrid
           items={list.items}
           loading={list.isLoading}

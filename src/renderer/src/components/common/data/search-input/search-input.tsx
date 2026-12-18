@@ -8,6 +8,7 @@ import {
   InputGroupInput
 } from '@/components/ui/input-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useInFilterRow } from '@/components/common/data/filter-bar'
 
 /** Search field (shadcn InputGroup) with clear button and Esc to clear. */
 export function SearchInput({
@@ -24,10 +25,11 @@ export function SearchInput({
   autoFocus?: boolean
 }): ReactElement {
   const inputRef = useRef<HTMLInputElement>(null)
+  const inRow = useInFilterRow()
   return (
-    // Same height as chips and sm buttons in the filter row and one width on every screen
-    // (docs/design-system.md → Ряд фильтров); shrinks instead of overflowing a narrow row.
-    <InputGroup className={cn('h-8 w-72 max-w-full shrink', className)}>
+    // One width on every screen (docs/design-system.md → «Панель сторінки»); shrinks instead of overflowing a narrow
+    // row. In a page's toolbar it is as tall as the row (the group's own h-9), elsewhere (a dialog, a tab) h-8.
+    <InputGroup className={cn('w-72 max-w-full shrink', !inRow && 'h-8', className)}>
       <InputGroupAddon>
         <Search />
       </InputGroupAddon>

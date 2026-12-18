@@ -87,7 +87,6 @@ export function ProposalsTab({
           (starred || all.some((p) => p.starred)) && (
             <Toggle
               variant="chip"
-              size="sm"
               pressed={starred}
               onPressedChange={setStarred}
               aria-label="Лише сильні"

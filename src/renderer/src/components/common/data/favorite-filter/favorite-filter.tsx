@@ -3,6 +3,7 @@ import { Star } from 'lucide-react'
 import type { EntityType } from '@shared/entity-types'
 import { useFavorites } from '@/hooks/record/use-favorites'
 import { Toggle } from '@/components/ui/toggle'
+import { useFilterControlSize } from '@/components/common/data/filter-bar'
 
 /**
  * «Обране» chip in FilterBar.trailing, before TagFilter: leaves only the section's favourites. Neutral, not lime —
@@ -19,9 +20,10 @@ export function FavoriteFilter({
   onChange: (on: boolean) => void
 }): ReactElement | null {
   const fav = useFavorites()
+  const size = useFilterControlSize()
   if (!value && fav.count(type) === 0) return null
   return (
-    <Toggle variant="chip-neutral" size="sm" pressed={value} onPressedChange={onChange}>
+    <Toggle variant="chip-neutral" size={size} pressed={value} onPressedChange={onChange}>
       <Star className={value ? 'fill-current' : undefined} /> Обране
     </Toggle>
   )

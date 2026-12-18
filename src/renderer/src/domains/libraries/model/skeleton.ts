@@ -7,6 +7,6 @@ export const TILES = { minColumnWidth: 300, rowHeight: 184, gap: 8 } as const
 export const SKELETON: SkeletonShape = {
   base: 'library',
   header: { actions: 2 },
-  filters: { chips: 4, tags: true },
+  filters: { add: true, chips: 4, tags: true },
   list: { tiles: TILES }
 }

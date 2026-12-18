@@ -59,6 +59,15 @@ export function RedFlagsPage(): ReactElement {
         {/* Nothing to search on an empty base: the field comes with the first flag. */}
         {(search || list.isLoading || list.items.length > 0) && (
           <FilterBar
+            add={
+              <QuickCreate
+                label="Новий прапорець"
+                placeholder="Новий прапорець: назва й Enter"
+                pending={create.isPending}
+                create={(title) => create.mutateAsync({ title })}
+                onCreated={setOpen}
+              />
+            }
             trailing={
               <SearchInput value={search} onChange={setSearch} placeholder="Шукати за ознаками" />
             }
@@ -68,73 +77,62 @@ export function RedFlagsPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <QuickCreate
-                label="Новий прапорець"
-                placeholder="Новий прапорець: назва й Enter"
-                pending={create.isPending}
-                create={(title) => create.mutateAsync({ title })}
-                onCreated={setOpen}
-              />
-              <VirtualList
-                className="-ml-1 -mr-3 px-1"
-                activeKey={open}
-                items={list.items}
-                loading={list.isLoading}
-                getKey={(f) => f.id}
-                estimateSize={FLAG_ROWS.height}
-                hasMore={list.hasMore}
-                loadingMore={list.loadingMore}
-                onLoadMore={list.loadMore}
-                empty={
-                  !list.isLoading &&
-                  (search.trim() ? (
-                    <NoResults
-                      hint={`За запитом «${search.trim()}» прапорців немає.`}
-                      onReset={() => setSearch('')}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="flag"
-                      title="Прапорців поки немає"
-                      hint="Запишіть ознаку проблемного клієнта в полі вище, щойно на неї натрапите. Самому клієнтові можна поставити статус «Не працювати»."
-                    />
-                  ))
-                }
-                renderItem={(f) => (
-                  <ListItem
-                    active={f.id === open}
-                    onClick={() => setOpen(f.id)}
-                    menu={bindMenu(redFlagMenu, f, { onOpen: () => setOpen(f.id) })}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="flex min-w-0 items-start gap-1.5">
-                          <div className="line-clamp-2 min-w-0 text-body font-medium">
-                            {f.title}
-                          </div>
-                          <FavoriteMark
-                            entity={{ type: 'redflag', id: f.id }}
-                            onInk={f.id === open}
-                            className="mt-0.5"
-                          />
-                        </div>
-                        {f.signs ? (
-                          <ItemDescription className="mt-1 line-clamp-2 text-caption">
-                            {mdPreview(f.signs)}
-                          </ItemDescription>
-                        ) : (
-                          <div className="mt-1 text-caption">
-                            <MissingText onInk={f.id === open}>{NO_SIGNS}</MissingText>
-                          </div>
-                        )}
+            <VirtualList
+              className="-ml-1 -mr-3 px-1"
+              activeKey={open}
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(f) => f.id}
+              estimateSize={FLAG_ROWS.height}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                !list.isLoading &&
+                (search.trim() ? (
+                  <NoResults
+                    hint={`За запитом «${search.trim()}» прапорців немає.`}
+                    onReset={() => setSearch('')}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="flag"
+                    title="Прапорців поки немає"
+                    hint="Запишіть ознаку проблемного клієнта в полі вище, щойно на неї натрапите. Самому клієнтові можна поставити статус «Не працювати»."
+                  />
+                ))
+              }
+              renderItem={(f) => (
+                <ListItem
+                  active={f.id === open}
+                  onClick={() => setOpen(f.id)}
+                  menu={bindMenu(redFlagMenu, f, { onOpen: () => setOpen(f.id) })}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 items-start gap-1.5">
+                        <div className="line-clamp-2 min-w-0 text-body font-medium">{f.title}</div>
+                        <FavoriteMark
+                          entity={{ type: 'redflag', id: f.id }}
+                          onInk={f.id === open}
+                          className="mt-0.5"
+                        />
                       </div>
-                      <SeverityBadge severity={f.severity} active={f.id === open} />
+                      {f.signs ? (
+                        <ItemDescription className="mt-1 line-clamp-2 text-caption">
+                          {mdPreview(f.signs)}
+                        </ItemDescription>
+                      ) : (
+                        <div className="mt-1 text-caption">
+                          <MissingText onInk={f.id === open}>{NO_SIGNS}</MissingText>
+                        </div>
+                      )}
                     </div>
-                  </ListItem>
-                )}
-              />
-            </div>
+                    <SeverityBadge severity={f.severity} active={f.id === open} />
+                  </div>
+                </ListItem>
+              )}
+            />
           }
           detail={
             openRecord.failed ? (

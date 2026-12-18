@@ -102,6 +102,21 @@ export function NotesPage(): ReactElement {
         }
       >
         <FilterBar
+          add={
+            // A note goes into the folder being filtered.
+            <QuickCreate
+              label="Нова нотатка"
+              placeholder="Нова нотатка: назва й Enter"
+              pending={create.isPending}
+              create={(title) =>
+                create.mutateAsync({
+                  title,
+                  folder: folder && folder !== NO_FOLDER ? folder : ''
+                })
+              }
+              onCreated={setOpen}
+            />
+          }
           emptyBase={emptyBase}
           chips={
             folderOptions.length > 0 && (
@@ -127,68 +142,53 @@ export function NotesPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              {/* A note goes into the folder being filtered. */}
-              <QuickCreate
-                label="Нова нотатка"
-                placeholder="Нова нотатка: назва й Enter"
-                pending={create.isPending}
-                create={(title) =>
-                  create.mutateAsync({
-                    title,
-                    folder: folder && folder !== NO_FOLDER ? folder : ''
-                  })
-                }
-                onCreated={setOpen}
-              />
-              <VirtualCollection
-                className="-ml-1 -mr-3 px-1"
-                view={view}
-                source={list}
-                getKey={(x) => x.id}
-                activeKey={openId}
-                empty={
-                  // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
-                  !list.isLoading &&
-                  !list.isPlaceholderData &&
-                  (filtered ? (
-                    <NoResults
-                      icon={NotebookPen}
-                      hint={noResultsHint(q, !!(tagId || folder || favorite))}
-                      onReset={resetFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="notebook"
-                      title="Нотаток поки немає"
-                      hint="Напишіть назву першої нотатки в полі вище й натисніть Enter. Розкласти по теках можна потім."
-                    />
-                  ))
-                }
-                tiles={{
-                  ...TEXT_TILE,
-                  render: (n) => (
-                    <NoteTile
-                      note={n}
-                      active={n.id === openId}
-                      onOpen={() => setOpen(n.id)}
-                      menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
-                    />
-                  )
-                }}
-                rows={{
-                  estimateSize: ROW_HEIGHT,
-                  render: (n) => (
-                    <NoteRow
-                      note={n}
-                      active={n.id === openId}
-                      onOpen={() => setOpen(n.id)}
-                      menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
-                    />
-                  )
-                }}
-              />
-            </div>
+            <VirtualCollection
+              className="-ml-1 -mr-3 px-1"
+              view={view}
+              source={list}
+              getKey={(x) => x.id}
+              activeKey={openId}
+              empty={
+                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={NotebookPen}
+                    hint={noResultsHint(q, !!(tagId || folder || favorite))}
+                    onReset={resetFilters}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="notebook"
+                    title="Нотаток поки немає"
+                    hint="Напишіть назву першої нотатки в полі вище й натисніть Enter. Розкласти по теках можна потім."
+                  />
+                ))
+              }
+              tiles={{
+                ...TEXT_TILE,
+                render: (n) => (
+                  <NoteTile
+                    note={n}
+                    active={n.id === openId}
+                    onOpen={() => setOpen(n.id)}
+                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+                  />
+                )
+              }}
+              rows={{
+                estimateSize: ROW_HEIGHT,
+                render: (n) => (
+                  <NoteRow
+                    note={n}
+                    active={n.id === openId}
+                    onOpen={() => setOpen(n.id)}
+                    menu={bindMenu(noteMenu, n, { onOpen: () => setOpen(n.id) })}
+                  />
+                )
+              }}
+            />
           }
           detail={
             openRecord.failed ? (

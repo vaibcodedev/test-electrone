@@ -11,6 +11,6 @@ export const ROW_HEIGHT = 76
 export const SKELETON: SkeletonShape = {
   base: 'claude',
   header: { actions: 2 },
-  filters: { chips: 4, tags: true },
+  filters: { add: true, chips: 4, tags: true },
   list: { tiles: TEXT_TILE, rows: { height: ROW_HEIGHT }, viewKey: VIEW_KEY }
 }

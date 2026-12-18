@@ -79,6 +79,16 @@ export function LibrariesPage(): ReactElement {
         }
       >
         <FilterBar
+          add={
+            <QuickCreate
+              label="Нова бібліотека"
+              placeholder="Нова бібліотека: назва пакета й Enter"
+              maxLength={LIMITS.name}
+              pending={create.isPending}
+              create={(name) => create.mutateAsync({ name, status: status ?? 'want' })}
+              onCreated={setOpen}
+            />
+          }
           emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
           chips={
             statusChips.length > 0 && (
@@ -106,56 +116,46 @@ export function LibrariesPage(): ReactElement {
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <QuickCreate
-                label="Нова бібліотека"
-                placeholder="Нова бібліотека: назва пакета й Enter"
-                maxLength={LIMITS.name}
-                pending={create.isPending}
-                create={(name) => create.mutateAsync({ name, status: status ?? 'want' })}
-                onCreated={setOpen}
-              />
-              <VirtualGrid
-                className="-ml-1 -mr-3 px-1"
-                items={list.items}
-                loading={list.isLoading}
-                getKey={(l) => l.id}
-                minColumnWidth={TILES.minColumnWidth}
-                stackBesideDetail
-                rowHeight={openId ? 52 : TILES.rowHeight}
-                gap={TILES.gap}
-                hasMore={list.hasMore}
-                loadingMore={list.loadingMore}
-                onLoadMore={list.loadMore}
-                renderItem={(l) => (
-                  <LibraryCard
-                    lib={l}
-                    active={l.id === openId}
-                    compact={!!openId}
-                    onOpen={() => setOpen(l.id)}
-                    menu={bindMenu(libraryMenu, l, { onOpen: () => setOpen(l.id) })}
+            <VirtualGrid
+              className="-ml-1 -mr-3 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(l) => l.id}
+              minColumnWidth={TILES.minColumnWidth}
+              stackBesideDetail
+              rowHeight={openId ? 52 : TILES.rowHeight}
+              gap={TILES.gap}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              renderItem={(l) => (
+                <LibraryCard
+                  lib={l}
+                  active={l.id === openId}
+                  compact={!!openId}
+                  onOpen={() => setOpen(l.id)}
+                  menu={bindMenu(libraryMenu, l, { onOpen: () => setOpen(l.id) })}
+                />
+              )}
+              empty={
+                // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
+                !list.isLoading &&
+                !list.isPlaceholderData &&
+                (filtered ? (
+                  <NoResults
+                    icon={Package}
+                    hint={noResultsHint(q, !!(tagId || status || favorite))}
+                    onReset={resetFilters}
                   />
-                )}
-                empty={
-                  // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
-                  !list.isLoading &&
-                  !list.isPlaceholderData &&
-                  (filtered ? (
-                    <NoResults
-                      icon={Package}
-                      hint={noResultsHint(q, !!(tagId || status || favorite))}
-                      onReset={resetFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="cube"
-                      title="Бібліотек поки немає"
-                      hint="Напишіть назву пакета в полі вище й натисніть Enter, а команду встановлення й посилання додайте в записі."
-                    />
-                  ))
-                }
-              />
-            </div>
+                ) : (
+                  <EmptyState
+                    illustration="cube"
+                    title="Бібліотек поки немає"
+                    hint="Напишіть назву пакета в полі вище й натисніть Enter, а команду встановлення й посилання додайте в записі."
+                  />
+                ))
+              }
+            />
           }
           detail={
             openRecord.failed ? (

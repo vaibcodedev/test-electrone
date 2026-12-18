@@ -26,13 +26,13 @@ export const ListWithFilters: Story = {
   args: { kind: 'list', shape: { filters: { chips: 4, tags: true } } }
 }
 
-/** Text tiles under a quick-add field (Ідеї): the list's own first-page skeleton under the header. */
-export const TilesWithLead: Story = {
+/** Text tiles under a toolbar with the quick-add field first (Ідеї): field, chips, search, then the tiles. */
+export const TilesWithAdd: Story = {
   args: {
     kind: 'grid',
     shape: {
-      filters: { chips: 4 },
-      list: { tiles: { minColumnWidth: 248, rowHeight: 180 }, lead: 44 }
+      filters: { add: true, chips: 4 },
+      list: { tiles: { minColumnWidth: 248, rowHeight: 180 } }
     }
   }
 }

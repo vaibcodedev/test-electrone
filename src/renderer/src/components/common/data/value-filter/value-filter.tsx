@@ -14,6 +14,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TagDot } from '@/components/common/record/tags'
+import { useInFilterRow } from '@/components/common/data/filter-bar'
 
 export interface ValueFilterOption {
   value: string
@@ -70,6 +71,8 @@ export function ValueFilter({
   className?: string
 }): ReactElement | null {
   const [open, setOpen] = useState(false)
+  // In a page's toolbar row — the row's height (h-9), elsewhere small.
+  const inRow = useInFilterRow()
   const visible = (groups ?? [{ options: options ?? [] }])
     .map((g) => ({
       ...g,
@@ -95,7 +98,7 @@ export function ValueFilter({
         <PopoverTrigger asChild>
           <Button
             variant="soft"
-            size="sm"
+            size={inRow ? 'default' : 'sm'}
             className={cn('max-w-72', chosen)}
             title={value !== undefined ? label : undefined}
           >
@@ -109,7 +112,7 @@ export function ValueFilter({
             <TooltipTrigger asChild>
               <Button
                 variant="soft"
-                size="icon-sm"
+                size={inRow ? 'icon' : 'icon-sm'}
                 className={chosen || undefined}
                 aria-label={resetLabel}
                 onClick={() => onChange(undefined)}

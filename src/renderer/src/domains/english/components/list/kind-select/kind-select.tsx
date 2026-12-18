@@ -10,6 +10,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { useFilterControlSize } from '@/components/common/data/filter-bar'
 import { KIND_LABEL } from '../../../model/labels'
 
 const ALL_KINDS = '__all'
@@ -22,6 +23,8 @@ export function KindSelect({
   value: EntryKind | undefined
   onChange: (kind: EntryKind | undefined) => void
 }): ReactElement {
+  // In the toolbar — the row's height (h-9).
+  const size = useFilterControlSize()
   return (
     <Select
       value={value ?? ALL_KINDS}
@@ -29,7 +32,7 @@ export function KindSelect({
     >
       {/* The look of «Усі стадії» beside it (ValueFilter): a soft pill, tinted stronger once a kind is chosen. */}
       <SelectTrigger
-        size="sm"
+        size={size}
         variant="soft"
         className={cn(value && 'bg-foreground/12 hover:bg-foreground/16 dark:bg-foreground/12')}
         aria-label="Тип"

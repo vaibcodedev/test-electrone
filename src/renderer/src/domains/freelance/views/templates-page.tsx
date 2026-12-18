@@ -135,112 +135,111 @@ export function TemplatesPage(): React.ReactElement {
           </>
         }
       >
-        {/* Nothing to filter or search on an empty base: the row comes with the first template. While the list loads
-            the row stays (the skeleton has it): drawing it only after the load pushed the list down. */}
-        {(allLoading || all.length > 0 || search || situation || direction) && (
-          <FilterBar
-            // Two steps in one row: first for what, then the situation of that direction.
-            chips={
-              <>
-                {directions.length > 0 && (
-                  <Segmented
-                    label="Для чого"
-                    value={direction ?? ALL_DIRECTIONS}
-                    onChange={(v) =>
-                      setDirection(v === ALL_DIRECTIONS ? undefined : (v as TemplateDirection))
-                    }
-                    options={[
-                      { value: ALL_DIRECTIONS, label: 'Усі', count: all.length },
-                      ...directions.map(({ value, count }) => ({
-                        value,
-                        label: (
-                          <>
-                            <TagDot color={PURPOSE_COLOR[value]} />
-                            {PURPOSE_LABEL[value]}
-                          </>
-                        ),
-                        count
-                      }))
-                    ]}
-                  />
-                )}
-                <SituationFilter
-                  value={situation}
-                  options={situationOptions.filter((o) => o.count > 0 || o.value === situation)}
-                  onChange={setSituation}
+        {/* Nothing to filter or search on an empty base: only the field stays, the filters come with the first
+            template. While the list loads the row stays (the skeleton has it). */}
+        <FilterBar
+          emptyBase={!(allLoading || all.length > 0 || search || situation || direction)}
+          add={
+            <QuickCreate
+              label="Новий шаблон"
+              placeholder="Новий шаблон: назва й Enter"
+              pending={create.isPending}
+              create={(title) =>
+                // Under a direction a new template is of it; otherwise main derives it from the situation.
+                create.mutateAsync({
+                  title,
+                  situation: situation ?? (direction === 'jobs' ? 'cover_letter' : 'proposal'),
+                  purpose: direction
+                })
+              }
+              onCreated={setOpen}
+            />
+          }
+          // Two steps in one row: first for what, then the situation of that direction.
+          chips={
+            <>
+              {directions.length > 0 && (
+                <Segmented
+                  label="Для чого"
+                  value={direction ?? ALL_DIRECTIONS}
+                  onChange={(v) =>
+                    setDirection(v === ALL_DIRECTIONS ? undefined : (v as TemplateDirection))
+                  }
+                  options={[
+                    { value: ALL_DIRECTIONS, label: 'Усі', count: all.length },
+                    ...directions.map(({ value, count }) => ({
+                      value,
+                      label: (
+                        <>
+                          <TagDot color={PURPOSE_COLOR[value]} />
+                          {PURPOSE_LABEL[value]}
+                        </>
+                      ),
+                      count
+                    }))
+                  ]}
                 />
-              </>
-            }
-            trailing={
-              <SearchInput value={search} onChange={setSearch} placeholder="Шукати в шаблонах" />
-            }
-          />
-        )}
+              )}
+              <SituationFilter
+                value={situation}
+                options={situationOptions.filter((o) => o.count > 0 || o.value === situation)}
+                onChange={setSituation}
+              />
+            </>
+          }
+          trailing={
+            <SearchInput value={search} onChange={setSearch} placeholder="Шукати в шаблонах" />
+          }
+        />
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
           list={
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <QuickCreate
-                label="Новий шаблон"
-                placeholder="Новий шаблон: назва й Enter"
-                pending={create.isPending}
-                create={(title) =>
-                  // Under a direction a new template is of it; otherwise main derives it from the situation.
-                  create.mutateAsync({
-                    title,
-                    situation: situation ?? (direction === 'jobs' ? 'cover_letter' : 'proposal'),
-                    purpose: direction
-                  })
-                }
-                onCreated={setOpen}
-              />
-              <VirtualList
-                className="-ml-1 -mr-3 px-1"
-                activeKey={open}
-                items={list.items}
-                loading={list.isLoading}
-                getKey={(t) => t.id}
-                estimateSize={TEMPLATE_ROWS.height}
-                gap={TEMPLATE_ROWS.gap}
-                hasMore={list.hasMore}
-                loadingMore={list.loadingMore}
-                onLoadMore={list.loadMore}
-                empty={
-                  !list.isLoading &&
-                  (filtered ? (
-                    <NoResults
-                      hint={`${capitalize(filterHint)} шаблонів немає.`}
-                      onReset={() => {
-                        setSearch('')
-                        setFilter({ purpose: null, situation: null })
-                      }}
-                    />
-                  ) : (
-                    <EmptyState
-                      illustration="chat-text"
-                      title="Шаблонів поки немає"
-                      hint="Збережіть вдалий відгук чи відповідь клієнтові: назва в полі вище й Enter, а текст — у шаблоні."
-                    />
-                  ))
-                }
-                renderItem={(t) => (
-                  <ListItem
-                    active={t.id === open}
-                    onClick={() => setOpen(t.id)}
-                    menu={bindMenu(templateMenu, t, {
-                      onOpen: () => setOpen(t.id),
-                      onCopy: () => {
-                        setCopying(t)
-                        setCopyOpen(true)
-                      }
-                    })}
-                  >
-                    <TemplateRow t={t} active={t.id === open} showSituation={!situation} />
-                  </ListItem>
-                )}
-              />
-            </div>
+            <VirtualList
+              className="-ml-1 -mr-3 px-1"
+              activeKey={open}
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(t) => t.id}
+              estimateSize={TEMPLATE_ROWS.height}
+              gap={TEMPLATE_ROWS.gap}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              empty={
+                !list.isLoading &&
+                (filtered ? (
+                  <NoResults
+                    hint={`${capitalize(filterHint)} шаблонів немає.`}
+                    onReset={() => {
+                      setSearch('')
+                      setFilter({ purpose: null, situation: null })
+                    }}
+                  />
+                ) : (
+                  <EmptyState
+                    illustration="chat-text"
+                    title="Шаблонів поки немає"
+                    hint="Збережіть вдалий відгук чи відповідь клієнтові: назва в полі вище й Enter, а текст — у шаблоні."
+                  />
+                ))
+              }
+              renderItem={(t) => (
+                <ListItem
+                  active={t.id === open}
+                  onClick={() => setOpen(t.id)}
+                  menu={bindMenu(templateMenu, t, {
+                    onOpen: () => setOpen(t.id),
+                    onCopy: () => {
+                      setCopying(t)
+                      setCopyOpen(true)
+                    }
+                  })}
+                >
+                  <TemplateRow t={t} active={t.id === open} showSituation={!situation} />
+                </ListItem>
+              )}
+            />
           }
           detail={
             current ? (

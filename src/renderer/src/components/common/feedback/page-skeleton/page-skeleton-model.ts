@@ -20,11 +20,16 @@ export const SKELETON_KINDS: readonly SkeletonKind[] = [
   'focus'
 ]
 
-/** What the filter row of a list page holds: `chips` stubs (0 — only the search) and TagFilter. */
+/**
+ * What the toolbar of a list page (FilterBar) holds: `add` — the quick-add field first, `chips` stubs (0 — only the
+ * search) and TagFilter; `search: false` — a toolbar with the field alone («Сайти вакансій», «Мітки»).
+ */
 export interface SkeletonFilters {
+  add?: boolean
   chips?: number
   tags?: boolean
-  /** The row keeps its place unseen: an empty base has nothing to filter (FilterBar `emptyBase`). */
+  search?: false
+  /** The filters keep their place unseen, the field stays: an empty base has nothing to filter (FilterBar `emptyBase`). */
   hidden?: boolean
 }
 
@@ -51,13 +56,12 @@ export interface SkeletonHeader {
  * The list region of a collection page (`list` / `grid`): what its VirtualList (`rows`: `estimateSize`, `gap`) or
  * VirtualGrid (`tiles`: `minColumnWidth`, `rowHeight`, `gap`) draws while loading — the page passes the same
  * constants to the list. `viewKey` — the page's «Плитки / Список» key in the UI store (tiles unless the list was
- * chosen); `lead` — the height of a field over the list in its region (quick add «Нова ідея…»).
+ * chosen). The quick-add field is not here: it is in the toolbar (`filters.add`).
  */
 export interface SkeletonCollection {
   rows?: { height: number; gap?: number }
   tiles?: { minColumnWidth: number; rowHeight: number; gap?: number }
   viewKey?: string
-  lead?: number
 }
 
 /**
@@ -97,8 +101,8 @@ export interface SkeletonShape {
    */
   base?: BaseKeys
   /**
-   * What differs over an empty base (emptyBaseShape: by default the header, the filter row's place and the quick-add
-   * field `list.lead`, no body stubs): `blocks` of an overview whose cards show their empty lines, a header without
+   * What differs over an empty base (emptyBaseShape: by default the header and the toolbar — its quick-add field, the
+   * filters' place unseen — no body stubs): `blocks` of an overview whose cards show their empty lines, a header without
    * its summary tiles.
    */
   empty?: Omit<SkeletonShape, 'base' | 'empty'>
@@ -109,7 +113,7 @@ export const blockRow = (n: number, height: number, span = 1): SkeletonBlock[] =
   Array.from({ length: n }, () => ({ span, height }))
 
 /**
- * The shape over an empty base: the header, the filter row's place kept unseen and the quick-add field, with
+ * The shape over an empty base: the header and the toolbar (the quick-add field, the filters' place kept unseen), with
  * `empty` laid over it (the cards of an overview, a header without its summary tiles).
  */
 export function emptyBaseShape({ empty, ...shape }: SkeletonShape): SkeletonShape {
@@ -117,7 +121,6 @@ export function emptyBaseShape({ empty, ...shape }: SkeletonShape): SkeletonShap
     header: shape.header,
     hub: shape.hub,
     filters: shape.filters && { ...shape.filters, hidden: true },
-    list: shape.list?.lead === undefined ? undefined : { lead: shape.list.lead },
     gap: shape.gap,
     ...empty
   }

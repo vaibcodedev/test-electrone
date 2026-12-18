@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useFilterControlSize } from '@/components/common/data/filter-bar'
 
 /**
  * Segmented control (shadcn ToggleGroup, variant "segment"): exactly one option is always selected. `count` —
@@ -12,7 +13,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
   className,
-  size = 'sm',
+  size,
   label,
   wrap
 }: {
@@ -20,18 +21,19 @@ export function Segmented<T extends string>({
   value: T
   onChange: (value: T) => void
   className?: string
-  /** `touch` — 44px, the phone app. */
+  /** `touch` — 44px, the phone app. Unset: the row's height in a page's toolbar (h-9), `sm` elsewhere. */
   size?: 'sm' | 'xs' | 'default' | 'touch'
   /** Name of the group for screen readers («Для чого»). */
   label?: string
   /** Options go onto a second row when the group doesn't fit (a form field on a narrow page) — no side scroll. */
   wrap?: boolean
 }): ReactElement {
+  const sized = useFilterControlSize(size)
   return (
     <ToggleGroup
       type="single"
       variant="segment"
-      size={size}
+      size={sized}
       value={value}
       onValueChange={(v) => v && onChange(v as T)}
       className={cn(wrap && 'data-[variant=segment]:flex-wrap', className)}

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useFilterControlSize } from '@/components/common/data/filter-bar'
 import { ALL_CHIP, NEUTRAL_CHIP, type ChipOption } from './filter-chips-model'
 
 /**
@@ -16,7 +17,7 @@ export function FilterChips<T extends string>({
   onChange,
   allLabel,
   className,
-  size = 'sm',
+  size,
   tone = 'accent',
   label
 }: {
@@ -25,12 +26,13 @@ export function FilterChips<T extends string>({
   onChange: (value: T | undefined) => void
   allLabel?: string
   className?: string
-  /** `touch` — 44px, the phone app. */
+  /** `touch` — 44px, the phone app. Unset: the row's height in a page's toolbar (h-9), `sm` elsewhere. */
   size?: 'sm' | 'xs' | 'default' | 'touch'
   tone?: 'accent' | 'neutral'
   /** Name of the group for screen readers («Сайт», «Стадія»). */
   label?: string
 }): ReactElement | null {
+  const sized = useFilterControlSize(size)
   const itemClass = tone === 'neutral' ? NEUTRAL_CHIP : undefined
   const visible = options.filter((o) => o.count === undefined || o.count > 0 || o.value === value)
   if (value === undefined && visible.length < (allLabel ? 2 : 1)) return null
@@ -38,7 +40,7 @@ export function FilterChips<T extends string>({
     <ToggleGroup
       type="single"
       variant="chip"
-      size={size}
+      size={sized}
       value={value ?? (allLabel ? ALL_CHIP : '')}
       onValueChange={(v) => {
         if (!v) return onChange(undefined)

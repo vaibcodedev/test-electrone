@@ -57,7 +57,18 @@ export function ChecklistsPage(): ReactElement {
         }
       >
         <FilterBar
-          chips={
+          add={
+            tab === 'template' && (
+              <QuickCreate
+                label="Новий шаблон"
+                placeholder="Новий шаблон: назва й Enter"
+                pending={create.isPending}
+                create={(title) => create.mutateAsync({ title, kind: 'template' })}
+                onCreated={(id) => void navigate(`/checklists/${id}?add=1`)}
+              />
+            )
+          }
+          tabs={
             <Segmented<ChecklistTab>
               options={[
                 { value: 'template', label: <TabLabel label="Шаблони" count={counts?.template} /> },
@@ -80,15 +91,6 @@ export function ChecklistsPage(): ReactElement {
         />
       </PageHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-2 px-8 pb-6">
-        {tab === 'template' && (
-          <QuickCreate
-            label="Новий шаблон"
-            placeholder="Новий шаблон: назва й Enter"
-            pending={create.isPending}
-            create={(title) => create.mutateAsync({ title, kind: 'template' })}
-            onCreated={(id) => void navigate(`/checklists/${id}?add=1`)}
-          />
-        )}
         <VirtualGrid
           items={page.items}
           loading={page.isLoading}
