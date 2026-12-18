@@ -80,7 +80,24 @@ async function seeded(): Promise<{
       await k.bookmarksApi().create({ title: 'Сайт', url: 'https://example.com/a' })
     ).id,
     'word.update': (await s.v.api.english.create({ term: 'rollout', translation: 'в' })).id,
-    'question.update': (await s.v.api.jobs.createQuestion({ question: 'Що таке замикання?' })).id
+    'question.update': (await s.v.api.jobs.createQuestion({ question: 'Що таке замикання?' })).id,
+    'problem.update': (await k.problemsApi().create({ title: 'Hover на телефоні' })).id,
+    'event.update': (await s.v.api.events.create({ title: 'Дзвінок', startAt: at + 86_400_000 }))
+      .id,
+    'card.update': await (async () => {
+      const board = await s.v.api.boards.create({ title: 'Робота' })
+      const [col] = s.v.boards.columns(board.id)
+      return (await s.v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Задача' }))
+        .id
+    })(),
+    'application.update': (await s.v.api.jobs.create({ title: 'Frontend', companyName: 'Bloom' }))
+      .id,
+    'proposal.update': (
+      await s.v.api.proposals.create({
+        platformId: (await s.v.api.platforms.create({ name: 'Upwork' })).id,
+        jobTitle: 'Shopify'
+      })
+    ).id
   }
   return { snapshot: await snapshotNow(), ids }
 }

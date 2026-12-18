@@ -40,7 +40,12 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'library.update': ['libraries'],
   'bookmark.update': ['bookmarks'],
   'word.update': ['english'],
-  'question.update': ['questions']
+  'question.update': ['questions'],
+  'problem.update': ['problems'],
+  'event.update': ['calendar', 'events'],
+  'card.update': ['boards', 'cards'],
+  'application.update': ['jobs', 'applications'],
+  'proposal.update': ['proposals', 'items']
 }
 
 function listOf(sections: SnapshotSections, op: PhoneEditOpType): List | undefined {
@@ -63,7 +68,9 @@ const KEY_PREFIX: Partial<Record<PhoneEditOpType, string>> = {
   'income.update': 'o-',
   'regular-income.update': 'ri-',
   'expense.update': 'e-',
-  'subscription.update': 'r-'
+  'subscription.update': 'r-',
+  'event.update': 'ev-',
+  'application.update': 'a-'
 }
 
 /** The record's address in its section. */
@@ -78,9 +85,9 @@ export function editedRecord(sections: SnapshotSections, op: EditOp): Rec | unde
   return listOf(sections, op.type)?.find((r) => r.id === op.id)
 }
 
-/** How a record is called: its title, name, word or question. */
+/** How a record is called: its title, name, word, question or job. */
 export function recordName(r: Rec | undefined): string {
-  const name = r?.title ?? r?.name ?? r?.term ?? r?.question
+  const name = r?.title ?? r?.name ?? r?.term ?? r?.question ?? r?.jobTitle
   return typeof name === 'string' ? name : ''
 }
 
@@ -190,7 +197,8 @@ export function markEdited(sections: SectionView[], view: OutboxSnapshotView): S
     groups: s.groups.map((g) => ({
       ...g,
       entries: g.entries.map((e) => {
-        const mark = marks.get(`${s.id}/${e.key}`)
+        // A record of a month or a day (`ri-<id>@<yyyy-mm>`, an event's occurrence) is marked as its record.
+        const mark = marks.get(`${s.id}/${e.key}`) ?? marks.get(`${s.id}/${e.key.split('@')[0]}`)
         return mark ? { ...e, marks: [mark, ...(e.marks ?? [])] } : e
       })
     }))

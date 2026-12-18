@@ -1,5 +1,6 @@
 /** What applying the phone's operations needs: the app's own API (create and update paths only) and the ledger. */
 import type { Api } from '@shared/api'
+import { editPatch } from '@shared/domain/phone/ops-edit'
 import type { PhoneSection } from '@shared/domain/phone/snapshot'
 import type { EntityType } from '@shared/entity-types'
 
@@ -13,6 +14,8 @@ export type InboxApi = {
   clients: Pick<Api['clients'], 'get' | 'create' | 'update'>
   projects: Pick<Api['projects'], 'get' | 'create' | 'update'>
   platforms: Pick<Api['platforms'], 'get'>
+  proposals: Pick<Api['proposals'], 'get' | 'create' | 'update'>
+  redflags: Pick<Api['redflags'], 'create'>
   finance: Pick<
     Api['finance'],
     | 'createIncome'
@@ -39,9 +42,23 @@ export type InboxApi = {
   notes: Pick<Api['notes'], 'get' | 'create' | 'update'>
   claude: Pick<Api['claude'], 'get' | 'create' | 'update'>
   libraries: Pick<Api['libraries'], 'get' | 'create' | 'update'>
+  problems: Pick<Api['problems'], 'get' | 'create' | 'update'>
+  events: Pick<Api['events'], 'get' | 'create' | 'update'>
+  boards: Pick<Api['boards'], 'details'>
+  cards: Pick<Api['cards'], 'get' | 'create' | 'update'>
   bookmarks: Pick<Api['bookmarks'], 'get' | 'createFromUrl' | 'update'>
   english: Pick<Api['english'], 'get' | 'create' | 'update'>
-  jobs: Pick<Api['jobs'], 'question' | 'createQuestion' | 'updateQuestion'>
+  jobs: Pick<
+    Api['jobs'],
+    | 'question'
+    | 'createQuestion'
+    | 'updateQuestion'
+    | 'get'
+    | 'create'
+    | 'update'
+    | 'addStage'
+    | 'company'
+  >
   timer: Pick<Api['timer'], 'list' | 'create'>
   /** Whether the records a text links to are live: what the phone saw of a link (safe-text.ts). */
   mentions: Pick<Api['mentions'], 'resolve'>
@@ -83,3 +100,13 @@ export function fields<T extends { type: string }>(op: T): Omit<T, 'type'> {
   delete out.type
   return out as Omit<T, 'type'>
 }
+
+export const made = (
+  type: RecordRef['type'],
+  id: string,
+  message: string | null = null
+): Applied => ({ ref: { type, id }, message })
+
+/** What an edit changes (its fields without the record, the version it saw and its type), as a module's patch. */
+export const patchOf = <T extends { type: string }>(op: T): Partial<Omit<T, 'type' | 'id'>> =>
+  editPatch(op) as Partial<Omit<T, 'type' | 'id'>>

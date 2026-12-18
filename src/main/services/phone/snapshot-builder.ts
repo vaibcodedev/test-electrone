@@ -35,6 +35,14 @@ import {
   questionsSection,
   templatesSection
 } from './sections-records'
+import { boardsSection, calendarSection, problemsSection } from './sections-more'
+import {
+  goalsSection,
+  jobsSection,
+  portfolioSection,
+  proposalsSection,
+  redflagsSection
+} from './sections-work'
 import { goneLinks, hiddenTypes, phoneSafe, phoneSafeText, type HiddenLinks } from './safe-text'
 import { Favorites, TagNames, type PhoneSources } from './sources'
 
@@ -59,6 +67,12 @@ export async function buildSections(
     if (!want.has(s)) continue
     await breathe()
     switch (s) {
+      case 'calendar':
+        out.calendar = await calendarSection(src, now, want, tags)
+        break
+      case 'boards':
+        out.boards = await boardsSection(src, tags, await fav())
+        break
       case 'checklists':
         out.checklists = await checklistsSection(src, tags, await fav())
         break
@@ -67,6 +81,21 @@ export async function buildSections(
         break
       case 'clients':
         out.clients = await clientsSection(src, tags)
+        break
+      case 'proposals':
+        out.proposals = await proposalsSection(src, tags, await fav())
+        break
+      case 'portfolio':
+        out.portfolio = await portfolioSection(src, tags, await fav())
+        break
+      case 'redflags':
+        out.redflags = await redflagsSection(src, tags, await fav())
+        break
+      case 'goals':
+        out.goals = await goalsSection(src)
+        break
+      case 'jobs':
+        out.jobs = await jobsSection(src, tags, await fav())
         break
       case 'income':
         out.income = await incomeSection(src, now, await sharedMonths())
@@ -91,6 +120,9 @@ export async function buildSections(
         break
       case 'libraries':
         out.libraries = await librariesSection(src, tags, await fav())
+        break
+      case 'problems':
+        out.problems = await problemsSection(src, tags, await fav())
         break
       case 'bookmarks':
         out.bookmarks = await bookmarksSection(src, tags, await fav())

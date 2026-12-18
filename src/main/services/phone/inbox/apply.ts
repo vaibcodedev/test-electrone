@@ -4,6 +4,7 @@
  */
 import type { EntityType } from '@shared/entity-types'
 import { PHONE_OP_SECTION, type PhoneOp, type PhoneOpType } from '@shared/domain/phone/ops'
+import { isMoreOp } from '@shared/domain/phone/ops-more'
 import { PHONE_SECTION_LABEL, type PhoneSection } from '@shared/domain/phone/snapshot'
 import { UserError } from '../../../core/util'
 import { createChecklist, startRun, tickRun } from './apply-checklists'
@@ -48,6 +49,7 @@ import {
   paySubscription,
   receiveRegularIncome
 } from './apply-regular'
+import { applyMore, MORE_CHANGED } from './apply-more'
 import { addDebtEntry, createSubscription, createWithdrawal, editSubscription } from './apply-money'
 import type { Applied, ApplyContext } from './types'
 
@@ -96,7 +98,8 @@ export const CHANGED: Record<PhoneOpType, EntityType[]> = {
   'library.update': ['library'],
   'bookmark.update': ['bookmark'],
   'word.update': ['word'],
-  'question.update': ['question']
+  'question.update': ['question'],
+  ...MORE_CHANGED
 }
 
 export const sectionOff = (section: PhoneSection): string =>
@@ -109,6 +112,7 @@ export async function applyOp(
 ): Promise<Applied> {
   const section = PHONE_OP_SECTION[op.type]
   if (!sections.includes(section)) throw new UserError(sectionOff(section))
+  if (isMoreOp(op)) return applyMore(ctx, op)
   switch (op.type) {
     case 'checklist.create':
       return createChecklist(ctx, op)

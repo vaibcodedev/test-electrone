@@ -269,10 +269,155 @@ function stubSources(): PhoneSources {
     notes: { list: listOf({ ...base, title: 'Нотатка', body: 'тіло', folder: '' }) },
     claude: { list: listOf({ ...base, title: 'Промпт', content: '…' }) },
     libraries: { list: listOf({ ...base, name: 'zod' }) },
+    events: {
+      feed: async () =>
+        [
+          {
+            key: 'event:r1:1',
+            source: 'event',
+            ref: { type: 'event', id: 'r1' },
+            title: 'Дзвінок',
+            startAt: NOW,
+            endAt: null,
+            allDay: false,
+            color: null,
+            done: false,
+            ...leaky
+          },
+          {
+            key: 'credential:c',
+            source: 'credential',
+            ref: { type: 'credential', id: 'c' },
+            title: SECRET,
+            startAt: NOW,
+            endAt: null,
+            allDay: true,
+            color: null,
+            done: false
+          }
+        ] as never,
+      get: async () =>
+        ({
+          ...base,
+          title: 'Дзвінок',
+          startAt: NOW,
+          endAt: null,
+          allDay: false,
+          remindMinutes: 15,
+          remind2Minutes: null,
+          recurrence: 'none',
+          sourceType: null
+        }) as never
+    },
+    boards: {
+      list: listOf({ ...base, title: 'Робота', archived: false }),
+      details: async () =>
+        ({
+          board: { ...base, title: 'Робота' },
+          columns: [
+            { id: 'c1', boardId: 'r1', title: 'Готово', isDone: true, position: 1, ...leaky }
+          ],
+          cards: [
+            {
+              ...base,
+              boardId: 'r1',
+              columnId: 'c1',
+              priority: 'none',
+              completedAt: NOW,
+              checklistTotal: 0,
+              checklistDone: 0,
+              repeat: null
+            }
+          ]
+        }) as never
+    },
+    problems: {
+      list: listOf({
+        ...base,
+        title: 'Hover',
+        solution: '',
+        cause: '',
+        errorText: '',
+        resolved: true
+      })
+    },
     bookmarks: { list: listOf({ ...base, title: 'Стаття', url: 'https://example.com' }) },
     english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
-    jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) },
+    jobs: {
+      questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }),
+      list: listOf({
+        ...base,
+        company: 'Bloom',
+        companyId: null,
+        appliedAt: NOW,
+        salaryMin: null,
+        salaryMax: null,
+        format: 'remote',
+        location: '',
+        contact: '',
+        followUpAt: null,
+        coverLetter: SECRET,
+        stageCount: 1
+      }),
+      get: async () =>
+        ({
+          ...base,
+          stages: [
+            {
+              ...base,
+              applicationId: 'r1',
+              kind: 'hr',
+              at: NOW,
+              durationMin: 60,
+              deadlineAt: null,
+              status: 'planned',
+              location: '',
+              interviewers: '',
+              notes: ''
+            }
+          ]
+        }) as never,
+      companies: listOf({ ...base, name: 'Bloom' })
+    },
     platforms: { list: async () => [] },
+    proposals: {
+      list: listOf({
+        ...base,
+        platformId: 'pl',
+        jobTitle: 'Shopify',
+        jobUrl: '',
+        niche: '',
+        sentAt: NOW,
+        bidType: 'fixed',
+        bidAmount: 300,
+        clientName: '',
+        clientCountry: '',
+        coverLetter: '',
+        starred: false
+      })
+    },
+    redflags: {
+      list: listOf({ ...base, title: 'Поза платформою', signs: '', action: '', severity: 3 })
+    },
+    goals: {
+      progress: async () =>
+        [
+          {
+            ...base,
+            metric: 'proposals',
+            period: 'week',
+            target: 10,
+            current: 3,
+            ratio: 0.3,
+            platformId: null,
+            periodStart: NOW,
+            periodEnd: NOW
+          }
+        ] as never
+    },
+    cases: {
+      list: listOf({ ...base, title: 'Магазин', niche: '', client: '', stack: '', url: '' })
+    },
     timer: {
       running: async () => null,
       summary: async () => ({ totalMinutes: 42, billableMinutes: 42, count: 1 })

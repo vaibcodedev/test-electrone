@@ -9,14 +9,10 @@ import type { PhoneOpInput } from '@shared/domain/phone/ops'
 import type { PhoneSources } from '@main/services/phone/sources'
 import { buildSnapshot } from '@main/services/phone/snapshot-builder'
 import type { InboxSetup } from './phone-inbox'
-import { OP_SAMPLES, OP_TYPES } from './phone-op-samples'
+import { namesRecord, OP_SAMPLES, OP_TYPES } from './phone-op-samples'
 
 /** Operations that name no record: they make one on their own. */
-export const SELF_CONTAINED = OP_TYPES.filter(
-  (t) =>
-    !t.endsWith('.update') &&
-    !['id', 'templateId', 'run', 'debtId', 'planId'].some((k) => k in OP_SAMPLES[t])
-)
+export const SELF_CONTAINED = OP_TYPES.filter((t) => !t.endsWith('.update') && !namesRecord(t))
 
 const numbered = (op: PhoneOpInput, n: number): PhoneOpInput => {
   if (n === 1) return op

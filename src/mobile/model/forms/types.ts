@@ -67,7 +67,11 @@ export type FieldSpec = FieldBase &
         /** A unit inside the field: the currency of the sum, %. */
         unit?: (draft: Draft) => string
       }
-    | { kind: 'date' }
+    | {
+        kind: 'date'
+        /** A day and a time (an event, an interview); otherwise the day alone. */
+        withTime?: (draft: Draft) => boolean
+      }
     /** A day of the month (1–31) from a grid, as the desktop's: one tap, no keyboard. */
     | { kind: 'day' }
     | {

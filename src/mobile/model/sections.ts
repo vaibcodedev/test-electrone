@@ -19,15 +19,27 @@ import {
   templateGroups,
   wordGroups
 } from './records'
+import { boardGroups } from './boards'
+import { calendarGroups } from './calendar'
+import { goalGroups, portfolioGroups, proposalGroups, redflagGroups } from './freelance'
+import { jobsGroups } from './jobs'
+import { problemGroups } from './records-more'
 import type { PendingItem } from './pending'
 import type { Entry, Group, SectionView } from './types'
 
 const BUILD: {
   [S in PhoneSection]: (data: NonNullable<SnapshotSections[S]>) => Group[] | SectionParts
 } = {
+  calendar: (data) => calendarGroups(data),
+  boards: (data) => boardGroups(data),
   checklists: checklistGroups,
   templates: templateGroups,
   clients: clientGroups,
+  proposals: proposalGroups,
+  portfolio: portfolioGroups,
+  redflags: redflagGroups,
+  goals: (data) => goalGroups(data),
+  jobs: (data) => jobsGroups(data),
   income: incomeGroups,
   expenses: expenseGroups,
   debts: debtGroups,
@@ -36,6 +48,7 @@ const BUILD: {
   notes: noteGroups,
   claude: claudeGroups,
   libraries: libraryGroups,
+  problems: problemGroups,
   bookmarks: bookmarkGroups,
   english: wordGroups,
   questions: questionGroups

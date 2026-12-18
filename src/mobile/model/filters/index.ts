@@ -7,6 +7,8 @@ import { NOT_RECORDS, sectionView } from '../sections'
 import type { SectionView } from '../types'
 import { bookmarksFilter, englishFilter, questionsFilter } from './knowledge'
 import { clientsFilter, debtsFilter } from './money'
+import { portfolioFilter, proposalsFilter, redflagsFilter } from './freelance'
+import { boardsFilter, jobsFilter, problemsFilter } from './more'
 import { expensesFilter, incomeFilter } from './month'
 import {
   checklistsFilter,
@@ -22,9 +24,14 @@ export { NO_FILTERS, type Choice, type ChoiceGroup, type Control, type FilterSta
 export { ON as FAVORITE_ON } from './helpers'
 
 const FILTERS: { [S in PhoneSection]?: SectionFilter<S> } = {
+  boards: boardsFilter,
   checklists: checklistsFilter,
   templates: templatesFilter,
   clients: clientsFilter,
+  proposals: proposalsFilter,
+  portfolio: portfolioFilter,
+  redflags: redflagsFilter,
+  jobs: jobsFilter,
   income: incomeFilter,
   expenses: expensesFilter,
   debts: debtsFilter,
@@ -32,6 +39,7 @@ const FILTERS: { [S in PhoneSection]?: SectionFilter<S> } = {
   notes: notesFilter,
   claude: claudeFilter,
   libraries: librariesFilter,
+  problems: problemsFilter,
   bookmarks: bookmarksFilter,
   english: englishFilter,
   questions: questionsFilter

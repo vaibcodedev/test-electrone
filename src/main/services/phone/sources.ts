@@ -3,12 +3,18 @@
  * credentials, local projects, files and every secret are simply not here). The container passes the real Api.
  */
 import type {
+  BoardsApi,
+  CasesApi,
+  GoalsApi,
+  ProposalsApi,
+  RedFlagsApi,
   BookmarksApi,
   ChecklistsApi,
   ClaudeApi,
   ClientsApi,
   DebtsApi,
   EnglishApi,
+  EventsApi,
   FinanceApi,
   IdeasApi,
   JobsApi,
@@ -18,6 +24,7 @@ import type {
   PinsApi,
   PlansApi,
   PlatformsApi,
+  ProblemsApi,
   ProjectsApi,
   RatesApi,
   TemplatesApi,
@@ -54,9 +61,20 @@ export interface PhoneSources {
   notes: Pick<NotesApi, 'list'>
   claude: Pick<ClaudeApi, 'list'>
   libraries: Pick<LibrariesApi, 'list'>
+  problems: Pick<ProblemsApi, 'list'>
+  /** «Календар»: the page's items of the next days and the events of its own among them. */
+  events: Pick<EventsApi, 'feed' | 'get'>
+  /** «Дошки»: live boards with their columns and cards. */
+  boards: Pick<BoardsApi, 'list' | 'details'>
   bookmarks: Pick<BookmarksApi, 'list'>
   english: Pick<EnglishApi, 'list'>
-  jobs: Pick<JobsApi, 'questions'>
+  /** «До співбесід»; «Вакансії»: the newest vacancies with their stages, the company names for the form. */
+  jobs: Pick<JobsApi, 'questions' | 'list' | 'get' | 'companies'>
+  /** «Фриланс»: proposals, red flags, goals' progress, the portfolio cases (text only). */
+  proposals: Pick<ProposalsApi, 'list'>
+  redflags: Pick<RedFlagsApi, 'list'>
+  goals: Pick<GoalsApi, 'progress'>
+  cases: Pick<CasesApi, 'list'>
   /** The choice list of the client and project forms on the phone (snapshot `inbox`). */
   platforms: Pick<PlatformsApi, 'list'>
   /** The computer's running timer and the time recorded on runs (a CRM project's comes with the project). */

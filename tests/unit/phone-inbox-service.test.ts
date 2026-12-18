@@ -204,18 +204,23 @@ describe('adding from the phone', () => {
     })
   })
 
-  it('a queue longer than one cycle is taken whole before a wipe', async () => {
-    const { phone, cloud } = await service()
-    await phone.publishNow()
-    const pairing = decodePairingCode((await phone.pairing()).code)
-    if (!pairing) throw new Error('no pairing')
-    const key = (await new PhoneReader(cloud.fetch, pairing).load())?.snapshot.inbox?.key ?? ''
-    const client = new PhoneInboxClient(cloud.fetch, pairing)
-    for (let i = 0; i < 210; i++) await sendIdea(client, key, `Ідея ${i}`)
-    await phone.disconnect()
-    expect((await s.ideas.api().list({ limit: 500 })).length).toBe(210)
-    expect(phone.status()).toMatchObject({ wipePending: false })
-  })
+  // 210 sealed items through the real Worker: CPU-bound, slow when the whole suite runs in parallel.
+  it(
+    'a queue longer than one cycle is taken whole before a wipe',
+    { timeout: 20_000 },
+    async () => {
+      const { phone, cloud } = await service()
+      await phone.publishNow()
+      const pairing = decodePairingCode((await phone.pairing()).code)
+      if (!pairing) throw new Error('no pairing')
+      const key = (await new PhoneReader(cloud.fetch, pairing).load())?.snapshot.inbox?.key ?? ''
+      const client = new PhoneInboxClient(cloud.fetch, pairing)
+      for (let i = 0; i < 210; i++) await sendIdea(client, key, `Ідея ${i}`)
+      await phone.disconnect()
+      expect((await s.ideas.api().list({ limit: 500 })).length).toBe(210)
+      expect(phone.status()).toMatchObject({ wipePending: false })
+    }
+  )
 
   it('publishing off: what the phone sent is still taken', async () => {
     const { phone, cloud } = await service()

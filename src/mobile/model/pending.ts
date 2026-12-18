@@ -211,6 +211,12 @@ function describe(
     case 'regular-income.receive':
     case 'subscription.pay':
       return markCard(op, snapshot) ?? { title: label, hint: '' }
+    case 'card.move': {
+      const b = snapshot.sections.boards
+      const to = b?.columns.find((c) => c.id === op.columnId)?.title
+      const title = b?.cards.find((c) => c.id === op.id)?.title
+      return { title: title ?? label, hint: to ? `${label} у «${to}»` : label }
+    }
     case 'project.time':
     case 'checklist.time': {
       const title =

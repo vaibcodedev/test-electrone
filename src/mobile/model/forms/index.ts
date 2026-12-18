@@ -2,43 +2,8 @@
  * Every form of the phone by operation (adding, and «Редагувати» — edit*.ts), which a section's «+» offers, and turning a
  * filled form into an operation.
  */
-import type { z } from 'zod'
 import { limitsOf, rangesOf, requiredOf, type NumberRange } from '@/lib/form/limits'
-import { bookmarkInputSchema } from '@shared/domain/bookmarks'
-import { checklistInputSchema } from '@shared/domain/checklists'
-import { debtInputSchema } from '@shared/domain/debts'
-import { regularIncomeInputSchema } from '@shared/domain/finance'
-import { planInputSchema } from '@shared/domain/plans'
-import {
-  bookmarkCreateOp,
-  checklistCreateOp,
-  checklistStartOp,
-  claudeCreateOp,
-  clientCreateOp,
-  debtCreateOp,
-  debtEntryOp,
-  debtRepayOp,
-  expenseCreateOp,
-  ideaCreateOp,
-  incomeCreateOp,
-  libraryCreateOp,
-  noteCreateOp,
-  phoneOpSchema,
-  planContributeOp,
-  planCreateOp,
-  projectCreateOp,
-  questionCreateOp,
-  regularIncomeCreateOp,
-  regularIncomeReceiveOp,
-  subscriptionCreateOp,
-  subscriptionPayOp,
-  templateCreateOp,
-  webUrl,
-  withdrawalCreateOp,
-  wordCreateOp,
-  type PhoneOpInput,
-  type PhoneSection
-} from '@shared/domain/phone'
+import { phoneOpSchema, type PhoneOpInput, type PhoneSection } from '@shared/domain/phone'
 import { checklistCreate, checklistStart, client, project } from './clients'
 import { debt, debtRepay } from './debts'
 import { expense, income, plan, planContribute } from './finance'
@@ -60,6 +25,11 @@ import {
   templateEdit,
   wordEdit
 } from './edit-records'
+import { card, cardEdit, cardMove } from './boards'
+import { proposal, proposalEdit, redflag } from './freelance'
+import { application, applicationEdit, stage } from './jobs'
+import { event, eventEdit, problem, problemEdit } from './more'
+import { SCHEMA } from './schemas'
 import type {
   Draft,
   DraftValue,
@@ -113,14 +83,37 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'library.update': libraryEdit,
   'bookmark.update': bookmarkEdit,
   'word.update': wordEdit,
-  'question.update': questionEdit
+  'question.update': questionEdit,
+  'problem.create': problem,
+  'problem.update': problemEdit,
+  'event.create': event,
+  'event.update': eventEdit,
+  'card.create': card,
+  'card.update': cardEdit,
+  'card.move': cardMove,
+  'application.create': application,
+  'application.update': applicationEdit,
+  'stage.create': stage,
+  'proposal.create': proposal,
+  'proposal.update': proposalEdit,
+  'redflag.create': redflag
 }
 
-/** What a section's «+» offers (repayments, contributions and marks start from their record). */
+/**
+ * What a section's «+» offers (repayments, contributions and marks start from their record); none — the section is
+ * only read on the phone (goals, the portfolio).
+ */
 export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
+  calendar: ['event.create'],
+  boards: ['card.create'],
   checklists: ['checklist.create', 'checklist.start'],
   templates: ['template.create'],
   clients: ['client.create', 'project.create'],
+  proposals: ['proposal.create'],
+  portfolio: [],
+  redflags: ['redflag.create'],
+  goals: [],
+  jobs: ['application.create'],
   income: ['income.create', 'regular-income.create', 'withdrawal.create'],
   expenses: ['expense.create', 'subscription.create'],
   debts: ['debt.create'],
@@ -129,6 +122,7 @@ export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   notes: ['note.create'],
   claude: ['claude.create'],
   libraries: ['library.create'],
+  problems: ['problem.create'],
   bookmarks: ['bookmark.create'],
   english: ['word.create'],
   questions: ['question.create']
@@ -145,53 +139,6 @@ export const FORM_SHORT: Partial<Record<OpFormType, string>> = {
   'withdrawal.create': 'Виплата',
   'expense.create': 'Разова',
   'subscription.create': 'Регулярний'
-}
-
-const SCHEMA: Record<OpFormType, z.ZodObject> = {
-  'checklist.create': checklistCreateOp,
-  'checklist.start': checklistStartOp,
-  'template.create': templateCreateOp,
-  'client.create': clientCreateOp,
-  'project.create': projectCreateOp,
-  'income.create': incomeCreateOp,
-  'regular-income.create': regularIncomeCreateOp,
-  'regular-income.receive': regularIncomeReceiveOp,
-  'expense.create': expenseCreateOp,
-  'subscription.pay': subscriptionPayOp,
-  'subscription.create': subscriptionCreateOp,
-  'withdrawal.create': withdrawalCreateOp,
-  'debt.create': debtCreateOp,
-  'debt.repay': debtRepayOp,
-  'debt.entry': debtEntryOp,
-  'plan.create': planCreateOp,
-  'plan.contribute': planContributeOp,
-  'idea.create': ideaCreateOp,
-  'note.create': noteCreateOp,
-  'claude.create': claudeCreateOp,
-  'library.create': libraryCreateOp,
-  'bookmark.create': bookmarkCreateOp,
-  'word.create': wordCreateOp,
-  'question.create': questionCreateOp,
-  // A change: the limits and the required fields of the record (its schema without defaults is all optional).
-  'checklist.update': checklistInputSchema.pick({ title: true, description: true }),
-  'template.update': templateCreateOp,
-  'client.update': clientCreateOp,
-  'project.update': projectCreateOp,
-  'income.update': incomeCreateOp,
-  'regular-income.update': regularIncomeInputSchema,
-  'expense.update': expenseCreateOp,
-  'subscription.update': subscriptionCreateOp,
-  'debt.update': debtInputSchema,
-  'plan.update': planInputSchema,
-  'idea.update': ideaCreateOp,
-  'note.update': noteCreateOp,
-  'claude.update': claudeCreateOp,
-  'library.update': libraryCreateOp,
-  'bookmark.update': bookmarkInputSchema
-    .pick({ title: true, kind: true, notes: true })
-    .extend({ url: webUrl }),
-  'word.update': wordCreateOp,
-  'question.update': questionCreateOp
 }
 
 export interface FormRules {

@@ -3,8 +3,11 @@
  * plan, «Отримано» for a regular income of a month, «Оплачено» for a regular payment) and «Редагувати».
  */
 import {
+  ArrowRightLeft,
   BadgeCheck,
+  CircleCheck,
   BanknoteArrowDown,
+  CalendarPlus,
   HandCoins,
   PencilLine,
   PiggyBank,
@@ -15,7 +18,9 @@ import {
 } from 'lucide-react'
 import type { PhoneSection, PhoneSnapshot } from '@shared/domain/phone'
 import { addHref } from '../lib/route'
+import { doneColumnOf } from './boards'
 import { editTarget } from './edits'
+import { APPLICATION_PREFIX } from './jobs'
 import { BALANCE_PREFIX } from './money'
 import { INCOME_PREFIX, parseKey, PAYMENT_PREFIX, unpaidOf, waitingOf } from './regular'
 
@@ -84,6 +89,35 @@ function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot)
       const p = parseKey(PAYMENT_PREFIX, key)
       return p?.month && unpaidOf(s.expenses, p.id, p.month)
         ? [{ label: 'Оплачено', href: addHref('subscription.pay', key), icon: WalletCards }]
+        : []
+    }
+    case 'boards': {
+      const data = s.boards
+      const c = data?.cards.find((x) => x.id === key)
+      if (!data || !c) return []
+      const done = doneColumnOf(data, c.boardId)
+      const inDone = data.columns.find((col) => col.id === c.columnId)?.isDone
+      const columns = data.columns.filter((col) => col.boardId === c.boardId).length
+      return [
+        ...(done && !inDone
+          ? [{ label: 'Виконано', href: addHref('card.move', `${key}@done`), icon: CircleCheck }]
+          : []),
+        ...(columns > 1
+          ? [
+              {
+                label: 'Перенести',
+                href: addHref('card.move', key),
+                icon: ArrowRightLeft,
+                quiet: true
+              }
+            ]
+          : [])
+      ]
+    }
+    case 'jobs': {
+      const id = key.startsWith(APPLICATION_PREFIX) ? key.slice(APPLICATION_PREFIX.length) : null
+      return id && s.jobs?.applications.some((a) => a.id === id)
+        ? [{ label: 'Етап', href: addHref('stage.create', id), icon: CalendarPlus }]
         : []
     }
     default:

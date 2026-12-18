@@ -1,15 +1,22 @@
 /** The phone's sections grouped and drawn like Vault's menu: the same hubs, names and icons (app/navigation.ts). */
 import type { LucideIcon } from 'lucide-react'
-import { HUBS } from '@/app/navigation'
+import { HOME, HUBS, TOP_ITEMS } from '@/app/navigation'
 import type { PhoneSection } from '@shared/domain/phone'
 import type { EntityType } from '@shared/entity-types'
 import type { SectionView } from './types'
 
 /** Where each phone section lives in Vault's menu. */
 const PATH: Record<PhoneSection, string> = {
+  calendar: '/calendar',
+  boards: '/boards',
   checklists: '/checklists',
   templates: '/freelance/templates',
   clients: '/clients',
+  proposals: '/freelance',
+  portfolio: '/freelance/portfolio',
+  redflags: '/freelance/flags',
+  goals: '/freelance/goals',
+  jobs: '/jobs/applications',
   income: '/finance/income',
   expenses: '/finance/expenses',
   debts: '/finance/debts',
@@ -18,12 +25,31 @@ const PATH: Record<PhoneSection, string> = {
   notes: '/notes',
   claude: '/claude',
   libraries: '/libraries',
+  problems: '/problems',
   bookmarks: '/bookmarks',
   english: '/english',
   questions: '/jobs/questions'
 }
 
-const ICON = new Map<string, LucideIcon>(HUBS.flatMap((h) => h.items.map((i) => [i.path, i.icon])))
+/** The menu's rows: the items under «Головна» (Календар), then each hub's overview and its items. */
+const HUB_ROWS: {
+  id: string
+  title: string
+  icon: LucideIcon
+  items: { path: string; icon: LucideIcon }[]
+}[] = [
+  { id: 'home', title: HOME.label, icon: HOME.icon, items: [...TOP_ITEMS] },
+  ...HUBS.map((h) => ({
+    id: h.id,
+    title: h.title,
+    icon: h.icon,
+    items: [...(h.overview ? [{ path: h.overview, icon: h.icon }] : []), ...h.items]
+  }))
+]
+
+const ICON = new Map<string, LucideIcon>(
+  HUB_ROWS.flatMap((h) => h.items.map((i) => [i.path, i.icon]))
+)
 
 export const sectionIcon = (id: PhoneSection): LucideIcon | undefined => ICON.get(PATH[id])
 
@@ -34,6 +60,12 @@ const LINKED: Partial<Record<EntityType, { section: PhoneSection; key: (id: stri
     note: { section: 'notes', key: (id) => id },
     claude: { section: 'claude', key: (id) => id },
     library: { section: 'libraries', key: (id) => id },
+    problem: { section: 'problems', key: (id) => id },
+    card: { section: 'boards', key: (id) => id },
+    application: { section: 'jobs', key: (id) => `a-${id}` },
+    proposal: { section: 'proposals', key: (id) => id },
+    redflag: { section: 'redflags', key: (id) => id },
+    case: { section: 'portfolio', key: (id) => id },
     bookmark: { section: 'bookmarks', key: (id) => id },
     word: { section: 'english', key: (id) => id },
     question: { section: 'questions', key: (id) => id },
@@ -61,10 +93,13 @@ export interface NavGroup {
   sections: SectionView[]
 }
 
-/** The sections of the snapshot under their menu hubs, in the menu's order; a hub without any is left out. */
+/**
+ * The sections of the snapshot under their menu hubs, in the menu's order (Календар under «Головна», as at the top of
+ * the menu); a hub without any is left out.
+ */
 export function navGroups(sections: SectionView[]): NavGroup[] {
   const byPath = new Map(sections.map((s) => [PATH[s.id], s]))
-  return HUBS.map((h) => ({
+  return HUB_ROWS.map((h) => ({
     id: h.id,
     title: h.title,
     icon: h.icon,

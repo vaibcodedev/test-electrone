@@ -118,10 +118,57 @@ export const OP_SAMPLES: Samples = {
   'library.update': { type: 'library.update', ...seen, docsUrl: 'https://zod.dev/v4' },
   'bookmark.update': { type: 'bookmark.update', ...seen, url: 'https://example.com/b' },
   'word.update': { type: 'word.update', ...seen, translation: 'розгортання' },
-  'question.update': { type: 'question.update', ...seen, answer: 'Функція з оточенням' }
+  'question.update': { type: 'question.update', ...seen, answer: 'Функція з оточенням' },
+  'problem.create': {
+    type: 'problem.create',
+    title: 'Hover на телефоні',
+    solution: '@media (hover: hover)'
+  },
+  'problem.update': { type: 'problem.update', ...seen, resolved: true },
+  'event.create': { type: 'event.create', title: 'Дзвінок', startAt: AT + 3_600_000 },
+  'event.update': { type: 'event.update', ...seen, remindMinutes: null },
+  'card.create': { type: 'card.create', boardId: 'board-1', columnId: 'col-1', title: 'Задача' },
+  'card.update': { type: 'card.update', ...seen, priority: 'high' },
+  'card.move': { type: 'card.move', id: ID, fromColumnId: 'col-1', columnId: 'col-2' },
+  'application.create': {
+    type: 'application.create',
+    title: 'Frontend',
+    companyName: 'Bloom',
+    url: 'https://jobs.example/1'
+  },
+  'application.update': { type: 'application.update', ...seen, status: 'interview' },
+  'stage.create': { type: 'stage.create', applicationId: ID, kind: 'technical', at: AT },
+  'proposal.create': {
+    type: 'proposal.create',
+    platformId: 'platform-1',
+    jobTitle: 'Shopify store',
+    bidAmount: 300,
+    jobUrl: 'https://upwork.example/job'
+  },
+  'proposal.update': { type: 'proposal.update', ...seen, status: 'replied' },
+  'redflag.create': { type: 'redflag.create', title: 'Оплата поза платформою', severity: 3 }
 }
 
 export const OP_TYPES = Object.keys(OP_SAMPLES) as PhoneOpType[]
+
+/** Fields that name a record of the database: a sample with one of them set is refused on an empty base. */
+const NAMING_KEYS = [
+  'id',
+  'templateId',
+  'run',
+  'debtId',
+  'planId',
+  'boardId',
+  'applicationId',
+  'platformId'
+]
+
+/** The sample names a record (so it can't make one on its own). */
+export const namesRecord = (t: PhoneOpType): boolean =>
+  NAMING_KEYS.some((k) => {
+    const v = (OP_SAMPLES[t] as Record<string, unknown>)[k]
+    return v !== undefined && v !== null
+  })
 
 /** The link fields of each operation that has any: http(s) only. */
 export const URL_FIELDS: Partial<Record<PhoneOpType, string[]>> = {
@@ -133,5 +180,7 @@ export const URL_FIELDS: Partial<Record<PhoneOpType, string[]>> = {
   'client.update': ['website'],
   'claude.update': ['url'],
   'library.update': ['docsUrl'],
-  'bookmark.update': ['url']
+  'bookmark.update': ['url'],
+  'application.create': ['url'],
+  'proposal.create': ['jobUrl']
 }

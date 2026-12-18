@@ -8,9 +8,16 @@ import { sectionSchemas } from './sections'
 
 /** In the order the phone shows them. Names follow the app's menu. */
 export const PHONE_SECTIONS = [
+  'calendar',
+  'boards',
   'checklists',
   'templates',
   'clients',
+  'proposals',
+  'portfolio',
+  'redflags',
+  'goals',
+  'jobs',
   'income',
   'expenses',
   'debts',
@@ -19,6 +26,7 @@ export const PHONE_SECTIONS = [
   'notes',
   'claude',
   'libraries',
+  'problems',
   'bookmarks',
   'english',
   'questions'
@@ -27,9 +35,16 @@ export const PHONE_SECTIONS = [
 export type PhoneSection = (typeof PHONE_SECTIONS)[number]
 
 export const PHONE_SECTION_LABEL: Record<PhoneSection, string> = {
+  calendar: 'Календар',
+  boards: 'Дошки',
   checklists: 'Чек-листи',
   templates: 'Шаблони',
   clients: 'Клієнти й проєкти',
+  proposals: 'Відгуки',
+  portfolio: 'Портфоліо',
+  redflags: 'Червоні прапорці',
+  goals: 'Цілі',
+  jobs: 'Вакансії',
   income: 'Доходи',
   expenses: 'Витрати',
   debts: 'Борги',
@@ -38,6 +53,7 @@ export const PHONE_SECTION_LABEL: Record<PhoneSection, string> = {
   notes: 'Нотатки',
   claude: 'ШІ-база',
   libraries: 'Бібліотеки',
+  problems: 'Проблеми',
   bookmarks: 'Закладки',
   english: 'Англійська',
   questions: 'До співбесід'
@@ -78,9 +94,16 @@ export const snapshotSchema = z.object({
   createdAt: z.number().int(),
   appVersion: z.string().max(50),
   sections: z.object({
+    calendar: sectionSchemas.calendar.optional(),
+    boards: sectionSchemas.boards.optional(),
     checklists: sectionSchemas.checklists.optional(),
     templates: sectionSchemas.templates.optional(),
     clients: sectionSchemas.clients.optional(),
+    proposals: sectionSchemas.proposals.optional(),
+    portfolio: sectionSchemas.portfolio.optional(),
+    redflags: sectionSchemas.redflags.optional(),
+    goals: sectionSchemas.goals.optional(),
+    jobs: sectionSchemas.jobs.optional(),
     income: sectionSchemas.income.optional(),
     expenses: sectionSchemas.expenses.optional(),
     debts: sectionSchemas.debts.optional(),
@@ -89,6 +112,7 @@ export const snapshotSchema = z.object({
     notes: sectionSchemas.notes.optional(),
     claude: sectionSchemas.claude.optional(),
     libraries: sectionSchemas.libraries.optional(),
+    problems: sectionSchemas.problems.optional(),
     bookmarks: sectionSchemas.bookmarks.optional(),
     english: sectionSchemas.english.optional(),
     questions: sectionSchemas.questions.optional()
