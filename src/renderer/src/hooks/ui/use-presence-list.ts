@@ -41,20 +41,30 @@ export function mergePresence<T>(
 /**
  * A list whose removed items fold away instead of vanishing (and added ones unfold): render the entries and
  * spread `presenceProps(entry)` on each item's element. `items` should be a stable (memoised) array.
+ * `loading` — the list's own data is still coming (a section loading after its record opened): the items it brings
+ * are its first ones and stand still, as items present from the start; unfolded one by one, they pushed everything
+ * under them down for 0.2 s right after the record opened.
  */
 export function usePresenceList<T>(
   items: readonly T[],
-  keyOf: (t: T) => string
+  keyOf: (t: T) => string,
+  loading = false
 ): PresenceEntry<T>[] {
   const [seen, setSeen] = useState(items)
+  const [wasLoading, setWasLoading] = useState(loading)
   const [entries, setEntries] = useState<PresenceEntry<T>[]>(() =>
     items.map((item) => ({ key: keyOf(item), item, leaving: false, entering: false }))
   )
   // Adjusting state to a new prop during render (react.dev «You might not need an effect»): no extra frame
   // where the removed item is already gone.
-  if (items !== seen) {
+  if (items !== seen || loading !== wasLoading) {
     setSeen(items)
-    setEntries(mergePresence(entries, items, keyOf))
+    setWasLoading(loading)
+    setEntries(
+      wasLoading
+        ? items.map((item) => ({ key: keyOf(item), item, leaving: false, entering: false }))
+        : mergePresence(entries, items, keyOf)
+    )
   }
   const anyLeaving = entries.some((e) => e.leaving)
   useEffect(() => {
