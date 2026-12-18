@@ -235,7 +235,7 @@ export function JobBoardsPage(): ReactElement {
               required
               value={name}
               onValueChange={setName}
-              placeholder="Новий сайт: назва й Enter, напр. Djinni"
+              placeholder="Новий сайт: назва й Enter"
               aria-label="Назва нового сайту"
               maxLength={BOARD_L.name}
               reason={reason}
