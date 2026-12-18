@@ -107,8 +107,8 @@ function itemEntry(raw: Item, events: ReadonlyMap<string, CalendarEvent>, when: 
     title: item.title,
     hint: when ? `${when} · ${at}` : at,
     marks,
+    // No «змінено …» on the card: the day and the time are what an item of a calendar says.
     tags: own?.tags ?? [],
-    updatedAt: own?.updatedAt,
     blocks: [
       ...facts([
         {

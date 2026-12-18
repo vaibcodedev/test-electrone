@@ -11,6 +11,7 @@ import {
   sampleEntry,
   sampleSection
 } from '../../model/story-samples'
+import { SAMPLE_WORK_SNAPSHOT } from '../../model/story-samples-work'
 import { RecordScreen } from './record-screen'
 
 const meta = {
@@ -81,4 +82,42 @@ const expenses = sectionViews(SAMPLE_MORE_SNAPSHOT).find((v) => v.id === 'expens
 /** A limit of «На життя» in the month. */
 export const LivingLimit: Story = {
   args: { section: expenses, entry: findEntry(expenses, 'l-l1@2026-12')! }
+}
+
+const workView = (id: 'boards' | 'calendar' | 'jobs'): ReturnType<typeof sectionViews>[number] =>
+  sectionViews(SAMPLE_WORK_SNAPSHOT).find((v) => v.id === id)!
+
+/** A card: «Виконано», «Перенести», «Редагувати»; its sub-tasks as a bar. */
+export const Card: Story = {
+  args: {
+    section: workView('boards'),
+    entry: findEntry(workView('boards'), 'k1')!,
+    children: <RecordActions actions={recordActions('boards', 'k1', SAMPLE_WORK_SNAPSHOT)} />
+  }
+}
+
+/** An event of the calendar: its repeat and reminders as words, «Редагувати». */
+export const CalendarEvent: Story = {
+  args: {
+    section: workView('calendar'),
+    entry: workView('calendar').groups[0].entries[0],
+    children: (
+      <RecordActions
+        actions={recordActions(
+          'calendar',
+          workView('calendar').groups[0].entries[0].key,
+          SAMPLE_WORK_SNAPSHOT
+        )}
+      />
+    )
+  }
+}
+
+/** A vacancy with its stage and «Етап». */
+export const Vacancy: Story = {
+  args: {
+    section: workView('jobs'),
+    entry: findEntry(workView('jobs'), 'a-a1')!,
+    children: <RecordActions actions={recordActions('jobs', 'a-a1', SAMPLE_WORK_SNAPSHOT)} />
+  }
 }
