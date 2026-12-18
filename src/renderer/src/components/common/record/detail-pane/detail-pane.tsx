@@ -15,6 +15,7 @@ import { useUi } from '@/stores/ui-store'
 import { CurrentRecordContext } from '@/hooks/record/use-current-record'
 import { useDiscardDraftOnLeave } from '@/hooks/form/use-discard-draft'
 import { useHoldWhileInvalid } from '@/hooks/form/use-hold-while-invalid'
+import { useEditingMark } from '@/hooks/record/use-editing-mark'
 import { flushAllAutosaves } from '@/hooks/form/use-autosave'
 import { DetailExpandContext } from '@/components/layouts/master-detail'
 import { ExpandButton } from '../expand-button'
@@ -75,6 +76,7 @@ export function DetailPane({
   // A field with an error anywhere in the pane holds «Зберегти» (and the autosaves) until it is fixed.
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   useHoldWhileInvalid(root, editing ? mode.holdInvalid : undefined)
+  useEditingMark(editing && !auto)
   const current = useMemo(() => ({ type: entity.type, id: entity.id }), [entity.type, entity.id])
   // Closing an untouched empty draft discards it (server re-checks, so a late autosave wins).
   useDiscardDraftOnLeave(entity.type, entity.id, 'detail-pane', !auto)

@@ -4,8 +4,11 @@ import { Slot } from 'radix-ui'
 
 import { Separator } from '@/components/ui/separator'
 
+// A select trigger followed only by Radix's hidden native <select> is the visual end of the group: rounded on the
+// right. Structural selectors, not `has-[select…:last-child]`: a :has() with a structural pseudo made every DOM change
+// anywhere recalculate the style of most of the page (scripts/audit-pane-open.mjs).
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch [&>button:disabled]:bg-foreground/6 [&>button:disabled]:inset-ring-0 has-[>[data-slot=button-group]]:gap-2 *:focus-visible:relative *:focus-visible:z-10 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "flex w-fit items-stretch [&>button:disabled]:bg-foreground/6 [&>button:disabled]:inset-ring-0 has-[>[data-slot=button-group]]:gap-2 *:focus-visible:relative *:focus-visible:z-10 [&>[data-slot=select-trigger]:nth-last-child(2):last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {

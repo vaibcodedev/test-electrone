@@ -32,8 +32,9 @@ export function FieldRow({
       className={cn(
         'grid items-start gap-x-3 gap-y-2 *:grid *:grid-rows-subgrid *:only:col-span-full',
         // Label and control; a third row only while some field has a message under it — an empty third row would
-        // still add its gap under the row.
-        '*:row-span-2 has-[:is([data-slot=field-error],[data-slot=field-description])]:*:row-span-3',
+        // still add its gap under the row. The row itself answers (a custom property its fields read): a :has() that
+        // styled the children (`has-[…]:*:row-span-3`) made every DOM change anywhere restyle the whole page.
+        '[--field-rows:2] has-data-[slot=field-error]:[--field-rows:3] has-data-[slot=field-description]:[--field-rows:3] *:row-span-(--field-rows)',
         COLUMNS[columns],
         className
       )}

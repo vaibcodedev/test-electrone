@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState, type ReactElement, type ReactNode } from 'react'
 import { CurrentRecordContext } from '@/hooks/record/use-current-record'
 import { useHoldWhileInvalid } from '@/hooks/form/use-hold-while-invalid'
+import { useEditingMark } from '@/hooks/record/use-editing-mark'
 import { DetailModeContext, type DetailMode } from '../detail-mode-model'
 
 /** Wrap a custom record editor (sheet, page) so its fields follow the view/edit mode. */
@@ -22,6 +23,7 @@ export function RecordMode({
   // A field with an error inside holds «Зберегти» (and the autosaves) until it is fixed.
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   useHoldWhileInvalid(root, mode.editing ? mode.holdInvalid : undefined)
+  useEditingMark(mode.editing && !mode.auto)
   return (
     <DetailModeContext.Provider value={mode}>
       <CurrentRecordContext.Provider value={current}>
