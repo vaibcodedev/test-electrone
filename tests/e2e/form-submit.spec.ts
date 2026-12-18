@@ -52,7 +52,7 @@ test('«Нова подія» with an empty title: «Додати» off, Enter c
     .toBe(true)
 })
 
-test('«Нова мітка»: «Додати» off while empty, Enter adds nothing, a name adds the tag', async ({
+test('«Нова мітка»: no «Створити» while empty, Enter adds nothing, a name adds the tag', async ({
   vault
 }) => {
   const { win, rpc, go } = vault
@@ -62,8 +62,8 @@ test('«Нова мітка»: «Додати» off while empty, Enter adds noth
   const before = (await tags()).length
   await go('/tags')
   const field = win.getByRole('textbox', { name: 'Нова мітка' })
-  const add = win.getByRole('button', { name: 'Додати', exact: true })
-  await expect(add).toBeDisabled()
+  const add = win.getByRole('button', { name: 'Створити: нова мітка' })
+  await expect(add).toHaveCount(0)
   await field.focus()
   await win.keyboard.press('Enter')
   await win.waitForTimeout(300)
@@ -74,7 +74,7 @@ test('«Нова мітка»: «Додати» off while empty, Enter adds noth
   await field.press('Enter')
   await expect.poll(tags).toContain(name)
   await expect(field).toHaveValue('')
-  await expect(add).toBeDisabled()
+  await expect(add).toHaveCount(0)
 })
 
 test('«Новий план»: a double Enter before the dialog re-renders creates one plan', async ({

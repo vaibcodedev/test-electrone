@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { useSearchParams } from 'react-router'
-import { Plus, Tags, Trash2 } from 'lucide-react'
+import { Tags, Trash2 } from 'lucide-react'
 import { emptyBaseOptions, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
@@ -12,18 +12,12 @@ import { EntityRow } from '@/components/common/record/entity-link'
 import { ColorSwatches } from '@/components/common/form/color-swatches'
 import { Confirm } from '@/components/common/feedback/confirm'
 import { SectionLabel } from '@/components/common/data/section-label'
-import { DisabledHint } from '@/components/common/form/disabled-hint'
 import { useFormGate } from '@/hooks/form/use-form-gate'
+import { QuickAdd } from '@/components/common/record/quick-add'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput
-} from '@/components/ui/input-group'
 import {
   Item,
   ItemActions,
@@ -123,31 +117,18 @@ export function TagsPage(): ReactElement {
           <Card className="gap-3">
             <CardContent className="flex flex-col gap-3">
               <form ref={attach} onSubmit={(e) => gate(e, submit)}>
-                <InputGroup className="bg-card">
-                  {/* data-page-new: there is no lime button in the header, so `N` puts the caret here. */}
-                  <InputGroupInput
-                    data-page-new
-                    aria-label="Нова мітка"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Нова мітка"
-                    maxLength={TAG_LIMITS.name}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <DisabledHint reason={reason}>
-                      <InputGroupButton
-                        type="submit"
-                        variant={name.trim() ? 'lime' : 'ghost'}
-                        size="xs"
-                        className="rounded-full"
-                        disabled={!!reason || create.isPending}
-                      >
-                        <Plus /> Додати
-                      </InputGroupButton>
-                    </DisabledHint>
-                  </InputGroupAddon>
-                </InputGroup>
+                {/* data-page-new: there is no lime button in the header, so `N` puts the caret here. */}
+                <QuickAdd
+                  label="Нова мітка"
+                  data-page-new
+                  required
+                  value={name}
+                  onValueChange={setName}
+                  placeholder="Нова мітка: назва й Enter"
+                  maxLength={TAG_LIMITS.name}
+                  reason={reason}
+                  pending={create.isPending}
+                />
               </form>
               {tags.length > 0 && (
                 <ItemGroup className="gap-1">

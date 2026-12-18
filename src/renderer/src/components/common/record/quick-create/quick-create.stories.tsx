@@ -7,7 +7,7 @@ const meta = {
   component: QuickCreate,
   args: {
     label: 'Нова проблема',
-    placeholder: 'Нова проблема — назва й Enter',
+    placeholder: 'Нова проблема: назва й Enter',
     pending: false,
     create: () => Promise.resolve({ id: 'x' }),
     onCreated: () => undefined
@@ -24,6 +24,6 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** «+» stays off while the title is empty. */
+/** No «Створити» until a title is typed. */
 export const Empty: Story = {}
 export const Creating: Story = { args: { pending: true } }

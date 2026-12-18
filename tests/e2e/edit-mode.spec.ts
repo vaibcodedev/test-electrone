@@ -177,16 +177,16 @@ test.describe('view → «Редагувати» → Esc → «Зберегти 
 })
 
 test.describe('«Скасувати» on a record created a moment ago', () => {
-  // «Нова ідея…» + Enter is the save itself: the idea opens with «Ідею додано», editable and saving itself
+  // «Нова ідея» + Enter is the save itself: the idea opens with «Ідею додано», editable and saving itself
   // (saveModel 'auto'), with no «Зберегти / Скасувати».
-  test('a new idea from «Нова ідея…» is added at once and opens saving itself', async ({
+  test('a new idea from «Нова ідея» is added at once and opens saving itself', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
     await go('/ideas')
     const title = `Нова з UI ${uid()}`
-    await win.getByPlaceholder('Нова ідея…').fill(title)
-    await win.getByRole('button', { name: 'Додати ідею' }).click()
+    await win.getByRole('textbox', { name: 'Нова ідея', exact: true }).fill(title)
+    await win.getByRole('button', { name: 'Створити: нова ідея' }).click()
     await expect(
       win.locator('[data-sonner-toast]').filter({ hasText: 'Ідею додано' })
     ).toBeVisible()

@@ -69,7 +69,7 @@ export function Composer({
     >
       {/* Focus: the field's ring colour as a thin border and a 1px soft ring — the 3px halo of a form field was
           the heaviest thing on the screen (lime in the dark theme) for the one field that always has the focus. */}
-      <InputGroup className="has-[[data-slot=input-group-control]:focus-visible]:ring-1 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30">
+      <InputGroup>
         <InputGroupTextarea
           ref={ref}
           value={draft}

@@ -8,13 +8,7 @@ import { cn } from '@/lib/utils'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualList } from '@/components/common/data/virtual-list'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput
-} from '@/components/ui/input-group'
+import { QuickAdd } from '@/components/common/record/quick-add'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { FilterBar } from '@/components/common/data/filter-bar'
@@ -76,50 +70,31 @@ export function CompaniesPage(): ReactElement {
   const listPane = (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex flex-col gap-1">
-        <InputGroup className="h-11">
-          <InputGroupInput
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+        >
+          {/* The lime «Компанія» in the header puts the caret here (so the submit is quiet). A taken name opens what exists. */}
+          <QuickAdd
             ref={nameInputRef}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submit()}
-            placeholder="Нова компанія…"
-            maxLength={COMPANY_L.name}
+            label="Нова компанія"
             aria-label="Назва нової компанії"
-            className="pl-4 text-body"
+            value={name}
+            onValueChange={setName}
+            placeholder="Нова компанія: назва й Enter"
+            maxLength={COMPANY_L.name}
+            pending={create.isPending}
+            quiet
+            submitText={existing ? 'Відкрити' : undefined}
+            submitName={existing ? `Відкрити: ${existing.name}` : undefined}
           />
-          <InputGroupAddon align="inline-end">
-            {/* ghost: the lime «+ Компанія» in the header is the screen's one accent. */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <InputGroupButton
-                  size="icon-sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  aria-label="Додати компанію"
-                  disabled={!name.trim() || create.isPending}
-                  onClick={submit}
-                >
-                  <Plus />
-                </InputGroupButton>
-              </TooltipTrigger>
-              <TooltipContent>Додати компанію · Enter</TooltipContent>
-            </Tooltip>
-          </InputGroupAddon>
-        </InputGroup>
+        </form>
         {existing && name.trim() && (
-          <p className="flex items-center gap-2 px-3 text-caption text-muted-foreground">
-            Вже є: <span className="font-medium text-foreground">{existing.name}</span>
-            <Button
-              variant="link"
-              size="xs"
-              className="text-caption"
-              onClick={() => {
-                setName('')
-                setOpenId(existing.id)
-              }}
-            >
-              Відкрити
-            </Button>
+          <p className="max-w-xl px-4 text-caption text-muted-foreground">
+            Вже є: <span className="font-medium text-foreground">{existing.name}</span>. Enter
+            відкриє її.
           </p>
         )}
       </div>

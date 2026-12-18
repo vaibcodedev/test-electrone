@@ -1,37 +1,37 @@
 import { useId, useRef, useState, type ReactElement } from 'react'
-import { ChevronDown, Plus } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useApiMutation } from '@/api/query'
 import { wordInputSchema } from '@shared/domain/english'
 import { limitsOf, requiredOf } from '@/lib/form/limits'
+import { cn } from '@/lib/utils'
 import { Field } from '@/components/common/form/field'
-import { DisabledHint } from '@/components/common/form/disabled-hint'
+import { QuickAdd } from '@/components/common/record/quick-add'
 import { useFormGate } from '@/hooks/form/use-form-gate'
-import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput
-} from '@/components/ui/input-group'
+import { InputGroupButton } from '@/components/ui/input-group'
 import { FieldError } from '@/components/ui/field'
 
 const EMPTY = { term: '', translation: '', example: '', context: '' }
 const LIMITS = limitsOf(wordInputSchema)
 const REQUIRED = requiredOf(wordInputSchema)
 
-/** Same names as in the word card: what was typed here is recognised there. */
-const MORE: { key: Exclude<keyof typeof EMPTY, 'term'>; label: string; placeholder: string }[] = [
+/** Same names as in the word card: what was typed here is recognised there. The example is the long one: own row. */
+const MORE: {
+  key: Exclude<keyof typeof EMPTY, 'term'>
+  label: string
+  placeholder: string
+  wide?: boolean
+}[] = [
   { key: 'translation', label: 'Переклад', placeholder: 'Напр.: викатка' },
-  { key: 'example', label: 'Приклад', placeholder: "Напр.: We'll do a staged rollout" },
-  { key: 'context', label: 'Де трапилось', placeholder: 'Напр.: Slack, PR' }
+  { key: 'context', label: 'Де трапилось', placeholder: 'Напр.: Slack, PR' },
+  { key: 'example', label: 'Приклад', placeholder: "Напр.: We'll do a staged rollout", wide: true }
 ]
 
 /**
- * Inline capture over the dictionary: one field «Нове слово» with «Додати»; «Переклад, приклад» unfolds the other
- * three (all of them can be added later in the word's card). Enter in any field saves (form submit). `onAdded` lets
- * the page clear filters that would hide the new word.
+ * Inline capture over the dictionary: the quick field «Нове слово» (QuickAdd) with «Переклад, приклад» inside it,
+ * which unfolds the other three (all of them can be added later in the word's card). Enter in any field saves (form
+ * submit). `onAdded` lets the page clear filters that would hide the new word.
  */
 export function AddWordForm({ onAdded }: { onAdded?: () => void }): ReactElement {
   const [form, setForm] = useState(EMPTY)
@@ -44,7 +44,7 @@ export function AddWordForm({ onAdded }: { onAdded?: () => void }): ReactElement
     successMessage: 'Слово додано',
     openInEdit: false
   })
-  // «Слово» is required: «Додати» is off until it is typed; Enter without it puts the cursor there and says so.
+  // «Слово» is required: «Створити» shows once it is typed; Enter without it puts the cursor there and says so.
   const { attach, reason, attempted, submit } = useFormGate(true, create.isPending)
   const missingTerm = attempted && !form.term.trim()
   // Folded fields keep what was typed in them: the toggle says so, the word still goes with them.
@@ -62,58 +62,50 @@ export function AddWordForm({ onAdded }: { onAdded?: () => void }): ReactElement
   }
 
   return (
-    // Container query: on a narrow page the three fields go one under another instead of clipping.
-    <form ref={attach} className="@container" onSubmit={(e) => submit(e, send)}>
+    // Container query: on a narrow page the extra fields go one under another instead of clipping.
+    <form ref={attach} className="@container max-w-xl" onSubmit={(e) => submit(e, send)}>
       <Collapsible open={more} onOpenChange={setMore}>
-        <div className="flex flex-wrap items-center gap-2">
-          <InputGroup className="flex-[1_1_16rem]">
-            <InputGroupInput
-              ref={termRef}
-              // N puts the cursor here: «Додати» is off while the field is empty, so N can't press it.
-              data-page-new
-              required={REQUIRED.term || undefined}
-              aria-label="Нове слово"
-              value={form.term}
-              maxLength={LIMITS.term}
-              placeholder="Нове слово, напр.: rollout"
-              aria-invalid={missingTerm || undefined}
-              data-missing={missingTerm || undefined}
-              aria-describedby={missingTerm ? errorId : undefined}
-              className="pl-4"
-              onChange={(e) => setForm((f) => ({ ...f, term: e.target.value }))}
-            />
-            <InputGroupAddon align="inline-end">
-              {/* Not lime: the screen's one accent is «Тренуватися» (N still starts here through data-page-new). */}
-              <DisabledHint reason={reason}>
-                <InputGroupButton
-                  type="submit"
-                  size="sm"
-                  variant="subtle"
-                  disabled={!!reason || create.isPending}
-                >
-                  <Plus /> Додати
-                </InputGroupButton>
-              </DisabledHint>
-            </InputGroupAddon>
-          </InputGroup>
-          <CollapsibleTrigger asChild>
-            <Button variant="soft">
-              {hidden && <span aria-hidden className="size-1.5 rounded-full bg-foreground" />}
-              Переклад, приклад
-              {hidden && <span className="sr-only"> (заповнено)</span>}
-              <ChevronDown className="transition-transform duration-200 ease-soft in-data-[state=open]:rotate-180" />
-            </Button>
-          </CollapsibleTrigger>
-        </div>
+        <QuickAdd
+          ref={termRef}
+          label="Нове слово"
+          // N puts the cursor here (data-page-new) and the submit is quiet: «Тренуватися» is the screen's lime button.
+          data-page-new
+          required={REQUIRED.term || undefined}
+          value={form.term}
+          onValueChange={(term) => setForm((f) => ({ ...f, term }))}
+          maxLength={LIMITS.term}
+          placeholder="Нове слово: напр. rollout"
+          aria-invalid={missingTerm || undefined}
+          data-missing={missingTerm || undefined}
+          aria-describedby={missingTerm ? errorId : undefined}
+          reason={reason}
+          pending={create.isPending}
+          quiet
+          actions={
+            <CollapsibleTrigger asChild>
+              <InputGroupButton size="sm" variant="ghost">
+                {hidden && <span aria-hidden className="size-1.5 rounded-full bg-foreground" />}
+                Переклад, приклад
+                {hidden && <span className="sr-only"> (заповнено)</span>}
+                <ChevronDown className="transition-transform duration-200 ease-soft in-data-[state=open]:rotate-180" />
+              </InputGroupButton>
+            </CollapsibleTrigger>
+          }
+        />
         {missingTerm && (
           <FieldError id={errorId} className="mt-1.5 pl-4 text-caption">
             Введіть слово або фразу
           </FieldError>
         )}
         <CollapsibleContent>
-          <div className="grid grid-cols-1 gap-2 pt-3 @2xl:grid-cols-[1fr_1.5fr_1fr]">
-            {MORE.map(({ key, label, placeholder }) => (
-              <Field key={key} label={label} htmlFor={`${id}-${key}`}>
+          <div className="grid grid-cols-1 gap-2 pt-3 @md:grid-cols-2">
+            {MORE.map(({ key, label, placeholder, wide }) => (
+              <Field
+                key={key}
+                label={label}
+                htmlFor={`${id}-${key}`}
+                className={cn(wide && '@md:col-span-2')}
+              >
                 <Input
                   id={`${id}-${key}`}
                   value={form[key]}
