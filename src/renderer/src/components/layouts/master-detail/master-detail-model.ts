@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 /** How long a switch A → B keeps A on screen while B loads; a record that never arrives (deleted) lets go. */
 export const HOLD_MS = 1000
 export const NOTHING_HELD = { node: null as ReactNode, open: null as string | null }
+/** The record the pane last came in for, and whether it slid in (opened from nothing) or took another's place. */
+export const FIRST_ENTRY = { open: null as string | null, animate: true }
 /** Every parent is a flex box: auto lets the group stretch / grow into it, negative margins included. */
 export const FILL = { width: 'auto', height: 'auto' } as const
 /** The narrowest readable list beside a record (one column of tiles, a row with its badges). */

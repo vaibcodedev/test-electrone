@@ -15,7 +15,8 @@ export function DesignMedia({
   className,
   alt = '',
   play = 'hover',
-  full = false
+  full = false,
+  size
 }: {
   path: string | null
   className?: string
@@ -23,6 +24,8 @@ export function DesignMedia({
   play?: 'hover' | 'controls' | 'none' | 'auto'
   /** The original picture (the open design); tiles take the thumbnail. */
   full?: boolean
+  /** The file's pixels (Design.imageWidth / imageHeight): the picture's box is reserved before it loads. */
+  size?: { width: number | null; height: number | null }
 }): ReactElement {
   if (!path) return <div className={cn('aspect-video bg-surface', className)} />
   // The file was removed from the data folder: the picture says so instead of a broken-image icon.
@@ -35,6 +38,7 @@ export function DesignMedia({
       alt={alt}
       fallback={missing}
       className={className}
+      size={size}
     />
   )
 }

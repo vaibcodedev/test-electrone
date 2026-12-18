@@ -22,7 +22,7 @@ export function CompanyApplications({ companyId }: { companyId: string }): React
   // A long history pages from the server, 30 at a time (docs/design-system.md → Длинные колонки и история).
   const list = useInfiniteApi('jobs', 'list', { companyId }, 30)
   // list.items is memoised: «Показати ще» unfolds the next page under the list instead of dropping it in.
-  const rows = usePresenceList(list.items, appKey)
+  const rows = usePresenceList(list.items, appKey, list.isLoading)
   return (
     <section className="flex flex-col gap-2">
       <SectionLabel>Вакансії в компанії</SectionLabel>

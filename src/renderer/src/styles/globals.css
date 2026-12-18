@@ -751,12 +751,10 @@
 
 /* MasterDetail on a narrow page (components/layouts/master-detail): the open record covers the whole Page. Once it
    has come in (the delay = the pane's 0.22s entry), what it covers leaves the tab order and the accessibility tree,
-   so Tab and «/» don't land on hidden controls; on close the rule stops matching and it is back at once, under the
-   fading pane. */
-:is([data-slot='page'], [data-page-scroller]):has([data-detail-overlay='open'])
-  > :not(:has([data-detail-overlay])),
-[data-slot='page'] :has(> [data-group] > [data-detail-overlay='open']) > :not([data-group]),
-[data-panel]:has(~ [data-detail-overlay='open']) {
+   so Tab and «/» don't land on hidden controls; on close the mark goes and it is back at once, under the fading pane.
+   Marked by coverPage (master-detail/cover-page.ts), not by :has(): those rules made every DOM change anywhere restyle
+   the whole page. */
+[data-covered] {
   visibility: hidden;
   transition: visibility 0s 0.22s;
 }
@@ -839,18 +837,19 @@
   display: none;
 }
 /* One accent while editing (explicit save; an `auto` record has no «Зберегти»): «Зберегти» stays lime, the
-   record's other lime buttons and the page header's lime button («+ Нотатка») step back to a neutral tint (N still clicks it). A tint, not var(--surface): inline forms
+   record's other lime buttons and the page header's lime button («+ Нотатка») step back to a neutral tint (N still clicks it;
+   body[data-record-editing] — useEditingMark, not a costly body:has()). A tint, not var(--surface): inline forms
    sit in bg-surface cards, where a surface fill read as grey text. */
 [data-detail-mode='edit']:not([data-save-model='auto'])
   [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
 .dark
   [data-detail-mode='edit']:not([data-save-model='auto'])
   [data-slot='button'][data-variant='default']:not([data-save], :disabled),
-body:has([data-detail-mode='edit']:not([data-save-model='auto']))
+body[data-record-editing]
   [data-slot='page-header']
   [data-slot='button'][data-variant='lime']:not([data-save], :disabled),
 .dark
-  body:has([data-detail-mode='edit']:not([data-save-model='auto']))
+  body[data-record-editing]
   [data-slot='page-header']
   [data-slot='button'][data-variant='default']:not([data-save], :disabled) {
   background: color-mix(in oklab, var(--foreground) 8%, transparent);
@@ -861,11 +860,11 @@ body:has([data-detail-mode='edit']:not([data-save-model='auto']))
 .dark
   [data-detail-mode='edit']:not([data-save-model='auto'])
   [data-slot='button'][data-variant='default']:not([data-save], :disabled):hover,
-body:has([data-detail-mode='edit']:not([data-save-model='auto']))
+body[data-record-editing]
   [data-slot='page-header']
   [data-slot='button'][data-variant='lime']:not([data-save], :disabled):hover,
 .dark
-  body:has([data-detail-mode='edit']:not([data-save-model='auto']))
+  body[data-record-editing]
   [data-slot='page-header']
   [data-slot='button'][data-variant='default']:not([data-save], :disabled):hover {
   background: color-mix(in oklab, var(--foreground) 12%, transparent);
