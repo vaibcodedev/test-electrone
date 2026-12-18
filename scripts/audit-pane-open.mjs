@@ -9,7 +9,7 @@
 // (Δy/Δh/Δx/Δw, px), when it last moved. «settled» — the last frame anything in the record moved; «last» — what moved
 // then. Exit 1 if a node of the record moved more than AUDIT_TOL px after the record's first frame.
 // Usage: npm run build; node scripts/audit-pane-open.mjs <outDir> [light|dark]
-// Env: AUDIT_ROUTES=/problems,/notes, AUDIT_DELAYS=40,400, AUDIT_MS=1500, AUDIT_TOL=1, AUDIT_SET=many,
+// Env: AUDIT_ROUTES=/problems,/notes, AUDIT_DELAYS=40,400, AUDIT_MS=1500, AUDIT_TOL=1, AUDIT_SET=many, AUDIT_SIZE=1440x900,
 // AUDIT_VERBOSE=1 (every move: frame time, node, from → to), AUDIT_SHOTS=1 (a screenshot at 30 ms and at the end).
 // With Git Bash — MSYS_NO_PATHCONV=1.
 import { _electron as electron } from 'playwright-core'
@@ -25,6 +25,7 @@ const MS = Number(process.env.AUDIT_MS ?? 1500)
 const TOL = Number(process.env.AUDIT_TOL ?? 1)
 const VERBOSE = !!process.env.AUDIT_VERBOSE
 const SHOTS = !!process.env.AUDIT_SHOTS
+const SIZE = (process.env.AUDIT_SIZE ?? '1440x900').split('x').map(Number)
 const ROUTES = process.env.AUDIT_ROUTES?.split(',') ?? [
   '/problems',
   '/notes',
@@ -100,6 +101,9 @@ function installProbe() {
     }
     const boxes = {}
     for (const [k, el] of Object.entries(nodes)) boxes[k] = box(el, rel)
+    // The aside's sections one by one (tags, links, mentions, files, dates), named by their first words.
+    for (const s of nodes.aside?.firstElementChild?.children ?? [])
+      boxes[`aside:${(s.textContent ?? '').trim().slice(0, 12)}`] ??= box(s, rel)
     const list = document.querySelector('main [data-slot=resizable-panel]')
     const row = key && document.querySelector(`main [data-row-key="${key}"]`)
     const a = document.activeElement
@@ -160,11 +164,11 @@ async function launch() {
   const win = await app.firstWindow()
   const errors = []
   win.on('pageerror', (e) => errors.push(String(e)))
-  await app.evaluate(({ BrowserWindow }) => {
+  await app.evaluate(({ BrowserWindow }, size) => {
     const w = BrowserWindow.getAllWindows()[0]
-    w.setContentSize(1440, 900)
+    w.setContentSize(...size)
     w.show()
-  })
+  }, SIZE)
   await win.waitForLoadState('domcontentloaded')
   const rpc = (p, a) => win.evaluate(([p, a]) => window.vault.rpc(p, a), [p, a])
   await rpc('settings.update', { theme, quickAddShortcut: 'CommandOrControl+Alt+Shift+F9' })
@@ -194,6 +198,10 @@ async function launch() {
   return { app, win, errors, userData }
 }
 
+/** Parts whose own size change is a jump (a title re-wrapping, an editor growing); the rest count by position. */
+const SIZED = new Set(['header', 'save', 'close', 'expand', 'title', 'chips', 'editor', 'plus'])
+const innerH = SIZE[1]
+
 /** Per node: first frame it is there, moves after it (> 0.5 px between frames), the largest Δ of each side. */
 function analyse(frames, before) {
   const start = frames.findIndex((f) => f.pane && f.pane !== before)
@@ -209,7 +217,9 @@ function analyse(frames, before) {
       if (n.came === null) n.came = f.t
       if (prev) {
         const d = b.map((v, i) => Math.abs(v - prev[i]))
-        if (d.some((v) => v > 0.5)) {
+        // Under the visible part of the record (below its card's height) a move is not seen: not counted.
+        const seen = Math.min(prev[1], b[1]) < (f.card?.[3] ?? innerH)
+        if (seen && d.some((v) => v > 0.5)) {
           n.moves++
           n.last = f.t
           d.forEach((v, i) => (n.d[i] = Math.max(n.d[i], v)))
@@ -220,12 +230,17 @@ function analyse(frames, before) {
     }
     nodes[name] = n
   }
-  for (const k of Object.keys(fs[0]?.boxes ?? {})) track(k, (f) => f.boxes[k])
+  for (const k of new Set(fs.flatMap((f) => Object.keys(f.boxes)))) track(k, (f) => f.boxes[k])
   const inner = Object.entries(nodes).filter(([, n]) => n.moves)
   const lastMove = inner.sort((a, b) => b[1].last - a[1].last)[0]
   track('card', (f) => f.card)
   track('list', (f) => f.list)
-  const worst = Math.max(0, ...inner.map(([, n]) => Math.max(n.d[1], n.d[3])))
+  // A jump: a part that moved (x, y), or one that changed size itself; a box only growing at its end (the body, the
+  // aside, a section) shows as the moves of what is under it.
+  const worst = Math.max(
+    0,
+    ...inner.map(([k, n]) => Math.max(n.d[0], n.d[1], SIZED.has(k) ? Math.max(n.d[2], n.d[3]) : 0))
+  )
   // Before the record: when the URL took it, when the list changed width, how far the clicked row went.
   const f0 = frames[0]
   const listAt = frames.find((f) => f0?.list && f.list && Math.abs(f.list[2] - f0.list[2]) > 0.5)?.t
@@ -285,7 +300,8 @@ async function run(delay) {
             .find((k) => k !== skip),
         opened
       )
-      if (!key) continue
+      // A record over the list (a dialog) leaves nothing to click beside it.
+      if (!key || (await win.locator('[role=dialog]').count())) continue
       opened = key
       await settle()
       await app.evaluate((_, d) => (globalThis.__delay = d), delay)
