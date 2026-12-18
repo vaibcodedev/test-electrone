@@ -362,6 +362,8 @@ test.describe('англійська: слово → тренування', () =>
     // The new rule opens beside the list. When the header leaves the list too little height the page scrolls as
     // one and the open record covers all of it, the filters too (by design) — close it before filtering.
     await expect(mode(win)).toBeVisible()
+    // The record comes in while «Нове правило» still closes: an Esc then goes to the dialog, not to the record.
+    await expect(dialog).toHaveCount(0)
     await win.keyboard.press('Escape')
     await expect(mode(win)).toHaveCount(0)
 
