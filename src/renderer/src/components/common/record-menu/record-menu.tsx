@@ -144,9 +144,10 @@ export function RecordMenuButton({
           aria-expanded={expanded}
           data-record-menu-button=""
           className={cn(
-            'z-10',
+            // The colour follows the card's own fade (record-card-model.ts): a row/tile turning ink changes `onInk` at once.
+            'z-10 transition-[color,background-color,opacity] duration-150 ease-soft',
             onHover &&
-              'opacity-0 transition-opacity group-focus-within/record-menu:opacity-100 group-hover/record-menu:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100',
+              'opacity-0 group-focus-within/record-menu:opacity-100 group-hover/record-menu:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100',
             onInk
               ? 'text-ink-foreground hover:bg-ink-foreground/12 aria-expanded:bg-ink-foreground/12'
               : 'text-muted-foreground hover:text-foreground aria-expanded:bg-foreground/10 aria-expanded:text-foreground',
