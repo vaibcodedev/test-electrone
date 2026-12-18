@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useInFilterRow } from '@/components/common/data/filter-bar'
 import { TagOptionName } from '../tag-option-name'
 
 /**
@@ -36,6 +37,8 @@ export function TagFilter({
 }): ReactElement | null {
   const { data: counted = [] } = useApi('tags', 'list', { type: entityType })
   const [open, setOpen] = useState(false)
+  // In a page's toolbar row — the row's height (h-9), elsewhere small.
+  const inRow = useInFilterRow()
   // The chosen tag stays in the list (and can be reset) even when its last record here is gone.
   const all = counted.filter((t) => t.usage > 0 || t.id === value)
   const current = all.find((t) => t.id === value)
@@ -49,7 +52,7 @@ export function TagFilter({
         <PopoverTrigger asChild>
           <Button
             variant={variant}
-            size="sm"
+            size={inRow ? 'default' : 'sm'}
             className={cn('max-w-56', chosen)}
             title={current?.name}
           >
@@ -62,7 +65,7 @@ export function TagFilter({
             <TooltipTrigger asChild>
               <Button
                 variant={variant}
-                size="icon-sm"
+                size={inRow ? 'icon' : 'icon-sm'}
                 className={chosen || undefined}
                 aria-label="Скинути мітку"
                 onClick={() => onChange(undefined)}

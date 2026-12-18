@@ -58,9 +58,10 @@ export function QuickAdd({
   return (
     // A ghost row, not a pill with a button: the dashed outline is the «+ Поле» language, the corner the tiles'.
     // Focus is the field's inner ring (field-ring): nothing sticks out, so no padding is kept around the row for it.
+    // The group's own height (h-9): the height of the page toolbar it stands in, beside the filters and the search.
     <InputGroup
       className={cn(
-        'h-11 max-w-xl rounded-2xl border-dashed bg-transparent has-[[data-slot=input-group-control]:focus-visible]:border-solid',
+        'max-w-xl rounded-2xl border-dashed bg-transparent has-[[data-slot=input-group-control]:focus-visible]:border-solid',
         className
       )}
     >
@@ -82,7 +83,7 @@ export function QuickAdd({
             <DisabledHint reason={reason} label={submitHint ?? named}>
               <InputGroupButton
                 type="submit"
-                size="sm"
+                size="xs"
                 variant={quiet ? 'soft' : 'default'}
                 disabled={!!reason || pending}
                 aria-label={named}

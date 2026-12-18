@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FilterBar } from './'
 import { FilterChips } from '../filter-chips'
 import { SearchInput } from '../search-input'
+import { QuickAdd } from '../../record/quick-add'
+import { Segmented } from '../../form/segmented'
 
 const STAGES = [
   { value: 'new', label: 'Нові', count: 12 },
@@ -60,6 +62,67 @@ export const ManyChips: Story = {
           />
         }
       />
+    </div>
+  )
+}
+
+const add = (
+  <QuickAdd
+    label="Нова нотатка"
+    value=""
+    onValueChange={() => undefined}
+    placeholder="Нова нотатка: назва й Enter"
+  />
+)
+
+/** The page's toolbar: the quick-add field first, the chips, the search on the right — one height (h-9). */
+export const WithAdd: Story = { args: { add } }
+
+/** Too many chips beside the field: they go under it as one group; the search stays on the first line. */
+export const WithAddManyChips: Story = {
+  args: {
+    add,
+    chips: (
+      <FilterChips
+        options={Array.from({ length: 6 }, (_, i) => ({
+          value: `s${i}`,
+          label: `Стадія ${i + 1}`
+        }))}
+        value={undefined}
+        onChange={() => undefined}
+        allLabel="Усі"
+      />
+    )
+  }
+}
+
+/** An empty base with the field: only the field stays, the filters keep their place unseen. */
+export const WithAddEmptyBase: Story = { args: { add, emptyBase: true } }
+
+/** The section's tabs first (Чек-листи): switching to a tab without the field doesn't move them. */
+export const WithTabs: Story = {
+  args: {
+    add,
+    chips: undefined,
+    tabs: (
+      <Segmented
+        options={[
+          { value: 'template', label: 'Шаблони' },
+          { value: 'run', label: 'Запуски' }
+        ]}
+        value="template"
+        onChange={() => undefined}
+      />
+    )
+  }
+}
+
+/** A narrow column (960 with the AI chat): the field on its own line, the chips and the search under it. */
+export const WithAddNarrow: Story = {
+  args: { add },
+  render: (args): ReactElement => (
+    <div className="w-80">
+      <FilterBar {...args} />
     </div>
   )
 }
