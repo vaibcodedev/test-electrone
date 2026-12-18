@@ -129,7 +129,15 @@ export const OP_SAMPLES: Samples = {
   'event.update': { type: 'event.update', ...seen, remindMinutes: null },
   'card.create': { type: 'card.create', boardId: 'board-1', columnId: 'col-1', title: 'Задача' },
   'card.update': { type: 'card.update', ...seen, priority: 'high' },
-  'card.move': { type: 'card.move', id: ID, fromColumnId: 'col-1', columnId: 'col-2' }
+  'card.move': { type: 'card.move', id: ID, fromColumnId: 'col-1', columnId: 'col-2' },
+  'application.create': {
+    type: 'application.create',
+    title: 'Frontend',
+    companyName: 'Bloom',
+    url: 'https://jobs.example/1'
+  },
+  'application.update': { type: 'application.update', ...seen, status: 'interview' },
+  'stage.create': { type: 'stage.create', applicationId: ID, kind: 'technical', at: AT }
 }
 
 export const OP_TYPES = Object.keys(OP_SAMPLES) as PhoneOpType[]
@@ -163,5 +171,6 @@ export const URL_FIELDS: Partial<Record<PhoneOpType, string[]>> = {
   'client.update': ['website'],
   'claude.update': ['url'],
   'library.update': ['docsUrl'],
-  'bookmark.update': ['url']
+  'bookmark.update': ['url'],
+  'application.create': ['url']
 }

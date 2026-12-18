@@ -54,6 +54,7 @@ async function seeded(): Promise<{
     regular: string
     payment: string
     card: string
+    application: string
   }
 }> {
   const t = await s.v.api.checklists.importTemplate({
@@ -83,6 +84,7 @@ async function seeded(): Promise<{
   const board = await s.v.api.boards.create({ title: 'Робота' })
   const [col] = s.v.boards.columns(board.id)
   const card = await s.v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Задача' })
+  const job = await s.v.api.jobs.create({ title: 'Frontend', companyName: 'Bloom' })
   const platforms = (await s.v.api.platforms.list()).map((p) => ({ id: p.id, name: p.name }))
   const snapshot = await buildSnapshot(
     { ...s.api, pins: { refs: async () => [] } } as unknown as PhoneSources,
@@ -99,7 +101,8 @@ async function seeded(): Promise<{
       plan: plan.id,
       regular: `ri-${regular.id}@2026-12`,
       payment: `r-${payment.id}@2026-12`,
-      card: card.id
+      card: card.id,
+      application: job.id
     }
   }
 }
@@ -141,7 +144,8 @@ describe('phone forms', () => {
       'checklist.start': ids.template,
       'regular-income.receive': ids.regular,
       'subscription.pay': ids.payment,
-      'card.move': ids.card
+      'card.move': ids.card,
+      'stage.create': ids.application
     }
     // Changes of records: phone-app-edit.test.ts.
     for (const op of (Object.keys(FORMS) as OpFormType[]).filter((o) => !isEditOp(o))) {

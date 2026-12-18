@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   CircleCheck,
   BanknoteArrowDown,
+  CalendarPlus,
   HandCoins,
   PencilLine,
   PiggyBank,
@@ -19,6 +20,7 @@ import type { PhoneSection, PhoneSnapshot } from '@shared/domain/phone'
 import { addHref } from '../lib/route'
 import { doneColumnOf } from './boards'
 import { editTarget } from './edits'
+import { APPLICATION_PREFIX } from './jobs'
 import { BALANCE_PREFIX } from './money'
 import { INCOME_PREFIX, parseKey, PAYMENT_PREFIX, unpaidOf, waitingOf } from './regular'
 
@@ -111,6 +113,12 @@ function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot)
             ]
           : [])
       ]
+    }
+    case 'jobs': {
+      const id = key.startsWith(APPLICATION_PREFIX) ? key.slice(APPLICATION_PREFIX.length) : null
+      return id && s.jobs?.applications.some((a) => a.id === id)
+        ? [{ label: 'Етап', href: addHref('stage.create', id), icon: CalendarPlus }]
+        : []
     }
     default:
       return []

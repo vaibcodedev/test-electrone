@@ -43,7 +43,8 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'question.update': ['questions'],
   'problem.update': ['problems'],
   'event.update': ['calendar', 'events'],
-  'card.update': ['boards', 'cards']
+  'card.update': ['boards', 'cards'],
+  'application.update': ['jobs', 'applications']
 }
 
 function listOf(sections: SnapshotSections, op: PhoneEditOpType): List | undefined {
@@ -67,7 +68,8 @@ const KEY_PREFIX: Partial<Record<PhoneEditOpType, string>> = {
   'regular-income.update': 'ri-',
   'expense.update': 'e-',
   'subscription.update': 'r-',
-  'event.update': 'ev-'
+  'event.update': 'ev-',
+  'application.update': 'a-'
 }
 
 /** The record's address in its section. */

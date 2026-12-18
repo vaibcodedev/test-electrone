@@ -343,7 +343,42 @@ function stubSources(): PhoneSources {
     },
     bookmarks: { list: listOf({ ...base, title: 'Стаття', url: 'https://example.com' }) },
     english: { list: listOf({ ...base, term: 'word', translation: 'слово' }) },
-    jobs: { questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }) },
+    jobs: {
+      questions: listOf({ ...base, question: 'Що таке замикання?', answer: '…' }),
+      list: listOf({
+        ...base,
+        company: 'Bloom',
+        companyId: null,
+        appliedAt: NOW,
+        salaryMin: null,
+        salaryMax: null,
+        format: 'remote',
+        location: '',
+        contact: '',
+        followUpAt: null,
+        coverLetter: SECRET,
+        stageCount: 1
+      }),
+      get: async () =>
+        ({
+          ...base,
+          stages: [
+            {
+              ...base,
+              applicationId: 'r1',
+              kind: 'hr',
+              at: NOW,
+              durationMin: 60,
+              deadlineAt: null,
+              status: 'planned',
+              location: '',
+              interviewers: '',
+              notes: ''
+            }
+          ]
+        }) as never,
+      companies: listOf({ ...base, name: 'Bloom' })
+    },
     platforms: { list: async () => [] },
     timer: {
       running: async () => null,

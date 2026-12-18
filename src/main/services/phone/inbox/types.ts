@@ -46,7 +46,17 @@ export type InboxApi = {
   cards: Pick<Api['cards'], 'get' | 'create' | 'update'>
   bookmarks: Pick<Api['bookmarks'], 'get' | 'createFromUrl' | 'update'>
   english: Pick<Api['english'], 'get' | 'create' | 'update'>
-  jobs: Pick<Api['jobs'], 'question' | 'createQuestion' | 'updateQuestion'>
+  jobs: Pick<
+    Api['jobs'],
+    | 'question'
+    | 'createQuestion'
+    | 'updateQuestion'
+    | 'get'
+    | 'create'
+    | 'update'
+    | 'addStage'
+    | 'company'
+  >
   timer: Pick<Api['timer'], 'list' | 'create'>
   /** Whether the records a text links to are live: what the phone saw of a link (safe-text.ts). */
   mentions: Pick<Api['mentions'], 'resolve'>

@@ -7,6 +7,7 @@ import { regularIncomeInputSchema } from '@shared/domain/finance'
 import { eventInputSchema } from '@shared/domain/calendar'
 import { planInputSchema } from '@shared/domain/plans'
 import {
+  applicationCreateOp,
   bookmarkCreateOp,
   cardCreateOp,
   cardMoveOp,
@@ -29,6 +30,7 @@ import {
   questionCreateOp,
   regularIncomeCreateOp,
   regularIncomeReceiveOp,
+  stageCreateOp,
   subscriptionCreateOp,
   subscriptionPayOp,
   templateCreateOp,
@@ -90,5 +92,8 @@ export const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'event.update': eventInputSchema,
   'card.create': cardCreateOp,
   'card.update': cardCreateOp,
-  'card.move': cardMoveOp
+  'card.move': cardMoveOp,
+  'application.create': applicationCreateOp,
+  'application.update': applicationCreateOp,
+  'stage.create': stageCreateOp
 }

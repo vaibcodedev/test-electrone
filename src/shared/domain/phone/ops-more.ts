@@ -7,7 +7,9 @@ import { z } from 'zod'
 import { idSchema, patchOf, timestampSchema } from '../common'
 import { cardInputSchema } from '../boards'
 import { eventInputSchema } from '../calendar'
+import { applicationInputSchema, stageInputSchema } from '../jobs'
 import { problemInputSchema } from '../problems'
+import { webUrl } from './ops-records'
 import type { PhoneSection } from './snapshot'
 
 /** The record and the version of it the phone saw. */
@@ -86,6 +88,49 @@ export const cardMoveOp = z
   })
   .strict()
 
+/** A vacancy: the company — a card from the list or the name as text; no resume, job post or cover letter. */
+const applicationFields = applicationInputSchema
+  .pick({
+    title: true,
+    companyId: true,
+    companyName: true,
+    status: true,
+    appliedAt: true,
+    salaryMin: true,
+    salaryMax: true,
+    currency: true,
+    format: true,
+    location: true,
+    contact: true,
+    followUpAt: true,
+    notes: true
+  })
+  .extend({ url: webUrl.default('') })
+
+export const applicationCreateOp = applicationFields.extend({
+  type: z.literal('application.create')
+})
+
+export const applicationUpdateOp = patchOf(applicationFields)
+  .extend({ type: z.literal('application.update'), ...seen })
+  .strict()
+
+/** A stage of a vacancy: an interview or a test task (Vault puts its time on the calendar itself). */
+export const stageCreateOp = stageInputSchema
+  .pick({
+    applicationId: true,
+    kind: true,
+    title: true,
+    at: true,
+    durationMin: true,
+    deadlineAt: true,
+    status: true,
+    location: true,
+    interviewers: true,
+    notes: true
+  })
+  .extend({ type: z.literal('stage.create') })
+
 /** Every operation of this file, for the union in ops.ts. */
 export const MORE_OPS = [
   problemCreateOp,
@@ -94,7 +139,10 @@ export const MORE_OPS = [
   eventUpdateOp,
   cardCreateOp,
   cardUpdateOp,
-  cardMoveOp
+  cardMoveOp,
+  applicationCreateOp,
+  applicationUpdateOp,
+  stageCreateOp
 ] as const
 
 type MoreOp = z.output<(typeof MORE_OPS)[number]>
@@ -108,7 +156,10 @@ export const MORE_OP_SECTION: Record<MoreOpType, PhoneSection> = {
   'event.update': 'calendar',
   'card.create': 'boards',
   'card.update': 'boards',
-  'card.move': 'boards'
+  'card.move': 'boards',
+  'application.create': 'jobs',
+  'application.update': 'jobs',
+  'stage.create': 'jobs'
 }
 
 export const MORE_OP_LABEL: Record<MoreOpType, string> = {
@@ -118,7 +169,10 @@ export const MORE_OP_LABEL: Record<MoreOpType, string> = {
   'event.update': 'Зміна події',
   'card.create': 'Нова картка',
   'card.update': 'Зміна картки',
-  'card.move': 'Картку перенесено'
+  'card.move': 'Картку перенесено',
+  'application.create': 'Нова вакансія',
+  'application.update': 'Зміна вакансії',
+  'stage.create': 'Новий етап вакансії'
 }
 
 export const isMoreOp = <T extends { type: string }>(
@@ -131,10 +185,13 @@ export function moreOpTitle(op: MoreOpInput): string {
     case 'problem.create':
     case 'event.create':
     case 'card.create':
+    case 'application.create':
       return op.title
     case 'problem.update':
     case 'event.update':
     case 'card.update':
+    case 'application.update':
+    case 'stage.create':
       return op.title ?? ''
     case 'card.move':
       return ''

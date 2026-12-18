@@ -64,7 +64,8 @@ export interface PhoneSources {
   boards: Pick<BoardsApi, 'list' | 'details'>
   bookmarks: Pick<BookmarksApi, 'list'>
   english: Pick<EnglishApi, 'list'>
-  jobs: Pick<JobsApi, 'questions'>
+  /** «До співбесід»; «Вакансії»: the newest vacancies with their stages, the company names for the form. */
+  jobs: Pick<JobsApi, 'questions' | 'list' | 'get' | 'companies'>
   /** The choice list of the client and project forms on the phone (snapshot `inbox`). */
   platforms: Pick<PlatformsApi, 'list'>
   /** The computer's running timer and the time recorded on runs (a CRM project's comes with the project). */

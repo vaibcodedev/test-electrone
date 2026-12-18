@@ -7,7 +7,7 @@ import { NOT_RECORDS, sectionView } from '../sections'
 import type { SectionView } from '../types'
 import { bookmarksFilter, englishFilter, questionsFilter } from './knowledge'
 import { clientsFilter, debtsFilter } from './money'
-import { boardsFilter, problemsFilter } from './more'
+import { boardsFilter, jobsFilter, problemsFilter } from './more'
 import { expensesFilter, incomeFilter } from './month'
 import {
   checklistsFilter,
@@ -27,6 +27,7 @@ const FILTERS: { [S in PhoneSection]?: SectionFilter<S> } = {
   checklists: checklistsFilter,
   templates: templatesFilter,
   clients: clientsFilter,
+  jobs: jobsFilter,
   income: incomeFilter,
   expenses: expensesFilter,
   debts: debtsFilter,

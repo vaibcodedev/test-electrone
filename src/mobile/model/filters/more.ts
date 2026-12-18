@@ -4,9 +4,14 @@ import {
   RESOLVED_FILTERS,
   type ResolvedFilter
 } from '@/domains/problems/model/constants'
+import {
+  APPLICATION_STATUS_LABEL,
+  APPLICATION_STATUSES,
+  type ApplicationStatus
+} from '@shared/domain/jobs'
 import type { SectionData } from '@shared/domain/phone'
 import { choices, countBy, markControls, matchesBase, tagControl, valueOf } from './helpers'
-import type { Control, SectionFilter } from './types'
+import type { Control, FilterState, SectionFilter } from './types'
 
 const STATE = 'state'
 
@@ -93,6 +98,68 @@ export const boardsFilter: SectionFilter<'boards'> = {
     return {
       ...view,
       groups: view.groups.map((g) => ({ ...g, title: titles.get(g.id.split(':')[1]) ?? g.title }))
+    }
+  }
+}
+
+const TAB = 'tab'
+
+type Application = SectionData<'jobs'>['applications'][number]
+const applicationText = (a: Application): string[] => [a.title, a.company, a.notes, a.contact]
+const jobsTab = (state: FilterState): 'applications' | 'interviews' =>
+  valueOf(state, TAB) === 'interviews' ? 'interviews' : 'applications'
+
+/**
+ * «Вакансії / Співбесіди» (the two pages of Vault), then on vacancies the status chips, «Обране», «Мітка» and the
+ * search. The nearest interviews stay over the vacancies.
+ */
+export const jobsFilter: SectionFilter<'jobs'> = {
+  search: () => 'Посада, компанія, нотатки',
+  controls: (data, state) => {
+    const base = data.applications.filter((a) => matchesBase(a, state, applicationText))
+    const tab: Control = {
+      kind: 'segment',
+      id: TAB,
+      value: jobsTab(state),
+      options: [
+        { value: 'applications', label: 'Вакансії' },
+        { value: 'interviews', label: 'Співбесіди' }
+      ]
+    }
+    if (jobsTab(state) === 'interviews') return [tab]
+    return [
+      tab,
+      {
+        kind: 'chips',
+        id: STATE,
+        allLabel: 'Усі',
+        value: valueOf(state, STATE),
+        options: choices(
+          APPLICATION_STATUSES,
+          countBy(base, (a) => a.status),
+          (v) => APPLICATION_STATUS_LABEL[v as ApplicationStatus]
+        )
+      },
+      ...markControls(data.applications, state)
+    ]
+  },
+  apply: (data, state) => {
+    const status = jobsTab(state) === 'applications' ? valueOf(state, STATE) : undefined
+    return {
+      ...data,
+      applications: data.applications.filter(
+        (a) => (!status || a.status === status) && matchesBase(a, state, applicationText)
+      )
+    }
+  },
+  shape: (view, state) => {
+    const titles: Record<string, string> =
+      jobsTab(state) === 'interviews'
+        ? { upcoming: 'Найближчі', past: 'Минулі' }
+        : { upcoming: 'Найближчі співбесіди', active: 'Активні', closed: 'Закриті' }
+    return {
+      ...view,
+      groups: view.groups.filter((g) => g.id in titles).map((g) => ({ ...g, title: titles[g.id] }))
     }
   }
 }

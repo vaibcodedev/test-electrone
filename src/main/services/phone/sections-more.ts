@@ -33,7 +33,7 @@ export async function problemsSection(
  * Which items of the calendar's feed go with which section: an item goes only with its section (a card's deadline
  * with Дошки, a debt's payment with Борги…). Terms of accesses never do, nor a kind this list doesn't know.
  */
-const ITEM_SECTION: Partial<Record<CalendarItem['source'], string>> = {
+const ITEM_SECTION: Partial<Record<CalendarItem['source'], PhoneSection>> = {
   event: 'calendar',
   card: 'boards',
   interview: 'jobs',
@@ -49,7 +49,7 @@ function itemShown(item: CalendarItem, want: ReadonlySet<PhoneSection>): boolean
       ? want.has('debts')
       : item.ref.type === 'finplan' && want.has('plans')
   const section = ITEM_SECTION[item.source]
-  return !!section && want.has(section as PhoneSection)
+  return !!section && want.has(section)
 }
 
 /**

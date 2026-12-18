@@ -89,7 +89,9 @@ async function seeded(): Promise<{
       const [col] = s.v.boards.columns(board.id)
       return (await s.v.api.cards.create({ boardId: board.id, columnId: col.id, title: 'Задача' }))
         .id
-    })()
+    })(),
+    'application.update': (await s.v.api.jobs.create({ title: 'Frontend', companyName: 'Bloom' }))
+      .id
   }
   return { snapshot: await snapshotNow(), ids }
 }

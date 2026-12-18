@@ -100,8 +100,61 @@ export const boardsSchema = z.object({
   cards: z.array(cardSchema)
 })
 
+/** Vacancies a snapshot carries at most: «Обране» first, then the newest (the page's order). */
+export const APPLICATIONS_MAX = 300
+
+/** «Вакансії»: applications without their job post and cover letter (they stay on the computer). */
+export const applicationSchema = z.object({
+  ...record,
+  favorite,
+  title: str,
+  /** The company card's name or the free text. */
+  company: str,
+  companyId: id.nullable(),
+  /** saved | applied | replied | test | interview | offer | accepted | rejected | no_reply | withdrawn */
+  status: str,
+  appliedAt: ts.nullable(),
+  url: str,
+  salaryMin: num.nullable(),
+  salaryMax: num.nullable(),
+  currency: str,
+  /** remote | office | hybrid */
+  format: str,
+  location: str,
+  contact: str,
+  followUpAt: ts.nullable(),
+  notes: str
+})
+
+/** A stage of a vacancy: an interview or a test task. */
+export const stageSchema = z.object({
+  id,
+  updatedAt: ts,
+  applicationId: id,
+  /** screening | technical | test_task | hr | final | other */
+  kind: str,
+  title: str,
+  at: ts.nullable(),
+  durationMin: num,
+  deadlineAt: ts.nullable(),
+  /** planned | done | passed | failed | cancelled */
+  status: str,
+  /** A call link or an address. */
+  location: str,
+  interviewers: str,
+  notes: str
+})
+
+export const jobsSchema = z.object({
+  applications: z.array(applicationSchema),
+  stages: z.array(stageSchema),
+  /** The company cards by name: the choice list of the vacancy form. */
+  companies: z.array(z.object({ id, name: str }))
+})
+
 export const moreSectionSchemas = {
   problems: z.array(problemSchema),
   calendar: calendarSchema,
-  boards: boardsSchema
+  boards: boardsSchema,
+  jobs: jobsSchema
 } as const

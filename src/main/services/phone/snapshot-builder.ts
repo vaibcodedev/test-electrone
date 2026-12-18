@@ -36,6 +36,7 @@ import {
   templatesSection
 } from './sections-records'
 import { boardsSection, calendarSection, problemsSection } from './sections-more'
+import { jobsSection } from './sections-work'
 import { goneLinks, hiddenTypes, phoneSafe, phoneSafeText, type HiddenLinks } from './safe-text'
 import { Favorites, TagNames, type PhoneSources } from './sources'
 
@@ -74,6 +75,9 @@ export async function buildSections(
         break
       case 'clients':
         out.clients = await clientsSection(src, tags)
+        break
+      case 'jobs':
+        out.jobs = await jobsSection(src, tags, await fav())
         break
       case 'income':
         out.income = await incomeSection(src, now, await sharedMonths())

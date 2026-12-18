@@ -26,6 +26,7 @@ import {
   wordEdit
 } from './edit-records'
 import { card, cardEdit, cardMove } from './boards'
+import { application, applicationEdit, stage } from './jobs'
 import { event, eventEdit, problem, problemEdit } from './more'
 import { SCHEMA } from './schemas'
 import type {
@@ -88,7 +89,10 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'event.update': eventEdit,
   'card.create': card,
   'card.update': cardEdit,
-  'card.move': cardMove
+  'card.move': cardMove,
+  'application.create': application,
+  'application.update': applicationEdit,
+  'stage.create': stage
 }
 
 /** What a section's «+» offers (repayments, contributions and marks start from their record). */
@@ -98,6 +102,7 @@ export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   checklists: ['checklist.create', 'checklist.start'],
   templates: ['template.create'],
   clients: ['client.create', 'project.create'],
+  jobs: ['application.create'],
   income: ['income.create', 'regular-income.create', 'withdrawal.create'],
   expenses: ['expense.create', 'subscription.create'],
   debts: ['debt.create'],
