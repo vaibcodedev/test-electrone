@@ -4,6 +4,7 @@ import { bookmarkInputSchema } from '@shared/domain/bookmarks'
 import { checklistInputSchema } from '@shared/domain/checklists'
 import { debtInputSchema } from '@shared/domain/debts'
 import { regularIncomeInputSchema } from '@shared/domain/finance'
+import { eventInputSchema } from '@shared/domain/calendar'
 import { planInputSchema } from '@shared/domain/plans'
 import {
   bookmarkCreateOp,
@@ -81,5 +82,8 @@ export const SCHEMA: Record<OpFormType, z.ZodObject> = {
   'word.update': wordCreateOp,
   'question.update': questionCreateOp,
   'problem.create': problemCreateOp,
-  'problem.update': problemCreateOp
+  'problem.update': problemCreateOp,
+  // A refined schema: its object for the limits and the required fields.
+  'event.create': eventInputSchema,
+  'event.update': eventInputSchema
 }

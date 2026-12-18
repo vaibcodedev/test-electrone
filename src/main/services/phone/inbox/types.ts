@@ -1,5 +1,6 @@
 /** What applying the phone's operations needs: the app's own API (create and update paths only) and the ledger. */
 import type { Api } from '@shared/api'
+import { editPatch } from '@shared/domain/phone/ops-edit'
 import type { PhoneSection } from '@shared/domain/phone/snapshot'
 import type { EntityType } from '@shared/entity-types'
 
@@ -40,6 +41,7 @@ export type InboxApi = {
   claude: Pick<Api['claude'], 'get' | 'create' | 'update'>
   libraries: Pick<Api['libraries'], 'get' | 'create' | 'update'>
   problems: Pick<Api['problems'], 'get' | 'create' | 'update'>
+  events: Pick<Api['events'], 'get' | 'create' | 'update'>
   bookmarks: Pick<Api['bookmarks'], 'get' | 'createFromUrl' | 'update'>
   english: Pick<Api['english'], 'get' | 'create' | 'update'>
   jobs: Pick<Api['jobs'], 'question' | 'createQuestion' | 'updateQuestion'>
@@ -84,3 +86,13 @@ export function fields<T extends { type: string }>(op: T): Omit<T, 'type'> {
   delete out.type
   return out as Omit<T, 'type'>
 }
+
+export const made = (
+  type: RecordRef['type'],
+  id: string,
+  message: string | null = null
+): Applied => ({ ref: { type, id }, message })
+
+/** What an edit changes (its fields without the record, the version it saw and its type), as a module's patch. */
+export const patchOf = <T extends { type: string }>(op: T): Partial<Omit<T, 'type' | 'id'>> =>
+  editPatch(op) as Partial<Omit<T, 'type' | 'id'>>

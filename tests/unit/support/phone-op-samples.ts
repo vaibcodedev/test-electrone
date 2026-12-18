@@ -124,7 +124,9 @@ export const OP_SAMPLES: Samples = {
     title: 'Hover на телефоні',
     solution: '@media (hover: hover)'
   },
-  'problem.update': { type: 'problem.update', ...seen, resolved: true }
+  'problem.update': { type: 'problem.update', ...seen, resolved: true },
+  'event.create': { type: 'event.create', title: 'Дзвінок', startAt: AT + 3_600_000 },
+  'event.update': { type: 'event.update', ...seen, remindMinutes: null }
 }
 
 export const OP_TYPES = Object.keys(OP_SAMPLES) as PhoneOpType[]

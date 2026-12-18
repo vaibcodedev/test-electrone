@@ -9,6 +9,7 @@ import type {
   ClientsApi,
   DebtsApi,
   EnglishApi,
+  EventsApi,
   FinanceApi,
   IdeasApi,
   JobsApi,
@@ -56,6 +57,8 @@ export interface PhoneSources {
   claude: Pick<ClaudeApi, 'list'>
   libraries: Pick<LibrariesApi, 'list'>
   problems: Pick<ProblemsApi, 'list'>
+  /** «Календар»: the page's items of the next days and the events of its own among them. */
+  events: Pick<EventsApi, 'feed' | 'get'>
   bookmarks: Pick<BookmarksApi, 'list'>
   english: Pick<EnglishApi, 'list'>
   jobs: Pick<JobsApi, 'questions'>

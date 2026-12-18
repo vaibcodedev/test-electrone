@@ -81,7 +81,8 @@ async function seeded(): Promise<{
     ).id,
     'word.update': (await s.v.api.english.create({ term: 'rollout', translation: 'в' })).id,
     'question.update': (await s.v.api.jobs.createQuestion({ question: 'Що таке замикання?' })).id,
-    'problem.update': (await k.problemsApi().create({ title: 'Hover на телефоні' })).id
+    'problem.update': (await k.problemsApi().create({ title: 'Hover на телефоні' })).id,
+    'event.update': (await s.v.api.events.create({ title: 'Дзвінок', startAt: at + 86_400_000 })).id
   }
   return { snapshot: await snapshotNow(), ids }
 }

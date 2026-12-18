@@ -269,6 +269,46 @@ function stubSources(): PhoneSources {
     notes: { list: listOf({ ...base, title: 'Нотатка', body: 'тіло', folder: '' }) },
     claude: { list: listOf({ ...base, title: 'Промпт', content: '…' }) },
     libraries: { list: listOf({ ...base, name: 'zod' }) },
+    events: {
+      feed: async () =>
+        [
+          {
+            key: 'event:r1:1',
+            source: 'event',
+            ref: { type: 'event', id: 'r1' },
+            title: 'Дзвінок',
+            startAt: NOW,
+            endAt: null,
+            allDay: false,
+            color: null,
+            done: false,
+            ...leaky
+          },
+          {
+            key: 'credential:c',
+            source: 'credential',
+            ref: { type: 'credential', id: 'c' },
+            title: SECRET,
+            startAt: NOW,
+            endAt: null,
+            allDay: true,
+            color: null,
+            done: false
+          }
+        ] as never,
+      get: async () =>
+        ({
+          ...base,
+          title: 'Дзвінок',
+          startAt: NOW,
+          endAt: null,
+          allDay: false,
+          remindMinutes: 15,
+          remind2Minutes: null,
+          recurrence: 'none',
+          sourceType: null
+        }) as never
+    },
     problems: {
       list: listOf({
         ...base,

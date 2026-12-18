@@ -130,3 +130,86 @@ describe('Проблеми', () => {
     expect(open?.view.groups.flatMap((g) => g.entries.map((e) => e.title))).toEqual(['Відкрита'])
   })
 })
+
+describe('Календар', () => {
+  const HOUR = 3_600_000
+  const DAY = 24 * HOUR
+
+  it('the next 30 days: own events with their repeat, debts only with Борги, nothing of accesses', async () => {
+    const now = s.clock.now
+    const events = s.v.api.events
+    // As container.ts wires it: debts and plans put their dates on the calendar.
+    s.v.calendar.addFeedProvider((from, to) => s.fin.calendarFeed(from, to))
+    const call = await events.create({ title: 'Дзвінок', startAt: now + HOUR, remindMinutes: 30 })
+    await events.create({ title: 'Стендап', startAt: now + 2 * HOUR, recurrence: 'daily' })
+    await events.create({ title: 'Через рік', startAt: now + 365 * DAY })
+    await s.fin.debts.api().create({
+      title: 'Кредитка Таємна',
+      startBalance: 1000,
+      startAt: now - DAY,
+      dueAt: now + 5 * DAY
+    })
+    const snap = await snapshotOf(['calendar'])
+    const cal = snap.sections.calendar!
+    expect(cal.events.map((e) => e.title).sort()).toEqual(['Дзвінок', 'Стендап'])
+    expect(cal.items.filter((i) => i.title === 'Стендап').length).toBeGreaterThanOrEqual(30)
+    expect(cal.events.find((e) => e.id === call.id)?.remindMinutes).toBe(30)
+    expect(JSON.stringify(cal)).not.toContain('Кредитка Таємна')
+    expect(JSON.stringify(cal)).not.toContain('Через рік')
+    const withDebts = await snapshotOf(['calendar', 'debts'])
+    expect(withDebts.sections.calendar?.items.some((i) => i.source === 'finance')).toBe(true)
+  })
+
+  it('grouped by day from the phone’s today; an event opens with its reminder as words', async () => {
+    const now = s.clock.now
+    await s.v.api.events.create({ title: 'Сьогодні', startAt: now + HOUR })
+    await s.v.api.events.create({ title: 'Завтра', startAt: now + DAY, allDay: true })
+    await s.v.api.events.create({ title: 'Пізніше', startAt: now + 10 * DAY })
+    const snap = await snapshotOf(['calendar'])
+    const { calendarGroups } = await import('../../src/mobile/model/calendar')
+    const groups = calendarGroups(snap.sections.calendar!, now)
+    const titles = (id: string): string[] =>
+      groups.groups.find((g) => g.id === id)?.entries.map((e) => e.title) ?? []
+    expect(titles('today')).toEqual(['Сьогодні'])
+    expect(titles('tomorrow')).toEqual(['Завтра'])
+    expect(titles('later')).toEqual(['Пізніше'])
+    const today = groups.groups[0].entries[0]
+    expect(today.key).toMatch(/^ev-/)
+    expect(JSON.stringify(today.blocks)).toContain('За 15 хвилин')
+    // A day later the phone no longer shows what has passed.
+    const next = calendarGroups(snap.sections.calendar!, now + 2 * DAY)
+    expect(next.groups.flatMap((g) => g.entries.map((e) => e.title))).toEqual(['Пізніше'])
+  })
+
+  it('added and changed on the phone; the end may not come before the start', async () => {
+    const now = s.clock.now
+    expect(
+      await run({ type: 'event.create', title: 'Лікар', startAt: now + DAY, remindMinutes: 60 })
+    ).toEqual({ state: 'applied', message: null })
+    const [made] = await s.v.api.events.list()
+    expect(made).toMatchObject({ title: 'Лікар', remindMinutes: 60, recurrence: 'none' })
+    await tick()
+    expect(
+      await run({ type: 'event.update', id: made.id, baseUpdatedAt: made.updatedAt, endAt: now })
+    ).toMatchObject({ state: 'rejected' })
+    expect(
+      await run({
+        type: 'event.update',
+        id: made.id,
+        baseUpdatedAt: made.updatedAt,
+        startAt: now + 2 * DAY
+      })
+    ).toEqual({ state: 'applied', message: null })
+    expect((await s.v.api.events.get(made.id))?.startAt).toBe(now + 2 * DAY)
+    // The form refuses an end before the start before it is sent.
+    const snapshot = await snapshotOf(['calendar'])
+    const ctx: FormContext = { snapshot, now }
+    const op = buildOp(FORMS['event.create'], ctx, {
+      ...FORMS['event.create'].initial(ctx),
+      title: 'x',
+      endAt: now - DAY
+    })
+    const { phoneOpSchema } = await import('@shared/domain/phone/ops')
+    expect(phoneOpSchema.safeParse(op).success).toBe(false)
+  })
+})

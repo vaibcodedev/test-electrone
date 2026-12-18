@@ -19,6 +19,7 @@ import {
   templateGroups,
   wordGroups
 } from './records'
+import { calendarGroups } from './calendar'
 import { problemGroups } from './records-more'
 import type { PendingItem } from './pending'
 import type { Entry, Group, SectionView } from './types'
@@ -26,6 +27,7 @@ import type { Entry, Group, SectionView } from './types'
 const BUILD: {
   [S in PhoneSection]: (data: NonNullable<SnapshotSections[S]>) => Group[] | SectionParts
 } = {
+  calendar: (data) => calendarGroups(data),
   checklists: checklistGroups,
   templates: templateGroups,
   clients: clientGroups,

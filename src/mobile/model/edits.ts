@@ -41,7 +41,8 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'bookmark.update': ['bookmarks'],
   'word.update': ['english'],
   'question.update': ['questions'],
-  'problem.update': ['problems']
+  'problem.update': ['problems'],
+  'event.update': ['calendar', 'events']
 }
 
 function listOf(sections: SnapshotSections, op: PhoneEditOpType): List | undefined {
@@ -64,7 +65,8 @@ const KEY_PREFIX: Partial<Record<PhoneEditOpType, string>> = {
   'income.update': 'o-',
   'regular-income.update': 'ri-',
   'expense.update': 'e-',
-  'subscription.update': 'r-'
+  'subscription.update': 'r-',
+  'event.update': 'ev-'
 }
 
 /** The record's address in its section. */
@@ -191,7 +193,8 @@ export function markEdited(sections: SectionView[], view: OutboxSnapshotView): S
     groups: s.groups.map((g) => ({
       ...g,
       entries: g.entries.map((e) => {
-        const mark = marks.get(`${s.id}/${e.key}`)
+        // A record of a month or a day (`ri-<id>@<yyyy-mm>`, an event's occurrence) is marked as its record.
+        const mark = marks.get(`${s.id}/${e.key}`) ?? marks.get(`${s.id}/${e.key.split('@')[0]}`)
         return mark ? { ...e, marks: [mark, ...(e.marks ?? [])] } : e
       })
     }))

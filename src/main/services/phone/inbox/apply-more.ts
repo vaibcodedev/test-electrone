@@ -1,21 +1,25 @@
 /**
  * The phone's operations in the sections it got later (ops-more.ts): new records through the module's create, changes
  * through its update after edit-guard.ts (the version the phone saw, hidden links kept). Ids an operation names are
- * checked first.
+ * checked first. Problems and events here; boards, vacancies and freelance — their own files.
  */
-import type { PhoneOpOf } from '@shared/domain/phone/ops'
-import { editPatch } from '@shared/domain/phone/ops-edit'
+import type { PhoneOp, PhoneOpOf } from '@shared/domain/phone/ops'
+import { EVENT_END_ERROR, type MoreOpType } from '@shared/domain/phone/ops-more'
+import type { EntityType } from '@shared/entity-types'
+import { UserError } from '../../../core/util'
 import { guardTexts, sameVersion } from './edit-guard'
-import { fields, type Applied, type ApplyContext, type RecordRef } from './types'
+import { fields, made, patchOf, type Applied, type ApplyContext } from './types'
 
-const made = (type: RecordRef['type'], id: string, message: string | null = null): Applied => ({
-  ref: { type, id },
-  message
-})
+export const EVENT_OWNED =
+  'Цю подію веде інший розділ (етап вакансії) — змініть її там, на комп’ютері'
 
-/** What an edit changes, typed as the module's patch takes it. */
-const patchOf = <T extends { type: string }>(op: T): Partial<Omit<T, 'type' | 'id'>> =>
-  editPatch(op) as Partial<Omit<T, 'type' | 'id'>>
+/** What the windows reload after an operation (the same types the app's own writes announce). */
+export const MORE_CHANGED: Record<MoreOpType, EntityType[]> = {
+  'problem.create': ['problem'],
+  'problem.update': ['problem'],
+  'event.create': ['event'],
+  'event.update': ['event']
+}
 
 export async function createProblem(
   ctx: ApplyContext,
@@ -32,4 +36,44 @@ export async function editProblem(
   const current = sameVersion(await a.get(op.id), op.baseUpdatedAt)
   await a.update({ id: op.id, patch: await guardTexts(ctx, patchOf(op), current) })
   return made('problem', op.id)
+}
+
+export async function createEvent(
+  ctx: ApplyContext,
+  op: PhoneOpOf<'event.create'>
+): Promise<Applied> {
+  return made('event', (await ctx.api.events.create(fields(op))).id)
+}
+
+/** The event's own fields; the end may not come before the start, as the desktop's dialog says. */
+export async function editEvent(
+  ctx: ApplyContext,
+  op: PhoneOpOf<'event.update'>
+): Promise<Applied> {
+  const a = ctx.api.events
+  const current = sameVersion(await a.get(op.id), op.baseUpdatedAt)
+  if (current.sourceType) throw new UserError(EVENT_OWNED)
+  const patch = await guardTexts(ctx, patchOf(op), current)
+  const start = patch.startAt ?? current.startAt
+  const end = patch.endAt === undefined ? current.endAt : patch.endAt
+  if (end !== null && end < start) throw new UserError(EVENT_END_ERROR)
+  await a.update({ id: op.id, patch })
+  return made('event', op.id)
+}
+
+/** One operation of ops-more.ts → the module that owns it. */
+export async function applyMore(
+  ctx: ApplyContext,
+  op: Extract<PhoneOp, { type: MoreOpType }>
+): Promise<Applied> {
+  switch (op.type) {
+    case 'problem.create':
+      return createProblem(ctx, op)
+    case 'problem.update':
+      return editProblem(ctx, op)
+    case 'event.create':
+      return createEvent(ctx, op)
+    case 'event.update':
+      return editEvent(ctx, op)
+  }
 }

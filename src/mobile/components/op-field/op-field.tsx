@@ -158,6 +158,7 @@ function control(
           id={id}
           value={typeof value === 'number' ? value : null}
           onChange={set}
+          withTime={f.withTime?.(draft) ?? false}
           clearable={!!f.nullable}
           className="[&_button]:h-11"
         />

@@ -4,7 +4,7 @@
  * snapshot: an older Vault never sends them, an older phone app drops them unread.
  */
 import { z } from 'zod'
-import { favorite, record, str } from './fields'
+import { favorite, id, num, record, str, ts } from './fields'
 
 /** «Проблеми»: what went wrong and how it was solved. No local project: it never reaches the phone. */
 export const problemSchema = z.object({
@@ -20,6 +20,51 @@ export const problemSchema = z.object({
   resolved: z.boolean()
 })
 
+/** Days of «Календар» a snapshot carries, from the start of the day it was made. */
+export const CALENDAR_DAYS = 30
+
+/**
+ * One item of the calendar as Vault's page places it: an event of its own, or a dated record of another section the
+ * phone is sent (a card's deadline, an interview, a payment…). `source` — CalendarItem['source']; `refType` / `refId` —
+ * the record it opens (an event, a card, a vacancy…).
+ */
+export const calendarItemSchema = z.object({
+  key: str,
+  source: str,
+  refType: str,
+  refId: id,
+  title: str,
+  startAt: ts,
+  endAt: ts.nullable(),
+  allDay: z.boolean(),
+  done: z.boolean(),
+  color: str.nullable()
+})
+
+/** An event of the calendar's own (not one another section keeps in sync): what «Редагувати» changes. */
+export const calendarEventSchema = z.object({
+  ...record,
+  title: str,
+  description: str,
+  startAt: ts,
+  endAt: ts.nullable(),
+  allDay: z.boolean(),
+  /** Minutes before the start; null — none. Only shown: the phone never reminds. */
+  remindMinutes: num.nullable(),
+  remind2Minutes: num.nullable(),
+  /** none | daily | weekly | monthly | yearly */
+  recurrence: str
+})
+
+export const calendarSchema = z.object({
+  /** The days the items cover: [from, to]. */
+  from: ts,
+  to: ts,
+  items: z.array(calendarItemSchema),
+  events: z.array(calendarEventSchema)
+})
+
 export const moreSectionSchemas = {
-  problems: z.array(problemSchema)
+  problems: z.array(problemSchema),
+  calendar: calendarSchema
 } as const
