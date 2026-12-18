@@ -4,7 +4,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { ChecklistItem } from '@shared/domain/checklists'
 import { useApiMutation } from '@/api/query'
-import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { useDetailMode } from '@/components/common/record/detail-mode-model'
 import { IconAction } from '@/components/common/actions/icon-action'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -20,13 +20,18 @@ import { checklistItemMenu } from '../../model/menu'
 const ROW_ACTION =
   'text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100'
 
-/** One checklist item: a tickable step in a run, a plain step in a template; text and hint editable in place. */
+/**
+ * One checklist item: a tickable step in a run, a plain step in a template; text and hint editable in place. A run
+ * that saves itself (saveModel 'auto') is for ticking: its text toggles the tick, the pencil (or «Змінити») edits.
+ */
 export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }): ReactElement {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     transition: SORTABLE_TRANSITION
   })
-  const readOnly = useReadOnly()
+  const mode = useDetailMode()
+  const readOnly = !mode.editing
+  const ticking = isRun && !!mode.auto
   const update = useApiMutation('checklists', 'updateItem')
   const remove = useApiMutation('checklists', 'removeItem')
   const [editing, setEditing] = useState<false | 'text' | 'hint'>(false)
@@ -116,19 +121,7 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
           <span className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />
         )}
         <div className="min-w-0 flex-1">
-          {readOnly ? (
-            isRun ? (
-              // A tick works while reading: the text is the checkbox's label and toggles it too.
-              <Label
-                htmlFor={cbId}
-                className="flex cursor-pointer flex-col items-start gap-0 leading-normal font-normal text-foreground overflow-hidden"
-              >
-                {label}
-              </Label>
-            ) : (
-              <div className="flex flex-col">{label}</div>
-            )
-          ) : editing ? (
+          {editing && !readOnly ? (
             <div
               className="flex flex-col gap-1.5"
               // Leaving the pair of fields (not moving between them) saves, like Enter does.
@@ -156,6 +149,18 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
                 className="text-caption"
               />
             </div>
+          ) : readOnly || ticking ? (
+            isRun ? (
+              // A run is for ticking: the text is the checkbox's label and toggles it too.
+              <Label
+                htmlFor={cbId}
+                className="flex cursor-pointer flex-col items-start gap-0 leading-normal font-normal text-foreground overflow-hidden"
+              >
+                {label}
+              </Label>
+            ) : (
+              <div className="flex flex-col">{label}</div>
+            )
           ) : (
             // Editable in place, like InlineTitle: a tint and a pencil on hover / focus say the text can be changed.
             <div className="flex flex-col items-start gap-1.5">
@@ -185,12 +190,25 @@ export function ItemRow({ item, isRun }: { item: ChecklistItem; isRun: boolean }
             </div>
           )}
         </div>
+        {ticking && !editing && (
+          <IconAction
+            label="Змінити пункт"
+            onClick={() => startEditing()}
+            className={cn('mt-0.5', ROW_ACTION)}
+          >
+            <Pencil />
+          </IconAction>
+        )}
         <IconAction
           label="Видалити пункт"
           data-edit-only
           onClick={() => remove.mutate(item.id)}
-          // Always visible while editing: the step can be removed without hunting for it.
-          className="mt-0.5 text-muted-foreground hover:text-destructive"
+          // Always visible in a template being edited: the step can be removed without hunting for it. A run is for
+          // ticking: there it shows under the pointer or focus, like the pencil.
+          className={cn(
+            'mt-0.5 text-muted-foreground hover:text-destructive',
+            ticking && ROW_ACTION
+          )}
         >
           <Trash2 />
         </IconAction>

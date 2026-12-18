@@ -71,8 +71,10 @@ export abstract class MediaComponents {
       table: uiComponents,
       searchDoc: (r) => ({ title: r.title, body: `${r.description}\n${r.code}` }),
       summary: (r) => ({ title: r.title, subtitle: r.language.toUpperCase() }),
-      draft: {
+      // Created from a typed title now (saveModel 'auto'); empty «Новий компонент» of older versions go once.
+      oldDrafts: {
         titleField: 'title',
+        titles: ['Новий компонент', 'Новый компонент'],
         contentFields: ['description', 'sourceUrl', 'coverPath', 'code']
       },
       onPurge: (r) => m.files.remove(r.coverPath),
@@ -96,7 +98,18 @@ export abstract class MediaComponents {
     const moodboard: EntityDescriptor = {
       type: 'moodboard',
       table: moodboards,
-      draft: { titleField: 'title', contentFields: ['description'] },
+      oldDrafts: {
+        titleField: 'title',
+        titles: ['Нова добірка', 'Новая подборка'],
+        contentFields: ['description'],
+        // A board with designs in it is not empty, whatever its name.
+        hasChildren: (id) =>
+          !!this.db
+            .select({ id: moodboardItems.designId })
+            .from(moodboardItems)
+            .where(eq(moodboardItems.moodboardId, id))
+            .get()
+      },
       searchDoc: (r) => ({ title: r.title, body: r.description }),
       summary: (r) => ({
         title: r.title,

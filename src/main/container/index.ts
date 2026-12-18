@@ -284,6 +284,7 @@ export class Container extends ContainerDomains {
     housekeep('rates', () => this.rates.start())
     housekeep('trash purge', () => this.trash.purgeExpired())
     housekeep('stale drafts', () => this.trash.purgeStaleDrafts())
+    housekeep('old drafts', () => this.oldDrafts.run())
     // A newer bundled extension goes to the folder Chrome loads (async; logs and never throws).
     void this.extensionFolder.sync()
     setInterval(() => housekeep('trash purge', () => this.trash.purgeExpired()), 6 * 3600_000)

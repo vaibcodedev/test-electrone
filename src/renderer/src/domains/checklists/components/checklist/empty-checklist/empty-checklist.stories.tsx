@@ -8,8 +8,6 @@ const meta = {
   args: {
     checklistId: 'c1',
     isRun: false,
-    editing: false,
-    onStartAdding: () => undefined,
     inputRef: createRef<HTMLInputElement>()
   }
 } satisfies Meta<typeof EmptyChecklist>
@@ -17,6 +15,5 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const TemplateReading: Story = {}
-export const TemplateEditing: Story = { args: { editing: true } }
+export const Template: Story = {}
 export const Run: Story = { args: { isRun: true } }

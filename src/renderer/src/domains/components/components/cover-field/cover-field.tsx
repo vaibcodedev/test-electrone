@@ -15,7 +15,7 @@ import { FittedImage } from '@/components/common/media/fitted-image'
 import { MissingFile } from '@/components/common/media/missing-file'
 import { Empty, EmptyDescription, EmptyMedia } from '@/components/ui/empty'
 
-/** Screenshot / GIF of the component: drop, paste (Ctrl+V) or take from clipboard — while editing. */
+/** Screenshot / GIF of the component: drop, paste (Ctrl+V) or take from clipboard — each an explicit action. */
 export function CoverField({
   item
 }: {
@@ -30,7 +30,7 @@ export function CoverField({
     if (sources[0]) setCover.mutate({ id: item.id, source: sources[0] })
   }
   const { isOver, props } = useFileDrop(apply, { accept: isImageFile })
-  // Ctrl+V anywhere on the page changes the record: only after «Редагувати».
+  // Ctrl+V outside a field changes the record: only while it can be edited (always, for a component).
   usePasteFiles(apply, !readOnly)
 
   if (readOnly && !item.coverPath) return null

@@ -16,6 +16,7 @@ import { PDF_LIMITS } from '../services/pdf-text/extract'
 import { extractPdfInWorker } from '../services/pdf-text/run-worker'
 import { RevisionService } from '../services/revision-service'
 import { TrashService } from '../services/trash-service'
+import { OldDraftSweep } from '../services/old-draft-sweep'
 import { SecretBox } from '../services/secret-box'
 import { TimerService } from '../services/timer/timer-service'
 import type { ModuleContext } from '../domains/context'
@@ -95,6 +96,14 @@ export abstract class ContainerBase {
     attachments: this.attachments,
     search: this.search,
     files: this.files
+  })
+
+  /** Once after the update: empty «Нова …» of older versions to the trash (init runs it). */
+  readonly oldDrafts = new OldDraftSweep({
+    repo: { ctx: this.db, tags: this.tags, search: this.search },
+    registry: this.registry,
+    mentions: this.mentions,
+    ledger: this.config
   })
 
   protected readonly moduleCtx: ModuleContext = {

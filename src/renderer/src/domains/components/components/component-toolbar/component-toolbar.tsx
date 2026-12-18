@@ -19,8 +19,8 @@ import { BackLink } from '@/components/common/record/back-link'
 import { LAYOUTS, LIMITS, type Layout } from '../../model/constants'
 
 /**
- * Back · title · language (record fields, follow the view/edit mode) · layout (a view setting, always
- * switchable) · pin · trash · «Редагувати» / «Скасувати»·«Зберегти».
+ * Back · title · language (record fields) · layout (a view setting) · pin · trash · the saving state (the record
+ * saves itself, saveModel 'auto').
  */
 export function ComponentToolbar({
   item,
@@ -48,12 +48,12 @@ export function ComponentToolbar({
     // items-start: with a two-line title the controls stay next to its first line. pl-3 / pr-5: the edges of the
     // editor under it (its p-3, plus the 8px scrollbar lane on the right).
     <header className="flex flex-wrap items-start gap-3 border-b border-border py-3 pr-5 pl-3">
-      {/* The way back of every record page (BackLink), on the title's first line (h-9). Esc while reading goes back
-          to the gallery; while editing Esc leaves editing (EditToggle). */}
+      {/* The way back of every record page (BackLink), on the title's first line (h-9). Esc goes back to the gallery
+          once the last save landed (confirmClose). */}
       <div className="flex h-9 items-center">
         <BackLink
           label="Компоненти"
-          closesDetail={!mode.editing}
+          closesDetail={!mode.editing || !!mode.auto}
           onClick={() => (mode.confirmClose ? mode.confirmClose(onBack) : onBack())}
         />
       </div>
@@ -65,7 +65,7 @@ export function ComponentToolbar({
             onChange={onTitle}
             maxLength={LIMITS.title}
             // 2lh + the top padding only (as InlineTitle): any more showed the tops of a third line.
-            className={mode.editing ? 'max-h-[calc(2lh+0.25rem)] overflow-y-auto' : 'line-clamp-2'}
+            className="max-h-[calc(2lh+0.25rem)] overflow-y-auto"
           />
         </div>
         {/* Every control is centred on the title's first line (h-9): the language badge and the layout switch sat at different heights. */}

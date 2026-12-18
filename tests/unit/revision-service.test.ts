@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { eq } from 'drizzle-orm'
 import { applicationStages } from '@main/db/schema'
+import type { BookmarksApi } from '@shared/api'
+import { KnowledgeModule } from '@main/domains/knowledge'
 import { openVault, type Vault } from './support/vault'
 import { HOUR, stageEvents, vacancyWithInterview } from './support/jobs'
 
@@ -96,23 +98,28 @@ describe('«Скасувати» on a checklist rolls its items back', () => {
 })
 
 describe('«Зберегти» on a new record keeps it, even under the default title and empty', () => {
-  it('a saved empty «Нова добірка» is no longer an empty draft: leaving keeps it, a new one is added', async () => {
-    const first = await v.api.moodboards.create({ title: 'Нова добірка' })
-    const ref = { type: 'moodboard' as const, id: first.id }
+  // Bookmarks: the one type with drafts (the knowledge module is not part of the test Vault).
+  const bookmarks = (): BookmarksApi => {
+    const knowledge = new KnowledgeModule(v.m)
+    for (const d of knowledge.descriptors) v.registry.register(d)
+    return knowledge.bookmarksApi()
+  }
+
+  it('a saved empty «Нова закладка» is no longer an empty draft: leaving keeps it, a new one is added', async () => {
+    const bm = bookmarks()
+    const first = await bm.create({ title: 'Нова закладка', url: '' })
+    const ref = { type: 'bookmark' as const, id: first.id }
     expect(v.revisions.keep(ref)).toBe(true)
-    // Leaving the page asks main to discard an empty draft: the saved one stays.
+    // Leaving the record asks main to discard an empty draft: the saved one stays.
     expect(v.trash.discardDraft(ref)).toBe(false)
     // «+ Створити» reuses an untouched empty draft; the saved one is not reused.
-    const second = await v.api.moodboards.create({ title: 'Нова добірка' })
+    const second = await bm.create({ title: 'Нова закладка', url: '' })
     expect(second.id).not.toBe(first.id)
-    expect((await v.api.moodboards.list({})).map((m) => m.id).sort()).toEqual(
-      [first.id, second.id].sort()
-    )
   })
 
   it('without «Зберегти» an untouched draft still goes, and a record edited before is left alone', async () => {
-    const draft = await v.api.moodboards.create({ title: 'Нова добірка' })
-    expect(v.trash.discardDraft({ type: 'moodboard', id: draft.id })).toBe(true)
+    const draft = await bookmarks().create({ title: 'Нова закладка', url: '' })
+    expect(v.trash.discardDraft({ type: 'bookmark', id: draft.id })).toBe(true)
 
     const edited = await v.api.moodboards.create({ title: 'Дашборди' })
     await v.api.moodboards.update({ id: edited.id, patch: { title: 'Темні дашборди' } })

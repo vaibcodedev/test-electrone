@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test, uid } from './fixtures'
+import { expect, test, uid, type VaultWindow } from './fixtures'
 
 /**
  * Records that save themselves (`saveModel: 'auto'`, docs/design-system.md → Перегляд і редагування запису), on
@@ -98,4 +98,81 @@ test('«На всю сторінку» covers the page, Esc brings it back besid
   await expect(pane(win)).toBeVisible()
   await win.keyboard.press('Escape')
   await expect(pane(win)).toHaveCount(0)
+})
+
+test('a component: created from its title, saves itself; «+ Опис» opens the field', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  const title = `Кнопка ${uid()}`
+  await go('/components')
+  const field = win.getByRole('textbox', { name: 'Новий компонент', exact: true })
+  await expect(field).toBeVisible()
+  await win.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await win.keyboard.press('n')
+  await expect(field).toBeFocused()
+  await win.keyboard.type(title)
+  await win.keyboard.press('Enter')
+  await expect
+    .poll(() => win.evaluate(() => location.hash.slice(1).split('?')[0]))
+    .toMatch(/^\/components\/.+/)
+  const [created] = await rpc('components.list', { search: title })
+  try {
+    await expect(win.locator('[data-save-model="auto"]').first()).toBeVisible()
+    await expect(win.locator('[data-edit-detail], [data-save]')).toHaveCount(0)
+    await expect(win.getByRole('button', { name: 'Вставити приклад' })).toBeVisible()
+    await win.getByRole('button', { name: 'Опис', exact: true }).click()
+    await win.keyboard.type('Головна дія форми')
+    await expect
+      .poll(async () => (await rpc('components.get', created.id)).description)
+      .toBe('Головна дія форми')
+    await expect(status(win)).toHaveAttribute('data-save-status', 'saved')
+  } finally {
+    await rpc('components.remove', created.id)
+  }
+})
+
+test('a design: the title saves itself, the kind is a chip, ← → still step through the gallery', async ({
+  vault
+}) => {
+  const { win, rpc, go } = vault
+  const ids: string[] = await win.evaluate(async () => {
+    const out: string[] = []
+    for (const color of ['#2266aa', '#aa6622']) {
+      const c = document.createElement('canvas')
+      c.width = 120
+      c.height = 90
+      const x = c.getContext('2d')!
+      x.fillStyle = color
+      x.fillRect(0, 0, 120, 90)
+      const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'))
+      const res = await (window as VaultWindow).vault.rpc<{ id: string }>('designs.importImage', {
+        source: {
+          kind: 'bytes',
+          name: `auto ${color}.png`,
+          mime: 'image/png',
+          data: new Uint8Array(await blob.arrayBuffer())
+        }
+      })
+      out.push(res.data?.id ?? '')
+    }
+    return out
+  })
+  try {
+    await go(`/designs?open=${ids[1]}`)
+    const dialog = win.getByRole('dialog')
+    await expect(dialog.locator('[data-save-model="auto"]').first()).toBeVisible()
+    const name = dialog.getByRole('textbox', { name: 'Назва', exact: true })
+    await name.fill('Лендинг кав’ярні')
+    await expect.poll(async () => (await rpc('designs.get', ids[1])).title).toBe('Лендинг кав’ярні')
+    await dialog.getByRole('button', { name: /^Тип: / }).click()
+    await win.getByRole('menuitemradio', { name: 'Лендинг' }).click()
+    await expect.poll(async () => (await rpc('designs.get', ids[1])).kind).toBe('landing')
+    // An empty link is folded into «+ Оригінал».
+    await expect(dialog.getByRole('button', { name: 'Оригінал', exact: true })).toBeVisible()
+    // The arrows work in a design that saves itself (an explicit record being edited would hold them).
+    await expect(dialog.getByRole('button', { name: 'Наступний дизайн' })).toBeVisible()
+  } finally {
+    for (const id of ids) await rpc('designs.remove', id)
+  }
 })

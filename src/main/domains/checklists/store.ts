@@ -72,9 +72,11 @@ export abstract class ChecklistsStore {
         // A tick is work on the run, not an edit of the list.
         ignore: ['done', 'doneAt']
       },
-      // An imported template or a run keeps the default title but has items: it is not an empty draft.
-      draft: {
+      // Created from a typed title now (saveModel 'auto'); empty «Новий чек-лист» of older versions go once. An
+      // imported template or a run keeps the default title but has items: it is not an empty draft.
+      oldDrafts: {
         titleField: 'title',
+        titles: ['Новий чек-лист', 'Новый чек-лист'],
         contentFields: ['description'],
         hasChildren: (id) =>
           !!m.db.orm

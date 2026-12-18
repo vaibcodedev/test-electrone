@@ -12,6 +12,7 @@ import { RecordActions } from '@/components/common/record/record-actions'
 import { BackLink } from '@/components/common/record/back-link'
 import { RecordMode } from '@/components/common/record/record-mode'
 import { useRecordMode } from '@/components/common/record/use-record-mode'
+import { useStillCurrent } from '@/hooks/record/use-still-current'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { LinksPanel } from '@/components/common/record/links-panel'
 import { MentionsPanel } from '@/components/common/record/mentions-panel'
@@ -43,7 +44,11 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
   const fields = useBoardFields(board)
   const [pickerOpen, setPickerOpen] = useState(false)
   const mode = useRecordMode(board.id, 'moodboard')
-  const close = (): void => void navigate('/designs')
+  // Esc / ✕ / «← Галерея» wait for the last save: by then the person may be on another page — don't pull them back.
+  const stillHere = useStillCurrent(board.id)
+  const close = (): void => {
+    if (stillHere()) void navigate('/designs')
+  }
   // A design opens over the board (the gallery's dialog), ?open= like everywhere; the board stays underneath.
   const [openDesign, setOpenDesign] = useOpenParam()
   const { gridRef, headerRef, asideRef, gridStyle, headerStyle, asideStyle, mainStyle } =
@@ -66,12 +71,13 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
         <RecordMode mode={mode}>
           {/* Fixed: the way back, the board's actions and adding designs. Everything else scrolls with the grid —
               a long list of links used to grow this header until the grid had no room and nothing scrolled.
-              The record header of every editor: back, pin, trash (restorable, so no question), edit, ✕ — Esc closes. */}
+              The record header of every editor: back, pin, trash (restorable, so no question), the saving state, ✕ —
+              Esc closes once the last save landed. */}
           <RecordActions
             className="px-8 pt-6 pb-3"
             entity={{ type: 'moodboard', id: board.id }}
             mode={mode}
-            // The same exit as ✕: asks about unsaved changes, an untouched new board isn't kept.
+            // The same exit as ✕: the last save lands first.
             back={
               <BackLink
                 label="Галерея"
@@ -80,7 +86,7 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
             }
             extra={
               // Quick actions: they fill the board and work in both modes. The slot makes N press «Додати
-              // дизайни»; it sits here, not on the whole header, so N never finds «Зберегти» while editing.
+              // дизайни»; it sits here, not on the whole header.
               <div data-slot="page-header" className="flex flex-wrap gap-2">
                 <PickImagesButton
                   onSources={(s) => void importSources(s)}
@@ -110,7 +116,6 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
                   ref={headerRef}
                   style={headerStyle}
                   fields={fields}
-                  editing={mode.editing}
                   tags={board.tags}
                 />
                 {/* The record aside's column: «Зв’язати» next to its label; long lists fold to five. A link made

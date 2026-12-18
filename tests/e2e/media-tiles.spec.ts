@@ -69,7 +69,10 @@ test('галерея: дії над кутом картинки — при на�
   await card.click({ position: { x: 40, y: 40 } })
   await expect.poll(() => openParam(win)).toBe(design.id)
   const dialog = win.getByRole('dialog')
-  await expect(dialog.getByRole('heading', { name: design.title })).toBeVisible()
+  // A design saves itself (saveModel 'auto'): its title is a field at once.
+  await expect(dialog.getByRole('textbox', { name: 'Назва', exact: true })).toHaveValue(
+    design.title
+  )
   // Esc first closes whatever inner popover still holds focus, then the dialog (as in flows2-media).
   await expect(async () => {
     await win.keyboard.press('Escape')

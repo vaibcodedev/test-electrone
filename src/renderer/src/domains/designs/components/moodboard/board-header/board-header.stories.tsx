@@ -5,23 +5,11 @@ import { useBoardFields } from '../../../hooks/use-board-fields'
 import { MOODBOARD_DETAILS, MOODBOARD_EMPTY } from '../../designs.fixtures'
 import { BoardHeader } from './'
 
-function Connected({
-  board,
-  editing
-}: {
-  board: MoodboardDetails
-  editing: boolean
-}): ReactElement {
+function Connected({ board }: { board: MoodboardDetails }): ReactElement {
   const fields = useBoardFields(board)
   return (
     <div className="w-160">
-      <BoardHeader
-        ref={createRef<HTMLElement>()}
-        style={{}}
-        fields={fields}
-        editing={editing}
-        tags={board.tags}
-      />
+      <BoardHeader ref={createRef<HTMLElement>()} style={{}} fields={fields} tags={board.tags} />
     </div>
   )
 }
@@ -29,12 +17,13 @@ function Connected({
 const meta = {
   title: 'Domains/Designs/MoodboardHeader',
   component: Connected,
-  args: { board: MOODBOARD_DETAILS, editing: false }
+  args: { board: MOODBOARD_DETAILS }
 } satisfies Meta<typeof Connected>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const View: Story = {}
-export const Edit: Story = { args: { editing: true } }
+/** Always editable (saveModel 'auto'): the description is a field. */
+export const Default: Story = {}
+/** No description yet: «+ Опис». */
 export const NearlyEmpty: Story = { args: { board: { ...MOODBOARD_EMPTY, designs: [] } } }

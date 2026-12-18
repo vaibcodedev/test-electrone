@@ -1,6 +1,5 @@
 import { useState, type ReactElement } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Plus } from 'lucide-react'
 import { useApi, useApiMutation, useInfiniteApi } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/data/virtual-list'
@@ -13,7 +12,7 @@ import { TagFilter } from '@/components/common/record/tags'
 import { Page, PageHeader } from '@/components/layouts/page'
 import { FavoriteFilter } from '@/components/common/data/favorite-filter'
 import { ImportButton } from '@/components/common/data/import-dialog'
-import { Button } from '@/components/ui/button'
+import { QuickCreate } from '@/components/common/record/quick-create'
 import { noResultsHint } from '@/components/common/data/filter-helpers'
 import { TILES } from '../model/skeleton'
 import { LaunchDialog } from '../components/launch-dialog'
@@ -39,9 +38,9 @@ export function ChecklistsPage(): ReactElement {
     favorite: favorite || undefined
   })
   const { data: counts } = useApi('checklists', 'counts')
-  const create = useApiMutation('checklists', 'create', {
-    onSuccess: (c) => navigate(`/checklists/${c.id}`)
-  })
+  // A template is created from a typed title only (saveModel 'auto': no empty «Новий чек-лист» in the list); it opens
+  // with the caret in «Додати пункт» (?add=1). Runs come from «Запустити».
+  const create = useApiMutation('checklists', 'create', { openInEdit: false })
 
   return (
     <Page>
@@ -54,13 +53,6 @@ export function ChecklistsPage(): ReactElement {
               kind="checklist"
               onImported={(id) => id && navigate(`/checklists/${id}`)}
             />
-            <Button
-              variant="lime"
-              disabled={create.isPending}
-              onClick={() => create.mutate({ title: 'Новий чек-лист', kind: 'template' })}
-            >
-              <Plus /> Шаблон
-            </Button>
           </>
         }
       >
@@ -87,7 +79,19 @@ export function ChecklistsPage(): ReactElement {
           }
         />
       </PageHeader>
-      <div className="flex min-h-0 flex-1 flex-col px-8 pb-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 px-8 pb-6">
+        {tab === 'template' && (
+          // -mx-1: the field's own room for the focus ring, so its edge lines up with the tiles.
+          <div className="-mx-1 max-w-xl">
+            <QuickCreate
+              label="Новий шаблон"
+              placeholder="Новий шаблон: назва й Enter"
+              pending={create.isPending}
+              create={(title) => create.mutateAsync({ title, kind: 'template' })}
+              onCreated={(id) => void navigate(`/checklists/${id}?add=1`)}
+            />
+          </div>
+        )}
         <VirtualGrid
           items={page.items}
           loading={page.isLoading}
@@ -119,13 +123,7 @@ export function ChecklistsPage(): ReactElement {
               <EmptyState
                 illustration="tick"
                 title="Шаблонів поки немає"
-                hint="Створіть шаблон — список кроків, який ви повторюєте від проєкту до проєкту."
-                cta={{
-                  label: 'Створити шаблон',
-                  icon: Plus,
-                  disabled: create.isPending,
-                  onClick: () => create.mutate({ title: 'Новий чек-лист', kind: 'template' })
-                }}
+                hint="Напишіть назву шаблону в полі вище й натисніть Enter — це список кроків, який ви повторюєте від проєкту до проєкту."
               />
             ) : (
               <EmptyState

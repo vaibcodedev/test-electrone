@@ -1,14 +1,17 @@
 import type { ReactElement } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useReadOnly } from '@/components/common/record/detail-mode-model'
+import { useDetailMode } from '@/components/common/record/detail-mode-model'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { IconAction } from '@/components/common/actions/icon-action'
 import type { DesignNav } from '../../../model/types'
 
-/** «‹ ›» in the header: the same steps as ← / →, for the mouse; hidden while editing (the record is held). */
+/**
+ * «‹ ›» in the header: the same steps as ← / →, for the mouse. A design saves itself (saveModel 'auto'), so they are
+ * always there; an `explicit` record being edited would hide them (the record is held).
+ */
 export function DesignNavButtons({ nav }: { nav: DesignNav }): ReactElement | null {
-  const reading = useReadOnly()
-  if (!reading) return null
+  const mode = useDetailMode()
+  if (mode.editing && !mode.auto) return null
   return (
     <ButtonGroup aria-label="Інші дизайни">
       <IconAction

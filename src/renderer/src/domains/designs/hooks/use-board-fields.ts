@@ -9,6 +9,8 @@ export interface BoardFields {
   setDescription: (v: string) => void
   /** Writes a patch to the board right away (tags). */
   save: (patch: MoodboardPatch) => void
+  /** What the board holds now (an emptied field stays open: OptionalFields). */
+  stored: Pick<MoodboardDetails, 'description'>
 }
 
 /** The moodboard's own fields, autosaved: an emptied title is not written. */
@@ -21,5 +23,5 @@ export function useBoardFields(
   const [description, setDescription] = useAutosave(board.description, (description) =>
     save({ description })
   )
-  return { title, setTitle, description, setDescription, save }
+  return { title, setTitle, description, setDescription, save, stored: board }
 }

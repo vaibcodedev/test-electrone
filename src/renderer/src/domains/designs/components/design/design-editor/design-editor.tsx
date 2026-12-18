@@ -13,7 +13,9 @@ import { useAutosave } from '@/hooks/form/use-autosave'
 import { DetailPane } from '@/components/common/record/detail-pane'
 import { EntityAside } from '@/components/common/record/entity-aside'
 import { Field } from '@/components/common/form/field'
-import { Segmented } from '@/components/common/form/segmented'
+import { ChoiceChip } from '@/components/common/record/choice-chip'
+import { OptionalFields } from '@/components/common/record/optional-fields'
+import { PropertyRow } from '@/components/common/record/property-row'
 import { LinkInput } from '@/components/common/form/link-input'
 import type { DetailMode } from '@/components/common/record/detail-mode-model'
 import { toastTrashed } from '@/components/common/feedback/trash-toast'
@@ -29,7 +31,10 @@ import { DesignTitle } from '../design-title'
 import { DesignNavButtons } from '../design-nav-buttons'
 import { DesignPreview } from '../design-preview'
 
-/** The open design: picture, title, kind, original link and notes; the aside holds tags and the palette. */
+/**
+ * The open design: picture, title, the kind as a chip, notes and the original link (folded while empty); the aside
+ * holds tags and the palette. Saves itself (saveModel 'auto'); a new file is an explicit action («Замінити»).
+ */
 export function DesignEditor({
   design,
   onClose,
@@ -74,6 +79,8 @@ export function DesignEditor({
       className="animate-none rounded-none border-0 shadow-none"
       onClose={onClose}
       onDelete={() => remove.mutate(design.id)}
+      // Always editable (saveModel 'auto'): the fields themselves say what is empty.
+      emptyHint={false}
       headerExtra={
         <>
           {nav && <DesignNavButtons nav={nav} />}
@@ -111,23 +118,15 @@ export function DesignEditor({
             </span>
           )}
         </div>
-        <Field label="Тип">
-          {/* Six options: xs, and a narrow pane wraps them instead of overflowing. */}
-          <Segmented<DesignKind>
-            size="xs"
-            className="max-w-full data-[variant=segment]:flex-wrap"
-            options={DESIGN_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
+        {/* Layout B: the kind as a chip under the title, the notes at full width, an empty link folded. */}
+        <PropertyRow>
+          <ChoiceChip<DesignKind>
+            label="Тип"
             value={design.kind}
+            options={DESIGN_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
             onChange={(kind) => save({ kind })}
           />
-        </Field>
-        <LinkInput
-          label="Оригінал"
-          value={design.sourceUrl}
-          onSave={(sourceUrl) => save({ sourceUrl })}
-          maxLength={LIMITS.sourceUrl}
-          openLabel="Відкрити оригінал"
-        />
+        </PropertyRow>
         <Field label="Нотатки" count={{ length: notes.length, max: LIMITS.notes }}>
           <Textarea
             value={notes}
@@ -137,6 +136,24 @@ export function DesignEditor({
             className="min-h-24"
           />
         </Field>
+        <OptionalFields
+          fields={[
+            {
+              id: 'source',
+              label: 'Оригінал',
+              filled: !!design.sourceUrl,
+              content: (
+                <LinkInput
+                  label="Оригінал"
+                  value={design.sourceUrl}
+                  onSave={(sourceUrl) => save({ sourceUrl })}
+                  maxLength={LIMITS.sourceUrl}
+                  openLabel="Відкрити оригінал"
+                />
+              )
+            }
+          ]}
+        />
       </div>
     </DetailPane>
   )

@@ -188,32 +188,36 @@ test.describe('дизайни: галерея, колір, добірка', () =
     await expect(win.getByText(design.title).first()).toBeVisible()
   })
 
-  // Regression: «Зберегти» on a new board left it an «empty draft» (default title, never edited, nothing in it):
-  // leaving the page discarded it and the next «Нова добірка» reused it, though the toast said «Збережено».
-  test('«Нова добірка» → «Зберегти» без змін → добірка лишається; наступна — нова', async ({
+  // Boards save themselves (saveModel 'auto'): a new one is created from its typed name, never as an empty
+  // «Нова добірка» that leaving the page had to discard.
+  test('«Нова добірка» → назва й Enter → добірка відкривається; без назви нічого не створюється', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
-    const drafts = async (): Promise<number> =>
-      ((await rpc('moodboards.list', {})) as { title: string }[]).filter(
-        (m) => m.title === 'Нова добірка'
-      ).length
-    const before = await drafts()
-    for (let i = 1; i <= 2; i++) {
-      await go('/designs')
-      // The header's button, not the tile of the board saved on the first round (its name is the same).
-      await win
-        .getByRole('button', { name: 'Нова добірка', exact: true })
-        .and(win.locator(':not([data-card-link])'))
-        .click()
-      await expect.poll(() => hashPath(win)).toMatch(/^\/designs\/boards\//)
-      await win.locator('[data-save]').click()
-      await expect(win.getByText('Збережено').first()).toBeVisible()
-      await go('/designs')
-      // Leaving discards an empty draft after a short delay (hooks/use-discard-draft.ts): wait past it.
-      await win.waitForTimeout(1500)
-      await expect.poll(drafts).toBe(before + i)
-    }
+    const title = `Темні дашборди ${uid()}`
+    const before: number = await rpc('moodboards.count')
+    await go('/designs')
+    // The header's button, not a tile of a board with the same name.
+    await win
+      .getByRole('button', { name: 'Нова добірка', exact: true })
+      .and(win.locator(':not([data-card-link])'))
+      .click()
+    const name = win.getByRole('textbox', { name: 'Нова добірка', exact: true })
+    await expect(name).toBeFocused()
+    await name.press('Enter')
+    expect(await rpc('moodboards.count')).toBe(before)
+    await name.fill(title)
+    await name.press('Enter')
+    await expect.poll(() => hashPath(win)).toMatch(/^\/designs\/boards\//)
+    const id = (await hashPath(win)).split('/').pop()!
+    await expect(win.locator('[data-save-model="auto"]').first()).toBeVisible()
+    await expect(win.getByRole('textbox', { name: 'Назва', exact: true })).toHaveValue(title)
+    await expect(win.locator('[data-save]')).toHaveCount(0)
+    // Leaving keeps it: nothing to discard.
+    await win.getByRole('button', { name: 'Закрити' }).click()
+    await expect.poll(() => hashPath(win)).toBe('/designs')
+    expect(await rpc('moodboards.count')).toBe(before + 1)
+    await rpc('moodboards.remove', id)
   })
 })
 
@@ -229,7 +233,7 @@ async function trashAllBoards(rpc: Vault['rpc']): Promise<() => Promise<void>> {
 test.describe('дизайни: ряд добірок', () => {
   // The user's complaint: with no boards «Нова добірка» was a lone dashed pill over the filters, and closing a
   // new untouched board silently brought the same pill back.
-  test('0 добірок — один рядок із кнопкою; нова добірка без змін → «Запис не створено»', async ({
+  test('0 добірок — один рядок із кнопкою; поле назви без назви нічого не створює', async ({
     vault
   }) => {
     const { win, rpc, go } = vault
@@ -246,12 +250,13 @@ test.describe('дизайни: ряд добірок', () => {
       expect(Math.abs(b.y + b.height / 2 - (t.y + t.height / 2))).toBeLessThanOrEqual(4)
       await expect(win.locator('header [class*="border-dashed"]')).toHaveCount(0)
 
+      // The button opens a name field; Esc closes it and nothing is created.
       await button.click()
-      await expect.poll(() => hashPath(win)).toMatch(/^\/designs\/boards\//)
-      await expect(win.locator('[data-save]')).toBeVisible()
-      await win.getByRole('button', { name: 'Закрити' }).click()
-      await expect(win.getByText('Запис не створено').first()).toBeVisible()
-      await expect.poll(() => hashPath(win)).toBe('/designs')
+      const name = win.getByRole('textbox', { name: 'Нова добірка', exact: true })
+      await expect(name).toBeFocused()
+      await win.keyboard.press('Escape')
+      await expect(name).toBeHidden()
+      expect(await hashPath(win)).toBe('/designs')
       await expect(text).toBeVisible()
       expect(await rpc('moodboards.count')).toBe(0)
     } finally {
@@ -282,8 +287,13 @@ test.describe('дизайни: ряд добірок', () => {
       const popup = win.locator('[data-slot="popover-content"]')
       await expect(popup.getByText('Добірок поки немає.', { exact: true })).toBeVisible()
       await expect(popup.locator('[data-slot="command-separator"]')).toHaveCount(0)
+      // «Нова добірка» asks for the name first: no board under a default title.
       await popup.getByRole('option', { name: 'Нова добірка' }).click()
-      await expect(win.getByText('Дизайн додано в «Нова добірка»').first()).toBeVisible()
+      const name = popup.getByRole('textbox', { name: 'Нова добірка', exact: true })
+      await expect(name).toBeFocused()
+      await name.fill('Сині кнопки')
+      await name.press('Enter')
+      await expect(win.getByText('Дизайн додано в «Сині кнопки»').first()).toBeVisible()
       await expect.poll(() => rpc('moodboards.count')).toBe(1)
       created = ((await rpc('moodboards.list', {})) as { id: string }[])[0].id
       expect((await rpc('moodboards.details', created))?.designs?.length).toBe(1)
@@ -494,7 +504,9 @@ test.describe('добірка: дизайн відкривається на мі
       .click()
     const dialog = win.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole('heading', { name: design.title })).toBeVisible()
+    await expect(dialog.getByRole('textbox', { name: 'Назва', exact: true })).toHaveValue(
+      design.title
+    )
     await expect.poll(() => hashPath(win)).toBe(`/designs/boards/${board.id}`)
     await expect.poll(() => openParam(win)).toBe(design.id)
 
@@ -677,9 +689,7 @@ test.describe('ряд добірок', () => {
 })
 
 test.describe('відео в дизайні', () => {
-  test('свій плеєр: клік по шкалі перемотує, гучність рухається — і в режимі перегляду', async ({
-    vault
-  }) => {
+  test('свій плеєр: клік по шкалі перемотує, гучність рухається', async ({ vault }) => {
     const { win, go } = vault
     const id: string = await win.evaluate(async () => {
       const c = document.createElement('canvas')
@@ -708,7 +718,8 @@ test.describe('відео в дизайні', () => {
     })
     await go(`/designs?open=${id}`)
     const dialog = win.getByRole('dialog')
-    await expect(dialog.locator('[data-detail-mode="view"]').first()).toBeVisible()
+    // A design saves itself (saveModel 'auto'): always editable, the player works there too.
+    await expect(dialog.locator('[data-save-model="auto"]').first()).toBeVisible()
     const video = dialog.locator('video')
     // After the heavy image tests the first read of a new file from disk can take a while.
     await expect
