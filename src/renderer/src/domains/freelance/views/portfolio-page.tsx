@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { naturalCompare } from '@shared/natural-sort'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualCollection } from '@/components/common/data/virtual-list'
@@ -37,6 +37,19 @@ export function PortfolioPage(): React.ReactElement {
   const list = useInfiniteApi('cases', 'list', query, { empty: baseEmpty })
   // Created from a typed title only (saveModel 'auto'): no empty «Новий кейс» in the list.
   const create = useApiMutation('cases', 'create', { openInEdit: false })
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderTile = useCallback(
+    (c: ItemOf<'cases', 'list'>, active: boolean): React.ReactElement => (
+      <CaseTile c={c} active={active} onOpen={() => setOpen(c.id)} />
+    ),
+    [setOpen]
+  )
+  const renderRow = useCallback(
+    (c: ItemOf<'cases', 'list'>, active: boolean): React.ReactElement => (
+      <CaseRow c={c} active={active} onOpen={() => setOpen(c.id)} />
+    ),
+    [setOpen]
+  )
   const openRecord = useInPlaceApi('cases', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
   const niches = [...new Set(sample.map((c) => c.niche).filter(Boolean))].sort(naturalCompare)
@@ -123,14 +136,12 @@ export function PortfolioPage(): React.ReactElement {
               }
               tiles={{
                 ...CASE_TILES,
-                render: (c) => (
-                  <CaseTile c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
-                )
+                render: renderTile
               }}
               rows={{
                 estimateSize: CASE_ROWS.height,
                 gap: CASE_ROWS.gap,
-                render: (c) => <CaseRow c={c} active={c.id === open} onOpen={() => setOpen(c.id)} />
+                render: renderRow
               }}
             />
           }

@@ -1,7 +1,7 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { Bug } from 'lucide-react'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualCollection } from '@/components/common/data/virtual-list'
@@ -57,6 +57,29 @@ export function ProblemsPage(): ReactElement {
   // A problem is created from a typed title only (saveModel 'auto': no empty «Нова проблема» in the list); it opens
   // beside the list, already editable.
   const create = useApiMutation('problems', 'create', { openInEdit: false })
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderTile = useCallback(
+    (f: ItemOf<'problems', 'list'>, active: boolean): ReactElement => (
+      <ProblemTile
+        problem={f}
+        active={active}
+        onOpen={() => setOpen(f.id)}
+        menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
+      />
+    ),
+    [setOpen]
+  )
+  const renderRow = useCallback(
+    (f: ItemOf<'problems', 'list'>, active: boolean): ReactElement => (
+      <ProblemRow
+        problem={f}
+        active={active}
+        onOpen={() => setOpen(f.id)}
+        menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
+      />
+    ),
+    [setOpen]
+  )
 
   const stateChips = presentChips(
     RESOLVED_FILTERS,
@@ -151,25 +174,11 @@ export function ProblemsPage(): ReactElement {
               }
               tiles={{
                 ...TEXT_TILE,
-                render: (f) => (
-                  <ProblemTile
-                    problem={f}
-                    active={f.id === openId}
-                    onOpen={() => setOpen(f.id)}
-                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
-                  />
-                )
+                render: renderTile
               }}
               rows={{
                 estimateSize: ROW_HEIGHT,
-                render: (f) => (
-                  <ProblemRow
-                    problem={f}
-                    active={f.id === openId}
-                    onOpen={() => setOpen(f.id)}
-                    menu={bindMenu(problemMenu, f, { onOpen: () => setOpen(f.id) })}
-                  />
-                )
+                render: renderRow
               }}
             />
           }

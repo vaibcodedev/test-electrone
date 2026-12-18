@@ -14,7 +14,8 @@ import {
 import { useListScroller } from './use-list-scroller'
 import { useListPlace } from './use-list-place'
 import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
-import { LIST_ROW, NO_ITEMS, type InfiniteProps } from './virtual-list-model'
+import { LIST_ROW, NO_ITEMS, type InfiniteProps, type RowRender } from './virtual-list-model'
+import { VirtualRow } from './virtual-row'
 
 /**
  * Virtualized vertical list (TanStack Virtual) with dynamic row heights and infinite loading.
@@ -44,7 +45,8 @@ export function VirtualList<T>({
 }: {
   items: T[]
   getKey: (item: T, index: number) => string
-  renderItem: (item: T, index: number) => ReactNode
+  /** Keep it between renders (useCallback): see RowRender. */
+  renderItem: RowRender<T>
   estimateSize?: number
   gap?: number
   overscan?: number
@@ -139,7 +141,11 @@ export function VirtualList<T>({
               // Inner wrapper animates: the outer one is positioned with transform by the virtualizer. data-row-key
               // lets a page find a row by record (focus the neighbour after «У кошик»).
               <div data-row-key={row.key} {...entering(row.index, String(row.key))}>
-                {renderItem(items[row.index], row.index)}
+                <VirtualRow
+                  item={items[row.index]}
+                  active={row.key === activeKey}
+                  render={renderItem}
+                />
               </div>
             ) : (
               <ListEnd loading={!!hasMore} total={items.length} />

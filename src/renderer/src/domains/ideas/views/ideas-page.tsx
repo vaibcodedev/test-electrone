@@ -1,7 +1,7 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { IDEA_STATUSES, type IdeaStatus } from '@shared/domain/ideas'
 import { api } from '@/api/client'
-import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { accelToKeys, DEFAULT_QUICK_ADD } from '@/app/shortcuts'
@@ -53,6 +53,29 @@ export function IdeasPage(): ReactElement {
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi('ideas', 'list', { ...base, status }, { empty: baseEmpty })
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderTile = useCallback(
+    (idea: ItemOf<'ideas', 'list'>, active: boolean): ReactElement => (
+      <IdeaTile
+        idea={idea}
+        active={active}
+        onOpen={() => setOpen(idea.id)}
+        menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
+      />
+    ),
+    [setOpen]
+  )
+  const renderRow = useCallback(
+    (idea: ItemOf<'ideas', 'list'>, active: boolean): ReactElement => (
+      <IdeaRow
+        idea={idea}
+        active={active}
+        onClick={() => setOpen(idea.id)}
+        menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
+      />
+    ),
+    [setOpen]
+  )
 
   const statusChips = presentChips(IDEA_STATUSES, counts ?? {}, (s) => IDEA_STATUS_LABEL[s], status)
   // The debounced query, not the raw text: otherwise «Нічого не знайдено» flashed before the server answered.
@@ -117,25 +140,11 @@ export function IdeasPage(): ReactElement {
               activeKey={open}
               tiles={{
                 ...TEXT_TILE,
-                render: (idea) => (
-                  <IdeaTile
-                    idea={idea}
-                    active={idea.id === open}
-                    onOpen={() => setOpen(idea.id)}
-                    menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
-                  />
-                )
+                render: renderTile
               }}
               rows={{
                 estimateSize: ROW_HEIGHT,
-                render: (idea) => (
-                  <IdeaRow
-                    idea={idea}
-                    active={idea.id === open}
-                    onClick={() => setOpen(idea.id)}
-                    menu={bindMenu(ideaMenu, idea, { onOpen: () => setOpen(idea.id) })}
-                  />
-                )
+                render: renderRow
               }}
               empty={
                 !list.isLoading &&

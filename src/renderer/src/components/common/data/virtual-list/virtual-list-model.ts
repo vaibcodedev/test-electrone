@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 /**
  * Entrance motion for list rows: rows that are new among the list's leading items (first load, new search,
  * another filter) fade up one after another; rows that stayed (a neighbour deleted, a search narrowed) don't
@@ -45,6 +47,13 @@ export function freshKeys(keys: string[], before: string[]): Map<string, number>
 }
 
 export const NONE_FRESH = new Map<string, number>()
+
+/**
+ * How one record of a list or grid looks; `active` — it is the open one (`activeKey`). A row draws again only when its
+ * record, its `active` or this function change (VirtualRow is memo): a page that keeps the function (useCallback, the
+ * open record read from `active`, not from `?open=`) re-renders two rows on opening another record, not all of them.
+ */
+export type RowRender<T> = (item: T, active: boolean) => ReactNode
 
 /** What VirtualList and VirtualGrid share: paging, the failed state and the open record. */
 export interface InfiniteProps {

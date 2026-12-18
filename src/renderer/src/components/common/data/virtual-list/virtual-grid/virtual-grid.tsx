@@ -23,7 +23,8 @@ import {
 import { useListScroller } from '../use-list-scroller'
 import { useListPlace } from '../use-list-place'
 import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
-import { NO_ITEMS, type InfiniteProps } from '../virtual-list-model'
+import { NO_ITEMS, type InfiniteProps, type RowRender } from '../virtual-list-model'
+import { VirtualRow } from '../virtual-row'
 
 /**
  * Virtualized responsive grid: column count follows the container width (minColumnWidth),
@@ -51,7 +52,8 @@ export function VirtualGrid<T>({
 }: {
   items: T[]
   getKey: (item: T) => string
-  renderItem: (item: T, index: number) => ReactNode
+  /** Keep it between renders (useCallback): see RowRender. */
+  renderItem: RowRender<T>
   minColumnWidth?: number
   /** One column while a record pane stands beside the grid (inside MasterDetail). */
   stackBesideDetail?: boolean
@@ -202,7 +204,7 @@ export function VirtualGrid<T>({
                       className={cn('flex min-w-0 flex-col *:flex-1', e.className)}
                       style={e.style}
                     >
-                      {renderItem(item, start + i)}
+                      <VirtualRow item={item} active={key === activeKey} render={renderItem} />
                     </div>
                   )
                 })

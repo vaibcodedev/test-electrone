@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { Bookmark as BookmarkIcon } from 'lucide-react'
 import {
   BOOKMARK_STATUSES,
@@ -7,7 +7,7 @@ import {
   type BookmarkStatus
 } from '@shared/domain/bookmarks'
 import { api } from '@/api/client'
-import { useApi, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualCollection } from '@/components/common/data/virtual-list'
@@ -62,6 +62,31 @@ export function BookmarksPage(): ReactElement | null {
   const list = useInfiniteApi('bookmarks', 'list', query, { empty: baseEmpty })
   const openRecord = useInPlaceApi('bookmarks', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderTile = useCallback(
+    (b: ItemOf<'bookmarks', 'list'>, active: boolean): ReactElement => (
+      <BookmarkTile
+        bookmark={b}
+        active={active}
+        onOpen={() => setOpen(b.id)}
+        onOpenSite={() => openSite(b)}
+        menu={bindMenu(bookmarkMenu, b, { onOpen: () => setOpen(b.id) })}
+      />
+    ),
+    [setOpen, openSite]
+  )
+  const renderRow = useCallback(
+    (b: ItemOf<'bookmarks', 'list'>, active: boolean): ReactElement => (
+      <BookmarkRow
+        bookmark={b}
+        active={active}
+        onOpen={() => setOpen(b.id)}
+        onOpenSite={() => openSite(b)}
+        menu={bindMenu(bookmarkMenu, b, { onOpen: () => setOpen(b.id) })}
+      />
+    ),
+    [setOpen, openSite]
+  )
 
   const kindCounts = counts?.byKind ?? {}
   const usedKinds = Object.values(kindCounts).filter(Boolean).length
@@ -83,11 +108,6 @@ export function BookmarksPage(): ReactElement | null {
     setFavorite(false)
     setReading(undefined)
     setKind(undefined)
-  }
-  const item = {
-    open: (id: string) => () => setOpen(id),
-    menu: (b: (typeof list.items)[number]) =>
-      bindMenu(bookmarkMenu, b, { onOpen: () => setOpen(b.id) })
   }
   const empty =
     !list.isPlaceholderData &&
@@ -165,28 +185,12 @@ export function BookmarksPage(): ReactElement | null {
                 tiles={{
                   minColumnWidth: TILES.minColumnWidth,
                   rowHeight: TILES.rowHeight,
-                  render: (b) => (
-                    <BookmarkTile
-                      bookmark={b}
-                      active={b.id === openId}
-                      onOpen={item.open(b.id)}
-                      onOpenSite={() => openSite(b)}
-                      menu={item.menu(b)}
-                    />
-                  )
+                  render: renderTile
                 }}
                 rows={{
                   estimateSize: ROW_HEIGHT,
                   gap: 8,
-                  render: (b) => (
-                    <BookmarkRow
-                      bookmark={b}
-                      active={b.id === openId}
-                      onOpen={item.open(b.id)}
-                      onOpenSite={() => openSite(b)}
-                      menu={item.menu(b)}
-                    />
-                  )
+                  render: renderRow
                 }}
               />
             </div>

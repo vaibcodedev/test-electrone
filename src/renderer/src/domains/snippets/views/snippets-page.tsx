@@ -1,8 +1,8 @@
-import { useState, type ReactElement } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import { CodeXml } from 'lucide-react'
 import { SNIPPET_LANGUAGES, type SnippetLanguage } from '@shared/domain/snippets'
 import { api } from '@/api/client'
-import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
+import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/data/virtual-list'
@@ -46,7 +46,24 @@ export function SnippetsPage(): ReactElement {
   const openItem = openRecord.data
   // Created from a typed title only (saveModel 'auto'): no empty draft in the list.
   const create = useApiMutation('snippets', 'create', { openInEdit: false })
-  const markCopied = useApiMutation('snippets', 'markCopied', { silent: true })
+  // `mutate` itself: the mutation's result object is new on every render.
+  const { mutate: markCopied } = useApiMutation('snippets', 'markCopied', { silent: true })
+  // Beside an open record the cards are compact.
+  const compact = !!openId
+  // Kept between renders: opening another record draws again only the two rows whose `active` changed.
+  const renderItem = useCallback(
+    (s: ItemOf<'snippets', 'list'>, active: boolean): ReactElement => (
+      <SnippetCard
+        item={s}
+        active={active}
+        compact={compact}
+        onOpen={() => setOpen(s.id)}
+        onCopied={() => markCopied(s.id)}
+        menu={bindMenu(snippetMenu, s, { onOpen: () => setOpen(s.id) })}
+      />
+    ),
+    [setOpen, compact, markCopied]
+  )
 
   const languageChips = presentChips(SNIPPET_LANGUAGES, counts, (l) => LANGUAGE_LABEL[l], language)
   // By the debounced query the list was fetched with (see the empty state below).
@@ -128,16 +145,7 @@ export function SnippetsPage(): ReactElement {
               hasMore={list.hasMore}
               loadingMore={list.loadingMore}
               onLoadMore={list.loadMore}
-              renderItem={(s) => (
-                <SnippetCard
-                  item={s}
-                  active={s.id === openId}
-                  compact={!!openId}
-                  onOpen={() => setOpen(s.id)}
-                  onCopied={() => markCopied.mutate(s.id)}
-                  menu={bindMenu(snippetMenu, s, { onOpen: () => setOpen(s.id) })}
-                />
-              )}
+              renderItem={renderItem}
               empty={
                 // Not over a placeholder page (keepPreviousData): no flash of the empty-base state after a reset.
                 !list.isLoading &&
