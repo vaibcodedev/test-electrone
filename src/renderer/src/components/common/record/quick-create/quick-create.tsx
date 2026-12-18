@@ -55,7 +55,11 @@ export function QuickCreate({
         )
       }
     >
-      <InputGroup className="h-11">
+      {/* A ghost row, not a pill with a button: the dashed outline is the «+ Поле» language, the corner the tiles'. */}
+      <InputGroup className="h-11 rounded-2xl border-dashed bg-transparent has-[[data-slot=input-group-control]:focus-visible]:border-solid">
+        <InputGroupAddon align="inline-start">
+          <Plus aria-hidden />
+        </InputGroupAddon>
         <InputGroupInput
           data-page-new
           required
@@ -65,22 +69,25 @@ export function QuickCreate({
           maxLength={maxLength}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={placeholder}
-          className="pl-4 text-body"
+          className="pl-0 text-body"
         />
-        <InputGroupAddon align="inline-end">
-          <DisabledHint reason={reason} label={`Створити: ${label.toLowerCase()}`}>
-            <InputGroupButton
-              type="submit"
-              size="icon-sm"
-              variant="default"
-              className="rounded-full"
-              disabled={!!reason || pending}
-              aria-label={`Створити: ${label.toLowerCase()}`}
-            >
-              <Plus />
-            </InputGroupButton>
-          </DisabledHint>
-        </InputGroupAddon>
+        {/* Only with a title typed: an empty field has nothing to submit, and a dead button was the clutter. */}
+        {title.trim() && (
+          <InputGroupAddon align="inline-end">
+            <DisabledHint reason={reason} label={`Створити: ${label.toLowerCase()}`}>
+              <InputGroupButton
+                type="submit"
+                size="sm"
+                variant="default"
+                className="rounded-full"
+                disabled={!!reason || pending}
+                aria-label={`Створити: ${label.toLowerCase()}`}
+              >
+                Створити
+              </InputGroupButton>
+            </DisabledHint>
+          </InputGroupAddon>
+        )}
       </InputGroup>
     </form>
   )
