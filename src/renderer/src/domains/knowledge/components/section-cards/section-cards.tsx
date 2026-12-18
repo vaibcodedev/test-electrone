@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react'
 import { useNavigate } from 'react-router'
-import { ArrowUpRight } from 'lucide-react'
 import type { EntityType } from '@shared/entity-types'
 import { clickableProps } from '@/lib/platform/clickable'
 import { ENTITY_ICON } from '@/app/navigation'
@@ -8,7 +7,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SECTIONS } from '../../model/sections'
 
-/** Section tiles: count + name, one neutral `tile` each. `counts` is undefined while the dashboard loads. */
+/** Section tiles: icon, name and the count at the right, one low neutral `tile` each (72px). `counts` is undefined while the dashboard loads. */
 export function SectionCards({
   counts
 }: {
@@ -25,38 +24,35 @@ export function SectionCards({
           <Card
             key={s.type}
             {...clickableProps(() => navigate(s.path))}
-            className="group tile h-31 justify-between gap-0 rounded-3xl p-4"
+            className="group tile h-18 flex-row items-center gap-3 rounded-2xl px-3 py-0"
           >
-            <span className="flex items-center justify-between">
-              <span
-                className="grid size-9 place-items-center rounded-xl"
-                style={{
-                  background: `color-mix(in oklab, ${s.color} 18%, transparent)`,
-                  color: s.color
-                }}
-              >
-                <Icon className="size-4" />
-              </span>
-              <ArrowUpRight className="size-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+            <span
+              className="grid size-10 shrink-0 place-items-center rounded-xl"
+              style={{
+                background: `color-mix(in oklab, ${s.color} 18%, transparent)`,
+                color: s.color
+              }}
+            >
+              <Icon className="size-4" />
             </span>
-            <span>
-              {!counts ? (
-                <Skeleton className="h-7 w-10" />
-              ) : count ? (
-                <span className="font-display block text-headline leading-none tabular-nums">
-                  {count}
-                </span>
-              ) : (
-                // A tile without data says what belongs there (§8): six big «0» read as broken statistics, six
-                // «поки порожньо» as a grey wall.
-                <span className="flex h-7 items-end text-caption text-muted-foreground">
-                  {s.hint}
-                </span>
-              )}
-              <span className="mt-1 block truncate text-body font-semibold text-foreground">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-body font-semibold text-foreground">
                 {s.label}
               </span>
+              {/* A section without data says what belongs there (§8): big «0» read as broken statistics. */}
+              {counts && !count && (
+                <span className="block truncate text-caption text-muted-foreground">{s.hint}</span>
+              )}
             </span>
+            {!counts ? (
+              <Skeleton className="h-6 w-8 shrink-0" />
+            ) : (
+              count > 0 && (
+                <span className="font-display shrink-0 text-headline leading-none tabular-nums">
+                  {count}
+                </span>
+              )
+            )}
           </Card>
         )
       })}

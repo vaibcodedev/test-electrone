@@ -1,7 +1,7 @@
 import type { SkeletonShape } from '@/components/common/feedback/page-skeleton/page-skeleton-model'
 
-/** A row of the four section tiles (SectionCards, `h-31`). */
-const TILES = [1, 1, 1, 1].map(() => ({ span: 1, height: 124 }))
+/** A row of the four section tiles (SectionCards, `h-18`). */
+const TILES = [1, 1, 1, 1].map(() => ({ span: 1, height: 72 }))
 
 /** The overview's shape for its skeletons (route handle): eight section tiles, then the cards of lists. */
 export const SKELETON: SkeletonShape = {
