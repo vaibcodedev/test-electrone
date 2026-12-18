@@ -175,7 +175,7 @@ export function AppShell({ Frame = NoFrame, titleBarEnd, overlays }: AppShellPro
       {/* overflow-clip, not hidden: a box with hidden overflow still scrolls on focus or scrollIntoView, and a
           row wider than the window once slid the sidebar off the left edge. */}
       <div className="flex min-h-0 flex-1 gap-2.5 overflow-clip px-2.5 pb-2.5">
-        <AppSidebar />
+        <AppSidebar pathname={pathname} />
         <Frame>
           <main className="panel relative flex min-w-0 flex-1 flex-col overflow-hidden">
             {/* Keyed by path: every page enters with the same short fade-up. Tabs of one hub share the key, so
