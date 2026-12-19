@@ -1,17 +1,17 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Archive, ArchiveRestore, SearchX } from 'lucide-react'
-import type { Platform } from '@shared/domain/freelance'
+import type { Platform, Proposal } from '@shared/domain/freelance'
 import { useApiMutation, useInfiniteApi, useInPlaceApi } from '@/api/query'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
 import { Button } from '@/components/ui/button'
-import { fmtMoney, fmtPercent } from '@/lib/format/format'
+import { fmtMoney } from '@/lib/format/format'
 import { moneyEntries } from '@/lib/format/money'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Badge } from '@/components/ui/badge'
 import { PageSkeleton } from '@/components/common/feedback/page-skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
 import {
   Table,
   TableBody,
@@ -20,19 +20,18 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { Page, PageHeader } from '@/components/layouts/page'
+import { Page } from '@/components/layouts/page'
 import { useOpenParam } from '@/components/common/record/use-open-param'
 import { PROJECT_STATUS_BADGE } from '@/lib/ui/status-tone'
 import { BILLING_LABEL, PROJECT_STATUS_LABEL, type Currency } from '@shared/domain/crm'
-import { NewProposalButton } from '../components/proposals/new-proposal-button'
+import { PlatformHeader } from '../components/platform/platform-header'
+import { platformTabs, type PlatformTab as Tab } from '../model/platform-tabs'
 import { ProposalsTab } from '../components/proposals/proposals-tab'
 import { useNewParam } from '@/hooks/nav/use-new-param'
 import { CreditsTab } from '../components/platform/credits-tab'
 import { StatsTab } from '../components/platform/stats-tab'
 import { PlatformSettingsTab } from '../components/platform/platform-settings-tab'
 import { useDelayedSkeleton } from '@/hooks/ui/use-skeleton'
-
-type Tab = 'proposals' | 'contracts' | 'credits' | 'stats' | 'settings'
 
 /** What «Вартість» counts, in the words of the project page (money-header): the work's value, not money received. */
 const VALUE_HINT =
@@ -172,6 +171,7 @@ export function PlatformPage(): React.ReactElement {
   // «+ Відгук» sits in the page header (where `N` looks for it); the overview lands here with ?new=1.
   const [newOpen, setNewOpen] = useState(false)
   useNewParam(() => setNewOpen(true))
+  const onCreated = useCallback((p: Proposal) => setOpenId(p.id), [setOpenId])
 
   if (record.failed)
     return <LoadError title="Не вдалося завантажити платформу" onRetry={record.retry} />
@@ -186,15 +186,9 @@ export function PlatformPage(): React.ReactElement {
       />
     )
 
-  const tabs: { value: Tab; label: string }[] = [
-    { value: 'proposals', label: 'Відгуки' },
-    { value: 'contracts', label: 'Контракти' },
-    ...(platform.creditsName ? [{ value: 'credits' as Tab, label: platform.creditsName }] : []),
-    { value: 'stats', label: 'Статистика' },
-    { value: 'settings', label: 'Налаштування' }
-  ]
   const requested = params.get('tab') as Tab | null
-  const tab: Tab = requested && tabs.some((t) => t.value === requested) ? requested : 'proposals'
+  const tab: Tab =
+    requested && platformTabs(platform).some((t) => t.value === requested) ? requested : 'proposals'
 
   return (
     <Page>
@@ -213,40 +207,13 @@ export function PlatformPage(): React.ReactElement {
         }
         className="flex min-h-0 flex-1 flex-col gap-0"
       >
-        <PageHeader
-          title={
-            <span className="flex items-center gap-3">
-              <span
-                className="size-3 shrink-0 rounded-full"
-                style={{ background: platform.color ?? 'var(--muted-foreground)' }}
-              />
-              {platform.name}
-            </span>
-          }
-          subtitle={
-            platform.archived
-              ? 'В архіві'
-              : `Типова комісія ${fmtPercent(platform.defaultFeePercent)}${platform.creditsName ? ` · ${platform.creditsName} — ${fmtMoney(platform.creditPrice, platform.currency)} за одиницю` : ''}`
-          }
-          actions={
-            tab === 'proposals' && (
-              <NewProposalButton
-                platform={platform}
-                open={newOpen}
-                onOpenChange={setNewOpen}
-                onCreated={(p) => setOpenId(p.id)}
-              />
-            )
-          }
-        >
-          <TabsList className="w-fit">
-            {tabs.map((t) => (
-              <TabsTrigger key={t.value} value={t.value}>
-                {t.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </PageHeader>
+        <PlatformHeader
+          platform={platform}
+          tab={tab}
+          newOpen={newOpen}
+          onNewOpenChange={setNewOpen}
+          onCreated={onCreated}
+        />
         {platform.archived && (
           <div className="mx-8 mb-3 flex items-center gap-3 rounded-2xl bg-foreground/5 px-4 py-2.5 text-body">
             <Archive className="size-4 text-muted-foreground" />
