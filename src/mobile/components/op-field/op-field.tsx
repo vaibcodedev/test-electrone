@@ -4,6 +4,9 @@ import { Label } from '@/components/ui/label'
 import { FieldDescription } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { WEEKDAY_FULL, WEEKDAY_SHORT } from '@/domains/boards/model/repeat'
+import { WEEKDAYS } from '@shared/domain/boards'
 import { Combobox } from '@/components/common/form/combobox'
 import { DatePicker } from '@/components/common/form/date-picker'
 import { DayOfMonthField } from '@/components/common/form/day-of-month-field'
@@ -172,6 +175,35 @@ function control(
           onChange={set}
         />
       )
+    case 'weekdays': {
+      const days = typeof value === 'string' && value ? value.split(',') : []
+      return (
+        <ToggleGroup
+          type="multiple"
+          variant="segment"
+          size="touch"
+          aria-label={f.label}
+          value={days}
+          // At least one day: the last one can't be switched off (as on the computer).
+          onValueChange={(next) =>
+            next.length &&
+            set(
+              next
+                .map(Number)
+                .sort((a, b) => a - b)
+                .join(',')
+            )
+          }
+          className="data-[variant=segment]:flex-wrap"
+        >
+          {WEEKDAYS.map((d) => (
+            <ToggleGroupItem key={d} value={String(d)} aria-label={WEEKDAY_FULL[d - 1]}>
+              {WEEKDAY_SHORT[d - 1]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )
+    }
     case 'month':
       return (
         <MonthInput

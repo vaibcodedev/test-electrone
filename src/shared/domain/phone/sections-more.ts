@@ -91,8 +91,18 @@ export const cardSchema = z.object({
   completedAt: ts.nullable(),
   checklistTotal: num,
   checklistDone: num,
-  /** The card repeats (its rule changes on the computer). */
-  repeats: z.boolean()
+  /** The card repeats. */
+  repeats: z.boolean(),
+  /** Its sub-tasks in order. Older Vaults send none: the counts alone, nothing to tick. */
+  checks: z.array(z.object({ id, text: str, done: z.boolean() })).optional(),
+  /**
+   * Its rule (null — none): `freq` daily | weekly | monthly, `days` — ISO weekdays of a weekly one (1 = понеділок),
+   * `day` — of a monthly one. Older Vaults send `repeats` alone: the rule changes on the computer.
+   */
+  repeat: z
+    .object({ freq: str, days: z.array(num).optional(), day: num.optional() })
+    .nullable()
+    .optional()
 })
 
 export const boardsSchema = z.object({

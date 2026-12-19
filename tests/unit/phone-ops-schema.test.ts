@@ -37,7 +37,9 @@ const STRICT = new Set<PhoneOpType>([
   'subscription.create',
   'withdrawal.create',
   'debt.entry',
-  'card.move'
+  'card.move',
+  'card.tick',
+  'card.subtask'
 ])
 
 describe('every operation type', () => {

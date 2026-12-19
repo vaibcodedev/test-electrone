@@ -20,7 +20,7 @@ const BARE = {
 
 function valueText(op: PhoneOp, name: string, value: unknown): string | null {
   if (value === null || value === undefined || value === '' || value === false) return null
-  if (op.type === 'checklist.tick' || isTimeOp(op.type)) return null
+  if (op.type === 'checklist.tick' || op.type === 'card.tick' || isTimeOp(op.type)) return null
   const field = FORMS[op.type].fields(BARE).find((f) => f.name === name)
   if (!field) return null
   if (value === true) return 'так'
@@ -49,7 +49,7 @@ export function opText(op: PhoneOp): string {
       `Початок: ${fmtDateTime(op.startedAt)}`,
       `Тривалість: ${fmtMinutes(Math.round((op.endedAt - op.startedAt) / 60_000))}`
     )
-  else if (op.type !== 'checklist.tick')
+  else if (op.type !== 'checklist.tick' && op.type !== 'card.tick')
     for (const f of FORMS[op.type].fields(BARE)) {
       const text = valueText(op, f.name, (op as Record<string, unknown>)[f.name])
       if (text !== null) lines.push(`${f.label}: ${text}`)

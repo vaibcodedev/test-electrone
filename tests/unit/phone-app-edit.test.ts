@@ -92,6 +92,12 @@ async function seeded(): Promise<{
     })(),
     'application.update': (await s.v.api.jobs.create({ title: 'Frontend', companyName: 'Bloom' }))
       .id,
+    'stage.update': await (async () => {
+      const app = await s.v.api.jobs.create({ title: 'Backend', companyName: 'Acme' })
+      return (
+        await s.v.api.jobs.addStage({ applicationId: app.id, kind: 'hr', at: at + 3_600_000 })
+      ).id
+    })(),
     'proposal.update': (
       await s.v.api.proposals.create({
         platformId: (await s.v.api.platforms.create({ name: 'Upwork' })).id,
@@ -133,7 +139,7 @@ describe('edit forms', () => {
       const { draft, field } = changed(spec, ctx)
       const input = buildOp(spec, ctx, draft) as Record<string, unknown>
       const sent = Object.keys(input).filter(
-        (k) => !['type', 'id', 'baseUpdatedAt', 'base'].includes(k)
+        (k) => !['type', 'id', 'baseUpdatedAt', 'base', 'applicationId'].includes(k)
       )
       // A checklist item's field goes as the item's text.
       expect(sent, op).toEqual([field.startsWith('item:') ? 'items' : field])

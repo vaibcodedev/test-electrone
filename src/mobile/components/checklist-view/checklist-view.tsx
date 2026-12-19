@@ -54,8 +54,8 @@ const itemText = (item: CheckItem): ReactElement => (
 
 /**
  * A checklist as Vault shows a run: section headings with «X з Y», a round mark per item; a done item is muted, never
- * struck through (docs/design-system.md §7). A run Vault takes ticks for (`tick`) is ticked here like on the computer:
- * the round checkbox, the whole row is its label (a 44px row).
+ * struck through (docs/design-system.md §7). A run (or a card's sub-tasks) Vault takes ticks for (`tick`) is ticked
+ * here like on the computer: the round checkbox, the whole row is its label (a 44px row).
  */
 export function ChecklistView({
   items,
@@ -66,7 +66,8 @@ export function ChecklistView({
 }): ReactElement {
   const add = useAdd()
   const base = useId()
-  const tick = target && add?.can('checklists') ? add.tick : null
+  // A card's sub-tasks are ticked while Дошки take changes, a run's items — while Чек-листи do.
+  const tick = target && add?.can('card' in target ? 'boards' : 'checklists') ? add.tick : null
   return (
     <div className="flex flex-col gap-6">
       {parts(items).map((part, i) => (

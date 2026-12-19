@@ -125,12 +125,14 @@ export class PhoneOutbox {
   /**
    * A tick in a checklist run. `run` — the run's id (from the snapshot), or `startOp` — the id of the entry that starts
    * it, with the template's item id. While that start waits (not sent) the tick joins it, otherwise it is its own entry.
+   * `card` — a sub-task of a card: a tick of the same one not sent yet is replaced, not followed.
    */
   async tick(
-    target: { run: string } | { startOp: string },
+    target: { run: string } | { startOp: string } | { card: string },
     item: string,
     done: boolean
   ): Promise<OutboxEntry> {
+    if ('card' in target) return this.tickCard(target.card, item, done)
     const at = this.now()
     if ('startOp' in target) {
       const joined = await this.change((list): Change<OutboxEntry | null> => {
@@ -145,6 +147,23 @@ export class PhoneOutbox {
       return this.add({ type: 'checklist.tick', startOp: target.startOp, item, done, at })
     }
     return this.add({ type: 'checklist.tick', run: target.run, item, done, at })
+  }
+
+  private async tickCard(card: string, check: string, done: boolean): Promise<OutboxEntry> {
+    const op = { type: 'card.tick' as const, id: card, check, done }
+    const replaced = await this.change((list): Change<OutboxEntry | null> => {
+      const queued = list.find(
+        (e) =>
+          e.state === 'queued' &&
+          e.op.type === 'card.tick' &&
+          e.op.id === card &&
+          e.op.check === check
+      )
+      if (!queued) return { list, out: null }
+      const entry = { ...queued, op: phoneOpSchema.parse(op) }
+      return { list: list.map((e) => (e.id === queued.id ? entry : e)), out: entry }
+    })
+    return replaced ?? this.add(op)
   }
 
   /** Removes a refused entry (or cancels one not sent yet); a sent one stays — Vault may be applying it. */

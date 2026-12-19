@@ -73,6 +73,10 @@ export const pendingMark = (item: Pick<PendingItem, 'state' | 'edit'>): Mark =>
 /** A key of a run started here among a section's records. */
 export const PENDING_KEY = 'outbox:'
 
+/** A tick (in a run, or of a card's sub-task): a tap, not a record — no card of its own unless refused. */
+export const isTickOp = (type: PhoneOp['type']): boolean =>
+  type === 'checklist.tick' || type === 'card.tick'
+
 type Tick = PhoneOpOf<'checklist.tick'>
 
 const ticksOf = (view: OutboxSnapshotView): Tick[] =>
@@ -211,6 +215,12 @@ function describe(
     case 'regular-income.receive':
     case 'subscription.pay':
       return markCard(op, snapshot) ?? { title: label, hint: '' }
+    case 'card.tick':
+    case 'card.subtask': {
+      const title = snapshot.sections.boards?.cards.find((c) => c.id === op.id)?.title
+      const what = op.type === 'card.tick' ? label : `${label}: ${op.text}`
+      return title ? { title, hint: what } : { title: what, hint: '' }
+    }
     case 'card.move': {
       const b = snapshot.sections.boards
       const to = b?.columns.find((c) => c.id === op.columnId)?.title
@@ -261,10 +271,10 @@ export function pendingItems(
 ): PendingItem[] {
   const mine = (op: PhoneOp): boolean => PHONE_OP_SECTION[op.type] === section
   const listed = view.entries
-    .filter((e) => mine(e.op) && (e.op.type !== 'checklist.tick' || e.state === 'rejected'))
+    .filter((e) => mine(e.op) && (!isTickOp(e.op.type) || e.state === 'rejected'))
     .map((e) => item(e, e.state === 'rejected' ? 'rejected' : 'waiting', e.message, snapshot, view))
   const added = view.recent
-    .filter((a) => mine(a.entry.op) && a.entry.op.type !== 'checklist.tick')
+    .filter((a) => mine(a.entry.op) && !isTickOp(a.entry.op.type))
     .map((a) => item(a.entry, 'added', a.message, snapshot, view))
   return [
     ...listed.filter((i) => i.state === 'rejected'),
@@ -275,4 +285,4 @@ export function pendingItems(
 
 /** How many entries wait for Vault (the home screen says so). */
 export const waitingCount = (view: OutboxSnapshotView): number =>
-  view.entries.filter((e) => e.state !== 'rejected' && e.op.type !== 'checklist.tick').length
+  view.entries.filter((e) => e.state !== 'rejected' && !isTickOp(e.op.type)).length

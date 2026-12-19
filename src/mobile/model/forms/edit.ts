@@ -11,14 +11,24 @@ export const EDIT_WAITS =
   'Попередня зміна цього запису ще не потрапила в копію з комп’ютера. Змінити ще раз можна, щойно вона там з’явиться.'
 export const EDIT_SUBMIT = 'Зберегти зміни'
 
-/** A change of this record already with Vault (sent, or applied and not in the copy yet): the next one waits. */
+/** What changes a card's version besides its edit: a sub-task ticked or added here. */
+const CARD_TOUCHES: ReadonlySet<string> = new Set(['card.tick', 'card.subtask'])
+
+/**
+ * A change of this record already with Vault (sent, or applied and not in the copy yet): the next one waits. A card's
+ * sub-task ticked or added here (even not sent yet) changes its version too: an edit made over it would be refused.
+ */
 export function editWaits(ctx: FormContext, op: PhoneEditOpType): boolean {
   const same = (o: PhoneOp): boolean => o.type === op && 'id' in o && o.id === ctx.target
+  const touches = (o: PhoneOp): boolean =>
+    op === 'card.update' && CARD_TOUCHES.has(o.type) && 'id' in o && o.id === ctx.target
   const box = ctx.outbox
   return (
     !!box &&
-    (box.entries.some((e) => e.state === 'sent' && same(e.op)) ||
-      box.recent.some((a) => same(a.entry.op)))
+    (box.entries.some(
+      (e) => (e.state === 'sent' && same(e.op)) || (e.state !== 'rejected' && touches(e.op))
+    ) ||
+      box.recent.some((a) => same(a.entry.op) || touches(a.entry.op)))
   )
 }
 

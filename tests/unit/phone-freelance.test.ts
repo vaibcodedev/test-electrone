@@ -1,12 +1,13 @@
 /**
  * «Фриланс» on the phone, on a real database: proposals with their platforms, red flags, goals with their progress and
  * the portfolio by name (never a cover); a proposal and a red flag added from the phone once, a proposal's status
- * changed by the version the phone saw.
+ * changed by the version the phone saw; a goal added from the phone.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PLATFORM_GONE } from '@main/services/phone/inbox/apply-records'
 import { EDITED_LATER } from '@main/services/phone/inbox/edit-guard'
-import { FORMS, type FormContext } from '../../src/mobile/model/forms'
+import { buildOp, FORMS, type FormContext } from '../../src/mobile/model/forms'
+import { GOAL_RATE_ERROR, GOAL_TARGET_ERROR, phoneOpSchema } from '@shared/domain/phone'
 import { filterSection, NO_FILTERS } from '../../src/mobile/model/filters'
 import { sectionView } from '../../src/mobile/model/sections'
 import { inboxSetup, type InboxSetup } from './support/phone-inbox'
@@ -110,13 +111,40 @@ describe('Фриланс', () => {
     ).toEqual({ state: 'applied', message: null })
   })
 
-  it('goals and the portfolio are only read: no «Додати» there', async () => {
+  it('the portfolio is only read: no «Додати» there; goals take a new one', async () => {
     const snapshot = await snapshotOf(['goals', 'portfolio', 'proposals'])
     const ctx: FormContext = { snapshot, now: s.clock.now }
     const { SECTION_FORMS } = await import('../../src/mobile/model/forms')
-    expect(SECTION_FORMS.goals).toEqual([])
+    expect(SECTION_FORMS.goals).toEqual(['goal.create'])
     expect(SECTION_FORMS.portfolio).toEqual([])
     // No platform yet: a proposal can't be written.
     expect(FORMS['proposal.create'].unavailable?.(ctx)).toMatch(/Платформ поки немає/)
+  })
+
+  it('«Нова ціль»: as the desktop dialog — a target above zero, a share up to 100%, the platform’s currency', async () => {
+    const fh = await s.v.api.platforms.create({ name: 'Freelancehunt', currency: 'UAH' })
+    const snapshot = await snapshotOf(['goals', 'proposals'])
+    const spec = FORMS['goal.create']
+    const ctx: FormContext = { snapshot, now: s.clock.now }
+    let draft = { ...spec.initial(ctx), metric: 'net_income', target: 20_000, platformId: fh.id }
+    draft = spec.derive!('platformId', draft, ctx)
+    const op = buildOp(spec, ctx, draft)
+    expect(op).toMatchObject({ type: 'goal.create', platformId: fh.id, currency: 'UAH' })
+    expect(await run(op)).toEqual({ state: 'applied', message: null })
+    const next = await snapshotOf(['goals'])
+    expect(next.sections.goals?.[0]).toMatchObject({
+      metric: 'net_income',
+      target: 20_000,
+      currency: 'UAH',
+      platformName: 'Freelancehunt'
+    })
+    const issues = (o: object): string[] =>
+      phoneOpSchema.safeParse(o).error?.issues.map((i) => i.message) ?? []
+    expect(issues({ ...op, target: 0 })).toEqual([GOAL_TARGET_ERROR])
+    expect(issues({ ...op, metric: 'reply_rate', target: 150 })).toEqual([GOAL_RATE_ERROR])
+    expect(await run({ ...op, platformId: 'gone' } as typeof op)).toEqual({
+      state: 'rejected',
+      message: PLATFORM_GONE
+    })
   })
 })

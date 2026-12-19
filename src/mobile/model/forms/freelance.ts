@@ -1,11 +1,17 @@
 /**
  * Forms of «Фриланс»: a new proposal (the platform, the client, the job, the bid, the letter), «Редагувати» it (its
- * status among the rest) and a new red flag. Goals and the portfolio change on the computer.
+ * status among the rest), a new red flag and a new goal. Goals change and the portfolio is written on the computer.
  */
-import { SEVERITY_LABEL } from '@/domains/freelance/model/labels'
+import { goalTitle } from '@/domains/freelance/model/goal-format'
+import {
+  GOAL_METRIC_LABEL,
+  GOAL_PERIOD_LABEL,
+  SEVERITY_LABEL
+} from '@/domains/freelance/model/labels'
+import type { GoalMetric, GoalPeriod } from '@shared/domain/freelance'
 import { BID_TYPE_LABEL, PROPOSAL_STATUS_LABEL } from '@/domains/freelance/model/proposal-labels'
 import { byVersion, editOf, inList } from './edit'
-import { optionsOf } from './options'
+import { CURRENCY_OPTIONS, optionsOf } from './options'
 import type { Draft, FieldSpec, FormContext, FormSpec } from './types'
 
 type Proposals = NonNullable<FormContext['snapshot']['sections']['proposals']>
@@ -116,4 +122,77 @@ export const redflag: FormSpec = {
     { name: 'signs', label: 'Як розпізнати', kind: 'area' },
     { name: 'action', label: 'Що робити', kind: 'area' }
   ]
+}
+
+const isRate = (metric: unknown): boolean => metric === 'reply_rate' || metric === 'hire_rate'
+
+/** The platforms a goal may be of: with their currency when Відгуки are sent, else by name (Клієнти й проєкти). */
+function goalPlatforms(ctx: FormContext): { id: string; name: string; currency?: string }[] {
+  return proposalsOf(ctx)?.platforms ?? ctx.snapshot.inbox?.platforms ?? []
+}
+
+/** A goal as the desktop's dialog makes it: what is counted, for a week or a month, how much, on which platform. */
+export const goal: FormSpec = {
+  op: 'goal.create',
+  title: 'Нова ціль',
+  submit: 'Додати ціль',
+  initial: () => ({
+    metric: 'proposals',
+    period: 'week',
+    target: 10,
+    platformId: null,
+    currency: 'USD',
+    title: ''
+  }),
+  // A platform's goal starts in the platform's currency (it may still be changed).
+  derive: (changed, draft, ctx) => {
+    if (changed !== 'platformId') return draft
+    const own = goalPlatforms(ctx).find((p) => p.id === draft.platformId)?.currency
+    return own ? { ...draft, currency: own } : draft
+  },
+  fields: (ctx) => [
+    { name: 'metric', label: 'Що рахуємо', kind: 'choice', options: optionsOf(GOAL_METRIC_LABEL) },
+    {
+      name: 'period',
+      label: 'Період',
+      kind: 'choice',
+      options: optionsOf(GOAL_PERIOD_LABEL),
+      segment: true
+    },
+    {
+      name: 'target',
+      label: 'Ціль',
+      kind: 'number',
+      unit: (d) => (isRate(d.metric) ? '%' : d.metric === 'net_income' ? String(d.currency) : '')
+    },
+    {
+      name: 'platformId',
+      label: 'Платформа',
+      kind: 'choice',
+      options: goalPlatforms(ctx).map((p) => ({ value: p.id, label: p.name })),
+      none: 'Усі платформи',
+      nullable: true
+    },
+    {
+      name: 'currency',
+      label: 'Валюта',
+      kind: 'choice',
+      options: CURRENCY_OPTIONS,
+      show: (d) => d.metric === 'net_income',
+      hint: 'Рахуються лише оплати в цій валюті — без перерахунку інших.'
+    },
+    {
+      name: 'title',
+      label: 'Назва',
+      kind: 'text',
+      folded: true,
+      hint: (d) =>
+        `Якщо лишити порожнім — «${goalTitle({
+          title: '',
+          metric: d.metric as GoalMetric,
+          period: d.period as GoalPeriod
+        })}»`
+    }
+  ],
+  subtitle: () => 'Прогрес Vault рахує сам — за відгуками й оплатами.'
 }

@@ -1,6 +1,7 @@
 /**
  * What can be done with a record on the phone: add from it (a run of a template, a repayment of a debt, money for a
- * plan, «Отримано» for a regular income of a month, «Оплачено» for a regular payment) and «Редагувати».
+ * plan, «Отримано» for a regular income of a month, «Оплачено» for a regular payment, a sub-task of a card) and
+ * «Редагувати».
  */
 import {
   ArrowRightLeft,
@@ -9,6 +10,7 @@ import {
   BanknoteArrowDown,
   CalendarPlus,
   HandCoins,
+  ListPlus,
   PencilLine,
   PiggyBank,
   Plus,
@@ -108,6 +110,17 @@ function addActions(section: PhoneSection, key: string, snapshot: PhoneSnapshot)
                 label: 'Перенести',
                 href: addHref('card.move', key),
                 icon: ArrowRightLeft,
+                quiet: true
+              }
+            ]
+          : []),
+        // A copy of an older Vault has no sub-tasks to add to.
+        ...(c.checks
+          ? [
+              {
+                label: 'Підзадача',
+                href: addHref('card.subtask', key),
+                icon: ListPlus,
                 quiet: true
               }
             ]
