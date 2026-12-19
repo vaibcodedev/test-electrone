@@ -46,6 +46,11 @@ export interface SkeletonHeader {
   /** A row of low summary tiles under the title (StatTileRow of `compact` tiles: «Клієнти й проєкти», «Борги»). */
   stats?: 2 | 3 | 4
   /**
+   * The tiles give their height to a record open beside the list (`?open=`) on a short window, as the page does
+   * (SHORT_WINDOW_HIDDEN, «Борги»): a record opened by a link starts in the same place.
+   */
+  statsYieldOpen?: boolean
+  /**
    * Rows between the title and the filter row: a count of `h-8` controls (the collections strip of «Галерея») or
    * their heights (the day's panel and the add-word field of «Англійська»).
    */

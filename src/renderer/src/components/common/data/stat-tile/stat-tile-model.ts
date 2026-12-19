@@ -12,3 +12,9 @@ export interface StatBadge {
   text: string
   short: string
 }
+
+/**
+ * A summary row that gives its height to a record open beside the list on a short window (Борги: at 768 the tiles
+ * pushed the record over the page). On a taller one it stays: the list under it doesn't jump when a record opens.
+ */
+export const SHORT_WINDOW_HIDDEN = '[@media(max-height:52rem)]:hidden'

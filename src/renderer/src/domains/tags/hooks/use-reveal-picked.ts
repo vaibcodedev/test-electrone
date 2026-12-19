@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { reducedMotion } from '@/lib/motion/motion'
 
 /**
@@ -20,10 +20,9 @@ export function useRevealPicked(currentId: string | undefined): {
       behavior: reducedMotion() ? 'auto' : 'smooth'
     })
   }, [currentId])
-  return {
-    card,
-    pick: (id) => {
-      pending.current = id
-    }
-  }
+  // One function for the page's life: the tag rows (memo) hold it.
+  const pick = useCallback((id: string): void => {
+    pending.current = id
+  }, [])
+  return { card, pick }
 }

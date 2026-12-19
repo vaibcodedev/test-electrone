@@ -169,3 +169,21 @@ test('the header draws again when a filter changes, not when the open record doe
   await rendersOpening(keys[0])
   expect((await rendersOpening(keys[1])).header).toBe(0)
 })
+
+test('opening an event over the calendar leaves its header alone', async () => {
+  test.setTimeout(60_000)
+  const { win, go, rpc } = vault
+  const at = new Date()
+  at.setHours(10, 0, 0, 0)
+  await rpc('events.create', { title: 'Подія для рендерів', startAt: at.getTime() })
+  await go('/calendar')
+  const chip = win.locator('main button[title*="Подія для рендерів"]').first()
+  await expect(chip).toBeVisible()
+  await startCounting()
+  await chip.click()
+  await expect(win.getByRole('dialog', { name: 'Подія' })).toBeVisible()
+  await win.waitForTimeout(800)
+  expect((await stopCounting()).header).toBe(0)
+  await win.keyboard.press('Escape')
+  await expect(win.getByRole('dialog', { name: 'Подія' })).toBeHidden()
+})

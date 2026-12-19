@@ -51,7 +51,7 @@ export const DEBTS_SKELETON: SkeletonShape = {
   // An empty base: the section's purpose under the title, no totals.
   empty: { header: { actions: 1 } },
   ...HUB,
-  header: { subtitle: false, actions: 1, stats: 4 },
+  header: { subtitle: false, actions: 1, stats: 4, statsYieldOpen: true },
   filters: { chips: 3 },
   list: { rows: DEBT_ROWS }
 }

@@ -1,6 +1,6 @@
-import type { ReactElement } from 'react'
+import { useCallback, useMemo, type ReactElement } from 'react'
 import { Clipboard, Image } from 'lucide-react'
-import { useApi, useInfiniteApi, useApiMutation } from '@/api/query'
+import { useApi, useInfiniteApi, useApiMutation, type ItemOf } from '@/api/query'
 import { useDebounced } from '@/hooks/ui/use-debounced'
 import { VirtualGrid } from '@/components/common/data/virtual-list'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -29,6 +29,9 @@ import { isMediaFile } from '../model/media'
 import { ADD_HINT } from '../model/labels'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
+/** Stable empty palette (a fresh `[]` per render would draw the filter row again). */
+const NO_PALETTE: string[] = []
+
 export function DesignsPage(): ReactElement | null {
   const [open, setOpen] = useOpenParam()
   const filters = useDesignFilters()
@@ -43,48 +46,65 @@ export function DesignsPage(): ReactElement | null {
     { search: q || undefined, kind, color, tagId, favorite: favorite || undefined },
     { pageSize: 60, empty: baseEmpty }
   )
-  const { data: palette = [] } = useApi('designs', 'palette')
+  const { data: palette = NO_PALETTE } = useApi('designs', 'palette')
   // Quick delete from the tile: a question only when files go along, «Скасувати» in the toast brings it back.
-  const remove = useApiMutation('designs', 'remove', {
+  const { mutate: remove, isPending: removing } = useApiMutation('designs', 'remove', {
     onSuccess: (_r, id) => toastTrashed('Дизайн переміщено в кошик', { type: 'design', id })
   })
-  const question = useDeleteQuestion()
+  const { ask, confirm } = useDeleteQuestion()
   const { importSources, busy } = useImportImages((created) => {
     if (created.length === 1) setOpen(created[0].id)
   })
   const { isOver, props } = useFileDrop((s) => void importSources(s), { accept: isMediaFile })
   // Ctrl+V and «З буфера» show what is about to be added first; a drop is instant (the person sees it).
   const preview = useImportPreview(importSources, 'Додати в галерею')
-  usePastedFiles((files) => void preview.fromFiles(files))
+  const { fromClipboard, fromFiles } = preview
+  usePastedFiles((files) => void fromFiles(files))
   usePaletteBackfill(list.items)
 
   const galleryEmpty = !list.isLoading && !list.items.length && !filters.filtered
 
-  /** Uniform 4:3 thumbnails (object-cover) so rows can be virtualized; the full image is in the detail pane. */
-  const gallery = (
-    <VirtualGrid
-      className="-ml-1 -mr-3 px-1"
-      items={list.items}
-      loading={list.isLoading}
-      getKey={(d) => d.id}
-      // The design opens in a dialog over the gallery, so the grid keeps its full width.
-      minColumnWidth={TILES.minColumnWidth}
-      rowHeight={TILES.rowHeight}
-      gap={TILES.gap}
-      hasMore={list.hasMore}
-      loadingMore={list.loadingMore}
-      onLoadMore={list.loadMore}
-      renderItem={(d) => (
-        <DesignTile
-          design={d}
-          onOpen={() => setOpen(d.id)}
-          onRemove={() =>
-            question.ask(trashQuestion({ type: 'design', id: d.id }), () => remove.mutate(d.id))
-          }
-          removing={remove.isPending}
+  // Kept between renders: opening a design (a dialog over the gallery, ?open=) draws no tile again.
+  const renderTile = useCallback(
+    (d: ItemOf<'designs', 'list'>): ReactElement => (
+      <DesignTile
+        design={d}
+        onOpen={() => setOpen(d.id)}
+        onRemove={() => ask(trashQuestion({ type: 'design', id: d.id }), () => remove(d.id))}
+        removing={removing}
+      />
+    ),
+    [ask, remove, removing, setOpen]
+  )
+
+  // The header keeps its elements between renders: opening a design does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        <Button variant="soft" disabled={busy} onClick={() => void fromClipboard()}>
+          <Clipboard /> З буфера
+        </Button>
+        <PickImagesButton
+          onSources={(s) => void importSources(s)}
+          label="Завантажити"
+          variant="lime"
+          disabled={busy}
+          hint={galleryEmpty ? undefined : ADD_HINT}
         />
-      )}
-    />
+      </>
+    ),
+    [busy, fromClipboard, galleryEmpty, importSources]
+  )
+  const bands = useMemo(
+    () => (
+      <>
+        {/* Boards don't follow the gallery filters; with neither boards nor designs it hides itself. */}
+        <MoodboardStrip galleryEmpty={galleryEmpty} />
+        {/* An empty gallery has nothing to filter: no row of filters over «Галерея порожня». */}
+        {!galleryEmpty && <GalleryFilters filters={filters} palette={palette} />}
+      </>
+    ),
+    [filters, galleryEmpty, palette]
   )
 
   return (
@@ -96,25 +116,9 @@ export function DesignsPage(): ReactElement | null {
           // Only over an empty gallery (docs/design-system.md §10, compact headers): with designs the same words are
           // the «Завантажити» tooltip, and the designs start a line higher.
           subtitle={galleryEmpty ? ADD_HINT : undefined}
-          actions={
-            <>
-              <Button variant="soft" disabled={busy} onClick={() => void preview.fromClipboard()}>
-                <Clipboard /> З буфера
-              </Button>
-              <PickImagesButton
-                onSources={(s) => void importSources(s)}
-                label="Завантажити"
-                variant="lime"
-                disabled={busy}
-                hint={galleryEmpty ? undefined : ADD_HINT}
-              />
-            </>
-          }
+          actions={actions}
         >
-          {/* Boards don't follow the gallery filters; with neither boards nor designs it hides itself. */}
-          <MoodboardStrip galleryEmpty={galleryEmpty} />
-          {/* An empty gallery has nothing to filter: no row of filters over «Галерея порожня». */}
-          {!galleryEmpty && <GalleryFilters filters={filters} palette={palette} />}
+          {bands}
         </PageHeader>
         <PageBody className="flex min-h-0 flex-col">
           {!list.isLoading && list.items.length === 0 ? (
@@ -140,7 +144,21 @@ export function DesignsPage(): ReactElement | null {
               />
             )
           ) : (
-            gallery
+            /* Uniform 4:3 thumbnails (object-cover) so rows can be virtualized; the full image is in the dialog. */
+            <VirtualGrid
+              className="-ml-1 -mr-3 px-1"
+              items={list.items}
+              loading={list.isLoading}
+              getKey={(d) => d.id}
+              // The design opens in a dialog over the gallery, so the grid keeps its full width.
+              minColumnWidth={TILES.minColumnWidth}
+              rowHeight={TILES.rowHeight}
+              gap={TILES.gap}
+              hasMore={list.hasMore}
+              loadingMore={list.loadingMore}
+              onLoadMore={list.loadMore}
+              renderItem={renderTile}
+            />
           )}
         </PageBody>
       </div>
@@ -151,7 +169,7 @@ export function DesignsPage(): ReactElement | null {
         onOpen={setOpen}
         onClose={() => setOpen(null)}
       />
-      {question.confirm && <Confirm {...question.confirm} />}
+      {confirm && <Confirm {...confirm} />}
     </Page>
   )
 }

@@ -4,7 +4,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/layouts/page'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { FilterBar } from '@/components/common/data/filter-bar'
-import { StatTileRow, StatTileSkeleton } from '@/components/common/data/stat-tile'
+import {
+  SHORT_WINDOW_HIDDEN,
+  StatTileRow,
+  StatTileSkeleton
+} from '@/components/common/data/stat-tile'
+import { useUrlParams } from '@/hooks/nav/use-url-params'
 import { cn } from '@/lib/utils'
 import type { SkeletonHeader, SkeletonShape } from '../page-skeleton-model'
 
@@ -27,6 +32,8 @@ const bandHeights = (bands: SkeletonHeader['bands']): readonly number[] =>
 export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
   const { header, hub, filters } = shape ?? {}
   const actions = header?.actions ?? 1
+  const [params] = useUrlParams()
+  const yieldStats = !!header?.statsYieldOpen && params.has('open')
   return (
     <PageHeader
       title={<Skeleton inline className="h-9 w-56 rounded-2xl align-top" />}
@@ -47,7 +54,7 @@ export function HeaderStub({ shape }: { shape?: SkeletonShape }): ReactElement {
     >
       {hub && <HubTabs hub={hub as NavHubId} />}
       {header?.stats && (
-        <StatTileRow className={STAT_COLS[header.stats]}>
+        <StatTileRow className={cn(STAT_COLS[header.stats], yieldStats && SHORT_WINDOW_HIDDEN)}>
           {Array.from({ length: header.stats }, (_, i) => (
             <StatTileSkeleton key={i} />
           ))}

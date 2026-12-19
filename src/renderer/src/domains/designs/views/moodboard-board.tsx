@@ -1,5 +1,4 @@
-import { useState, type ReactElement } from 'react'
-import { useNavigate } from 'react-router'
+import { memo, useState, type ReactElement } from 'react'
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable'
 import { Plus } from 'lucide-react'
@@ -13,13 +12,11 @@ import { BackLink } from '@/components/common/record/back-link'
 import { RecordMode } from '@/components/common/record/record-mode'
 import { useRecordMode } from '@/components/common/record/use-record-mode'
 import { useStillCurrent } from '@/hooks/record/use-still-current'
-import { useOpenParam } from '@/components/common/record/use-open-param'
 import { LinksPanel } from '@/components/common/record/links-panel'
 import { MentionsPanel } from '@/components/common/record/mentions-panel'
 import { Button } from '@/components/ui/button'
 import { DropOverlay } from '../components/drop-overlay'
 import { PickImagesButton } from '../components/pick-images-button'
-import { DesignDialog } from '../components/design-dialog'
 import { SortableDesign } from '../components/moodboard/sortable-design'
 import { AddDesignsDialog } from '../components/moodboard/add-designs-dialog'
 import { BoardHeader } from '../components/moodboard/board-header'
@@ -31,9 +28,21 @@ import { useBoardDesigns } from '../hooks/use-board-designs'
 import { useBoardFields } from '../hooks/use-board-fields'
 import { isMediaFile } from '../model/media'
 
-/** An open moodboard: its header and links beside a sortable grid of designs; files dropped here join it. */
-export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactElement | null {
-  const navigate = useNavigate()
+/**
+ * An open moodboard: its header and links beside a sortable grid of designs; files dropped here join it. Memo and
+ * without router hooks: a design opened over it (?open=, MoodboardPage holds the dialog) draws none of the board.
+ */
+export const MoodboardBoard = memo(function MoodboardBoard({
+  board,
+  onOpenDesign,
+  onLeave
+}: {
+  board: MoodboardDetails
+  /** Opens a design over the board (the gallery's dialog), ?open= like everywhere. */
+  onOpenDesign: (id: string) => void
+  /** Back to the gallery. */
+  onLeave: () => void
+}): ReactElement | null {
   const remove = useApiMutation('moodboards', 'remove', {
     successMessage: 'Добірку переміщено в кошик — дизайни залишилися в галереї',
     trashUndo: 'moodboard'
@@ -47,10 +56,8 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
   // Esc / ✕ / «← Галерея» wait for the last save: by then the person may be on another page — don't pull them back.
   const stillHere = useStillCurrent(board.id)
   const close = (): void => {
-    if (stillHere()) void navigate('/designs')
+    if (stillHere()) onLeave()
   }
-  // A design opens over the board (the gallery's dialog), ?open= like everywhere; the board stays underneath.
-  const [openDesign, setOpenDesign] = useOpenParam()
   const { gridRef, headerRef, asideRef, gridStyle, headerStyle, asideStyle, mainStyle } =
     useWrapGrid()
   const { order, byId, dndProps, dragged, removeFromBoard } = useBoardDesigns(board, add)
@@ -152,7 +159,7 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
                           design={d}
                           board={{ id: board.id, title: board.title }}
                           onOpen={() => {
-                            if (!dragged.current) setOpenDesign(id)
+                            if (!dragged.current) onOpenDesign(id)
                           }}
                           onRemove={() => removeFromBoard(id)}
                         />
@@ -166,13 +173,7 @@ export function MoodboardBoard({ board }: { board: MoodboardDetails }): ReactEle
         </RecordMode>
       </div>
       <ImportPreviewDialog {...preview.dialog} />
-      <DesignDialog
-        id={openDesign}
-        ids={order}
-        onOpen={setOpenDesign}
-        onClose={() => setOpenDesign(null)}
-      />
       <AddDesignsDialog open={pickerOpen} onOpenChange={setPickerOpen} board={board} />
     </Page>
   )
-}
+})

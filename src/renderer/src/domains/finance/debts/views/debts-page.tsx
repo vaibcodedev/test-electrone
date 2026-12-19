@@ -15,6 +15,8 @@ import { useOpenParam } from '@/components/common/record/use-open-param'
 import { VirtualList } from '@/components/common/data/virtual-list'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
 import { Button } from '@/components/ui/button'
+import { SHORT_WINDOW_HIDDEN } from '@/components/common/data/stat-tile'
+import { cn } from '@/lib/utils'
 import { HubTabs } from '@/components/layouts/hub-tabs'
 import { useEditDialog } from '@/hooks/form/use-edit-dialog'
 import { DebtDialog } from '../components/debt-dialog'
@@ -90,49 +92,68 @@ export function DebtsPage(): ReactElement {
     ),
     [openWith]
   )
-  // Totals of open debts: hidden over an empty base and when nothing is open (all of them closed); while a debt is
-  // open, too — the record beside the list needs the height (at 768 the tiles pushed it over the page), and it shows
-  // its own balance. Only whether one is open counts: switching A → B keeps the header as it was.
+  // Totals of open debts: hidden over an empty base and when nothing is open (all of them closed). While a debt is
+  // open they stay on a tall window (the list under them used to jump up by their height on each opening) and give
+  // the record their height on a short one (at 768 they pushed it over the page; it shows its own balance). Only
+  // whether one is open counts: switching A → B keeps the header as it was.
   const hasOpen = !!open
-  const summaryShown = !emptyBase && !hasOpen && (!summary || summary.count > 0)
+  const summaryShown = !emptyBase && (!summary || summary.count > 0)
+  // Its own memo: opening a debt changes only the wrapper's class, the tiles and the filter row stay as they were.
+  const totals = useMemo(
+    () =>
+      summaryShown && (
+        <div className={cn(hasOpen && SHORT_WINDOW_HIDDEN)}>
+          <DebtsSummary summary={summary} />
+        </div>
+      ),
+    [hasOpen, summary, summaryShown]
+  )
+  const filters = useMemo(
+    () => (
+      <FilterBar
+        emptyBase={emptyBase && !filtered}
+        chips={
+          <>
+            <FilterChips
+              label="Хто кому"
+              options={[
+                { value: 'owe', label: DIRECTION_LABEL.owe },
+                { value: 'owed', label: DIRECTION_LABEL.owed }
+              ]}
+              value={direction}
+              onChange={setDirection}
+            />
+            {/* Only once something is closed: «Відкриті» alone would be a chip with nothing to switch to. */}
+            {(!!summary?.closedCount || status === 'closed') && (
+              <FilterChips
+                tone="neutral"
+                label="Статус"
+                options={[
+                  { value: 'open' as const, label: 'Відкриті' },
+                  { value: 'closed' as const, label: 'Закриті', count: summary?.closedCount }
+                ]}
+                value={status ?? 'open'}
+                onChange={(v) => setStatus(v === 'closed' ? 'closed' : undefined)}
+              />
+            )}
+          </>
+        }
+        trailing={<SearchInput value={search} onChange={setSearch} placeholder="Шукати борг" />}
+      />
+    ),
+    [direction, emptyBase, filtered, search, status, summary]
+  )
+  // One element for the header's slot: A → B keeps it (PageHeader is memo), opening or closing a debt redraws only
+  // the totals' wrapper.
   const toolbar = useMemo(
     () => (
       <>
         <HubTabs hub="finance" />
-        {summaryShown && <DebtsSummary summary={summary} />}
-        <FilterBar
-          emptyBase={emptyBase && !filtered}
-          chips={
-            <>
-              <FilterChips
-                label="Хто кому"
-                options={[
-                  { value: 'owe', label: DIRECTION_LABEL.owe },
-                  { value: 'owed', label: DIRECTION_LABEL.owed }
-                ]}
-                value={direction}
-                onChange={setDirection}
-              />
-              {/* Only once something is closed: «Відкриті» alone would be a chip with nothing to switch to. */}
-              {(!!summary?.closedCount || status === 'closed') && (
-                <FilterChips
-                  tone="neutral"
-                  label="Статус"
-                  options={[
-                    { value: 'open' as const, label: 'Відкриті' },
-                    { value: 'closed' as const, label: 'Закриті', count: summary?.closedCount }
-                  ]}
-                  value={status ?? 'open'}
-                  onChange={(v) => setStatus(v === 'closed' ? 'closed' : undefined)}
-                />
-              )}
-            </>
-          }
-          trailing={<SearchInput value={search} onChange={setSearch} placeholder="Шукати борг" />}
-        />
+        {totals}
+        {filters}
       </>
     ),
-    [direction, emptyBase, filtered, search, status, summary, summaryShown]
+    [filters, totals]
   )
   return (
     <Page>

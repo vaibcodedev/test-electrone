@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactElement } from 'react'
 import { FolderGit2, FolderInput, FolderPlus, FolderSearch, Star } from 'lucide-react'
-import { emptyBaseOptions, invalidateAll, useApi, useInPlaceApi } from '@/api/query'
+import { emptyBaseOptions, invalidateAll, useApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { LoadError } from '@/components/common/feedback/load-error'
 import { EmptyState } from '@/components/common/feedback/empty-state'
@@ -28,6 +28,9 @@ import { useProjectImport } from '../hooks/use-project-import'
 import { noResultsHint, presentChips } from '@/components/common/data/filter-helpers'
 
 const ONLY = ['favorite', 'running'] as const
+/** Stable empty lists (a fresh `[]` per render would draw the header and the cards again). */
+const NO_PROJECTS: ItemOf<'devProjects', 'list'>[] = []
+const NO_RUNS: ItemOf<'devProjects', 'runs'>[] = []
 const ONLY_LABEL: Record<(typeof ONLY)[number], string> = {
   favorite: 'Обрані',
   running: 'Запущені'
@@ -40,9 +43,9 @@ export function DevProjectsPage(): ReactElement {
     refetchInterval: 30_000,
     ...emptyBaseOptions(useRouteBaseEmpty())
   })
-  const { data: projects = [], isLoading } = query
+  const { data: projects = NO_PROJECTS, isLoading } = query
   const skeleton = useDelayedSkeleton(isLoading)
-  const { data: runs = [] } = useApi('devProjects', 'runs')
+  const { data: runs = NO_RUNS } = useApi('devProjects', 'runs')
   const [openId, setOpen] = useOpenParam()
   const [search, setSearch] = useState('')
   const [only, setOnly] = useState<(typeof ONLY)[number] | undefined>()
@@ -71,66 +74,137 @@ export function DevProjectsPage(): ReactElement {
   // A favourite goes to the front: the cards glide to their new places instead of jumping.
   const grid = useRef<HTMLDivElement>(null)
   useReorderGlide(grid, filtered.map((p) => p.id).join(','))
-  const onlyChips = presentChips(
-    ONLY,
-    {
-      favorite: projects.filter((p) => p.favorite).length,
-      running: projects.filter((p) => p.running.length > 0).length
-    },
-    (v) => ONLY_LABEL[v],
-    only
+  const onlyChips = useMemo(
+    () =>
+      presentChips(
+        ONLY,
+        {
+          favorite: projects.filter((p) => p.favorite).length,
+          running: projects.filter((p) => p.running.length > 0).length
+        },
+        (v) => ONLY_LABEL[v],
+        only
+      ),
+    [projects, only]
   )
 
-  const resetFilters = (): void => {
+  const resetFilters = useCallback((): void => {
     setSearch('')
     setOnly(undefined)
-  }
+  }, [])
 
-  const list = (
-    <PageBody className="h-full">
-      {query.failed ? (
-        <LoadError title="Не вдалося завантажити проєкти" onRetry={query.retry} />
-      ) : skeleton ? (
-        // Cards of the real grid (the page header is already there): no blank body while loading.
-        <SkeletonReveal className="grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3">
-          {Array.from({ length: 4 }, (_, i) => (
-            <CardSkeleton key={i} height={200} />
-          ))}
-        </SkeletonReveal>
-      ) : projects.length === 0 ? (
-        // «Додати проєкт» (lime, N) is in the header: the empty state offers the other way in.
-        <EmptyState
-          illustration="computer"
-          title="Додайте свої проєкти"
-          hint="Вкажіть папку, де лежать усі репозиторії, або перетягніть її сюди — Vault знайде package.json і .git, покаже гілку й запустить dev-сервер."
-          cta={{ label: 'Імпорт із папки', icon: FolderSearch, onClick: () => void importFolder() }}
-        />
-      ) : filtered.length === 0 ? (
-        only === 'favorite' && !search.trim() ? (
+  // The body, the header and the logs keep their elements between renders: opening a project (a sheet over the
+  // page, ?open=) draws none of them again.
+  const list = useMemo(
+    () => (
+      <PageBody className="h-full">
+        {query.failed ? (
+          <LoadError title="Не вдалося завантажити проєкти" onRetry={query.retry} />
+        ) : skeleton ? (
+          // Cards of the real grid (the page header is already there): no blank body while loading.
+          <SkeletonReveal className="grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3">
+            {Array.from({ length: 4 }, (_, i) => (
+              <CardSkeleton key={i} height={200} />
+            ))}
+          </SkeletonReveal>
+        ) : projects.length === 0 ? (
+          // «Додати проєкт» (lime, N) is in the header: the empty state offers the other way in.
           <EmptyState
-            icon={Star}
-            title="Обраних поки немає"
-            hint="Натисніть зірочку на картці проєкту — він з’явиться тут."
+            illustration="computer"
+            title="Додайте свої проєкти"
+            hint="Вкажіть папку, де лежать усі репозиторії, або перетягніть її сюди — Vault знайде package.json і .git, покаже гілку й запустить dev-сервер."
+            cta={{
+              label: 'Імпорт із папки',
+              icon: FolderSearch,
+              onClick: () => void importFolder()
+            }}
           />
+        ) : filtered.length === 0 ? (
+          only === 'favorite' && !search.trim() ? (
+            <EmptyState
+              icon={Star}
+              title="Обраних поки немає"
+              hint="Натисніть зірочку на картці проєкту — він з’явиться тут."
+            />
+          ) : (
+            <NoResults
+              icon={FolderGit2}
+              hint={noResultsHint(search, !!only)}
+              onReset={resetFilters}
+            />
+          )
         ) : (
-          <NoResults
-            icon={FolderGit2}
-            hint={noResultsHint(search, !!only)}
-            onReset={resetFilters}
-          />
-        )
-      ) : (
-        <div
-          ref={grid}
-          className="stagger grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3"
-        >
-          {filtered.map((p) => (
-            <ProjectCard key={p.id} project={p} onOpen={() => setOpen(p.id)} />
-          ))}
-        </div>
-      )}
-    </PageBody>
+          <div
+            ref={grid}
+            className="stagger grid grid-cols-[repeat(auto-fill,minmax(min(480px,100%),1fr))] gap-3"
+          >
+            {filtered.map((p) => (
+              <ProjectCard key={p.id} project={p} onOpen={() => setOpen(p.id)} />
+            ))}
+          </div>
+        )}
+      </PageBody>
+    ),
+    [
+      filtered,
+      importFolder,
+      only,
+      projects.length,
+      query.failed,
+      query.retry,
+      resetFilters,
+      search,
+      setOpen,
+      skeleton
+    ]
   )
+  const hasProjects = projects.length > 0
+  const actions = useMemo(
+    () => (
+      <>
+        {/* On an empty page the same action is the empty state's button. */}
+        {hasProjects && (
+          // Both buttons start with a folder picker: the tooltip says this one adds every repository inside.
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="soft" onClick={() => void importFolder()}>
+                <FolderSearch /> Імпорт із папки
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Знайти всі репозиторії в папці</TooltipContent>
+          </Tooltip>
+        )}
+        {/* Named by the result: one folder becomes one project (the toast says «Додано проєкт …»). */}
+        <Button variant="lime" onClick={() => void addProject()}>
+          <FolderPlus /> Додати проєкт
+        </Button>
+      </>
+    ),
+    [addProject, hasProjects, importFolder]
+  )
+  const emptyBase = !isLoading && !hasProjects && !search && !only
+  const toolbar = useMemo(
+    () => (
+      // Nothing to filter on an empty base: the row keeps its place unseen (also while loading).
+      <FilterBar
+        emptyBase={emptyBase}
+        chips={
+          onlyChips.length > 0 && (
+            <FilterChips
+              label="Показати"
+              allLabel="Усі"
+              value={only}
+              onChange={setOnly}
+              options={onlyChips}
+            />
+          )
+        }
+        trailing={<SearchInput value={search} onChange={setSearch} placeholder="Знайти проєкт" />}
+      />
+    ),
+    [emptyBase, only, onlyChips, search]
+  )
+  const logs = useMemo(() => <LogsPanel runs={runs} projects={projects} />, [runs, projects])
 
   return (
     <Page className="relative">
@@ -139,45 +213,9 @@ export function DevProjectsPage(): ReactElement {
         <PageHeader
           title="Локальні проєкти"
           subtitle="Локальні репозиторії: відкрити в редакторі, запустити скрипт, переглянути лог."
-          actions={
-            <>
-              {/* On an empty page the same action is the empty state's button. */}
-              {projects.length > 0 && (
-                // Both buttons start with a folder picker: the tooltip says this one adds every repository inside.
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button variant="soft" onClick={() => void importFolder()}>
-                      <FolderSearch /> Імпорт із папки
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Знайти всі репозиторії в папці</TooltipContent>
-                </Tooltip>
-              )}
-              {/* Named by the result: one folder becomes one project (the toast says «Додано проєкт …»). */}
-              <Button variant="lime" onClick={() => void addProject()}>
-                <FolderPlus /> Додати проєкт
-              </Button>
-            </>
-          }
+          actions={actions}
         >
-          {/* Nothing to filter on an empty base: the row keeps its place unseen (also while loading). */}
-          <FilterBar
-            emptyBase={!isLoading && !projects.length && !search && !only}
-            chips={
-              onlyChips.length > 0 && (
-                <FilterChips
-                  label="Показати"
-                  allLabel="Усі"
-                  value={only}
-                  onChange={setOnly}
-                  options={onlyChips}
-                />
-              )
-            }
-            trailing={
-              <SearchInput value={search} onChange={setSearch} placeholder="Знайти проєкт" />
-            }
-          />
+          {toolbar}
         </PageHeader>
 
         {runs.length > 0 ? (
@@ -187,7 +225,7 @@ export function DevProjectsPage(): ReactElement {
             </ResizablePanel>
             <ResizableHandle aria-label="Ширина списку проєктів" withHandle />
             <ResizablePanel defaultSize="45%" minSize="15%" className="flex min-h-0 flex-col">
-              <LogsPanel runs={runs} projects={projects} />
+              {logs}
             </ResizablePanel>
           </ResizablePanelGroup>
         ) : (

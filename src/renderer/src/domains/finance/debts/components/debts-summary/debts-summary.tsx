@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import type { DebtSummary } from '@shared/domain/debts'
 import { fmtDay, fmtMoney } from '@/lib/format/format'
 import { currentMonth, inMonth } from '@/lib/format/month'
@@ -41,9 +41,14 @@ function NextTile({ next }: { next: DebtSummary['next'] }): ReactElement {
  * The low summary row over «Борги» (StatTile compact, as «Клієнти й проєкти»): what I owe (ink, the row's accent),
  * what I'm owed, what is left to pay this month, the nearest payment. Totals of open debts per currency, never
  * converted: the main currency big, the others in the hint line («+ 3 500 EUR і ще 2», exact sums on hover).
- * `undefined` — loading: the tiles themselves as skeletons, so the list doesn't jump.
+ * `undefined` — loading: the tiles themselves as skeletons, so the list doesn't jump. Memo: opening a debt leaves it as
+ * it was.
  */
-export function DebtsSummary({ summary }: { summary: DebtSummary | undefined }): ReactElement {
+export const DebtsSummary = memo(function DebtsSummary({
+  summary
+}: {
+  summary: DebtSummary | undefined
+}): ReactElement {
   if (!summary)
     return (
       <StatTileRow className={GRID}>
@@ -82,4 +87,4 @@ export function DebtsSummary({ summary }: { summary: DebtSummary | undefined }):
       <NextTile next={summary.next} />
     </StatTileRow>
   )
-}
+})
