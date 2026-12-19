@@ -19,9 +19,10 @@ export const SKELETON: SkeletonShape = {
  */
 export const MOODBOARD_SKELETON: SkeletonShape = {
   blocks: [
-    // The name starts 8px under the actions row (the board grid's `pt-2`).
+    // The board's header (BoardHeader) starts 8px under the actions row (the board grid's `pt-2`): the name, «+ Опис»
+    // and the tags with its bottom padding — 148 with an empty description (a written one makes it taller).
     [{ span: 1, height: 0 }],
-    [{ span: 1, height: 72, space: 8 }],
+    [{ span: 1, height: 148, space: 8 }],
     [1, 1, 1].map(() => ({ span: 1, height: 197, space: 12 }))
   ]
 }
