@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactElement } from 'react'
+import { memo, useLayoutEffect, useRef, type ReactElement } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { NavHubId } from '@shared/domain/system'
 import { Button } from '@/components/ui/button'
@@ -9,10 +9,26 @@ import { hubTabs, hubTabsLabel } from './model'
  * Tabs: there is no TabsContent here, so aria-controls would point nowhere. The selected one looks like a
  * selected segment (docs/design-system.md → Переключатели): raised neutral, not inverted.
  * Always one row: narrower than the tabs (960 with the AI chat) it scrolls sideways, fading at the edge that has
- * more; the current page's tab is brought into view.
+ * more; the current page's tab is brought into view. The open record (`?open=`) is not kept: it belongs to this
+ * page's list, and switching it does not draw the tabs again.
  */
 export function HubTabs({ hub }: { hub: NavHubId }): ReactElement {
   const { pathname, search } = useLocation()
+  const params = new URLSearchParams(search)
+  params.delete('open')
+  const kept = params.size ? `?${params}` : ''
+  return <HubTabsRow hub={hub} pathname={pathname} search={kept} />
+}
+
+const HubTabsRow = memo(function HubTabsRow({
+  hub,
+  pathname,
+  search
+}: {
+  hub: NavHubId
+  pathname: string
+  search: string
+}): ReactElement {
   const row = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     // `container: 'nearest'` scrolls this row alone, never the page (not in TypeScript's DOM types yet).
@@ -50,4 +66,4 @@ export function HubTabs({ hub }: { hub: NavHubId }): ReactElement {
       </div>
     </nav>
   )
-}
+})
