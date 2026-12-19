@@ -1,4 +1,4 @@
-import { lazy, type ReactElement, Suspense, useMemo, useState } from 'react'
+import { lazy, type ReactElement, Suspense, useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   addMonths,
@@ -39,6 +39,9 @@ import { calendarDayMenu, calendarItemMenu } from '../model/menu'
  */
 const CardSheet = lazy(() => provided('boards.cardSheet')())
 
+/** Stable empty feed (a fresh `[]` per render would draw the month again). */
+const NO_ITEMS: CalendarItem[] = []
+
 export function CalendarPage(): ReactElement {
   const navigate = useNavigate()
   const view = (useUi((s) => s.views.calendar) as CalendarView | undefined) ?? 'month'
@@ -57,7 +60,7 @@ export function CalendarPage(): ReactElement {
     }
   }, [cursor, view])
 
-  const { data: items = [] } = useApi(
+  const { data: items = NO_ITEMS } = useApi(
     'events',
     'feed',
     { from: from.getTime(), to: to.getTime() },
@@ -66,8 +69,11 @@ export function CalendarPage(): ReactElement {
   const { data: openEvent } = useApi('events', 'get', open ?? '', { enabled: !!open })
   const byDay = useMemo(() => groupByDay(items), [items])
 
-  const step = (dir: 1 | -1): void =>
-    setCursor((c) => (view === 'week' ? addWeeks(c, dir) : addMonths(c, dir)))
+  const step = useCallback(
+    (dir: 1 | -1): void =>
+      setCursor((c) => (view === 'week' ? addWeeks(c, dir) : addMonths(c, dir))),
+    [view]
+  )
   // From the keyboard the focused day goes with the old period: focus takes the same place in the new one.
   const flip = (dir: 1 | -1): void => {
     const back = holdFocusPlace()
@@ -78,23 +84,27 @@ export function CalendarPage(): ReactElement {
   useHotkey('arrowright', () => flip(1))
   useHotkey('t', () => setCursor(new Date()))
 
-  const openItem = (item: CalendarItem): void => {
-    if (item.route) navigate(item.route)
-    else if (item.source === 'event') setOpen(item.ref.id)
-    // A card's deadline opens over the calendar: its board may be remembered in its own calendar view, which
-    // looked like a jump to a second calendar.
-    else if (item.ref.type === 'card') setCardId(item.ref.id)
-    else navigate(ENTITY_META[item.ref.type].route(item.ref.id))
-  }
+  const openItem = useCallback(
+    (item: CalendarItem): void => {
+      if (item.route) void navigate(item.route)
+      else if (item.source === 'event') setOpen(item.ref.id)
+      // A card's deadline opens over the calendar: its board may be remembered in its own calendar view, which
+      // looked like a jump to a second calendar.
+      else if (item.ref.type === 'card') setCardId(item.ref.id)
+      else void navigate(ENTITY_META[item.ref.type].route(item.ref.id))
+    },
+    [navigate, setCardId, setOpen]
+  )
 
   const title =
     view === 'week'
       ? fmtWeekRange(from, to, { year: true })
       : capitalize(format(cursor, 'LLLL yyyy', { locale: LOCALE }))
 
-  return (
-    <Page>
-      {/* data-slot: the global N presses the lime «Подія» here, like in any PageHeader. */}
+  // The header and the month keep their elements between renders: opening an event (a dialog, ?open=) or a card
+  // (?card=) draws neither again.
+  const header = useMemo(
+    () => (
       <header
         data-slot="page-header"
         // Wraps in a narrow window (960 px with the sidebar open, or next to the chat): the controls go under the
@@ -138,7 +148,11 @@ export function CalendarPage(): ReactElement {
           </Button>
         </div>
       </header>
-
+    ),
+    [items, setView, step, title, view]
+  )
+  const body = useMemo(
+    () => (
       <div className="flex min-h-0 flex-1 flex-col px-8 pb-6">
         {view === 'month' ? (
           <MonthGrid
@@ -161,6 +175,16 @@ export function CalendarPage(): ReactElement {
           />
         )}
       </div>
+    ),
+    [byDay, cursor, from, openItem, to, view]
+  )
+
+  return (
+    <Page>
+      {/* data-slot: the global N presses the lime «Подія» here, like in any PageHeader. */}
+      {header}
+
+      {body}
 
       {/* No fallback: the sheet slides in once its chunk is there. */}
       <Suspense fallback={null}>
