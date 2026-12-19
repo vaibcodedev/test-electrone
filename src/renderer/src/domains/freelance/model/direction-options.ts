@@ -19,3 +19,14 @@ export function directionOptions(
     count: templates.filter((t) => purposeFits(t.purpose, value)).length
   })).filter((o) => o.value === selected || (o.count > 0 && o.count < templates.length))
 }
+
+/** Templates per situation under a direction («Будь-де» ones count in both). */
+export function situationCounts(
+  all: readonly Pick<MessageTemplate, 'purpose' | 'situation'>[],
+  d: TemplateDirection | undefined
+): Map<string, number> {
+  const m = new Map<string, number>()
+  for (const t of all)
+    if (!d || purposeFits(t.purpose, d)) m.set(t.situation, (m.get(t.situation) ?? 0) + 1)
+  return m
+}

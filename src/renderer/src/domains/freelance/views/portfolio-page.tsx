@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useMemo, useCallback, useState } from 'react'
 import { naturalCompare } from '@shared/natural-sort'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
@@ -29,14 +29,16 @@ export function PortfolioPage(): React.ReactElement {
   const [search, setSearch] = useState('')
   const [niche, setNiche] = useState<string | undefined>()
   // Niche chips come from a capped sample; the grid itself is paged on the server and virtualized.
-  const { data: sample = [] } = useApi('cases', 'list', { limit: 500 })
+  const { data: sample } = useApi('cases', 'list', { limit: 500 })
   const q = useDebounced(search.trim())
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const query = { search: q || undefined, niche }
+  const query = useMemo(() => ({ search: q || undefined, niche }), [q, niche])
   const list = useInfiniteApi('cases', 'list', query, { empty: baseEmpty })
   // Created from a typed title only (saveModel 'auto'): no empty «Новий кейс» in the list.
-  const create = useApiMutation('cases', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('cases', 'create', {
+    openInEdit: false
+  })
   // Kept between renders: opening another record draws again only the two rows whose `active` changed.
   const renderTile = useCallback(
     (c: ItemOf<'cases', 'list'>, active: boolean): React.ReactElement => (
@@ -52,7 +54,10 @@ export function PortfolioPage(): React.ReactElement {
   )
   const openRecord = useInPlaceApi('cases', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
-  const niches = [...new Set(sample.map((c) => c.niche).filter(Boolean))].sort(naturalCompare)
+  const niches = useMemo(
+    () => [...new Set((sample ?? []).map((c) => c.niche).filter(Boolean))].sort(naturalCompare),
+    [sample]
+  )
   const filterHint = [
     search.trim() && `За запитом «${search.trim()}»`,
     niche && `з типом «${niche}»`
@@ -60,51 +65,60 @@ export function PortfolioPage(): React.ReactElement {
     .filter(Boolean)
     .join(' ')
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        <CopyJsonButton
+          what="Кейси"
+          disabled={!list.items.length}
+          // The whole filtered list, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.cases.list(query)).map(caseJson)}
+        />
+        <ImportButton kind="case" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [list.items.length, query, setOpen]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          <QuickCreate
+            label="Новий кейс"
+            placeholder="Новий кейс: назва й Enter"
+            pending={creating}
+            create={(title) => create({ title })}
+            onCreated={setOpen}
+          />
+        }
+        emptyBase={!search && !niche && list.showEmpty && !list.items.length}
+        chips={
+          niches.length > 0 && (
+            <ValueFilter
+              value={niche}
+              onChange={setNiche}
+              options={niches.map((n) => ({ value: n, label: n }))}
+              allLabel="Усі типи"
+              searchPlaceholder="Знайти тип…"
+              resetLabel="Скинути тип"
+            />
+          )
+        }
+        trailing={<SearchInput value={search} onChange={setSearch} placeholder="Шукати в кейсах" />}
+      />
+    ),
+    [create, creating, list.items.length, list.showEmpty, niche, niches, search, setOpen]
+  )
   return (
     <Page>
       <PageHeader
         title="Портфоліо"
         subtitle="Кейси: завдання, що зроблено, результат, скриншоти й англійський текст для профілю та відгуків."
-        actions={
-          <>
-            <CopyJsonButton
-              what="Кейси"
-              disabled={!list.items.length}
-              // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.cases.list(query)).map(caseJson)}
-            />
-            <ImportButton kind="case" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
         {/* Nothing to filter or search on an empty base: the row keeps its place unseen. */}
-        <FilterBar
-          add={
-            <QuickCreate
-              label="Новий кейс"
-              placeholder="Новий кейс: назва й Enter"
-              pending={create.isPending}
-              create={(title) => create.mutateAsync({ title })}
-              onCreated={setOpen}
-            />
-          }
-          emptyBase={!search && !niche && list.showEmpty && !list.items.length}
-          chips={
-            niches.length > 0 && (
-              <ValueFilter
-                value={niche}
-                onChange={setNiche}
-                options={niches.map((n) => ({ value: n, label: n }))}
-                allLabel="Усі типи"
-                searchPlaceholder="Знайти тип…"
-                resetLabel="Скинути тип"
-              />
-            )
-          }
-          trailing={
-            <SearchInput value={search} onChange={setSearch} placeholder="Шукати в кейсах" />
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail

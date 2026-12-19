@@ -1,9 +1,8 @@
-import { useCallback, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useCallback, useMemo, useState } from 'react'
+import { useUrlParams } from '@/hooks/nav/use-url-params'
 import {
   isBuiltinSituation,
   PURPOSE_LABEL,
-  purposeFits,
   situationLabel,
   TEMPLATE_DIRECTIONS,
   TEMPLATE_SITUATIONS,
@@ -34,7 +33,7 @@ import { TEMPLATE_ROWS } from '../model/skeleton'
 import { templateMenu } from '../model/template-menu'
 import { templateJson } from '../model/template-json'
 import { PURPOSE_COLOR } from '../model/purpose-colors'
-import { directionOptions } from '../model/direction-options'
+import { directionOptions, situationCounts } from '../model/direction-options'
 import { SituationFilter } from '../components/templates/situation-filter'
 import { CopyTemplateDialog } from '../components/templates/copy-template-dialog'
 import { TemplateDetail } from '../components/templates/template-detail'
@@ -43,39 +42,50 @@ import { TemplateRow } from '../components/templates/template-row'
 /** «Усі» of the direction switch: in the URL it is no `purpose` at all. */
 const ALL_DIRECTIONS = 'all'
 
+/** Stable empty list while the templates load. */
+const NO_TEMPLATES: MessageTemplate[] = []
+
 export function TemplatesPage(): React.ReactElement {
   const [open, setOpen] = useOpenParam()
   // In the URL: other pages link to «?purpose=jobs&situation=follow_up» and the like.
-  const [params, setParams] = useSearchParams()
+  const [params, setParams] = useUrlParams()
   const rawPurpose = params.get('purpose')
   const direction = TEMPLATE_DIRECTIONS.find((d) => d === rawPurpose)
   // A built-in key or the person's own situation, as stored.
   const situation = params.get('situation')?.trim() || undefined
-  const setFilter = (next: {
-    purpose?: TemplateDirection | null
-    situation?: string | null
-  }): void =>
-    setParams(
-      (prev) => {
-        const p = new URLSearchParams(prev)
-        for (const [key, v] of Object.entries(next)) {
-          if (v === undefined) continue
-          if (v) p.set(key, v)
-          else p.delete(key)
-        }
-        return p
-      },
-      { replace: true }
-    )
-  const setSituation = (v: string | undefined): void => setFilter({ situation: v ?? null })
+  const setFilter = useCallback(
+    (next: { purpose?: TemplateDirection | null; situation?: string | null }): void =>
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          for (const [key, v] of Object.entries(next)) {
+            if (v === undefined) continue
+            if (v) p.set(key, v)
+            else p.delete(key)
+          }
+          return p
+        },
+        { replace: true }
+      ),
+    [setParams]
+  )
+  const setSituation = useCallback(
+    (v: string | undefined): void => setFilter({ situation: v ?? null }),
+    [setFilter]
+  )
   const [search, setSearch] = useState('')
   const term = useDebounced(search.trim())
   // Full list feeds the counters and the open template; the column pages from the server.
-  const { data: all = [], isLoading: allLoading } = useApi('templates', 'list', {})
-  const query = { situation, purpose: direction, search: term || undefined }
+  const { data: all = NO_TEMPLATES, isLoading: allLoading } = useApi('templates', 'list', {})
+  const query = useMemo(
+    () => ({ situation, purpose: direction, search: term || undefined }),
+    [situation, direction, term]
+  )
   const list = useInfiniteApi('templates', 'list', query)
   // Created from a typed title only (saveModel 'auto'): no empty «Новий шаблон» in the list.
-  const create = useApiMutation('templates', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('templates', 'create', {
+    openInEdit: false
+  })
   const current = all.find((t) => t.id === open)
   const filtered = !!search.trim() || !!situation || !!direction
   const filterHint = [
@@ -110,31 +120,116 @@ export function TemplatesPage(): React.ReactElement {
     ),
     [setOpen, showSituation]
   )
-  /** Templates per situation under a direction («Будь-де» ones count in both). */
-  const countIn = (d: TemplateDirection | undefined): Map<string, number> => {
-    const m = new Map<string, number>()
-    for (const t of all)
-      if (!d || purposeFits(t.purpose, d)) m.set(t.situation, (m.get(t.situation) ?? 0) + 1)
-    return m
-  }
-  const counts = countIn(direction)
   // Built-in situations in their order, then the person's own ones alphabetically; the chosen one always stays.
-  const own = [...new Set(all.map((t) => t.situation).filter((s) => !isBuiltinSituation(s)))].sort(
-    naturalCompare
-  )
-  const situationOptions = [
-    ...new Set<string>([...TEMPLATE_SITUATIONS, ...own, ...(situation ? [situation] : [])])
-  ].map((s) => ({ value: s, count: counts.get(s) ?? 0 }))
+  // Only those with templates under the direction (or the chosen one) are offered.
+  const situationOptions = useMemo(() => {
+    const counts = situationCounts(all, direction)
+    const own = [
+      ...new Set(all.map((t) => t.situation).filter((s) => !isBuiltinSituation(s)))
+    ].sort(naturalCompare)
+    return [...new Set<string>([...TEMPLATE_SITUATIONS, ...own, ...(situation ? [situation] : [])])]
+      .map((s) => ({ value: s, count: counts.get(s) ?? 0 }))
+      .filter((o) => o.count > 0 || o.value === situation)
+  }, [all, direction, situation])
   // Templates without «Для чого» come only from a main older than the field (dev before a restart): it ignores the
   // direction too, so the switch would show zeros and filter nothing — it is not offered then.
-  const directions = all.some((t) => t.purpose) || direction ? directionOptions(all, direction) : []
+  const directions = useMemo(
+    () => (all.some((t) => t.purpose) || direction ? directionOptions(all, direction) : []),
+    [all, direction]
+  )
   // A situation with no templates in the new direction goes with it: the filter would not offer it there.
-  const setDirection = (d: TemplateDirection | undefined): void =>
-    setFilter({
-      purpose: d ?? null,
-      situation: situation && !countIn(d).get(situation) ? null : undefined
-    })
+  const setDirection = useCallback(
+    (d: TemplateDirection | undefined): void =>
+      setFilter({
+        purpose: d ?? null,
+        situation: situation && !situationCounts(all, d).get(situation) ? null : undefined
+      }),
+    [setFilter, situation, all]
+  )
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        <CopyJsonButton
+          what="Шаблони"
+          disabled={!list.items.length}
+          // The whole filtered list, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.templates.list(query)).map(templateJson)}
+        />
+        <ImportButton kind="template" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [list.items.length, query, setOpen]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        emptyBase={!(allLoading || all.length > 0 || search || situation || direction)}
+        add={
+          <QuickCreate
+            label="Новий шаблон"
+            placeholder="Новий шаблон: назва й Enter"
+            pending={creating}
+            create={(title) =>
+              // Under a direction a new template is of it; otherwise main derives it from the situation.
+              create({
+                title,
+                situation: situation ?? (direction === 'jobs' ? 'cover_letter' : 'proposal'),
+                purpose: direction
+              })
+            }
+            onCreated={setOpen}
+          />
+        }
+        // Two steps in one row: first for what, then the situation of that direction.
+        chips={
+          <>
+            {directions.length > 0 && (
+              <Segmented
+                label="Для чого"
+                value={direction ?? ALL_DIRECTIONS}
+                onChange={(v) =>
+                  setDirection(v === ALL_DIRECTIONS ? undefined : (v as TemplateDirection))
+                }
+                options={[
+                  { value: ALL_DIRECTIONS, label: 'Усі', count: all.length },
+                  ...directions.map(({ value, count }) => ({
+                    value,
+                    label: (
+                      <>
+                        <TagDot color={PURPOSE_COLOR[value]} />
+                        {PURPOSE_LABEL[value]}
+                      </>
+                    ),
+                    count
+                  }))
+                ]}
+              />
+            )}
+            <SituationFilter value={situation} options={situationOptions} onChange={setSituation} />
+          </>
+        }
+        trailing={
+          <SearchInput value={search} onChange={setSearch} placeholder="Шукати в шаблонах" />
+        }
+      />
+    ),
+    [
+      all.length,
+      allLoading,
+      create,
+      creating,
+      direction,
+      directions,
+      search,
+      setDirection,
+      setOpen,
+      setSituation,
+      situation,
+      situationOptions
+    ]
+  )
   return (
     <Page>
       {copying && (
@@ -143,74 +238,11 @@ export function TemplatesPage(): React.ReactElement {
       <PageHeader
         title="Шаблони"
         subtitle="Готові тексти для замовлень і вакансій: відгуки, листи, відповіді."
-        actions={
-          <>
-            <CopyJsonButton
-              what="Шаблони"
-              disabled={!list.items.length}
-              // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.templates.list(query)).map(templateJson)}
-            />
-            <ImportButton kind="template" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
         {/* Nothing to filter or search on an empty base: only the field stays, the filters come with the first
             template. While the list loads the row stays (the skeleton has it). */}
-        <FilterBar
-          emptyBase={!(allLoading || all.length > 0 || search || situation || direction)}
-          add={
-            <QuickCreate
-              label="Новий шаблон"
-              placeholder="Новий шаблон: назва й Enter"
-              pending={create.isPending}
-              create={(title) =>
-                // Under a direction a new template is of it; otherwise main derives it from the situation.
-                create.mutateAsync({
-                  title,
-                  situation: situation ?? (direction === 'jobs' ? 'cover_letter' : 'proposal'),
-                  purpose: direction
-                })
-              }
-              onCreated={setOpen}
-            />
-          }
-          // Two steps in one row: first for what, then the situation of that direction.
-          chips={
-            <>
-              {directions.length > 0 && (
-                <Segmented
-                  label="Для чого"
-                  value={direction ?? ALL_DIRECTIONS}
-                  onChange={(v) =>
-                    setDirection(v === ALL_DIRECTIONS ? undefined : (v as TemplateDirection))
-                  }
-                  options={[
-                    { value: ALL_DIRECTIONS, label: 'Усі', count: all.length },
-                    ...directions.map(({ value, count }) => ({
-                      value,
-                      label: (
-                        <>
-                          <TagDot color={PURPOSE_COLOR[value]} />
-                          {PURPOSE_LABEL[value]}
-                        </>
-                      ),
-                      count
-                    }))
-                  ]}
-                />
-              )}
-              <SituationFilter
-                value={situation}
-                options={situationOptions.filter((o) => o.count > 0 || o.value === situation)}
-                onChange={setSituation}
-              />
-            </>
-          }
-          trailing={
-            <SearchInput value={search} onChange={setSearch} placeholder="Шукати в шаблонах" />
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
