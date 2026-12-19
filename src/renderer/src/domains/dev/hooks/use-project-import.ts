@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 import { api } from '@/api/client'
 import { invalidateAll } from '@/api/query'
@@ -10,10 +10,22 @@ type Found = ScanResult['items'][number]
 const NOTHING_FOUND =
   'Нових проєктів не знайдено: Vault шукає package.json або .git у папці й на рівень нижче, а вже додані пропускає'
 
+/** Adds one folder as a project; the toast says which (or why not). */
+async function create(name: string, path: string): Promise<void> {
+  try {
+    const p = await api.devProjects.create({ name, path })
+    invalidateAll()
+    toast.success(`Додано проєкт ${p.name}`)
+  } catch (e) {
+    toast.error((e as Error).message)
+  }
+}
+
 /**
  * Ways to add projects: one folder («Додати проєкт»), every repository under a folder («Імпорт із папки»)
  * and folders dropped onto the page. Found repositories go to the import dialog (`scan`), except a single
- * dropped repository, which is added at once, as «Додати проєкт» would.
+ * dropped repository, which is added at once, as «Додати проєкт» would. The functions stay the same for the page's
+ * life: the header buttons holding them are kept between renders (opening a project, ?open=).
  */
 export function useProjectImport(): {
   scan: ScanResult | null
@@ -24,22 +36,12 @@ export function useProjectImport(): {
 } {
   const [scan, setScan] = useState<ScanResult | null>(null)
 
-  const create = async (name: string, path: string): Promise<void> => {
-    try {
-      const p = await api.devProjects.create({ name, path })
-      invalidateAll()
-      toast.success(`Додано проєкт ${p.name}`)
-    } catch (e) {
-      toast.error((e as Error).message)
-    }
-  }
-
-  const addProject = async (): Promise<void> => {
+  const addProject = useCallback(async (): Promise<void> => {
     const path = await api.devProjects.pickFolder()
     if (path) await create(folderName(path), path)
-  }
+  }, [])
 
-  const importFolder = async (): Promise<void> => {
+  const importFolder = useCallback(async (): Promise<void> => {
     const root = await api.devProjects.pickFolder()
     if (!root) return
     try {
@@ -48,9 +50,9 @@ export function useProjectImport(): {
     } catch (e) {
       toast.error((e as Error).message)
     }
-  }
+  }, [])
 
-  const importDropped = async (paths: string[]): Promise<void> => {
+  const importDropped = useCallback(async (paths: string[]): Promise<void> => {
     // A drag from a browser or an archive has no path on disk.
     if (!paths.length) {
       toast.error('Перетягніть папку з диска')
@@ -76,7 +78,8 @@ export function useProjectImport(): {
       return
     }
     setScan({ root: paths.join(', '), items })
-  }
+  }, [])
+  const closeScan = useCallback((): void => setScan(null), [])
 
-  return { scan, closeScan: () => setScan(null), addProject, importFolder, importDropped }
+  return { scan, closeScan, addProject, importFolder, importDropped }
 }
