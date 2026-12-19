@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { memo, useState, type ReactElement } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import { QuickAdd } from '@/components/common/record/quick-add'
@@ -10,7 +10,7 @@ import { QuickAdd } from '@/components/common/record/quick-add'
  * title main rejected stays for fixing. `create` is the module's mutation
  * (`useApiMutation(ns, 'create', { openInEdit: false })`). The look is `QuickAdd`'s.
  */
-export function QuickCreate({
+export const QuickCreate = memo(function QuickCreate({
   label,
   placeholder,
   maxLength = MAX.title,
@@ -62,4 +62,4 @@ export function QuickCreate({
       />
     </form>
   )
-}
+})

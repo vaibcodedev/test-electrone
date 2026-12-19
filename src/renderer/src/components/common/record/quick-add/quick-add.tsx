@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import { memo, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { DisabledHint } from '@/components/common/form/disabled-hint'
@@ -19,7 +19,7 @@ type InputProps = Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'classNam
  * button) and decides what the submit does (`QuickCreate`, a pasted link, a word with its translation, a name that is
  * already taken). Input props (`data-page-new`, `aria-invalid`, `onKeyDown`, `ref`…) go to the input.
  */
-export function QuickAdd({
+export const QuickAdd = memo(function QuickAdd({
   label,
   value,
   onValueChange,
@@ -97,4 +97,4 @@ export function QuickAdd({
       )}
     </InputGroup>
   )
-}
+})

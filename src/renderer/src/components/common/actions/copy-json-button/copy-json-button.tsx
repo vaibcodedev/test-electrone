@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { memo, useState, type ReactElement } from 'react'
 import { Braces } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -8,7 +8,7 @@ import { copyLoadedJson } from './copy-json'
  * Small header action: copy records as import-compatible JSON. `getData` may be async — a paged list should
  * fetch everything, not copy only the 100 rows loaded so far.
  */
-export function CopyJsonButton({
+export const CopyJsonButton = memo(function CopyJsonButton({
   getData,
   what,
   disabled
@@ -44,4 +44,4 @@ export function CopyJsonButton({
       <TooltipContent>Скопіювати як JSON — той самий формат, що й імпорт</TooltipContent>
     </Tooltip>
   )
-}
+})

@@ -1,4 +1,4 @@
-import { useRef, type ReactElement } from 'react'
+import { memo, useRef, type ReactElement } from 'react'
 import { Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useInFilterRow } from '@/components/common/data/filter-bar'
 
 /** Search field (shadcn InputGroup) with clear button and Esc to clear. */
-export function SearchInput({
+export const SearchInput = memo(function SearchInput({
   value,
   onChange,
   placeholder = 'Пошук',
@@ -73,4 +73,4 @@ export function SearchInput({
       )}
     </InputGroup>
   )
-}
+})

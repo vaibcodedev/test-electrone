@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { LayoutGrid, List } from 'lucide-react'
 import { Segmented } from '@/components/common/form/segmented'
 import { COLLECTION_VIEW_LABEL, type CollectionView } from '@/lib/ui/collection-view'
@@ -16,7 +16,7 @@ const OPTIONS = [
  * «Плитки / Список» in the page header (shadcn ToggleGroup through `Segmented`): two icons, each named for screen
  * readers and in a Tooltip. The value comes from `useCollectionView(pageKey)`.
  */
-export function ViewToggle({
+export const ViewToggle = memo(function ViewToggle({
   value,
   onChange
 }: {
@@ -26,4 +26,4 @@ export function ViewToggle({
   return (
     <Segmented<CollectionView> label="Вигляд" value={value} onChange={onChange} options={OPTIONS} />
   )
-}
+})

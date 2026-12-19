@@ -1,5 +1,5 @@
 /** Page frame: header, scrollable body and the column around them. */
-import type { ReactElement, ReactNode } from 'react'
+import { memo, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { PageFrameContext, usePageFill } from './page-frame'
 import { usePageFit } from './use-page-fit'
@@ -10,7 +10,7 @@ import { usePageStick } from './use-page-stick'
  * filter row (FilterBar among the children) stays on top and the rest scrolls away (usePageStick); a hairline under
  * the header shows only while rows go under it (globals.css «page-header-edge»).
  */
-export function PageHeader({
+export const PageHeader = memo(function PageHeader({
   title,
   subtitle,
   actions,
@@ -66,7 +66,7 @@ export function PageHeader({
       <span aria-hidden data-slot="page-header-edge" />
     </header>
   )
-}
+})
 
 /**
  * Scrollable page body inside the main panel. With an empty state as its child it becomes a flex column, so the
