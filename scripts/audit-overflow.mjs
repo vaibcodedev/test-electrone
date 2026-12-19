@@ -92,14 +92,14 @@ for (const r of ROUTES) {
     const res = []
     const desc = (el) =>
       `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 4).join('.')} «${(el.textContent || '').trim().slice(0, 40)}»`
-    // Where the element's right edge is really seen: an overflow-hidden / clip ancestor cuts it off. The walk stops
-    // at a scroller — beyond its edge the content can be scrolled to, so it does spill.
+    // Where the element's right edge is really seen: every ancestor that clips or scrolls cuts it off at its own edge
+    // (what lies past a scroller's edge is scrolled to, not spilled past the window; a scroller wider than the window
+    // is reported on the scroller itself).
     const visibleRight = (el) => {
       let right = el.getBoundingClientRect().right
       for (let p = el.parentElement; p; p = p.parentElement) {
-        const x = getComputedStyle(p).overflowX
-        if (x === 'auto' || x === 'scroll') break
-        if (x === 'hidden' || x === 'clip') right = Math.min(right, p.getBoundingClientRect().right)
+        if (getComputedStyle(p).overflowX !== 'visible')
+          right = Math.min(right, p.getBoundingClientRect().right)
       }
       return right
     }
