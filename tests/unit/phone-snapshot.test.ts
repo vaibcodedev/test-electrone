@@ -309,6 +309,7 @@ function stubSources(): PhoneSources {
           sourceType: null
         }) as never
     },
+    cards: { get: async () => null },
     boards: {
       list: listOf({ ...base, title: 'Робота', archived: false }),
       details: async () =>

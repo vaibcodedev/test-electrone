@@ -16,6 +16,7 @@ export type InboxApi = {
   platforms: Pick<Api['platforms'], 'get'>
   proposals: Pick<Api['proposals'], 'get' | 'create' | 'update'>
   redflags: Pick<Api['redflags'], 'create'>
+  goals: Pick<Api['goals'], 'create'>
   finance: Pick<
     Api['finance'],
     | 'createIncome'
@@ -45,7 +46,9 @@ export type InboxApi = {
   problems: Pick<Api['problems'], 'get' | 'create' | 'update'>
   events: Pick<Api['events'], 'get' | 'create' | 'update'>
   boards: Pick<Api['boards'], 'details'>
-  cards: Pick<Api['cards'], 'get' | 'create' | 'update'>
+  cards: Pick<Api['cards'], 'get' | 'create' | 'update' | 'addCheck' | 'updateCheck'>
+  /** A card's tags by name: an existing tag (any case) or a new one. */
+  tags: Pick<Api['tags'], 'list' | 'create'>
   bookmarks: Pick<Api['bookmarks'], 'get' | 'createFromUrl' | 'update'>
   english: Pick<Api['english'], 'get' | 'create' | 'update'>
   jobs: Pick<
@@ -57,7 +60,10 @@ export type InboxApi = {
     | 'create'
     | 'update'
     | 'addStage'
+    | 'updateStage'
     | 'company'
+    | 'findCompany'
+    | 'createCompany'
   >
   timer: Pick<Api['timer'], 'list' | 'create'>
   /** Whether the records a text links to are live: what the phone saw of a link (safe-text.ts). */
@@ -76,6 +82,8 @@ export interface RecordRef {
     | 'contribution'
     | 'checklistItem'
     | 'timeRecord'
+    | 'cardCheck'
+    | 'goal'
   id: string
 }
 

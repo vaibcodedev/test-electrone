@@ -1,9 +1,12 @@
 /**
  * «Дошки» on the phone: the cards of every live board, column by column in the board's order («Дошка · Колонка»; the
- * filter «Дошка» leaves one board with its column names). A card moved here shows in its new column at once.
+ * filter «Дошка» leaves one board with its column names). A card opens with its sub-tasks, ticked here as on the
+ * computer. A card moved here shows in its new column at once, a sub-task ticked here — ticked.
  */
 import { PRIORITY_LABEL } from '@/domains/boards/model/labels'
+import { repeatText } from '@/domains/boards/model/repeat'
 import { fmtDay } from '@/lib/format/format'
+import { cardRepeatSchema, type CardRepeat } from '@shared/domain/boards'
 import type { PhoneOpOf, PhoneSnapshot, SectionData } from '@shared/domain/phone'
 import { entry, facts, labelOf, markdown, preview } from './helpers'
 import type { OutboxSnapshotView } from './pending'
@@ -18,6 +21,12 @@ const PRIORITY_TONE: Record<string, Tone> = {
   medium: 'info',
   high: 'warn',
   urgent: 'destructive'
+}
+
+/** The card's repeat rule as the desktop's; null — none, or the copy of an older Vault (only «repeats»). */
+export function repeatRule(c: Card): CardRepeat | null {
+  const parsed = cardRepeatSchema.safeParse(c.repeat ?? null)
+  return parsed.success ? parsed.data : null
 }
 
 /** The group of a board's column. */
@@ -43,6 +52,13 @@ function cardMarks(c: Card, done: boolean, now: number): Mark[] {
         ]
       : [])
   ]
+}
+
+/** «Щотижня: пн, ср»; an older Vault's copy says only that it repeats. */
+function repeatLine(c: Card): string {
+  const rule = repeatRule(c)
+  if (rule) return repeatText(rule)
+  return c.repeats ? 'Так' : ''
 }
 
 function cardEntry(c: Card, board: string, column: Column, now: number): Group['entries'][number] {
@@ -71,9 +87,18 @@ function cardEntry(c: Card, board: string, column: Column, now: number): Group['
           label: 'Пріоритет',
           value: c.priority === 'none' ? '' : labelOf(PRIORITY_LABEL, c.priority)
         },
-        { label: 'Повторюється', value: c.repeats ? 'Так — правило змінюється на комп’ютері' : '' }
+        { label: 'Повторюється', value: repeatLine(c) }
       ]),
       ...(progress ? [{ type: 'progress' as const, progress }] : []),
+      ...(c.checks?.length
+        ? [
+            {
+              type: 'checklist' as const,
+              items: c.checks.map((k) => ({ ...k, hint: '', section: '' })),
+              tick: { card: c.id }
+            }
+          ]
+        : []),
       ...markdown(c.description, 'Опис')
     ]
   })
@@ -125,5 +150,30 @@ export function withPhoneMoves(snapshot: PhoneSnapshot, view: OutboxSnapshotView
     ...boards.cards.filter((c) => !moved(c)),
     ...boards.cards.filter(moved).map((c) => ({ ...c, columnId: to.get(c.id)! }))
   ]
+  return { ...snapshot, sections: { ...snapshot.sections, boards: { ...boards, cards } } }
+}
+
+type Tick = PhoneOpOf<'card.tick'>
+
+/** Ticks of sub-tasks still with the phone or just applied (not refused), oldest first. */
+function ticksOf(view: OutboxSnapshotView): Tick[] {
+  const ops = [
+    ...view.recent.map((a) => a.entry.op),
+    ...view.entries.filter((e) => e.state !== 'rejected').map((e) => e.op)
+  ]
+  return ops.filter((op): op is Tick => op.type === 'card.tick')
+}
+
+/** The snapshot with the sub-tasks ticked here as ticked (the last tick of one wins), the cards' counts with them. */
+export function withCardTicks(snapshot: PhoneSnapshot, view: OutboxSnapshotView): PhoneSnapshot {
+  const boards = snapshot.sections.boards
+  const ticks = boards ? ticksOf(view) : []
+  if (!boards || !ticks.length) return snapshot
+  const done = new Map(ticks.map((t) => [`${t.id}:${t.check}`, t.done]))
+  const cards = boards.cards.map((c) => {
+    if (!c.checks?.some((k) => done.has(`${c.id}:${k.id}`))) return c
+    const checks = c.checks.map((k) => ({ ...k, done: done.get(`${c.id}:${k.id}`) ?? k.done }))
+    return { ...c, checks, checklistDone: checks.filter((k) => k.done).length }
+  })
   return { ...snapshot, sections: { ...snapshot.sections, boards: { ...boards, cards } } }
 }

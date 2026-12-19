@@ -130,6 +130,8 @@ export const OP_SAMPLES: Samples = {
   'card.create': { type: 'card.create', boardId: 'board-1', columnId: 'col-1', title: 'Задача' },
   'card.update': { type: 'card.update', ...seen, priority: 'high' },
   'card.move': { type: 'card.move', id: ID, fromColumnId: 'col-1', columnId: 'col-2' },
+  'card.tick': { type: 'card.tick', id: ID, check: 'check-1', done: true },
+  'card.subtask': { type: 'card.subtask', id: ID, text: 'Перевірити на телефоні' },
   'application.create': {
     type: 'application.create',
     title: 'Frontend',
@@ -138,6 +140,8 @@ export const OP_SAMPLES: Samples = {
   },
   'application.update': { type: 'application.update', ...seen, status: 'interview' },
   'stage.create': { type: 'stage.create', applicationId: ID, kind: 'technical', at: AT },
+  'stage.update': { type: 'stage.update', ...seen, applicationId: 'app-1', status: 'passed' },
+  'company.create': { type: 'company.create', name: 'Bloom', website: 'https://bloom.example' },
   'proposal.create': {
     type: 'proposal.create',
     platformId: 'platform-1',
@@ -146,7 +150,8 @@ export const OP_SAMPLES: Samples = {
     jobUrl: 'https://upwork.example/job'
   },
   'proposal.update': { type: 'proposal.update', ...seen, status: 'replied' },
-  'redflag.create': { type: 'redflag.create', title: 'Оплата поза платформою', severity: 3 }
+  'redflag.create': { type: 'redflag.create', title: 'Оплата поза платформою', severity: 3 },
+  'goal.create': { type: 'goal.create', metric: 'proposals', period: 'week', target: 10 }
 }
 
 export const OP_TYPES = Object.keys(OP_SAMPLES) as PhoneOpType[]
@@ -182,5 +187,6 @@ export const URL_FIELDS: Partial<Record<PhoneOpType, string[]>> = {
   'library.update': ['docsUrl'],
   'bookmark.update': ['url'],
   'application.create': ['url'],
-  'proposal.create': ['jobUrl']
+  'proposal.create': ['jobUrl'],
+  'company.create': ['website', 'reviewsUrl']
 }

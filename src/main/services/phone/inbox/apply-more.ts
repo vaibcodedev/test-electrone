@@ -7,9 +7,15 @@ import type { PhoneOp, PhoneOpOf } from '@shared/domain/phone/ops'
 import { EVENT_END_ERROR, type MoreOpType } from '@shared/domain/phone/ops-more'
 import type { EntityType } from '@shared/entity-types'
 import { UserError } from '../../../core/util'
-import { createCard, editCard, moveCard } from './apply-boards'
-import { createProposal, createRedFlag, editProposal } from './apply-freelance'
-import { createApplication, createStage, editApplication } from './apply-jobs'
+import { addSubtask, createCard, editCard, moveCard, tickCard } from './apply-boards'
+import { createGoal, createProposal, createRedFlag, editProposal } from './apply-freelance'
+import {
+  createApplication,
+  createCompany,
+  createStage,
+  editApplication,
+  editStage
+} from './apply-jobs'
 import { guardTexts, sameVersion } from './edit-guard'
 import { fields, made, patchOf, type Applied, type ApplyContext } from './types'
 
@@ -25,12 +31,18 @@ export const MORE_CHANGED: Record<MoreOpType, EntityType[]> = {
   'card.create': ['card'],
   'card.update': ['card'],
   'card.move': ['card'],
+  'card.tick': ['card'],
+  'card.subtask': ['card'],
   'application.create': ['application'],
   'application.update': ['application'],
   'stage.create': ['application', 'event'],
+  'stage.update': ['application', 'event'],
+  'company.create': ['company'],
   'proposal.create': ['proposal'],
   'proposal.update': ['proposal'],
-  'redflag.create': ['redflag']
+  'redflag.create': ['redflag'],
+  // A goal has no entity type of its own: «Цілі» reload with the freelance pages.
+  'goal.create': ['proposal']
 }
 
 export async function createProblem(
@@ -93,17 +105,27 @@ export async function applyMore(
       return editCard(ctx, op)
     case 'card.move':
       return moveCard(ctx, op)
+    case 'card.tick':
+      return tickCard(ctx, op)
+    case 'card.subtask':
+      return addSubtask(ctx, op)
     case 'application.create':
       return createApplication(ctx, op)
     case 'application.update':
       return editApplication(ctx, op)
     case 'stage.create':
       return createStage(ctx, op)
+    case 'stage.update':
+      return editStage(ctx, op)
+    case 'company.create':
+      return createCompany(ctx, op)
     case 'proposal.create':
       return createProposal(ctx, op)
     case 'proposal.update':
       return editProposal(ctx, op)
     case 'redflag.create':
       return createRedFlag(ctx, op)
+    case 'goal.create':
+      return createGoal(ctx, op)
   }
 }

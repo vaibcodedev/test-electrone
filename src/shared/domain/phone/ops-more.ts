@@ -8,9 +8,18 @@ import { idSchema, patchOf, timestampSchema } from '../common'
 import { cardInputSchema } from '../boards'
 import { eventInputSchema } from '../calendar'
 import { proposalInputSchema, redFlagInputSchema } from '../freelance'
-import { applicationInputSchema, stageInputSchema } from '../jobs'
+import { applicationInputSchema } from '../jobs'
 import { problemInputSchema } from '../problems'
 import { webUrl } from './ops-records'
+import {
+  cardSubtaskOp,
+  cardTickOp,
+  companyCreateOp,
+  goalCreateOp,
+  stageCreateOp,
+  stageUpdateOp,
+  tagNamesSchema
+} from './ops-work'
 import type { PhoneSection } from './snapshot'
 
 /** The record and the version of it the phone saw. */
@@ -58,7 +67,7 @@ export const eventUpdateOp = patchOf(eventFields)
   .extend({ type: z.literal('event.update'), ...seen })
   .strict()
 
-/** A card in a column of a board, as the board's «+» makes it (no tags, sub-tasks or repeat). */
+/** A card in a column of a board, as the board's «+» makes it (tags, sub-tasks and the repeat — on «Редагувати»). */
 export const cardCreateOp = cardInputSchema
   .pick({
     boardId: true,
@@ -70,10 +79,20 @@ export const cardCreateOp = cardInputSchema
   })
   .extend({ type: z.literal('card.create') })
 
+/**
+ * A change of a card: its fields, its repeat rule (main keeps a monthly one's day, as on the computer) and its tags by
+ * name — the whole list as the phone leaves it.
+ */
 export const cardUpdateOp = patchOf(
-  cardInputSchema.pick({ title: true, description: true, priority: true, dueAt: true })
+  cardInputSchema.pick({
+    title: true,
+    description: true,
+    priority: true,
+    dueAt: true,
+    repeat: true
+  })
 )
-  .extend({ type: z.literal('card.update'), ...seen })
+  .extend({ type: z.literal('card.update'), ...seen, tags: tagNamesSchema.optional() })
   .strict()
 
 /**
@@ -116,22 +135,6 @@ export const applicationUpdateOp = patchOf(applicationFields)
   .extend({ type: z.literal('application.update'), ...seen })
   .strict()
 
-/** A stage of a vacancy: an interview or a test task (Vault puts its time on the calendar itself). */
-export const stageCreateOp = stageInputSchema
-  .pick({
-    applicationId: true,
-    kind: true,
-    title: true,
-    at: true,
-    durationMin: true,
-    deadlineAt: true,
-    status: true,
-    location: true,
-    interviewers: true,
-    notes: true
-  })
-  .extend({ type: z.literal('stage.create') })
-
 /** A proposal (відгук) on a platform as its page makes it: the job, the client, the bid and the cover letter. */
 const proposalFields = proposalInputSchema
   .pick({
@@ -171,12 +174,17 @@ export const MORE_OPS = [
   cardCreateOp,
   cardUpdateOp,
   cardMoveOp,
+  cardTickOp,
+  cardSubtaskOp,
   applicationCreateOp,
   applicationUpdateOp,
   stageCreateOp,
+  stageUpdateOp,
+  companyCreateOp,
   proposalCreateOp,
   proposalUpdateOp,
-  redflagCreateOp
+  redflagCreateOp,
+  goalCreateOp
 ] as const
 
 type MoreOp = z.output<(typeof MORE_OPS)[number]>
@@ -191,12 +199,17 @@ export const MORE_OP_SECTION: Record<MoreOpType, PhoneSection> = {
   'card.create': 'boards',
   'card.update': 'boards',
   'card.move': 'boards',
+  'card.tick': 'boards',
+  'card.subtask': 'boards',
   'application.create': 'jobs',
   'application.update': 'jobs',
   'stage.create': 'jobs',
+  'stage.update': 'jobs',
+  'company.create': 'jobs',
   'proposal.create': 'proposals',
   'proposal.update': 'proposals',
-  'redflag.create': 'redflags'
+  'redflag.create': 'redflags',
+  'goal.create': 'goals'
 }
 
 export const MORE_OP_LABEL: Record<MoreOpType, string> = {
@@ -207,12 +220,17 @@ export const MORE_OP_LABEL: Record<MoreOpType, string> = {
   'card.create': 'Нова картка',
   'card.update': 'Зміна картки',
   'card.move': 'Картку перенесено',
+  'card.tick': 'Позначка в підзадачі',
+  'card.subtask': 'Нова підзадача',
   'application.create': 'Нова вакансія',
   'application.update': 'Зміна вакансії',
   'stage.create': 'Новий етап вакансії',
+  'stage.update': 'Зміна етапу вакансії',
+  'company.create': 'Нова компанія',
   'proposal.create': 'Новий відгук',
   'proposal.update': 'Зміна відгуку',
-  'redflag.create': 'Новий червоний прапорець'
+  'redflag.create': 'Новий червоний прапорець',
+  'goal.create': 'Нова ціль'
 }
 
 export const isMoreOp = <T extends { type: string }>(
@@ -227,15 +245,22 @@ export function moreOpTitle(op: MoreOpInput): string {
     case 'card.create':
     case 'application.create':
     case 'redflag.create':
-      return op.title
+    case 'goal.create':
+      return op.title ?? ''
     case 'problem.update':
     case 'event.update':
     case 'card.update':
     case 'application.update':
     case 'stage.create':
+    case 'stage.update':
       return op.title ?? ''
     case 'card.move':
+    case 'card.tick':
       return ''
+    case 'card.subtask':
+      return op.text
+    case 'company.create':
+      return op.name
     case 'proposal.create':
       return op.jobTitle
     case 'proposal.update':

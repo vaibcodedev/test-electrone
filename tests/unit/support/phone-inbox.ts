@@ -84,6 +84,7 @@ export async function inboxSetup(): Promise<InboxSetup> {
     events: v.api.events,
     boards: v.api.boards,
     cards: v.api.cards,
+    tags: { list: async () => v.tags.list(), create: async (input) => v.tags.create(input) },
     proposals: freelance.proposalsApi(),
     redflags: freelance.redFlagsApi(),
     goals: freelance.goalsApi(),

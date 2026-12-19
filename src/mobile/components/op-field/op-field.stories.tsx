@@ -61,3 +61,20 @@ export const HintOfChoice: Story = {
 export const ToggleWithHint: Story = {
   render: (): ReactElement => <Demo op="debt.create" name="startPaid" />
 }
+
+/** Days of a weekly repeat (a card's «Редагувати»): several at once, the last one stays. */
+function WeekdaysDemo(): ReactElement {
+  const [draft, setDraft] = useState<Draft>({ repeatFreq: 'weekly', repeatDays: '1,4' })
+  return (
+    <OpField
+      field={{ name: 'repeatDays', label: 'Дні тижня', kind: 'weekdays' }}
+      id="demo"
+      draft={draft}
+      ctx={ctx}
+      rules={rulesOf('card.update')}
+      onChange={(n, v) => setDraft((d) => ({ ...d, [n]: v }))}
+    />
+  )
+}
+
+export const Weekdays: Story = { render: (): ReactElement => <WeekdaysDemo /> }

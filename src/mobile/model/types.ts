@@ -77,7 +77,7 @@ export type Block =
   /** A history, newest first (a debt's); `note` — under it (only the newest are here). */
   | { type: 'ledger'; label: string; rows: LedgerRow[]; note?: string }
 
-export type TickTarget = { run: string } | { startOp: string }
+export type TickTarget = { run: string } | { startOp: string } | { card: string }
 
 /** One line of a history (a debt's): what happened and when, then what it did to the balance and what is left. */
 export interface LedgerRow {

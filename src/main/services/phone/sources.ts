@@ -4,6 +4,7 @@
  */
 import type {
   BoardsApi,
+  CardsApi,
   CasesApi,
   GoalsApi,
   ProposalsApi,
@@ -66,6 +67,8 @@ export interface PhoneSources {
   events: Pick<EventsApi, 'feed' | 'get'>
   /** «Дошки»: live boards with their columns and cards. */
   boards: Pick<BoardsApi, 'list' | 'details'>
+  /** A card's sub-tasks (only for cards that have any). */
+  cards: Pick<CardsApi, 'get'>
   bookmarks: Pick<BookmarksApi, 'list'>
   english: Pick<EnglishApi, 'list'>
   /** «До співбесід»; «Вакансії»: the newest vacancies with their stages, the company names for the form. */

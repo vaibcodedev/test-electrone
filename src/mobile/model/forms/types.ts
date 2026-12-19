@@ -74,6 +74,8 @@ export type FieldSpec = FieldBase &
       }
     /** A day of the month (1–31) from a grid, as the desktop's: one tap, no keyboard. */
     | { kind: 'day' }
+    /** Days of the week (a weekly repeat): ISO weekdays as «1,3,5», at least one, as the desktop's. */
+    | { kind: 'weekdays' }
     | {
         kind: 'month'
         min: (ctx: FormContext) => string
@@ -92,8 +94,8 @@ export type FieldSpec = FieldBase &
     | { kind: 'switch' }
   )
 
-/** Operations with a form: a tick and the timer's time are made by a tap, not filled in. */
-export type OpFormType = Exclude<PhoneOpType, 'checklist.tick' | PhoneTimeOpType>
+/** Operations with a form: ticks and the timer's time are made by a tap, not filled in. */
+export type OpFormType = Exclude<PhoneOpType, 'checklist.tick' | 'card.tick' | PhoneTimeOpType>
 
 export interface FormSpec {
   op: OpFormType
@@ -117,8 +119,8 @@ export interface FormSpec {
    * changed is nothing to send.
    */
   edit?: boolean
-  /** The operation from the fields sent (checklist items by id into one list). */
-  toOp?: (out: Record<string, unknown>) => Record<string, unknown>
+  /** The operation from the fields sent (checklist items by id into one list); `draft` — the whole form. */
+  toOp?: (out: Record<string, unknown>, draft: Draft) => Record<string, unknown>
 }
 
 export type BuiltOp = PhoneOpInput
