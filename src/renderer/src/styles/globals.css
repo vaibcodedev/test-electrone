@@ -24,10 +24,10 @@
   /* Edge of a clickable card under the pointer: ≥3:1 to the hovered tile and to the card around it (WCAG 1.4.11;
      scripts/audit-contrast.mjs). At rest the card stays quiet paper (surface on card ≈1.1:1, not an affordance). */
   --card-ring: color-mix(in oklab, var(--surface), var(--foreground) 50%);
-  /* Focus of a field (`field-ring`): the text colour at 65% over the card — neutral, not lime (one bright accent per
+  /* Focus of a field (`field-ring`): the text colour at 55% over the card — neutral, not lime (one bright accent per
      screen; lime stays for the keyboard focus of buttons and chips), ≥3:1 to card, surface, popover and frame in both
      themes (scripts/audit-contrast.mjs). */
-  --focus-ring: color-mix(in oklab, var(--card), var(--foreground) 65%);
+  --focus-ring: color-mix(in oklab, var(--card), var(--foreground) 55%);
 }
 
 @theme inline {
