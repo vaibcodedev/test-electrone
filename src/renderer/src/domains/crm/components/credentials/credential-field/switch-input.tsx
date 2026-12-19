@@ -1,10 +1,9 @@
 import type { ReactElement } from 'react'
-import { cn } from '@/lib/utils'
-import { Label } from '@/components/ui/label'
+import { Field } from '@/components/common/form/field'
 import { Switch } from '@/components/ui/switch'
 import type { FieldInputProps } from './credential-field-model'
 
-/** A yes / no setting, its label beside the switch. */
+/** A yes / no setting: the switch under its label, like any other field of the row. */
 export function SwitchInput({
   field: f,
   id,
@@ -13,11 +12,8 @@ export function SwitchInput({
 }: FieldInputProps<'switch'>): ReactElement {
   const { values, set } = draft
   return (
-    <div className={cn('flex items-center gap-3 self-end pb-2', wide)}>
+    <Field label={f.label} htmlFor={id} className={wide}>
       <Switch id={id} checked={values[f.key] === true} onCheckedChange={(v) => set(f.key, v)} />
-      <Label htmlFor={id} className="text-body text-foreground">
-        {f.label}
-      </Label>
-    </div>
+    </Field>
   )
 }

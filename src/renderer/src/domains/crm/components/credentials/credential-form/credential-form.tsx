@@ -18,7 +18,8 @@ import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { escapeCloses } from '@/hooks/form/use-inline-form'
 import { useCredentialDraft } from '../../../hooks/use-credential-draft'
-import { KIND_FORM } from '../../../model/credential-kinds'
+import { FieldRow } from '@/components/common/form/field-row'
+import { formRows, KIND_FORM } from '../../../model/credential-kinds'
 import { type CredentialOwner, type OwnerChoice } from '../../../model/types'
 import { WHOLE_CLIENT } from '../../../model/credential-form'
 import { KindPicker } from '../kind-picker'
@@ -98,15 +99,24 @@ export function CredentialForm({
             </Field>
           )}
           {kind &&
-            KIND_FORM[kind].map((f) => (
-              <CredentialField
-                key={f.key}
-                field={f}
-                id={`${uid}-${f.key}`}
-                draft={draft}
-                autoFocus={f.key === 'label' && !initial}
-              />
-            ))}
+            formRows(KIND_FORM[kind]).map((row) => {
+              const fields = row.map((f) => (
+                <CredentialField
+                  key={f.key}
+                  field={f}
+                  id={`${uid}-${f.key}`}
+                  draft={draft}
+                  autoFocus={f.key === 'label' && !initial}
+                />
+              ))
+              return row[0].wide ? (
+                fields
+              ) : (
+                <FieldRow key={row[0].key} className="col-span-2">
+                  {fields}
+                </FieldRow>
+              )
+            })}
           {kind && (
             <Field
               label="Нотатка"
