@@ -28,7 +28,7 @@
 | `destructive-foreground` | текст і іконка на заливці `destructive` (≈6:1) | `#ffffff` | `#14160f` |
 | `ring` | кільце фокуса | `#55700a` | `#d4f542` |
 | `--card-ring` | межа клікабельної картки під курсором: `surface` + 50% `foreground` (≥ 3:1, §17) | — | — |
-| `--focus-ring` | фокус поля (`field-ring`): `card` + 65% `foreground`, нейтральний (≥ 3:1 до `card`, `surface`, `popover`, `frame`) | — | — |
+| `--focus-ring` | фокус поля (`field-ring`): `card` + 55% `foreground`, нейтральний (≥ 3:1 до `card`, `surface`, `popover`, `frame`) | — | — |
 | `chart-1…5`, `chart-bar` | графіки, перевірені валідатором dataviz (≥3:1 до `surface`) | — | — |
 
 Правила:
@@ -38,7 +38,7 @@
 - **Статусний колір — це колір тексту:** ≥4.5:1 до `surface` і `card` (і на власному тинті в бейджі: `/12`, у `destructive` — `/8`, бо при `/12` червоний на `surface` у темній темі дає 4,4:1). Точки, смужки й зірки фарбуються `*-fill` (`bg-warn-fill`, `fill-warn-fill`: пріоритет картки, стадія слова, серйозність прапорця, `StarRating`, шкала перевитрати): затемнений під текст `warn` у світлій темі читається коричневим. Яскраві відтінки для графіків — `chart-*`.
 - **Фокус видно завжди:** `--ring` ≥3:1 до `surface`, `card` і лаймового чипа; `--focus-ring` ≥3:1 до `card`, `surface`, `popover` і `frame`. Лайм — лише фокус із клавіатури на кнопках, чипах і перемикачах (і головна дія); поле у фокусі нейтральне. Звідки він береться:
   - кнопки й контроли вибору (checkbox, radio, switch, вкладки, повзунок slider) — глобальний `:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }`. Проміжок відокремлює кільце від лаймової заливки (кільце впритул до лайму в темній темі давало ≈1:1) і переживає forced-colors. `outline-none` і кільця через box-shadow на них не ставити; у `destructive` — `outline-destructive`;
-  - **поля — утиліта `field-ring`** (`globals.css`): кільце 2 px **всередині** поля — `outline` з від’ємним `outline-offset` поверх рамки — кольору `--focus-ring` (текст 65 % на `card`), без зовнішнього світіння; тло стає `card`; у поля з `aria-invalid` (або з таким полем усередині) кільце `destructive`. Всередині, тож його не ріже жоден контейнер (віртуальний список, `overflow-clip`, шторка, діалог) і відступів «під кільце» (`p-1`, `-mx-1`) не треба; `outline`, тож воно лишається у forced colors. Де: `Input`, `Textarea` — `focus-visible:field-ring`; `InputGroup` — `has-[[data-slot=input-group-control]:focus-visible]:field-ring` (сам контрол у групі — `field-ring-none`); `SelectTrigger` (варіант `default`) і `Button variant="field"` (`DatePicker`, `Combobox`) — `focus-visible:field-ring`; рамки редакторів (`MarkdownEditor`, `CodeEditor` у правці) — `focus-within:field-ring`; композер картки канбану — `has-[textarea:focus-visible]:field-ring`. Погано: `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25` (подвійний лайм, світіння ріжеться контейнером), `p-1` навколо поля «під кільце». Добре: `focus-visible:field-ring`. Варіант `soft` у `SelectTrigger` (фільтр-чип) — як кнопка: глобальний лаймовий `outline`;
+  - **поля — утиліта `field-ring`** (`globals.css`): кільце 2 px **всередині** поля — `outline` з від’ємним `outline-offset` поверх рамки — кольору `--focus-ring` (текст 55 % на `card`), без зовнішнього світіння; тло стає `card`; у поля з `aria-invalid` (або з таким полем усередині) кільце `destructive`. Всередині, тож його не ріже жоден контейнер (віртуальний список, `overflow-clip`, шторка, діалог) і відступів «під кільце» (`p-1`, `-mx-1`) не треба; `outline`, тож воно лишається у forced colors. Де: `Input`, `Textarea` — `focus-visible:field-ring`; `InputGroup` — `has-[[data-slot=input-group-control]:focus-visible]:field-ring` (сам контрол у групі — `field-ring-none`); `SelectTrigger` (варіант `default`) і `Button variant="field"` (`DatePicker`, `Combobox`) — `focus-visible:field-ring`; рамки редакторів (`MarkdownEditor`, `CodeEditor` у правці) — `focus-within:field-ring`; композер картки канбану — `has-[textarea:focus-visible]:field-ring`. Погано: `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25` (подвійний лайм, світіння ріжеться контейнером), `p-1` навколо поля «під кільце». Добре: `focus-visible:field-ring`. Варіант `soft` у `SelectTrigger` (фільтр-чип) — як кнопка: глобальний лаймовий `outline`;
   - пункти меню й `Select` — **без кільця**: підсвічування заливкою `foreground/9` (у небезпечного пункту — `destructive/12`). Radix фокусує пункт і під мишею, тому `focus-visible`-кільце з’являлося то так, то ні. Стилі `DropdownMenu` і `ContextMenu` спільні — `lib/ui/menu-styles.ts`: поверхня `rounded-xl p-1.5`, пункт `min-h-8 rounded-md` з `cursor-pointer` (і в `Select`; у неактивного курсор звичайний), перший пункт підменю на рівні рядка, що його відкрив; у меню запису ✓ обраного значення й увімкненого стану — завжди в кінці рядка (ліворуч — лише іконка або кольорова точка мітки `TagDot`), відкритим лишається лише одне підменю (у меню з `layerBranch` це забезпечує `DropdownMenuSub`: Radix не бачить виходу фокуса всередині branch), місце під скролбар не резервується (відступи ліворуч і праворуч рівні);
   - `Toggle` / `ToggleGroup` (чипи, сегменти, свотчі) — `focus-visible:ring-2 ring-inset ring-ring` (`outline-none` у базі `ui/toggle`);
   - обраний лаймовий чип-фільтр — inset-кільце `lime-foreground`; чип-значення в записі — знову `ring` (кільце `lime-foreground` на нейтральному тонуванні в темній темі не видно);
@@ -1000,10 +1000,10 @@
 | Бейдж `destructive` (`/8` на `--tile-hover`) | 4,58 | 4,56 | 4,50:1 |
 | Кільце фокуса `ring` до `card` | 5,31 | 14,18 | 3,00:1 |
 | Кільце фокуса `ring` до `surface` | 4,84 | 12,51 | 3,00:1 |
-| Фокус поля `--focus-ring` до `card` | 6,40 | 6,64 | 3,00:1 |
-| Фокус поля `--focus-ring` до `surface` | 5,84 | 5,86 | 3,00:1 |
-| Фокус поля `--focus-ring` до `popover` | 6,63 | 6,08 | 3,00:1 |
-| Фокус поля `--focus-ring` до `frame` | 4,91 | 7,25 | 3,00:1 |
+| Фокус поля `--focus-ring` до `card` | 4,59 | 4,97 | 3,00:1 |
+| Фокус поля `--focus-ring` до `surface` | 4,18 | 4,38 | 3,00:1 |
+| Фокус поля `--focus-ring` до `popover` | 4,75 | 4,55 | 3,00:1 |
+| Фокус поля `--focus-ring` до `frame` | 3,52 | 5,42 | 3,00:1 |
 | `ink-accent` (фокус на ink) до `ink` | 14,71 | 6,17 | 3,00:1 |
 | Кільце картки `--card-ring` до `--tile-hover` | 3,23 | 3,52 | 3,00:1 |
 | Кільце картки `--card-ring` до `card` | 4,16 | 4,70 | 3,00:1 |

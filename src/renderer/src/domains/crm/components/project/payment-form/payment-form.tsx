@@ -12,6 +12,7 @@ import { fmtMoney } from '@/lib/format/format'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { FieldRow } from '@/components/common/form/field-row'
 import { Field } from '@/components/common/form/field'
 import { Choice } from '@/components/common/form/choice'
 import { CurrencySelect } from '@/components/common/form/currency-select'
@@ -103,9 +104,7 @@ export function PaymentForm({
     <Card className="p-4">
       <form
         ref={attach}
-        // Four in a row from @3xl of the record's page; narrower (the AI chat at 960) — two by two: 470px of fixed
-        // columns ran past the page.
-        className="grid grid-cols-2 items-start gap-3 @3xl:grid-cols-[minmax(180px,220px)_100px_170px_1fr]"
+        className="flex flex-col gap-3"
         onKeyDown={escapeCloses(onDone)}
         onSubmit={(e) =>
           submit(e, () => {
@@ -126,81 +125,90 @@ export function PaymentForm({
         }
       >
         <FormAttemptContext.Provider value={attempted}>
-          <NumberField
-            id={`${uid}-amount`}
-            autoFocus
-            label="Сума"
-            value={amount}
-            min={0}
-            max={limited && !full ? left : AMOUNT_MAX}
-            currency={cur}
-            placeholder="Напр.: 500"
-            // The form's own state: the button turns on with the first digit, not only after leaving the field.
-            live
-            required
-            hint={
-              limited && !full ? `Можна розподілити ще ${fmtMoney(left ?? 0, currency)}` : undefined
-            }
-            error={blocked ? 'Усю вартість уже розподілено — збільште вартість проєкту' : undefined}
-            onCommit={(v) => {
-              amountRef.current = v
-              setAmount(v)
-            }}
-            onValidityChange={setAmountBad}
-          />
-          {/* A stage of a fixed price is in the project's currency (main refuses another one). */}
-          <Field
-            label="Валюта"
-            htmlFor={`${uid}-currency`}
-            hint={fixedCurrency ? 'Як у проєкту' : undefined}
-          >
-            <CurrencySelect
-              id={`${uid}-currency`}
-              value={cur}
-              onChange={setCur}
-              allowed={fixedCurrency ? [currency] : undefined}
-            />
-          </Field>
-          <Field label="Статус" htmlFor={`${uid}-status`}>
-            <Choice
-              id={`${uid}-status`}
-              value={status}
-              onChange={(v) => {
-                if (!v) return
-                setStatus(v)
-                if (v === 'paid' && paidAt === null) setPaidAt(Date.now())
+          <FieldRow columns="money">
+            <NumberField
+              id={`${uid}-amount`}
+              autoFocus
+              label="Сума"
+              value={amount}
+              min={0}
+              max={limited && !full ? left : AMOUNT_MAX}
+              currency={cur}
+              placeholder="Напр.: 500"
+              // The form's own state: the button turns on with the first digit, not only after leaving the field.
+              live
+              required
+              hint={
+                limited && !full
+                  ? `Можна розподілити ще ${fmtMoney(left ?? 0, currency)}`
+                  : undefined
+              }
+              error={
+                blocked ? 'Усю вартість уже розподілено — збільште вартість проєкту' : undefined
+              }
+              onCommit={(v) => {
+                amountRef.current = v
+                setAmount(v)
               }}
-              options={PAYMENT_STATUSES.map((s) => ({ value: s, label: PAYMENT_STATUS_LABEL[s] }))}
+              onValidityChange={setAmountBad}
             />
-          </Field>
-          <Field label="Термін">
-            <DatePicker value={due} onChange={setDue} placeholder="Без терміну" />
-          </Field>
-          {paid && (
-            <Field label="Дата оплати" htmlFor={`${uid}-paid`}>
-              <DatePicker
-                id={`${uid}-paid`}
-                value={paidAt}
-                onChange={(v) => v !== null && setPaidAt(v)}
-                clearable={false}
-                max={now}
+            {/* A stage of a fixed price is in the project's currency (main refuses another one). */}
+            <Field
+              label="Валюта"
+              htmlFor={`${uid}-currency`}
+              hint={fixedCurrency ? 'Як у проєкту' : undefined}
+            >
+              <CurrencySelect
+                id={`${uid}-currency`}
+                value={cur}
+                onChange={setCur}
+                allowed={fixedCurrency ? [currency] : undefined}
               />
             </Field>
-          )}
-          <Field
-            label={stage ? 'Етап' : 'Коментар'}
-            htmlFor={`${uid}-note`}
-            className={paid ? '@3xl:col-span-3' : 'col-span-2 @3xl:col-span-4'}
-          >
-            <Input
-              id={`${uid}-note`}
-              value={note}
-              maxLength={NOTE_MAX}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder={stage ? 'Напр.: Передоплата 50%' : 'Напр.: за листопад'}
-            />
-          </Field>
-          <div className="col-span-2 flex justify-end gap-2 @3xl:col-span-4">
+          </FieldRow>
+          <FieldRow>
+            <Field label="Статус" htmlFor={`${uid}-status`}>
+              <Choice
+                id={`${uid}-status`}
+                value={status}
+                onChange={(v) => {
+                  if (!v) return
+                  setStatus(v)
+                  if (v === 'paid' && paidAt === null) setPaidAt(Date.now())
+                }}
+                options={PAYMENT_STATUSES.map((s) => ({
+                  value: s,
+                  label: PAYMENT_STATUS_LABEL[s]
+                }))}
+              />
+            </Field>
+            <Field label="Термін" optional>
+              <DatePicker value={due} onChange={setDue} placeholder="Без терміну" />
+            </Field>
+          </FieldRow>
+          <FieldRow>
+            {paid && (
+              <Field label="Дата оплати" htmlFor={`${uid}-paid`}>
+                <DatePicker
+                  id={`${uid}-paid`}
+                  value={paidAt}
+                  onChange={(v) => v !== null && setPaidAt(v)}
+                  clearable={false}
+                  max={now}
+                />
+              </Field>
+            )}
+            <Field label={stage ? 'Етап' : 'Коментар'} htmlFor={`${uid}-note`} optional>
+              <Input
+                id={`${uid}-note`}
+                value={note}
+                maxLength={NOTE_MAX}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={stage ? 'Напр.: Передоплата 50%' : 'Напр.: за листопад'}
+              />
+            </Field>
+          </FieldRow>
+          <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onDone}>
               Скасувати
             </Button>
