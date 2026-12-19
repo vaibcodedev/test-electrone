@@ -158,9 +158,9 @@ export const KIND_FORM: Record<CredentialKind, FormField[]> = {
   hosting: [
     { ...label, type: 'text', placeholder: 'Хостинг сайту' },
     { key: 'domain', label: 'Домен', type: 'host', placeholder: 'example.com' },
-    { key: 'url', label: 'Панель', type: 'url', placeholder: 'https://', wide: true },
     { key: 'login', label: 'Логін', type: 'text', mono: true },
     password,
+    { key: 'url', label: 'Панель', type: 'url', placeholder: 'https://' },
     { key: 'renewAt', label: 'Продовжити до', type: 'date' }
   ],
   mail: [
@@ -204,4 +204,18 @@ export const KIND_START: Partial<Record<string, unknown>> = {
   imapPort: null,
   expiresAt: null,
   renewAt: null
+}
+
+/**
+ * The kind's fields as rows of the form: a wide field is a row of its own, narrow ones go two by two (a `FieldRow`, so
+ * the controls stand on one line when one label wraps).
+ */
+export function formRows(fields: readonly FormField[]): FormField[][] {
+  const rows: FormField[][] = []
+  for (const f of fields) {
+    const last = rows[rows.length - 1]
+    if (!f.wide && last && last.length === 1 && !last[0].wide) last.push(f)
+    else rows.push([f])
+  }
+  return rows
 }
