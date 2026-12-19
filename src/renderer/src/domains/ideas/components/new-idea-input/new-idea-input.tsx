@@ -1,11 +1,15 @@
-import { useState, type ReactElement } from 'react'
+import { memo, useState, type ReactElement } from 'react'
 import { MAX } from '@shared/domain/limits'
 import { useApiMutation } from '@/api/query'
 import { useFormGate } from '@/hooks/form/use-form-gate'
 import { QuickAdd } from '@/components/common/record/quick-add'
 
 /** The quick field above the list: a title and Enter make an idea. */
-export function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void }): ReactElement {
+export const NewIdeaInput = memo(function NewIdeaInput({
+  onCreated
+}: {
+  onCreated: (id: string) => void
+}): ReactElement {
   const [title, setTitle] = useState('')
   // Enter here creates the idea: it opens for reading with a «Ідею додано» toast, not in «Редагувати» asking
   // «Зберегти» as if it were still a draft.
@@ -41,4 +45,4 @@ export function NewIdeaInput({ onCreated }: { onCreated: (id: string) => void })
       />
     </form>
   )
-}
+})

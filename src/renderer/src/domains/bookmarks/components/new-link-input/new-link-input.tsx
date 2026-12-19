@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement } from 'react'
+import { memo, useId, useState, type ReactElement } from 'react'
 import { toast } from 'sonner'
 import { normalizeLinkUrl } from '@shared/url'
 import type { BookmarkFromUrlResult } from '@shared/domain/bookmarks'
@@ -13,7 +13,11 @@ const NOT_A_LINK =
  * «Вставте посилання…» above the bookmarks: Enter or «Створити» saves it (a pasted link is only put into the field: an accidental paste must not create a bookmark). Saved already —
  * «Вже збережено» with «Відкрити», nothing is doubled. The title is the host until the site's own arrives.
  */
-export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): ReactElement {
+export const NewLinkInput = memo(function NewLinkInput({
+  onOpen
+}: {
+  onOpen: (id: string) => void
+}): ReactElement {
   const [text, setText] = useState('')
   const [touched, setTouched] = useState(false)
   const hintId = useId()
@@ -81,4 +85,4 @@ export function NewLinkInput({ onOpen }: { onOpen: (id: string) => void }): Reac
       )}
     </form>
   )
-}
+})

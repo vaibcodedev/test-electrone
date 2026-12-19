@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { useNavigate } from 'react-router'
 import { Dumbbell, MessageCircleQuestion } from 'lucide-react'
 import {
@@ -35,6 +35,9 @@ import { QUESTION_L } from '../model/limits'
 import { QuestionDetail } from '../components/questions/question-detail'
 import { QuestionRow } from '../components/questions/question-row'
 
+/** Stable empty list of topics while they load. */
+const NO_TOPICS: string[] = []
+
 /** Interview question bank: technical and soft questions with my best answers + SRS practice. */
 export function QuestionsPage(): ReactElement {
   const navigate = useNavigate()
@@ -47,21 +50,31 @@ export function QuestionsPage(): ReactElement {
   const [favorite, setFavorite] = useState(false)
   const term = useDebounced(search.trim())
   const [now] = useState(() => Date.now())
-  const base = { search: term || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: term || undefined, tagId, favorite: favorite || undefined }),
+    [term, tagId, favorite]
+  )
   // Chip counters come from the server (GROUP BY), not from loading the whole bank; a category with no questions is
   // missing there: 0, so its chip hides. An empty bank (the menu's counts) shows its empty state at once.
   const empty = useBaseEmpty('question')
   const blank = { placeholderData: empty ? {} : undefined }
   const { data: rawCounts, isLoading } = useApi('jobs', 'questionCounts', base, blank)
-  const counts = Object.fromEntries(
-    QUESTION_CATEGORIES.map((c) => [c, rawCounts?.[c] ?? 0])
-  ) as Record<QuestionCategory, number>
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(QUESTION_CATEGORIES.map((c) => [c, rawCounts?.[c] ?? 0])) as Record<
+        QuestionCategory,
+        number
+      >,
+    [rawCounts]
+  )
   const total = QUESTION_CATEGORIES.reduce((n, c) => n + counts[c], 0)
   const list = useInfiniteApi('jobs', 'questions', { ...base, group, category, topic }, { empty })
-  const { data: topics = [] } = useApi('jobs', 'topics')
+  const { data: topics = NO_TOPICS } = useApi('jobs', 'topics')
   const { data: due = [] } = useApi('jobs', 'practiceQueue', { limit: 200 })
   // Created from the typed question only (saveModel 'auto'): no empty «Нове питання» in the list.
-  const create = useApiMutation('jobs', 'createQuestion', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('jobs', 'createQuestion', {
+    openInEdit: false
+  })
 
   // The open question is loaded on its own: an edit that drops it out of the search/tag filter must not close it.
   const openRecord = useInPlaceApi('jobs', 'question', open ?? '', { enabled: !!open })
@@ -103,99 +116,121 @@ export function QuestionsPage(): ReactElement {
   // An empty bank has one action — add a question; with a search that matched nothing the header stays put.
   const emptyBank = !isLoading && !total && !term && !tagId && !favorite
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        {/* The whole filtered bank, fetched on click — not just the pages loaded so far. */}
+        {!emptyBank && (
+          <CopyJsonButton
+            what="Питання"
+            disabled={!total}
+            getData={async () =>
+              (await api.jobs.questions({ ...base, group, category, topic })).map(questionJson)
+            }
+          />
+        )}
+        <ImportButton kind="question" onImported={(id) => id && setOpen(id)} />
+        {/* Never a dead end: with nothing due it starts extra practice right away. */}
+        {!emptyBank && (
+          <Button
+            variant="soft"
+            disabled={!total}
+            onClick={() =>
+              navigate(due.length ? '/jobs/questions/practice' : '/jobs/questions/practice?extra=1')
+            }
+          >
+            <Dumbbell /> Тренування
+            {due.length > 0 && <Badge variant="soft">{due.length}</Badge>}
+          </Button>
+        )}
+      </>
+    ),
+    [base, category, due.length, emptyBank, group, navigate, setOpen, topic, total]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          // Into the group, category and topic being filtered.
+          <QuickCreate
+            label="Нове питання"
+            placeholder="Нове питання: текст і Enter"
+            maxLength={QUESTION_L.question}
+            pending={creating}
+            create={(question) =>
+              create({
+                question,
+                category: category ?? (group === 'nontechnical' ? 'behavioral' : 'technical'),
+                topic: topic ?? ''
+              })
+            }
+            onCreated={setOpen}
+          />
+        }
+        emptyBase={!search && !filters.length && list.showEmpty && !list.items.length}
+        chips={
+          // An empty bank has nothing to filter by: no «Усі» chip over the empty state.
+          (total > 0 || term || tagId || favorite) && (
+            <QuestionCategoryFilter
+              group={group}
+              category={category}
+              onChange={(next) => {
+                setGroup(next.group)
+                setCategory(next.category)
+              }}
+              counts={counts}
+            />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="question" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="question" value={tagId} onChange={setTagId} />
+            <SearchInput value={search} onChange={setSearch} placeholder="Питання або відповідь" />
+          </>
+        }
+        secondary={
+          topics.length > 0 && (
+            <ValueFilter
+              value={topic}
+              onChange={setTopic}
+              options={topics.map((t) => ({ value: t, label: t }))}
+              allLabel="Усі теми"
+              searchPlaceholder="Знайти тему…"
+              resetLabel="Скинути тему"
+            />
+          )
+        }
+      />
+    ),
+    [
+      category,
+      counts,
+      create,
+      creating,
+      favorite,
+      filters.length,
+      group,
+      list.items.length,
+      list.showEmpty,
+      search,
+      setOpen,
+      tagId,
+      term,
+      topic,
+      topics,
+      total
+    ]
+  )
   return (
     <Page>
       <PageHeader
         title="Підготовка до співбесід"
         subtitle="Записуйте питання з реальних співбесід і свої найкращі відповіді — тренажер нагадає повторити."
-        actions={
-          <>
-            {/* The whole filtered bank, fetched on click — not just the pages loaded so far. */}
-            {!emptyBank && (
-              <CopyJsonButton
-                what="Питання"
-                disabled={!total}
-                getData={async () =>
-                  (await api.jobs.questions({ ...base, group, category, topic })).map(questionJson)
-                }
-              />
-            )}
-            <ImportButton kind="question" onImported={(id) => id && setOpen(id)} />
-            {/* Never a dead end: with nothing due it starts extra practice right away. */}
-            {!emptyBank && (
-              <Button
-                variant="soft"
-                disabled={!total}
-                onClick={() =>
-                  navigate(
-                    due.length ? '/jobs/questions/practice' : '/jobs/questions/practice?extra=1'
-                  )
-                }
-              >
-                <Dumbbell /> Тренування
-                {due.length > 0 && <Badge variant="soft">{due.length}</Badge>}
-              </Button>
-            )}
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={
-            // Into the group, category and topic being filtered.
-            <QuickCreate
-              label="Нове питання"
-              placeholder="Нове питання: текст і Enter"
-              maxLength={QUESTION_L.question}
-              pending={create.isPending}
-              create={(question) =>
-                create.mutateAsync({
-                  question,
-                  category: category ?? (group === 'nontechnical' ? 'behavioral' : 'technical'),
-                  topic: topic ?? ''
-                })
-              }
-              onCreated={setOpen}
-            />
-          }
-          emptyBase={!search && !filters.length && list.showEmpty && !list.items.length}
-          chips={
-            // An empty bank has nothing to filter by: no «Усі» chip over the empty state.
-            (total > 0 || term || tagId || favorite) && (
-              <QuestionCategoryFilter
-                group={group}
-                category={category}
-                onChange={(next) => {
-                  setGroup(next.group)
-                  setCategory(next.category)
-                }}
-                counts={counts}
-              />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="question" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="question" value={tagId} onChange={setTagId} />
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Питання або відповідь"
-              />
-            </>
-          }
-          secondary={
-            topics.length > 0 && (
-              <ValueFilter
-                value={topic}
-                onChange={setTopic}
-                options={topics.map((t) => ({ value: t, label: t }))}
-                allLabel="Усі теми"
-                searchPlaceholder="Знайти тему…"
-                resetLabel="Скинути тему"
-              />
-            )
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0">
         <MasterDetail

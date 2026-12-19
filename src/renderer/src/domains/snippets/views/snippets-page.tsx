@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { CodeXml } from 'lucide-react'
 import { SNIPPET_LANGUAGES, type SnippetLanguage } from '@shared/domain/snippets'
 import { api } from '@/api/client'
@@ -29,6 +29,9 @@ import { SnippetCard } from '../components/snippet-card'
 import { SnippetDetail } from '../components/snippet-detail'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
+/** Stable empty counters while they load (a fresh `{}` per render would change the chips every time). */
+const NO_COUNTS: Partial<Record<SnippetLanguage, number>> = {}
+
 export function SnippetsPage(): ReactElement {
   const [search, setSearch] = useState('')
   const [language, setLanguage] = useState<SnippetLanguage | undefined>()
@@ -36,16 +39,21 @@ export function SnippetsPage(): ReactElement {
   const [favorite, setFavorite] = useState(false)
   const [openId, setOpen] = useOpenParam()
   const q = useDebounced(search.trim())
-  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: q || undefined, tagId, favorite: favorite || undefined }),
+    [q, tagId, favorite]
+  )
   // Chip counters come from the server under the same search and tag; the rendered grid is paged + virtualized.
-  const { data: counts = {} } = useApi('snippets', 'counts', base)
+  const { data: counts = NO_COUNTS } = useApi('snippets', 'counts', base)
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi('snippets', 'list', { ...base, language }, { empty: baseEmpty })
   const openRecord = useInPlaceApi('snippets', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   // Created from a typed title only (saveModel 'auto'): no empty draft in the list.
-  const create = useApiMutation('snippets', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('snippets', 'create', {
+    openInEdit: false
+  })
   // `mutate` itself: the mutation's result object is new on every render.
   const { mutate: markCopied } = useApiMutation('snippets', 'markCopied', { silent: true })
   // Beside an open record the cards are compact.
@@ -65,7 +73,10 @@ export function SnippetsPage(): ReactElement {
     [setOpen, compact, markCopied]
   )
 
-  const languageChips = presentChips(SNIPPET_LANGUAGES, counts, (l) => LANGUAGE_LABEL[l], language)
+  const languageChips = useMemo(
+    () => presentChips(SNIPPET_LANGUAGES, counts, (l) => LANGUAGE_LABEL[l], language),
+    [counts, language]
+  )
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || language || favorite)
   // What «Скопіювати як JSON» would copy: a selected empty language has nothing, so no button (not «[]»).
@@ -79,55 +90,76 @@ export function SnippetsPage(): ReactElement {
     setLanguage(undefined)
   }
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        {exportCount > 0 && (
+          <CopyJsonButton
+            what="Сніпети"
+            // The whole filtered list, fetched on click — not just the loaded pages of the grid.
+            getData={async () => (await api.snippets.list({ ...base, language })).map(snippetJson)}
+          />
+        )}
+        <ImportButton kind="snippet" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [base, exportCount, language, setOpen]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          <QuickCreate
+            label="Новий сніпет"
+            placeholder="Новий сніпет: назва й Enter"
+            pending={creating}
+            create={(title) => create({ title, language: language ?? 'typescript' })}
+            onCreated={setOpen}
+          />
+        }
+        emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+        chips={
+          languageChips.length > 0 && (
+            <FilterChips
+              allLabel="Усі мови"
+              value={language}
+              onChange={setLanguage}
+              options={languageChips}
+            />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="snippet" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="snippet" value={tagId} onChange={setTagId} />
+            <SearchInput value={search} onChange={setSearch} placeholder="Назва, опис або код" />
+          </>
+        }
+      />
+    ),
+    [
+      create,
+      creating,
+      favorite,
+      filtered,
+      language,
+      languageChips,
+      list.items.length,
+      list.showEmpty,
+      search,
+      setOpen,
+      tagId
+    ]
+  )
   return (
     <Page>
       <PageHeader
         title="Сніпети"
         subtitle="GraphQL-запити Hydrogen, хуки, конфіги — знайти й скопіювати за пару секунд."
-        actions={
-          <>
-            {exportCount > 0 && (
-              <CopyJsonButton
-                what="Сніпети"
-                // The whole filtered list, fetched on click — not just the loaded pages of the grid.
-                getData={async () =>
-                  (await api.snippets.list({ ...base, language })).map(snippetJson)
-                }
-              />
-            )}
-            <ImportButton kind="snippet" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={
-            <QuickCreate
-              label="Новий сніпет"
-              placeholder="Новий сніпет: назва й Enter"
-              pending={create.isPending}
-              create={(title) => create.mutateAsync({ title, language: language ?? 'typescript' })}
-              onCreated={setOpen}
-            />
-          }
-          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
-          chips={
-            languageChips.length > 0 && (
-              <FilterChips
-                allLabel="Усі мови"
-                value={language}
-                onChange={setLanguage}
-                options={languageChips}
-              />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="snippet" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="snippet" value={tagId} onChange={setTagId} />
-              <SearchInput value={search} onChange={setSearch} placeholder="Назва, опис або код" />
-            </>
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail

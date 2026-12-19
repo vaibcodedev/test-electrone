@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useRef, useState, type ReactElement } from 'react'
 import { Building2, Plus, Star } from 'lucide-react'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
@@ -50,54 +50,57 @@ export function CompaniesPage(): ReactElement {
   // Same name already exists → offer to open it instead of creating a duplicate (server dedupes too).
   const typed = useDebounced(name.trim(), 200)
   const { data: existing } = useApi('jobs', 'findCompany', typed, { enabled: typed.length > 0 })
-  const create = useApiMutation('jobs', 'createCompany', {
+  const { mutate: createCompany, isPending: creating } = useApiMutation('jobs', 'createCompany', {
     openInEdit: false,
     onSuccess: (c) => {
       setName('')
       setOpenId(c.id)
     }
   })
-  const submit = (): void => {
-    if (!name.trim() || create.isPending) return
+  const submit = useCallback((): void => {
+    if (!name.trim() || creating) return
     if (existing) {
       setName('')
       setOpenId(existing.id)
       return
     }
-    create.mutate({ name: name.trim() })
-  }
+    createCompany({ name: name.trim() })
+  }, [name, creating, existing, setOpenId, createCompany])
 
   // In the toolbar, first: a taken name says so under the field.
-  const addField = (
-    <div className="flex flex-col gap-1">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit()
-        }}
-      >
-        {/* The lime «Компанія» in the header puts the caret here (so the submit is quiet). A taken name opens what exists. */}
-        <QuickAdd
-          ref={nameInputRef}
-          label="Нова компанія"
-          aria-label="Назва нової компанії"
-          value={name}
-          onValueChange={setName}
-          placeholder="Нова компанія: назва й Enter"
-          maxLength={COMPANY_L.name}
-          pending={create.isPending}
-          quiet
-          submitText={existing ? 'Відкрити' : undefined}
-          submitName={existing ? `Відкрити: ${existing.name}` : undefined}
-        />
-      </form>
-      {existing && name.trim() && (
-        <p className="max-w-xl px-4 text-caption text-muted-foreground">
-          Вже є: <span className="font-medium text-foreground">{existing.name}</span>. Enter відкриє
-          її.
-        </p>
-      )}
-    </div>
+  const addField = useMemo(
+    () => (
+      <div className="flex flex-col gap-1">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+        >
+          {/* The lime «Компанія» in the header puts the caret here (so the submit is quiet). A taken name opens what exists. */}
+          <QuickAdd
+            ref={nameInputRef}
+            label="Нова компанія"
+            aria-label="Назва нової компанії"
+            value={name}
+            onValueChange={setName}
+            placeholder="Нова компанія: назва й Enter"
+            maxLength={COMPANY_L.name}
+            pending={creating}
+            quiet
+            submitText={existing ? 'Відкрити' : undefined}
+            submitName={existing ? `Відкрити: ${existing.name}` : undefined}
+          />
+        </form>
+        {existing && name.trim() && (
+          <p className="max-w-xl px-4 text-caption text-muted-foreground">
+            Вже є: <span className="font-medium text-foreground">{existing.name}</span>. Enter
+            відкриє її.
+          </p>
+        )}
+      </div>
+    ),
+    [name, existing, creating, submit]
   )
 
   // Kept between renders: opening another company draws again only the two rows whose `active` changed.
@@ -177,6 +180,39 @@ export function CompaniesPage(): ReactElement {
     />
   )
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        <CopyJsonButton
+          what="Компанії"
+          disabled={!list.items.length}
+          // The whole found list, fetched on click — not just the pages loaded so far.
+          getData={async () =>
+            (await api.jobs.companies({ search: debounced || undefined })).map(companyJson)
+          }
+        />
+        <ImportButton kind="company" onImported={(id) => id && setOpenId(id)} />
+        {/* Lime = the N key: «N» puts the cursor into «Нова компанія…». */}
+        <Button variant="lime" onClick={focusNew}>
+          <Plus /> Компанія
+        </Button>
+      </>
+    ),
+    [debounced, list.items.length, setOpenId]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={addField}
+        emptyBase={!search && !debounced && list.showEmpty && !list.items.length}
+        trailing={
+          <SearchInput value={search} onChange={setSearch} placeholder="Назва, стек, нотатки" />
+        }
+      />
+    ),
+    [addField, debounced, list.items.length, list.showEmpty, search]
+  )
   return (
     <Page>
       <PageHeader
@@ -186,31 +222,9 @@ export function CompaniesPage(): ReactElement {
             ? `${countLabel(list.items.length, list.hasMore, ['компанія', 'компанії', 'компаній'])}. Стек, контакти HR, думки працівників та історія ваших відгуків.`
             : 'Стек, контакти HR, думки працівників та історія ваших відгуків у кожну компанію.'
         }
-        actions={
-          <>
-            <CopyJsonButton
-              what="Компанії"
-              disabled={!list.items.length}
-              // The whole found list, fetched on click — not just the pages loaded so far.
-              getData={async () =>
-                (await api.jobs.companies({ search: debounced || undefined })).map(companyJson)
-              }
-            />
-            <ImportButton kind="company" onImported={(id) => id && setOpenId(id)} />
-            {/* Lime = the N key: «N» puts the cursor into «Нова компанія…». */}
-            <Button variant="lime" onClick={focusNew}>
-              <Plus /> Компанія
-            </Button>
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={addField}
-          emptyBase={!search && !debounced && list.showEmpty && !list.items.length}
-          trailing={
-            <SearchInput value={search} onChange={setSearch} placeholder="Назва, стек, нотатки" />
-          }
-        />
+        {toolbar}
       </PageHeader>
       <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail

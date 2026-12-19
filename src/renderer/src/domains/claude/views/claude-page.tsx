@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { Sparkles } from 'lucide-react'
 import { CLAUDE_KINDS, type ClaudeKind } from '@shared/domain/claude'
 import { api } from '@/api/client'
@@ -33,6 +33,9 @@ import { ClaudeRow } from '../components/claude-row'
 import { ClaudeTile } from '../components/claude-tile'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
+/** Stable empty counters while they load (a fresh `{}` per render would change the chips every time). */
+const NO_COUNTS: Partial<Record<ClaudeKind, number>> = {}
+
 export function ClaudePage(): ReactElement {
   const [kind, setKind] = useState<ClaudeKind | undefined>()
   const [search, setSearch] = useState('')
@@ -41,15 +44,20 @@ export function ClaudePage(): ReactElement {
   const [openId, setOpen] = useOpenParam()
   const [view, setView] = useCollectionView(VIEW_KEY)
   const q = useDebounced(search.trim())
-  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: q || undefined, tagId, favorite: favorite || undefined }),
+    [q, tagId, favorite]
+  )
   // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
-  const { data: counts = {} } = useApi('claude', 'counts', base)
+  const { data: counts = NO_COUNTS } = useApi('claude', 'counts', base)
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi('claude', 'list', { ...base, kind }, { empty: baseEmpty })
   // Created from a typed title only (saveModel 'auto'): no empty «Нова нотатка» in the list. The kind is the
   // filtered one (else a note) and changes in the record.
-  const create = useApiMutation('claude', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('claude', 'create', {
+    openInEdit: false
+  })
   // `mutate` itself: the mutation's result object is new on every render.
   const { mutate: markCopied } = useApiMutation('claude', 'markCopied', { silent: true })
   // Kept between renders: opening another record draws again only the two rows whose `active` changed.
@@ -82,7 +90,10 @@ export function ClaudePage(): ReactElement {
 
   const openRecord = useInPlaceApi('claude', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
-  const kindChips = presentChips(CLAUDE_KINDS, counts, (k) => KIND_LABEL[k], kind)
+  const kindChips = useMemo(
+    () => presentChips(CLAUDE_KINDS, counts, (k) => KIND_LABEL[k], kind),
+    [counts, kind]
+  )
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || kind || favorite)
   const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
@@ -93,52 +104,63 @@ export function ClaudePage(): ReactElement {
     setKind(undefined)
   }
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+        <CopyJsonButton
+          what="Записи ШІ-бази"
+          disabled={!list.items.length}
+          // The whole filtered list, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.claude.list({ ...base, kind })).map(claudeJson)}
+        />
+        <ImportButton kind="claude" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [base, emptyBase, kind, list.items.length, setOpen, setView, view]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          <QuickCreate
+            label="Новий запис"
+            placeholder={
+              kind
+                ? `Новий запис («${KIND_LABEL[kind]}»): назва й Enter`
+                : 'Новий запис: назва й Enter'
+            }
+            pending={creating}
+            create={(title) => create({ kind: kind ?? 'note', title })}
+            onCreated={setOpen}
+          />
+        }
+        emptyBase={emptyBase}
+        chips={
+          kindChips.length > 0 && (
+            <FilterChips allLabel="Усе" value={kind} onChange={setKind} options={kindChips} />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="claude" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="claude" value={tagId} onChange={setTagId} />
+            <SearchInput value={search} onChange={setSearch} placeholder="Шукати в ШІ-базі" />
+          </>
+        }
+      />
+    ),
+    [create, creating, emptyBase, favorite, kind, kindChips, search, setOpen, tagId]
+  )
   return (
     <Page>
       <PageHeader
         title="ШІ-база"
         subtitle="Нотатки, гілки, скіли, плагіни, гайди та промти, що спрацювали."
-        actions={
-          <>
-            {!emptyBase && <ViewToggle value={view} onChange={setView} />}
-            <CopyJsonButton
-              what="Записи ШІ-бази"
-              disabled={!list.items.length}
-              // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.claude.list({ ...base, kind })).map(claudeJson)}
-            />
-            <ImportButton kind="claude" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={
-            <QuickCreate
-              label="Новий запис"
-              placeholder={
-                kind
-                  ? `Новий запис («${KIND_LABEL[kind]}»): назва й Enter`
-                  : 'Новий запис: назва й Enter'
-              }
-              pending={create.isPending}
-              create={(title) => create.mutateAsync({ kind: kind ?? 'note', title })}
-              onCreated={setOpen}
-            />
-          }
-          emptyBase={emptyBase}
-          chips={
-            kindChips.length > 0 && (
-              <FilterChips allLabel="Усе" value={kind} onChange={setKind} options={kindChips} />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="claude" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="claude" value={tagId} onChange={setTagId} />
-              <SearchInput value={search} onChange={setSearch} placeholder="Шукати в ШІ-базі" />
-            </>
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail

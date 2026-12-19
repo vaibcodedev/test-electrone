@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { EntryKind, WordStage } from '@shared/domain/english'
 
 export interface WordFilters {
@@ -27,26 +27,30 @@ export function useWordFilters(): WordFilters {
   const [tagId, setTagId] = useState<string | undefined>()
   const [favorite, setFavorite] = useState(false)
   const narrowed = !!(stage || kind || tagId || favorite)
-  const reset = (): void => {
+  const reset = useCallback((): void => {
     setSearch('')
     setStage(undefined)
     setKind(undefined)
     setTagId(undefined)
     setFavorite(false)
-  }
-  return {
-    search,
-    setSearch,
-    stage,
-    setStage,
-    kind,
-    setKind,
-    tagId,
-    setTagId,
-    favorite,
-    setFavorite,
-    narrowed,
-    filtered: !!search || narrowed,
-    reset
-  }
+  }, [])
+  // One object while nothing changed: the page keeps its header (toolbar) between record switches.
+  return useMemo(
+    () => ({
+      search,
+      setSearch,
+      stage,
+      setStage,
+      kind,
+      setKind,
+      tagId,
+      setTagId,
+      favorite,
+      setFavorite,
+      narrowed,
+      filtered: !!search || narrowed,
+      reset
+    }),
+    [search, stage, kind, tagId, favorite, narrowed, reset]
+  )
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { Package } from 'lucide-react'
 import {
   LIBRARY_STATUS_LABEL,
@@ -33,6 +33,9 @@ import { LibraryCard } from '../components/library-card'
 import { LibraryDetail } from '../components/library-detail'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
+/** Stable empty counters while they load (a fresh `{}` per render would change the chips every time). */
+const NO_COUNTS: Partial<Record<LibraryStatus, number>> = {}
+
 export function LibrariesPage(): ReactElement {
   const [status, setStatus] = useState<LibraryStatus | undefined>()
   const [search, setSearch] = useState('')
@@ -40,9 +43,12 @@ export function LibrariesPage(): ReactElement {
   const [favorite, setFavorite] = useState(false)
   const [openId, setOpen] = useOpenParam()
   const q = useDebounced(search.trim())
-  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: q || undefined, tagId, favorite: favorite || undefined }),
+    [q, tagId, favorite]
+  )
   // Chip counters come from the server under the same search and tag; the rendered grid is paged + virtualized.
-  const { data: counts = {} } = useApi('libraries', 'counts', base)
+  const { data: counts = NO_COUNTS } = useApi('libraries', 'counts', base)
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
   const list = useInfiniteApi('libraries', 'list', { ...base, status }, { empty: baseEmpty })
@@ -64,9 +70,14 @@ export function LibrariesPage(): ReactElement {
   )
   const openItem = openRecord.data
   // Created from a typed title only (saveModel 'auto'): no empty draft in the list.
-  const create = useApiMutation('libraries', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('libraries', 'create', {
+    openInEdit: false
+  })
 
-  const statusChips = presentChips(LIBRARY_STATUSES, counts, (s) => LIBRARY_STATUS_LABEL[s], status)
+  const statusChips = useMemo(
+    () => presentChips(LIBRARY_STATUSES, counts, (s) => LIBRARY_STATUS_LABEL[s], status),
+    [counts, status]
+  )
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || status || favorite)
   const resetFilters = (): void => {
@@ -76,57 +87,71 @@ export function LibrariesPage(): ReactElement {
     setStatus(undefined)
   }
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        <CopyJsonButton
+          what="Бібліотеки"
+          disabled={!list.items.length}
+          // The whole filtered list, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.libraries.list({ ...base, status })).map(libraryJson)}
+        />
+        <ImportButton kind="library" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [base, list.items.length, setOpen, status]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          <QuickCreate
+            label="Нова бібліотека"
+            placeholder="Нова бібліотека: назва пакета й Enter"
+            maxLength={LIMITS.name}
+            pending={creating}
+            create={(name) => create({ name, status: status ?? 'want' })}
+            onCreated={setOpen}
+          />
+        }
+        emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
+        chips={
+          statusChips.length > 0 && (
+            <FilterChips allLabel="Усі" value={status} onChange={setStatus} options={statusChips} />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="library" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="library" value={tagId} onChange={setTagId} />
+            <SearchInput value={search} onChange={setSearch} placeholder="Назва або призначення" />
+          </>
+        }
+      />
+    ),
+    [
+      create,
+      creating,
+      favorite,
+      filtered,
+      list.items.length,
+      list.showEmpty,
+      search,
+      setOpen,
+      status,
+      statusChips,
+      tagId
+    ]
+  )
   return (
     <Page>
       <PageHeader
         title="Бібліотеки"
         subtitle="Що використовую, що хочу спробувати й як це встановити."
-        actions={
-          <>
-            <CopyJsonButton
-              what="Бібліотеки"
-              disabled={!list.items.length}
-              // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.libraries.list({ ...base, status })).map(libraryJson)}
-            />
-            <ImportButton kind="library" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={
-            <QuickCreate
-              label="Нова бібліотека"
-              placeholder="Нова бібліотека: назва пакета й Enter"
-              maxLength={LIMITS.name}
-              pending={create.isPending}
-              create={(name) => create.mutateAsync({ name, status: status ?? 'want' })}
-              onCreated={setOpen}
-            />
-          }
-          emptyBase={!search && !filtered && list.showEmpty && !list.items.length}
-          chips={
-            statusChips.length > 0 && (
-              <FilterChips
-                allLabel="Усі"
-                value={status}
-                onChange={setStatus}
-                options={statusChips}
-              />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="library" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="library" value={tagId} onChange={setTagId} />
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Назва або призначення"
-              />
-            </>
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail

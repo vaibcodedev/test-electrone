@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { BOOKMARK_KINDS, type BookmarkKind } from '@shared/domain/bookmarks'
 import {
   Select,
@@ -11,7 +11,7 @@ import { KIND_LABEL } from '../../model/labels'
 import { ALL_KINDS } from '../../model/constants'
 
 /** «Усі типи» or one kind, with counts: only kinds that have bookmarks, plus the chosen one. */
-export function KindFilter({
+export const KindFilter = memo(function KindFilter({
   value,
   counts,
   onChange
@@ -38,4 +38,4 @@ export function KindFilter({
       </SelectContent>
     </Select>
   )
-}
+})

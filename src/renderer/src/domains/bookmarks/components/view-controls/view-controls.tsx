@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { ArrowDownUp } from 'lucide-react'
 import { BOOKMARK_SORTS, type BookmarkSort } from '@shared/domain/bookmarks'
 import {
@@ -14,7 +14,7 @@ import type { CollectionView } from '@/lib/ui/collection-view'
 import { SORT_LABEL } from '../../model/view'
 
 /** The order of the bookmarks and how they are shown («Плитки» / «Список», remembered). */
-export function ViewControls({
+export const ViewControls = memo(function ViewControls({
   view,
   onView,
   sort,
@@ -45,4 +45,4 @@ export function ViewControls({
       <ViewToggle value={view} onChange={onView} />
     </>
   )
-}
+})

@@ -1,4 +1,5 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useCallback, useMemo, useState, type ReactElement } from 'react'
+import type { WordStage } from '@shared/domain/english'
 import { BookOpenCheck, Languages } from 'lucide-react'
 import { api } from '@/api/client'
 import { useApi, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
@@ -30,6 +31,9 @@ import { useWordFilters } from '../hooks/use-word-filters'
 import { wordJson } from '../model/word-form'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 import { useDelayedData } from '@/hooks/ui/use-skeleton'
+
+/** Stable empty stage counters while the stats load. */
+const NO_STAGES: Partial<Record<WordStage, number>> = {}
 
 export function EnglishPage(): ReactElement {
   const [open, setOpen] = useOpenParam()
@@ -80,53 +84,59 @@ export function EnglishPage(): ReactElement {
   const total = stats?.total ?? 0
   const hasWords = total > 0
   // The dictionary's size beside the title (one line less above the list); an empty one shows no «0».
-  const title = hasWords ? (
-    <>
-      Англійська{' '}
-      {/* Proportional digits: tabular ones in the display face spread «11» into «1 1». */}
-      <span aria-hidden className="whitespace-nowrap text-muted-foreground">
-        {total}
-      </span>
-      <span className="sr-only">{`, ${total} ${plural(total, ['слово', 'слова', 'слів'])}`}</span>
-    </>
-  ) : (
-    'Англійська'
+  const title = useMemo(
+    () =>
+      hasWords ? (
+        <>
+          Англійська{' '}
+          {/* Proportional digits: tabular ones in the display face spread «11» into «1 1». */}
+          <span aria-hidden className="whitespace-nowrap text-muted-foreground">
+            {total}
+          </span>
+          <span className="sr-only">{`, ${total} ${plural(total, ['слово', 'слова', 'слів'])}`}</span>
+        </>
+      ) : (
+        'Англійська'
+      ),
+    [hasWords, total]
   )
 
-  return (
-    <Page>
-      <PageHeader
-        title={title}
-        actions={
-          <>
-            {hasWords && (
-              <CopyJsonButton
-                what="Слова"
-                disabled={!stats?.total}
-                // Every word under the current filters, not just the pages loaded into the list; the fields
-                // are the editable ones and tags, the shape the JSON import takes.
-                getData={async () =>
-                  (await api.english.list({ search: q || undefined, stage, kind, tagId })).map(
-                    wordJson
-                  )
-                }
-              />
-            )}
-            <ImportMenu onPick={setDialog} />
-            {/* Together: a narrow header wraps them as a pair, never the settings icon alone. */}
-            <span className="flex items-center gap-2">
-              <Button variant="soft" onClick={() => setDialog('rule')}>
-                <BookOpenCheck /> Правило
-              </Button>
-              <TrainingSettings />
-            </span>
-          </>
-        }
-      >
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        {hasWords && (
+          <CopyJsonButton
+            what="Слова"
+            disabled={!stats?.total}
+            // Every word under the current filters, not just the pages loaded into the list; the fields
+            // are the editable ones and tags, the shape the JSON import takes.
+            getData={async () =>
+              (await api.english.list({ search: q || undefined, stage, kind, tagId })).map(wordJson)
+            }
+          />
+        )}
+        <ImportMenu onPick={setDialog} />
+        {/* Together: a narrow header wraps them as a pair, never the settings icon alone. */}
+        <span className="flex items-center gap-2">
+          <Button variant="soft" onClick={() => setDialog('rule')}>
+            <BookOpenCheck /> Правило
+          </Button>
+          <TrainingSettings />
+        </span>
+      </>
+    ),
+    [hasWords, kind, q, stage, stats?.total, tagId]
+  )
+  const byStage = stats?.byStage ?? NO_STAGES
+  const englishTotal = dash?.english.total
+  const toolbar = useMemo(
+    () => (
+      <>
         {/* One low row: today's goal, streak, totals, «Графік» and «Тренуватися»; an empty dictionary has nothing
             to train yet. While the stats load — its stub: the row arriving later pushed the form and the list down. */}
         {!shownStats
-          ? dash?.english.total !== 0 && <TodayPanelSkeleton />
+          ? englishTotal !== 0 && <TodayPanelSkeleton />
           : hasWords && <TodayPanel stats={shownStats} />}
         {/* The toolbar: the add-word field, then the filters. No filters over an empty dictionary (known at once from
             the menu's counts; otherwise they stay while the stats load: nothing jumps). A new word is always "new" and
@@ -135,8 +145,16 @@ export function EnglishPage(): ReactElement {
           add={<AddWordForm onAdded={filters.reset} />}
           emptyBase={!(stats ? hasWords || filtered : !baseEmpty)}
           filters={filters}
-          byStage={stats?.byStage ?? {}}
+          byStage={byStage}
         />
+      </>
+    ),
+    [shownStats, englishTotal, hasWords, filters, stats, filtered, baseEmpty, byStage]
+  )
+  return (
+    <Page>
+      <PageHeader title={title} actions={actions}>
+        {toolbar}
       </PageHeader>
 
       <div className="flex min-h-0 flex-1 px-8 pb-6">
