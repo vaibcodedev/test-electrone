@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { Design, FileSource } from '@shared/domain/designs'
 import { api } from '@/api/client'
@@ -16,8 +16,14 @@ export function useImportImages(onCreated?: (designs: Design[]) => Promise<void>
   busy: boolean
 } {
   const [busy, setBusy] = useState(false)
-  const run = async (sources: FileSource[]): Promise<void> => {
+  // The caller's latest callback: `run` stays one function, so the header buttons holding it are kept between renders.
+  const latest = useRef(onCreated)
+  useLayoutEffect(() => {
+    latest.current = onCreated
+  })
+  const run = useCallback(async (sources: FileSource[]): Promise<void> => {
     if (!sources.length) return
+    const done = latest.current
     setBusy(true)
     const created: Design[] = []
     try {
@@ -32,7 +38,7 @@ export function useImportImages(onCreated?: (designs: Design[]) => Promise<void>
         }
       }
       if (created.length) {
-        await onCreated?.(created)
+        await done?.(created)
         const n = created.length
         toast.success(
           n === 1
@@ -47,6 +53,6 @@ export function useImportImages(onCreated?: (designs: Design[]) => Promise<void>
           await fillPalette(d).catch((e) => reportError(e, 'designs:palette'))
       })()
     }
-  }
+  }, [])
   return { importSources: run, busy }
 }

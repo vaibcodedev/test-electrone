@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { DESIGN_KINDS } from '@shared/domain/designs'
 import { FilterBar } from '@/components/common/data/filter-bar'
 import { FilterChips } from '@/components/common/data/filter-chips'
@@ -9,8 +9,13 @@ import { KIND_LABEL } from '../../../model/labels'
 import type { DesignFilters } from '../../../hooks/use-design-filters'
 import { ColorFilter } from '../color-filter'
 
-/** The gallery's filter row: kind chips, then «Обране», tag, colour and the search. */
-export function GalleryFilters({
+const KIND_OPTIONS = DESIGN_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))
+
+/**
+ * The gallery's filter row: kind chips, then «Обране», tag, colour and the search. Memo: opening a design (?open=)
+ * leaves the row as it was (`filters` is one object while nothing in it changes).
+ */
+export const GalleryFilters = memo(function GalleryFilters({
   filters: f,
   palette
 }: {
@@ -23,7 +28,7 @@ export function GalleryFilters({
         <FilterChips
           label="Тип"
           allLabel="Усі"
-          options={DESIGN_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))}
+          options={KIND_OPTIONS}
           value={f.kind}
           onChange={f.setKind}
         />
@@ -38,4 +43,4 @@ export function GalleryFilters({
       }
     />
   )
-}
+})

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type { FileSource } from '@shared/domain/designs'
 import { api } from '@/api/client'
@@ -45,7 +45,8 @@ export function useImportPreview(
     return () => clearTimeout(t)
   }, [pending, shown])
 
-  const fromClipboard = async (): Promise<void> => {
+  // One function each for the hook's life (they only set state): the header buttons holding them are kept.
+  const fromClipboard = useCallback(async (): Promise<void> => {
     try {
       const image = await api.files.clipboardImage()
       if (!image) {
@@ -76,9 +77,9 @@ export function useImportPreview(
       reportError(e, 'designs:clipboard-preview')
       toast.error((e as Error).message)
     }
-  }
+  }, [])
 
-  const fromFiles = async (files: File[]): Promise<void> => {
+  const fromFiles = useCallback(async (files: File[]): Promise<void> => {
     if (!files.length) return
     const previews = await Promise.all(
       files.map(async (f) => {
@@ -94,7 +95,7 @@ export function useImportPreview(
       })
     )
     setPending({ sources: await toFileSources(files), previews })
-  }
+  }, [])
 
   const dialog: ImportPreviewDialogProps = {
     shown,
