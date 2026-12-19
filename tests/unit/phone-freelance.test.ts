@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PLATFORM_GONE } from '@main/services/phone/inbox/apply-records'
 import { EDITED_LATER } from '@main/services/phone/inbox/edit-guard'
-import { buildOp, FORMS, type FormContext } from '../../src/mobile/model/forms'
+import { buildOp, FORMS, type Draft, type FormContext } from '../../src/mobile/model/forms'
 import { GOAL_RATE_ERROR, GOAL_TARGET_ERROR, phoneOpSchema } from '@shared/domain/phone'
 import { filterSection, NO_FILTERS } from '../../src/mobile/model/filters'
 import { sectionView } from '../../src/mobile/model/sections'
@@ -126,7 +126,12 @@ describe('Фриланс', () => {
     const snapshot = await snapshotOf(['goals', 'proposals'])
     const spec = FORMS['goal.create']
     const ctx: FormContext = { snapshot, now: s.clock.now }
-    let draft = { ...spec.initial(ctx), metric: 'net_income', target: 20_000, platformId: fh.id }
+    let draft: Draft = {
+      ...spec.initial(ctx),
+      metric: 'net_income',
+      target: 20_000,
+      platformId: fh.id
+    }
     draft = spec.derive!('platformId', draft, ctx)
     const op = buildOp(spec, ctx, draft)
     expect(op).toMatchObject({ type: 'goal.create', platformId: fh.id, currency: 'UAH' })
