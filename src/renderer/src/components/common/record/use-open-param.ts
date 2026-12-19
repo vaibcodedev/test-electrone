@@ -1,27 +1,25 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
-import { useSearchParams } from 'react-router'
+import { useCallback } from 'react'
+import { useUrlParams } from '@/hooks/nav/use-url-params'
 
 /** Selected item id lives in the URL (?open=id) so global search / links can deep-link into any module. */
 export function useOpenParam(): [string | null, (id: string | null) => void] {
-  const [params, setParams] = useSearchParams()
+  const [params, setParams] = useUrlParams()
   const open = params.get('open')
-  // The router's setter is a new function on every change of the search (it reads the params of its render): the one
-  // given out stays the same for the page's life — list rows drawn once (VirtualRow is memo) keep calling it — and
-  // calls the router's latest.
-  const latest = useRef(setParams)
-  useLayoutEffect(() => {
-    latest.current = setParams
-  }, [setParams])
-  const setOpen = useCallback((id: string | null) => {
-    latest.current(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (id) next.set('open', id)
-        else next.delete('open')
-        return next
-      },
-      { replace: true }
-    )
-  }, [])
+  // The same function for the page's life (useUrlParams): list rows drawn once (VirtualRow is memo) and the header
+  // kept between renders keep calling it.
+  const setOpen = useCallback(
+    (id: string | null) => {
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (id) next.set('open', id)
+          else next.delete('open')
+          return next
+        },
+        { replace: true }
+      )
+    },
+    [setParams]
+  )
   return [open, setOpen]
 }

@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useSearchParams } from 'react-router'
+import { useUrlParams } from './use-url-params'
 
 /**
  * One URL search param as state (`?open=`, `?card=`, `?situation=`): links and search can deep-link to it.
@@ -7,7 +7,7 @@ import { useSearchParams } from 'react-router'
  * the page instead of stepping through every opened record).
  */
 export function useSearchParam(name: string): [string | null, (value: string | null) => void] {
-  const [params, setParams] = useSearchParams()
+  const [params, setParams] = useUrlParams()
   const value = params.get(name)
   const setValue = useCallback(
     (next: string | null) =>
