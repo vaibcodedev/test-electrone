@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { memo, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -8,7 +8,7 @@ import { useFilterControlSize } from '@/components/common/data/filter-bar'
  * Segmented control (shadcn ToggleGroup, variant "segment"): exactly one option is always selected. `count` —
  * a muted number after the label («Клієнти 12»); leave it out while the number would mislead (more pages).
  */
-export function Segmented<T extends string>({
+function SegmentedOf<T extends string>({
   options,
   value,
   onChange,
@@ -61,3 +61,6 @@ export function Segmented<T extends string>({
     </ToggleGroup>
   )
 }
+
+/** Memo: in a page toolbar it draws again only when its own value, options or handler change. */
+export const Segmented = memo(SegmentedOf) as typeof SegmentedOf

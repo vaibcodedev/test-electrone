@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactElement } from 'react'
+import { memo, useMemo, useRef, useState, type ReactElement } from 'react'
 import { Braces, Copy, FileJson, FileUp, TriangleAlert } from 'lucide-react'
 import { IMPORT_DEFS, IMPORT_MAX_ITEMS, importPrompt, type ImportKind } from '@shared/domain/import'
 import { copyText } from '@/components/common/actions/copy-text'
@@ -185,7 +185,7 @@ export function ImportDialog({
 }
 
 /** «Імпорт з JSON» header button + its dialog. Sits left of the page's primary (lime) button. */
-export function ImportButton({
+export const ImportButton = memo(function ImportButton({
   kind,
   onImported
 }: {
@@ -201,4 +201,4 @@ export function ImportButton({
       <ImportDialog kind={kind} open={open} onOpenChange={setOpen} onImported={onImported} />
     </>
   )
-}
+})

@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useFilterControlSize } from '@/components/common/data/filter-bar'
@@ -11,7 +11,7 @@ import { ALL_CHIP, NEUTRAL_CHIP, type ChipOption } from './filter-chips-model'
  * no «Djinni 0 · DOU 0» above an empty state, and no «Усі» + one chip that would show the same records
  * (docs/design-system.md → Ряд фильтров). A selected chip always stays, so the filter can be turned off.
  */
-export function FilterChips<T extends string>({
+function FilterChipsOf<T extends string>({
   options,
   value,
   onChange,
@@ -72,3 +72,6 @@ export function FilterChips<T extends string>({
     </ToggleGroup>
   )
 }
+
+/** Memo: in a page toolbar it draws again only when its own value, options or handler change. */
+export const FilterChips = memo(FilterChipsOf) as typeof FilterChipsOf

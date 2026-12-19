@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { Bookmark as BookmarkIcon } from 'lucide-react'
 import {
   BOOKMARK_STATUSES,
@@ -52,13 +52,19 @@ export function BookmarksPage(): ReactElement | null {
   const [openId, setOpen] = useOpenParam()
   const openSite = useOpenSite()
   const q = useDebounced(search.trim())
-  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: q || undefined, tagId, favorite: favorite || undefined }),
+    [q, tagId, favorite]
+  )
   const status: BookmarkStatus | undefined = reading === 'reading' ? undefined : reading
   // The chip counters are counted by the server: statuses among reading ones within the kind, kinds over all.
   const { data: counts } = useApi('bookmarks', 'counts', { ...base, kind })
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const query = { ...base, kind, reading: reading ? true : undefined, status, sort }
+  const query = useMemo(
+    () => ({ ...base, kind, reading: reading ? true : undefined, status, sort }),
+    [base, kind, reading, status, sort]
+  )
   const list = useInfiniteApi('bookmarks', 'list', query, { empty: baseEmpty })
   const openRecord = useInPlaceApi('bookmarks', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
@@ -88,17 +94,20 @@ export function BookmarksPage(): ReactElement | null {
     [setOpen, openSite]
   )
 
-  const kindCounts = counts?.byKind ?? {}
+  const kindCounts = useMemo(() => counts?.byKind ?? {}, [counts])
   const usedKinds = Object.values(kindCounts).filter(Boolean).length
   // «Усі» · «У читанні N» · its statuses: only when something is being read (a plain link has no status).
-  const readingChips = [
-    { value: 'reading' as const, label: 'У читанні', count: counts?.reading ?? 0 },
-    ...BOOKMARK_STATUSES.map((s) => ({
-      value: s,
-      label: STATUS_LABEL[s],
-      count: counts?.byStatus[s] ?? 0
-    }))
-  ]
+  const readingChips = useMemo(
+    () => [
+      { value: 'reading' as const, label: 'У читанні', count: counts?.reading ?? 0 },
+      ...BOOKMARK_STATUSES.map((s) => ({
+        value: s,
+        label: STATUS_LABEL[s],
+        count: counts?.byStatus[s] ?? 0
+      }))
+    ],
+    [counts]
+  )
 
   const filtered = !!(q || tagId || reading || kind || favorite)
   const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
@@ -121,53 +130,73 @@ export function BookmarksPage(): ReactElement | null {
       <BookmarksEmpty />
     ))
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        {!emptyBase && <ViewControls view={view} onView={setView} sort={sort} onSort={setSort} />}
+        <CopyJsonButton
+          what="Закладки"
+          disabled={!list.items.length}
+          // The whole filtered list in its order, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.bookmarks.list(query)).map(bookmarkJson)}
+        />
+        <ImportButton kind="bookmark" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [emptyBase, list.items.length, query, setOpen, setView, sort, view]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={<NewLinkInput onOpen={setOpen} />}
+        emptyBase={emptyBase}
+        chips={
+          <FilterChips
+            label="Читання"
+            allLabel="Усі"
+            value={reading}
+            onChange={setReading}
+            options={readingChips}
+          />
+        }
+        trailing={
+          <>
+            {(usedKinds > 1 || kind) && (
+              <KindFilter value={kind} counts={kindCounts} onChange={setKind} />
+            )}
+            <FavoriteFilter type="bookmark" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="bookmark" value={tagId} onChange={setTagId} />
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Назва, сайт, опис, нотатки"
+            />
+          </>
+        }
+      />
+    ),
+    [
+      emptyBase,
+      favorite,
+      kind,
+      kindCounts,
+      reading,
+      readingChips,
+      search,
+      setOpen,
+      tagId,
+      usedKinds
+    ]
+  )
   return (
     <Page>
       <PageHeader
         title="Закладки"
         subtitle="Корисні сайти, статті й відео під рукою. Що читаєте — позначайте «У читанні»."
-        actions={
-          <>
-            {!emptyBase && (
-              <ViewControls view={view} onView={setView} sort={sort} onSort={setSort} />
-            )}
-            <CopyJsonButton
-              what="Закладки"
-              disabled={!list.items.length}
-              // The whole filtered list in its order, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.bookmarks.list(query)).map(bookmarkJson)}
-            />
-            <ImportButton kind="bookmark" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={<NewLinkInput onOpen={setOpen} />}
-          emptyBase={emptyBase}
-          chips={
-            <FilterChips
-              label="Читання"
-              allLabel="Усі"
-              value={reading}
-              onChange={setReading}
-              options={readingChips}
-            />
-          }
-          trailing={
-            <>
-              {(usedKinds > 1 || kind) && (
-                <KindFilter value={kind} counts={kindCounts} onChange={setKind} />
-              )}
-              <FavoriteFilter type="bookmark" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="bookmark" value={tagId} onChange={setTagId} />
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Назва, сайт, опис, нотатки"
-              />
-            </>
-          }
-        />
+        {toolbar}
       </PageHeader>
       <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail

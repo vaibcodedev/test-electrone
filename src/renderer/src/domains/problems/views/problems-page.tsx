@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useCallback, useMemo, useState, type ReactElement } from 'react'
 import { Bug } from 'lucide-react'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
@@ -45,18 +45,26 @@ export function ProblemsPage(): ReactElement {
   const [openId, setOpen] = useOpenParam()
   const [view, setView] = useCollectionView(VIEW_KEY)
   const q = useDebounced(search.trim())
-  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: q || undefined, tagId, favorite: favorite || undefined }),
+    [q, tagId, favorite]
+  )
   // Chip counters come from the server under the same search and tag; the rendered list is paged + virtualized.
   const { data: stateCounts } = useApi('problems', 'counts', base)
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const query = { ...base, resolved: resolved ? resolved === 'resolved' : undefined }
+  const query = useMemo(
+    () => ({ ...base, resolved: resolved ? resolved === 'resolved' : undefined }),
+    [base, resolved]
+  )
   const list = useInfiniteApi('problems', 'list', query, { empty: baseEmpty })
   const openRecord = useInPlaceApi('problems', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   // A problem is created from a typed title only (saveModel 'auto': no empty «Нова проблема» in the list); it opens
   // beside the list, already editable.
-  const create = useApiMutation('problems', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('problems', 'create', {
+    openInEdit: false
+  })
   // Kept between renders: opening another record draws again only the two rows whose `active` changed.
   const renderTile = useCallback(
     (f: ItemOf<'problems', 'list'>, active: boolean): ReactElement => (
@@ -81,11 +89,15 @@ export function ProblemsPage(): ReactElement {
     [setOpen]
   )
 
-  const stateChips = presentChips(
-    RESOLVED_FILTERS,
-    { open: stateCounts?.open ?? 0, resolved: stateCounts?.resolved ?? 0 },
-    (v) => RESOLVED_FILTER_LABEL[v],
-    resolved
+  const stateChips = useMemo(
+    () =>
+      presentChips(
+        RESOLVED_FILTERS,
+        { open: stateCounts?.open ?? 0, resolved: stateCounts?.resolved ?? 0 },
+        (v) => RESOLVED_FILTER_LABEL[v],
+        resolved
+      ),
+    [stateCounts, resolved]
   )
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || resolved || favorite)
@@ -97,53 +109,66 @@ export function ProblemsPage(): ReactElement {
     setResolved(undefined)
   }
 
+  const hasItems = list.items.length > 0
+  // The header keeps its elements between renders: opening another record (?open=) draws it no more.
+  const actions = useMemo(
+    () => (
+      <>
+        {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+        <CopyJsonButton
+          what="Проблеми"
+          disabled={!hasItems}
+          // The whole filtered list, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.problems.list(query)).map(problemJson)}
+        />
+        <ImportButton kind="problem" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [emptyBase, view, setView, hasItems, query, setOpen]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          <QuickCreate
+            label="Нова проблема"
+            placeholder="Нова проблема: назва й Enter"
+            pending={creating}
+            create={(title) => create({ title, resolved: false })}
+            onCreated={setOpen}
+          />
+        }
+        emptyBase={emptyBase}
+        chips={
+          stateChips.length > 0 && (
+            <FilterChips
+              allLabel="Усі"
+              value={resolved}
+              onChange={setResolved}
+              options={stateChips}
+            />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="problem" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="problem" value={tagId} onChange={setTagId} />
+            <SearchInput value={search} onChange={setSearch} placeholder="Проблема або рішення" />
+          </>
+        }
+      />
+    ),
+    [creating, create, setOpen, emptyBase, stateChips, resolved, favorite, tagId, search]
+  )
+
   return (
     <Page>
       <PageHeader
         title="Проблеми"
         subtitle="Що не виходило і як це вирішили — щоб удруге не шукати."
-        actions={
-          <>
-            {!emptyBase && <ViewToggle value={view} onChange={setView} />}
-            <CopyJsonButton
-              what="Проблеми"
-              disabled={!list.items.length}
-              // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.problems.list(query)).map(problemJson)}
-            />
-            <ImportButton kind="problem" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={
-            <QuickCreate
-              label="Нова проблема"
-              placeholder="Нова проблема: назва й Enter"
-              pending={create.isPending}
-              create={(title) => create.mutateAsync({ title, resolved: false })}
-              onCreated={setOpen}
-            />
-          }
-          emptyBase={emptyBase}
-          chips={
-            stateChips.length > 0 && (
-              <FilterChips
-                allLabel="Усі"
-                value={resolved}
-                onChange={setResolved}
-                options={stateChips}
-              />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="problem" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="problem" value={tagId} onChange={setTagId} />
-              <SearchInput value={search} onChange={setSearch} placeholder="Проблема або рішення" />
-            </>
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail

@@ -43,7 +43,8 @@ export function ProposalsTab({
   const none = useBaseEmpty('proposal')
   const blank = emptyBaseOptions(none)
   // Kanban needs every card (and the niche chips count them); the list view pages through the server.
-  const { data: all = [], isLoading } = useApi('proposals', 'list', base, blank)
+  const { data: allData, isLoading } = useApi('proposals', 'list', base, blank)
+  const all = useMemo(() => allData ?? [], [allData])
   // The banner over the board (StaleBanner, the same query): the board waits for it, so the banner arriving later
   // no longer pushes the columns down.
   const stale = useApi('proposals', 'stale', { platformId: platform.id }, blank)
@@ -79,8 +80,9 @@ export function ProposalsTab({
     setStarred(false)
   }
 
-  return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
+  // Kept between renders: switching the open proposal (?open=) does not draw the filters again.
+  const toolbar = useMemo(
+    () => (
       <FilterBar
         emptyBase={emptyBase && !search}
         chips={
@@ -126,6 +128,13 @@ export function ProposalsTab({
           )
         }
       />
+    ),
+    [all, emptyBase, niche, niches, search, setView, starred, view]
+  )
+
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      {toolbar}
       {/* One box for the banner and the board: the skeleton (banner and columns) gives way to both in place, so the
           board's box doesn't move down when the banner comes. */}
       <div className="flex min-h-0 flex-1 flex-col gap-4">

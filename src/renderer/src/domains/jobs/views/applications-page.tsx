@@ -36,9 +36,13 @@ export function ApplicationsPage(): ReactElement {
   const [tagId, setTagId] = useState<string | undefined>()
   const [favorite, setFavorite] = useState(false)
   const [openId, setOpenId] = useOpenParam()
-  const { data: boards = [] } = useApi('jobs', 'boards', { includeInactive: true })
-  const { data: companies = [] } = useApi('jobs', 'companies')
-  const { data: resumes = [] } = useApi('jobs', 'resumes')
+  // Each kept while its data is (a fresh `[]` per render while loading would redraw the filters every time).
+  const { data: boardsData } = useApi('jobs', 'boards', { includeInactive: true })
+  const boards = useMemo(() => boardsData ?? [], [boardsData])
+  const { data: companiesData } = useApi('jobs', 'companies')
+  const companies = useMemo(() => companiesData ?? [], [companiesData])
+  const { data: resumesData } = useApi('jobs', 'resumes')
+  const resumes = useMemo(() => resumesData ?? [], [resumesData])
   const q = useDebounced(search.trim())
   const base = {
     search: q || undefined,
@@ -91,6 +95,95 @@ export function ApplicationsPage(): ReactElement {
     setFavorite(false)
   }
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        <Segmented
+          value={view}
+          onChange={(v) => setView('applications', v)}
+          options={[
+            { value: 'kanban', label: <Kanban />, title: 'Канбан' },
+            { value: 'list', label: <List />, title: 'Список' }
+          ]}
+        />
+        <NewApplicationButton onCreated={(a) => setOpenId(a.id)} />
+      </>
+    ),
+    [setOpenId, setView, view]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        emptyBase={emptyBase}
+        chips={
+          // No «Djinni 0 · DOU 0» row above an empty base.
+          boardChips.length > 0 &&
+          (total > 0 || filtered) && (
+            <FilterChips
+              options={boardChips}
+              value={boardId}
+              onChange={setBoardId}
+              allLabel="Усі сайти"
+              label="Сайт"
+            />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="application" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="application" value={tagId} onChange={setTagId} />
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Посада, компанія, нотатки"
+            />
+          </>
+        }
+        secondary={
+          (companies.length > 0 || resumes.length > 0) && (
+            <div className="flex flex-wrap gap-2">
+              {/* The person adds companies and résumés without limit: a searchable list, not a plain select. */}
+              <ValueFilter
+                value={companyId ?? undefined}
+                onChange={(v) => setCompanyId(v ?? null)}
+                options={companies
+                  .map((c) => ({ value: c.id, label: c.name }))
+                  .sort((a, b) => naturalCompare(a.label, b.label))}
+                allLabel="Усі компанії"
+                searchPlaceholder="Знайти компанію…"
+                resetLabel="Скинути компанію"
+              />
+              <ValueFilter
+                value={resumeId ?? undefined}
+                onChange={(v) => setResumeId(v ?? null)}
+                options={resumes
+                  .map((r) => ({ value: r.id, label: r.title }))
+                  .sort((a, b) => naturalCompare(a.label, b.label))}
+                allLabel="Будь-яке резюме"
+                searchPlaceholder="Знайти резюме…"
+                resetLabel="Скинути резюме"
+              />
+            </div>
+          )
+        }
+      />
+    ),
+    [
+      boardChips,
+      boardId,
+      companies,
+      companyId,
+      emptyBase,
+      favorite,
+      filtered,
+      resumeId,
+      resumes,
+      search,
+      tagId,
+      total
+    ]
+  )
   return (
     <Page>
       <PageHeader
@@ -100,74 +193,9 @@ export function ApplicationsPage(): ReactElement {
             ? 'Перетягуйте картки між колонками. Співбесіди й тестові завдання автоматично потрапляють у календар.'
             : 'Усі вакансії з етапами й зарплатою. Співбесіди й тестові автоматично потрапляють у календар.'
         }
-        actions={
-          <>
-            <Segmented
-              value={view}
-              onChange={(v) => setView('applications', v)}
-              options={[
-                { value: 'kanban', label: <Kanban />, title: 'Канбан' },
-                { value: 'list', label: <List />, title: 'Список' }
-              ]}
-            />
-            <NewApplicationButton onCreated={(a) => setOpenId(a.id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          emptyBase={emptyBase}
-          chips={
-            // No «Djinni 0 · DOU 0» row above an empty base.
-            boardChips.length > 0 &&
-            (total > 0 || filtered) && (
-              <FilterChips
-                options={boardChips}
-                value={boardId}
-                onChange={setBoardId}
-                allLabel="Усі сайти"
-                label="Сайт"
-              />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="application" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="application" value={tagId} onChange={setTagId} />
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Посада, компанія, нотатки"
-              />
-            </>
-          }
-          secondary={
-            (companies.length > 0 || resumes.length > 0) && (
-              <div className="flex flex-wrap gap-2">
-                {/* The person adds companies and résumés without limit: a searchable list, not a plain select. */}
-                <ValueFilter
-                  value={companyId ?? undefined}
-                  onChange={(v) => setCompanyId(v ?? null)}
-                  options={companies
-                    .map((c) => ({ value: c.id, label: c.name }))
-                    .sort((a, b) => naturalCompare(a.label, b.label))}
-                  allLabel="Усі компанії"
-                  searchPlaceholder="Знайти компанію…"
-                  resetLabel="Скинути компанію"
-                />
-                <ValueFilter
-                  value={resumeId ?? undefined}
-                  onChange={(v) => setResumeId(v ?? null)}
-                  options={resumes
-                    .map((r) => ({ value: r.id, label: r.title }))
-                    .sort((a, b) => naturalCompare(a.label, b.label))}
-                  allLabel="Будь-яке резюме"
-                  searchPlaceholder="Знайти резюме…"
-                  resetLabel="Скинути резюме"
-                />
-              </div>
-            )
-          }
-        />
+        {toolbar}
       </PageHeader>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 px-8 pb-6">

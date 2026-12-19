@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { memo, type ReactElement, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { FilterRowContext } from './filter-bar-context'
 
@@ -15,7 +15,7 @@ const UNSEEN = { 'aria-hidden': true, inert: true } as const
  * keeps its place unseen (inert): it is on screen while the list loads, and taking it away after the load pulled the
  * page up under the cursor.
  */
-export function FilterBar({
+export const FilterBar = memo(function FilterBar({
   tabs,
   add,
   chips,
@@ -103,4 +103,4 @@ export function FilterBar({
       </div>
     </FilterRowContext.Provider>
   )
-}
+})

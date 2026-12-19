@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { memo, useState, type ReactElement } from 'react'
 import { Tag as TagIcon, X } from 'lucide-react'
 import type { EntityType } from '@shared/entity-types'
 import { useApi } from '@/api/query'
@@ -24,7 +24,7 @@ import { TagOptionName } from '../tag-option-name'
  * `entityType`: the page's records. Only the tags those records carry are offered, with their count in this list: a
  * tag of another section (and the number of its records there) opened an empty «Нічого не знайдено».
  */
-export function TagFilter({
+export const TagFilter = memo(function TagFilter({
   value,
   onChange,
   entityType,
@@ -102,4 +102,4 @@ export function TagFilter({
       </PopoverContent>
     </Popover>
   )
-}
+})

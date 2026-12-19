@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { IDEA_STATUSES, type IdeaStatus } from '@shared/domain/ideas'
 import { api } from '@/api/client'
 import { useApi, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
@@ -47,7 +47,10 @@ export function IdeasPage(): ReactElement {
   const openRecord = useInPlaceApi('ideas', 'get', open ?? '', { enabled: !!open })
   const openIdea = openRecord.data
   const q = useDebounced(search.trim())
-  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: q || undefined, tagId, favorite: favorite || undefined }),
+    [q, tagId, favorite]
+  )
   // Chip counters come from the server under the same search and tag; the list itself is paged + virtualized.
   const { data: counts } = useApi('ideas', 'counts', base)
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
@@ -77,7 +80,10 @@ export function IdeasPage(): ReactElement {
     [setOpen]
   )
 
-  const statusChips = presentChips(IDEA_STATUSES, counts ?? {}, (s) => IDEA_STATUS_LABEL[s], status)
+  const statusChips = useMemo(
+    () => presentChips(IDEA_STATUSES, counts ?? {}, (s) => IDEA_STATUS_LABEL[s], status),
+    [counts, status]
+  )
   // The debounced query, not the raw text: otherwise «Нічого не знайдено» flashed before the server answered.
   const filtered = !!(q || status || tagId || favorite)
   // No ideas at all: nothing to search or filter, so the filter row keeps its place unseen above the empty state.
@@ -90,45 +96,51 @@ export function IdeasPage(): ReactElement {
     setFavorite(false)
   }
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        {!none && <ViewToggle value={view} onChange={setView} />}
+        <CopyJsonButton
+          what="Ідеї"
+          disabled={!list.items.length}
+          // The whole filtered list, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.ideas.list({ ...base, status })).map(ideaJson)}
+        />
+        <ImportButton kind="idea" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [base, list.items.length, none, setOpen, setView, status, view]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={<NewIdeaInput onCreated={setOpen} />}
+        emptyBase={none}
+        chips={
+          statusChips.length > 0 && (
+            <FilterChips allLabel="Усі" value={status} onChange={setStatus} options={statusChips} />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="idea" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="idea" value={tagId} onChange={setTagId} />
+            <SearchInput value={search} onChange={setSearch} placeholder="Пошук ідей" />
+          </>
+        }
+      />
+    ),
+    [favorite, none, search, setOpen, status, statusChips, tagId]
+  )
   return (
     <Page>
       <PageHeader
         title="Ідеї"
         subtitle="Записуйте все, що спадає на думку. Дозрілу ідею — однією кнопкою в дошку."
-        actions={
-          <>
-            {!none && <ViewToggle value={view} onChange={setView} />}
-            <CopyJsonButton
-              what="Ідеї"
-              disabled={!list.items.length}
-              // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.ideas.list({ ...base, status })).map(ideaJson)}
-            />
-            <ImportButton kind="idea" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={<NewIdeaInput onCreated={setOpen} />}
-          emptyBase={none}
-          chips={
-            statusChips.length > 0 && (
-              <FilterChips
-                allLabel="Усі"
-                value={status}
-                onChange={setStatus}
-                options={statusChips}
-              />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="idea" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="idea" value={tagId} onChange={setTagId} />
-              <SearchInput value={search} onChange={setSearch} placeholder="Пошук ідей" />
-            </>
-          }
-        />
+        {toolbar}
       </PageHeader>
       <div className="flex min-h-0 flex-1 px-8 pb-6">
         <MasterDetail

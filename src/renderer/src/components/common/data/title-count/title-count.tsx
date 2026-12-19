@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { memo, type ReactElement } from 'react'
 import { countLabel } from '@/lib/format/format'
 
 /**
@@ -6,7 +6,7 @@ import { countLabel } from '@/lib/format/format'
  * number (docs/design-system.md §10). Muted, proportional digits (tabular ones in the display face spread «11» into
  * «1 1»); `hasMore` — more pages to load: «60+». A screen reader hears «, 12 дошок».
  */
-export function TitleCount({
+export const TitleCount = memo(function TitleCount({
   n,
   hasMore = false,
   forms
@@ -25,4 +25,4 @@ export function TitleCount({
       <span className="sr-only">{`, ${countLabel(n, hasMore, forms)}`}</span>
     </>
   )
-}
+})

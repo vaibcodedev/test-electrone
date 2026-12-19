@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { api } from '@/api/client'
 import { useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
 import { RecordLoadError } from '@/components/common/feedback/record-load-error'
@@ -33,7 +33,9 @@ export function RedFlagsPage(): ReactElement {
   const q = useDebounced(search.trim())
   const list = useInfiniteApi('redflags', 'list', { search: q || undefined })
   // Created from a typed title only (saveModel 'auto'): no empty «Новий прапорець» in the list.
-  const create = useApiMutation('redflags', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('redflags', 'create', {
+    openInEdit: false
+  })
   const openRecord = useInPlaceApi('redflags', 'get', open ?? '', { enabled: !!open })
   const current = openRecord.data
   // Kept between renders: opening another record draws again only the two rows whose `active` changed.
@@ -71,42 +73,51 @@ export function RedFlagsPage(): ReactElement {
     [setOpen]
   )
 
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        <CopyJsonButton
+          what="Червоні прапорці"
+          disabled={!list.items.length}
+          // The whole found list, fetched on click — not just the pages loaded so far.
+          getData={async () =>
+            (await api.redflags.list({ search: q || undefined })).map(redFlagJson)
+          }
+        />
+        <ImportButton kind="redflag" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [list.items.length, q, setOpen]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          <QuickCreate
+            label="Новий прапорець"
+            placeholder="Новий прапорець: назва й Enter"
+            pending={creating}
+            create={(title) => create({ title })}
+            onCreated={setOpen}
+          />
+        }
+        trailing={
+          <SearchInput value={search} onChange={setSearch} placeholder="Шукати за ознаками" />
+        }
+      />
+    ),
+    [create, creating, search, setOpen]
+  )
   return (
     <Page>
       <PageHeader
         title="Червоні прапорці"
         subtitle="Ознаки клієнтів і вакансій, яких краще оминати."
-        actions={
-          <>
-            <CopyJsonButton
-              what="Червоні прапорці"
-              disabled={!list.items.length}
-              // The whole found list, fetched on click — not just the pages loaded so far.
-              getData={async () =>
-                (await api.redflags.list({ search: q || undefined })).map(redFlagJson)
-              }
-            />
-            <ImportButton kind="redflag" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
         {/* Nothing to search on an empty base: the field comes with the first flag. */}
-        {(search || list.isLoading || list.items.length > 0) && (
-          <FilterBar
-            add={
-              <QuickCreate
-                label="Новий прапорець"
-                placeholder="Новий прапорець: назва й Enter"
-                pending={create.isPending}
-                create={(title) => create.mutateAsync({ title })}
-                onCreated={setOpen}
-              />
-            }
-            trailing={
-              <SearchInput value={search} onChange={setSearch} placeholder="Шукати за ознаками" />
-            }
-          />
-        )}
+        {(search || list.isLoading || list.items.length > 0) && toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail

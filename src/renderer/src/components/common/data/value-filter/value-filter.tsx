@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { memo, useState, type ReactElement } from 'react'
 import { Check, ChevronDown, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -48,7 +48,7 @@ const matches = (keywords: string[] | undefined, search: string): number => {
  * («Усі теки»), a chosen value gets ✕ beside it. Options go in the order given (callers sort with
  * `naturalCompare`); the row is not drawn when there is nothing to pick.
  */
-export function ValueFilter({
+export const ValueFilter = memo(function ValueFilter({
   value,
   options,
   groups,
@@ -164,4 +164,4 @@ export function ValueFilter({
       </PopoverContent>
     </Popover>
   )
-}
+})

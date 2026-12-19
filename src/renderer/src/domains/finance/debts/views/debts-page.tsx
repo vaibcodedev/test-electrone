@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useMemo, useCallback, useState, type ReactElement } from 'react'
 import { Plus } from 'lucide-react'
 import type { DebtDirection } from '@shared/domain/debts'
 import { useApi, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
@@ -26,6 +26,8 @@ import { DIRECTION_LABEL } from '../model/labels'
 import { useRouteBaseEmpty } from '@/components/common/feedback/page-skeleton'
 
 type StatusFilter = 'open' | 'closed'
+
+const DEBT_FORMS: [string, string, string] = ['борг', 'борги', 'боргів']
 
 /**
  * Фінанси › Борги: open debts by the nearest payment, closed ones on their own chip; the record opens beside the list
@@ -64,37 +66,40 @@ export function DebtsPage(): ReactElement {
   const emptyBase = baseEmpty || (!!summary && summary.count + summary.closedCount === 0)
   const n = list.items.length
   // The count stands beside the title (one line less above the list); an empty base gets the section's purpose.
-  const title =
-    (filtered && !list.isLoading) || n > 0 ? (
-      <>
-        Борги
-        <TitleCount n={n} hasMore={list.hasMore} forms={['борг', 'борги', 'боргів']} />
-      </>
-    ) : (
-      'Борги'
-    )
+  const counted = (filtered && !list.isLoading) || n > 0
+  const title = useMemo(
+    () =>
+      counted ? (
+        <>
+          Борги
+          <TitleCount n={n} hasMore={list.hasMore} forms={DEBT_FORMS} />
+        </>
+      ) : (
+        'Борги'
+      ),
+    [counted, n, list.hasMore]
+  )
+  const { openWith } = dialog
 
-  return (
-    <Page>
-      <PageHeader
-        title={title}
-        // Only over the empty base: a subtitle shown while loading and gone after it made the page jump.
-        subtitle={
-          emptyBase ? 'Що винні ви й що винні вам. Кожен борг — у своїй валюті.' : undefined
-        }
-        actions={
-          <Button variant="lime" onClick={() => dialog.openWith(true)}>
-            <Plus /> Новий борг
-          </Button>
-        }
-      >
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <Button variant="lime" onClick={() => openWith(true)}>
+        <Plus /> Новий борг
+      </Button>
+    ),
+    [openWith]
+  )
+  // Totals of open debts: hidden over an empty base and when nothing is open (all of them closed); while a debt is
+  // open, too — the record beside the list needs the height (at 768 the tiles pushed it over the page), and it shows
+  // its own balance. Only whether one is open counts: switching A → B keeps the header as it was.
+  const hasOpen = !!open
+  const summaryShown = !emptyBase && !hasOpen && (!summary || summary.count > 0)
+  const toolbar = useMemo(
+    () => (
+      <>
         <HubTabs hub="finance" />
-        {/* Totals of open debts: hidden over an empty base and when nothing is open (all of them closed); while a
-            debt is open, too — the record beside the list needs the height (at 768 the tiles pushed it over the
-            page), and it shows its own balance. */}
-        {!emptyBase && !open && (!summary || summary.count > 0) && (
-          <DebtsSummary summary={summary} />
-        )}
+        {summaryShown && <DebtsSummary summary={summary} />}
         <FilterBar
           emptyBase={emptyBase && !filtered}
           chips={
@@ -125,6 +130,21 @@ export function DebtsPage(): ReactElement {
           }
           trailing={<SearchInput value={search} onChange={setSearch} placeholder="Шукати борг" />}
         />
+      </>
+    ),
+    [direction, emptyBase, filtered, search, status, summary, summaryShown]
+  )
+  return (
+    <Page>
+      <PageHeader
+        title={title}
+        // Only over the empty base: a subtitle shown while loading and gone after it made the page jump.
+        subtitle={
+          emptyBase ? 'Що винні ви й що винні вам. Кожен борг — у своїй валюті.' : undefined
+        }
+        actions={actions}
+      >
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col gap-3">
         <MasterDetail
