@@ -194,7 +194,8 @@ function control(
                 .join(',')
             )
           }
-          className="data-[variant=segment]:flex-wrap"
+          // Seven 44px days don't fit one row of a phone: two even rows (4 + 3), not a lone «Нд».
+          className="grid grid-cols-4"
         >
           {WEEKDAYS.map((d) => (
             <ToggleGroupItem key={d} value={String(d)} aria-label={WEEKDAY_FULL[d - 1]}>

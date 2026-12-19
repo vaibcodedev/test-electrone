@@ -3,6 +3,7 @@ import { FORMS } from '../../model/forms'
 import { SAMPLE_SNAPSHOT } from '../../model/story-samples'
 import { SAMPLE_MONEY_SNAPSHOT } from '../../model/story-samples-money'
 import { SAMPLE_MORE_SNAPSHOT } from '../../model/story-samples-more'
+import { SAMPLE_WORK_SNAPSHOT } from '../../model/story-samples-work'
 import { OpForm } from './op-form'
 
 const ctx = { snapshot: SAMPLE_SNAPSHOT, now: Date.now() }
@@ -104,3 +105,26 @@ export const Withdrawal: Story = {
 export const DebtEntry: Story = {
   args: { spec: FORMS['debt.entry'], ctx: { ...moreCtx, target: 'd1' } }
 }
+
+const workCtx = { snapshot: SAMPLE_WORK_SNAPSHOT, now: Date.now() }
+
+/** «Редагувати» a repeating card: its tags and the rule with the days of the week under «Ще поля». */
+export const EditCard: Story = {
+  args: { spec: FORMS['card.update'], ctx: { ...workCtx, target: 'k2' } }
+}
+
+/** «Підзадача» on a card: one line, at the end of its list. */
+export const Subtask: Story = {
+  args: { spec: FORMS['card.subtask'], ctx: { ...workCtx, target: 'k1' } }
+}
+
+/** «Редагувати» a stage of a vacancy: its status after the interview, a new time. */
+export const EditStage: Story = {
+  args: { spec: FORMS['stage.update'], ctx: { ...workCtx, target: 's1' } }
+}
+
+/** A company card for the vacancy form's list. */
+export const Company: Story = { args: { spec: FORMS['company.create'], ctx: workCtx } }
+
+/** A goal as the desktop dialog asks it: what, for a week or a month, how much, on which platform. */
+export const Goal: Story = { args: { spec: FORMS['goal.create'], ctx: workCtx } }
