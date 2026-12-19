@@ -7,15 +7,20 @@ import { launchVault, type Vault } from './fixtures'
 /**
  * Opening a record beside the list draws again only the rows whose «open» state changed (VirtualRow is memo, the
  * pages keep their `render` between renders, `useOpenParam`'s setter is one function): every visible card used to
- * render with each click (100–300 ms). The components that rendered are counted through the React DevTools hook,
- * installed before React loads — so an own launch, not the shared worker app.
+ * render with each click (100–300 ms). The page header (PageHeader, FilterBar and its controls) is not drawn at all:
+ * the pages keep its slots in useMemo and the controls are memo — ~290 components rendered on each switch before.
+ * The components that rendered are counted through the React DevTools hook, installed before React loads — so an own
+ * launch, not the shared worker app.
  */
 test.describe.configure({ mode: 'serial' })
 
 let userData = ''
 let vault: Vault
 
-/** Before React: on each commit while `__rowRenders.on`, the keys of the list rows whose components rendered. */
+/**
+ * Before React: on each commit while `__rowRenders.on`, the keys of the list rows whose components rendered and the
+ * number of components that rendered in the page header.
+ */
 function installHook(): void {
   interface Fiber {
     tag: number
@@ -27,11 +32,10 @@ function installHook(): void {
   }
   const COMPONENT = new Set([0, 1, 11, 14, 15])
   const noop = (): void => undefined
-  const state = { on: false, rows: new Set<string>(), commits: 0 }
-  const rowOf = (fiber: Fiber): string | null => {
+  const state = { on: false, rows: new Set<string>(), header: 0, commits: 0 }
+  const hostOf = (fiber: Fiber): Element | null => {
     for (let f: Fiber | null = fiber; f; f = f.child)
-      if (f.tag === 5 && f.stateNode instanceof Element)
-        return f.stateNode.closest('[data-row-key]')?.getAttribute('data-row-key') ?? null
+      if (f.tag === 5 && f.stateNode instanceof Element) return f.stateNode
     return null
   }
   const w = window as unknown as Record<string, unknown>
@@ -54,8 +58,10 @@ function installHook(): void {
         const f = stack.pop() as Fiber
         // Rendered in this commit (PerformedWork) or mounted; a subtree that kept its children bailed out whole.
         if (COMPONENT.has(f.tag) && (!f.alternate || f.flags & 1)) {
-          const key = rowOf(f)
+          const host = hostOf(f)
+          const key = host?.closest('[data-row-key]')?.getAttribute('data-row-key')
           if (key) state.rows.add(key)
+          if (host?.closest('[data-slot=page-header]')) state.header++
         }
         if (f.sibling) stack.push(f.sibling)
         if (f.child && (!f.alternate || f.alternate.child !== f.child)) stack.push(f.child)
@@ -78,15 +84,38 @@ test.afterAll(async () => {
   rmSync(userData, { recursive: true, force: true, maxRetries: 3 })
 })
 
-/** Clicks the record of `key` and returns the keys of the rows that rendered until it is open and settled. */
-async function rowsRenderedOpening(key: string): Promise<string[]> {
-  const { win } = vault
-  await win.evaluate(() => {
-    const s = (window as unknown as { __rowRenders: { on: boolean; rows: Set<string> } })
-      .__rowRenders
+interface Renders {
+  on: boolean
+  rows: Set<string>
+  header: number
+}
+
+/** Starts counting what renders from now on. */
+async function startCounting(): Promise<void> {
+  await vault.win.evaluate(() => {
+    const s = (window as unknown as { __rowRenders: Renders }).__rowRenders
     s.rows.clear()
+    s.header = 0
     s.on = true
   })
+}
+
+/** Stops counting: the rows (keys) and the number of header components that rendered meanwhile. */
+async function stopCounting(): Promise<{ rows: string[]; header: number }> {
+  return vault.win.evaluate(() => {
+    const s = (window as unknown as { __rowRenders: Renders }).__rowRenders
+    s.on = false
+    return { rows: [...s.rows], header: s.header }
+  })
+}
+
+/**
+ * Clicks the record of `key` and returns the keys of the rows that rendered until it is open and settled, and how
+ * many components of the page header did.
+ */
+async function rendersOpening(key: string): Promise<{ rows: string[]; header: number }> {
+  const { win } = vault
+  await startCounting()
   // A tile opens by its stretched link; a list row (ListItem) answers a click anywhere.
   const row = win.locator(`main [data-row-key="${key}"]`).first()
   const link = row.locator('[data-card-link]').first()
@@ -95,12 +124,7 @@ async function rowsRenderedOpening(key: string): Promise<string[]> {
   await expect(win.locator('main [data-detail-mode]')).toHaveCount(1)
   await expect.poll(() => win.evaluate(() => location.hash)).toContain(`open=${key}`)
   await win.waitForTimeout(800)
-  return win.evaluate(() => {
-    const s = (window as unknown as { __rowRenders: { on: boolean; rows: Set<string> } })
-      .__rowRenders
-    s.on = false
-    return [...s.rows]
-  })
+  return stopCounting()
 }
 
 test('switching the open record re-renders only its old and new rows', async () => {
@@ -116,8 +140,32 @@ test('switching the open record re-renders only its old and new rows', async () 
   expect(keys.length).toBeGreaterThan(6)
   const [a, b, c] = keys
   // Tiles become the list beside the first record: that one mounts every row.
-  await rowsRenderedOpening(a)
-  // From A to B: A loses the mark, B gets it; the rest stay as they were.
-  expect((await rowsRenderedOpening(b)).sort()).toEqual([a, b].sort())
-  expect((await rowsRenderedOpening(c)).sort()).toEqual([b, c].sort())
+  await rendersOpening(a)
+  // From A to B: A loses the mark, B gets it; the rest stay as they were. The header is not drawn at all.
+  const ab = await rendersOpening(b)
+  expect(ab.rows.sort()).toEqual([a, b].sort())
+  expect(ab.header).toBe(0)
+  const bc = await rendersOpening(c)
+  expect(bc.rows.sort()).toEqual([b, c].sort())
+  expect(bc.header).toBe(0)
+})
+
+test('the header draws again when a filter changes, not when the open record does', async () => {
+  test.setTimeout(60_000)
+  const { win, go, rpc } = vault
+  for (let i = 0; i < 3; i++) await rpc('notes.create', { title: `Нотатка ${i + 1}` })
+  await go('/notes')
+  await expect(win.locator('main [data-row-key]').nth(2)).toBeVisible()
+  // The counter itself works: typing in the search draws the field (and the toolbar holding it).
+  await startCounting()
+  await win.locator('[data-page-search]').fill('Запис')
+  await win.waitForTimeout(500)
+  expect((await stopCounting()).header).toBeGreaterThan(0)
+  await win.locator('[data-page-search]').fill('')
+  await expect(win.locator('main [data-row-key]').nth(2)).toBeVisible()
+  const keys = await win
+    .locator('main [data-row-key]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('data-row-key') ?? ''))
+  await rendersOpening(keys[0])
+  expect((await rendersOpening(keys[1])).header).toBe(0)
 })
