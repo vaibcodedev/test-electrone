@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { EntityRef } from '@shared/domain/common'
 import type { ImpactItem, TrashItem } from '@shared/domain/system'
 import { api } from '@/api/client'
@@ -83,7 +83,8 @@ export function useDeleteQuestion(): {
       mounted.current = false
     }
   }, [])
-  const ask = (question: Promise<DeleteQuestion | null>, run: () => void): void => {
+  // One function for the component's life: list tiles kept between renders (memo rows) hold it.
+  const ask = useCallback((question: Promise<DeleteQuestion | null>, run: () => void): void => {
     // A second click while main answers the first is the same click.
     if (pending.current) return
     pending.current = true
@@ -94,7 +95,7 @@ export function useDeleteQuestion(): {
       setAsked({ question: q, run })
       setOpen(true)
     })
-  }
+  }, [])
   return {
     ask,
     confirm: asked && { ...asked.question, open, onOpenChange: setOpen, onConfirm: asked.run }

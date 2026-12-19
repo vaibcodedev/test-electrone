@@ -10,6 +10,7 @@ import {
   type UseQueryOptions,
   type UseQueryResult
 } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { toast } from 'sonner'
 import type { ApiNamespace } from '@shared/api'
 import type { EntityRef } from '@shared/domain/common'
@@ -207,7 +208,10 @@ export function useInPlaceApi<N extends ApiNamespace, M extends MethodOf<N>>(
   const query = useApi(ns, method, arg, { ...options, meta: { inPlaceError: true } })
   const failed =
     query.data === undefined && (query.isError || (query.isFetching && query.errorUpdateCount > 0))
-  return { ...query, failed, retry: () => void query.refetch() }
+  // One function for the query's life (`refetch` is bound to its observer): a header kept in useMemo may hold it.
+  const { refetch } = query
+  const retry = useCallback((): void => void refetch(), [refetch])
+  return { ...query, failed, retry }
 }
 
 /** «<Що> переміщено в кошик» with «Скасувати»: a missed click on the trash comes back right in the toast. */
