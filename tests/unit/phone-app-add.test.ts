@@ -145,6 +145,7 @@ describe('phone forms', () => {
       'regular-income.receive': ids.regular,
       'subscription.pay': ids.payment,
       'card.move': ids.card,
+      'card.subtask': ids.card,
       'stage.create': ids.application
     }
     // Changes of records: phone-app-edit.test.ts.

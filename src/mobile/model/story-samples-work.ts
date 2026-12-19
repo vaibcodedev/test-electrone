@@ -140,7 +140,14 @@ export const SAMPLE_WORK_SNAPSHOT: PhoneSnapshot = {
           completedAt: null,
           checklistTotal: 4,
           checklistDone: 1,
-          repeats: false
+          repeats: false,
+          checks: [
+            { id: 'k1-1', text: 'Шапка й меню', done: true },
+            { id: 'k1-2', text: 'Каталог букетів', done: false },
+            { id: 'k1-3', text: 'Мобільна версія', done: false },
+            { id: 'k1-4', text: 'Показати клієнту', done: false }
+          ],
+          repeat: null
         },
         {
           ...rec('k2'),
@@ -153,7 +160,9 @@ export const SAMPLE_WORK_SNAPSHOT: PhoneSnapshot = {
           completedAt: null,
           checklistTotal: 0,
           checklistDone: 0,
-          repeats: true
+          repeats: true,
+          checks: [],
+          repeat: { freq: 'weekly', days: [1, 4] }
         },
         {
           ...rec('k3'),

@@ -17,7 +17,7 @@ import {
   type PhoneSnapshot
 } from '@shared/domain/phone'
 import { asEdit, editedRecord, editShown, recordName } from '../model/edits'
-import type { StartedRun } from '../model/pending'
+import { isTickOp, type StartedRun } from '../model/pending'
 import { snapshotIds } from '../model/pending-money'
 import { plural } from '@/lib/format/format'
 import { outboxStorage, type PhoneStorage } from './storage'
@@ -149,7 +149,7 @@ export class OutboxController {
   }
 
   async tick(
-    target: { run: string } | { startOp: string },
+    target: { run: string } | { startOp: string } | { card: string },
     item: string,
     done: boolean,
     snapshot: PhoneSnapshot | null
@@ -189,7 +189,7 @@ export class OutboxController {
         if (a.entry.op.type === 'checklist.start' && a.ref?.type === 'checklist')
           runs[a.entry.id] = { run: a.ref.id, template: a.entry.op.templateId }
       this.patch({ recent: this.recent.map((r) => r.applied), runs })
-      const shown = result.applied.filter((a) => a.entry.op.type !== 'checklist.tick')
+      const shown = result.applied.filter((a) => !isTickOp(a.entry.op.type))
       const [first] = shown
       const verb = shown.every((a) => asEdit(a.entry.op)) ? 'Збережено' : 'Додано'
       if (first)
@@ -225,7 +225,7 @@ export class OutboxController {
         const ref = r.applied.ref
         const edit = asEdit(r.applied.entry.op)
         if (edit) return editShown(snapshot, edit) === false && r.seen < 2
-        if (!ref || r.applied.entry.op.type === 'checklist.tick') return false
+        if (!ref || isTickOp(r.applied.entry.op.type)) return false
         return !ids.has(ref.id) && r.seen < 2
       })
     this.patch({ recent: this.recent.map((r) => r.applied) })

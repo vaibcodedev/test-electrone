@@ -204,7 +204,7 @@ export class PhoneController {
 
   /** A tick in a checklist run (from the snapshot, or one started here). */
   async tick(
-    target: { run: string } | { startOp: string },
+    target: { run: string } | { startOp: string } | { card: string },
     item: string,
     done: boolean
   ): Promise<void> {

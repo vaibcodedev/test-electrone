@@ -45,6 +45,7 @@ const PLACE: Record<PhoneEditOpType, [section: keyof SnapshotSections, list?: st
   'event.update': ['calendar', 'events'],
   'card.update': ['boards', 'cards'],
   'application.update': ['jobs', 'applications'],
+  'stage.update': ['jobs', 'stages'],
   'proposal.update': ['proposals', 'items']
 }
 
@@ -70,7 +71,8 @@ const KEY_PREFIX: Partial<Record<PhoneEditOpType, string>> = {
   'expense.update': 'e-',
   'subscription.update': 'r-',
   'event.update': 'ev-',
-  'application.update': 'a-'
+  'application.update': 'a-',
+  'stage.update': 's-'
 }
 
 /** The record's address in its section. */
@@ -135,6 +137,9 @@ function laid(rec: Rec, op: EditOp): Rec {
     }
     case 'plan.update':
       if (rec.own) out.own = { ...(rec.own as object), ...patch }
+      break
+    case 'card.update':
+      if (op.repeat !== undefined) out.repeats = op.repeat !== null
       break
     case 'checklist.update': {
       const texts = new Map((op.items ?? []).map((i) => [i.id, i.text]))

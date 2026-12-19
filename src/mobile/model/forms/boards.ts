@@ -1,5 +1,11 @@
-/** Forms of «Дошки»: a new card in a column, «Редагувати» a card, and moving it («Виконано» — into «Готово»). */
+/**
+ * Forms of «Дошки»: a new card in a column, «Редагувати» a card (its tags and repeat rule too), moving it («Виконано» —
+ * into «Готово») and a new sub-task.
+ */
 import { PRIORITY_LABEL } from '@/domains/boards/model/labels'
+import { isoWeekday, REPEAT_LABEL } from '@/domains/boards/model/repeat'
+import type { CardRepeat } from '@shared/domain/boards'
+import { repeatRule } from '../boards'
 import { EDIT_GONE, byVersion, editOf, inList } from './edit'
 import { optionsOf } from './options'
 import type { Draft, FieldSpec, FormContext, FormSpec, Option } from './types'
@@ -68,15 +74,132 @@ export const card: FormSpec = {
 
 const cardOf = inList((ctx: FormContext) => boardsOf(ctx)?.cards)
 
-export const cardEdit = editOf<Card>({
-  op: 'card.update',
-  title: 'Редагувати картку',
-  from: card,
-  find: cardOf,
-  seen: byVersion,
-  fields: () => cardFields,
-  subtitle: () => 'Підзадачі, мітки й повторення змінюються на комп’ютері.'
-})
+/** «Повторення»: «Ні» first, as the desktop's choice. */
+const FREQ_OPTIONS: Option[] = [
+  { value: 'none', label: 'Ні' },
+  { value: 'daily', label: REPEAT_LABEL.daily },
+  { value: 'weekly', label: REPEAT_LABEL.weekly },
+  { value: 'monthly', label: REPEAT_LABEL.monthly }
+]
+
+/** Tags and the repeat rule: only with a copy that has the rule (older Vaults send «repeats» alone). */
+const cardExtraFields = (c: Card | undefined): FieldSpec[] =>
+  c?.repeat === undefined
+    ? []
+    : [
+        {
+          name: 'tags',
+          label: 'Мітки',
+          kind: 'text',
+          placeholder: 'робота, терміново',
+          hint: 'Через кому. Нова назва — нова мітка у Vault.',
+          folded: true
+        },
+        {
+          name: 'repeatFreq',
+          label: 'Повторення',
+          kind: 'choice',
+          options: FREQ_OPTIONS,
+          segment: true,
+          folded: true,
+          hint: (d) =>
+            d.repeatFreq === 'monthly'
+              ? 'Того самого числа, що й дедлайн; у коротший місяць — в останній день.'
+              : d.repeatFreq && d.repeatFreq !== 'none'
+                ? 'Коли картка потрапить у «Готово», з’явиться наступна з новим дедлайном.'
+                : undefined
+        },
+        {
+          name: 'repeatDays',
+          label: 'Дні тижня',
+          kind: 'weekdays',
+          show: (d) => d.repeatFreq === 'weekly',
+          folded: true
+        }
+      ]
+
+/** Names from «робота, терміново»: trimmed, no empty ones. */
+export const tagList = (text: unknown): string[] =>
+  String(text ?? '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+
+/** The rule the form says: weekly on its days (the deadline's weekday when none is left), monthly by the deadline. */
+function ruleOf(draft: Draft, now: number): CardRepeat | null {
+  switch (draft.repeatFreq) {
+    case 'daily':
+      return { freq: 'daily' }
+    case 'monthly':
+      return { freq: 'monthly' }
+    case 'weekly': {
+      const days = [
+        ...new Set(
+          String(draft.repeatDays ?? '')
+            .split(',')
+            .map(Number)
+        )
+      ]
+        .filter((d) => d >= 1 && d <= 7)
+        .sort((a, b) => a - b)
+      const due = typeof draft.dueAt === 'number' ? draft.dueAt : now
+      return { freq: 'weekly', days: days.length ? days : [isoWeekday(due)] }
+    }
+    default:
+      return null
+  }
+}
+
+export const cardEdit: FormSpec = (() => {
+  const spec = editOf<Card>({
+    op: 'card.update',
+    title: 'Редагувати картку',
+    from: card,
+    find: cardOf,
+    seen: byVersion,
+    fields: (ctx) => [...cardFields, ...cardExtraFields(cardOf(ctx))],
+    values: (c, ctx): Draft => {
+      if (c.repeat === undefined) return {}
+      const rule = repeatRule(c)
+      const weekday = isoWeekday(c.dueAt ?? ctx.now)
+      return {
+        tags: c.tags.join(', '),
+        repeatFreq: rule?.freq ?? 'none',
+        repeatDays: (rule?.freq === 'weekly' ? rule.days : [weekday]).join(',')
+      }
+    },
+    subtitle: (ctx) =>
+      cardOf(ctx)?.repeat === undefined
+        ? 'Підзадачі, мітки й повторення змінюються на комп’ютері.'
+        : null
+  })
+  return {
+    ...spec,
+    // Tags as a list of names; the rule from both of its fields (a change of the days alone is a change of it).
+    toOp: (out, draft) => {
+      const { tags, repeatFreq, repeatDays, ...rest } = out
+      return {
+        ...rest,
+        ...(tags !== undefined ? { tags: tagList(tags) } : {}),
+        ...(repeatFreq !== undefined || repeatDays !== undefined
+          ? { repeat: ruleOf(draft, Date.now()) }
+          : {})
+      }
+    }
+  }
+})()
+
+/** A new sub-task of the card `target`, at the end of its list. */
+export const cardSubtask: FormSpec = {
+  op: 'card.subtask',
+  title: 'Нова підзадача',
+  submit: 'Додати підзадачу',
+  initial: () => ({ text: '' }),
+  fields: () => [{ name: 'text', label: 'Підзадача', kind: 'text', max: 1000 }],
+  fixed: (ctx) => ({ id: ctx.target }),
+  subtitle: (ctx) => cardOf(ctx)?.title ?? null,
+  unavailable: (ctx) => (cardOf(ctx) ? null : EDIT_GONE)
+}
 
 /** `target`: the card's id; `<id>@done` — «Виконано», its board's «Готово» column chosen. */
 const DONE = '@done'

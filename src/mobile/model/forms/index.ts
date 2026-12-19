@@ -25,9 +25,9 @@ import {
   templateEdit,
   wordEdit
 } from './edit-records'
-import { card, cardEdit, cardMove } from './boards'
-import { proposal, proposalEdit, redflag } from './freelance'
-import { application, applicationEdit, stage } from './jobs'
+import { card, cardEdit, cardMove, cardSubtask } from './boards'
+import { goal, proposal, proposalEdit, redflag } from './freelance'
+import { application, applicationEdit, company, stage, stageEdit } from './jobs'
 import { event, eventEdit, problem, problemEdit } from './more'
 import { SCHEMA } from './schemas'
 import type {
@@ -91,17 +91,21 @@ export const FORMS: Record<OpFormType, FormSpec> = {
   'card.create': card,
   'card.update': cardEdit,
   'card.move': cardMove,
+  'card.subtask': cardSubtask,
   'application.create': application,
   'application.update': applicationEdit,
   'stage.create': stage,
+  'stage.update': stageEdit,
+  'company.create': company,
   'proposal.create': proposal,
   'proposal.update': proposalEdit,
-  'redflag.create': redflag
+  'redflag.create': redflag,
+  'goal.create': goal
 }
 
 /**
- * What a section's «+» offers (repayments, contributions and marks start from their record); none — the section is
- * only read on the phone (goals, the portfolio).
+ * What a section's «+» offers (repayments, contributions, marks and sub-tasks start from their record); none — the
+ * section is only read on the phone (the portfolio).
  */
 export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   calendar: ['event.create'],
@@ -112,8 +116,8 @@ export const SECTION_FORMS: Record<PhoneSection, OpFormType[]> = {
   proposals: ['proposal.create'],
   portfolio: [],
   redflags: ['redflag.create'],
-  goals: [],
-  jobs: ['application.create'],
+  goals: ['goal.create'],
+  jobs: ['application.create', 'company.create'],
   income: ['income.create', 'regular-income.create', 'withdrawal.create'],
   expenses: ['expense.create', 'subscription.create'],
   debts: ['debt.create'],
@@ -138,7 +142,9 @@ export const FORM_SHORT: Partial<Record<OpFormType, string>> = {
   'regular-income.create': 'Регулярний',
   'withdrawal.create': 'Виплата',
   'expense.create': 'Разова',
-  'subscription.create': 'Регулярний'
+  'subscription.create': 'Регулярний',
+  'application.create': 'Вакансія',
+  'company.create': 'Компанія'
 }
 
 export interface FormRules {
@@ -203,7 +209,7 @@ export function buildOp(spec: FormSpec, ctx: FormContext, draft: Draft): PhoneOp
   return {
     type: spec.op,
     ...spec.fixed?.(ctx),
-    ...(spec.toOp ? spec.toOp(out) : out)
+    ...(spec.toOp ? spec.toOp(out, draft) : out)
   } as PhoneOpInput
 }
 

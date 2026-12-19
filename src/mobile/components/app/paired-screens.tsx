@@ -5,7 +5,7 @@ import type { PhoneController, ReadyState } from '../../lib/controller'
 import { recordHref, useRoute } from '../../lib/route'
 import { clearSectionFilters } from '../../lib/section-filters'
 import { TagColorsContext } from '../../lib/tag-colors'
-import { withPhoneMoves } from '../../model/boards'
+import { withCardTicks, withPhoneMoves } from '../../model/boards'
 import { markEdited, withPhoneEdits } from '../../model/edits'
 import { PENDING_KEY, pendingItems, waitingCount, withPhoneTicks } from '../../model/pending'
 import { withPendingMoney } from '../../model/pending-money'
@@ -38,10 +38,13 @@ export function PairedScreens({
   const snapshot = useMemo(
     () =>
       state.snapshot
-        ? withPhoneMoves(
-            withPhoneEdits(
-              withPhoneMarks(
-                withPendingMoney(withPhoneTicks(state.snapshot, outbox), outbox),
+        ? withCardTicks(
+            withPhoneMoves(
+              withPhoneEdits(
+                withPhoneMarks(
+                  withPendingMoney(withPhoneTicks(state.snapshot, outbox), outbox),
+                  outbox
+                ),
                 outbox
               ),
               outbox

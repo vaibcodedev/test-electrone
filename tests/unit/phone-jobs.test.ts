@@ -1,10 +1,11 @@
 /**
  * «Вакансії» on the phone, on a real database: the newest vacancies with their stages (never the job post or the
  * cover letter), the nearest interviews on top; a vacancy and a stage added from the phone once, a change by the
- * version the phone saw.
+ * version the phone saw; a stage changed the same way (its calendar event with it), a company card added.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EDITED_LATER } from '@main/services/phone/inbox/edit-guard'
+import { APPLICATION_GONE, COMPANY_EXISTS } from '@main/services/phone/inbox/apply-jobs'
 import { buildOp, FORMS, type FormContext } from '../../src/mobile/model/forms'
 import { filterSection, NO_FILTERS } from '../../src/mobile/model/filters'
 import { recordActions } from '../../src/mobile/model/record-actions'
@@ -129,5 +130,69 @@ describe('Вакансії', () => {
     expect(test).toMatchObject({ applicationId: app.id, kind: 'test_task' })
     expect(test).not.toHaveProperty('at')
     expect(await run(test)).toEqual({ state: 'applied', message: null })
+  })
+
+  it('«Редагувати» a stage: by the version the phone saw, its calendar event moved with it', async () => {
+    const app = await s.v.api.jobs.create({ title: 'Frontend', companyName: 'Bloom' })
+    const st = await s.v.api.jobs.addStage({
+      applicationId: app.id,
+      kind: 'technical',
+      at: s.clock.now + DAY
+    })
+    const snapshot = await snapshotOf(['jobs'])
+    expect(recordActions('jobs', `s-${st.id}`, snapshot).map((a) => a.label)).toEqual([
+      'Редагувати'
+    ])
+    const spec = FORMS['stage.update']
+    const ctx: FormContext = { snapshot, target: st.id, now: s.clock.now }
+    expect(spec.subtitle?.(ctx)).toBe('Frontend · Bloom')
+    const moved = s.clock.now + 2 * DAY
+    const op = buildOp(spec, ctx, { ...spec.initial(ctx), at: moved, status: 'passed' })
+    expect(op).toEqual({
+      type: 'stage.update',
+      id: st.id,
+      baseUpdatedAt: st.updatedAt,
+      applicationId: app.id,
+      at: moved,
+      status: 'passed'
+    })
+    expect(await run(op)).toEqual({ state: 'applied', message: null })
+    const after = (await s.v.api.jobs.get(app.id))!.stages[0]
+    expect(after).toMatchObject({ at: moved, status: 'passed' })
+    expect((await s.v.api.events.get(after.eventId!))?.startAt).toBe(moved)
+    // The same version again: changed since — refused; a vacancy that is gone — refused.
+    expect(await run({ ...op, notes: 'x' } as typeof op)).toEqual({
+      state: 'rejected',
+      message: EDITED_LATER
+    })
+    expect(await run({ ...op, applicationId: 'gone' } as typeof op)).toEqual({
+      state: 'rejected',
+      message: APPLICATION_GONE
+    })
+  })
+
+  it('«Компанія»: a card made once; one of the same name — that one, said so', async () => {
+    const spec = FORMS['company.create']
+    const snapshot = await snapshotOf(['jobs'])
+    const ctx: FormContext = { snapshot, now: s.clock.now }
+    const op = buildOp(spec, ctx, {
+      ...spec.initial(ctx),
+      name: 'Bloom',
+      website: 'https://bloom.example',
+      size: '11–50'
+    })
+    expect(op).toMatchObject({ type: 'company.create', name: 'Bloom', size: '11–50' })
+    expect(await run(op)).toEqual({ state: 'applied', message: null })
+    expect(await run({ ...op, name: 'bloom' } as typeof op)).toEqual({
+      state: 'applied',
+      message: COMPANY_EXISTS
+    })
+    const all = await s.v.api.jobs.companies()
+    expect(all.map((c) => [c.name, c.website, c.size])).toEqual([
+      ['Bloom', 'https://bloom.example', '11–50']
+    ])
+    // The next copy offers it in the vacancy form.
+    const next = await snapshotOf(['jobs'])
+    expect(next.sections.jobs?.companies).toEqual([{ id: all[0].id, name: 'Bloom' }])
   })
 })

@@ -49,7 +49,7 @@ export function AddScreen({
         label: PHONE_SECTION_LABEL[section]
       }
     : { href: sectionHref(section), label: PHONE_SECTION_LABEL[section] }
-  const spec = op === 'checklist.tick' ? null : FORMS[op]
+  const spec = op === 'checklist.tick' || op === 'card.tick' ? null : FORMS[op]
   // A change is made against the copy it was opened on: a newer copy arriving meanwhile must not become its base
   // (the fields left as they were would then send the older values over the computer's change).
   const [opened] = useState(snapshot)

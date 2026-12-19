@@ -2,12 +2,14 @@
  * The sections the phone got later (shared/domain/phone/sections-more.ts), field by field — an allowlist, as in
  * sections-records.ts. Text only: no covers, pictures or attachments; a local project is never named.
  */
+import type { CardRepeat } from '@shared/domain/boards'
 import type { CalendarItem } from '@shared/domain/calendar'
 import { CALENDAR_DAYS, DONE_CARDS_MAX } from '@shared/domain/phone/sections-more'
 import type { PhoneSection, SectionData } from '@shared/domain/phone/snapshot'
 import { pageAll, type Favorites, type PhoneSources, type TagNames } from './sources'
 
 type S = PhoneSources
+type Card = SectionData<'boards'>['cards'][number]
 
 /** Problems and their solutions; the local project a problem belongs to stays on the computer. */
 export async function problemsSection(
@@ -107,9 +109,19 @@ export async function calendarSection(
   }
 }
 
+/** A card's repeat rule, field by field. */
+function repeatOf(rule: CardRepeat | null): Card['repeat'] {
+  if (!rule) return null
+  if (rule.freq === 'weekly') return { freq: rule.freq, days: [...rule.days] }
+  if (rule.freq === 'monthly')
+    return rule.day ? { freq: rule.freq, day: rule.day } : { freq: rule.freq }
+  return { freq: rule.freq }
+}
+
 /**
  * «Дошки»: live boards (an archived one is put aside, as on the computer) in the page's order, each with its columns
- * and cards. A «Готово» column brings its latest DONE_CARDS_MAX closed cards: the phone is for the work in progress.
+ * and cards (with their sub-tasks and repeat rule). A «Готово» column brings its latest DONE_CARDS_MAX closed cards: the
+ * phone is for the work in progress.
  */
 export async function boardsSection(
   src: S,
@@ -143,6 +155,7 @@ export async function boardsSection(
     const kept = new Set([...done].flatMap((id) => [...latestDone(id)]))
     for (const c of details.cards) {
       if (done.has(c.columnId) && !kept.has(c.id)) continue
+      const checks = c.checklistTotal ? ((await src.cards.get(c.id))?.checklist ?? []) : []
       out.cards.push({
         id: c.id,
         updatedAt: c.updatedAt,
@@ -156,7 +169,9 @@ export async function boardsSection(
         completedAt: c.completedAt,
         checklistTotal: c.checklistTotal,
         checklistDone: c.checklistDone,
-        repeats: c.repeat !== null
+        repeats: c.repeat !== null,
+        checks: checks.map((k) => ({ id: k.id, text: k.text, done: k.done })),
+        repeat: repeatOf(c.repeat)
       })
     }
   }

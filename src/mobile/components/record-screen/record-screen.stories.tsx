@@ -87,12 +87,21 @@ export const LivingLimit: Story = {
 const workView = (id: 'boards' | 'calendar' | 'jobs'): ReturnType<typeof sectionViews>[number] =>
   sectionViews(SAMPLE_WORK_SNAPSHOT).find((v) => v.id === id)!
 
-/** A card: «Виконано», «Перенести», «Редагувати»; its sub-tasks as a bar. */
+/** A card: «Виконано», «Перенести», «Підзадача», «Редагувати»; its sub-tasks as a bar and a list to tick. */
 export const Card: Story = {
   args: {
     section: workView('boards'),
     entry: findEntry(workView('boards'), 'k1')!,
     children: <RecordActions actions={recordActions('boards', 'k1', SAMPLE_WORK_SNAPSHOT)} />
+  }
+}
+
+/** A repeating card: its rule in words. */
+export const RepeatingCard: Story = {
+  args: {
+    section: workView('boards'),
+    entry: findEntry(workView('boards'), 'k2')!,
+    children: <RecordActions actions={recordActions('boards', 'k2', SAMPLE_WORK_SNAPSHOT)} />
   }
 }
 

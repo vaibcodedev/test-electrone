@@ -221,6 +221,7 @@ export const PHONE_EDIT_OPS = [
   'event.update',
   'card.update',
   'application.update',
+  'stage.update',
   'proposal.update'
 ] as const
 
@@ -229,8 +230,8 @@ export type PhoneEditOpType = (typeof PHONE_EDIT_OPS)[number]
 export const isEditOp = (type: string): type is PhoneEditOpType =>
   (PHONE_EDIT_OPS as readonly string[]).includes(type)
 
-/** The fields an edit carries besides what it changes. */
-export const EDIT_KEYS = ['type', 'id', 'baseUpdatedAt', 'base'] as const
+/** The fields an edit carries besides what it changes (a stage names its vacancy to be found by). */
+export const EDIT_KEYS = ['type', 'id', 'baseUpdatedAt', 'base', 'applicationId'] as const
 
 /** What an edit changes: its fields without the record, the version it saw and its type. */
 export function editPatch(op: Record<string, unknown>): Record<string, unknown> {
