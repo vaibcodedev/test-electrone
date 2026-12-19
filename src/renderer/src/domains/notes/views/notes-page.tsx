@@ -1,5 +1,5 @@
 /** General notes — everything that is not Claude-specific. Optional folders + global tags. */
-import { useCallback, useState, type ReactElement } from 'react'
+import { useCallback, useMemo, useState, type ReactElement } from 'react'
 import { NotebookPen } from 'lucide-react'
 import { api } from '@/api/client'
 import { useApi, useApiMutation, useInfiniteApi, useInPlaceApi, type ItemOf } from '@/api/query'
@@ -44,20 +44,28 @@ export function NotesPage(): ReactElement {
   const [openId, setOpen] = useOpenParam()
   const [view, setView] = useCollectionView(VIEW_KEY)
   const q = useDebounced(search.trim())
-  const base = { search: q || undefined, tagId, favorite: favorite || undefined }
+  const base = useMemo(
+    () => ({ search: q || undefined, tagId, favorite: favorite || undefined }),
+    [q, tagId, favorite]
+  )
   // Nothing in the section yet (the menu's counts): the empty state at once, no skeleton.
   const baseEmpty = useRouteBaseEmpty()
-  const query = {
-    ...base,
-    folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
-  }
+  const query = useMemo(
+    () => ({
+      ...base,
+      folder: folder === undefined ? undefined : folder === NO_FOLDER ? '' : folder
+    }),
+    [base, folder]
+  )
   const list = useInfiniteApi('notes', 'list', query, { empty: baseEmpty })
   // Folder counters under the same search, tag and «Обране», so the filter never promises notes the result lacks.
   const { data: counts = NO_COUNTS } = useApi('notes', 'folderCounts', base)
   const openRecord = useInPlaceApi('notes', 'get', openId ?? '', { enabled: !!openId })
   const openItem = openRecord.data
   // Created from a typed title only (saveModel 'auto'): no empty «Нова нотатка» in the list.
-  const create = useApiMutation('notes', 'create', { openInEdit: false })
+  const { mutateAsync: create, isPending: creating } = useApiMutation('notes', 'create', {
+    openInEdit: false
+  })
   // Kept between renders: opening another record draws again only the two rows whose `active` changed.
   const renderTile = useCallback(
     (n: ItemOf<'notes', 'list'>, active: boolean): ReactElement => (
@@ -82,22 +90,25 @@ export function NotesPage(): ReactElement {
     [setOpen]
   )
 
-  const named = counts.filter((c) => c.folder !== '')
+  const named = useMemo(() => counts.filter((c) => c.folder !== ''), [counts])
   const unfiled = counts.find((c) => c.folder === '')?.count ?? 0
   // By the debounced query the list was fetched with (see the empty state below).
   const filtered = !!(q || tagId || folder || favorite)
   const emptyBase = !search && !filtered && list.showEmpty && !list.items.length
   // In natural order from main («Тека 2» before «Тека 10»). The selected folder stays even when it has just
   // been emptied, so the active filter is visible.
-  const folderOptions = [
-    ...named.map((c) => ({ value: c.folder, label: c.folder, count: c.count })),
-    ...(folder && folder !== NO_FOLDER && !named.some((c) => c.folder === folder)
-      ? [{ value: folder, label: folder, count: 0 }]
-      : []),
-    ...((named.length && unfiled) || folder === NO_FOLDER
-      ? [{ value: NO_FOLDER, label: 'Без теки', count: unfiled }]
-      : [])
-  ]
+  const folderOptions = useMemo(
+    () => [
+      ...named.map((c) => ({ value: c.folder, label: c.folder, count: c.count })),
+      ...(folder && folder !== NO_FOLDER && !named.some((c) => c.folder === folder)
+        ? [{ value: folder, label: folder, count: 0 }]
+        : []),
+      ...((named.length && unfiled) || folder === NO_FOLDER
+        ? [{ value: NO_FOLDER, label: 'Без теки', count: unfiled }]
+        : [])
+    ],
+    [named, folder, unfiled]
+  )
 
   const resetFilters = (): void => {
     setSearch('')
@@ -106,61 +117,73 @@ export function NotesPage(): ReactElement {
     setFolder(undefined)
   }
 
+  const hasItems = list.items.length > 0
+  // The header keeps its elements between renders: switching the open record (?open=) does not draw it again.
+  const actions = useMemo(
+    () => (
+      <>
+        {!emptyBase && <ViewToggle value={view} onChange={setView} />}
+        <CopyJsonButton
+          what="Нотатки"
+          disabled={!hasItems}
+          // The whole filtered list, fetched on click — not just the pages loaded so far.
+          getData={async () => (await api.notes.list(query)).map(noteJson)}
+        />
+        <ImportButton kind="note" onImported={(id) => id && setOpen(id)} />
+      </>
+    ),
+    [emptyBase, hasItems, query, setOpen, setView, view]
+  )
+  const toolbar = useMemo(
+    () => (
+      <FilterBar
+        add={
+          // A note goes into the folder being filtered.
+          <QuickCreate
+            label="Нова нотатка"
+            placeholder="Нова нотатка: назва й Enter"
+            pending={creating}
+            create={(title) =>
+              create({
+                title,
+                folder: folder && folder !== NO_FOLDER ? folder : ''
+              })
+            }
+            onCreated={setOpen}
+          />
+        }
+        emptyBase={emptyBase}
+        chips={
+          folderOptions.length > 0 && (
+            <ValueFilter
+              value={folder}
+              onChange={setFolder}
+              options={folderOptions}
+              allLabel="Усі теки"
+              searchPlaceholder="Знайти теку…"
+              resetLabel="Скинути теку"
+            />
+          )
+        }
+        trailing={
+          <>
+            <FavoriteFilter type="note" value={favorite} onChange={setFavorite} />
+            <TagFilter entityType="note" value={tagId} onChange={setTagId} />
+            <SearchInput value={search} onChange={setSearch} placeholder="Шукати в нотатках" />
+          </>
+        }
+      />
+    ),
+    [create, creating, emptyBase, favorite, folder, folderOptions, search, setOpen, tagId]
+  )
   return (
     <Page>
       <PageHeader
         title="Нотатки"
         subtitle="Усе, що не про ШІ: домовленості, процеси, чернетки думок."
-        actions={
-          <>
-            {!emptyBase && <ViewToggle value={view} onChange={setView} />}
-            <CopyJsonButton
-              what="Нотатки"
-              disabled={!list.items.length}
-              // The whole filtered list, fetched on click — not just the pages loaded so far.
-              getData={async () => (await api.notes.list(query)).map(noteJson)}
-            />
-            <ImportButton kind="note" onImported={(id) => id && setOpen(id)} />
-          </>
-        }
+        actions={actions}
       >
-        <FilterBar
-          add={
-            // A note goes into the folder being filtered.
-            <QuickCreate
-              label="Нова нотатка"
-              placeholder="Нова нотатка: назва й Enter"
-              pending={create.isPending}
-              create={(title) =>
-                create.mutateAsync({
-                  title,
-                  folder: folder && folder !== NO_FOLDER ? folder : ''
-                })
-              }
-              onCreated={setOpen}
-            />
-          }
-          emptyBase={emptyBase}
-          chips={
-            folderOptions.length > 0 && (
-              <ValueFilter
-                value={folder}
-                onChange={setFolder}
-                options={folderOptions}
-                allLabel="Усі теки"
-                searchPlaceholder="Знайти теку…"
-                resetLabel="Скинути теку"
-              />
-            )
-          }
-          trailing={
-            <>
-              <FavoriteFilter type="note" value={favorite} onChange={setFavorite} />
-              <TagFilter entityType="note" value={tagId} onChange={setTagId} />
-              <SearchInput value={search} onChange={setSearch} placeholder="Шукати в нотатках" />
-            </>
-          }
-        />
+        {toolbar}
       </PageHeader>
       <PageBody className="flex min-h-0 flex-col">
         <MasterDetail
